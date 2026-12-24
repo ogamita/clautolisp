@@ -6,8 +6,8 @@
 #+DEPENDS: -
 #+BRANCH: -
 
-Left by entity-family-hatch-image-boundary, entity-family-tables-viewport-misc and
-entity-family-nongraphical-objects (2.6.101). Probes: probes/sunset/probe-entmake-hatch*.lsp,
+Left by entity-family-hatch-image-boundary, entity-family-tables-viewport-misc 
+entity-family-nongraphical-objects (2.6.101) and entity-family-3d-solids (2.6.102). Probes: probes/sunset/probe-entmake-hatch*.lsp,
 probe-entmake-raster*.lsp and probe-entmake-objects*.lsp; results in probes/sunset/results.
 
 Hatches:
@@ -32,4 +32,15 @@ Objects and others:
 - Copies: the 273 of a MATERIAL becomes 1, and a VISUALSTYLE loses its 420 on AutoCAD.
 - LAYER_INDEX with 8 and 90 on AutoCAD.
 
-Do not probe: ENTMAKE of an IMAGE without its 71 hangs AutoCAD 2022.
+Polylines, meshes and helices (probe-entmake-solids*.lsp):
+- The spline of an AutoCAD helix has longer steps when its two radii differ (0.92 and 0.99 for 1 to 3 and
+  0 to 1 in two turns, 0.7515609 for a cylinder); clautolisp uses those of the cylinder.
+- BricsCAD's ENTMAKE of a HELIX whose start (11) is not level with its base, or without turns (its
+  points are then NaN).
+- A new POLYLINE or an object made before the SEQEND of a polyline; a run of vertices of which only a
+  later one has the wrong flags, on BricsCAD.
+- MESH with overridden properties (the last 90 is not 0).
+- The turns of AutoCAD's command HELIX: _H (turn height) was not measured there.
+- The commands that make solids, regions and surfaces: they need an ACIS writer.
+
+Do not probe: HELIX with _T 2.0 _H 0.5 then a height stops AutoCAD 2022; ENTMAKE of an IMAGE without its 71 hangs AutoCAD 2022.

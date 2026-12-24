@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.19
+#+VERSION: 0.14.20
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67275,6 +67275,8 @@ Some groups may be left out. Both products make a POLYLINE from ~(0 . "POLYLINE"
 An entity whose data have no layer (8) goes on the current one, on both products. A DIMENSION needs 70, and AutoCAD the markers AcDbEntity, AcDbDimension and those of the class 70 names; its other groups are optional, a missing point being the origin. Both products lay it out again: 42, 11 (unless 70 has 128), the 10 of a linear one and the point that places the arc of an angular one come from the points and the style, and the picture is drawn in the block the data name (2), which a copy of the list ENTGET gave therefore shares, or in a new one. A block or a dimension style that is not in the drawing: nil on AutoCAD, a new block and the current style on BricsCAD. ENTMOD draws the dimension again; an unknown style makes it return nil. A LEADER, a TOLERANCE, a RAY and an XLINE need nothing but their markers, on AutoCAD (a LEADER a point), an MLINE also its style (2); 76 of a LEADER is the number of its points whatever the data say. AutoCAD makes the directions 11 and 211 one unit long, BricsCAD keeps them. AutoCAD 2022 does not return from the ENTMAKE of an MLINE whose first vertex has no 12. Measured: AutoCAD 2022, BricsCAD V25.2 / V27.1 (probe-entmake-annotation.lsp and -2.lsp, 2026-12-24). clautolisp: since 2.6.100.
 
 A HATCH is read in order on AutoCAD: a group that is missing or not in its place makes the call return nil, with ERRNO 1050; 47 is needed when a boundary is derived (92 has bit 4). BricsCAD fills in what is missing (71 is 1; 75, 76 and 98 are 0). On both, the lines of a pattern the product knows are computed again from the name, the angle (52) and the scale (41); those of an unknown pattern are kept as given. AutoCAD adds the groups of a gradient (450 to 470) to a SOLID hatch without one. ENTMOD of a HATCH follows the same rules. A WIPEOUT or an IMAGE needs its markers on AutoCAD, and a polygonal frame (71 is 2) that is closed: ERRNO 1000 otherwise. AutoCAD 2022 does not return from the ENTMAKE of an IMAGE without its 71. AutoCAD never makes a VIEWPORT by ENTMAKE (nil); BricsCAD does, and numbers it. The objects of the dictionaries (made with ENTMAKEX) need the markers of their class on AutoCAD; a DICTIONARY whose 280 is not 0 lists its entries with 360, otherwise 350. Measured: AutoCAD 2022, BricsCAD V25.2 / V27.1 (probe-entmake-hatch*.lsp, probe-entmake-raster*.lsp, probe-entmake-objects*.lsp, 2026-12-24). clautolisp: since 2.6.101.
+
+The VERTEXes of a POLYLINE must have the flags (70) of its kind: 32 for a 3D polyline, 64 for a polygon mesh, 192 or 128 for a polyface mesh, none of them for a 2D one. With another, or without a 70, the call returns nil and the polyline is lost on AutoCAD; on BricsCAD the polyline ends with the vertices it has. A SEQEND without any vertex: nil on AutoCAD, an empty polyline on BricsCAD. Until the SEQEND, ENTMAKE of another entity returns nil: AutoCAD goes on waiting for the SEQEND, BricsCAD ends the polyline. 71 and 72 of a polyface mesh are the numbers of its vertices and faces, whatever the data say; those of a polygon mesh are kept. A MESH needs true counts (92, 93) on AutoCAD, which finds the edges again from the faces; BricsCAD counts what is given. A HELIX needs its spline on AutoCAD, which keeps it; BricsCAD draws it again from the groups of AcDbHelix, through eight points each turn. A 3DSOLID, a REGION or a surface needs its ACIS data (1), and a 3DSOLID its 350 on AutoCAD. Measured: AutoCAD 2022, BricsCAD V25.2 / V27.1 (probe-entmake-solids.lsp and -2.lsp, 2026-12-24). clautolisp: since 2.6.102.
 *** clautolisp
 
 On success ~entmake~ returns the *supplied* definition list verbatim —
@@ -103638,13 +103640,13 @@ text
 - BricsCAD, all versions: documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "-TEXTMULT" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -106263,13 +106265,13 @@ Creates a free-form polygon mesh defined by an M by N matrix of vertices; it is 
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "3DMAILLE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "3DMAILLE" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "3DMAILLE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -136470,13 +136472,13 @@ draw
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "HELICE" (measured 2026-12-23).
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "HELICE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: core-now -- in scope for implementation in the cador and cadtui hosts.
 
 *** Source Notes
@@ -162717,13 +162719,13 @@ view
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SCU" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SCU" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "SCU" (measured 2026-12-18).
-- clautolisp: Recognised by the cador host as a model-only no-op: its input is consumed so a driven command sequence keeps flowing, but it has no drawing-model effect (viewport/coordinate context or external process).
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Recognised by the cador host as a model-only no-op: its input is consumed so a driven command sequence keeps flowing, but it has no drawing-model effect (viewport/coordinate context or external process).
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes

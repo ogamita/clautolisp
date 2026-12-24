@@ -40,7 +40,9 @@
                            (list 10 0d0 0d0 0d0) (cons 70 flags)))
   (dolist (v vertices)
     (host-entmake mock (list (cons 0 "VERTEX") (cons 10 (car v))
-                             (cons 42 (cdr v)))))
+                             (cons 42 (cdr v))
+                             ;; the vertices of a 3D polyline have 32
+                             (cons 70 (if (logtest 8 flags) 32 0)))))
   (host-entmake mock (list (cons 0 "SEQEND")))
   ;; entlast after SEQEND names the POLYLINE header (the vendor contract).
   (host-vlax-ename->vla-object mock (host-entlast mock)))

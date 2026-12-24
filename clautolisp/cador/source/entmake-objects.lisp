@@ -232,4 +232,5 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
              (let ((data (%entmade-particular-object data)))
                (and data (%entmade-object data (parts *object-groups*)))))
             ((equalp type "ACDBPLACEHOLDER") (remove 100 data :key #'car))
-            (t data)))))
+            (t (multiple-value-bind (made known) (%with-solid-groups data)
+                 (if known made data)))))))

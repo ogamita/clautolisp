@@ -141,7 +141,7 @@ for full modelling by:
                                              TOLERANCE, MLINE, MTEXT-adv
   - ../closed/entity-family-hatch-image-boundary.issue HATCH/MPOLYGON, WIPEOUT,
                                              IMAGE, OLE2FRAME
-  - entity-family-3d-solids.issue            3DSOLID, REGION, BODY,
+  - ../closed/entity-family-3d-solids.issue            3DSOLID, REGION, BODY,
                                              SURFACE, MESH, POLYLINE-mesh,
                                              HELIX
   - ../closed/entity-family-tables-viewport-misc.issue ACAD_TABLE, VIEWPORT, SHAPE,

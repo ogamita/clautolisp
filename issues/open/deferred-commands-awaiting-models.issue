@@ -30,7 +30,6 @@ ignored." notice, as for any command cador does not execute.
 | UNGROUP (and -GROUP) | a probe that reads the GROUP object: the DXF route sees  |
 |                      | it EMPTY on both; next try the COM Groups collection    |
 |                      | (vla-get-groups) on BricsCAD                             |
-| HELIX                | each vendor's spline fit (AutoCAD 50 knots, BricsCAD 31) |
 | REGION               | an ACIS writer (AutoCAD encrypted SAT, BricsCAD plain    |
 |                      | SAT 7.0 "Open Design Alliance ACIS Builder")             |
 | CHSPACE              | the viewport's view (centre / height) in cador's        |
@@ -42,6 +41,8 @@ ignored." notice, as for any command cador does not execute.
 
 The full measurements are in issues/closed/autolisp-spec-alref-commands.issue,
 "Final round, measured (2026-10-06, MR !423)".
+
+HELIX was in this table; it is built since 2.6.102 (entity-family-3d-solids).
 
 ## Acceptance
 

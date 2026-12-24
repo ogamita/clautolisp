@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entity-family-3d-solids — ACIS + mesh + curve 3D entity families
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: entity-mutation-parity
@@ -35,3 +35,13 @@ their VERTEX flavours, add tests. No rendering.
 
 Reference: AutoCAD DXF reference, 3DSOLID/REGION/BODY/SURFACE/MESH/
 POLYLINE (mesh)/HELIX.
+
+Done (2.6.102, 2026-12-24)
+--------------------------
+
+- cador/source/entmake-solids.lisp: the vertices of 3D polylines, polygon and polyface meshes, by the
+  flags of their kind; MESH; HELIX; solids, regions and surfaces, whose ACIS data are kept as given.
+- The commands HELIX and 3DMESH.
+- An entity without a family lists its owner (330).
+
+What is left: deferred-entmake-remaining-types.issue.
