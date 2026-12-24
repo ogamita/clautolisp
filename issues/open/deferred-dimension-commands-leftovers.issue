@@ -11,21 +11,27 @@ DIMORDINATE, DIMCONTINUE, DIMBASELINE, LEADER, DIMEDIT, DIMTEDIT, DIMOVERRIDE, -
 AutoCAD 2022, BricsCAD V25, V26 and V27 on 2026-12-24 (=probes/sunset/probe-dimension-commands.lsp=, =-2=, =-3= and, for
 AutoCAD, =-4=); 2.6.109 does what AutoCAD does where the difference is simple.
 
+Since 2.6.120 (=-5= and =-6=, AutoCAD 2022, BricsCAD V25 and V27): the place of turned texts and of texts in a
+dimension with little room, oblique dimensions, LEADER with a block or a copy, QLEADER, QDIM, DIMREGEN, and
+the pick of a segment of a polyline.
+
 Left, on every product:
 
-- the place of a turned text: option Angle of DIMLINEAR, DIMALIGNED and DIMRADIUS, DIMTEDIT Angle, DIMEDIT Rotate;
-  the text of DIMANGULAR and DIMARC when it has no room; the text of DIMJOGGED; DIMTEDIT of an oblique dimension.
-- LEADER with a block, a tolerance or a copy for its annotation makes nothing here.
-- DIMLINEAR of a segment of a polyline makes nothing on BricsCAD, and is asked again on AutoCAD.
+- the text of DIMANGULAR and DIMARC when it has no room; the text of DIMJOGGED; DIMTEDIT to a place just past
+  the end of a dimension.
+- LEADER with a tolerance for its annotation makes nothing here (the CADs open a dialog).
+- QDIM Edit and seTtings; QLEADER Settings (a dialog).
 - the metric template has a style Standard here beside ISO-25, as AutoCAD (which has Annotative too), not BricsCAD.
 - entities of the current style read the dimension variables, not the record of the style.
 - -VIEW: the aspect of the window (4/3 assumed); the UCS that goes with an orthographic view.
 
-Left, on BricsCAD: the order of the points 13 and 14 in the block of a DIMCONTINUE; V25 has no REVERSE as in V26.
+Left, on BricsCAD: after QDIM made its dimensions, the command of V27 stays open, and its Radius of a polyline
+also measures the straight segments; on V25 QDIM Radius and Diameter take no place, and upright dimensions
+go from the top down; the order of the points 13 and 14 in the block of a DIMCONTINUE; V25 has no REVERSE as in V26.
 
 Left, on AutoCAD:
 
-- DIMTEDIT Left / Right and a turned text in a dimension with little room: the text stays in the middle.
+- the block of a LEADER had the scale 1000 where 1 was given (probably a conversion of units); it is 1 here.
 - DIMCONTINUE of an aligned dimension, without room: the text goes over the line with a leader.
 - the group 52 of an oblique dimension is listed as 0.0; the overrides are listed by their codes.
 - a LEADER without a text lists =(340 . <Entity name: 0>)=.
@@ -33,4 +39,4 @@ Left, on AutoCAD:
 - =prin1= of a string with =\\U+2205= writes one backslash.
 - =DIMCENTER= while =DIMCEN= is 0 hangs AutoCAD 2022: not to be probed again.
 
-Not made: TOLERANCE, QLEADER, QDIM, MLEADER, DIMREGEN.
+Not made: TOLERANCE, MLEADER.

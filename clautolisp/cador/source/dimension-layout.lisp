@@ -53,8 +53,12 @@ points of the definition, drawn on the layer Defpoints."
 (defun %over-line-p (host)
   "True when DIMTAD puts the text over its line, and not in it."
   (not (or (eql 0 (%dimension-setting host "DIMTAD" 1))
-           ;; a text that is turned
-           (and *dimension-data* (/= 0 (%num (%group *dimension-data* 53 0)))))))
+           (%text-turn))))
+
+(defun %text-turn ()
+  "The angle a text was turned to, group 53, or NIL. Such a text is in the line, never over it."
+  (let ((turn (%num (or (and *dimension-data* (%group *dimension-data* 53)) 0))))
+    (if (zerop turn) nil turn)))
 
 (defun %horizontal-text-p (host outside)
   (%setting-on-p host (if outside "DIMTOH" "DIMTIH")))
@@ -70,6 +74,11 @@ points of the definition, drawn on the layer Defpoints."
   (let ((across (abs (sin angle))) (along (abs (cos angle))))
     (min (if (< along 1d-9) most-positive-double-float (/ (+ (/ (m-width m) 2) (m-gap m)) along))
          (if (< across 1d-9) most-positive-double-float (/ (+ (/ (m-height m) 2) (m-gap m)) across)))))
+
+(defun %half-room (m angle)
+  "Half of what a text and its gaps take on a line at ANGLE."
+  (let ((turn (%text-turn)))
+    (if turn (%half-opening m (- angle turn)) (+ (/ (m-width m) 2) (m-gap m)))))
 
 (defun %arrow-part (tip direction block along)
   "An arrowhead at TIP. The filled one starts at its corner at the left of ALONG in AutoCAD, at
@@ -107,7 +116,7 @@ keeps inside when the text and the arrowheads fit, but not together."
   "(values LINE HOOK CENTER) of a text after the END of a line that goes TOWARD, or after its
 arrowhead, which ends at FROM: the points of the line to the text, those of the hook of a
 HORIZONTAL text, the middle of the text."
-  (let* ((arrow (m-arrow m)) (gap (m-gap m)) (width (m-width m))
+  (let* ((arrow (m-arrow m)) (gap (m-gap m)) (width (m-width m)) (half (%half-room m (%angle-of toward)))
          (start (if arrows-inside end from))
          (corner (%along start arrow toward))
          (side (list (%num (%rightward toward)) 0.0d0)))
@@ -118,7 +127,7 @@ HORIZONTAL text, the middle of the text."
            (values (list start corner) (list corner (%along corner arrow side))
                    (%along corner (+ arrow gap (/ width 2)) side)))
           (t (values (list start (if over (%along corner (+ (* 2 gap) width) toward) corner))
-                     nil (%along corner (+ gap (/ width 2)) toward))))))
+                     nil (%along corner half toward))))))
 
 (defun %linear-look (host from to angle line-point text)
   "(values LOOK END) of a dimension between FROM and TO, its line at ANGLE through LINE-POINT;
@@ -133,10 +142,13 @@ END is where the line meets the extension of TO."
          ;; how far the extension lines go sideways: group 52 is their angle, 0 for upright ones
          (oblique (%num (or (%group *dimension-data* 52) 0)))
          (slant (if (< (abs (sin oblique)) 1d-9) 0.0d0 (/ (cos oblique) (sin oblique))))
-         (beyond (%dimension-variable host "DIMEXE" 1.25d0))
+         ;; what they leave out and what they go beyond is measured across the line
+         (longer (if (< (abs (sin oblique)) 1d-9) 1 (/ (abs (sin oblique)))))
+         (beyond (* longer (%dimension-variable host "DIMEXE" 1.25d0)))
          (one (%arrowhead host "DIMBLK1")) (two (%arrowhead host "DIMBLK2"))
          (arrow-1 (%arrowhead-length host one)) (arrow-2 (%arrowhead-length host two))
-         (reading (%readable-angle angle)) (slanted (%slanted-p angle)))
+         (turn (%text-turn)) (half-room (%half-room m angle))
+         (reading (%readable-angle angle)) (slanted (and (not turn) (%slanted-p angle))))
     (flet ((foot (p)
              (let ((up (%dot-product p n)))
                (%v+ (%v* (+ (%dot-product p u) (* slant (- height up))) u) (%v* height n))))
@@ -145,25 +157,29 @@ END is where the line meets the extension of TO."
              (toward (if (< length 1d-10) u (%vunit (%v- b a))))
              (horizontal (and slanted (%horizontal-text-p host nil)))
              (over-p (%over-line-p host)) (over (and over-p (not horizontal)))
-             (room (if horizontal (%text-room m angle) (+ (m-width m) (* 2 gap))))
+             (room (if horizontal (%text-room m angle) (* 2 half-room)))
              (needed (+ arrow-1 arrow-2 (* 2 gap)))
              (justification (%dimension-setting host "DIMJUST" 0))
              (first-end (%along a arrow-1 toward)) (second-end (%along b (- arrow-2) toward))
-             (past (+ (* 2 gap) (/ (m-width m) 2)))
-             (middle (case (if (and (%bricscad-p) (member justification '(1 2))
-                                    (> (+ (m-width m) (* 2 gap)) (- length arrow-1 arrow-2)))
+             (past (+ gap half-room))
+             (middle (case (if (and (member justification '(1 2))
+                                    ;; AutoCAD: not past the middle
+                                    (> (if (%bricscad-p) (+ (m-width m) (* 2 gap)) (* 2 past))
+                                       (- length arrow-1 arrow-2)))
                                ;; no room to go to a side
                                0
                                justification)
                        (1 (%along first-end past toward))
                        (2 (%along second-end (- past) toward))
                        (t (%v* 0.5d0 (%v+ first-end second-end)))))
-             (text-angle reading) (above over) (opened nil)
-             (extensions '()) (outer '()) (inner '()) (text-line '()) (hook '()) (backwards nil))
+             (text-angle (or turn reading)) (above over) (opened nil)
+             (extensions '()) (outer '()) (inner '()) (text-line '()) (hook '())
+             (backwards (and (not placed) (not (%bricscad-p)) (eql justification 1)))
+             (left-p (eql justification 1)))
         (flet ((extension (p foot)
                  (unless (< (%vlen (%v- foot p)) 1d-10)
                    (let ((d (away p foot)))
-                     (list :line (%along p (%dimension-variable host "DIMEXO" 0.625d0) d)
+                     (list :line (%along p (* longer (%dimension-variable host "DIMEXO" 0.625d0)) d)
                            (%along foot beyond d) :extension)))))
           (setf extensions
                 (remove nil (list (unless (%setting-on-p host "DIMSE1") (extension (%flat from) a))
@@ -175,13 +191,14 @@ END is where the line meets the extension of TO."
                           (if over
                               (and (<= room length) (<= needed length))
                               (<= (+ room needed) length))
-                          t))
+                          ;; the larger of the two stays between the points, as if the text were not turned
+                          (or over (<= (+ (m-width m) (* 2 gap)) needed))))
           (cond
             (placed
              (if (not (eql 0 (%dimension-setting host "DIMTMOVE" 0)))
                  (setf middle (%flat placed) above nil)
                  (let* ((s (%dot-product (%v- (%flat placed) a) toward))
-                        (reach (if over (+ (/ (m-width m) 2) gap) (- (+ (/ (m-width m) 2) gap)))))
+                        (reach (if over half-room (- half-room))))
                    ;; BricsCAD: past the arrows, when they are outside
                    (when (and (%bricscad-p) (not arrows-inside) (not (<= 0 s length)))
                      (let* ((least (+ (* 2 arrow) gap (/ (m-width m) 2)))
@@ -194,6 +211,9 @@ END is where the line meets the extension of TO."
                                 text-line (%line-part a (%along a (- s reach) toward))))
                          ((> s length)
                           (setf text-line (%line-part b (%along a (+ s reach) toward))))
+                         ;; a turned text that is partly past an end: the line goes on under it
+                         ((and turn (or (< s half-room) (> (+ s half-room) length)))
+                          (setf arrows-inside nil inner (list (list :line a b))))
                          (t (setf opened (not over)))))))
             ;; along the extension line
             ((member justification '(3 4))
@@ -207,8 +227,9 @@ END is where the line meets the extension of TO."
             (t (setf horizontal (and slanted (%horizontal-text-p host t))
                      above over-p)
                (multiple-value-bind (line hook-line center)
-                   (%linear-ends m b (%along b arrow-2 toward) toward horizontal over-p
-                                 arrows-inside)
+                   (if left-p
+                       (%linear-ends m a (%along a (- arrow-1) toward) (%v* -1 toward) horizontal over-p arrows-inside)
+                       (%linear-ends m b (%along b arrow-2 toward) toward horizontal over-p arrows-inside))
                  (setf text-line (list (list* :line line)) middle center
                        hook (and hook-line (list (list* :line hook-line)))))))
           (when horizontal (setf text-angle 0.0d0))
@@ -216,14 +237,17 @@ END is where the line meets the extension of TO."
                  (start (cond (hidden-1 middle) (arrows-inside first-end) (t a)))
                  (stop (cond (hidden-2 middle) (arrows-inside second-end) (t b)))
                  (half (%half-opening m (- angle text-angle))))
-            (when (or arrows-inside (%setting-on-p host "DIMTOFL"))
+            (when (and (null inner) (or arrows-inside (%setting-on-p host "DIMTOFL")))
               (setf inner
                     (if (and opened (not hidden-1) (not hidden-2))
-                        (append
-                         (when (plusp (%dot-product (%v- (%along middle (- half) toward) start) toward))
-                           (%line-part start (%along middle (- half) toward)))
-                         (when (plusp (%dot-product (%v- stop (%along middle half toward)) toward))
-                           (%line-part stop (%along middle half toward))))
+                        (let ((first (when (plusp (%dot-product (%v- (%along middle (- half) toward) start) toward))
+                                       (%line-part start (%along middle (- half) toward))))
+                              (second (when (plusp (%dot-product (%v- stop (%along middle half toward)) toward))
+                                        (%line-part stop (%along middle half toward)))))
+                          ;; AutoCAD draws that at the side of the text last
+                          (if (and (eql 1 justification) (not (%bricscad-p)))
+                              (append second first)
+                              (append first second)))
                         (if (and backwards (not (%bricscad-p)))
                             (%line-part stop start)
                             (%line-part start stop)))))
@@ -233,7 +257,11 @@ END is where the line meets the extension of TO."
                                 (list :line (%along b arrow-2 toward)
                                       (%along b (+ arrow-2 arrow) toward))))
               (when text-line
-                (unless placed (setf (second outer) (first text-line) text-line '()))))
+                (unless placed
+                  (if left-p
+                      (setf (first outer) (first text-line))
+                      (setf (second outer) (first text-line)))
+                  (setf text-line '()))))
             (let ((over-text (if above
                                  (+ gap (/ (m-height m) 2))
                                  0.0d0)))
@@ -294,7 +322,9 @@ and the line ends with the text."
          (limit (- radius (* 2 (m-arrow m)) half))
          (at (let ((at (%dot-product (%v- (%flat place) center) out)))
                (if (or far-chord (>= limit half) (and *command-place-p* (not (%bricscad-p)))) (min at limit) at)))
-         (corner (%along center at out))
+         (corner (%along center at out)) (turn (%text-turn))
+         ;; a turned text is after a hook, toward the center
+         (side (list (if (minusp (first out)) 1.0d0 -1.0d0) 0.0d0))
          (over (%over-line-p host))
          (reading (if (and (%slanted-p (%angle-of out)) (%horizontal-text-p host nil))
                       0.0d0
@@ -304,12 +334,17 @@ and the line ends with the text."
     (make-dimension-look
      :parts (append (let ((arrow-end (%along chord (- (%arrowhead-length host block)) out))
                           (text-end (%along corner (if over (- half) half) out)))
-                      (if (%bricscad-p) (%line-part arrow-end text-end) (%line-part text-end arrow-end)))
+                      (cond (turn (list (list :line (%along corner (m-arrow m) side) corner)
+                                        (list :line corner arrow-end)))
+                            ((%bricscad-p) (%line-part arrow-end text-end))
+                            (t (%line-part text-end arrow-end))))
                     (list '(:text)
                           (%arrow-part chord out block (%direction (%readable-angle (%angle-of out)))))
                     (when *arc-to-chord* (list (list* :arc *arc-to-chord*))))
-     :text text :angle reading :place (%spatial corner)
-     :at (%spatial (%along corner above (%left-of (%direction reading)))))))
+     :text text :angle (or turn reading) :place (unless turn (%spatial corner))
+     :at (%spatial (if turn
+                       (%along corner (+ (m-arrow m) half) side)
+                       (%along corner above (%left-of (%direction reading))))))))
 
 (defun %round-look (host center chord far-chord leader text)
   "(values LOOK PLACED) of a radius, or of a diameter from FAR-CHORD: a line out of the circle at
@@ -325,7 +360,8 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
          (radius (%vlen (%v- chord center)))
          (out (if (plusp radius) (%vunit (%v- chord center)) (list 1.0d0 0.0d0)))
          (level (< (abs (second out)) (sin +hook-angle+)))
-         (horizontal (and (%slanted-p (%angle-of out)) (%horizontal-text-p host t)))
+         (turn (%text-turn))
+         (horizontal (or turn (and (%slanted-p (%angle-of out)) (%horizontal-text-p host t))))
          (hooked (or horizontal (and (%horizontal-text-p host t) (%bricscad-p))))
          (over (%over-line-p host)) (by-hand (%placed-text))
          (half (+ gap (/ width 2)))
@@ -334,7 +370,9 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
                          -1.0d0 1.0d0)
                      0.0d0))
          ;; from the corner of the hook to the middle of the text
-         (hook (cond (level half) (over half) (t (+ arrow half))))
+         (hook (cond ((and turn (not (%bricscad-p))) (+ arrow half))
+                     ((or level over turn) half)
+                     (t (+ arrow half))))
          (least (if hooked (* 2 arrow) (+ (* 2 arrow) half)))
          ;; a text on the radius was put there before it had a hook: its place is the corner
          (at-corner (and by-hand
@@ -362,6 +400,10 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
            (setf middle (%along corner hook side)
                  place (if level corner middle))
            (cond (over (setf hook-line (%line-part (%along corner (+ gap width) side) corner)))
+                 ;; that of BricsCAD has no length
+                 (turn (setf hook-line (list (list :line (if (%bricscad-p) corner (%along corner arrow side))
+                                                   corner))
+                             place middle))
                  ((not level) (setf hook-line (%line-part (%along corner arrow side) corner)))
                  ;; BricsCAD: a level leader without a place of its own has its hook
                  ((not (or placed (%slanted-p (%angle-of out))))
@@ -477,24 +519,25 @@ and the chord point goes in the middle."
   (and arc (eql 0 (%dimension-setting host "DIMARCSYM" 0))))
 
 (defun %arc-symbol (m at angle)
-  "The symbol of a length of arc: before the text in AutoCAD, over it in BricsCAD."
+  "The symbol of a length of arc: before the text in AutoCAD, over it in BricsCAD when that is not turned."
   (let ((height (m-height m)) (along (%direction angle)) (at (%flat at)))
     (flet ((arc (x y radius from to)
              (list :arc (%v+ at (%v+ (%v* x along) (%v* y (%left-of along)))) radius
                    (mod (+ angle from) (* 2 pi)) (mod (+ angle to) (* 2 pi)) :text)))
-      (if (%bricscad-p)
+      (if (and (%bricscad-p) (not (%text-turn)))
           ;; through 3/4 of the height on each side, at 0.8 of it, and 1.1 in the middle
           (let* ((radius (* 1.0875d0 height)) (half (asin (/ 0.75d0 1.0875d0))))
             (arc 0.0d0 (* 0.0125d0 height) radius (- (/ pi 2) half) (+ (/ pi 2) half)))
           (arc (- (+ (/ (m-width m) 2) height)) (* -0.4d0 height) (* 0.8d0 height) 0.0d0 pi)))))
 
-(defun %opening-of-arc (center radius middle text-angle half-width low high way limit)
-  "How far from the angle MIDDLE, WAY 1 or -1, the arc is in the box of a text at TEXT-ANGLE."
+(defun %opening-of-arc (center radius middle text-angle half-width before low high way limit)
+  "How far from the angle MIDDLE, WAY 1 or -1, the arc is in the box of a text at TEXT-ANGLE, BEFORE which
+there is something more."
   (let* ((at (%along center radius (%direction middle)))
          (along (%direction text-angle)) (up (%left-of along)))
     (flet ((inside (turn)
              (let ((v (%v- (%along center radius (%direction (+ middle (* way turn)))) at)))
-               (and (<= (abs (%dot-product v along)) half-width)
+               (and (<= (- (+ half-width before)) (%dot-product v along) half-width)
                     (<= (- low) (%dot-product v up) high)))))
       (let ((in 0.0d0) (out limit))
         (if (inside limit)
@@ -508,7 +551,7 @@ and the chord point goes in the middle."
 CENTER."
   (let* ((m (%measures host text)) (arrow (m-arrow m)) (gap (m-gap m))
          (width (m-width m)) (height (m-height m))
-         (symbol (%arc-symbol-p host arc))
+         (symbol (%arc-symbol-p host arc)) (turn (%text-turn))
          (stop (+ start sweep)) (middle (+ start (/ sweep 2)))
          (reading (%readable-angle (- middle (/ pi 2))))
          (one (%arrowhead host "DIMBLK1")) (two (%arrowhead host "DIMBLK2"))
@@ -521,11 +564,12 @@ CENTER."
          (over-p (%over-line-p host)) (over (and over-p (not horizontal)))
          (box (make-dimension-measures
                :arrow arrow :gap gap
-               :width (if (and symbol (not (%bricscad-p))) (+ width (* 1.8d0 height)) width)
-               :height (if (and symbol (%bricscad-p)) (* 1.3d0 height) height)))
+               :width (if (and symbol (or turn (not (%bricscad-p)))) (+ width (* 1.8d0 height)) width)
+               :height (if (and symbol (%bricscad-p) (not turn)) (* 1.3d0 height) height)))
          (room (if horizontal (%text-room box reading) (+ (m-width box) (* 2 gap))))
          (arrows (+ (%arrowhead-length host one) (%arrowhead-length host two)))
-         (by-hand (%placed-text)) (text-angle (if horizontal 0.0d0 reading))
+         (by-hand (%placed-text))
+         (text-angle (cond (turn) (horizontal 0.0d0) (t reading)))
          (tail-arc '()) (text-line '()) (outer '()) (inner '()) at)
     (flet ((at (angle) (%along center radius (%direction angle)))
            (arc (from to) (list :arc center radius (mod from (* 2 pi)) (mod to (* 2 pi))))
@@ -562,7 +606,7 @@ CENTER."
                     (setf at (%along point (+ arrow gap symbol-room (/ width 2)) right)
                           text-line (%line-part point (%along point arrow right)))))
                (t
-                (setf text-angle (%angle-of way) at (%along point (+ gap (/ width 2)) way))
+                (setf text-angle (or turn (%angle-of way)) at (%along point (%half-room box (%angle-of way)) way))
                 (when over-p
                   (setf at (above at text-angle)
                         text-line (%line-part point (%along point (+ width (* 2 gap)) way)))))))))
@@ -574,8 +618,10 @@ CENTER."
                        (list (arc from to))
                        (flet ((opening (way limit)
                                 (%opening-of-arc center radius middle text-angle
-                                                 (+ (/ width 2) gap) (+ (/ height 2) gap)
-                                                 (+ gap (if (and symbol (%bricscad-p))
+                                                 (+ (/ width 2) gap)
+                                                 (if (and symbol turn) (* 1.8d0 height) 0.0d0)
+                                                 (+ (/ height 2) gap)
+                                                 (+ gap (if (and symbol (%bricscad-p) (not turn))
                                                             (* 0.8d0 height)
                                                             (/ height 2)))
                                                  way limit)))
@@ -626,8 +672,8 @@ on under a text that is over it."
                                   (list :line first-corner second-corner)
                                   (list :line second-corner stop)))
                         (list '(:text)))
-         :text text :angle angle
+         :text text :angle (or (%text-turn) angle)
          :at (or (%placed-text)
-                 (%spatial (%along (at (+ s1 (* way (+ gap (/ width 2)))) c1)
+                 (%spatial (%along (at (+ s1 (* way (%half-room m angle))) c1)
                                    (if over (+ gap (/ (m-height m) 2)) 0.0d0)
                                    (%left-of (%direction angle))))))))))

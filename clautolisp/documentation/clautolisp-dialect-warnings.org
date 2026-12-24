@@ -1911,7 +1911,7 @@ do in every dialect.
 
 - probe: probes/sunset/probe-drawing-options.lsp
 
-** =[edit-option]= --- The options of the editing commands that the products take otherwise
+** =[edit-option]= --- The options of the editing and the dimension commands that the products take otherwise
 
 *** Message
 
@@ -1932,12 +1932,14 @@ The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
 *** Why it matters
 
 JOIN makes a polyline of lines and arcs that meet on BricsCAD; on AutoCAD the first one has to be a polyline. TRIM and
-EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on BricsCAD V27 it is no edge any more.
+EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on BricsCAD V27 it is no edge any more. QDIM puts the dimensions of Baseline and Staggered
+away from the entities on AutoCAD, towards them on BricsCAD.
 
 *** References
 
 - probe: probes/sunset/probe-edit-options.lsp
 - probe: probes/sunset/probe-trim-extend.lsp
+- probe: probes/sunset/probe-dimension-commands-6.lsp
 
 ** =[zoom-option]= --- The options O, In, Out and Right of ZOOM
 
