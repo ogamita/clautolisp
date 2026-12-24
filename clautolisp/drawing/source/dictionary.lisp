@@ -28,7 +28,7 @@
 (defun graphical-entity-p (entity)
   "True iff ENTITY is a graphical (drawable) entity — the kind ssget
 returns. A registered non-graphical family (DICTIONARY, XRECORD, ...)
-is excluded; an unregistered / unknown group-0 type is treated as
+and the other types of the OBJECTS section are excluded; an unregistered / unknown group-0 type is treated as
 graphical (permissive: clautolisp does not know every DXF type and must
 not silently drop a client's entity from a selection scan)."
   (let* ((data (entity-handle-data entity))
@@ -36,6 +36,7 @@ not silently drop a client's entity from a selection scan)."
          (family (and type (find-entity-family type))))
     (cond ((entity-handle-object-p entity) nil)   ; read from OBJECTS
           (family (entity-family-graphical-p family))
+          ((member type *object-type-names* :test #'equalp) nil)
           (t t))))
 
 ;;; --- Dictionary object helpers ----------------------------------

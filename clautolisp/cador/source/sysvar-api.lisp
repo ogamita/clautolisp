@@ -388,11 +388,12 @@ clock."
 
 (defun %drawing-extents (host)
   ;; of the active space: the viewport of the paper layout is not in the model's
-  (let ((boxes (loop for e in (%selectable-entities host)
-                     for box = (and (%in-active-space-p host e)
-                                    (not (funcall '%sheet-viewport-p e))
-                                    (ignore-errors (%entity-bounding-box host e)))
-                     when box collect box)))
+  (let ((boxes (with-block-boxes ()
+                 (loop for e in (%selectable-entities host)
+                       for box = (and (%in-active-space-p host e)
+                                      (not (funcall '%sheet-viewport-p e))
+                                      (ignore-errors (%entity-bounding-box host e)))
+                       when box collect box))))
     (if (null boxes)
         (values (list 1d20 1d20 1d20) (list -1d20 -1d20 -1d20))
         (values (loop for i below 3

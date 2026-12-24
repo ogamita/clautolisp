@@ -286,8 +286,9 @@
            (box (host-vlax-invoke-method mock ref "GetBoundingBox" '()))
            (min-corner (first box))
            (max-corner (second box)))
-      ;; max-y == insertion y (nothing above), min-y == 44 (the line).
-      (is (< (abs (- 50.0d0 (second max-corner))) 1d-9))
+      ;; max-y == the top of the donut's arcs (the products count the
+      ;; bulges in a block: probe-bounding-boxes.lsp), min-y == 44 (the line).
+      (is (< (abs (- 50.5d0 (second max-corner))) 1d-9))
       (is (< (abs (- 44.0d0 (second min-corner))) 1d-9))
       ;; x spread is the donut's, centred on the insertion.
       (is (< (abs (- 99.5d0 (first min-corner))) 1d-9))

@@ -1492,6 +1492,22 @@ resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a
    ("probe" . "probes/sunset/probe-image-and-clip.lsp") ("probe" . "probes/sunset/probe-image-and-clip-2.lsp")))
 
 (register-dialect-warning
+ :tag "null-extents"
+ :title "GetBoundingBox of what has no box"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [null-extents] in C:DEMO: GetBoundingBox given a RAY, an XLINE, an empty text or block: it signals an error on AutoCAD, it gives 1e80 for the least and -1e80 for the greatest coordinates on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "A RAY and an XLINE have no end, and there is nothing in an empty text or block. A block that holds one of the first
+has no box on AutoCAD; BricsCAD leaves them out. A program for both products has to catch
+the error and to test that the first corner is not greater than the second one."
+ :references
+ '(("probe" . "probes/sunset/probe-bounding-boxes.lsp")))
+
+(register-dialect-warning
  :tag "zoom-option"
  :title "The options O, In, Out and Right of ZOOM"
  :kind :vendor-divergence

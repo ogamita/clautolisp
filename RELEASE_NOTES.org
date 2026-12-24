@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.124 / alfe 2.6.124 /
-read-autolisp 2.6.124). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.125 / alfe 2.6.125 /
+read-autolisp 2.6.125). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -962,6 +962,17 @@ a GROUP, an MLINESTYLE, a LAYOUT. The AutoCAD, clautolisp and strict dialects di
 that has some are added behind them there, as AutoCAD does, and put in their place under the BricsCAD dialects and lax;
 the warning =[entmod-nongraphical]= says so. Programs that write an XRECORD back with ENTMOD under those dialects
 get its data twice, as on AutoCAD. Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.125*: the box of an entity is that of the products. =vla-getboundingbox=, =vle-getboundingbox=, EXTMIN and
+EXTMAX, ZOOM Extents and the windows of =ssget= took an INSERT for the bare points of its block, so that one of a
+circle was a point. They now count curves, texts and blocks in blocks, the scale, the angle and the plane of the
+insert, and the attributes that are seen; for other entities the thickness, the plane (210), the bulges of old
+polylines, the curve of a SPLINE, the lines and the width of an MTEXT, the loops of a HATCH, the block of a dimension,
+the boundary of an image. A RAY, an XLINE, an empty text and an empty block have no box: an error under the AutoCAD
+dialects, a box that is inside out under the BricsCAD ones, with the warning =[null-extents]=. The box of a TEXT goes
+to the end of its advance under the AutoCAD dialects. Under every dialect =ssget= does not return an IMAGEDEF or
+another object of the dictionaries any more, and ENTMAKE takes the elevation of an LWPOLYLINE after its vertices.
+Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

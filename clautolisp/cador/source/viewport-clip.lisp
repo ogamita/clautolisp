@@ -56,21 +56,9 @@
                   (eq entity (%boundary-of host viewport)))
           return viewport))
 
-(defun %box-of-spline (host entity)
-  "The corners of the box around the curve of ENTITY itself, not around its control points."
-  (let* ((curve (%curve-of host entity))
-         (start (clautolisp.autolisp-host:curve-start-param curve))
-         (end (clautolisp.autolisp-host:curve-end-param curve))
-         (points (loop for i from 0 to 512
-                       collect (clautolisp.autolisp-host:curve-point-at-param
-                                curve (+ start (* (/ i 512) (- end start)))))))
-    (list (list (reduce #'min points :key #'first) (reduce #'min points :key #'second))
-          (list (reduce #'max points :key #'first) (reduce #'max points :key #'second)))))
-
 (defun %box-of (host entity)
   "(values CENTRE WIDTH HEIGHT) of the box around ENTITY."
-  (destructuring-bind (low high)
-      (if (eq :spline (entity-handle-kind entity)) (%box-of-spline host entity) (%entity-bounding-box host entity))
+  (destructuring-bind (low high) (%entity-bounding-box host entity)
     (values (list (/ (+ (first low) (first high)) 2) (/ (+ (second low) (second high)) 2) 0.0d0)
             (- (first high) (first low)) (- (second high) (second low)))))
 

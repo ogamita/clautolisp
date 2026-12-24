@@ -43,13 +43,15 @@ Measured with =probes/sunset/probe-image-and-clip.lsp= and =-2.lsp= (AutoCAD 202
 - the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP);
 - LAYVPI, LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
 - -XREF of AutoCAD writes the path relative to the drawing (REFPATHTYPE 1); cador keeps it as it was given;
-- GETVAR of VIEWDIR is in the UCS on both products; cador gives the direction in the world. VIEWCTR after a VPOINT
-  that is no plan view is that of the plan;
+- VIEWCTR after a VPOINT that is no plan view is that of the plan;
 - -PURGE keeps an anonymous block of a dimension that is erased; both products drop it then (ERASE alone keeps it);
 - Clipdepth of XCLIP changes nothing, as on BricsCAD; AutoCAD refused the number that was probed. The insert is not cut
   in what cador draws. Select polyline of IMAGECLIP gives the points in another order on BricsCAD, not followed;
 - the group 281 of the IMAGEDEF of a BMP or a TIFF is not measured, nor -IMAGEATTACH of a file that is not there;
-- the bounding box of an INSERT does not count the curves of the blocks that are in its block, only their points;
+- boxes (2.6.125, =probes/sunset/probe-bounding-boxes.lsp= and =-2.lsp=): AutoCAD's box of a SPLINE is larger than the
+  curve, here it is exact; a TOLERANCE has its point only; a text that is justified at the Bottom is 0.2 % of its height
+  off; an MTEXT that wraps after two words that just fit wraps before them on the products; EXTMIN and EXTMAX are
+  smaller on AutoCAD than the boxes of turned inserts, and BricsCAD's count an XLINE in a block;
 - the layers of a reference with VISRETAIN 0, and the references of a drawing on the side (ObjectDBX);
 - UNDO is not open over several calls of COMMAND: =(command "_.UNDO") (command 2)=;
 - the options Paper and Match object of SCALETEXT are not measured, nor Settings of LAYISO.
