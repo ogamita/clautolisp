@@ -2613,10 +2613,11 @@ cador (the default host) each ~get*~ call writes its prompt to standard
 output and reads one line of text from standard input — a TUI
 interaction. In the interactive REPL that line is what you type at the
 terminal after the calling form; with ~--mock-input PATH~ the lines are
-read from PATH instead, so scripted runs stay deterministic. Invalid
-input returns ~nil~ rather than triggering the GUI host's retry prompt,
-and end-of-input (EOF) also returns ~nil~ (AutoLISP's cancellation
-convention). A future ~live~ host will restore the native GUI behavior.
+read from PATH instead, so scripted runs stay deterministic. What is typed
+is read as AutoCAD and BricsCAD read it, with the constraints and the
+keywords of ~initget~; an answer the prompt does not take is asked again.
+End-of-input (EOF) returns ~nil~ (AutoLISP's cancellation convention). A
+future ~live~ host will restore the native GUI behavior.
 
 This is a clautolisp implementation deviation; it does not change the
 language-level contract of these functions. The per-function pages of the
@@ -2625,22 +2626,28 @@ AutoLISP specification carry the same note in their ~clautolisp~ section.
 Input formats read on the TUI:
 - ~getstring~ :: the whole line; the ~cr~ flag applies as specified (a
                  blank ends the input when ~cr~ is nil).
-- ~getint~ :: an integer.
-- ~getreal~ / ~getdist~ :: a real number (~getdist~ does not support
-                 two-point picking on the TUI).
-- ~getpoint~ / ~getcorner~ :: whitespace-separated coordinates, ~X Y~ or
-                 ~X Y Z~; a 2D entry gets Z = 0.0. No crosshair,
-                 rubber-band, or direct-distance entry.
-- ~getangle~ / ~getorient~ :: an angle, returned in radians. Accepted
-                 forms: a bare number (radians, e.g. ~0.5~); degrees
-                 (~45 deg~, ~45.3321 degree~); degrees-minutes-seconds
-                 (~43 deg 23' 15"~, where ~'~ = minutes and ~"~ =
-                 seconds, summed in any order); and radians (~2.34 rd~,
-                 ~pi rd~, ~2pi rd~, ~4/3 pi rd~, ~-3/2 pi rd~ — an
-                 integer, decimal or rational magnitude, optionally
-                 multiplied by ~pi~).
-- ~getkword~ :: matched against the keywords set by the preceding
-                 ~initget~; a non-matching line returns ~nil~.
+- ~getint~ :: an integer from -32768 to 32767.
+- ~getreal~ :: a number, also a fraction (~1/2~).
+- ~getdist~ :: a number, or a point: the distance from the base point, or
+                 from a second point that is asked for.
+- ~getpoint~ / ~getcorner~ :: ~x,y~ or ~x,y,z~ in the current UCS; ~d<a~,
+                 ~d<a,z~ and ~d<a<b~ with angles; ~@~ first for a point
+                 relative to the base point or LASTPOINT; ~*~ before the
+                 numbers for a point in the world.
+- ~getangle~ / ~getorient~ :: an angle, returned in radians. A bare number
+                 is in the units of AUNITS: degrees, unless the drawing
+                 says otherwise. ~45d~, ~50g~ and ~0.5r~ are degrees,
+                 grads and radians; ~45d30'15"~ and ~N45d30'E~ are read.
+                 ~getorient~ adds ANGBASE. clautolisp also reads forms of
+                 its own: ~45 deg~, ~43 deg 23' 15"~, ~2.34 rd~, ~pi rd~,
+                 ~4/3 pi rd~.
+- ~getkword~ :: a keyword of the preceding ~initget~, or its abbreviation.
+- ~entsel~ / ~nentsel~ / ~nentselp~ :: the point of the pick, typed as for
+                 ~getpoint~, or a keyword.
+
+Feet and inches (~1'6"~) are read under the BricsCAD dialects always, under
+the others when LUNITS is 3 or 4, and there not by ~getreal~. Where the products differ, the dialect
+decides, with the warning =[typed-input]=.
 
 ** Colour output
 ~clautolisp~ accents AutoLISP-symbol names in error messages,

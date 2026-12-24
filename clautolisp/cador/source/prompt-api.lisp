@@ -2,9 +2,8 @@
 
 ;;;; Headless interaction-channel HAL methods on cador (Phase 12).
 ;;;;
-;;;; Implements host-prompt, host-initget, host-getstring,
-;;;; host-getint, host-getreal, host-getpoint, host-getcorner,
-;;;; host-getdist, host-getangle, host-getorient, host-getkword.
+;;;; Implements host-prompt, host-initget, host-getstring; the
+;;;; other host-get* are in typed-input.lisp.
 ;;;;
 ;;;; Input model
 ;;;;   The host's PROMPT-STREAM slot is a CL input stream supplied by
@@ -146,18 +145,6 @@ TRACK/KEY-PRESS/CURSOR are inert in a terminal."
         (unless (eql ch :eof)
           (list 2 (char-code ch)))))))
 
-(defun parse-real (text)
-  (let ((trimmed (string-trim '(#\Space #\Tab #\Return) text)))
-    (handler-case
-        (let ((value (with-input-from-string (s trimmed)
-                       (read s nil nil))))
-          (and (numberp value) (coerce value 'double-float)))
-      (error () nil))))
-
-(defun parse-integer-token (text)
-  (let ((trimmed (string-trim '(#\Space #\Tab #\Return) text)))
-    (handler-case (parse-integer trimmed) (error () nil))))
-
 (defun %angle-number-char-p (c)
   "True for the characters that make up a numeric magnitude in an
 angle expression: digits, a decimal point, and a rational slash. The
@@ -248,28 +235,6 @@ running totals are combined at the end."
                      (:pi  (incf total-rad (* mag pi))))))
                (coerce (+ total-rad (* total-deg (/ pi 180))) 'double-float))))))))
 
-(defun parse-coordinate-list (text)
-  "Parse a whitespace-separated list of numbers from TEXT. Returns
-nil if fewer than 2 valid numbers are present or any token is
-non-numeric."
-  (let ((coords '())
-        (failed nil))
-    ;; "3,4" (the way a point is typed at the command line) as "3 4".
-    (with-input-from-string (s (substitute #\Space #\, (string-trim '(#\Space #\Tab #\Return) text)))
-      (loop for token = (read s nil nil)
-            while token
-            do (cond
-                 ((numberp token)
-                  (push (coerce token 'double-float) coords))
-                 (t (setf failed t) (loop-finish)))))
-    (let ((result (nreverse coords)))
-      (cond
-        (failed nil)
-        ((< (length result) 2) nil)
-        ((= (length result) 2) (append result (list 0.0d0)))
-        ((= (length result) 3) result)
-        (t (subseq result 0 3))))))
-
 ;;; --- Method definitions -----------------------------------------
 
 (defmethod host-prompt ((host cador) string)
@@ -296,128 +261,3 @@ non-numeric."
       (cond
         ((eq line :eof) nil)
         (t (clautolisp.autolisp-runtime:make-autolisp-string line))))))
-
-(defmethod host-getint ((host cador) prompt &key controls)
-  (declare (ignore controls))
-  (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
-    (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
-      (cond
-        ((eq line :eof) nil)
-        (t (parse-integer-token line))))))
-
-(defmethod host-getreal ((host cador) prompt &key controls)
-  (declare (ignore controls))
-  (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
-    (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
-      (cond
-        ((eq line :eof) nil)
-        (t (parse-real line))))))
-
-(defmethod host-getpoint ((host cador) prompt &key base controls)
-  (declare (ignore base controls))
-  (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
-    (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
-      (cond
-        ((eq line :eof) nil)
-        (t (parse-coordinate-list line))))))
-
-(defmethod host-getcorner ((host cador) prompt &key base controls)
-  (declare (ignore base))
-  (host-getpoint host prompt :controls controls))
-
-(defmethod host-getdist ((host cador) prompt &key base controls)
-  (declare (ignore base controls))
-  (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
-    (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
-      (cond
-        ((eq line :eof) nil)
-        (t (%parse-distance-input host line))))))
-
-(defun %parse-distance-input (host line)
-  "A typed distance, in the current linear units: under LUNITS 3/4 (feet and
-inches, either form) or 5 (fractional) it may be written as RTOS prints it
--- 1'-6\", 1'-5 1/2\", 17 1/2 -- and DISTOF's parser reads it; a plain
-number is accepted in every unit. The result is always a real (spec,
-getdist Notes). system-variables.issue."
-  (let* ((cell (cador-sysvar host "LUNITS"))
-         (lunits (and cell (sysvar-cell-value cell))))
-    (or (and (member lunits '(3 4 5))
-             (clautolisp.autolisp-runtime:parse-autolisp-distance line lunits))
-        (parse-real line))))
-
-(defmethod host-getangle ((host cador) prompt &key base controls)
-  ;; Parse the entered angle and return it in RADIANS. A bare number is
-  ;; radians (cador's dialect-neutral default); an explicit unit
-  ;; (deg / rd) or a D-M-S expression is honored -- see PARSE-ANGLE.
-  (declare (ignore base controls))
-  (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
-    (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
-      (cond
-        ((eq line :eof) nil)
-        (t (parse-angle line))))))
-
-(defmethod host-getorient ((host cador) prompt &key base controls)
-  (host-getangle host prompt :base base :controls controls))
-
-(defmethod host-getkword ((host cador) prompt &key controls)
-  (declare (ignore controls))
-  (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits))
-    (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
-      (cond
-        ((eq line :eof) nil)
-        (t
-         (let ((trimmed (string-trim '(#\Space #\Tab #\Return) line)))
-           (cond
-             ((null kwords)
-              (clautolisp.autolisp-runtime:make-autolisp-string trimmed))
-             (t
-              (loop for keyword in kwords
-                    when (%keyword-input-matches-p trimmed keyword)
-                      return (clautolisp.autolisp-runtime:make-autolisp-string keyword)
-                    finally (return nil))))))))))
-
-(defun %keyword-input-matches-p (input keyword)
-  "Whether INPUT names KEYWORD the way the vendors accept a keyword: the
-whole keyword, or its abbreviation -- at least its leading capitals
-(\"R\" for Rectangular, \"LT\" for LType) -- with an optional \"_\"
-(language-independent) prefix."
-  (let* ((input (string-left-trim "_" input))
-         (capitals (or (position-if-not #'upper-case-p keyword) (length keyword))))
-    (and (plusp (length input))
-         (<= (length input) (length keyword))
-         (>= (length input) (max 1 capitals))
-         (string-equal input keyword :end2 (length input)))))
-
-;;; --- ENTSEL ------------------------------------------------------------
-
-(defmethod host-entsel ((host cador) prompt)
-  "Pick one object: from the input a LISP command was given by COMMAND
-(an (ename point) pick, an ename, or a point on an object), else from a
-typed point. Returns (ENAME POINT) or NIL; RETURN gives NIL."
-  (when prompt (host-prompt host prompt))
-  (flet ((result (entity point)
-           (list (handle->ename host (entity-handle-id entity))
-                 (if point
-                     (list (%num (first point)) (%num (second point))
-                           (%num (or (third point) 0.0d0)))
-                     (list 0.0d0 0.0d0 0.0d0)))))
-    (if (cador-pending-input host)
-        (multiple-value-bind (entity point rest) (%take-pick host (cador-pending-input host))
-          (cond (entity (setf (cador-pending-input host) rest) (result entity point))
-                (t (pop (cador-pending-input host)) nil)))
-        (let* ((line (read-prompt-line host))
-               (point (and (stringp line) (parse-coordinate-list line)))
-               (entity (and point (%pick-entity host (%xy point)))))
-          (and entity (result entity point))))))

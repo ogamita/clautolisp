@@ -611,6 +611,8 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
                   value))
             ((string-equal name "CECOLOR") (%cecolor-value value))
             ;; stored under the name of the style
+            ((string-equal name "UCSBASE")
+             (and (or (cador-find-table-record host :ucs value) (equal value (%getvar-string host "UCSBASE" ""))) value))
             ((string-equal name "CMLSTYLE") (nth-value 1 (%mline-style host value)))
             (t value))))
     (or stored

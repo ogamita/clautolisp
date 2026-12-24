@@ -1470,6 +1470,22 @@ it is unloaded on AutoCAD. Unload, Reload, Bind and Detach of a block that is no
    ("probe" . "probes/sunset/probe-xref-command-3.lsp")))
 
 (register-dialect-warning
+ :tag "typed-input"
+ :title "What the products take otherwise at a prompt of GETPOINT, GETREAL, GETKWORD and the like"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "INITGET, for the prompts; what was typed; what AutoCAD does; what BricsCAD does"
+ :example ": [typed-input] in C:DEMO: INITGET given feet and inches, LUNITS being neither 3 nor 4: refuses them on AutoCAD, takes them on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "AutoCAD takes feet and inches only when LUNITS has them, reads the number of N45E in the current units of angle, and
+takes @*x,y. BricsCAD takes feet and inches always, has that number in degrees, and refuses @*x,y."
+ :references
+ '(("probe" . "probes/sunset/probe-typed-input.lsp")
+   ("probe" . "probes/sunset/probe-typed-input-2.lsp")))
+
+(register-dialect-warning
  :tag "edit-option"
  :title "The options of the editing and the dimension commands that the products take otherwise"
  :kind :vendor-divergence

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.35
+#+VERSION: 0.14.36
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -66824,8 +66824,9 @@ Host-interaction-specific; point representation remains ordinary list data.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [getpoint (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/PLK/AutoCAD-LT-AutoLISP-Reference/files/GUID-445F32F0-8A9D-4E1D-976F-DE87CC5267D0.htm)
@@ -66834,20 +66835,27 @@ Host-interaction-specific; point representation remains ordinary list data.
 - Autodesk documents that if `pt` is present as a point, the host draws a rubber-band line from that point to the current crosshair position.
 - Autodesk documents that the user cannot respond with another AutoLISP expression.
 
+*** Measured behaviour
+- Coordinates are `x,y` or `x,y,z`; `d<a` is polar, `d<a,z` cylindrical and
+  `d<a<b` spherical. `@` before any of them makes the point relative to `pt`,
+  or to LASTPOINT without `pt`; `*` before the numbers has them in the world,
+  not in the current UCS.
+- Without a z the point gets the elevation; for `d<a` and `*x,y` only BricsCAD
+  does so.
+- `@*x,y` is taken by AutoCAD only.
+- Feet and inches are read by BricsCAD always, by AutoCAD when LUNITS is 3 or
+  4.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this point through the
-graphical drawing editor: a command-line prompt combined with
-pointer/keyboard interaction in the drawing window (implicitly a GUI).
-clautolisp has no drawing editor — it writes the prompt to the standard
-output and reads the answer as one line of text from the standard input
-(a TUI interaction). Interactively this is the REPL's terminal; for
-scripted, deterministic runs it is the file attached with ~--mock-input~.
-A live CAD host, when connected, restores the native GUI behavior. On the
-TUI the point is typed as whitespace-separated coordinates — `X Y` or
-`X Y Z`; a 2D entry gets Z = 0.0. There is no crosshair, rubber-band
-line, or direct-distance entry; invalid input returns ~nil~ rather than
-re-prompting.
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~. There is no
+crosshair, no rubber-band line and no direct distance entry.
 
 #+LATEX: \newpage
 
@@ -67680,11 +67688,25 @@ This is a standard bridge between interactive selection and Lisp data.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [entsel (AutoLISP)](https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-AutoLISP-Reference/files/GUID-9D4CF74D-8B8B-4D66-A952-564AFBA254E7.htm)
+
+*** Measured behaviour
+- An empty line returns `nil` and sets ERRNO to 52; a pick where there is
+  nothing returns `nil` and sets it to 7.
+- LASTPOINT becomes the point of the pick on BricsCAD only.
+
+*** clautolisp
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+The point of the pick is typed; the entity whose outline is within the pick
+box is taken. The end of the input returns ~nil~.
 
 #+LATEX: \newpage
 
@@ -68319,8 +68341,9 @@ Part of the standard user-input family and closely related to angle conversion f
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [getangle (AutoLISP)](https://help.autodesk.com/cloudhelp/2022/ENU/AutoCAD-AutoLISP-Reference/files/GUID-947F34FA-5E58-4C7C-A169-556D4B8E2208.htm)
@@ -68330,30 +68353,28 @@ Part of the standard user-input family and closely related to angle conversion f
 - Autodesk documents that zero direction is ANGBASE, with positive angles increasing counterclockwise.
 - Autodesk documents that the user cannot respond with another AutoLISP expression.
 
+*** Measured behaviour
+- A bare number is in the units of AUNITS: degrees by default, not radians.
+  The suffixes `d`, `g` and `r` give degrees, grads and radians whatever
+  AUNITS is; `45d30'15"` and `N45d30'E` are read too.
+- The number of `N45E` is in the units of AUNITS on AutoCAD, in degrees on
+  BricsCAD.
+- ANGDIR gives the direction in which the angle turns.
+- A typed number does not count ANGBASE, which `getorient` adds; a direction
+  as `N45E` is given from ANGBASE.
+- With ANGDIR 1, a typed 0 gives 2 pi on BricsCAD, 0.0 on AutoCAD.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this angle through the
-graphical drawing editor: a command-line prompt combined with
-pointer/keyboard interaction in the drawing window (implicitly a GUI).
-clautolisp has no drawing editor — it writes the prompt to the standard
-output and reads the answer as one line of text from the standard input
-(a TUI interaction). Interactively this is the REPL's terminal; for
-scripted, deterministic runs it is the file attached with ~--mock-input~.
-A live CAD host, when connected, restores the native GUI behavior.
-
-On the TUI the angle is typed as text and returned in radians. Accepted
-forms:
-- a bare number — taken as radians (e.g. `0.5`);
-- degrees — `deg` / `degree` / `degrees` (e.g. `45 deg`, `45.3321 degree`);
-- degrees-minutes-seconds — `'` for minutes and `"` for seconds, summed
-  with the degrees, markers accepted in any order (e.g. `43 deg 23' 15"`);
-- radians — `rd` / `rad` / `radian` / `radians`, where the magnitude may
-  be an integer, a decimal, or a rational (`a/b`) and may be multiplied
-  by `pi` (e.g. `2.34 rd`, `pi rd`, `2pi rd`, `4/3 pi rd`, `-3/2 pi rd`).
-
-Unrecognized text returns ~nil~ rather than re-prompting. (Angles are
-parsed textually; the optional base point `pt` is accepted but not
-used to derive the angle graphically on the TUI.)
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~. clautolisp
+also reads forms of its own, which the products refuse: `45 deg`, `43 deg 23'
+15"`, `2.34 rd`, `pi rd`, `4/3 pi rd`.
 
 #+LATEX: \newpage
 
@@ -68394,8 +68415,9 @@ Part of the standard user-input family.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [getdist (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/JPN/AutoCAD-LT-AutoLISP-Reference/files/GUID-7D381B2A-79AA-4133-9C96-3DA63F8D8632.htm)
@@ -68405,18 +68427,24 @@ Part of the standard user-input family.
 - Autodesk documents that the user cannot respond with another AutoLISP expression.
 - Autodesk documents that the result is always a real, even when the user enters values in architectural units.
 
+*** Measured behaviour
+- The answer is a number, or a point: the distance is then the one from `pt`,
+  or from a second point that is asked for.
+- Feet and inches are read by BricsCAD always, by AutoCAD when LUNITS is 3 or
+  4.
+- With bit 64 of `initget` the distance is the one in the plane; AutoCAD then
+  refuses a point given with a z.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this distance through
-the graphical drawing editor: a command-line prompt combined with
-pointer/keyboard interaction in the drawing window (implicitly a GUI).
-clautolisp has no drawing editor — it writes the prompt to the standard
-output and reads the answer as one line of text from the standard input
-(a TUI interaction). Interactively this is the REPL's terminal; for
-scripted, deterministic runs it is the file attached with ~--mock-input~.
-A live CAD host, when connected, restores the native GUI behavior. On the
-TUI a distance is typed as a single real number; picking two points is
-not available. Invalid input returns ~nil~ rather than re-prompting.
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~. There is no
+pointer to show two points with; they can be typed.
 
 #+LATEX: \newpage
 
@@ -68450,8 +68478,9 @@ Invalid input, cancel, or interactive state errors are host-dependent.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [getint (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/FRA/AutoCAD-LT-AutoLISP-Reference/files/GUID-18D6FF0F-B1DF-447D-BC6C-A46C933EF78B.htm)
@@ -68461,17 +68490,19 @@ Invalid input, cancel, or interactive state errors are host-dependent.
 - Autodesk documents that invalid non-integer input causes a retry prompt with a diagnostic message.
 - Autodesk documents that the user cannot respond with another AutoLISP expression.
 
+*** Measured behaviour
+- The answer is an integer from -32768 to 32767; one outside this range, or a
+  real, is asked again.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this integer through
-the graphical drawing editor's command line (implicitly a GUI).
-clautolisp has no drawing editor — it writes the prompt to the standard
-output and reads the answer as one line of text from the standard input
-(a TUI interaction). Interactively this is the REPL's terminal; for
-scripted, deterministic runs it is the file attached with ~--mock-input~.
-A live CAD host, when connected, restores the native GUI behavior. On the
-TUI the line must parse as an integer; non-integer input returns ~nil~
-rather than issuing the GUI host's retry prompt.
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~.
 
 #+LATEX: \newpage
 
@@ -68505,8 +68536,9 @@ This function is an important bridge between textual/numeric input and the host'
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [getreal (AutoLISP)](https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-MAC-AutoLISP-Reference/files/GUID-503BBE86-9B22-456A-8883-1B5F5832B7E0.htm)
@@ -68514,17 +68546,19 @@ This function is an important bridge between textual/numeric input and the host'
 *** Notes
 - Autodesk documents that the user cannot respond with another AutoLISP expression.
 
+*** Measured behaviour
+- The answer is an integer, a real or a fraction.
+- Feet and inches are refused by AutoCAD and read by BricsCAD.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this real through the
-graphical drawing editor's command line (implicitly a GUI). clautolisp
-has no drawing editor — it writes the prompt to the standard output and
-reads the answer as one line of text from the standard input (a TUI
-interaction). Interactively this is the REPL's terminal; for scripted,
-deterministic runs it is the file attached with ~--mock-input~. A live
-CAD host, when connected, restores the native GUI behavior. On the TUI
-the line is read as a real number; input that is not a number returns
-~nil~ rather than re-prompting.
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~.
 
 #+LATEX: \newpage
 
@@ -68561,8 +68595,9 @@ Closely tied to `initget`.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [getkword (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-LT-AutoLISP-Reference/files/GUID-9F940144-0D7B-4DA1-BF50-BBF8FB8DFF21.htm)
@@ -68573,19 +68608,18 @@ Closely tied to `initget`.
 - Autodesk documents that invalid keyword input causes a warning and a re-prompt.
 - Autodesk documents that the user cannot respond with another AutoLISP expression.
 
+*** Measured behaviour
+- The answer is a keyword of `initget`, or its abbreviation; see `initget`.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this keyword through
-the graphical drawing editor's command line (implicitly a GUI).
-clautolisp has no drawing editor — it writes the prompt to the standard
-output and reads the answer as one line of text from the standard input
-(a TUI interaction). Interactively this is the REPL's terminal; for
-scripted, deterministic runs it is the file attached with ~--mock-input~.
-A live CAD host, when connected, restores the native GUI behavior. On the
-TUI the typed line is matched against the keywords set by the preceding
-`initget`; a non-matching entry returns ~nil~ rather than warning and
-re-prompting, and (as documented) `getkword` returns ~nil~ when no
-`initget` established keywords.
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~.
 
 #+LATEX: \newpage
 
@@ -68623,8 +68657,9 @@ This function is foundational for structured user-input workflows.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [initget (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/HUN/AutoCAD-LT-AutoLISP-Reference/files/GUID-9ED8841B-5C1D-4B3F-9F3B-84A4408A6BBF.htm)
@@ -68634,6 +68669,18 @@ This function is foundational for structured user-input workflows.
 - Autodesk documents that the constraints and keywords apply only to the next user-input call and are then discarded.
 - Autodesk documents that keywords are honored by `getint`, `getreal`, `getdist`, `getangle`, `getorient`, `getpoint`, `getcorner`, `getkword`, `entsel`, `nentsel`, and `nentselp`, but not by `getstring`.
 - Autodesk documents that bits irrelevant to the next input function are ignored.
+
+*** Measured behaviour
+- A keyword is abbreviated by its capitals, or by a longer beginning that has
+  them. AutoCAD and BricsCAD V27 also take a shorter beginning that only one
+  keyword has; BricsCAD V25 does not.
+- The form `KEYWORD,KW`, with the abbreviation after a comma, is known to
+  BricsCAD only.
+- In `"A B _C D"` the answers A and B return C and D; `_C` can be typed also.
+- A value is read before a keyword: with bit 128 an answer that is neither is
+  returned as a string.
+- Bit 1 refuses the empty line, bit 2 zero, bit 4 negative numbers, bit 8
+  allows points outside the limits when LIMCHECK is 1.
 
 #+LATEX: \newpage
 
@@ -68667,8 +68714,9 @@ Point list or `nil`.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [About The Getxxx Functions (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/CHS/AutoCAD-MAC-AutoLisp/files/GUID-5D9F55C4-97FE-4FF1-81D2-C9F5905C2E25.htm)
@@ -68678,19 +68726,19 @@ Point list or `nil`.
 - Autodesk documents that `getcorner` obtains the opposite corner of a box.
 - Autodesk documents that it honors keywords established by `initget`.
 
+*** Measured behaviour
+- The point is typed as for `getpoint`.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this corner through the
-graphical drawing editor, rubber-banding a box from `pt` under pointer
-control (implicitly a GUI). clautolisp has no drawing editor — it writes
-the prompt to the standard output and reads the answer as one line of
-text from the standard input (a TUI interaction). Interactively this is
-the REPL's terminal; for scripted, deterministic runs it is the file
-attached with ~--mock-input~. A live CAD host, when connected, restores
-the native GUI behavior. On the TUI the opposite corner is typed as
-whitespace-separated coordinates — `X Y` or `X Y Z` (Z defaults to 0.0);
-the base point `pt` is accepted but no box is rubber-banded. Invalid
-input returns ~nil~ rather than re-prompting.
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~. No box is
+drawn from `pt`.
 
 #+LATEX: \newpage
 
@@ -68775,8 +68823,9 @@ Closely related to `getangle`, but documented separately.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [getorient (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4F8606DD-6453-4D01-84C6-EC8EEBBE2D1A.htm)
@@ -68786,20 +68835,20 @@ Closely related to `getangle`, but documented separately.
 - Autodesk documents that the user cannot respond with another AutoLISP expression.
 - Autodesk explicitly distinguishes `getorient` from `getangle`: `getorient` is for an absolute orientation, `getangle` for a rotation amount.
 
+*** Measured behaviour
+- The angle is typed as for `getangle`; ANGBASE is added to it.
+- An answer the prompt does not take is asked again; `nil` is returned for an
+  empty line, unless bit 1 of `initget` forbids it.
+
 *** clautolisp
-clautolisp implementation deviation — not part of the normative
-specification above. AutoCAD and BricsCAD collect this orientation
-through the graphical drawing editor (implicitly a GUI). clautolisp has
-no drawing editor — it writes the prompt to the standard output and reads
-the answer as one line of text from the standard input (a TUI
-interaction). Interactively this is the REPL's terminal; for scripted,
-deterministic runs it is the file attached with ~--mock-input~. A live
-CAD host, when connected, restores the native GUI behavior. On the TUI
-the orientation is typed as text and returned in radians, using exactly
-the same angle syntax as `getangle` (bare number = radians; `deg` /
-`degree(s)`; degrees-minutes-seconds with `'` and `"`; `rd` / `rad` /
-`radian(s)` with an optional `pi` factor — e.g. `90 deg`, `pi rd`,
-`4/3 pi rd`). Unrecognized text returns ~nil~.
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+What is typed is read as the products read it (see "Measured behaviour"); what
+they refuse is asked again. The end of the input returns ~nil~. clautolisp
+also reads forms of its own, which the products refuse: `45 deg`, `43 deg 23'
+15"`, `2.34 rd`, `pi rd`, `4/3 pi rd`.
 
 #+LATEX: \newpage
 
@@ -68838,8 +68887,9 @@ Nested-selection semantics are host-specific and more complex than `entsel`.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [nentsel (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/CHS/AutoCAD-LT-AutoLISP-Reference/files/GUID-A7AC0917-66CE-4BAA-BBAF-D49F8ADB26B1.htm)
@@ -68849,6 +68899,22 @@ Nested-selection semantics are host-specific and more complex than `entsel`.
 - Autodesk documents that `nentsel` ignores the current object-snap mode unless the user explicitly requests it.
 - Autodesk documents that `nentsel` honors keywords established by `initget`.
 - Autodesk documents that for 3D polylines, the returned subentity is the starting vertex of the picked segment, never the `SEQEND` subentity.
+
+*** Measured behaviour
+- For an entity in a block the third element is the matrix from the block to
+  the world, four rows of three numbers (the last is the translation), and the
+  fourth lists the inserts, the innermost first.
+- An attribute returns its own name, and an old polyline the vertex where the
+  picked segment starts, both without a matrix.
+- An empty line sets ERRNO to 52, a miss to 7.
+
+*** clautolisp
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+The point of the pick is typed; the entity whose outline is within the pick
+box is taken. The end of the input returns ~nil~.
 
 #+LATEX: \newpage
 
@@ -68885,8 +68951,9 @@ Nested-selection and subentity semantics vary across host capabilities.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022 (fr_FR, window): present, measured with typed answers (2026-12-24).
+- BricsCAD V25.2 and V27 (Windows): present, measured with typed answers (2026-12-24).
+- Status: common; the differences are under "Measured behaviour".
 
 *** Source Notes
 - [nentselp (AutoLISP)](https://help.autodesk.com/cloudhelp/2022/JPN/AutoCAD-MAC-AutoLISP-Reference/files/GUID-5CE182FE-6455-4C62-B953-B1CA441455C1.htm)
@@ -68896,6 +68963,18 @@ Nested-selection and subentity semantics vary across host capabilities.
 - Autodesk documents that `nentselp` can operate without user input when `pt` is supplied.
 - Autodesk documents that `nentselp` and `nentsel` return subentity names rather than complex-entity headers when a complex object is selected.
 - Current Autodesk documentation marks `nentselp` as supported on Windows and macOS.
+
+*** Measured behaviour
+- The matrix is four rows of four numbers, with the translation in the last
+  column.
+- A miss with `pt` sets ERRNO to 7 on AutoCAD, and leaves it on BricsCAD.
+
+*** clautolisp
+clautolisp implementation deviation, not part of the normative specification
+above. The products take the answer in the drawing window; clautolisp without
+a graphical host writes the prompt to the standard output and reads one line
+from the standard input, or from the file given with ~--mock-input~.
+Given `pt`, nothing is asked; otherwise the point of the pick is typed.
 
 #+LATEX: \newpage
 

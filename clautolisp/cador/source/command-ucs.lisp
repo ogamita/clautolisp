@@ -89,7 +89,10 @@
                              (if (and (string= name "") (not world) (%bricscad-p)) "*NO NAME*" name))
     ;; the points of this command that follow are in the new one
     (setf *command-ucs* (and (not world) frame))
-    (clrhash *command-points*)))
+    (clrhash *command-points*)
+    ;; (measured in the model; the documents say that it does nothing in a sheet)
+    (when (and (eql 1 (%sysvar-value host "UCSFOLLOW" 0)) (%in-model-space-p host))
+      (%look-from-above host frame))))
 
 (defun %change-ucs (host origin x y &optional (name ""))
   "Make ORIGIN, X, Y the current UCS; UCS Previous and VL-UCS-PREVIOUS go back."
@@ -165,7 +168,16 @@
     (when (and row (not (and (%bricscad-p) (%command-option-p token "f" "r"))))
       (destructuring-bind (spellings name x y) row
         (declare (ignore spellings))
-        (%change-ucs host (list 0.0d0 0.0d0 0.0d0) (%3d x) (%3d y) (if (%bricscad-p) "" name))))))
+        ;; AutoCAD has them of the UCS of UCSBASE
+        (let ((base (let ((name (%getvar-string host "UCSBASE" "")))
+                      (and (cador-find-table-record host :ucs name) name))))
+          (when base
+            (%report-drawing-option "UCS orthoGraphic while UCSBASE names a UCS" "goes from that UCS" "goes from the world"))
+          (if (and base (not (%bricscad-p)))
+              (multiple-value-bind (origin base-x base-y) (%ucs-axes host base)
+                (let ((motion (%frame-motion (list (%3d origin) (%3d base-x) (%3d base-y)))))
+                  (%change-ucs host (%3d origin) (%move-vector motion (%3d x)) (%move-vector motion (%3d y)) name)))
+              (%change-ucs host (list 0.0d0 0.0d0 0.0d0) (%3d x) (%3d y) (if (%bricscad-p) "" name))))))))
 
 ;;; --- The command ---------------------------------------------------------------------------
 
@@ -192,7 +204,7 @@
         (host-set-derived-sysvar host "UCSNAME" "")))))
 
 (defun %cmd-ucs (host tokens)
-  "UCS: World, Origin (Move), X, Y, Z, 3point, ZAxis, OBject (Entity), View, Previous, orthoGraphic,
+  "UCS: Apply (nothing to do), World, Origin (Move), X, Y, Z, 3point, ZAxis, OBject (Entity), View, Previous, orthoGraphic,
 NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one beside it."
   (destructuring-bind (origin x y) (%ucs-frame host)
     (let ((z (%cross-product x y)) (token (first tokens)))
@@ -267,6 +279,8 @@ NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one besi
               (let ((axes (%plane-axes (%vunit (%3d (%sysvar-value host "VIEWDIR" '(0 0 1)))))))
                 (%change-ucs host origin (first axes) (second axes))))
              ((option-p "p" "previous") (%previous-ucs host))
+             ;; the model has one viewport here, which has the current UCS
+             ((option-p "a" "apply") (when tokens (pop tokens)))
              ((option-p "g" "orthographic") (%ucs-orthographic host (pop tokens)))
              (t
               (when (option-p "na" "named") (setf token (pop tokens)))
