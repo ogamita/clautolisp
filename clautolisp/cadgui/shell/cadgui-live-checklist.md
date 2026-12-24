@@ -50,9 +50,38 @@ runtime ASDF lookup of `clautolisp/drawing` threw in the registry-less frozen
 image and the MDI driver never started; fixed, see
 `issues/closed/deferred-cadgui-shell-rebuild-revalidation.issue`.)
 
-The remaining rows -- the ghost rubber-band *following the cursor* mid-read
-(G.3), grip glyph crispness (N), live vertex-drag (O) -- still want their own
-scripted-click + screenshot assertions under the WM.
+**Rows G/N/O/X verified live under Window Maker (clautolisp 2.5.253,
+2026-12-24).** Driven by xdotool over the real `--mdi` shell on Xvfb + Window
+Maker, with the canvas world->screen transform `sx = 231 + wx*12.85`,
+`sy = 291 - wy*12.85` (doc A placed top-left). Screenshots under
+`$CLAUDE_JOB_DIR/tmp/byeye/`:
+
+- **Row G (crosshair + ghost preview) -- PASS.** The toolbar "Line" action
+  (`:draw-line`, the form that sets `*cadgui-preview* (list "SEGMENT" p0)` --
+  NOT a raw `(command "LINE" (getpoint)(getpoint))`, which publishes no ghost).
+  G.2: a dashed orange crosshair tracks the cursor and the floating prompt reads
+  the command's own "Specify first point:" / "Specify next point:". G.3: after
+  the first click a **blue dashed rubber-band segment** grows from the first
+  point to the cursor. G.4: the second click commits a solid line and the
+  crosshair/ghost vanish (`after-command: 1 entities` / `publish: 1 prims`).
+- **Row N (selection grips) -- PASS.** Pick-first a line -> **square** grips at
+  its two endpoints and midpoint; pick-first a circle -> a **square** centre
+  grip and four **diamond** quadrant grips; a click on empty space clears all
+  grips (no stale grips).
+- **Row O (polyline vertex + midpoint grips, live drag) -- PASS.** An open
+  3-segment LWPOLYLINE (PLINE) selected shows **square** grips at the four
+  vertices and **triangle** grips at the three segment midpoints. Press-drag-
+  release of a vertex grip (the idle hot-grip grab path, `gripDragging`) drags
+  it live with a **dashed orange rubber-band** and a hot (orange) grip; on
+  release the two incident segments follow (`CLAL-GRIPEDIT 3,1 ->
+  3.11,-5.33`), the midpoint grips re-centre, and the entity stays a single
+  LWPOLYLINE (`after-command: 1 entities`) -- no flicker or stray geometry.
+- **Row X (crash-1 interactive timing) -- PASS on Linux.** A line in doc A then
+  two lines in doc B via toolbar + canvas clicks: all three commit (doc A = 1,
+  doc B = 2 entities), the shell stays alive, and the log has no "invalid or
+  protected memory" / "outermost toplevel" / segfault. The original crash was
+  macOS-specific (document-thread C stack, fixed 2.5.18); re-run this row on
+  macOS after any document-thread or ECL-version change, per the row note below.
 
 ## Build and launch (per platform)
 

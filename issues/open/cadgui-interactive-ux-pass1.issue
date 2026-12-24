@@ -408,3 +408,25 @@ Still open: the remaining by-eye rows (ghost rubber-band following the cursor
 mid-read G.3, grip glyph crispness N, live vertex-drag O) want their own
 scripted-click + screenshot assertions; and running the headless self-test suite
 against the frozen lib in CI.
+
+* Update 2026-12-24 (clautolisp 2.5.253) -- live-only rows G/N/O/X verified under Window Maker
+
+The by-eye rows that the headless self-tests cannot cover (on-screen appearance
+and interactive timing) are now driven and screenshot-verified over the real
+--mdi shell on Xvfb + Window Maker (recipe + evidence in
+cadgui/shell/cadgui-live-checklist.md):
+
+- G (crosshair + ghost preview): PASS -- dashed crosshair tracks, command-own
+  prompt text, blue dashed ghost rubber-band from the first point to the cursor
+  (toolbar :draw-line path), commit to a solid line.
+- N (selection grips): PASS -- line: square endpoint + midpoint grips; circle:
+  square centre + four diamond quadrant grips; empty click clears them.
+- O (polyline grips + live vertex-drag): PASS -- vertex squares + midpoint
+  triangles; press-drag-release moves the vertex live (orange rubber-band + hot
+  grip), incident segments follow on release (CLAL-GRIPEDIT), stays one entity.
+- X (crash-1 interactive timing): PASS on Linux -- line in A, two in B, no crash;
+  the macOS-specific crash path still wants a macOS re-run after thread/ECL changes.
+
+That closes out the live matrix rows for Linux. Remaining pass1 tails are the
+non-draw by-eye polish (G.3 ghost crispness nits, grip glyph AA across platforms,
+trace-console follow MINOR 2) and the macOS/Windows re-runs of the same rows.
