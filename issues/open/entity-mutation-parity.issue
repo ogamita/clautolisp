@@ -137,7 +137,7 @@ Types outside the 21 above are accepted PERMISSIVELY by ENTMAKE/ENTMAKEX
 (pass-through, no validation) so no client is blocked, and are tracked
 for full modelling by:
 
-  - entity-family-annotation.issue          DIMENSION, LEADER, MLEADER,
+  - ../closed/entity-family-annotation.issue DIMENSION, LEADER, MLEADER,
                                              TOLERANCE, MLINE, MTEXT-adv
   - entity-family-hatch-image-boundary.issue HATCH/MPOLYGON, WIPEOUT,
                                              IMAGE, OLE2FRAME

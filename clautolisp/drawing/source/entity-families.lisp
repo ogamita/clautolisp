@@ -154,11 +154,11 @@ A type here without a family is accepted unchanged, as before.")
     :subclasses '("AcDbEllipse")
     :since-r13-p t)                    ; R13 — AutoCAD demands the AcDb markers
   (register-entity-family "RAY"
-    :required '(10 11)                 ; 10 base point, 11 unit direction
+    :required '()                      ; 10 base point, 11 unit direction: filled in
     :subclasses '("AcDbRay")
     :since-r13-p t)                    ; R13
   (register-entity-family "XLINE"
-    :required '(10 11)                 ; 10 base point, 11 unit direction
+    :required '()                      ; 10 base point, 11 unit direction: filled in
     :subclasses '("AcDbXline")
     :since-r13-p t)                    ; R13
   ;; --- Polylines ---
@@ -572,11 +572,23 @@ instead.")
 (defparameter *marker-only-types*
   '(("LEADER" "AcDbEntity" "AcDbLeader")
     ("TOLERANCE" "AcDbEntity" "AcDbFcf")
-    ("HATCH" "AcDbEntity" "AcDbHatch"))
+    ("HATCH" "AcDbEntity" "AcDbHatch")
+    ("MLINE" "AcDbEntity" "AcDbMline"))
   "Types without an entity family (their required groups and ENTGET layout
 are not modelled) whose markers AutoCAD demands all the same: AutoCAD 2022
 refuses them unless both are there, BricsCAD V25 / V27 accept them bare
 (measured 2026-12-22).")
+
+(defun dimension-class-markers (flags)
+  "The markers of a DIMENSION with FLAGS in its group 70, that of its class last."
+  (case (logand 15 (if (integerp flags) flags 0))
+    (1 '("AcDbAlignedDimension"))
+    (2 '("AcDb2LineAngularDimension"))
+    (3 '("AcDbDiametricDimension"))
+    (4 '("AcDbRadialDimension"))
+    (5 '("AcDb3PointAngularDimension"))
+    (6 '("AcDbOrdinateDimension"))
+    (t '("AcDbAlignedDimension" "AcDbRotatedDimension"))))
 
 (defun entity-dxf-missing-markers (data)
   "For AutoCAD's R13+ subclass-marker contract: the list of expected
@@ -590,6 +602,10 @@ per the active dialect)."
          (family (and type (find-entity-family type))))
     (remove-if (lambda (m) (%marker-present-p data m))
                (cond ((null type) '())
+                     ((string-equal type "DIMENSION")
+                      (list* "AcDbEntity" "AcDbDimension"
+                             (dimension-class-markers
+                              (cdr (find 70 data :key (lambda (pair) (and (consp pair) (car pair))))))))
                      ((null family)
                       (rest (assoc type *marker-only-types* :test #'string-equal)))
                      ((entity-family-since-r13-p family)

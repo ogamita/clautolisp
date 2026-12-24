@@ -636,7 +636,7 @@ an object a dictionary owns."
   (and (consp pair) (%group-code-integer (car pair))))
 
 (defparameter *entget-types-as-stored*
-  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "TOLERANCE")
+  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "TOLERANCE" "MLINE")
   "Types without an entity family listed with the common groups first, then as they are
 stored: they have several classes, or codes that repeat (2026-12-23, both products,
 probe-activex-step2d.lsp and -step2e.lsp).")
@@ -2151,6 +2151,17 @@ product writes it. Other DATA as it is. (probe-multiline-styles*.lsp)"
              data)))
       (t data))))
 
+(defun %layered-type-p (type)
+  "Whether ENTMAKE puts an entity of the TYPE on the current layer when the data have no group 8."
+  (let ((family (and type (clautolisp.drawing:find-entity-family type))))
+    (if family
+        (and (clautolisp.drawing:entity-family-graphical-p family)
+             (not (clautolisp.drawing:entity-family-subentity-p family)))
+        (and (member type '("DIMENSION" "LEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION"
+                            "LARGE_RADIAL_DIMENSION")
+                     :test #'equalp)
+             t))))
+
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
 DATA against the entity-family registry (clautolisp.drawing), add the
@@ -2213,6 +2224,18 @@ and bricscad additionally warn."
           ;; ERRNO 1206, "no such class" (AutoCAD 2022, 2026-12-22)
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
           (return-from %host-add-entity (values nil nil)))))
+    (when (and (member operator-name '(entmake entmakex)) (not (%data-has-code-p pure 8))
+               (%layered-type-p (%data-type-string pure)))
+      (setf pure (append pure (list (cons 8 (%current-layer-name host))))))
+    (when (member operator-name '(entmake entmakex))
+      ;; both products: a DIMENSION needs its type, an MLINE its style
+      (let ((needed (cdr (assoc (%data-type-string pure) '(("DIMENSION" . 70) ("MLINE" . 2))
+                                :test #'equalp))))
+        (when (and needed (not (%data-has-code-p pure needed)))
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :missing-group)
+          (return-from %host-add-entity (values nil nil))))
+      (setf pure (or (%with-annotation-groups host pure)
+                     (return-from %host-add-entity (values nil nil)))))
     (multiple-value-bind (normalised reason failure)
         (clautolisp.drawing:validate-entity-dxf (%with-header-widths host pure))
       (declare (ignore reason))
@@ -3104,6 +3127,8 @@ XData cell if any (see above)."
     (let ((old (safe-find-entity drawing handle)))
       (when old
         (setf pure (%entmod-merged-groups old (%normalise-mtext-direction host pure old)))
+        (when (equalp "DIMENSION" (%data-type-string pure))
+          (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
         (%ensure-entity-layer host pure)))
     (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))
