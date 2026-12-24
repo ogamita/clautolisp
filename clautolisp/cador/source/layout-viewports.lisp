@@ -133,16 +133,18 @@ Without a page, that which the products give it: A4 or Letter, lying."
             (values low high)
             (values (limit "LIMMIN") (limit "LIMMAX")))))))
 
+(defun %viewport-margin (host width)
+  "What AutoCAD leaves around the extents in a viewport of that WIDTH: 6 pixels of its window."
+  (let ((pixels (max 16 (* (%num width) (/ *window-pixels* *sheet-margin*
+                                           (second (%page host (%last-paper-layout host))))))))
+    (/ pixels (- pixels 6))))
+
 (defun %fitted-view (host width height)
   "The centre and the height of the view of a viewport WIDTH by HEIGHT that shows the whole model: with 2 % more
 on BricsCAD, with 6 pixels of its window on AutoCAD."
   (multiple-value-bind (low high) (%model-box host)
     (let* ((w (- (first high) (first low))) (h (- (second high) (second low)))
-           (margin (if (%bricscad-p)
-                       1.02d0
-                       (let ((pixels (max 16 (* width (/ *window-pixels* *sheet-margin*
-                                                         (second (%page host (%last-paper-layout host))))))))
-                         (/ pixels (- pixels 6))))))
+           (margin (if (%bricscad-p) 1.02d0 (%viewport-margin host width))))
       (values (list (/ (+ (first low) (first high)) 2) (/ (+ (second low) (second high)) 2) 0.0d0)
               (* margin (max h (* w (/ height width))))))))
 

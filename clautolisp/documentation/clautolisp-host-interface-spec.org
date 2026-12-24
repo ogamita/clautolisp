@@ -495,10 +495,10 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.111) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=]: the engine runs 146 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+*As built* (clautolisp 2.6.112) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=]: the engine runs 148 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -ARRAY, -ATTDEF, -BLOCK, -BOUNDARY, -COLOR, -DIMSTYLE, -GROUP, -HATCH, -HATCHEDIT, -INSERT, -LAYER,
--LAYOUT, -LINETYPE, -MTEXT, -OSNAP, -OVERKILL, -PURGE, -RENAME, -STYLE, -TEXT, -VIEW, -VPORTS, 3DARRAY,
+-LAYOUT, -LINETYPE, -MTEXT, -OSNAP, -OVERKILL, -PAN, -PURGE, -RENAME, -STYLE, -TEXT, -VIEW, -VPORTS, 3DARRAY,
 3DFACE, 3DMESH, 3DPOLY, 3DROTATE, ADDSELECTED, ALIGN, ARC, ARRAY, ARRAYPATH, ARRAYPOLAR, ARRAYRECT,
 ATTDEF, BASE, BLOCK, BOUNDARY, BREAK, CHAMFER, CHANGE, CHPROP, CHSPACE, CIRCLE, CLOSE, CLOSEALL, COLOR,
 CONVERTPOLY, COPY, CUILOAD, DIMALIGNED, DIMANGULAR, DIMARC, DIMBASELINE, DIMCENTER, DIMCONTINUE,
@@ -509,11 +509,11 @@ LINETYPE, MATCHPROP, MEASURE, MENULOAD, MIRROR, MLINE, MOVE, MSPACE, MTEXT, MVIE
 OVERKILL, PEDIT, PLINE, POINT, POLYGON, PSPACE, PURGE, QSAVE, RAY, RECTANG, REDRAW, REDRAWALL, REGEN,
 REGENALL, RENAME, REVERSE, ROTATE, ROTATE3D, SAVE, SAVEAS, SCALE, SETBYLAYER, SETVAR, SNAP, SOLID,
 SPLINE, SPLINEDIT, STRETCH, STYLE, TEXT, TEXTSCR, TRACE, TRIM, U, UCS, UNDO, UNGROUP, WIPEOUT,
-XLINE, XPLODE (and the name of any writable system variable) -- and accepts 23 as recognised no-ops (no effect
+XLINE, XPLODE, ZOOM (and the name of any writable system variable) -- and accepts 22 as recognised no-ops (no effect
 headless) -- -PDFIMPORT, ARRAYCLASSIC, BROWSER, CDORDER, CLIPIT, DRAWORDER, GEOMAPIMAGE,
 GEOMAPIMAGEUPDATE, GRADIENT, HATCHTOBACK, IMAGEADJUST, IMAGECLIP, IMAGEEDIT,
 MLSTYLE, PDFCLIP, POINTCLOUDCROP, PROPERTIES, SHELL, SKETCH, SUPERHATCH,
-TEXTTOFRONT, TRANSPARENCY, ZOOM. It strips the =.= and =_= prefixes
+TEXTTOFRONT, TRANSPARENCY. It strips the =.= and =_= prefixes
 and keeps =-=. An *unknown* command, or an engine command that fails, stops the
 interpretation of the remaining tokens without signalling -- a program that
 drives many commands still runs where only some exist -- and leaves a

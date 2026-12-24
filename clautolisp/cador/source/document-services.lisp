@@ -192,11 +192,27 @@ AutoCAD and ignored on BricsCAD."
 (defparameter *zoom-aspect* 4/3
   "The width of the window the Zoom methods suppose, for a height of 1.")
 
+(defun %current-view-viewport (host)
+  "The viewport of a paper layout through which the model is seen now, or NIL."
+  (and (eql 0 (cador-tilemode host))
+       (let ((current (first (funcall '%shown-viewports host))))
+         (and current (not (funcall '%sheet-p current)) current))))
+
+(defun %window-aspect (host)
+  "The width of what is seen, for a height of 1."
+  (let ((viewport (%current-view-viewport host)))
+    (if viewport
+        (/ (%num (%entity-group-value viewport 40)) (%num (%entity-group-value viewport 41)))
+        *zoom-aspect*)))
+
 (defun %view (host)
-  "The centre (X Y) and the height of the view."
-  (values (let ((centre (host-getvar host "VIEWCTR")))
-            (list (coerce (first centre) 'double-float) (coerce (second centre) 'double-float)))
-          (coerce (host-getvar host "VIEWSIZE") 'double-float)))
+  "The centre (X Y) and the height of the view; that of the limits when there was none yet."
+  (let ((centre (host-getvar host "VIEWCTR")) (height (%num (host-getvar host "VIEWSIZE"))))
+    (if (plusp height)
+        (values (list (%num (first centre)) (%num (second centre))) height)
+        (let ((low (host-getvar host "LIMMIN")) (high (host-getvar host "LIMMAX")))
+          (values (list (/ (+ (%num (first low)) (%num (first high))) 2) (/ (+ (%num (second low)) (%num (second high))) 2))
+                  (max 1d-9 (abs (- (%num (second high)) (%num (second low))))))))))
 
 (defun %store-view (host centre height)
   (flet ((store (name value)
@@ -206,6 +222,12 @@ AutoCAD and ignored on BricsCAD."
       (store "VIEWCTR" (list (first centre) (second centre) 0d0))
       (store "VIEWSIZE" height))))
 
+(defun %view-place (host)
+  "What is seen now: the model, the sheet or the viewport of a layout. Each has views of its own."
+  (if (eql 1 (cador-tilemode host))
+      :model
+      (let ((current (first (funcall '%shown-viewports host)))) (and current (entity-handle-id current)))))
+
 (defun %view-history (host)
   "The views ZoomPrevious goes back to, the last one first."
   (gethash "VIEW-HISTORY" (cador-live-collection-ids host)))
@@ -214,7 +236,7 @@ AutoCAD and ignored on BricsCAD."
   "Show HEIGHT drawing units around CENTRE, remembering the former view."
   (unless (plusp height) (%automation-error "Automation Error. Invalid argument: zoom ~A" height))
   (multiple-value-bind (old-centre old-height) (%view host)
-    (let ((history (cons (list old-centre old-height) (%view-history host))))
+    (let ((history (cons (list old-centre old-height (%view-place host)) (%view-history host))))
       (setf (gethash "VIEW-HISTORY" (cador-live-collection-ids host))
             (subseq history 0 (min 10 (length history))))))
   (%store-view host centre height)
@@ -224,23 +246,29 @@ AutoCAD and ignored on BricsCAD."
   "Show the box of the corners LOW and HIGH, its size times MARGIN."
   (destructuring-bind ((x0 y0 &rest z0) (x1 y1 &rest z1)) (list low high)
     (declare (ignore z0 z1))
-    (let ((height (* margin (max (abs (- y1 y0)) (/ (abs (- x1 x0)) *zoom-aspect*)))))
+    (let ((height (* margin (max (abs (- y1 y0)) (/ (abs (- x1 x0)) (%window-aspect host))))))
       (when (plusp height)
         (%set-view host (list (/ (+ x0 x1) 2d0) (/ (+ y0 y1) 2d0)) (coerce height 'double-float))))
     nil))
 
-(defun %zoom-margin ()
+(defun %zoom-margin (host)
   "What the products leave around the extents: 2% on BricsCAD, about 1% on AutoCAD."
-  (if (eq :bricscad (%current-product)) 1.02d0 1.01d0))
+  (let ((viewport (%current-view-viewport host)))
+    (cond ((eq :bricscad (%current-product)) 1.02d0)
+          (viewport (funcall '%viewport-margin host (%entity-group-value viewport 40)))
+          (t 1.01d0))))
 
 (defun %extents-corners (host)
   "The corners of what the drawing shows, or NIL when it is empty."
   (let ((low (host-getvar host "EXTMIN")) (high (host-getvar host "EXTMAX")))
     (and low high (<= (first low) (first high)) (list low high))))
 
+(defun %extents-or-limits (host)
+  (or (%extents-corners host) (list (host-getvar host "LIMMIN") (host-getvar host "LIMMAX"))))
+
 (defun %zoom-extents (host)
   (let ((extents (%extents-corners host)))
-    (when extents (%zoom-box host (first extents) (second extents) (%zoom-margin)))
+    (when extents (%zoom-box host (first extents) (second extents) (%zoom-margin host)))
     nil))
 
 (defun %zoom-all (host)
@@ -252,7 +280,7 @@ AutoCAD and ignored on BricsCAD."
           (%zoom-box host
                      (list (reduce #'min points :key #'first) (reduce #'min points :key #'second))
                      (list (reduce #'max points :key #'first) (reduce #'max points :key #'second))
-                     (%zoom-margin))))))
+                     (%zoom-margin host))))))
 
 (defun %zoom-scaled (host args)
   "ZoomScaled(Scale, Type): 0, absolute, is relative to the limits on AutoCAD, and to the
@@ -269,8 +297,11 @@ view on BricsCAD like 1 and 2."
                     scale)))))
 
 (defun %zoom-previous (host)
-  (let ((view (pop (gethash "VIEW-HISTORY" (cador-live-collection-ids host)))))
-    (when view (%store-view host (first view) (second view)))
+  (let ((view (find (%view-place host) (%view-history host) :key #'third :test #'equal)))
+    (when view
+      (setf (gethash "VIEW-HISTORY" (cador-live-collection-ids host))
+            (remove view (%view-history host) :test #'eq :count 1))
+      (%store-view host (first view) (second view)))
     nil))
 
 (defun %in-current-document (host function)
