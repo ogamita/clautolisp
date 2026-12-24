@@ -344,6 +344,14 @@ supplies the ename intern cache for the (-1 . ename) head."
                    (clautolisp.drawing:dictionary-data-sorted (entity-handle-data entity))
                    (entity-handle-data entity)))
          (ordinary (remove-if #'xdata-cell-p data))
+         ;; a group lists those of its entities that are there
+         (ordinary (if (eq :group (entity-handle-kind entity))
+                       (remove-if (lambda (pair)
+                                    (and (eql 340 (car pair)) (stringp (cdr pair))
+                                         (null (safe-find-entity (cador-active-drawing host)
+                                                                 (cdr pair)))))
+                                  ordinary)
+                       ordinary))
          (xdata-cell (find-if #'xdata-cell-p data))
          (names (%applist-names applist))
          (kept (and xdata-cell names
@@ -1130,6 +1138,9 @@ group when absent (the entmod convention)."
   (when (member (%data-type-string (entity-handle-data entity))
                 '("DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'equalp)
     (%dimension-on-layer host (entity-handle-data entity))))
+
+(defvar *command-copies* '()
+  "The (ENTITY . COPY) the running command made, the last first (command-group.lisp).")
 
 (defvar *pending-modified-entities* :immediate
   "While a command runs, the entities it changed (each signalled once when

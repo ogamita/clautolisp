@@ -1,0 +1,91 @@
+product BricsCAD 26.0 BricsCAD
+PICKSTYLE 1
+? create
+  CMDACTIVE 4
+create => (("PG1" ((300 . "text of it") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+? add
+  CMDACTIVE 4
+add => (("PG1" ((300 . "text of it") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+? add one that is in
+  CMDACTIVE 4
+add one that is in => (("PG1" ((300 . "text of it") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+? remove
+  CMDACTIVE 4
+remove => (("PG1" ((300 . "text of it") (70 . 0) (71 . 1) (340 . b) (340 . c) ) ) )
+? rename
+  CMDACTIVE 4
+rename => (("pg2" ((300 . "text of it") (70 . 0) (71 . 1) (340 . b) (340 . c) ) ) )
+? selectable no
+  CMDACTIVE 4
+selectable no => (("pg2" ((300 . "text of it") (70 . 0) (71 . 1) (340 . b) (340 . c) ) ) )
+? selectable yes
+  CMDACTIVE 4
+selectable yes => (("pg2" ((300 . "text of it") (70 . 0) (71 . 0) (340 . b) (340 . c) ) ) )
+? explode
+  CMDACTIVE 4
+explode => nil
+? create unnamed
+  CMDACTIVE 4
+create unnamed => (("*A1" ((300 . "") (70 . 1) (71 . 1) (340 . a) (340 . b) ) ) )
+? create the second unnamed
+  CMDACTIVE 4
+create the second unnamed => (("*A1" ((300 . "") (70 . 1) (71 . 1) (340 . a) (340 . b) ) ) ("*A2" ((300 . "x") (70 . 1) (71 . 1) (340 . c) (340 . d) ) ) )
+? create lower case
+  CMDACTIVE 4
+create lower case => (("LOW" ((300 . "") (70 . 0) (71 . 1) (340 . a) ) ) )
+? in two groups
+  CMDACTIVE 4
+in two groups => (("LOW" ((300 . "") (70 . 0) (71 . 1) (340 . a) ) ) ("TWO" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+? ungroup by name
+  CMDACTIVE 4
+ungroup by name => (("LOW" ((300 . "") (70 . 0) (71 . 1) (340 . a) ) ) )
+? ungroup of an unknown name
+  CMDACTIVE 4
+ungroup of an unknown name => (("LOW" ((300 . "") (70 . 0) (71 . 1) (340 . a) ) ) )
+? group
+  CMDACTIVE 5
+group => nil
+? group with a name
+  CMDACTIVE 1
+group with a name => nil
+? ungroup of an entity
+ungroup of an entity => nil
+? group with a name and a description
+  CMDACTIVE 1
+group with a name and a description => nil
+? before the move
+before the move => (("SEL" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+? move of a member
+move of a member => (("SEL" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+moved are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) )
+? move of a group by name
+move of a group by name => (("SEL" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+moved by name are => ((a (0 0 12 ) ) (b (0 10 12 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) )
+? copy of a member
+  CMDACTIVE 1
+copy of a member => (("*A3" ((300 . "") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("SEL" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+copied are => ((a (0 0 12 ) ) (b (0 10 12 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) (e5 (3 0 12 ) ) (e6 (3 10 12 ) ) )
+? move with PICKSTYLE 0
+move with PICKSTYLE 0 => (("*A3" ((300 . "") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("SEL" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+moved with PICKSTYLE 0 are => ((a (0 0 23 ) ) (b (0 10 12 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) (e5 (3 0 12 ) ) (e6 (3 10 12 ) ) )
+? copy of a group by name
+  CMDACTIVE 1
+copy of a group by name => (("*A3" ((300 . "") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("*A4" ((300 . "") (70 . 1) (71 . 1) (340 . e7) (340 . e8) ) ) ("SEL" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+copied by name are => ((a (0 0 23 ) ) (b (0 10 12 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) (e5 (3 0 12 ) ) (e6 (3 10 12 ) ) (e7 (6 0 23 ) ) (e8 (6 10 12 ) ) )
+? before the erase
+before the erase => (("ERA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+entdel of a member => (("ERA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . c) ) ) )
+and back => (("ERA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+? erase of a member
+erase of a member => (("ERA" ((300 . "") (70 . 0) (71 . 1) ) ) )
+left => (0 0 0 1 )
+? before the previous selection
+before the previous selection => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+ssget X => 1
+ssget W => nil
+ssget C => nil
+ssget point => 3
+? move of a selection set
+move of a selection set => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved as a set are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 5 ) ) (d (0 30 0 ) ) )
+DONE

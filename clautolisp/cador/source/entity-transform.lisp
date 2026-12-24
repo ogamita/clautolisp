@@ -578,7 +578,9 @@ they hear of the motion too, at the end of the command (measured for COPY)."
         (%move-entity host new motion :mirror-text mirror-text)
         (let ((*pending-modified-entities* '()))
           (%move-entity host new motion :mirror-text mirror-text)))
-    (unless in-command (%signal-entity-appended new entity))
+    (if in-command
+        (push (cons entity new) *command-copies*)
+        (%signal-entity-appended new entity))
     new))
 
 (defun %entity-translate (host entity dx dy dz)

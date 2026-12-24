@@ -238,7 +238,7 @@ NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one besi
                   (setf tokens (cddr tokens))
                   (unless (zerop (%vlen (%v- toward at))) (along-z at (%v- toward at))))))
              ((option-p "ob" "object" "e" "entity")
-              (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)))
+              (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)) :groups nil)
                 (declare (ignore rest))
                 (when entities
                   (let ((pick (when (%entsel-token-p (first tokens)) (second (first tokens)))))

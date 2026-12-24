@@ -394,9 +394,9 @@ Docs / spec:
   specified (1621), classified, built at the core tier, and in alref as its own
   namespace (alref 1.4.0 / 1.5.0, !425 / !426). issues/closed/. The six measured
   and deferred commands moved to =deferred-commands-awaiting-models=.
-- DEFERRED =deferred-commands-awaiting-models= — UNGROUP, HELIX, REGION, CHSPACE,
-  ARRAYEDIT, ARRAYCLOSE: each waits on a piece cador does not model (GROUP
-  readback, vendor spline fit, ACIS writer, viewport view, associative arrays).
+- DEFERRED =deferred-commands-awaiting-models= — REGION, CHSPACE,
+  ARRAYEDIT, ARRAYCLOSE: each waits on a piece cador does not model
+  (ACIS writer, viewport view, associative arrays).
 - DONE =grread-keyboard-event-is-a-list-not-a-dotted-pair= — RESOLVED 2026-09-12
   (clautolisp 2.2.15 / alfe 2.2.23): grread implemented for the keyboard case
   (code 2) at the host seam (host-grread on cador reads one char from the
@@ -753,7 +753,7 @@ the shared blocker.
 | deferred-getcname-other-locales | feature | DEFERRED | NOUVEAU 2026-10-26 (P3) : tables getcname des autres locales (installations CAD localisees), COMMANDS de BricsCAD, commandes a tiret dans la sonde. |
 | cadtui-locale-probe-pgp-aliases | feature | DONE | 2.4.72 (2026-12-13); issues/closed/. Was: RANGE 2026-10-22 (ticket sans ligne) : localisation cadtui, sonde des alias clavier du .pgp (P3, CI/runner). |
 | deferred-aliases-more-locales | feature | PARTIAL | 2.4.78 : mesure BricsCAD V27 en_US + fr_FR -- COMMAND / COMMAND-S / VL-CMDF acceptent un alias clavier (L, _L, ._L, C, REC) et le nom local (LIGNE en fr_FR) ; GETCNAME d un alias = nil. cador : %resolve-command-name (alias de la session puis GETCNAME). 2.4.79 (decision pjb) : nom international nu refuse sous fr_FR quand le nom local differe (LINE ; _LINE et LIGNE passent), comme BricsCAD. 2.6.29 : mesure AutoCAD 2022 fr GUI -- COMMAND / VL-CMDF / COMMAND-S n acceptent AUCUN alias ; cador ne resout plus les alias sous AutoCAD, la ligne de commande cadtui les developpe. 2026-12-22 : alias double = la DERNIERE definition gagne (mesure GUI). Reste : autres locales. |
-| deferred-commands-awaiting-models | feature | DEFERRED | RANGE 2026-10-22 (ticket sans ligne) : commandes CAO mesurees et differees, chacune attend un modele que cador n a pas. |
+| deferred-commands-awaiting-models | feature | DEFERRED | 2.6.103 : GROUP, -GROUP et UNGROUP faits d apres BricsCAD V26 ; reste a mesurer AutoCAD 2022 et BricsCAD V25 / V27 (sondes pretes). Attendent un modele : REGION, CHSPACE, ARRAYEDIT, ARRAYCLOSE. |
 | ncurses-misc | feature | PARTIAL | RANGE 2026-10-22 (ticket sans ligne) : divers de l interface ncurses. Audit 2026-12-21 : frames / fenetres / piles d interacteurs faits ; restent 6 lacunes (clal-inspect, wrappers clal- manquants, frame vdt depuis le REPL tty, delete-window et mise en page, touches sldb de la pile, clal-sedit et la fenetre selectionnee). |
 | [[file:../closed/opendcl-conformance.issue][opendcl-conformance]] | feature | DONE | FERME 2026-12-22 (2.6.70) : annexe du manuel qui liste les fonctions et proprietes OpenDCL, produite depuis la liste verifiee par un test. Rien n a ete compare a OpenDCL dans une CAO. |
 | opendcl-controls | feature | TODO | Epopee OpenDCL -- les autres controles (liste par frequence dans les exemples amont), leurs fonctions dcl-Classe-Nom, images, boites de fichiers. Recrit 2.6.43; listes deroulantes et listes faites en 2.6.44 et 2.6.45 ; boutons graphiques, boites a image, listes a images, separateurs et rectangles en 2.6.46 ; listes en colonnes (list view) en 2.6.47 ; grilles (grid) en 2.6.48 ; arbres (tree) en 2.6.49 ; valeurs (slider, scroll bar, spin button, angle slider, progress bar) et liens en 2.6.50 ; calendriers, listes d'options et onglets en 2.6.51 ; fonctions communes aux fenêtres et aux contrôles en 2.6.52 ; projets en base 64 et ~EventInvoke~ en 2.6.53 ; vues de diapositives et motifs de hachures en 2.6.54 ; aperçus et listes de dessins en 2.6.55 ; vues et listes de blocs en 2.6.56 ; pages HTML et animations en 2.6.57 ; boîtes de fichiers en 2.6.58 ; glisser-déposer en 2.6.59 ; enregistrement des projets en 2.6.61 ; zones de texte, fichiers binaires et listes d'images en 2.6.62 ; fonctions générales en 2.6.63 ; dcl-InsertBlock et dcl-AttachXref en 2.6.65, avec l'insertion d'un fichier de dessin par ~INSERT~ et ~vla-InsertBlock~. |

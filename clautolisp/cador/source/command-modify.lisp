@@ -300,7 +300,7 @@ layer and property groups."
 ;;; Measured on BricsCAD: the destination takes the source's colour (and
 ;;; layer, linetype ... ); a property the source has BYLAYER is removed.
 (defun %cmd-matchprop (host tokens)
-  (multiple-value-bind (sources rest) (%command-selection host (list (first tokens)))
+  (multiple-value-bind (sources rest) (%command-selection host (list (first tokens)) :groups nil)
     (declare (ignore rest))
     (let ((source (first sources)))
       (unless source (return-from %cmd-matchprop tokens))

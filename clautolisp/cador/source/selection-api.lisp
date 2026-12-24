@@ -431,6 +431,12 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
                      (destructuring-bind (bx0 by0 bx1 by1) box
                        (and (<= bx0 x1) (<= x0 bx1) (<= by0 y1) (<= y0 by1))))))))))
 
+(defun %ss-with-groups (host filter entities)
+  "ENTITIES, with the others of their groups that FILTER takes."
+  (remove-if-not (lambda (entity)
+                   (or (null filter) (member entity entities) (entity-matches-filter-p entity filter)))
+                 (funcall '%with-groups host entities)))
+
 (defun %ss-select-in-rect (host filter rect predicate)
   "The pickset AP of the graphical main-space entities satisfying PREDICATE
 over RECT and FILTER, the newest first, or NIL when none does."
@@ -443,6 +449,7 @@ over RECT and FILTER, the newest first, or NIL when none does."
                    (or (null filter) (entity-matches-filter-p entity filter))
                    (funcall predicate host entity rect))
           (push entity matches))))
+    (setf matches (%ss-with-groups host filter matches))
     (and matches
          (let ((set (make-pickset :members matches)))
            (cador-register-pickset host set)
@@ -516,6 +523,7 @@ over RECT and FILTER, the newest first, or NIL when none does."
                "result-order" "SSGET" "a fence" "along the fence" "the newest first")
               (unless (eq (ignore-errors (%current-product)) :bricscad)
                 (setf members along)))))
+        (setf members (%ss-with-groups host filter members))
         (and members
              (let ((set (make-pickset :members members)))
                (cador-register-pickset host set)

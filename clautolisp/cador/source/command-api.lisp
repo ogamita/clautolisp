@@ -455,12 +455,21 @@ solid repeats the third corner, as the vendors do."
            host (clautolisp.autolisp-runtime:autolisp-ename-value (first token)))
           (second token)))
 
-(defun %command-selection (host tokens)
+(defun %command-selection (host tokens &key (groups t))
   "Consume object-selection input: live selection sets, entity-handle
-tokens and the _Last option, up to the closing RETURN. Returns
-\(values ENTITY-HANDLES REMAINING-TOKENS)."
-  (let ((entities '()))
+tokens and the _Last option, up to the closing RETURN; the options Group, Remove
+and Add too. With GROUPS, what selects an entity selects its groups (command-group.lisp).
+Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
+  (let ((entities '()) (kept '()) (removing nil))
     (loop
+      ;; ENTITIES is what the last token gave, KEPT what is selected, both the newest first
+      (when entities
+        (let ((given (reverse entities)))
+          (when groups (setf given (funcall '%with-groups host given)))
+          (setf entities '())
+          (if removing
+              (setf kept (remove-if (lambda (entity) (member entity given)) kept))
+              (dolist (entity given) (pushnew entity kept)))))
       (let ((token (first tokens)))
         (cond
           ((null tokens) (return))
@@ -484,6 +493,13 @@ tokens and the _Last option, up to the closing RETURN. Returns
            (pop tokens))
           ((not (stringp token)) (return))
           ((equal token "") (pop tokens) (return))
+          ((%command-option-p token "g" "group")
+           (multiple-value-setq (entities tokens)
+             (funcall '%take-group-selection host (rest tokens)))
+           (setf entities (reverse entities)))
+          ((%command-option-p token "r" "remove") (setf removing t) (pop tokens))
+          ;; without the "_", A and ADD are handles
+          ((member token '("_A" "_ADD") :test #'string-equal) (setf removing nil) (pop tokens))
           ;; Window / Crossing + two corners (alref Phase 4 S2): entities
           ;; wholly inside, or inside-or-crossing, the rectangle.
           ((and (%command-option-p token "w" "window" "c" "crossing")
@@ -518,7 +534,7 @@ tokens and the _Last option, up to the closing RETURN. Returns
              (when entity (push entity entities) t))
            (pop tokens))
           (t (return)))))
-    (values (nreverse entities) tokens)))
+    (values (nreverse kept) tokens)))
 
 (defun %erase-entity-and-run (host entity)
   "Mark ENTITY and its subentity run (330-owned ATTRIBs / VERTEXes /
@@ -1347,13 +1363,17 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                     (%signal-command-event :vlr-commandwillstart name)
                     (multiple-value-bind (rest ok modified refused-input)
                         (let ((*pending-modified-entities* '())
+                              (*command-copies* '())
                               (*command-input-refused* nil))
                           (multiple-value-bind (rest ok)
                               (handler-case (values (let ((*cador-command-nesting*
                                                             (1+ *cador-command-nesting*)))
                                                       (funcall '%call-in-ucs host name
                                                                (lambda ()
-                                                                 (funcall handler host (rest tokens)))))
+                                                                 (prog1 (funcall handler host (rest tokens))
+                                                                   (when *command-copies*
+                                                                     (funcall '%copy-groups host
+                                                                              (reverse *command-copies*)))))))
                                                     t)
                                 (error (condition)
                                   (%command-notice host "~A failed: ~A" name condition)

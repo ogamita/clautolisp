@@ -19,7 +19,7 @@ The alref commands work (autolisp-spec-alref-commands) is complete: every
 AutoCAD / BricsCAD command is specified (1621 Command Entries), classified,
 documented in alref with its Availability and clautolisp status (alref
 1.4.0 / 1.5.0, !425 / !426), and the core-tier commands are built in cador.
-Six commands were measured on AutoCAD 2022, BricsCAD V25 and V26 (MR !423,
+Six commands were first measured on AutoCAD 2022, BricsCAD V25 and V26 (MR !423,
 jobs 16961057455 / 16961057459 / 16961057456) and deferred, because each
 needs a piece cador does not model yet. Until then, (command "_.NAME" ...)
 stops at them with the "; cador: ... -- the rest of the command sequence is
@@ -27,9 +27,6 @@ ignored." notice, as for any command cador does not execute.
 
 | Command              | Needs first                                             |
 |----------------------+---------------------------------------------------------|
-| UNGROUP (and -GROUP) | a probe that reads the GROUP object: the DXF route sees  |
-|                      | it EMPTY on both; next try the COM Groups collection    |
-|                      | (vla-get-groups) on BricsCAD                             |
 | REGION               | an ACIS writer (AutoCAD encrypted SAT, BricsCAD plain    |
 |                      | SAT 7.0 "Open Design Alliance ACIS Builder")             |
 | CHSPACE              | the viewport's view (centre / height) in cador's        |
@@ -43,6 +40,13 @@ The full measurements are in issues/closed/autolisp-spec-alref-commands.issue,
 "Final round, measured (2026-10-06, MR !423)".
 
 HELIX was in this table; it is built since 2.6.102 (entity-family-3d-solids).
+
+GROUP, -GROUP and UNGROUP were too; they are built since 2.6.103, from what BricsCAD V26 (macOS) answers.
+Still to do: AutoCAD 2022 and BricsCAD V25 / V27 on =probes/sunset/probe-group-commands.lsp= and =-2.lsp= (the
+Windows machine was out of reach on 2026-12-24). On AutoCAD these come from its documentation, unmeasured:
+the prompts of GROUP, UNGROUP of an entity given by its name, the positions of -GROUP Order, the case of a
+renamed group, the names refused, and the groups COPY, MIRROR and -ARRAY make. Not measured anywhere: MIRROR
+that erases its source (the original group keeps no entity here), and a selection by _L or _P of a member.
 
 ## Acceptance
 
