@@ -1134,7 +1134,7 @@ AutoCAD and stops the program on BricsCAD."
  :example ": [improper-list] in C:DEMO: APPEND given a dotted list: an error on AutoCAD, its end ignored, but in the last place on BricsCAD"
  :dialects
  "AutoCAD 2022 signals for the end of a dotted list given to LAST, APPEND, APPLY,
-SUBST and VL-LIST->STRING, for the end of the one FOREACH walks (after the body
+MAPCAR, SUBST and VL-LIST->STRING, for the end of the one FOREACH walks (after the body
 ran for each element), and for an atom given to SUBST or FOREACH; it refuses a
 list of GRVECS that ends before a second point. BricsCAD V25 / V27 ignore the end
 (APPEND keeps it in the last place) and answer the atom.

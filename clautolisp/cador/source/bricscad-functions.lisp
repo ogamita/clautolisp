@@ -1,5 +1,5 @@
 ;;;; bricscad-functions.lisp -- what some functions of BricsCAD ask of the drawing: VL-LOCAL-UNDO-..., VL-ANNOTATIVE-...
-;;;; and VL-VECTOR-PROJECT-POINTTOENTITY. Measured in BricsCAD V25.2 and V27: probes/sunset/probe-undo-annotative.lsp
+;;;; VL-VECTOR-PROJECT-POINTTOENTITY and BPOLY. Measured in BricsCAD V25.2 and V27: probes/sunset/probe-undo-annotative.lsp
 ;;;; and probe-local-undo-2.lsp. AutoCAD has none of them.
 
 (in-package #:clautolisp.cador)
@@ -138,3 +138,12 @@
   (let* ((normal (mapcar #'%num (or (%entity-group-value entity 210) '(0 0 1)))) (axes (%plane-axes normal))
          (place (%on-plane point direction (%plane->world axes (list 0d0 0d0 elevation)) normal)))
     (and place (funcall inside-p (%xy (%world->plane axes place))) place)))
+
+;;; --- BPOLY --------------------------------------------------------------------------------------------------------
+
+(defmethod clautolisp.autolisp-host:host-boundary-polyline ((host cador) point)
+  (flet ((last-handle () (let ((ename (host-entlast host))) (and ename (clautolisp.autolisp-runtime:autolisp-ename-value ename)))))
+    (let ((before (last-handle)) (*outer-loop-only* t))
+      (%execute-command-tokens
+       host (list "_.-BOUNDARY" (clautolisp.autolisp-runtime:command-token-from-value (mapcar #'%num point)) ""))
+      (unless (equal before (last-handle)) (host-entlast host)))))

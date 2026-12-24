@@ -55,11 +55,12 @@ is one part in two spans."
 ;;; measured (SPEC-UNCERTAIN). BricsCAD writes edges
 ;;; that are ellipses and splines; here it gets the lines too, closer to the curve.
 
-(defun %curve-samples (entity)
-  "Points of the ELLIPSE or the SPLINE ENTITY, ((X Y) ...)."
-  (%report-edit-option "TRIM of a hatch by an ellipse or a spline" "the hatch gets short lines in its place"
-                       "the hatch gets the curve")
-  (let ((data (entity-handle-data entity)) (finer (if (%command-bricscad-p) 8 1)))
+(defun %curve-samples (entity &optional finer)
+  "Points of the ELLIPSE or the SPLINE ENTITY, ((X Y) ...), FINER times as many, by default as TRIM of a hatch has them."
+  (unless finer
+    (%report-edit-option "TRIM of a hatch by an ellipse or a spline" "the hatch gets short lines in its place"
+                         "the hatch gets the curve"))
+  (let ((data (entity-handle-data entity)) (finer (or finer (if (%command-bricscad-p) 8 1))))
     (if (eq :ellipse (entity-handle-kind entity))
         (let* ((from (%num (%group data 41 0))) (turn (* 2 pi))
                (sweep (- (%num (%group data 42 turn)) from)) (sweep (if (< sweep 1d-9) (+ sweep turn) sweep)))
@@ -77,9 +78,9 @@ is one part in two spans."
   "The spans of the lines from one of POINTS to the next, each a part of its own."
   (loop for (from to) on points for part from 0 while to collect (list part from to 0.0d0)))
 
-(defun %edge-spans (entity reach)
-  "((PART FROM TO BULGE) ...) of the edge ENTITY; an ellipse and a spline are short lines, a ray and an xline have the
-length REACH."
+(defun %edge-spans (entity reach &optional finer)
+  "((PART FROM TO BULGE) ...) of the edge ENTITY; an ellipse and a spline are short lines, see %CURVE-SAMPLES, a ray and
+an xline have the length REACH."
   (flet ((groups (code) (%entity-group-value entity code))
          (one-part (spans) (mapcar (lambda (span) (cons 0 span)) spans)))
     (let ((spans (case (entity-handle-kind entity)
@@ -87,7 +88,7 @@ length REACH."
                    ((:ray :xline)
                     (let ((at (%xy (groups 10))) (way (%v* reach (%vunit (%xy (groups 11))))))
                       (one-part (list (list (if (eq :ray (entity-handle-kind entity)) at (%v- at way)) (%v+ at way) 0.0d0)))))
-                   ((:ellipse :spline) (%chords (%curve-samples entity)))
+                   ((:ellipse :spline) (%chords (%curve-samples entity finer)))
                    (:lwpolyline (loop for (nil . span) across (%spans-of entity) for part from 0 collect (cons part span)))
                    (:circle (one-part (%arc-spans (%xy (groups 10)) (%num (groups 40)) 0.0d0 (* 2 pi))))
                    (:arc (let ((start (%num (groups 50))))

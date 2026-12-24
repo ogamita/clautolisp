@@ -229,6 +229,10 @@ when the file cannot be read."))
   (:method (host point direction ename)
     (declare (ignore point direction ename)) (signal-host-not-supported host 'vl-vector-project-pointtoentity)))
 
+(defgeneric host-boundary-polyline (host point)
+  (:documentation "Make the closed polyline of the area around POINT; its ENAME, or NIL without such an area.")
+  (:method (host point) (declare (ignore point)) (signal-host-not-supported host 'bpoly)))
+
 ;; Named-object dictionaries
 (defgeneric host-namedobjdict (host)                  (:documentation "Return the ENAME of the root named-object dictionary."))
 (defgeneric host-dictsearch   (host dict-ename name &key next-after)

@@ -69,6 +69,7 @@
    #:host-remove-annotation-scale
    #:host-object-annotation-scales
    #:host-project-to-entity
+   #:host-boundary-polyline
    ;; --- Dictionaries ---------------------------------------------
    #:host-namedobjdict
    #:host-dictsearch

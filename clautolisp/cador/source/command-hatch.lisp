@@ -160,27 +160,38 @@ ISLAND when it lies inside another selected boundary."
 
 (defun %solid-pattern-p (name) (string-equal (string-left-trim "_" name) "SOLID"))
 
-(defun %hatch-tail-groups (host name scale angle)
-  "From 75 on: style, pattern type, pattern lines, seed points."
+(defun %hatch-tail-groups (host name scale angle &optional seeds)
+  "From 75 on: style, pattern type, pattern lines, seed points; SEEDS are the internal points of the loops."
   (let ((solid (%solid-pattern-p name)))
     (append (list (cons 75 (if (%command-bricscad-p) 0 1)) (cons 76 1))
             (unless solid
               (let ((lines (%hatch-pattern-lines host name)))
                 (%hatch-pattern-groups (if (eq lines :unknown) '() lines) scale angle)))
-            (if (%command-bricscad-p)
-                (list (cons 98 0))
-                (list (cons 98 1) (cons 10 (list 0.0d0 0.0d0 0.0d0)))))))
+            (cond (seeds
+                   (let ((pixel (%pixel-size host)))
+                     (append (and pixel (list (cons 47 pixel)))
+                             (list (cons 98 (length seeds)))
+                             (loop for seed in seeds collect (cons 10 (%xyz seed))))))
+                  ((%command-bricscad-p) (list (cons 98 0)))
+                  (t (list (cons 98 1) (cons 10 (list 0.0d0 0.0d0 0.0d0))))))))
+
+(defun %pixel-size (host)
+  "The height of a pixel of the view, or NIL without a screen."
+  (let ((height (%sysvar-value host "VIEWSIZE" nil)) (screen (%sysvar-value host "SCREENSIZE" nil)))
+    (when (and (realp height) (consp screen) (realp (second screen)) (plusp (second screen)))
+      (%num (/ height (second screen))))))
 
 (defun %island-p (host e boundaries)
   "Whether boundary E lies inside another of BOUNDARIES."
   (let ((p (car (first (%boundary-vertices e)))))
     (some (lambda (other)
-            (and (not (eq other e))
+            (and (not (eq other e)) (not (area-loop-p other))
                  (%point-inside-outline-p p (%entity-outline host other))))
           boundaries)))
 
 (defun %hatch-data (host boundaries name scale angle
-                    &optional (assoc (eql 1 (%sysvar-value host "HPASSOC" 1))))
+                    &optional (assoc (eql 1 (%sysvar-value host "HPASSOC" 1))) seeds)
+  "The data of a hatch of BOUNDARIES, closed entities and the loops around internal points (area-around.lisp)."
   (let ((solid (%solid-pattern-p name)))
     (append (list (cons 0 "HATCH") (cons 100 "AcDbEntity")
                   (cons 8 (%current-layer-name host)) (cons 100 "AcDbHatch")
@@ -188,11 +199,13 @@ ISLAND when it lies inside another selected boundary."
                   (cons 2 (string-upcase name)) (cons 70 (if solid 1 0))
                   (cons 71 (if assoc 1 0)) (cons 91 (length boundaries)))
             (loop for e in boundaries
-                  append (append (%hatch-loop-groups e (%island-p host e boundaries))
+                  for area = (area-loop-p e) for sources = (if area (area-loop-sources e) (list e))
+                  append (append (if area (%area-loop-groups e) (%hatch-loop-groups e (%island-p host e boundaries)))
                                  (if assoc
-                                     (list (cons 97 1) (cons 330 (entity-handle-id e)))
+                                     (cons (cons 97 (length sources))
+                                           (loop for source in sources collect (cons 330 (entity-handle-id source))))
                                      (list (cons 97 0)))))
-            (%hatch-tail-groups host name scale angle))))
+            (%hatch-tail-groups host name scale angle seeds))))
 
 (defun %hatch-settings (host)
   "The current pattern: (values NAME SCALE ANGLE-RADIANS)."
@@ -227,11 +240,6 @@ SCALE ANGLE-RADIANS REMAINING)."
         (when a (setf angle (* (%num a) (/ pi 180))))))
     (values name scale angle tokens)))
 
-(defun %polygon-area (points)
-  (abs (/ (loop for (a b) on (append points (list (first points))) while b
-                sum (- (* (first a) (second b)) (* (first b) (second a))))
-          2)))
-
 (defun %point-inside-outline-p (p segments)
   "Even-odd test of P against the closed outline SEGMENTS."
   (let ((inside nil) (x (first p)) (y (second p)))
@@ -241,22 +249,11 @@ SCALE ANGLE-RADIANS REMAINING)."
                    (< x (+ x1 (/ (* (- y y1) (- x2 x1)) (- y2 y1)))))
           (setf inside (not inside)))))))
 
-(defun %enclosing-boundary (host p)
-  "The smallest closed boundary (closed LWPOLYLINE, CIRCLE) around P."
-  (let ((best nil) (best-area nil))
-    (dolist (e (%selectable-entities host) best)
-      (when (%closed-boundary-p e)
-        (let ((segments (%entity-outline host e)))
-          (when (%point-inside-outline-p p segments)
-            (let ((area (%polygon-area (mapcar #'first segments))))
-              (when (or (null best-area) (< area best-area))
-                (setf best e best-area area)))))))))
-
 ;;; -HATCH / HATCH: options until the closing RETURN; _Properties sets the
 ;;; pattern, _Select objects (or an internal point) adds boundaries.
 (defun %cmd-hatch (host tokens)
   (multiple-value-bind (name scale angle) (%hatch-settings host)
-    (let ((boundaries '()) (drawn nil) (temporary '()))
+    (let ((boundaries '()) (drawn nil) (temporary '()) (seeds '()))
       (loop
         (let ((token (first tokens)))
           (cond ((null tokens) (return))
@@ -291,13 +288,16 @@ SCALE ANGLE-RADIANS REMAINING)."
                            (t (when (equal (first tokens) "") (pop tokens)) (return))))))
                 ((%command-token-point token)
                  (pop tokens)
-                 (let ((e (%enclosing-boundary host (%xy (%command-token-point token)))))
-                   (when e (pushnew e boundaries))))
+                 (let* ((point (%xy (%command-token-point token))) (loops (%area-loops host point)))
+                   ;; one seed for each loop, but for those around texts
+                   (dolist (loop loops) (push loop boundaries) (push point seeds))
+                   (dolist (loop (%text-loops host loops)) (push loop boundaries))))
                 (t (return)))))
       (when boundaries
         ;; a hatch with a drawn boundary is not associative
         (%command-entity host (%hatch-data host (nreverse boundaries) name scale angle
-                                           (and (not drawn) (eql 1 (%sysvar-value host "HPASSOC" 1)))))
+                                           (and (not drawn) (eql 1 (%sysvar-value host "HPASSOC" 1)))
+                                           (nreverse seeds)))
         (%set-hatch-settings host name scale angle))
       (dolist (entity temporary) (%entity-delete host entity))))
   tokens)
@@ -396,21 +396,28 @@ SCALE ANGLE-RADIANS REMAINING)."
                           (t (push g out)))))))))
     rest))
 
-;;; -BOUNDARY / BOUNDARY: internal points until RETURN -> a closed
-;;; LWPOLYLINE copy of the boundary around each (measured: the rectangle's
-;;; outline). _Advanced options are skipped.
+(defvar *outer-loop-only* nil "Whether -BOUNDARY leaves the islands out, for BPOLY.")
+
+;;; -BOUNDARY / BOUNDARY: internal points until RETURN -> a closed LWPOLYLINE for each loop of the areas around them,
+;;; the islands too (area-around.lisp). AutoCAD makes the last loop first. _Advanced options are skipped. For an area
+;;; with a part of an ellipse both products ask whether to make a region; cador makes none.
 (defun %cmd-boundary (host tokens)
-  (loop
-    (let ((token (first tokens)))
-      (cond ((null tokens) (return))
-            ((equal token "") (pop tokens) (return))
-            ((%command-token-point token)
-             (pop tokens)
-             (let ((e (%enclosing-boundary host (%xy (%command-token-point token)))))
-               (when e
-                 (%command-entity host (%polyline-from-pairs host (%boundary-vertices e))))))
-            ((%command-option-p token "a" "advanced") (pop tokens))
-            (t (return)))))
+  (let ((loops '()))
+    (loop
+      (let ((token (first tokens)))
+        (cond ((null tokens) (return))
+              ((equal token "") (pop tokens) (return))
+              ((%command-token-point token)
+               (pop tokens)
+               (let ((found (%area-loops host (%xy (%command-token-point token)))))
+                 (setf loops (append loops (if *outer-loop-only* (and found (list (first found))) found)))))
+              ((%command-option-p token "a" "advanced") (pop tokens))
+              (t (return)))))
+    (when loops
+      (%report-edit-option "the polylines of -BOUNDARY" "the last loop is made first" "the first loop is made first"))
+    (dolist (loop (if (%command-bricscad-p) loops (reverse loops)))
+      (when (%area-loop-polyline-p loop)
+        (%command-entity host (%polyline-from-pairs host (%area-loop-pairs loop))))))
   tokens)
 
 (define-cador-command '("HATCH" "-HATCH") '%cmd-hatch)
