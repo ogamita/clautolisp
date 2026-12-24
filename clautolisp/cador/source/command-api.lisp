@@ -151,8 +151,25 @@ tolerating the \"_\" non-localized prefix."
              (sysvar-cell-value cell))
         "Standard")))
 
+(defun %cecolor-aci (host)
+  "The current CECOLOR as an explicit AutoCAD Color Index 1..255, or NIL when it
+is BYLAYER (256), BYBLOCK (0), unset, or a surface this ACI storage cannot hold
+(a colour name / true colour). New command-created entities take this value as
+their group 62 so they draw in the current colour, as in AutoCAD / BricsCAD."
+  (let* ((raw (%sysvar-value host "CECOLOR" nil))
+         (aci (and raw (ignore-errors (%coerce-colour-sysvar-value raw "CECOLOR")))))
+    (and (integerp aci) (<= 1 aci 255) aci)))
+
 (defun %command-entity (host data)
-  (%host-add-entity host data 'command))
+  ;; cecolor-not-applied-to-new-entities: give a new entity the current CECOLOR
+  ;; (group 62) when CECOLOR is an explicit ACI and the entity has no colour yet.
+  ;; BYLAYER / BYBLOCK add no 62 (the entity is BYLAYER / BYBLOCK by absence).
+  (let ((aci (%cecolor-aci host)))
+    (%host-add-entity host
+                      (if (and aci (not (assoc 62 data :test #'eql)))
+                          (append data (list (cons 62 aci)))
+                          data)
+                      'command)))
 
 (defun %cmd-line (host tokens)
   "LINE: a connected run of segments. Each point drawn so far anchors the

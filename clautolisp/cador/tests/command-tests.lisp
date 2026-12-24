@@ -4264,3 +4264,21 @@ xref tests to attach."
         (is (not (cl:null (cl:member "WALLS" names :test #'cl:string=))))
         (is (cl:null (cl:member "*ANON" names :test #'cl:string=)))
         (is (not (cl:null (cl:member "*ANON" all :test #'cl:string=))))))))
+
+;;; cecolor-not-applied-to-new-entities -- a command-created entity takes the
+;;; current CECOLOR as group 62 (an explicit ACI 1..255); BYLAYER / BYBLOCK leave
+;;; no 62, so the entity is BYLAYER / BYBLOCK by absence.
+
+(test command-entity-takes-cecolor-as-group-62
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-setvar mock "CECOLOR" 1)
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "5,5" ""))
+    (is (eql 1 (%ct-group (%ct-last-data mock) 62)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "2,2" "1"))
+    (is (eql 1 (%ct-group (%ct-last-data mock) 62)))))
+
+(test command-entity-bylayer-cecolor-stores-no-group-62
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-setvar mock "CECOLOR" "BYLAYER")
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "5,5" ""))
+    (is (null (%ct-group (%ct-last-data mock) 62)))))

@@ -299,6 +299,13 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *New entities take the current CECOLOR* (2.5.258). An entity created by a drawing
+  command now carries the current CECOLOR as its colour (DXF group 62) when CECOLOR
+  is an explicit colour index, instead of always being BYLAYER; BYLAYER / BYBLOCK are
+  unchanged. Objects drawn with a colour set now show that colour -- in particular
+  the cadgui canvas paints lines, circles, hatches and text in the current colour
+  rather than white. (entmake is unchanged: an entity created with no colour is still
+  BYLAYER.)
 - *cadgui canvas renders MTEXT as glyphs* (2.5.257). An MTEXT now paints its text as
   glyphs instead of the bounding-box placeholder: cador splits the content on =\P= and
   strips the inline formatting codes, emitting an =(:MTEXT …)= primitive with the

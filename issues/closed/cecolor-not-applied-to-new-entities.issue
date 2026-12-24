@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: CECOLOR is not applied to newly created entities (all render BYLAYER)
-#+STATUS: OPEN
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS:
-#+BRANCH:
+#+BRANCH: qt6-gui
 
 * Summary
 
@@ -51,3 +51,27 @@ and verify the cadgui scene view then paints the entity in that colour.
 Verify against the vendors before pinning edge cases (does setting CECOLOR to a
 true-colour / layer name, or BYBLOCK, behave as 420 / 8 / 0 respectively?).
 Classify per the dialect-divergence taxonomy if the vendors differ.
+
+* Resolved -- clautolisp 2.5.258 (2026-12-24, branch qt6-gui)
+
+Fixed in =%command-entity= (cador/source/command-api.lisp): a new helper
+=%cecolor-aci= reads CECOLOR via =%sysvar-value= and coerces it with
+=%coerce-colour-sysvar-value= (handles the integer storage and the "BYLAYER" /
+"BYBLOCK" / decimal string surface); when it yields an explicit ACI 1..255 and the
+entity data carries no group 62, =%command-entity= appends =(62 . ACI)= before
+=%host-add-entity=. BYLAYER (256) and BYBLOCK (0) add no 62, so the entity stays
+BYLAYER / BYBLOCK by absence, and an entity that already carries a colour is left
+untouched. The cadgui scene view's =%scene-resolve-rgb= already resolves group 62
+to an rgb, so command-created entities (lines, circles, hatches, text, mtext) now
+paint in the current colour instead of white.
+
+Scope: the fix is on the COMMAND path only. entmake is left as specified (an
+entmake entity with no 62 stays BYLAYER) -- whether entmake should also adopt
+CECOLOR is a vendor-divergence question left open; not needed for the cadgui
+rendering this unblocks.
+
+Tests (cador/tests/command-tests.lisp, cador-suite):
+=command-entity-takes-cecolor-as-group-62= (CECOLOR 1 -> a LINE and a CIRCLE get
+62 = 1) and =command-entity-bylayer-cecolor-stores-no-group-62= (CECOLOR BYLAYER
+-> no 62). cador suite 116354 pass, 0 fail. Verified live under Window Maker /
+Xvfb that coloured hatches / text render in colour.
