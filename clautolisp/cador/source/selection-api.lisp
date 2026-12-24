@@ -140,9 +140,14 @@ EQUAL."
 (defun %entity-values-for-code (entity code)
   "All values the entity carries under group CODE, in order (a code may
 repeat, e.g. multiple 10 vertices)."
-  (loop for pair in (entity-handle-data entity)
-        when (and (consp pair) (group-code-equal-p code (car pair)))
-          collect (cdr pair)))
+  (let ((layout (and (or (group-code-equal-p code 410) (group-code-equal-p code 67))
+                     (%entity-layout-name entity))))
+    (cond ((null layout)
+           (loop for pair in (entity-handle-data entity)
+                 when (and (consp pair) (group-code-equal-p code (car pair)))
+                   collect (cdr pair)))
+          ((group-code-equal-p code 410) (list layout))
+          (t (list (if (string-equal layout "Model") 0 1))))))
 
 (defun %ss-numeric (x)
   (and (numberp x) x))
@@ -588,7 +593,7 @@ products; BricsCAD puts those of paper space after those of model space."
            (pickset->ap set)))))
 
 (defun %ss-paper-space-entity-p (entity)
-  (or (equalp (entity-handle-block entity) "*Paper_Space")
+  (or (%paper-block-name-p (entity-handle-block entity))
       (eql 1 (cdr (assoc 67 (entity-handle-data entity))))))
 
 (defun %ss-last-entity (host visible-p)
@@ -596,13 +601,13 @@ products; BricsCAD puts those of paper space after those of model space."
 newest one whose layer is neither frozen nor off."
   (flet ((value (name)
            (let ((cell (cador-sysvar host name))) (and cell (sysvar-cell-value cell)))))
-    (let ((paper (and (eql 0 (value "TILEMODE")) (eql 1 (value "CVPORT")))))
+    (progn
       (dolist (handle (cador-creation-order host))
         (let ((entity (gethash handle (cador-entities host))))
           (when (and entity (not (entity-handle-deleted-p entity))
                      (main-space-entity-p entity)
                      (clautolisp.drawing:graphical-entity-p entity)
-                     (eq paper (and (%ss-paper-space-entity-p entity) t))
+                     (%in-active-space-p host entity)
                      (or (not visible-p)
                          (not (or (%ss-frozen-p host entity)
                                   (minusp (%ss-layer-group host entity 62 7))))))

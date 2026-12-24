@@ -666,7 +666,7 @@ in the polygon, 7 what is in it or crosses it."
 
 (defun %in-current-space-p (host entity)
   (and (main-space-entity-p entity)
-       (eq (eql 0 (cador-tilemode host)) (and (%ss-paper-space-entity-p entity) t))))
+       (%in-active-space-p host entity)))
 
 (defun %selected-handles (host selection)
   "The handles of the pickset value SELECTION, a former selection staying the previous one.
@@ -924,6 +924,7 @@ box around the point, 1% of the height of the view."
     (:registered-applications ("Add" . %registered-applications-add))
     (:ucss ("Add" . %ucs-add))
     (:views ("Add" . %views-add))
+    (:layouts ("Add" . %layouts-add))
     (:viewports ("Add" . %viewports-add)
                 ("DeleteConfiguration" . %viewports-delete-configuration))
     (:selection-sets ("Add" . %selection-sets-add))
@@ -964,6 +965,8 @@ SummaryInfo of this file, or NIL."
                     (method (and hook (funcall hook name))))
                (and method
                     (lambda (host object args) (declare (ignore host object)) (funcall method args)))))
+            ((and (equal "AutoCAD.Layout" (cador-com-object-progid object)) (string-equal name "Delete"))
+             '%layout-delete-method)
             ((and table (string-equal name "Delete"))
              (lambda (host object args) (declare (ignore args)) (%delete-record host object)))
             ((and (eq table :ucs) (string-equal name "GetUCSMatrix")) '%ucs-matrix)

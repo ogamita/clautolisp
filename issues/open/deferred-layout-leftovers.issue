@@ -1,0 +1,25 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the layouts
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.110 the layouts of cador are the objects of the dictionary ACAD_LAYOUT (=cador/source/layouts.lisp=):
+LAYOUT / -LAYOUT, CTAB, group 410, Layouts.Add, Layout.Delete, Name, TabOrder, ActiveLayout. Measured on
+AutoCAD 2022, BricsCAD V25, V26 and V27 on 2026-12-24 (=probes/sunset/probe-layouts.lsp= and =-2=).
+
+Left:
+
+- *The viewports.* The first time a paper layout is current, both products make two VIEWPORTs in it (69 is 1 for
+  the sheet, 2 for the one that shows the model); a copy has them too. cador makes none: ENTLAST, SSGET and
+  the Count of the block differ by these two. (vports) gives them, with fixed corners.
+- *BricsCAD V25 (French) and V26 (macOS).* There -LAYOUT New makes nothing that LAYOUTLIST shows, Copy stays
+  open, and Set does not find the layouts; LAYOUT New does make one. After Layouts.Add the new layout is in the
+  collection but not in LAYOUTLIST. The dialects bricscad-v25 and -v26 do as V27.
+- V27 stores a refused name of Layouts.Add as a block without layout, so that the next one has a higher number.
+- V27 gives Model third in the collection Layouts, where the drawing has it; cador gives it last, as V25 and V26.
+- V27 keeps the name in the object (group 1) when DICTRENAME gives the entry another key; cador takes the key.
+- The options Template, SAveas and ? of -LAYOUT do nothing.
+- Deleting a layout does not free the settings of its pages elsewhere (ACAD_PLOTSETTINGS).

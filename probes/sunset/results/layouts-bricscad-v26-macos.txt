@@ -1,0 +1,114 @@
+product "BricsCAD" "26.0 BricsCAD"
+? fresh
+fresh => ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? fresh spaces
+fresh spaces => nil
+? Layout object 1
+Layout object 1 => ((0 . "LAYOUT") (102 . "{ACAD_REACTORS") (330 . <Entity name: 6000011b5800>) (102 . "}") (330 . <Entity name: 6000011b5800>) (100 . "AcDbPlotSettings") (1 . "") (2 . "none_device") (4 . "") (6 . "") (40 . 0.0) (41 . 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (47 . 0.0) (48 . 0.0) (49 . 0.0) (140 . 0.0) (141 . 0.0) (142 . 1.0) (143 . 1.0) (70 . 688) (72 . 1) (73 . 0) (74 . 5) (7 . "") (75 . 16) (76 . 0) (77 . 2) (78 . 300) (147 . 1.0) (148 . 0.0) (149 . 0.0) (100 . "AcDbLayout") (1 . "Présentation1") (70 . 1) (71 . 1) (10 0.0 0.0 0.0) (11 420.0 297.0 0.0) (12 0.0 0.0 0.0) (14 1e+20 1e+20 1e+20) (15 -1e+20 -1e+20 -1e+20) (146 . 0.0) (13 0.0 0.0 0.0) (16 1.0 0.0 0.0) (17 0.0 1.0 0.0) (76 . 0) (330 . <Entity name: 6000011b5830>))
+? Layout object 2
+Layout object 2 => ((0 . "LAYOUT") (102 . "{ACAD_REACTORS") (330 . <Entity name: 6000011b5800>) (102 . "}") (330 . <Entity name: 6000011b5800>) (100 . "AcDbPlotSettings") (1 . "") (2 . "none_device") (4 . "") (6 . "") (40 . 0.0) (41 . 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (47 . 0.0) (48 . 0.0) (49 . 0.0) (140 . 0.0) (141 . 0.0) (142 . 1.0) (143 . 1.0) (70 . 688) (72 . 1) (73 . 0) (74 . 5) (7 . "") (75 . 16) (76 . 0) (77 . 2) (78 . 300) (147 . 1.0) (148 . 0.0) (149 . 0.0) (100 . "AcDbLayout") (1 . "Présentation2") (70 . 1) (71 . 2) (10 0.0 0.0 0.0) (11 0.0 0.0 0.0) (12 0.0 0.0 0.0) (14 0.0 0.0 0.0) (15 0.0 0.0 0.0) (146 . 0.0) (13 0.0 0.0 0.0) (16 1.0 0.0 0.0) (17 0.0 1.0 0.0) (76 . 0) (330 . <Entity name: 6000011b5ec0>))
+? tblobjname
+tblobjname => (((0 . "BLOCK") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockBegin") (2 . "*Model_Space") (70 . 0) (71 . 0) (10 0.0 0.0 0.0) (3 . "*Model_Space") (1 . "") (-2 . <Entity name: 6000011b5950>)) ((0 . "BLOCK") (100 . "AcDbEntity") (67 . 1) (410 . "Présentation1") (8 . "0") (100 . "AcDbBlockBegin") (2 . "*Paper_Space") (70 . 0) (71 . 0) (10 0.0 0.0 0.0) (3 . "*Paper_Space") (1 . "") (-2 . <Entity name: 6000011b5890>)) ((0 . "BLOCK") (100 . "AcDbEntity") (67 . 1) (410 . "Présentation2") (8 . "0") (100 . "AcDbBlockBegin") (2 . "*Paper_Space0") (70 . 0) (71 . 0) (10 0.0 0.0 0.0) (3 . "*Paper_Space0") (1 . "") (-2 . <Entity name: 6000011b5f20>)))
+? new
+new => 0 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? new, whole word
+new, whole word => 0 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? LAYOUT without dash
+LAYOUT without dash => 0 ("Model" 1 2 ("Présentation1" "Présentation2" "LV") (("LV" "*Paper_Space1" 1) ("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 2) ("Présentation2" "*Paper_Space0" 3)))
+? object of a new one
+object of a new one => nil
+? new, default name
+new, default name => 0 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? copy
+copy => 1 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? copy, default name
+copy, default name => 1 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? set
+set => 0 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? line in LX
+line in LX => ((67 . 0) (410 . "Model") "*Model_Space")
+? circle in LX
+circle in LX => 0 ((67 . 0) (410 . "Model") "*Model_Space")
+? copy with contents
+copy with contents => 1 (ERROR "bad argument type <NIL> ; expected SELECTIONSET at [sslength]")
+? copy, default source
+copy, default source => 1 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? ctab to LY
+ctab to LY => (ERROR " <\\\"LY\\\">")
+? line by entmake with 410
+line by entmake with 410 => ((67 . 1) (410 . "Présentation1") "*Paper_Space")
+? line by entmake with 67 alone
+line by entmake with 67 alone => ((67 . 1) (410 . "Présentation1") "*Paper_Space")
+? line by entmake with 410 Model
+line by entmake with 410 Model => ((67 . 0) (410 . "Model") "*Model_Space")
+? line by entmake, unknown layout
+line by entmake, unknown layout => ((67 . 1) (410 . "Présentation1") "*Paper_Space")
+? tilemode 1
+tilemode 1 => ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? tilemode 0
+tilemode 0 => ("Présentation1" 0 1 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? ctab Model
+ctab Model => ("model" ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2))))
+? ctab unknown
+ctab unknown => (ERROR " <\\\"NOPE\\\">")
+? rename
+rename => 0 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? rename keeps entities
+rename keeps entities => 0 (ERROR "bad argument type <NIL> ; expected SELECTIONSET at [sslength]")
+? rename, case
+rename, case => 0 ("Présentation1" "Présentation2")
+? set by other case
+set by other case => 0 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? delete the current one
+delete the current one => 0 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? delete another
+delete another => 0 (("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2))) NIL)
+? delete, default
+delete, default => 1 ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? vla Layouts
+vla Layouts => (("Présentation1" 1 "*Paper_Space" :VLAX-FALSE) ("Présentation2" 2 "*Paper_Space0" :VLAX-FALSE) ("Model" 0 "*Model_Space" :VLAX-TRUE))
+? vla Add
+vla Add => ("VA" 3 "*Paper_Space1" ("Présentation1" "Présentation2"))
+? vla Add of a name taken
+vla Add of a name taken => #<VLA-OBJECT IAcadLayout 0x6000045fc500>
+? vla put Name
+vla put Name => ("VB" ("Présentation1" "Présentation2"))
+? vla put TabOrder
+vla put TabOrder => (1 (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? vla ActiveLayout
+vla ActiveLayout => ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? vla Block Name when current
+vla Block Name when current => "*Paper_Space"
+? vla PaperSpace
+vla PaperSpace => ("*Paper_Space" "VB")
+? vla Delete the current one
+vla Delete the current one => ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? vla Delete Model
+vla Delete Model => (ERROR "Automation Error 80020009; [IAcadLayout] Error accessing [DELETE] method. ErrIndex=0;\n")
+? vla Item unknown
+vla Item unknown => (ERROR "Automation Error E_FAIL; [IAcadLayouts] function [ITEM] unspecified error\n")
+? delete unknown
+delete unknown => 0 ("Présentation1" "Présentation2")
+? set unknown
+set unknown => 0 "Model"
+? copy unknown
+copy unknown => 1 ("Présentation1" "Présentation2")
+? rename Model
+rename Model => 0 ("Présentation1" "Présentation2")
+? delete Model
+delete Model => 0 ("Présentation1" "Présentation2")
+? rename to a name taken
+rename to a name taken => 0 ("Présentation1" "Présentation2")
+? new, name taken
+new, name taken => 0 ("Présentation1" "Présentation2")
+? new, bad name
+new, bad name => 0 ("Présentation1" "Présentation2")
+? delete with stars
+delete with stars => 0 ("Présentation1" "Présentation2")
+? del Présentation1
+? del Présentation2
+? all deleted
+all deleted => ("Model" 1 2 ("Présentation1" "Présentation2") (("Model" "*Model_Space" 0) ("Présentation1" "*Paper_Space" 1) ("Présentation2" "*Paper_Space0" 2)))
+? back
+back => "Model"
+END

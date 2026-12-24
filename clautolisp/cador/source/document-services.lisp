@@ -176,8 +176,7 @@ when there is none."
 
 (defun %activate-layout-block (host block-name)
   "Make the layout of BLOCK-NAME current: TILEMODE and CTAB."
-  (cador-set-sysvar host "TILEMODE" (if (string-equal block-name "*Model_Space") 1 0))
-  (cador-set-sysvar host "CTAB" (%layout-name block-name)))
+  (%make-layout-current host (%layout-name host block-name)))
 
 (defun %put-active-space (host value)
   "Document.ActiveSpace: 1 model space, 0 paper space. Another number is an error on
@@ -429,7 +428,7 @@ always here."
 
 (defparameter *document-service-properties*
   '("ActiveLinetype" "ActiveDimStyle" "ActiveLayout" "ActiveSpace" "MSpace" "Limits"
-    "Database" "DimStyles" "ObjectSnapMode" "ElevationModelSpace" "ElevationPaperSpace"
+    "Database" "DimStyles" "ObjectSnapMode" "PaperSpace" "ElevationModelSpace" "ElevationPaperSpace"
     "WindowTitle"))
 
 (defparameter *application-service-properties* '("Name" "Caption" "Version"))
@@ -495,7 +494,7 @@ on BricsCAD, where ElevationModelSpace does not change it."
            (com-object->vla (%linetype-object host (%getvar-string host "CELTYPE" "ByLayer"))))
           ((is "ActiveDimStyle")
            (com-object->vla (%dimstyle-object host (%current-dimstyle-name host))))
-          ((is "ActiveLayout") (com-object->vla (%layout-object host (%active-layout-block host))))
+          ((is "ActiveLayout") (com-object->vla (%layout-object host (%current-layout-name host))))
           ((is "ActiveSpace") (cador-tilemode host))
           ((is "MSpace")
            (when (and (eql 1 (cador-tilemode host)) (not (eq :bricscad (%current-product))))
@@ -507,6 +506,8 @@ on BricsCAD, where ElevationModelSpace does not change it."
                   append (list (coerce (first point) 'double-float)
                                (coerce (second point) 'double-float)))))
           ((is "Database") (%database-vla host))
+          ;; that of the current layout, or of the last one that was
+          ((is "PaperSpace") (com-object->vla (%block-object host "*Paper_Space")))
           ((is "DimStyles") (com-object->vla (%dimstyles-collection host)))
           ((is "ObjectSnapMode")
            ;; true when a running object snap is set and not suspended (16384)
@@ -558,8 +559,7 @@ on BricsCAD, where ElevationModelSpace does not change it."
            ;; SETVAR does not set DIMSTYLE, the CAD does
            (setf (sysvar-cell-value (cador-sysvar host "DIMSTYLE")) (%com-string (named))))
           ((is "ActiveLayout")
-           (%activate-layout-block
-            host (if (string-equal "Model" (%com-string (named))) "*Model_Space" "*Paper_Space")))
+           (%make-layout-current host (%com-string (named))))
           ((is "ActiveSpace") (%put-active-space host value))
           ((is "Limits")
            (let ((limits (%unwrap-com-point value "Limits")))

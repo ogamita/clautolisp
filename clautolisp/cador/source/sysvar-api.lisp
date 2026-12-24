@@ -374,7 +374,7 @@ clock."
 (defparameter *live-sysvar-names*
   '("EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
     "DWGNAME" "DWGTITLED" "DBMOD"
-    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"))
+    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"))
 
 (defvar *drawing-open-julian*
   (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
@@ -386,9 +386,8 @@ clock."
 
 (defun %drawing-extents (host)
   ;; of the active space: the viewport of the paper layout is not in the model's
-  (let ((boxes (loop with paper = (eql 0 (cador-tilemode host))
-                     for e in (%selectable-entities host)
-                     for box = (and (eq paper (and (%ss-paper-space-entity-p e) t))
+  (let ((boxes (loop for e in (%selectable-entities host)
+                     for box = (and (%in-active-space-p host e)
                                     (ignore-errors (%entity-bounding-box host e)))
                      when box collect box)))
     (if (null boxes)
@@ -490,6 +489,8 @@ where the session cannot say."
         ((string-equal string "UNDOMARKS") (funcall 'cador-undo-marks host))
         ;; viewports.lisp: 1 in paper space, else the current tiled viewport.
         ((string-equal string "CVPORT") (funcall 'cador-current-viewport-id host))
+        ;; layouts.lisp: that of the block *Paper_Space, or Model.
+        ((string-equal string "CTAB") (%current-layout-name host))
         ((string-equal string "LOCALE")
          ;; The dialect's documented / measured form (feature :locale-form):
          ;; BricsCAD "fr_FR"; AutoCAD 2019+ the upper-case language, "FR";
@@ -654,11 +655,16 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
                 (clautolisp.autolisp-runtime:current-evaluation-context)))
               (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string)))
          (setf coerced (%checked-current-property host string coerced))
+         (when (string-equal string "CTAB")
+           (let ((layout (%find-layout host coerced)))
+             (unless layout (%setvar-refuse 0 string value))
+             (setf coerced (layout-name layout))))
          (clautolisp.autolisp-runtime:signal-document-event
           document :sysvar :vlr-sysvarwillchange (list rendered-name))
          ;; SNAPANG ... and the VPORT *Active record (viewports.lisp)
          (funcall 'cador-vport-before-setvar host string coerced)
          (setf (sysvar-cell-value cell) coerced)
+         (when (string-equal string "CTAB") (%make-layout-current host coerced))
          ;; CVPORT is derived (viewports.lisp): setting it makes that tiled
          ;; viewport current, as on AutoCAD and BricsCAD (probe-viewports).
          (when (and (string-equal string "CVPORT") (integerp coerced))

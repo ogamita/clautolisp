@@ -6468,10 +6468,10 @@ BricsCAD V25 / V26, probe-triage3); with no drawing there are none."
   (is (null (run-autolisp-string "(layoutlist)" :setup-fn #'install-core-into)))
   (reset-autolisp-symbol-table)
   (let ((result (%al "(layoutlist)")))
-    (is (equal '("Layout1") (mapcar #'autolisp-string-value result))))
+    (is (equal '("Layout1" "Layout2") (mapcar #'autolisp-string-value result))))
   ;; The layouts COM collection and LAYOUTLIST agree.
   (reset-autolisp-symbol-table)
-  (is (equal '("Layout1" "Model")
+  (is (equal '("Layout1" "Layout2" "Model")
              (mapcar #'autolisp-string-value
                      (%al "(progn (vl-load-com) (setq n '())
                             (vlax-for l (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object)))
@@ -9199,7 +9199,7 @@ itself fails loudly."
                                     :vlax-true)))")))
            ;; Layouts: paper layouts first, then Model; Item by name; a missing
            ;; name is an error (an Automation error on the vendors).
-           (is (equal "(2 (\"Layout1\" \"Model\") \"Model\" T)"
+           (is (equal "(3 (\"Layout1\" \"Layout2\" \"Model\") \"Model\" T)"
                       (str "(progn (vl-load-com)
                          (setq ls (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))))
                          (setq names '())

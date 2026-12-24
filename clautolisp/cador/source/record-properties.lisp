@@ -35,7 +35,7 @@ NAME and, in PUT, VALUE are bound."
 
 (defparameter *read-only-table-properties*
   '(("AutoCAD.Block" "IsLayout" "IsXRef" "IsDynamicBlock")
-    ("AutoCAD.Layout" "ModelType" "Block"))
+    ("AutoCAD.Layout" "ModelType"))
   "ProgID -> the properties its objects keep themselves that cannot be set.")
 
 (defun %table-property-read-only-p (object name)
@@ -183,11 +183,18 @@ NAME and, in PUT, VALUE are bound."
            (%automation-error "Automation Error. The block has no database of its own")))
 
 (define-table-property "Layout" "AutoCAD.Block"
-  :get (cond ((%layout-block-name-p record) (com-object->vla (%layout-object host record)))
+  :get (cond ((%layout-block-name-p record) (com-object->vla (%layout-object host (%layout-name host record))))
              ((%bricscad-p) nil)
              (t (%automation-error "Automation Error. The block is not a layout"))))
 
 ;;; --- Layouts -------------------------------------------------------------------------------------
+
+(define-table-property "Block" "AutoCAD.Layout"
+  :get (com-object->vla (%block-object host (layout-block (%find-layout host record)))))
+
+(define-table-property "TabOrder" "AutoCAD.Layout"
+  :get (layout-order (%find-layout host record))
+  :put (%put-tab-order host record (%integer-value value name most-negative-fixnum most-positive-fixnum)))
 
 (defun %layout-entity (host record)
   "The LAYOUT object of the layout RECORD."

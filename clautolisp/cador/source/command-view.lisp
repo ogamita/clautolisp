@@ -101,4 +101,5 @@ standard view."
     tokens))
 
 (define-cador-command "-VIEW" '%cmd-view)
+(define-cador-command '("LAYOUT" "-LAYOUT") '%cmd-layout)
 (define-cador-command "REVERSE" '%cmd-reverse)

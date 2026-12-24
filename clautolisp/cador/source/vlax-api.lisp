@@ -93,8 +93,7 @@ NIL when VALUE is not string-like."
     (t nil)))
 
 (defun %layout-block-name-p (name)
-  (or (string-equal name "*Model_Space")
-      (string-equal name "*Paper_Space")))
+  (clautolisp.drawing:layout-block-name-p name))
 
 (defun %live-com-object (host key constructor)
   "Return the identity-stable live COM object registered under KEY,
@@ -150,34 +149,6 @@ itself a live collection of the entities the block owns."
   "The ActiveX boolean symbol :VLAX-TRUE or :VLAX-FALSE."
   (clautolisp.autolisp-runtime:intern-autolisp-symbol
    (if generalized-boolean ":VLAX-TRUE" ":VLAX-FALSE")))
-
-(defun %layout-name (block-name)
-  "The layout a layout block belongs to: *Model_Space is \"Model\",
-*Paper_Space the first paper layout, \"Layout1\" (a fresh drawing's)."
-  (if (string-equal block-name "*Model_Space") "Model" "Layout1"))
-
-(defun %layout-object (host block-name)
-  "The identity-stable AutoCAD.Layout COM object of layout block BLOCK-NAME."
-  (%live-com-object
-   host (concatenate 'string "LAYOUT:" (string-upcase block-name))
-   (lambda ()
-     (let* ((object (make-cador-com-object :progid "AutoCAD.Layout"))
-            (props (cador-com-object-properties object))
-            (model-p (string-equal block-name "*Model_Space")))
-       (setf (gethash "Name" props)       (%al-string (%layout-name block-name))
-             (gethash "ObjectName" props) (%al-string "AcDbLayout")
-             (gethash "ModelType" props)  (%vlax-boolean model-p)
-             (gethash "TabOrder" props)   (if model-p 0 1)
-             (gethash "Block" props)      (com-object->vla (%block-object host block-name)))
-       object))))
-
-(defmethod clautolisp.autolisp-host:host-layout-names ((host cador))
-  "The paper layouts of the drawing, in tab order: one per paper-space
-layout block (*Paper_Space is a fresh drawing's \"Layout1\")."
-  (mapcar #'%layout-name
-          (remove "*Model_Space"
-                  (remove-if-not #'%layout-block-name-p (%block-names host))
-                  :test #'string-equal)))
 
 (defun %layouts-collection (host)
   "Document.Layouts: a live collection of the drawing's layouts."
@@ -252,7 +223,8 @@ case-insensitively."
                (pushnew name names :test #'string-equal))
              (drawing-blocks (cador-active-drawing host)))
     (append (list "*Model_Space" "*Paper_Space")
-            (sort (remove-if #'%layout-block-name-p names)
+            (sort (remove-if (lambda (name) (member name '("*Model_Space" "*Paper_Space") :test #'string-equal))
+                             names)
                   #'string-lessp))))
 
 (defun live-collection-members (host object)
@@ -267,14 +239,9 @@ the drawing for a live collection, the stored list for a static one."
       ((eq kind :documents)
        (mapcar (lambda (key) (com-object->vla (%document-object host key)))
                (host-document-list host)))
-      ;; Paper layouts first, then Model: the order vlax-for walks them in
-      ;; on BricsCAD (V26 macOS, V25 Windows).
       ((eq kind :layouts)
        (mapcar (lambda (name) (com-object->vla (%layout-object host name)))
-               (append (remove "*Model_Space"
-                               (remove-if-not #'%layout-block-name-p (%block-names host))
-                               :test #'string-equal)
-                       (list "*Model_Space"))))
+               (%layouts-in-collection host)))
       ((eq kind :layers)
        (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
                (%table-names-sorted host :layer)))
@@ -382,7 +349,7 @@ AutoCAD.Layer object."
 (defun %block-delete (host object)
   "Block.Delete: erase the block definition OBJECT wraps — its owned
 entities, its table records, and the COM object itself. The layout
-blocks *Model_Space / *Paper_Space cannot be deleted, as in vendor
+blocks *Model_Space / *Paper_Space... cannot be deleted, as in vendor
 ActiveX."
   (let ((name (cdr (cador-com-object-collection-kind object))))
     (when (%layout-block-name-p name)
@@ -2262,6 +2229,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
           (when (and (string-equal string "Name")
                      (or (%layer-object-p object) (%textstyle-object-p object)))
             (%rename-table-object host object value))
+          (when (and (string-equal string "Name") (equal "AutoCAD.Layout" (cador-com-object-progid object)))
+            (%rename-layout-object host object value))
           (when (and (string-equal string "Name") (%record-table object))
             (%rename-record host object value))
           (when (and (string-equal string "Name") (funcall '%followed-record-kind object))
@@ -2429,7 +2398,6 @@ built against that document's drawing."
                      (gethash "TextStyles" props) (com-object->vla (%textstyles-collection host))
                      (gethash "Views" props) (com-object->vla (%views-collection host))
                      (gethash "ModelSpace" props) (com-object->vla (%block-object host "*Model_Space"))
-                     (gethash "PaperSpace" props) (com-object->vla (%block-object host "*Paper_Space"))
                      (gethash "Layouts" props) (com-object->vla (%layouts-collection host))))))
           ;; undo.lisp: the document's undo groups.
           (setf (gethash "StartUndoMark" (cador-com-object-methods doc))

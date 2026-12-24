@@ -17,8 +17,7 @@ Left:
 - -STYLE: BricsCAD refuses a font it does not find (AutoCAD hangs), and keeps no file name (group 3) for
   arial.ttf; cador has no font folders and keeps the name.
 - -PURGE takes the options for materials, regapps, groups and the like and does nothing.
-- *-LAYOUT* is not made. BricsCAD V27 and V25 make, copy, rename, delete and set layouts with it (V26 on macOS
-  changed nothing in the probe).
+- -LAYOUT is made since 2.6.110: see [[file:deferred-layout-leftovers.issue][deferred-layout-leftovers]].
 - BricsCAD V25: AFLAGS starts at 0, not 16, so that its ATTDEFs are not locked in place; -PURGE takes the answers
   Yes / No otherwise; REVERSE stays open.
 - the ACI colour books of -COLOR.
