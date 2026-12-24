@@ -101,6 +101,10 @@ an open group among them is closed."
                                         :header-variable-p #'drawing-saved-sysvar-p)
     t))
 
+(defun %undo-forget-newest (host)
+  "Drop the newest entry: its command runs again (command-api.lisp)."
+  (pop (undo-state-entries (%undo-state host))))
+
 ;;; --- The operations ---------------------------------------------------
 
 (defun cador-undo-record-command (host name)

@@ -374,7 +374,7 @@ clock."
 (defparameter *live-sysvar-names*
   '("EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
     "DWGNAME" "DWGTITLED" "DBMOD"
-    "CMDACTIVE" "LOCALE" "CVPORT" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"))
+    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"))
 
 (defvar *drawing-open-julian*
   (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
@@ -474,7 +474,10 @@ where the session cannot say."
            (namestring (if path
                            (uiop:pathname-directory-pathname path)
                            (uiop:getcwd)))))
-        ((string-equal string "CMDACTIVE") (if *cador-in-lisp-command* 1 0))
+        ((string-equal string "CMDNAMES")
+         (let ((run (cador-open-command host))) (if run (run-name run) (stored))))
+        ((string-equal string "CMDACTIVE")
+         (if (or *cador-in-lisp-command* (cador-open-command host)) 1 0))
         ;; command-log.lisp: the current document's log file name.
         ((string-equal string "LOGFILENAME") (funcall 'command-log-name host))
         ;; The current document's own (multi-document slice 3).

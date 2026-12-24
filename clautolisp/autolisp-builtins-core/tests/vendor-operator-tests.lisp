@@ -2529,3 +2529,56 @@ the entity E, then that entity; TURNED and TILTED two UCSs; LN a line; CS the co
                  ("ERR" "(apply 'if '(1 2 3))")
                  ("ERR" "(apply 'progn '(1 2))"))
           do (is (string-equal expected (%activex-print dialect source)) "~A: ~A" dialect source))))
+
+(test commands-over-several-calls
+  ;; probes/sunset/probe-command-over-calls.lsp
+  (%with-fit-checks
+      ;; PLINE point by point
+      (is-fit "(((1 \"PLINE\") ((1 \"PLINE\") 0) ((1 \"PLINE\") 1) ((1 \"PLINE\") 1)) (0 \"\") 1 3)"
+             "(setvar \"CMDECHO\" 0) (defun st () (list (logand 1 (getvar \"CMDACTIVE\")) (getvar \"CMDNAMES\"))) (defun pts () (length (vl-remove-if-not '(lambda (g) (= (car g) 10)) (entget (entlast))))) (defun nb (/ e n) (setq e (if e0 (entnext e0) (entnext)) n 0) (while e (setq n (1+ n) e (entnext e))) n) (setq e0 (entlast)) (progn (command \"_.PLINE\") (setq r (list (st))) (foreach p '((0.0 0.0) (1.0 0.0) (1.0 1.0)) (command p) (setq r (cons (list (st) (nb)) r))) (command \"\") (list (reverse r) (st) (nb) (pts)))")
+      ;; LINE, a bad word, Close
+      (is-fit "((1 \"LINE\") (0 \"\") 3)"
+             "(setvar \"CMDECHO\" 0) (defun st () (list (logand 1 (getvar \"CMDACTIVE\")) (getvar \"CMDNAMES\"))) (defun pts () (length (vl-remove-if-not '(lambda (g) (= (car g) 10)) (entget (entlast))))) (defun nb (/ e n) (setq e (if e0 (entnext e0) (entnext)) n 0) (while e (setq n (1+ n) e (entnext e))) n) (setq e0 (entlast)) (progn (command \"_.LINE\" '(0.0 0.0) '(1.0 0.0)) (command \"foo\") (setq r (st)) (command '(1.0 1.0)) (command \"_C\") (list r (st) (nb)))")
+      ;; the options of -LAYER
+      (is-fit "((1 \"-LAYER\") (0 \"\") 3 \"OC1\")"
+             "(setvar \"CMDECHO\" 0) (defun st () (list (logand 1 (getvar \"CMDACTIVE\")) (getvar \"CMDNAMES\"))) (defun pts () (length (vl-remove-if-not '(lambda (g) (= (car g) 10)) (entget (entlast))))) (defun nb (/ e n) (setq e (if e0 (entnext e0) (entnext)) n 0) (while e (setq n (1+ n) e (entnext e))) n) (setq e0 (entlast)) (progn (command \"_.-LAYER\") (command \"_M\" \"OC1\") (command \"_C\" \"3\") (command \"\") (setq r (st)) (command \"\") (list r (st) (cdr (assoc 62 (tblsearch \"LAYER\" \"OC1\"))) (getvar \"CLAYER\")))")
+      ;; cancelled, and by a new command
+      (is-fit "(((0 \"\") 1) (0 \"\") 3)"
+             "(setvar \"CMDECHO\" 0) (defun st () (list (logand 1 (getvar \"CMDACTIVE\")) (getvar \"CMDNAMES\"))) (defun pts () (length (vl-remove-if-not '(lambda (g) (= (car g) 10)) (entget (entlast))))) (defun nb (/ e n) (setq e (if e0 (entnext e0) (entnext)) n 0) (while e (setq n (1+ n) e (entnext e))) n) (setq e0 (entlast)) (progn (command \"_.LINE\" '(0.0 0.0) '(1.0 0.0)) (command) (setq r (list (st) (nb))) (command \"_.PLINE\" '(0.0 0.0) '(1.0 0.0)) (command \"_.CIRCLE\" '(0.0 0.0) 1.0) (list r (st) (nb)))")
+      ;; a loop until it ends; SETVAR in between
+      (is-fit "(1 1 3)"
+             "(setvar \"CMDECHO\" 0) (defun st () (list (logand 1 (getvar \"CMDACTIVE\")) (getvar \"CMDNAMES\"))) (defun pts () (length (vl-remove-if-not '(lambda (g) (= (car g) 10)) (entget (entlast))))) (defun nb (/ e n) (setq e (if e0 (entnext e0) (entnext)) n 0) (while e (setq n (1+ n) e (entnext e))) n) (setq e0 (entlast)) (progn (command \"_.PLINE\" '(0.0 0.0) '(1.0 0.0)) (setvar \"CMDECHO\" 1) (command '(2.0 0.0)) (while (= 1 (logand 1 (getvar \"CMDACTIVE\"))) (command \"\")) (list (getvar \"CMDECHO\") (nb) (pts)))")
+      ;; Undo in PLINE and LINE
+      (is-fit "(3 2)"
+             "(setvar \"CMDECHO\" 0) (defun st () (list (logand 1 (getvar \"CMDACTIVE\")) (getvar \"CMDNAMES\"))) (defun pts () (length (vl-remove-if-not '(lambda (g) (= (car g) 10)) (entget (entlast))))) (defun nb (/ e n) (setq e (if e0 (entnext e0) (entnext)) n 0) (while e (setq n (1+ n) e (entnext e))) n) (setq e0 (entlast)) (progn (command \"_.PLINE\" '(0.0 0.0) '(1.0 0.0) '(2.0 0.0)) (command \"_U\") (command '(1.0 1.0)) (command \"\") (setq r (pts)) (command \"_.LINE\" '(0.0 0.0) '(1.0 0.0) '(2.0 0.0) \"_U\" \"\") (list r (nb)))")
+      ;; one U takes all of it back
+      (is-fit "(1 0)"
+             "(setvar \"CMDECHO\" 0) (defun st () (list (logand 1 (getvar \"CMDACTIVE\")) (getvar \"CMDNAMES\"))) (defun pts () (length (vl-remove-if-not '(lambda (g) (= (car g) 10)) (entget (entlast))))) (defun nb (/ e n) (setq e (if e0 (entnext e0) (entnext)) n 0) (while e (setq n (1+ n) e (entnext e))) n) (setq e0 (entlast)) (progn (command \"_.PLINE\") (foreach p '((0.0 0.0) (1.0 0.0) (1.0 1.0)) (command p)) (command \"\") (setq r (nb)) (command \"_.U\") (list r (nb)))")))
+
+(test layer-command-options
+  ;; probes/sunset/probe-layer-command.lsp
+  (%with-fit-checks
+      ;; RETURN is the current layer for Color, Ltype, LWeight, Plot, TRansparency
+      (is-fit '("((3 0 \"HIDDEN\" 25 0 nil (\"AcCmTransparency\" (1071 . 33554559))) (7 0 \"Continuous\" -3 1 nil) 0)"
+                 "((3 0 \"HIDDEN\" 25 0 NIL (\"AcCmTransparency\" (1071 . 33554559))) (7 0 \"Continuous\" -3 1 NIL) 0)")
+             "(setvar \"CMDECHO\" 0) (defun la (n / d) (setq d (entget (tblobjname \"LAYER\" n) '(\"*\"))) (append (mapcar '(lambda (c) (cdr (assoc c d))) '(62 70 6 370 290 420)) (cdr (assoc -3 d)))) (defun st () (logand 1 (getvar \"CMDACTIVE\"))) (command \"_.-LAYER\" \"_N\" \"LA,LB\" \"_S\" \"LA\" \"\") (progn (command \"_.-LAYER\" \"_C\" 3 \"\" \"_L\" \"HIDDEN\" \"\" \"_LW\" 0.27 \"\" \"_P\" \"_N\" \"\" \"_TR\" 50 \"\" \"\") (list (la \"LA\") (la \"LB\") (st)))")
+      ;; names, lists and patterns
+      (is-fit '("((1 0 \"Continuous\" -3 1 nil) (1 4 \"Continuous\" -3 1 nil (\"AcAecLayerStandard\" (1000 . \"\") (1000 . \"words\"))) nil)"
+                 "((1 0 \"Continuous\" -3 1 NIL) (1 4 \"Continuous\" -3 1 NIL (\"AcAecLayerStandard\" (1000 . \"\") (1000 . \"words\"))) NIL)")
+             "(setvar \"CMDECHO\" 0) (defun la (n / d) (setq d (entget (tblobjname \"LAYER\" n) '(\"*\"))) (append (mapcar '(lambda (c) (cdr (assoc c d))) '(62 70 6 370 290 420)) (cdr (assoc -3 d)))) (defun st () (logand 1 (getvar \"CMDACTIVE\"))) (command \"_.-LAYER\" \"_N\" \"LA,LB\" \"_S\" \"LA\" \"\") (progn (command \"_.-LAYER\" \"_C\" \"_red\" \"LA,LB\" \"_LW\" \"_Default\" \"L*\" \"_LO\" \"LB\" \"_D\" \"words\" \"LB\" \"_C\" 5 \"NONE\" \"\") (list (la \"LA\") (la \"LB\") (tblsearch \"LAYER\" \"NONE\")))")
+      ;; true color, and a layer that is off
+      (is-fit '("((-168 0 \"Continuous\" -3 1 660510) (-5 0 \"Continuous\" -3 1 nil))"
+                 "((-168 0 \"Continuous\" -3 1 660510) (-5 0 \"Continuous\" -3 1 NIL))")
+             "(setvar \"CMDECHO\" 0) (defun la (n / d) (setq d (entget (tblobjname \"LAYER\" n) '(\"*\"))) (append (mapcar '(lambda (c) (cdr (assoc c d))) '(62 70 6 370 290 420)) (cdr (assoc -3 d)))) (defun st () (logand 1 (getvar \"CMDACTIVE\"))) (command \"_.-LAYER\" \"_N\" \"LA,LB\" \"_S\" \"LA\" \"\") (progn (command \"_.-LAYER\" \"_OFF\" \"LB\" \"_C\" \"_T\" \"10,20,30\" \"LB\" \"\") (setq r (la \"LB\")) (command \"_.-LAYER\" \"_C\" 5 \"LB\" \"\") (list r (la \"LB\")))")
+      ;; refused values are asked again
+      (is-fit '("((4 0 \"Continuous\" -3 1 nil) (7 4 \"Continuous\" -3 1 nil) 0)"
+                 "((4 0 \"Continuous\" -3 1 NIL) (7 4 \"Continuous\" -3 1 NIL) 0)")
+             "(setvar \"CMDECHO\" 0) (defun la (n / d) (setq d (entget (tblobjname \"LAYER\" n) '(\"*\"))) (append (mapcar '(lambda (c) (cdr (assoc c d))) '(62 70 6 370 290 420)) (cdr (assoc -3 d)))) (defun st () (logand 1 (getvar \"CMDACTIVE\"))) (command \"_.-LAYER\" \"_N\" \"LA,LB\" \"_S\" \"LA\" \"\") (progn (command \"_.-LAYER\" \"_C\" 256 0 4 \"\" \"_L\" \"BYLAYER\" \"NOSUCH\" \"Continuous\" \"\" \"_LO\" \"\" \"LB\" \"\") (list (la \"LA\") (la \"LB\") (st)))")
+      ;; the current one: Freeze refused, OFF asks; Set and Make of a frozen one
+      (is-fit '("((7 0 \"Continuous\" -3 1 nil) (-7 0 \"Continuous\" -3 1 nil) (7 1 \"Continuous\" -3 1 nil) \"LA\")"
+                 "((7 0 \"Continuous\" -3 1 NIL) (-7 0 \"Continuous\" -3 1 NIL) (7 1 \"Continuous\" -3 1 NIL) \"LA\")")
+             "(setvar \"CMDECHO\" 0) (defun la (n / d) (setq d (entget (tblobjname \"LAYER\" n) '(\"*\"))) (append (mapcar '(lambda (c) (cdr (assoc c d))) '(62 70 6 370 290 420)) (cdr (assoc -3 d)))) (defun st () (logand 1 (getvar \"CMDACTIVE\"))) (command \"_.-LAYER\" \"_N\" \"LA,LB\" \"_S\" \"LA\" \"\") (progn (command \"_.-LAYER\" \"_F\" \"LA\" \"_OFF\" \"LA\" \"_N\" \"\") (setq r (la \"LA\")) (command \"_.-LAYER\" \"_OFF\" \"LA\" \"_Y\" \"_F\" \"LB\" \"_S\" \"LB\" \"_M\" \"LB\" \"\") (list r (la \"LA\") (la \"LB\") (getvar \"CLAYER\")))")
+      ;; Rename; Make turns on
+      (is-fit '("(nil (7 0 \"Continuous\" -3 1 nil) \"LC\")"
+                 "(NIL (7 0 \"Continuous\" -3 1 NIL) \"LC\")")
+             "(setvar \"CMDECHO\" 0) (defun la (n / d) (setq d (entget (tblobjname \"LAYER\" n) '(\"*\"))) (append (mapcar '(lambda (c) (cdr (assoc c d))) '(62 70 6 370 290 420)) (cdr (assoc -3 d)))) (defun st () (logand 1 (getvar \"CMDACTIVE\"))) (command \"_.-LAYER\" \"_N\" \"LA,LB\" \"_S\" \"LA\" \"\") (progn (command \"_.-LAYER\" \"_R\" \"LB\" \"LC\" \"_OFF\" \"LC\" \"_M\" \"LC\" \"\") (list (tblsearch \"LAYER\" \"LB\") (la \"LC\") (getvar \"CLAYER\")))")))

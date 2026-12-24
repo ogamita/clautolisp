@@ -293,6 +293,7 @@
    (:file "cador/source/command-ucs")
    (:file "cador/source/command-group")
    (:file "cador/source/record-properties")
+   (:file "cador/source/command-layer")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

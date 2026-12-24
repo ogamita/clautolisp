@@ -495,7 +495,7 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.104) [S: =cador/source/command-*.lisp=,
+*As built* (clautolisp 2.6.105) [S: =cador/source/command-*.lisp=,
 =define-cador-command=; =viewports.lisp=]: the engine runs 94 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -ARRAY, -BLOCK, -BOUNDARY, -GROUP, -HATCH, -HATCHEDIT, -INSERT, -LAYER, -LINETYPE, -MTEXT,
 -OVERKILL, -VPORTS, 3DARRAY, 3DMESH, 3DPOLY, 3DROTATE, ADDSELECTED, ALIGN, ARC, ARRAY,
@@ -517,6 +517,10 @@ drives many commands still runs where only some exist -- and leaves a
 =; cador: … -- the rest of the command sequence is ignored.= notice on the
 console (cador-4 slice 4; silenced by =CMDECHO= 0 like the echo). Every call is
 also recorded in the command log and echoed as ="Command: …"=.
+A command that ends its tokens while it still wants input stays *open* (=CMDACTIVE= 1, =CMDNAMES=):
+the tokens of the next call go to it. The host puts the drawing back as it was before the command and runs
+it again with all its input. A call without tokens ends it, as do a command name after a =.= and a change
+of the drawing in between.
 *Not yet built:* matching localised names and aliases (only English names are
 recognised; =_LINE= works because the =_= is stripped, =LIGNE= does not), and
 =getcname= (a =nil= stub in the builtins). The entity API

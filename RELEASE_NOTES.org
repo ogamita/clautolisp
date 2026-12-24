@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.104 / alfe 2.6.104 /
-read-autolisp 2.6.104). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.105 / alfe 2.6.105 /
+read-autolisp 2.6.105). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -807,6 +807,13 @@ without a name. Object selections understand ~_G~ (Group), ~_R~ (Remove) and ~_A
 group leaves out its erased entities.
 
 2.6.104: ~(mapcar 'set '(a b) '(1 2))~, ~(apply 'and list)~ and ~(apply 'or list)~ work; they were errors.
+
+2.6.105: a command can be given over several calls of ~command~:
+~(command "_.PLINE") (foreach p points (command p)) (command "")~. It stays open in between, ~CMDACTIVE~ is 1
+and ~CMDNAMES~ has its name; ~(command)~ ends it. ~LINE~ and ~PLINE~ know Undo. ~-LAYER~ has all of Color
+(true colors too), Ltype, LWeight, TRansparency, Plot, Description and Rename, reads RETURN as the current
+layer where the products do, takes lists and patterns of names, and refuses what they refuse: it no longer
+makes the layers of an option that names one the drawing lacks.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
