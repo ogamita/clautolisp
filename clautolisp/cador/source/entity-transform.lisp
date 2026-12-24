@@ -553,6 +553,19 @@ VERTEX."
                               (10 (%move-point motion (%3d value)))
                               ((40 41) (* (motion-scale motion) (%num value)))))
                           data))
+            ;; the sides of a pixel, not points
+            ((of "IMAGE" "WIPEOUT")
+             (%map-groups (lambda (code value)
+                            (case code
+                              (10 (%move-point motion (%3d value)))
+                              ((11 12) (%move-vector motion (%3d value)))))
+                          data))
+            ((of "TOLERANCE")
+             (%map-groups (lambda (code value)
+                            (case code
+                              (10 (%move-point motion (%3d value)))
+                              (11 (%unit-vector (%move-vector motion (%3d value))))))
+                          data))
             (t (%map-groups (lambda (code value)
                               (and (<= 10 code 13) (consp value)
                                    (if (cddr value)

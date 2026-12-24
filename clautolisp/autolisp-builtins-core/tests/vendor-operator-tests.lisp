@@ -3691,3 +3691,167 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
       (dolist (dialect '(:autocad-2022 :bricscad-v27))
         (is (eq expected (and (search "[external-reference]" (nth-value 1 (%rules-run dialect (concatenate 'string +property-objects+ source)))) t))
             "~A: ~A" dialect source)))))
+
+(defun %call-with-image-files (function)
+  "Call FUNCTION with a directory, its name with a / at the end, of im-a.png, 200 x 100 pixels, 10 per millimeter,
+im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200 with 72 per inch: their heads."
+  (let ((directory (uiop:ensure-directory-pathname
+                    (merge-pathnames (format nil "clal-images-~36R/" (random (expt 36 8) (make-random-state t)))
+                                     (uiop:temporary-directory)))))
+    (labels ((big (number count) (loop for i from (1- count) downto 0 collect (ldb (byte 8 (* 8 i)) number)))
+             (text (string) (map 'list #'char-code string))
+             (chunk (type &rest octets) (append (big (length octets) 4) (text type) octets (big 0 4)))
+             (png (width height resolution)
+               (append '(#x89) (text "PNG") '(13 10 26 10)
+                       (apply #'chunk "IHDR" (append (big width 4) (big height 4) '(8 0 0 0 0)))
+                       (and resolution (apply #'chunk "pHYs" (append (big resolution 4) (big resolution 4) '(1))))
+                       (chunk "IEND")))
+             (put (name octets)
+               (let ((path (merge-pathnames name directory)))
+                 (ensure-directories-exist path)
+                 (with-open-file (stream path :direction :output :element-type '(unsigned-byte 8))
+                   (write-sequence octets stream)))))
+      (unwind-protect
+           (progn
+             (put "im-a.png" (png 200 100 10000))
+             (put "im-b.png" (png 200 100 nil))
+             (put "sub/im-a.png" (png 50 40 10000))
+             (put "im-j.jpg" (append '(#xFF #xD8 #xFF #xE0) (big 16 2) (text "JFIF") '(0 1 1 1) (big 72 2) (big 72 2) '(0 0)
+                                     '(#xFF #xC0) (big 11 2) '(8) (big 1200 2) (big 1920 2) '(1 1 17 0 #xFF #xD9)))
+             (funcall function (substitute #\/ #\\ (uiop:native-namestring directory))))
+        (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore)))))
+
+(defun %image-source (source dialect directory)
+  "SOURCE with the DIRECTORY for @D@ and the product of DIALECT for @P@."
+  (loop for (mark . text) in (list (cons "@D@" directory)
+                                   (cons "@P@" (if (eq dialect :autocad-2022) "autocad" "bricscad")))
+        do (loop for at = (search mark source)
+                 while at
+                 do (setf source (concatenate 'string (subseq source 0 at) text (subseq source (+ at (length mark)))))))
+  source)
+
+(defparameter +image-preamble+
+  "(setvar \"CMDECHO\" 0) (vl-load-com) (setvar \"MEASUREMENT\" 1) (defun rd (x) (if (listp x) (if (listp (cdr x)) (mapcar 'rd x) (cons (car x) (rd (cdr x)))) (if (= (type x) 'REAL) (/ (fix (+ (* 1000.0 x) (if (minusp x) -0.5 0.5))) 1000.0) x))) (defun sel (e l) (rd (vl-remove-if-not '(lambda (x) (member (car x) l)) (entget e)))) (defun im () (sel i '(10 11 12 13 70 280 281 282 283 290 71 14))) (defun df () (sel (cdr (assoc 340 (entget i))) '(10 11 280 281))) (defun dn () (mapcar 'cdr (vl-remove-if-not '(lambda (g) (= 3 (car g))) (dictsearch (namedobjdict) \"ACAD_IMAGE_DICT\")))) (defun at (f p s r) (command (if (= \"autocad\" \"@P@\") \"_.-IMAGE\" \"_.-IMAGEATTACH\")) (if (= \"autocad\" \"@P@\") (command \"_A\")) (command f p s r) (setq i (entlast)) nil) (defun nb () (if (setq q (ssget \"_X\" '((0 . \"IMAGE\")))) (sslength q) 0)) (setq fa \"@D@im-a.png\" fb \"@D@im-b.png\" fc \"@D@sub/im-a.png\" fj \"@D@im-j.jpg\") (at fa '(1.0 2.0) 1000.0 0.0) ")
+
+(defparameter +clip-preamble+
+  "(setvar \"CMDECHO\" 0) (vl-load-com) (defun rd (x) (if (listp x) (if (listp (cdr x)) (mapcar 'rd x) (cons (car x) (rd (cdr x)))) (if (= (type x) 'REAL) (/ (fix (+ (* 1000.0 x) (if (minusp x) -0.5 0.5))) 1000.0) x))) (entmake '((0 . \"BLOCK\") (2 . \"BC\") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 10.0 10.0 0.0))) (entmake '((0 . \"ENDBLK\"))) (setq b (entmakex '((0 . \"INSERT\") (2 . \"BC\") (10 5.0 0.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.5)))) (defun xd (e) (cdr (assoc 360 (entget e)))) (defun fi (e / d f) (if (and (xd e) (setq d (dictsearch (xd e) \"ACAD_FILTER\")) (setq f (dictsearch (cdr (assoc -1 d)) \"SPATIAL\"))) (rd (vl-remove-if-not '(lambda (g) (member (car g) '(10 11 210 40 70 71 290))) f)) (if (xd e) \"no filter\"))) ")
+
+(test raster-images
+  ;; probes/sunset/probe-image-and-clip.lsp and -2.lsp: AutoCAD 2022, BricsCAD V25 and V27
+  (%call-with-image-files
+   (lambda (directory)
+     (dolist (case `(
+                     ;; attached: with a resolution, without, another file with a name that is there, the same one again
+                     (,+image-preamble+ "(list (im) (df) (dn))"
+                      "(((10 1.0 2.0 0.0) (11 100.0 0.0 0.0) (12 0.0 100.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0)) ((10 200.0 100.0 0.0) (11 0.1 0.1 0.0) (280 . 1) (281 . 2)) (\"im-a\"))"
+                      "(((10 1.0 2.0 0.0) (11 0.1 0.0 0.0) (12 0.0 0.1 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0) (290 . 0)) ((10 200.0 100.0 0.0) (11 0.1 0.1 0.0) (280 . 1) (281 . 3)) (\"im-a\"))")
+                     (,+image-preamble+ "(progn (at fj '(0.0 0.0) 10.0 30.0) (list (im) (df)))"
+                      "(((10 0.0 0.0 0.0) (11 3.055 1.764 0.0) (12 -1.764 3.055 0.0) (13 1920.0 1200.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 1919.5 1199.5 0.0)) ((10 1920.0 1200.0 0.0) (11 0.353 0.353 0.0) (280 . 1) (281 . 5)))"
+                      "(((10 0.0 0.0 0.0) (11 0.003 0.002 0.0) (12 -0.002 0.003 0.0) (13 1920.0 1200.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 1919.5 1199.5 0.0) (290 . 0)) ((10 1920.0 1200.0 0.0) (11 0.353 0.353 0.0) (280 . 1) (281 . 5)))")
+                     (,+image-preamble+ "(progn (at fb '(0.0 0.0) 1000.0 0.0) (list (im) (df) (dn)))"
+                      "(((10 0.0 0.0 0.0) (11 5.0 0.0 0.0) (12 0.0 5.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0)) ((10 200.0 100.0 0.0) (11 0.005 0.005 0.0) (280 . 1) (281 . 0)) (\"im-a\" \"im-b\"))"
+                      "(((10 0.0 0.0 0.0) (11 0.353 0.0 0.0) (12 0.0 0.353 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0) (290 . 0)) ((10 200.0 100.0 0.0) (11 0.353 0.353 0.0) (280 . 1) (281 . 5)) (\"im-a\" \"im-b\"))")
+                     (,+image-preamble+ "(progn (at fc '(0.0 0.0) 1.0 0.0) (command) (list (im) (dn)))"
+                      "(((10 1.0 2.0 0.0) (11 100.0 0.0 0.0) (12 0.0 100.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0)) (\"im-a\"))"
+                      "(((10 0.0 0.0 0.0) (11 0.0 0.0 0.0) (12 0.0 0.0 0.0) (13 50.0 40.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 49.5 39.5 0.0) (290 . 0)) (\"im-a\" \"im-a_1\"))")
+                     (,+image-preamble+ "(progn (at fa '(9.0 0.0) 1.0 0.0) (list (nb) (dn)))"
+                      "(2 (\"im-a\"))"
+                      "(2 (\"im-a\"))")
+                     ;; moved: its sides are vectors; a copy has a reactor of its own
+                     (,+image-preamble+ "(progn (command \"_.MOVE\" i \"\" '(0.0 0.0) '(1.0 1.0)) (command \"_.ROTATE\" i \"\" '(2.0 3.0) 90.0) (command \"_.SCALE\" i \"\" '(0.0 0.0) 2.0) (im))"
+                      "((10 4.0 6.0 0.0) (11 0.0 200.0 0.0) (12 -200.0 0.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0))"
+                      "((10 4.0 6.0 0.0) (11 0.0 0.2 0.0) (12 -0.2 0.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0) (290 . 0))")
+                     (,+image-preamble+ "(progn (command \"_.COPY\" i \"\" '(0.0 0.0) '(50.0 0.0)) (setq o i i (entlast)) (list (im) (eq (cdr (assoc 340 (entget o))) (cdr (assoc 340 (entget i)))) (eq (cdr (assoc 360 (entget o))) (cdr (assoc 360 (entget i))))))"
+                      "(((10 51.0 2.0 0.0) (11 100.0 0.0 0.0) (12 0.0 100.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0)) T nil)"
+                      "(((10 51.0 2.0 0.0) (11 0.1 0.0 0.0) (12 0.0 0.1 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0) (290 . 0)) T NIL)")
+                     (,+image-preamble+ "(progn (command \"_.UCS\" \"_Z\" 90.0) (at fa '(1.0 2.0) 1000.0 0.0) (command \"_.UCS\" \"_W\") (im))"
+                      "((10 -2.0 1.0 0.0) (11 0.0 100.0 0.0) (12 -100.0 0.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0))"
+                      "((10 -2.0 1.0 0.0) (11 0.0 0.1 0.0) (12 -0.1 0.0 0.0) (13 200.0 100.0 0.0) (70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0) (290 . 0))")
+                     ;; TRANSPARENCY
+                     (,+image-preamble+ "(progn (command \"_.TRANSPARENCY\" i \"\" \"_ON\") (setq a (sel i (quote (70)))) (command \"_.TRANSPARENCY\" i \"\" \"_OFF\") (list a (sel i (quote (70)))))"
+                      "(((70 . 15)) ((70 . 7)))"
+                      "(((70 . 15)) ((70 . 7)))")))
+       (destructuring-bind (preamble body autocad bricscad) case
+         (loop with source = (concatenate 'string preamble body)
+               for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+               for got = (%activex-print dialect (concatenate 'string +property-objects+ (%image-source source dialect directory)))
+               do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))))
+
+(test imageclip
+  ;; probes/sunset/probe-image-and-clip.lsp and -2.lsp: AutoCAD 2022, BricsCAD V25 and V27
+  (%call-with-image-files
+   (lambda (directory)
+     (dolist (case `(
+                     ;; a rectangle, OFF, ON, Delete
+                     (,+image-preamble+ "(progn (setq u (cadr (assoc 11 (entget i)))) (defun pt (a b) (list (+ 1.0 (* a u 200.0)) (+ 2.0 (* b u 100.0)))) (defun ic (l) (apply 'command (cons \"_.IMAGECLIP\" (cons i l))) (sel i '(70 280 290 71 91 14))) (list (ic (list \"_N\" \"_R\" (pt 0.75 0.75) (pt 0.25 0.25))) (ic '(\"_OFF\")) (ic '(\"_ON\")) (ic (list \"\" \"\" \"\" (pt 0.1 0.1) (pt 2.0 0.8))) (ic '(\"_N\" \"_N\")) (ic '(\"_D\"))))"
+                      "(((70 . 7) (280 . 1) (290 . 0) (71 . 1) (91 . 2) (14 49.5 24.5 0.0) (14 149.5 74.5 0.0)) ((70 . 3) (280 . 1) (290 . 0) (71 . 1) (91 . 2) (14 49.5 24.5 0.0) (14 149.5 74.5 0.0)) ((70 . 7) (280 . 1) (290 . 0) (71 . 1) (91 . 2) (14 49.5 24.5 0.0) (14 149.5 74.5 0.0)) ((70 . 7) (280 . 1) (290 . 0) (71 . 1) (91 . 2) (14 19.5 19.5 0.0) (14 199.5 89.5 0.0)) ((70 . 7) (280 . 1) (290 . 0) (71 . 1) (91 . 2) (14 19.5 19.5 0.0) (14 199.5 89.5 0.0)) ((70 . 7) (280 . 0) (290 . 0) (71 . 1) (91 . 2) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0)))"
+                      "(((70 . 7) (280 . 1) (71 . 1) (91 . 2) (14 149.5 24.5 0.0) (14 49.5 74.5 0.0) (290 . 0)) ((70 . 3) (280 . 1) (71 . 1) (91 . 2) (14 149.5 24.5 0.0) (14 49.5 74.5 0.0) (290 . 0)) ((70 . 7) (280 . 1) (71 . 1) (91 . 2) (14 149.5 24.5 0.0) (14 49.5 74.5 0.0) (290 . 0)) ((70 . 7) (280 . 1) (71 . 1) (91 . 2) (14 19.5 89.5 0.0) (14 199.5 19.5 0.0) (290 . 0)) ((70 . 7) (280 . 1) (71 . 1) (91 . 2) (14 19.5 89.5 0.0) (14 199.5 19.5 0.0) (290 . 0)) ((70 . 3) (280 . 1) (71 . 1) (91 . 2) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0) (290 . 0)))")
+                     ;; a polygon, Invert, two points
+                     (,+image-preamble+ "(progn (setq u (cadr (assoc 11 (entget i)))) (defun pt (a b) (list (+ 1.0 (* a u 200.0)) (+ 2.0 (* b u 100.0)))) (defun ic (l) (apply 'command (cons \"_.IMAGECLIP\" (cons i l))) (sel i '(70 280 290 71 91 14))) (list (ic (list \"_N\" \"_P\" (pt 0.2 0.2) (pt 0.8 0.2) (pt 0.8 0.8) \"\")) (ic (list \"_N\" \"_Y\" \"_I\" \"_R\" (pt 0.2 0.2) (pt 0.8 0.8))) (progn (ic (list \"_N\" \"_Y\" \"_P\" (pt 0.2 0.2) (pt 0.8 0.2) \"\")) (command) (sel i '(280 71 91 14)))))"
+                      "(((70 . 7) (280 . 1) (290 . 0) (71 . 2) (91 . 4) (14 39.5 79.5 0.0) (14 159.5 79.5 0.0) (14 159.5 19.5 0.0) (14 39.5 79.5 0.0)) ((70 . 7) (280 . 1) (290 . 1) (71 . 1) (91 . 2) (14 39.5 19.5 0.0) (14 159.5 79.5 0.0)) ((280 . 1) (71 . 1) (91 . 2) (14 39.5 19.5 0.0) (14 159.5 79.5 0.0)))"
+                      "(((70 . 7) (280 . 1) (71 . 2) (91 . 4) (14 39.5 79.5 0.0) (14 159.5 79.5 0.0) (14 159.5 19.5 0.0) (14 39.5 79.5 0.0) (290 . 0)) ((70 . 7) (280 . 1) (71 . 1) (91 . 2) (14 39.5 79.5 0.0) (14 159.5 19.5 0.0) (290 . 0)) ((280 . 1) (71 . 1) (91 . 2) (14 -0.5 -0.5 0.0) (14 199.5 99.5 0.0)))")))
+       (destructuring-bind (preamble body autocad bricscad) case
+         (loop with source = (concatenate 'string preamble body)
+               for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+               for got = (%activex-print dialect (concatenate 'string +property-objects+ (%image-source source dialect directory)))
+               do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))))
+
+(test xclip
+  ;; probes/sunset/probe-image-and-clip.lsp and -2.lsp: AutoCAD 2022, BricsCAD V25 and V27
+  (%call-with-image-files
+   (lambda (directory)
+     (dolist (case `(
+                     ;; a rectangle, OFF, ON, Polyline, Delete
+                     (,+clip-preamble+ "(progn (command \"_.XCLIP\" b \"\" \"_N\" \"_R\" '(9.0 4.0) '(6.0 1.0)) (setq r (list (fi b))) (command \"_.XCLIP\" b \"\" \"_OFF\") (setq r (cons (assoc 71 (fi b)) r)) (command \"_.XCLIP\" b \"\" \"_ON\") (setq r (cons (assoc 71 (fi b)) r)) (command \"_.XCLIP\" b \"\" \"_P\") (setq r (cons (vl-remove-if-not '(lambda (g) (member (car g) '(0 10 70))) (entget (entlast))) r)) (command \"_.XCLIP\" b \"\" \"_D\") (reverse (cons (fi b) r)))"
+                      "(((70 . 2) (10 6.0 1.0 0.0) (10 9.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (40 . 0.439) (40 . 0.24) (40 . 0.0) (40 . -2.194) (40 . -0.24) (40 . 0.439) (40 . 0.0) (40 . 1.199) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0)) (71 . 0) (71 . 1) ((0 . \"LWPOLYLINE\") (70 . 1) (10 6.0 1.0) (10 9.0 1.0) (10 9.0 4.0) (10 6.0 4.0)) \"no filter\")"
+                      "(((70 . 2) (10 6.0 1.0 0.0) (10 9.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (40 . 0.439) (40 . 0.24) (40 . 0.0) (40 . -2.194) (40 . -0.24) (40 . 0.439) (40 . 0.0) (40 . 1.199) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0)) (71 . 0) (71 . 1) ((0 . \"LWPOLYLINE\") (70 . 1) (10 6.0 1.0) (10 9.0 1.0) (10 9.0 4.0) (10 6.0 4.0)) NIL)")
+                     ;; a polygon in place of the old one, Invert, a polyline; in a turned UCS
+                     (,+clip-preamble+ "(progn (command \"_.XCLIP\" b \"\" \"_N\" \"_R\" '(9.0 4.0) '(6.0 1.0)) (command \"_.XCLIP\" b \"\" \"_N\" \"_Y\" \"_I\" \"_P\" '(6.0 1.0) '(9.0 1.0) '(9.0 4.0) \"\") (setq r (list (fi b))) (command \"_.XCLIP\" b \"\" \"_D\") (setq p (entmakex '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 1) (10 6.0 1.0) (10 9.0 1.0) (10 9.0 4.0)))) (command \"_.XCLIP\" b \"\" \"\" \"_S\" p) (setq r (cons (vl-remove-if-not '(lambda (g) (= 10 (car g))) (fi b)) r)) (command \"_.XCLIP\" b \"\" \"_D\") (command \"_.UCS\" \"_Z\" 90.0) (command \"_.XCLIP\" b \"\" \"_N\" \"_R\" '(6.0 1.0) '(9.0 4.0)) (setq r (cons (fi b) r)) (command \"_.XCLIP\" b \"\" \"_P\") (command \"_.UCS\" \"_W\") (reverse (cons (rd (vl-remove-if-not '(lambda (g) (= 10 (car g))) (entget (entlast)))) r)))"
+                      "(((70 . 3) (10 6.0 1.0 0.0) (10 9.0 1.0 0.0) (10 9.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (40 . 0.439) (40 . 0.24) (40 . 0.0) (40 . -2.194) (40 . -0.24) (40 . 0.439) (40 . 0.0) (40 . 1.199) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 1)) ((10 6.0 1.0 0.0) (10 9.0 1.0 0.0) (10 9.0 4.0 0.0)) ((70 . 2) (10 6.0 1.0 0.0) (10 9.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (40 . 0.439) (40 . 0.24) (40 . 0.0) (40 . -2.194) (40 . -0.24) (40 . 0.439) (40 . 0.0) (40 . 1.199) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0)) ((10 -1.0 6.0) (10 -1.0 9.0) (10 -4.0 9.0) (10 -4.0 6.0)))"
+                      "(((70 . 3) (10 6.0 1.0 0.0) (10 9.0 1.0 0.0) (10 9.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (40 . 0.439) (40 . 0.24) (40 . 0.0) (40 . -2.194) (40 . -0.24) (40 . 0.439) (40 . 0.0) (40 . 1.199) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0)) ((10 6.0 1.0 0.0) (10 9.0 1.0 0.0) (10 9.0 4.0 0.0)) ((70 . 2) (10 6.0 1.0 0.0) (10 9.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (40 . 0.439) (40 . 0.24) (40 . 0.0) (40 . -2.194) (40 . -0.24) (40 . 0.439) (40 . 0.0) (40 . 1.199) (40 . 0.0) (40 . 0.0) (40 . 0.5) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0)) ((10 -1.0 6.0) (10 -1.0 9.0) (10 -4.0 9.0) (10 -4.0 6.0)))")))
+       (destructuring-bind (preamble body autocad bricscad) case
+         (loop with source = (concatenate 'string preamble body)
+               for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+               for got = (%activex-print dialect (concatenate 'string +property-objects+ (%image-source source dialect directory)))
+               do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))))
+
+(test a-copy-has-its-own-extension-dictionary
+  ;; probes/sunset/probe-image-and-clip-2.lsp: AutoCAD 2022, BricsCAD V25 and V27
+  (%call-with-image-files
+   (lambda (directory)
+     (dolist (case `(
+                     ;; COPY, MIRROR of a clipped insert; COPY, vla-Copy and -ARRAY of a line with a record
+                     (,+clip-preamble+ "(progn (command \"_.XCLIP\" b \"\" \"_N\" \"_R\" '(9.0 4.0) '(6.0 1.0)) (command \"_.COPY\" b \"\" '(0.0 0.0) '(50.0 0.0)) (setq c (entlast)) (command \"_.MIRROR\" b \"\" '(0.0 0.0) '(0.0 10.0) \"_N\") (setq m (entlast)) (command \"_.XCLIP\" b \"\" \"_D\") (list (eq (xd c) (xd m)) (assoc 70 (fi c)) (assoc 70 (fi m)) (fi b)))"
+                      "(nil (70 . 2) (70 . 2) \"no filter\")"
+                      "(NIL (70 . 2) (70 . 2) NIL)")
+                     (,+clip-preamble+ "(progn (setq l (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))) x (entmakex '((0 . \"XRECORD\") (100 . \"AcDbXrecord\") (1 . \"hello\")))) (vlax-invoke (vlax-ename->vla-object l) 'GetExtensionDictionary) (dictadd (xd l) \"MINE\" x) (defun own (e) (list (eq (xd l) (xd e)) (assoc 1 (dictsearch (xd e) \"MINE\")))) (command \"_.COPY\" l \"\" '(0.0 0.0) '(0.0 5.0)) (setq r (list (own (entlast)))) (vlax-invoke (vlax-ename->vla-object l) 'Copy) (setq r (cons (own (entlast)) r)) (command \"_.-ARRAY\" l \"\" \"_R\" 1 2 3.0) (cons (own (entlast)) r))"
+                      "((nil (1 . \"hello\")) (nil (1 . \"hello\")) (nil (1 . \"hello\")))"
+                      "((NIL (1 . \"hello\")) (NIL (1 . \"hello\")) (NIL (1 . \"hello\")))")))
+       (destructuring-bind (preamble body autocad bricscad) case
+         (loop with source = (concatenate 'string preamble body)
+               for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+               for got = (%activex-print dialect (concatenate 'string +property-objects+ (%image-source source dialect directory)))
+               do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))))
+
+(test image-commands-of-autocad
+  ;; probes/sunset/probe-image-and-clip.lsp: BricsCAD does not know -IMAGE and -IMAGEADJUST
+  (%call-with-image-files
+   (lambda (directory)
+     (let ((dialect :autocad-2022)
+           (source (concatenate 'string +image-preamble+
+                                "(progn (defun ig (o n) (command \"_.-IMAGE\" o n) (list (nb) (dn) (if (dn) (cdr (assoc 280 (df)))))) (command \"_.-IMAGEADJUST\" i \"\" \"_B\" 60) (command \"_.-IMAGEADJUST\" i \"\" \"_C\" 40) (command \"_.-IMAGEADJUST\" i \"\" \"_F\" 120 20) (list (sel i '(281 282 283)) (ig \"_U\" \"im-a\") (ig \"_R\" \"*\") (progn (command \"_.-IMAGE\" \"_P\" \"im-a\" fb) (vl-filename-base (cdr (assoc 1 (entget (cdr (assoc 340 (entget i)))))))) (ig \"_D\" \"im-a\")))")))
+       (is (string-equal "(((281 . 60) (282 . 40) (283 . 20)) (1 (\"im-a\") 0) (1 (\"im-a\") 1) \"im-b\" (0 nil nil))"
+                         (%activex-print dialect (concatenate 'string +property-objects+ (%image-source source dialect directory)))))))))
+
+(test images-and-boundaries-that-differ-warn
+  (%call-with-image-files
+   (lambda (directory)
+     (dolist (case '(("(command \"_.IMAGECLIP\" i \"_N\" \"_I\" \"_R\" '(2.0 3.0) '(9.0 9.0))" "Invert for a boundary") ("(command \"_.IMAGECLIP\" i \"_D\")" "IMAGECLIP Delete")
+                     ("(command \"_.TRANSPARENCY\" i \"\" \"_ON\")" nil)))
+       (destructuring-bind (body warning) case
+         (dolist (dialect '(:autocad-2022 :bricscad-v27))
+           (let* ((source (concatenate 'string +image-preamble+ body))
+                  (said (nth-value 1 (%rules-run dialect (concatenate 'string +property-objects+ (%image-source source dialect directory))))))
+             ;; -IMAGE and -IMAGEATTACH are of one product each
+             (is (search "[edit-option]" said))
+             (is (eq (and warning t) (and (search (or warning "TRANSPARENCY") said) t)) "~A: ~A" dialect body))))))))

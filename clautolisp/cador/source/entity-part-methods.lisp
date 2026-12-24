@@ -468,10 +468,14 @@ before an edge that does not show."
 (defun %copied-to (host entity owner)
   "A copy of ENTITY and its parts in the block OWNER."
   (flet ((copy (entity)
-           (%create-entity host owner
-                           (remove-if (lambda (pair) (member (car pair) '(-1 5 67 330 410)))
-                                      (copy-tree (entity-handle-data entity)))
-                           "CopyObjects" 'copy-objects)))
+           (let* ((ename (%create-entity host owner
+                                         (remove-if (lambda (pair) (member (car pair) '(-1 5 67 330 410)))
+                                                    (copy-tree (entity-handle-data entity)))
+                                         "CopyObjects" 'copy-objects))
+                  (new (cador-find-entity-by-handle host (ename->handle ename 'copy-objects))))
+             (%own-extension-dictionary host new)
+             (when (eq :image (entity-handle-kind new)) (%note-copied-image host new))
+             ename)))
     (prog1 (host-vlax-ename->vla-object host (copy entity))
       (mapc #'copy (%entity-parts host entity)))))
 

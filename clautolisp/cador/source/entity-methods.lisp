@@ -388,41 +388,80 @@ has; none after the name removes them. An unknown application is registered."
       (%signal-entity-changed entity :modified t)))
   nil)
 
+(defun %entity-extension-dictionary (host entity)
+  "The handle of the extension dictionary of ENTITY, or NIL."
+  (let ((handle (loop for (pair next) on (entity-handle-data entity)
+                      when (equal pair '(102 . "{ACAD_XDICTIONARY")) return (cdr next))))
+    (and handle (%live-handle-p host handle) handle)))
+
+(defun %new-extension-dictionary (host owner)
+  "The handle of a new dictionary for the object OWNER, a handle."
+  (entity-handle-id
+   (clautolisp.drawing:add-entity
+    (cador-active-drawing host)
+    (list (cons 0 "DICTIONARY") (cons 330 owner) (cons 100 "AcDbDictionary") (cons 280 1) (cons 281 1))
+    :object-p t)))
+
+(defun %ensure-entity-dictionary (host entity)
+  "The handle of the extension dictionary of ENTITY, made if there is none."
+  (or (%entity-extension-dictionary host entity)
+      (let ((handle (%new-extension-dictionary host (entity-handle-id entity)))
+            (data (loop for rest on (entity-handle-data entity)
+                        if (equal (first rest) '(102 . "{ACAD_XDICTIONARY"))
+                          do (setf rest (cddr rest))
+                        else collect (first rest))))
+        (setf (entity-handle-data entity)
+              (append (list (first data) (cons 102 "{ACAD_XDICTIONARY") (cons 360 handle) (cons 102 "}"))
+                      (rest data)))
+        (%note-entity-modified entity)
+        handle)))
+
+;;; A copy of an entity has a copy of its extension dictionary, with all that is in it
+;;; (probe-image-and-clip-2.lsp).
+
+(defun %copied-object (host handle owner)
+  "The handle of a copy of the object HANDLE, for the object OWNER; a dictionary goes with its entries."
+  (let* ((drawing (cador-active-drawing host)) (object (safe-find-entity drawing handle))
+         (dictionaryp (eq :dictionary (entity-handle-kind object)))
+         (data (loop for pair in (%without-reactor (copy-tree (entity-handle-data object)))
+                     for code = (and (consp pair) (car pair))
+                     if (eql code 330) collect (cons 330 owner)
+                       else unless (or (member code '(-1 5)) (and dictionaryp (member code '(3 350 360)))) collect pair))
+         (new (entity-handle-id (clautolisp.drawing:add-entity drawing data :object-p t))))
+    (when dictionaryp
+      (loop for (key . member) in (%dictionary-entries host handle)
+            do (clautolisp.drawing:dictionary-add-entry drawing new key (%copied-object host member new))))
+    new))
+
+(defun %own-extension-dictionary (host copy)
+  "Give COPY, that has the extension dictionary of another entity, a copy of that."
+  (let ((shared (loop for (pair next) on (entity-handle-data copy)
+                      when (equal pair '(102 . "{ACAD_XDICTIONARY")) return next)))
+    (when shared
+      (if (%live-handle-p host (cdr shared))
+          (setf (cdr shared) (%copied-object host (cdr shared) (entity-handle-id copy)))
+          (setf (entity-handle-data copy)
+                (loop with data = (entity-handle-data copy)
+                      with from = (member '(102 . "{ACAD_XDICTIONARY") data :test #'equal)
+                      return (append (ldiff data from) (nthcdr 3 from))))))))
+
 (defun %object-extension-dictionary (host object)
   "The handle of the extension dictionary of the entity or record OBJECT is, or NIL."
-  (let* ((entity (%resolve-backing-entity host object))
-         (handle (if entity
-                     (loop for (pair next) on (entity-handle-data entity)
-                           when (equal pair '(102 . "{ACAD_XDICTIONARY")) return (cdr next))
-                     (let ((id (%object-handle host object)))
-                       (and id (%extension-dictionary-handle host id))))))
-    (and handle (%live-handle-p host handle) handle)))
+  (let ((entity (%resolve-backing-entity host object)))
+    (if entity
+        (%entity-extension-dictionary host entity)
+        (let* ((id (%object-handle host object)) (handle (and id (%extension-dictionary-handle host id))))
+          (and handle (%live-handle-p host handle) handle)))))
 
 (defun %get-extension-dictionary (host object)
   "GetExtensionDictionary: the dictionary, made if there is none."
-  (let ((drawing (cador-active-drawing host)) (entity (%resolve-backing-entity host object)))
+  (let ((entity (%resolve-backing-entity host object)))
     (%handle->vla
      host
-     (or (%object-extension-dictionary host object)
-         (let* ((id (if entity (entity-handle-id entity) (%object-handle host object)))
-                (handle (entity-handle-id
-                         (clautolisp.drawing:add-entity
-                          drawing
-                          (list (cons 0 "DICTIONARY") (cons 330 id) (cons 100 "AcDbDictionary")
-                                (cons 280 1) (cons 281 1))
-                          :object-p t))))
-           (if entity
-               (let ((data (loop for rest on (entity-handle-data entity)
-                                 if (equal (first rest) '(102 . "{ACAD_XDICTIONARY"))
-                                   do (setf rest (cddr rest))
-                                 else collect (first rest))))
-                 (setf (entity-handle-data entity)
-                       (append (list (first data) (cons 102 "{ACAD_XDICTIONARY") (cons 360 handle)
-                                     (cons 102 "}"))
-                               (rest data)))
-                 (%note-entity-modified entity))
-               (setf (gethash id (%cador-extension-dictionaries host)) handle))
-           handle)))))
+     (cond (entity (%ensure-entity-dictionary host entity))
+           ((%object-extension-dictionary host object))
+           (t (let ((id (%object-handle host object)))
+                (setf (gethash id (%cador-extension-dictionaries host)) (%new-extension-dictionary host id))))))))
 
 (defun %forget-extension-dictionary (host handle)
   "The extension dictionary HANDLE is erased: its owner has none any more."
