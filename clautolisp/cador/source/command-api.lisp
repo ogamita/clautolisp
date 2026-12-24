@@ -1563,14 +1563,24 @@ tokens it did not consume.")
     (setf (gethash (string-upcase name) *cador-commands*) handler))
   names)
 
-(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL")
-  "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp).")
+(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST")
+  "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
+
+(defparameter *bricscad-commands* '("-IMAGEATTACH")
+  "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)
-  "Whether the product of the dialect has the command NAME of the engine. Reports one of AutoCAD only."
-  (or (not (member name *autocad-commands* :test #'string-equal))
-      (progn (%report-edit-option (concatenate 'string "the command " name) "it runs" "an unknown command")
-             (not (eq :bricscad (%current-product))))))
+  "Whether the product of the dialect has the command NAME of the engine. Reports one of a single product."
+  (flet ((among (names) (member name names :test #'string-equal))
+         (report (autocad bricscad)
+           (%report-edit-option (concatenate 'string "the command " name) autocad bricscad)))
+    (cond ((among *autocad-commands*)
+           (report "it runs" "an unknown command")
+           (not (eq :bricscad (%current-product))))
+          ((among *bricscad-commands*)
+           (report "an unknown command" "it runs")
+           (not (eq :autocad (%current-product))))
+          (t t))))
 
 (defun %command-handler (host name)
   "The function of the command NAME: one of the engine, or the one of a system variable."
@@ -1611,14 +1621,13 @@ tokens it did not consume.")
 ;; -PDFIMPORT, GEOMAPIMAGE*, POINTCLOUDCROP) and freehand pointer input
 ;; (SKETCH). Recognised, so a driven sequence keeps flowing.
 (define-cador-command '("PROPERTIES" "MLSTYLE"
-                        "IMAGEADJUST" "IMAGECLIP" "IMAGEEDIT" "CLIPIT"
+                        "IMAGEADJUST" "IMAGEEDIT" "CLIPIT"
                         "PDFCLIP" "-PDFIMPORT"
                         "GEOMAPIMAGE" "GEOMAPIMAGEUPDATE" "POINTCLOUDCROP"
                         "SKETCH")
                       '%cmd-recognised-noop)
-;; S2: CDORDER is not made (DRAWORDER, TEXTTOFRONT and HATCHTOBACK are, in command-draw-order.lisp), and TRANSPARENCY toggles a raster image's background --
-;; neither is held by the headless model.
-(define-cador-command '("CDORDER" "TRANSPARENCY")
+;; S2: CDORDER is not made (DRAWORDER, TEXTTOFRONT and HATCHTOBACK are, in command-draw-order.lisp).
+(define-cador-command "CDORDER"
                       '%cmd-recognised-noop)
 
 (defun %signal-command-event (reaction name)

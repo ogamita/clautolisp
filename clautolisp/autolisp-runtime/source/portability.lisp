@@ -1487,12 +1487,14 @@ it is unloaded on AutoCAD. Unload, Reload, Bind and Detach of a block that is no
  "JOIN makes a polyline of lines and arcs that meet on BricsCAD; on AutoCAD the first one has to be a polyline. TRIM and
 EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on BricsCAD V27 it is no edge any more. QDIM puts the dimensions of Baseline and Staggered
 away from the entities on AutoCAD, towards them on BricsCAD. In a selection, a point on nothing starts a window on BricsCAD
-only. REDO takes a whole UNDO back on AutoCAD, one step after the other on BricsCAD. SCALETEXT, JUSTIFYTEXT, -LAYMRG
-and -LAYDEL are commands of AutoCAD only."
+only. REDO takes a whole UNDO back on AutoCAD, one step after the other on BricsCAD. SCALETEXT, JUSTIFYTEXT, -LAYMRG,
+-LAYDEL, -IMAGE and -IMAGEADJUST are commands of AutoCAD only, -IMAGEATTACH is one of BricsCAD. An image without a
+resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a boundary can be inverted on AutoCAD only."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
-   ("probe" . "probes/sunset/probe-more-commands.lsp") ("probe" . "probes/sunset/probe-more-commands-2.lsp")))
+   ("probe" . "probes/sunset/probe-more-commands.lsp") ("probe" . "probes/sunset/probe-more-commands-2.lsp")
+   ("probe" . "probes/sunset/probe-image-and-clip.lsp") ("probe" . "probes/sunset/probe-image-and-clip-2.lsp")))
 
 (register-dialect-warning
  :tag "zoom-option"

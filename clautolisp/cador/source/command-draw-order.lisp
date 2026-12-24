@@ -20,11 +20,7 @@
     (if (and there (%live-handle-p host there))
         there
         (setf (gethash owner (%cador-extension-dictionaries host))
-              (entity-handle-id
-               (clautolisp.drawing:add-entity
-                (cador-active-drawing host)
-                (list (cons 0 "DICTIONARY") (cons 330 owner) (cons 100 "AcDbDictionary") (cons 280 1) (cons 281 1))
-                :object-p t))))))
+              (%new-extension-dictionary host owner)))))
 
 (defun %sort-pairs (table)
   "((HANDLE . SORT-HANDLE) ...) of the SORTENTSTABLE TABLE."

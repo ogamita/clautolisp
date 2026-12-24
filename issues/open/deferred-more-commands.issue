@@ -31,15 +31,25 @@ says otherwise; that locking is AutoCAD's own default too is assumed, not measur
 Measured with =probes/sunset/probe-xref-command.lsp=, =-2.lsp=, =-3.lsp= and =-4.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
 LAYMCH was measured on AutoCAD only: driven by COMMAND it hangs BricsCAD V27.
 
+* Done in 2.6.123
+
+- -IMAGE and -IMAGEADJUST (AutoCAD), -IMAGEATTACH (BricsCAD), IMAGECLIP, TRANSPARENCY, XCLIP;
+- images, wipeouts and tolerances that are moved; the extension dictionaries of copies.
+
+Measured with =probes/sunset/probe-image-and-clip.lsp= and =-2.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
+
 * What remains
 
-- the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP), -IMAGE;
+- the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP);
 - LAYVPI, LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
 - -XREF of AutoCAD writes the path relative to the drawing (REFPATHTYPE 1); cador keeps it as it was given;
 - GETVAR of VIEWDIR is in the UCS on both products; cador gives the direction in the world. VIEWCTR after a VPOINT
   that is no plan view is that of the plan;
-- -PURGE keeps an anonymous block of a dimension that is erased; both products drop it with the dimension;
+- -PURGE keeps an anonymous block of a dimension that is erased; both products drop it then (ERASE alone keeps it);
+- Clipdepth of XCLIP changes nothing, as on BricsCAD; AutoCAD refused the number that was probed. The insert is not cut
+  in what cador draws. Select polyline of IMAGECLIP gives the points in another order on BricsCAD, not followed;
+- the group 281 of the IMAGEDEF of a BMP or a TIFF is not measured, nor -IMAGEATTACH of a file that is not there;
 - the bounding box of an INSERT does not count the curves of the blocks that are in its block, only their points;
-- the layers of a reference with VISRETAIN 0, XCLIP, and the references of a drawing on the side (ObjectDBX);
+- the layers of a reference with VISRETAIN 0, and the references of a drawing on the side (ObjectDBX);
 - UNDO is not open over several calls of COMMAND: =(command "_.UNDO") (command 2)=;
 - the options Paper and Match object of SCALETEXT are not measured, nor Settings of LAYISO.

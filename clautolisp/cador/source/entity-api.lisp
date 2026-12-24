@@ -1284,7 +1284,7 @@ the geometry (the bas/haut discrimination bug, 1.8.19)."
 (defun %clone-entity-with-run (host entity &key (signal t) (block (entity-handle-block entity)))
   "Duplicate ENTITY (and its subentity run, owners remapped) in BLOCK, the
 same container by default; returns the new ENTITY-HANDLE. The reactors hear of it if SIGNAL.
-A dimension gets a block of its own."
+A dimension gets a block of its own, and each one with an extension dictionary, a copy of that."
   (let* ((drawing (cador-active-drawing host))
          (new (clautolisp.drawing:add-entity
                drawing (funcall '%copied-data host (entity-handle-data entity)) :block block)))
@@ -1295,7 +1295,9 @@ A dimension gets a block of its own."
             (dolist (pair data)
               (when (and (consp pair) (group-code-equal-p (car pair) 330))
                 (setf (cdr pair) (entity-handle-id new))))
-            (clautolisp.drawing:add-entity drawing data :block block)))))
+            (funcall '%own-extension-dictionary host (clautolisp.drawing:add-entity drawing data :block block))))))
+    (funcall '%own-extension-dictionary host new)
+    (when (eq :image (entity-handle-kind new)) (funcall '%note-copied-image host new))
     (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
       (%copy-dimension-block host new))
     (when (and (eq :viewport (entity-handle-kind new)) (equalp block (entity-handle-block entity)))
