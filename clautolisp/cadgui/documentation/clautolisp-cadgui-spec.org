@@ -52,9 +52,24 @@ bounding box, kept so pick / hover / extents keep working — and whose trailing
 fields drive the glyphs the shell paints in place of the box: the baseline
 anchor (TX TY), the text HEIGHT, the rotation and oblique angle in DEGREES, the
 WFACTOR width factor, the DXF 72 / 73 HALIGN / VALIGN justification codes, and
-the STRING. MTEXT / INSERT / … still fall back to the bounding-box rectangle
-placeholder (MTEXT paragraph layout and SHX stroke fonts are follow-ons —
-deferred-cadgui-text-hatch-rendering).
+the STRING.
+
+An MTEXT emits instead a paragraph primitive
+
+: (:MTEXT HANDLE LAYER ACI CLOSED (BOX…) RGB LWEIGHT DASHES IX IY HEIGHT ROT-DEG REFWIDTH ATTACH SPACING (LINE…))
+
+whose leading nine fields are the :POLYLINE contract — (BOX…) is an approximate
+block box for pick / extents — and whose trailing fields let the shell lay out the
+paragraph: the insertion point (IX IY), the char HEIGHT, the rotation in DEGREES,
+the reference-rectangle width REFWIDTH (DXF 41, 0 = unset), the attachment point
+ATTACH (DXF 71, 1-9 = top/middle/bottom × left/centre/right), the line-SPACING
+factor (DXF 44), and the content LINEs. cador splits the content on =\P= and strips
+the inline formatting codes (font, height, colour, alignment, stacking,
+under / over / strike); the shell word-wraps each line to REFWIDTH using font
+metrics, stacks the lines at CAD single spacing (5/3 of the height × SPACING) and
+anchors the block by ATTACH. INSERT / … still fall back to the bounding-box
+rectangle placeholder; per-span inline formatting and SHX stroke fonts are the
+follow-ons (deferred-cadgui-text-hatch-rendering).
 
 A SOLID HATCH emits instead a fill primitive
 

@@ -206,6 +206,92 @@ heavier follow-ons tracked by deferred-cadgui-text-hatch-rendering)."
                              (list (%scene-df (first anchor)) (%scene-df (second anchor))
                                    height rot-deg obl-deg wfactor h v string))))))))))
 
+(defun %scene-mtext-lines (s)
+  "Split an MTEXT content string S on \\P paragraph breaks and strip the inline
+formatting codes, returning a list of plain-text lines (a line may be empty).
+Formatting codes -- font (\\f), height (\\H), width (\\W), oblique (\\Q), colour
+(\\C / \\c), tracking (\\T), alignment (\\A), paragraph props (\\p), the
+under / over / strike toggles (\\L \\l \\O \\o \\K \\k), grouping braces {} and the
+stacking code (\\S num ^|/|# den ;) -- are removed, their visual effect being a
+follow-on; the TEXT is preserved so the paragraph reads correctly. \\~ becomes a
+space and \\\\ \\{ \\} become the literal characters."
+  (let ((lines '()) (cur (make-string-output-stream)) (i 0) (n (length s)))
+    (flet ((endline () (push (get-output-stream-string cur) lines)))
+      (loop while (< i n) do
+        (let ((c (char s i)))
+          (cond
+            ((and (char= c #\\) (< (1+ i) n))
+             (let ((d (char s (1+ i))))
+               (case d
+                 (#\P (endline) (incf i 2))
+                 (#\\ (write-char #\\ cur) (incf i 2))
+                 (#\{ (write-char #\{ cur) (incf i 2))
+                 (#\} (write-char #\} cur) (incf i 2))
+                 (#\~ (write-char #\Space cur) (incf i 2))
+                 ((#\L #\l #\O #\o #\K #\k) (incf i 2))   ; under/over/strike toggles
+                 (#\S                                      ; \S num (^|/|#) den ;
+                  (incf i 2)
+                  (loop while (and (< i n) (char/= (char s i) #\;)) do
+                        (unless (char= (char s i) #\^) (write-char (char s i) cur))
+                        (incf i))
+                  (when (< i n) (incf i)))
+                 ((#\f #\F #\H #\W #\Q #\C #\c #\T #\A #\p) ; code … ;
+                  (incf i 2)
+                  (loop while (and (< i n) (char/= (char s i) #\;)) do (incf i))
+                  (when (< i n) (incf i)))
+                 (t (write-char d cur) (incf i 2)))))       ; unknown code: keep the char
+            ((char= c #\{) (incf i))                        ; grouping braces drop out
+            ((char= c #\}) (incf i))
+            (t (write-char c cur) (incf i)))))
+      (endline))
+    (nreverse lines)))
+
+(defun %scene-mtext-box (ix iy w h attach)
+  "An approximate axis-aligned bounding box (flat closed 4-point chain) for an
+MTEXT block of width W and height H anchored at (IX IY) by ATTACH (1-9). Rotation
+is ignored -- this is a zoom-extents / pick estimate; the shell lays out the exact
+glyphs."
+  (let* ((hcol (mod (- attach 1) 3))            ; 0 left, 1 centre, 2 right
+         (vrow (floor (- attach 1) 3))          ; 0 top, 1 middle, 2 bottom
+         (left (case hcol (1 (- ix (/ w 2))) (2 (- ix w)) (t ix)))
+         (top (case vrow (1 (+ iy (/ h 2))) (2 (+ iy h)) (t iy)))
+         (right (+ left w))
+         (bottom (- top h)))
+    (mapcar #'%scene-df (list left bottom right bottom right top left top))))
+
+(defun %scene-mtext-item (host handle entity)
+  "The (:MTEXT HANDLE LAYER ACI CLOSED BOX RGB LWEIGHT DASHES IX IY HEIGHT ROT-DEG
+REFWIDTH ATTACH SPACING (LINE…)) display item for an MTEXT entity. Leading nine
+fields are the :POLYLINE contract (BOX an approximate block box so pick / extents
+work); the trailing fields let the shell lay out the paragraph: insertion point
+(group 10), char height (40), rotation in DEGREES (50 is radians), reference width
+(41, 0 = none), attachment point (71, 1-9), line-spacing factor (44), and the
+\\P-split, inline-code-stripped lines. NIL when ENTITY is not an MTEXT or has no
+content -- the caller then keeps the bounding-box placeholder (SHX stroke fonts and
+per-span inline formatting are the follow-ons in deferred-cadgui-text-hatch-rendering)."
+  (let ((raw (%entity-group-value entity 1)))
+    (when (and (eq (entity-handle-kind entity) :mtext) (stringp raw) (plusp (length raw)))
+      (let ((lines (%scene-mtext-lines raw))
+            (ins (%entity-group-value entity 10)))
+        (when (and lines ins)
+          (let* ((height (%scene-df (or (%entity-group-value entity 40) 1.0d0)))
+                 (attach (let ((a (%entity-group-value entity 71))) (if (integerp a) a 1)))
+                 (refw (%scene-df (or (%entity-group-value entity 41) 0.0d0)))
+                 (spacing (let ((v (%entity-group-value entity 44)))
+                            (%scene-df (if (and (realp v) (plusp v)) v 1.0d0))))
+                 (rot-deg (%scene-df (* (or (%entity-group-value entity 50) 0.0d0)
+                                        (/ 180.0d0 pi))))
+                 (ix (%scene-df (first ins))) (iy (%scene-df (second ins)))
+                 (w (if (plusp refw) refw
+                        (* height 0.6d0 (reduce #'max (mapcar #'length lines) :initial-value 1))))
+                 (h (* height 5/3 spacing (max 1 (length lines))))
+                 (box (%scene-mtext-box ix iy w h attach))
+                 (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256))))
+            (list* :mtext handle (%scene-layer-of entity) aci
+                   t box
+                   (append (%scene-entity-style host entity)
+                           (list ix iy height rot-deg refw attach spacing lines)))))))))
+
 (defun %scene-fill-item (host handle entity)
   "The (:FILL HANDLE LAYER ACI CLOSED OUTER-LOOP RGB LWEIGHT DASHES (LOOP…)) display
 item for a SOLID HATCH -- the fill peer of the boundary-outline placeholder. The
@@ -563,6 +649,10 @@ nothing is drawable."
            (single)))
       ((eq (entity-handle-kind entity) :text)
        (or (let ((item (%scene-text-item host handle entity)))
+             (and item (list item)))
+           (single)))
+      ((eq (entity-handle-kind entity) :mtext)
+       (or (let ((item (%scene-mtext-item host handle entity)))
              (and item (list item)))
            (single)))
       ((eq (entity-handle-kind entity) :hatch)

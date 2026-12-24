@@ -372,3 +372,40 @@
       (is (null segs))                                 ; no pattern lines
       (is (consp prims))                               ; still displayed (boundary box)
       (is (every (lambda (p) (eq :polyline (first p))) prims)))))
+
+;;; deferred-cadgui-text-hatch-rendering -- MTEXT glyph rendering. An MTEXT emits a
+;;; (:MTEXT ... (LINE...)) display primitive: the content is split on \P and the
+;;; inline formatting codes are stripped, the attachment / height / width / spacing
+;;; carried so the shell lays out the paragraph as glyphs instead of a box.
+
+(test scene-mtext-renders-as-an-mtext-primitive
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("_.MTEXT" "0,10" "20,0" "First line" "second line" ""))
+    (let ((mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) (%scene-list mock))))
+      (is (= 1 (length mtexts)))
+      (destructuring-bind (type handle layer aci closed box rgb lw dashes
+                           ix iy height rot refw attach spacing lines)
+          (first mtexts)
+        (declare (ignore handle layer aci rgb lw dashes ix iy refw spacing))
+        (is (eq :mtext type))
+        (is (eq t closed))
+        (is (consp box))
+        (is (= 2 (length lines)))
+        (is (string= "First line" (first lines)))
+        (is (string= "second line" (second lines)))
+        (is (= 1 attach))
+        (is (plusp height))
+        (is (= 0.0d0 rot))))))
+
+(test scene-mtext-strips-inline-formatting-codes
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                             (cons 8 "0") (cons 10 '(0.0d0 0.0d0)) (cons 40 2.0d0) (cons 71 1)
+                             (cons 1 "Red {\\C1;word} and \\H1.5;tall\\Pline two")))
+    (let ((mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) (%scene-list mock))))
+      (is (= 1 (length mtexts)))
+      (let ((lines (car (last (first mtexts)))))
+        (is (= 2 (length lines)))
+        (is (string= "Red word and tall" (first lines)))
+        (is (string= "line two" (second lines)))))))

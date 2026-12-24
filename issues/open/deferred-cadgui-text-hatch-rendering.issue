@@ -137,7 +137,35 @@ draws as its bounding-box placeholder:
   defined patterns (ANSI31 / ANSI37) are continuous, so a dashed family currently
   renders as continuous lines until a vendor probe pins the phase origin.
 
-Still open on this issue: MTEXT (paragraph layout + inline formatting codes), SHX
-stroke-font fidelity (parse the glyph strokes -> polylines), dashed-pattern dash
-phase (the SPEC-UNCERTAIN above), and the larger pattern catalogue (only ANSI31 /
-ANSI37 are defined in =*hatch-patterns-*=; adding more patterns is a data task).
+* Progress -- MTEXT glyph rendering (clautolisp 2.5.257, 2026-12-24)
+
+- cador: =%scene-mtext-item= (scene-view.lisp) emits =(:MTEXT HANDLE LAYER ACI
+  CLOSED BOX RGB LWEIGHT DASHES IX IY HEIGHT ROT-DEG REFWIDTH ATTACH SPACING
+  (LINE…))= for an MTEXT. =%scene-mtext-lines= splits the content (group 1) on \P
+  and strips the inline formatting codes (font / height / width / oblique / colour /
+  tracking / alignment / paragraph / stacking / under-over-strike, grouping braces,
+  \~ -> space, \\ \{ \} -> literals); =%scene-mtext-box= gives an approximate block
+  box (width from group 41 or the longest line, height from the line count at 5/3
+  spacing) so pick / extents work. Wired into =%scene-entity-items= via a :mtext
+  branch. Carries insertion (10), height (40), rotation (50), ref width (41),
+  attachment (71) and line spacing (44).
+- shell: Prim gains trefw / tspacing / tattach / tlines; the parser reads the MTEXT
+  tail. =draw_mtext_prim= word-wraps each line to the reference width with
+  QFontMetricsF, stacks the lines at CAD single spacing (px * 5/3 * SPACING) and
+  anchors the block by the attachment point (top/middle/bottom x left/centre/right),
+  drawing each display line as glyphs under the entity rotation. The MTEXT arm is in
+  all three paint loops. Added =#include <QtCore/QStringList>=.
+- Tests: two cador scene-view tests (an MTEXT -> one :mtext primitive with the \P
+  lines and attachment; inline codes stripped to plain text). cador suite 116351
+  pass, 0 fail; the 15 headless cadgui self-tests stay green. Verified live under
+  Window Maker / Xvfb: a long line word-wraps to the reference width into four lines,
+  and a three-line MTEXT stacks correctly. RELEASE_NOTES + the cadgui spec
+  display-list section updated.
+
+Still open on this issue: per-span inline formatting (render the font / height /
+colour changes the stripper currently drops, and stacked fractions), SHX stroke-font
+fidelity (parse the glyph strokes -> polylines), dashed-pattern dash phase (the
+SPEC-UNCERTAIN above), and the larger pattern catalogue (only ANSI31 / ANSI37 are
+defined in =*hatch-patterns-*=; adding more patterns is a data task). Also observed
+in passing: command-created entities (hatch, mtext, rectang) render BYLAYER rather
+than CECOLOR -- group 62 is not stored; filed as its own follow-on.

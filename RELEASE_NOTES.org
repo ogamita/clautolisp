@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui canvas renders MTEXT as glyphs* (2.5.257). An MTEXT now paints its text as
+  glyphs instead of the bounding-box placeholder: cador splits the content on =\P= and
+  strips the inline formatting codes, emitting an =(:MTEXT …)= primitive with the
+  insertion point, height, rotation, reference width, attachment point and line
+  spacing; the shell word-wraps each line to the reference width, stacks the lines at
+  CAD single spacing and anchors the block by its attachment point. Per-span inline
+  formatting and SHX stroke fonts remain follow-ons. Part of Phase 3 (2D parity) of
+  the cadgui release-3.0 epic (deferred-cadgui-text-hatch-rendering).
 - *cadgui canvas draws HATCH pattern lines* (2.5.256). A pattern (non-SOLID) HATCH
   now paints its pattern lines instead of only its boundary outline: cador replicates
   each stored pattern-line family across the boundary and clips it to the boundary

@@ -87,6 +87,7 @@
 #include <QtGui/QKeySequence>
 #include <QtGui/QPainter>
 #include <QtGui/QPainterPath>
+#include <QtCore/QStringList>
 #include <QtGui/QFontMetrics>
 #include <QtGui/QPixmap>
 #include <QtGui/QColor>
@@ -170,6 +171,12 @@ struct Prim {
     double tobl = 0;                   // oblique angle, degrees
     double twf = 1;                    // width factor
     int halign = 0, valign = 0;        // DXF 72 (0 L/1 C/2 R/3 A/4 M/5 F), 73 (0 base/1 bot/2 mid/3 top)
+    // text-hatch-rendering: MTEXT paragraph (kind == "MTEXT"); tx/ty = insertion,
+    // theight = char height, trot = rotation. Lines are \P-split and code-stripped.
+    double trefw = 0;                   // MTEXT reference width (world; 0 = unset)
+    double tspacing = 1;               // MTEXT line-spacing factor (DXF 44)
+    int tattach = 1;                   // MTEXT attachment point (DXF 71, 1-9)
+    std::vector<std::string> tlines;   // MTEXT paragraph lines
     // text-hatch-rendering: SOLID hatch boundary loops (kind == "FILL"), each a flat
     // (x0 y0 x1 y1 ...) chain; the shell fills them even-odd so inner loops are islands.
     std::vector<std::vector<double>> loops;
@@ -217,6 +224,18 @@ static std::vector<Prim> pull_prims(const char *form) {
             out.halign  = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
             out.valign  = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
             out.text    = lisp_string(ecl_car(rest)); rest = ecl_cdr(rest);
+        }
+        if (out.kind == "MTEXT" && rest != ECL_NIL) {   // MTEXT paragraph
+            out.tx      = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.ty      = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.theight = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.trot    = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.trefw   = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.tattach = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.tspacing= ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            for (cl_object L = ecl_car(rest); L != ECL_NIL; L = ecl_cdr(L))
+                out.tlines.push_back(lisp_string(ecl_car(L)));
+            rest = ecl_cdr(rest);
         }
         if (out.kind == "FILL" && rest != ECL_NIL) {    // SOLID hatch boundary loops
             for (cl_object L = ecl_car(rest); L != ECL_NIL; L = ecl_cdr(L)) {
@@ -642,6 +661,59 @@ static void draw_fill_prim(QPainter &g, const Prim &pr, const View &view) {
     g.fillPath(path, QBrush(col));
 }
 
+// text-hatch-rendering: paint an MTEXT paragraph as TTF glyphs. The lines arrive
+// already \P-split and inline-code-stripped; here the shell does the font-metric
+// layout: word-wrap each line to the reference width (DXF 41) when set, stack the
+// lines at CAD single-line spacing (5/3 of the text height times the DXF 44 factor),
+// and anchor the block by the attachment point (DXF 71, 1-9: top/middle/bottom x
+// left/centre/right). The font pixel size matches the glyph cap height to the CAD
+// height, as draw_text_prim does. Per-span inline formatting and SHX stroke fonts
+// are the follow-ons (deferred-cadgui-text-hatch-rendering).
+static void draw_mtext_prim(QPainter &g, const Prim &pr, const View &view) {
+    if (pr.tlines.empty() || pr.theight <= 0.0) return;
+    double px = pr.theight * view.scale;              // CAD height in device pixels
+    if (px < 3.0) return;                             // too small to read at this zoom
+    QColor col = (pr.r >= 0) ? QColor(pr.r, pr.g, pr.b) : aci_to_rgb(pr.aci);
+    QFont f = g.font();
+    f.setPixelSize(std::max(3, (int) std::lround(px)));
+    {   QFontMetricsF m0(f); double cap = m0.capHeight();
+        if (cap > 0.5) f.setPixelSize(std::max(3, (int) std::lround(px * px / cap))); }
+    QFontMetricsF fm(f);
+    double refwPx = pr.trefw * view.scale;
+    QStringList disp;                                 // display lines after word-wrap
+    for (const auto &ln : pr.tlines) {
+        QString line = QString::fromUtf8(ln.c_str());
+        if (refwPx <= 1.0 || line.isEmpty()) { disp << line; continue; }
+        const QStringList words = line.split(' ');
+        QString acc;
+        for (const QString &w : words) {
+            QString trial = acc.isEmpty() ? w : acc + ' ' + w;
+            if (!acc.isEmpty() && fm.horizontalAdvance(trial) > refwPx) { disp << acc; acc = w; }
+            else acc = trial;
+        }
+        disp << acc;
+    }
+    const int nlines = disp.size();
+    const double step = px * (5.0 / 3.0) * (pr.tspacing > 0 ? pr.tspacing : 1.0);
+    const double Hpx = nlines * step;
+    const int hcol = (pr.tattach - 1) % 3;           // 0 left, 1 centre, 2 right
+    const int vrow = (pr.tattach - 1) / 3;           // 0 top, 1 middle, 2 bottom
+    const double ytop = (vrow == 1) ? -Hpx / 2.0 : (vrow == 2) ? -Hpx : 0.0;
+    g.save();
+    g.translate(view.toDev(pr.tx, pr.ty));
+    g.rotate(-pr.trot);                              // world CCW -> device (Y-down)
+    g.setPen(col);
+    g.setFont(f);
+    for (int k = 0; k < nlines; ++k) {
+        const QString &s = disp[k];
+        double adv = fm.horizontalAdvance(s);
+        double x = (hcol == 1) ? -adv / 2.0 : (hcol == 2) ? -adv : 0.0;
+        double baseline = ytop + k * step + fm.ascent();
+        g.drawText(QPointF(x, baseline), s);
+    }
+    g.restore();
+}
+
 // Paint the pending-element ghost (B1): PV is what the active draw command
 // published; CURWORLD is the live cursor in world coordinates. A dashed, pale-blue
 // overlay. All geometry is parametrised in WORLD coordinates and mapped through
@@ -890,6 +962,7 @@ protected:
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : s.prims) {
             if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
+            if (pr.kind == "MTEXT") { draw_mtext_prim(g, pr, view); continue; }
             if (pr.kind == "FILL") { draw_fill_prim(g, pr, view); continue; }
             g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;
@@ -1521,6 +1594,7 @@ static bool render_prims_png(const std::vector<Prim> &prims, const std::string &
     g.drawLine(view.toDev(0, -1e5), view.toDev(0, 1e5));
     for (const Prim &pr : prims) {
         if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
+        if (pr.kind == "MTEXT") { draw_mtext_prim(g, pr, view); continue; }
         if (pr.kind == "FILL") { draw_fill_prim(g, pr, view); continue; }
         g.setPen(pen_for_prim(pr, view.scale));
         QVector<QPointF> poly;
@@ -2295,6 +2369,7 @@ protected:
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : prims) {
             if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
+            if (pr.kind == "MTEXT") { draw_mtext_prim(g, pr, view); continue; }
             if (pr.kind == "FILL") { draw_fill_prim(g, pr, view); continue; }
             g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;

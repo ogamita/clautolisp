@@ -1,0 +1,53 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: CECOLOR is not applied to newly created entities (all render BYLAYER)
+#+STATUS: OPEN
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS:
+#+BRANCH:
+
+* Summary
+
+When CECOLOR is set to an explicit colour index, entities created afterwards
+do NOT carry that colour: cador never writes DXF group 62 from CECOLOR, so
+every command-created entity is BYLAYER. In AutoCAD / BricsCAD, drawing with
+CECOLOR = 1 produces red objects (the new object's colour is CECOLOR unless it
+is BYLAYER). This is a CAD-parity defect in the entity-creation path, not in
+any single command.
+
+Found in passing while rendering MTEXT / HATCH glyphs in cadgui
+(deferred-cadgui-text-hatch-rendering): every hatch, mtext and text painted
+white regardless of CECOLOR, because the cadgui scene view resolves colour from
+group 62 (falling back to BYLAYER) and 62 is absent.
+
+* Repro (cador, SBCL)
+
+#+begin_src lisp
+(in-package :clautolisp.cador)
+(let ((m (make-cador)))
+  (host-setvar m "CECOLOR" 1)                 ; cell value = 1 (red)
+  (host-command m '("_.LINE" "0,0" "5,5" ""))
+  (%entity-group-value (cador-find-entity-by-handle
+      m (clautolisp.autolisp-runtime:autolisp-ename-value (host-entlast m))) 62))
+;; => NIL   (expected 1)
+#+end_src
+
+Confirmed the same for LINE and CIRCLE (and MTEXT / HATCH). CECOLOR's cell
+holds the integer 1, so the setvar side is fine; the entity-creation side never
+consults it.
+
+* Likely fix
+
+In the shared entity-creation path (=%command-entity= / the entmake defaults in
+entity-api.lisp), when CECOLOR is a positive integer (an explicit ACI, i.e. not
+256 = BYLAYER, not 0 = BYBLOCK) and the entity's data carries no group 62, add
+=(cons 62 <cecolor>)=. Respect the AutoLISP contract: a colour explicitly given
+to entmake wins; BYLAYER (256) stores no 62 (the current behaviour). Add a
+regression test (CECOLOR N -> new entity group 62 = N; CECOLOR 256 -> no 62),
+and verify the cadgui scene view then paints the entity in that colour.
+
+* Scope note
+
+Verify against the vendors before pinning edge cases (does setting CECOLOR to a
+true-colour / layer name, or BYBLOCK, behave as 420 / 8 / 0 respectively?).
+Classify per the dialect-divergence taxonomy if the vendors differ.
