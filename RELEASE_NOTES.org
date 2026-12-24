@@ -306,6 +306,12 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui DIM live hover-highlight* (2.5.263). While the general =DIM= command is
+  picking its object, the entity under the cursor is now hover-highlighted (soft
+  cyan) so you see which object =DIM= will dimension before you click. cadgui
+  otherwise suppresses the idle hover-highlight while a command is reading input;
+  this re-enables it for the duration of the =DIM= object pick only. Part of
+  feat-cadgui-interactive-dim-command slice 5.
 - *cadgui general DIM command: click-to-dimension* (2.5.262). Typing =DIM= in the
   cadgui canvas now runs the interactive general dimensioning command (the AutoCAD
   2016+/BricsCAD model): it loops picking an object and infers the dimension type --

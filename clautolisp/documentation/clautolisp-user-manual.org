@@ -2074,7 +2074,9 @@ starts the general dimensioning command, the same one AutoCAD (2016 and later)
 and BricsCAD offer: instead of choosing a dimension type up front you *pick an
 object and the type is inferred*. Picking a *line* makes a linear dimension on
 its two endpoints, a *circle* a diameter dimension, an *arc* a radius
-dimension. The pending dimension previews as you move the cursor to place the
+dimension. While you are choosing the object, the entity under the cursor is
+highlighted so you can see which one ~DIM~ will dimension before you click. The
+pending dimension previews as you move the cursor to place the
 dimension line; click to set it, and the command *loops* so one ~DIM~
 invocation can dimension object after object. Press Enter or Escape at the
 “Select object to dimension:” prompt to end. The individual ~DIMLINEAR~,

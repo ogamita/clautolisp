@@ -429,7 +429,7 @@ typing the command directly).")
 ;; the measured value, DIMSTYLE options and text overrides are available by typing
 ;; the command directly.
 (defparameter +cadgui-dim-command+
-  "(progn (setq *cadgui-preview* nil) (while (setq cadgui-dim-sel (entsel \"Select object to dimension or RETURN to end: \")) (progn (setq cadgui-dim-dxf (entget (car cadgui-dim-sel))) (setq cadgui-dim-ty (cdr (assoc 0 cadgui-dim-dxf))) (cond ((= cadgui-dim-ty \"LINE\") (setq *cadgui-preview* (list \"POLYLINE\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)))) (command \"DIMLINEAR\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)) (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"CIRCLE\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMDIAMETER\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"ARC\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMRADIUS\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) (T (princ \"Object not valid for DIM; pick a line, circle or arc. \"))) (setq *cadgui-preview* nil))))"
+  "(progn (setq *cadgui-preview* nil) (setq cadgui-dim-go t) (while cadgui-dim-go (setq *cadgui-hover-infer* t) (setq cadgui-dim-sel (entsel \"Select object to dimension or RETURN to end: \")) (setq *cadgui-hover-infer* nil) (if cadgui-dim-sel (progn (setq cadgui-dim-dxf (entget (car cadgui-dim-sel))) (setq cadgui-dim-ty (cdr (assoc 0 cadgui-dim-dxf))) (cond ((= cadgui-dim-ty \"LINE\") (setq *cadgui-preview* (list \"POLYLINE\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)))) (command \"DIMLINEAR\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)) (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"CIRCLE\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMDIAMETER\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"ARC\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMRADIUS\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) (T (princ \"Object not valid for DIM; pick a line, circle or arc. \"))) (setq *cadgui-preview* nil)) (setq cadgui-dim-go nil))))"
   "The :dim action's AutoLISP: the general DIM command (AutoCAD 2016+/BricsCAD model).
 It loops picking an object (entsel) and INFERS the dimension type from the object's DXF
 type -- LINE -> linear (DIMLINEAR on the line's two endpoints, groups 10/11), CIRCLE ->
@@ -438,7 +438,9 @@ diameter (DIMDIAMETER), ARC -> radius (DIMRADIUS) -- previewing the pending dime
 delegating to the per-type engine command. RETURN / Escape at the object prompt (entsel ->
 nil) ends the loop; one DIM invocation dimensions many objects. The per-object type-override
 keywords and the two-point (empty-space) start are the headless engine command's (cador
-%cmd-dim); this GUI form drives the common object-inference path with a live preview.")
+%cmd-dim); this GUI form drives the common object-inference path with a live preview.
+While it is picking the object it sets *CADGUI-HOVER-INFER* so the shell shows the live
+entity hover-highlight during the pick (cadgui-hover-infer); it is cleared when the loop ends.")
 (defparameter +cadgui-dim-linear-command+
   "(command \"DIMLINEAR\" (getpoint) (getpoint) (getpoint))"
   "The :dim-linear action's AutoLISP: DIMLINEAR reading the two extension-line origins

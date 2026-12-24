@@ -151,6 +151,26 @@ without it the read found the variable unbound and the MDI ghost never showed."
                         when (and (consp p) (numberp (first p)) (numberp (second p)))
                           collect (list (%df (first p)) (%df (second p))))))))))))
 
+(defparameter +cadgui-hover-infer-symbol+ "*CADGUI-HOVER-INFER*"
+  "The AutoLISP global the general DIM command sets non-nil while it is picking the
+object to dimension, so the shell shows the live entity hover-highlight during the
+object pick (feat-cadgui-interactive-dim-command slice 5).")
+
+(defun cadgui-hover-infer (&optional context)
+  "T when a command (the general DIM) has published a non-nil *CADGUI-HOVER-INFER* in
+CONTEXT's namespace -- it is picking an object and wants the live hover-highlight shown
+during the pick (the shell suppresses the idle hover-highlight while a command is
+reading, so this flag re-enables it for the duration of the DIM object pick) -- else
+NIL. The MDI peer is cadgui-doc-hover-infer; see cadgui-preview for why the MDI driver
+thread must read the global through the document's own context."
+  (let ((sym (clautolisp.autolisp-runtime:find-autolisp-symbol +cadgui-hover-infer-symbol+)))
+    (when sym
+      (multiple-value-bind (val boundp)
+          (if context
+              (clautolisp.autolisp-runtime:lookup-variable sym context)
+              (clautolisp.autolisp-runtime:lookup-variable sym))
+        (and boundp (clautolisp.autolisp-runtime:autolisp-true-p val) t)))))
+
 ;;; --- model builders: populate the model via the REAL cador HAL --------
 
 (defun cadgui-add-line (x1 y1 x2 y2 &key (layer "0") color)

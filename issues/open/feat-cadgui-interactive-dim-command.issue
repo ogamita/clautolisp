@@ -393,3 +393,21 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   highlight before the pick (needs the B3 hover path extended to DIM), the two-point /
   empty-space linear start and per-object type-override keywords in the GUI form, and QDIM
   Staggered / Edit with the BricsCAD V26 comparison (DXFOUT diff). STATUS stays NEXT.
+- UPDATE (2026-12-24, 2.5.263): slice 5 item 1 continued -- the DIM live hover-highlight
+  before the pick. While the general DIM command is picking its object, the entity under
+  the cursor is now hover-highlighted so the user sees which object DIM will dimension
+  before clicking. cadgui suppresses the idle hover-highlight while a command reads input;
+  this re-enables it for exactly the DIM object-pick phase.
+  * Engine: a new AutoLISP global *CADGUI-HOVER-INFER* the DIM form sets around its entsel
+    only (not the placement getpoint), read per-document via cadgui-hover-infer /
+    cadgui-doc-hover-infer (protocol.lisp / multidoc.lisp, mirrors *CADGUI-PREVIEW*). The
+    DIM action form was restructured so the flag wraps just the entsel.
+  * Shell: during a :entity read (doc_wants_point and NOT the :string object-selection)
+    the hover hit-test runs when the flag is set (refreshDimInfer), reusing the existing
+    B3c hover-highlight paint -- no new paint arm. A feedHover test hook + dimHoverHit
+    accessor drive/observe it offscreen; a CADGUI_MDI_DIMHOVER self-test + golden row.
+  Verified: cadgui ASDF 768/768; the offscreen cadgui self-tests now 17/17 (incl. dim +
+  dimhover), 0 regressions, on poseidon and thalassa. STILL OPEN on slice 5: the
+  inferred-TYPE text hint next to the hovered object (adds a handle->type query + a
+  near-cursor label paint), the two-point / per-object-override GUI paths, and QDIM
+  Staggered / Edit with the BricsCAD V26 DXFOUT comparison. STATUS stays NEXT.

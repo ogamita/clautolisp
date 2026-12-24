@@ -2121,6 +2121,32 @@ public:
             idx, wx, wy);
         eval_str(form);
     }
+    // Refresh dimInferActive from the engine: the general DIM command publishes
+    // *CADGUI-HOVER-INFER* in the document's namespace while it is picking its object.
+    // Cheap, and called only while an object selection is open (feat-cadgui-interactive-
+    // dim-command slice 5).
+    void refreshDimInfer() {
+        char form[128];
+        std::snprintf(form, sizeof form,
+            "(clautolisp.cadgui:cadgui-doc-hover-infer (aref *mdi-docs* %d))", idx);
+        dimInferActive = (eval_str(form) != ECL_NIL);
+    }
+    // Headless hover driver (slice 5): move the cursor to world (WX,WY) and, if the
+    // general DIM command is picking its object, run the same hover hit-test
+    // mouseMoveEvent does during the pick -- so the offscreen self-test can assert the
+    // live hover-highlight appears on the entity under the cursor during a DIM pick.
+    void feedHover(double wx, double wy) {
+        cursorDev = view.toDev(wx, wy);
+        if (!gripDragging && !selPressed && !panning &&
+            doc_wants_point(idx) && !doc_wants_select(idx)) {
+            refreshDimInfer();
+            hoverHandle = dimInferActive ? primAtDev(docPrims(), cursorDev) : std::string();
+        }
+        update();
+    }
+    // Test accessor (slice 5): true when a DIM object pick is active AND an entity is
+    // hover-highlighted under the cursor.
+    bool dimHoverHit() const { return dimInferActive && !hoverHandle.empty(); }
     // Publish this document's pick tolerance (drawing units) from the CURRENT
     // view scale, so a human click within PICKBOX device pixels of an object's
     // outline selects it (cadgui-entsel-pickbox-and-selection-polish). Called at
@@ -2385,6 +2411,18 @@ protected:
                 if (!h.empty())
                     gui_log("[cadgui] doc " + std::to_string(idx) + " hover: entity " + h);
             }
+        } else if (!gripDragging && !selPressed && !panning &&
+                   doc_wants_point(idx) && !doc_wants_select(idx)) {
+            // An entity/point read is open (entsel is a :entity read -- doc_wants_point
+            // yet NOT the :string object-selection, so doc_wants_select is false). The
+            // general DIM command wants the live hover-highlight shown DURING its object
+            // pick so the user sees which object DIM will dimension before clicking
+            // (feat-cadgui-interactive-dim-command slice 5). *CADGUI-HOVER-INFER* is set
+            // ONLY around DIM's entsel (not its placement getpoint), so refreshDimInfer
+            // lights the hover up for exactly that phase and nothing else.
+            refreshDimInfer();
+            std::string h = dimInferActive ? primAtDev(docPrims(), cursorDev) : std::string();
+            if (h != hoverHandle) hoverHandle = h;
         } else if (!hoverHandle.empty()) {
             hoverHandle.clear();
         }
@@ -2601,6 +2639,11 @@ private:
     // Display-list handle under the idle cursor -> a soft hover highlight (B3c),
     // so a modeless click's pick-first target is visible before it is selected.
     std::string hoverHandle;
+    // feat-cadgui-interactive-dim-command slice 5: true while the general DIM command is
+    // picking its object (its *CADGUI-HOVER-INFER* is set), so the entity under the cursor
+    // is hover-highlighted DURING the object pick -- the idle hover-highlight is otherwise
+    // suppressed while a command reads input. Refreshed from cadgui-doc-hover-infer.
+    bool dimInferActive = false;
     double grabGx = 0.0, grabGy = 0.0;
     // Object-snap state (slice 3d): HASSNAP is true when the cursor is within the
     // aperture of a snap candidate while a point is being picked; SNAPX/SNAPY is
@@ -3666,6 +3709,42 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi dim primsA=%zu "
                       "(want >1, DIM inferred a linear dimension from the line) => %s\n",
                       pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless DIM live-hover self-test (CADGUI_MDI_DIMHOVER, feat-cadgui-interactive-
+    // dim-command slice 5): draw a line, start the general DIM command so its object
+    // pick opens (*CADGUI-HOVER-INFER* set around the entsel), move the cursor over the
+    // line (feedHover), and assert the live hover-highlight lit up on it DURING the pick
+    // (dimHoverHit) -- the idle hover-highlight is otherwise suppressed while a command
+    // reads input, so this proves the DIM-scoped re-enable works end to end.
+    if (std::getenv("CADGUI_MDI_DIMHOVER")) {
+        static int s = 0;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "LINE"); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(10, 0); break;
+              case 7:  cadgui_feed_line(0, ""); break;            // end the LINE -> 1 prim
+              case 9:  typ(0, "DIM"); break;                      // opens the object pick
+              case 11: g_mdiwins[0]->canvas->feedHover(5, 0); break;  // hover the line's midpoint
+              case 13: {
+                  bool pass = g_mdiwins[0]->canvas->dimHoverHit();
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi dimhover dimHoverHit=%d "
+                      "(want 1, DIM lit the live hover-highlight on the line during its object pick) => %s\n",
+                      pass ? 1 : 0, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);
               }
               default: break;

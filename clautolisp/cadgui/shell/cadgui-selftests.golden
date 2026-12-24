@@ -28,6 +28,7 @@ grip           PASS      N/O  a grip edit moves the picked endpoint to the dragg
 osnap          PASS      -    a click near an object-snap candidate snaps to it
 dyninput       PASS      -    the dynamic-input box receives the command's request per document
 dim            PASS      -    general DIM infers a linear dimension from a picked line and commits it
+dimhover       PASS      -    general DIM lights the live hover-highlight on an object during its pick
 lineopts       PASS      -    LINE Undo/Close options take effect
 circleopts     PASS      -    CIRCLE 2P/3P/Diameter options build the right circle
 dashline       PASS      -    a dash-projected (_-command) line draws

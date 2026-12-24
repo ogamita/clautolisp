@@ -629,6 +629,16 @@ B1, MDI preview fix)."
   (cadgui-preview (clautolisp.autolisp-runtime:scheduled-context-context
                    (cadgui-doc-context doc))))
 
+(defun cadgui-doc-hover-infer (doc)
+  "T when DOC's general DIM command is picking its object and wants the live entity
+hover-highlight shown during the pick (its *CADGUI-HOVER-INFER*, read in DOC's OWN
+namespace), else NIL. The MDI peer of cadgui-hover-infer: the DIM form's
+(setq *CADGUI-HOVER-INFER* ...) ran in this document's namespace, so the MDI driver
+thread -- whose default context is not a document's -- must read it through DOC's
+context (same reason as cadgui-doc-preview)."
+  (cadgui-hover-infer (clautolisp.autolisp-runtime:scheduled-context-context
+                       (cadgui-doc-context doc))))
+
 (defun cadgui-workspace-all-finished-p (workspace)
   "True when every document's evaluation thread has finished -- the shell polls
 this to know when a batch of driven work is quiescent."
