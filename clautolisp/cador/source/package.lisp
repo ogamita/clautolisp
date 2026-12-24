@@ -104,6 +104,7 @@
                 #:host-getcname
                 #:host-command-aliases
                 #:host-option-keywords
+                #:*ucs-previous-stacks*
                 #:host-getvar
                 #:host-setvar
                 #:host-set-derived-sysvar

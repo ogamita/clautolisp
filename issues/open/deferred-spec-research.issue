@@ -110,7 +110,7 @@ en_US Windows (identical results); clautolisp 2.4.105 follows them:
   STILL OPEN: the DCS off the plan view (VIEWDIR / TARGET / VIEWTWIST in
   WCS or UCS? the twist's sign), the PSDCS from a paper-space viewport, a
   zero extrusion vector, a real designator (1.0), and AutoCAD. The UCS
-  command itself is deferred-ucs-command.
+  command itself: deferred-ucs-command (done in 2.6.99).
 
 == TEXTBOX (M2) ==
 

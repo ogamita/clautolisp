@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.98 / alfe 2.6.98 /
-read-autolisp 2.6.98). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.99 / alfe 2.6.99 /
+read-autolisp 2.6.99). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -769,6 +769,13 @@ properties ~TextInsideAlign~, ~TextOutsideAlign~ and ~ForceLineInside~, as in th
 2.6.98: ~MLINE~ and ~AddMLine~ draw the lines of the multiline style ~CMLSTYLE~ names, not only those of
 the style Standard; ~MLINE~ has the options Justification, Scale, STyle and Undo. ~setvar~ of ~CMLSTYLE~ to a
 style that does not exist is an error, as in the products.
+2.6.99: the command ~UCS~ works, with the options of the products, and the points given to commands and to
+~ssget~ are in the current UCS, at ~ELEVATION~ when they have no Z; ~*x,y,z~ is a point of the world, ~@x,y~
+and ~@d<a~ one relative to the last. ~getvar~ gives ~VIEWDIR~, ~TARGET~ and ~VIEWCTR~ in the UCS. ~CIRCLE~
+has the options 2P, 3P and Diameter, ~XLINE~ Hor, Ver and Ang, ~MOVE~ and ~COPY~ take a displacement, and
+~-MTEXT~ is there; ~PLINE~, ~RECTANG~, ~POLYGON~ and ~DONUT~ keep the Z of their first point. ~-BLOCK~ makes
+new entities in the block and erases those it was given. ~ssget~ has the modes ~_WP~, ~_CP~ and ~_F~ and
+takes a point, and lists the newest entity first. An ~MTEXT~ given an angle (50) gets its direction (11).
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

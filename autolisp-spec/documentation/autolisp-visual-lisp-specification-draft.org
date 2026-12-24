@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.16
+#+VERSION: 0.14.17
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11380,7 +11380,7 @@ Measured on BricsCAD V25.2 fr_FR and V27.1.07 en_US Windows (tt-probe, 2026-12-1
 - An integer that names no space (4) answers `nil`; a non-integer designator (a string) is a bad argument, `nil` as the point too. A 2D point gets Z 0, integer coordinates become reals.
 
 *** clautolisp
-Since 2.4.105 clautolisp transforms through frames: 1 is UCSORG / UCSXDIR / UCSYDIR, 2 the view's TARGET and VIEWDIR (read as WCS, X and Y the arbitrary axes of VIEWDIR turned by -VIEWTWIST -- not measured off the plan view), 3 the identity, an entity name its 210, an extrusion vector its own arbitrary-axis ECS (a zero vector the WCS). Before, every space was the identity. The UCS changes with the VL-UCS-* functions; clautolisp's UCS command is still a no-op (deferred-ucs-command).
+Since 2.4.105 clautolisp transforms through frames: 1 is UCSORG / UCSXDIR / UCSYDIR, 2 the view's TARGET and VIEWDIR (read as WCS, X and Y the arbitrary axes of VIEWDIR turned by -VIEWTWIST -- not measured off the plan view), 3 the identity, an entity name its 210, an extrusion vector its own arbitrary-axis ECS (a zero vector the WCS). Before, every space was the identity. The UCS changes with the VL-UCS-* functions and, since 2.6.99, with the UCS command.
 
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: for an integer that names no coordinate system, AutoCAD returns the point and BricsCAD ~nil~: ~(trans '(0 0 0) 0 99)~.

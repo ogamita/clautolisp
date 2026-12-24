@@ -1,0 +1,30 @@
+product BricsCAD 27.0 BricsCAD
+world window 5 1
+world window y 3
+world window far none
+world crossing 5 3 1
+world crossing left 4 3 2
+world polygon 5 1
+world crossing polygon 5 3 1
+world fence 4 3 2
+world point 5 3 none
+turned window 4
+turned window y 3
+turned window far none
+turned crossing 4 3
+turned crossing left 5 3 1
+turned polygon 4
+turned crossing polygon 4 3
+turned fence 5 3 1
+turned point 4 3 none
+tilted window none
+tilted window y none
+tilted window far none
+tilted crossing none
+tilted crossing left 5 1
+tilted polygon none
+tilted crossing polygon none
+tilted fence 5 1
+tilted point 5 none none
+elevation 5 1
+DONE

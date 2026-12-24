@@ -177,7 +177,7 @@ when the file cannot be read."))
 (defgeneric host-handent   (host handle-string)       (:documentation "Resolve a hex handle string to an ENAME."))
 
 ;; Selection-set API
-(defgeneric host-ssget       (host filter &key mode points)  (:documentation "Acquire a selection set under MODE / FILTER. POINTS are the mode's points -- the two corners of a window (W) or crossing (C) selection -- as lists of reals."))
+(defgeneric host-ssget       (host filter &key mode points)  (:documentation "Acquire a selection set under MODE / FILTER. POINTS are the mode's points, in the UCS, as lists of reals: the two corners of a window (W) or crossing (C) selection, the vertices of a polygon (WP, CP) or fence (F), the point of a pick (no MODE)."))
 (defgeneric host-ssadd       (host pickset ename)     (:documentation "Add ENAME to PICKSET, returning the updated pickset."))
 (defgeneric host-ssdel       (host pickset ename)     (:documentation "Remove ENAME from PICKSET."))
 (defgeneric host-ssname      (host pickset index)     (:documentation "Return the ENAME at INDEX in PICKSET, or nil."))
@@ -231,6 +231,12 @@ when the file cannot be read."))
 ;; System variables
 (defgeneric host-getvar (host name)                   (:documentation "Return the value of the named system variable."))
 (defgeneric host-setvar (host name value)             (:documentation "Set the named system variable to VALUE; returns VALUE."))
+(defvar *ucs-previous-stacks*
+  (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
+      (make-hash-table :test 'eq))
+  "Host -> the UCSs UCS Previous and VL-UCS-PREVIOUS can return to, (ORIGIN X Y NAME), the most
+recent first.")
+
 (defgeneric host-set-derived-sysvar (host name value) (:documentation "Set a host-derived system variable, bypassing the cell's read-only flag. Used at launch time to populate SYSCODEPAGE / DWGCODEPAGE from the locale-resolved encoding; user code still sees a normal read-only sysvar through host-getvar / host-setvar afterwards. NAME must already exist in the catalogue — this never creates new sysvars."))
 (defgeneric host-define-sysvar (host name kind value read-only-p) (:documentation "Upsert a system-variable cell at launch time. When NAME already exists, set its value and read-only flag (KIND nil keeps the existing kind); otherwise create the cell with KIND / VALUE / READ-ONLY-P. Unlike host-set-derived-sysvar this CAN create new sysvars — used to apply dialect-dependent trust defaults (SECURELOAD / TRUSTEDPATHS read-only-ness) and to register the clautolisp-only trust sysvars. Returns the stored value. Reached only by the clautolisp engine (cador); live CAD backends signal not-supported."))
 (defgeneric host-undefine-sysvar (host name) (:documentation "Remove the system-variable cell NAME from HOST at launch time, so a later host-getvar returns nil (unknown name) and host-setvar signals unknown-sysvar — exactly as a real CAD does for a variable it does not have. Used to apply the bricscad dialect's sysvar overlay, which drops the catalogue entries (the catalogue is AutoCAD-2026-derived) for the variables BricsCAD does not define. No-op when NAME is unknown. Returns T when a cell was removed, nil otherwise. Reached only by the clautolisp engine (cador); live CAD backends silently no-op."))

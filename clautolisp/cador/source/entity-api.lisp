@@ -468,7 +468,7 @@ an object a dictionary owns."
     ;; as on BricsCAD); BricsCAD always -1 0 5 [102 ...] 330. BricsCAD
     ;; dialects follow BricsCAD, every other dialect AutoCAD, the normative
     ;; reference (as for the pointer codes above).
-    (setf rest (%vendor-body-order entity rest))
+    (setf rest (%vendor-body-order host entity rest))
     ;; a SEQEND names its run's header in -2, as its owner (AutoCAD 2022 and
     ;; BricsCAD V25, probe entity-defaults 2026-10-27)
     (when (and owner (equalp "SEQEND" (%data-type-string (entity-handle-data entity)))
@@ -699,6 +699,56 @@ the entity's own class keeps its order."
                           (%3d direction))))
     (mod (atan (second v) (first v)) (* 2 pi))))
 
+;;; The direction of an MTEXT, measured 2026-12-24 (probe-mtext-direction.lsp, and
+;;; probe-ucs-command-4.lsp): AutoCAD 2022, BricsCAD V25.2 and V27.1. Of the 11 and the 50 given,
+;;; the last one counts; ENTMOD does not look at an 11 alone. On AutoCAD the 50 is from the x axis
+;;; of the UCS when the text is parallel to it; on both the property Rotation is.
+
+(defun %mtext-ucs-turn (host normal property-p)
+  "The angle from which the 50, or with PROPERTY-P the Rotation, of an MTEXT of this NORMAL goes."
+  (destructuring-bind (origin x y) (funcall '%ucs-frame host)
+    (declare (ignore origin))
+    (let ((bricscad (eq (%current-product) :bricscad))
+          (across (%world->plane (%plane-axes (%3d normal)) x)))
+      (if (or (and bricscad (not property-p))
+              (< (%vlen (%flat across)) 1d-9)
+              (and (not bricscad)
+                   (< 1d-9 (%vlen (%v- (%cross-product x y) (%vunit (%3d normal)))))))
+          0.0d0
+          (%num (atan (second across) (first across)))))))
+
+(defun %mtext-direction-at (normal angle)
+  "The direction of an MTEXT turned by ANGLE in its plane."
+  (%tidy (%plane->world (%plane-axes (%3d normal)) (%spatial (%direction angle)))))
+
+(defun %normalise-mtext-direction (host pure &optional modified)
+  "PURE, the groups of an MTEXT given to ENTMAKE, or to ENTMOD for the entity MODIFIED, with
+its direction in 11 only; other data unchanged."
+  (flet ((code-p (code) (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))))
+    (let ((given (find-if (lambda (pair) (or (funcall (code-p 11) pair) (funcall (code-p 50) pair)))
+                          pure :from-end t)))
+      (if (or (null given)
+              (not (equalp "MTEXT" (or (%data-type-string pure)
+                                       (and modified (%data-type-string (entity-handle-data modified)))))))
+          pure
+          (let ((normal (or (%pure-group pure 210)
+                            (and modified (%entity-group-value modified 210))
+                            '(0 0 1)))
+                (angle (and (funcall (code-p 50) given) (realp (cdr given)) (%num (cdr given)))))
+            (cond
+              (angle
+               (remove-if (code-p 50)
+                          (%pure-set-group (remove-if (code-p 11) pure) 11
+                                           (%mtext-direction-at
+                                            normal (+ angle (%mtext-ucs-turn host normal nil))))))
+              ((and modified (notany (code-p 50) pure)) (remove-if (code-p 11) pure))
+              (t
+               (let ((way (and (consp (cdr given)) (every #'realp (cdr given)) (%3d (cdr given)))))
+                 (remove-if (code-p 50)
+                            (if (and way (plusp (%vlen way)))
+                                (%pure-set-group pure 11 (%tidy (%vunit way)))
+                                pure))))))))))
+
 (defun %mtext-extent-groups (entity)
   "The groups 42 and 43 of the MTEXT ENTITY, the size of its text, when we know it: only the
 metrics of the Standard style are measured."
@@ -709,7 +759,7 @@ metrics of the Standard style are measured."
                           (%num (%group data 41 0.0d0)))
         (and width (list (cons 42 width) (cons 43 height)))))))
 
-(defun %vendor-body-order (entity rest)
+(defun %vendor-body-order (host entity rest)
   "REST (the entget view after the header) laid out as the vendors do for a
 graphical ENTITY: (100 . \"AcDbEntity\"), the common groups, then each
 subclass marker followed by its groups; the measured defaults shown when
@@ -726,16 +776,32 @@ absent. Non-graphical objects and unknown types are left as they are."
                (layout (%entget-type-layout up product))
                (defaults (%entget-type-defaults up product))
                ;; the angle of an MTEXT is that of its direction
-               (direction (and (string= up "MTEXT") (%entity-group-value entity 11)))
+               (normal (or (%entity-group-value entity 210) '(0 0 1)))
+               (direction (and (string= up "MTEXT")
+                               (or (%entity-group-value entity 11)
+                                   (%mtext-direction-at
+                                    normal (%num (or (%entity-group-value entity 50) 0))))))
                (defaults (if direction
-                             (acons 50 (%mtext-angle entity direction) defaults)
+                             (list* (cons 50 (- (%mtext-angle entity direction)
+                                                (%mtext-ucs-turn host normal nil)))
+                                    (cons 11 direction)
+                                    defaults)
                              defaults))
                (defaults (if (string= up "MTEXT")
                              (append (%mtext-extent-groups entity) defaults)
                              defaults))
+               ;; the second point of a TEXT without one is at the height of the first
+               (first-point (and (member up '("TEXT" "ATTDEF" "ATTRIB") :test #'string=)
+                                 (%entity-group-value entity 10)))
+               (defaults (if (and (consp first-point) (third first-point))
+                             (acons 11 (list 0.0d0 0.0d0 (%num (third first-point))) defaults)
+                             defaults))
                (trailing (cdr (assoc up *entget-type-trailing* :test #'string=)))
                (markers (remove-if-not (lambda (pair) (eql 100 (%view-code pair))) rest))
-               (others (remove-if (lambda (pair) (eql 100 (%view-code pair))) rest))
+               (others (remove-if (lambda (pair)
+                                    (or (eql 100 (%view-code pair))
+                                        (and direction (eql 50 (%view-code pair)))))
+                                  rest))
                (space-groups (%entity-space-groups entity))
                (used '()))
           (labels ((take (code)
@@ -848,7 +914,8 @@ such entity exists or it has been deleted."
 ;;; A TEXT, ATTDEF or ATTRIB is placed by its alignment point 11; ENTMAKE,
 ;;; ENTMOD and the TEXT command recompute its first point 10 from it -- a
 ;;; given 10 is ignored --:
-;;;   - left / baseline (72 0, 73 0): 10 kept, 11 stored as (0 0 0);
+;;;   - left / baseline (72 0, 73 0): 10 kept, 11 stored as (0 0 Z), Z that
+;;;     of the 10 (probe-ucs-command-2.lsp);
 ;;;   - Aligned (72 3) and Fit (72 5): 10 and 11 kept as given;
 ;;;   - otherwise 10 = 11 + the offset below, turned by the rotation 50 (the
 ;;;     oblique angle 51 changes nothing). With L = min(0, ink left) and
@@ -938,7 +1005,7 @@ products store them (see the section comment); any other data unchanged."
             (cond
               ((and (zerop hj) (zerop vj))
                (if (%pure-group pure 11)
-                   (%pure-set-group pure 11 (list 0d0 0d0 0d0))
+                   (%pure-set-group pure 11 (list 0d0 0d0 (third (point (%pure-group pure 10)))))
                    pure))
               ((member hj '(3 5)) pure)
               (t
@@ -2117,7 +2184,8 @@ and bricscad additionally warn."
         (return-from %host-add-entity (values nil nil)))
       (emit-entmakex-invalid-insert-warning operator-name (%pure-group-string pure 2)))
     (when (member operator-name '(entmake entmakex))
-      (setf pure (%with-multiline-style host (%with-filled-in-groups host pure)))
+      (setf pure (%normalise-mtext-direction
+                  host (%with-multiline-style host (%with-filled-in-groups host pure))))
       (let ((refusal (%group-refusal host pure)))
         (when refusal
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)
@@ -3035,7 +3103,7 @@ XData cell if any (see above)."
                (%table-record-entget-view host record (handle->ename host handle))))))
     (let ((old (safe-find-entity drawing handle)))
       (when old
-        (setf pure (%entmod-merged-groups old pure))
+        (setf pure (%entmod-merged-groups old (%normalise-mtext-direction host pure old)))
         (%ensure-entity-layer host pure)))
     (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))

@@ -849,10 +849,12 @@ a mesh."
   :get (%al-string (%group data 7 "Standard")) :put (%put-text-style host data value name))
 
 (define-mtext-property "Rotation"
-  :get (%turn (%mtext-rotation entity))
-  :put (let* ((angle (%turn (%real-value value name))))
+  :get (let ((angle (- (%mtext-rotation entity)
+                       (%mtext-ucs-turn host (%group data 210 '(0 0 1)) t))))
+         (if (%bricscad-p) (%turn angle) angle))
+  :put (let ((angle (%turn (%real-value value name))) (normal (%group data 210 '(0 0 1))))
          (%put-group (%drop-groups data 50) 11
-                     (%tidy (%drawing-point data (%direction angle))))))
+                     (%mtext-direction-at normal (+ angle (%mtext-ucs-turn host normal t))))))
 
 (define-mtext-property "AttachmentPoint"
   :get (%group data 71 1)
