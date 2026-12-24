@@ -33,8 +33,9 @@ Left over from [[file:../closed/deferred-activex-entities-and-fits.issue][deferr
   =(vlax-curve-getPointAtParam leader 2.0)=: do not probe it there.
 - =entmake= of a periodic =SPLINE= (70 = 11, knots that are not repeated at the ends): both products
   give it repeated knots, and =IsPeriodic= 0; here the groups stay as given.
-- =PEDIT= (2.6.96, =results/pedit-curves*=): the options Edit vertex, Undo and Multiple are missing.
-  Not copied: AutoCAD's widths and bulge of the last vertex of an open polyline after Join, which no
+- =PEDIT= (2.6.96, =results/pedit-curves*=; Multiple, Undo and Edit vertex since 2.6.118, =results/pedit-options*=):
+  Edit vertex does nothing on a 3D polyline and on one with a curve; Multiple does not take splines; after No to its
+  question AutoCAD stays in the command, here it ends. Not copied: AutoCAD's widths and bulge of the last vertex of an open polyline after Join, which no
   segment uses; on BricsCAD the command is still active (=CMDACTIVE=) after the =""= or =_X= that ends it.
 - =entmake= of an =LWPOLYLINE= without 90 loses a point on AutoCAD 2022 (it writes the first one
   twice): not copied (=results/entmake-required-autocad-2022.txt=).

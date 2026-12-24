@@ -308,6 +308,7 @@
    (:file "cador/source/command-edit-options")
    (:file "cador/source/command-fillet")
    (:file "cador/source/command-trim")
+   (:file "cador/source/command-pedit-options")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op
