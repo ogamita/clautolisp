@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.117 / alfe 2.6.117 /
-read-autolisp 2.6.117). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.118 / alfe 2.6.118 /
+read-autolisp 2.6.118). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -912,6 +912,12 @@ extended. TRIM and EXTEND have the options cuTting edges, Fence, Crossing, Edge,
 eRase and Undo. A circle or a construction line that is cut keeps its name. An edge that the command
 itself has cut stays an edge as it was on AutoCAD, and is none any more on BricsCAD; each dialect
 does as its product, and warns. Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.118*: PEDIT has Multiple, Undo and Edit vertex. Multiple takes lines, arcs and polylines at once;
+its Join takes a fuzz distance, and Jointype says how a gap goes: Extend, Add or Both. Edit vertex
+moves, inserts, widens, straightens and breaks. Where AutoCAD and BricsCAD differ each dialect does as
+its product, and warns: a circle becomes a polyline on BricsCAD, where Undo goes back once only.
+Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

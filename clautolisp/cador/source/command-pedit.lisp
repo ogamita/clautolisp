@@ -331,7 +331,7 @@ the widths of a line or an arc are NIL."
       (setf (entity-handle-data entity) (%put-vertices host entity points))
       (dolist (line joined) (%erase-entity-and-run host line)))))
 
-;;; --- The command ------------------------------------------------------------------------------------
+;;; --- A line or an arc ------------------------------------------------------------------------------------
 
 (defun %polyline-of-curve (host entity)
   "The new light polyline of the line or the arc ENTITY, which is erased; NIL for a line that is
@@ -369,53 +369,3 @@ not at one height."
            (let ((layer (%entity-group-value entity 8)) (new (%polyline-of-curve host entity)))
              (when (and new layer) (%entity-set-group new 8 layer))
              (values new tokens)))))
-
-(defun %pedit-options (host entity tokens)
-  "Do what TOKENS ask; the ones after the end of the command."
-  (loop
-    (let ((token (first tokens)) (flat (not (eq :polyline-3d (%pedit-class entity)))))
-      (flet ((option-p (&rest spellings)
-               (when (apply #'%command-option-p token spellings) (pop tokens) t)))
-        (cond ((null tokens) (return))
-              ((or (equal token "") (option-p "x" "exit"))
-               (when (equal token "") (pop tokens))
-               (return))
-              ((and flat (option-p "w" "width"))
-               (let ((width (%command-token-number (pop tokens))))
-                 (when width (%pedit-width host entity width))))
-              ((option-p "c" "close") (%pedit-close host entity t))
-              ((option-p "o" "open") (%pedit-close host entity nil))
-              ((and flat (option-p "f" "fit")) (%pedit-curve host entity :fit))
-              ((option-p "s" "spline")
-               (%pedit-curve host entity (if (eql 5 (%sysvar-value host "SPLINETYPE" 6)) 2 3)))
-              ((option-p "d" "decurve") (%pedit-curve host entity nil))
-              ((and flat (option-p "l" "ltype" "ltype gen"))
-               (let ((on (pop tokens)))
-                 (when (%command-option-p on "on" "off")
-                   (setf (entity-handle-data entity)
-                         (%put-flag (entity-handle-data entity) 70 128 (%command-option-p on "on"))))))
-              ((option-p "r" "reverse") (%pedit-reverse host entity))
-              ((option-p "j" "join")
-               (multiple-value-bind (others rest) (%command-selection host tokens)
-                 (setf tokens rest)
-                 (%pedit-join host entity others)))
-              (t (return))))))
-  ;; AutoCAD: a 2D polyline without a curve is made light again
-  (when (and (not (%bricscad-p))
-             (eq :polyline-2d (%pedit-class entity))
-             (null (%polyline-curve (entity-handle-data entity)))
-             (not (eql 0 (%sysvar-value host "PLINETYPE" 2))))
-    (%make-light host entity (%pedit-vertices host entity)
-                 (logtest 1 (%group (entity-handle-data entity) 70 0))))
-  (%note-entity-modified entity)
-  tokens)
-
-(defun %cmd-pedit (host tokens)
-  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
-    (declare (ignore pick))
-    (cond ((null entity) (%consume-through-return tokens))
-          ((%pedit-class entity) (%pedit-options host entity rest))
-          (t (multiple-value-bind (new rest) (%pedit-turned-into-one host entity rest)
-               (if new (%pedit-options host new rest) rest))))))
-
-(define-cador-command "PEDIT" '%cmd-pedit)
