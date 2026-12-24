@@ -2510,3 +2510,22 @@ the entity E, then that entity; TURNED and TILTED two UCSs; LN a line; CS the co
       ;; not of some of its entities
       (is-fit "1"
              "(setvar \"CMDECHO\" 0) (defun gn (e / k n) (setq n 0 k nil) (foreach x al (if (equal x e) (setq k n)) (setq n (1+ n))) k) (defun gs (/ d r g) (setq d (dictsearch (namedobjdict) \"ACAD_GROUP\") r nil) (while d (if (= (caar d) 3) (progn (setq g (entget (cdadr d)) r (cons (list (cdar d) (cdr (assoc 300 g)) (cdr (assoc 71 g)) (mapcar '(lambda (p) (gn (cdr p))) (vl-remove-if-not '(lambda (p) (= (car p) 340)) g))) r) d (cdr d)))) (setq d (cdr d))) (reverse r)) (defun zs (/ r e) (setq r nil e (car al)) (while e (setq r (cons (cdr (assoc 10 (entget e))) r) e (entnext e))) (reverse r)) (setq al (mapcar '(lambda (y) (entmakex (list '(0 . \"POINT\") (list 10 0.0 y 0.0)))) '(0.0 10.0 20.0 30.0)) o '(0.0 0.0 0.0) u '(0.0 0.0 5.0)) (setq ea (car al) eb (cadr al) ec (caddr al) ed (cadddr al)) (defun g+ (n l) (apply 'command (append (list \"_.-GROUP\" \"_C\" n \"\") l (list \"\")))) (progn (g+ \"GA\" (list ea eb)) (setvar \"PICKSTYLE\" 0) (command \"_.COPY\" ea \"\" o '(1.0 0.0 0.0)) (length (gs)))")))
+
+(test special-forms-as-functions
+  ;; probes/sunset/probe-special-forms-as-functions.lsp
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (loop for (expected source)
+            in '(("((1 2) 1 2)" "(list (mapcar 'set '(xa xb) '(1 2)) xa xb)")
+                 ("(3 3)" "(list (apply 'set '(xa 3)) xa)")
+                 ("(1 2)" "(mapcar set '(xa xb) '(1 2))")
+                 ;; the variable of the caller, not a global one
+                 ("(4 nil)" "(defun f (/ xa) (mapcar 'set '(xa) '(4)) xa) (list (f) xa)")
+                 ("ERR" "(apply 'set '(xa))")
+                 ("ERR" "(apply 'set '(xa 1 xb 2))")
+                 ("(T nil T T)" "(list (apply 'and '(1 2)) (apply 'and '(1 nil)) (apply 'and nil) (apply 'and '(p q)))")
+                 ("(T nil nil)" "(list (apply 'or '(nil 2)) (apply 'or '(nil nil)) (apply 'or nil))")
+                 ("((T nil) (T nil))" "(list (mapcar 'and '(1 nil) '(1 1)) (mapcar 'or '(1 nil) '(nil nil)))")
+                 ("ERR" "(mapcar 'setq '(xa) '(1))")
+                 ("ERR" "(apply 'if '(1 2 3))")
+                 ("ERR" "(apply 'progn '(1 2))"))
+          do (is (string-equal expected (%activex-print dialect source)) "~A: ~A" dialect source))))
