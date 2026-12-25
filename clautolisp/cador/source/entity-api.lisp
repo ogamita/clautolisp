@@ -560,6 +560,7 @@ an object a dictionary owns."
     ("CIRCLE" (210 0.0d0 0.0d0 1.0d0))
     ("TEXT"   (50 . 0.0d0) (41 . 1.0d0) (51 . 0.0d0) (7 . "Standard") (71 . 0) (72 . 0)
               (11 0.0d0 0.0d0 0.0d0) (210 0.0d0 0.0d0 1.0d0) (73 . 0))
+    ("INSERT AcDbMInsertBlock" (210 0.0d0 0.0d0 1.0d0))
     ("INSERT" (41 . 1.0d0) (42 . 1.0d0) (43 . 1.0d0) (50 . 0.0d0) (70 . 0) (71 . 0)
               (44 . 0.0d0) (45 . 0.0d0) (210 0.0d0 0.0d0 1.0d0))
     ;; Measured 2026-10-27 (probe entity-defaults: ENTMAKEX of the required

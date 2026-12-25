@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.45
+#+VERSION: 0.14.46
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -103590,13 +103590,13 @@ system
 - BricsCAD: not documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "-EPAISSLIGNE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "-EPAISSLIGNE" (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -112457,13 +112457,13 @@ attribute
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "ATTECRAN" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "ATTECRAN" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "ATTECRAN" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -125026,13 +125026,13 @@ inquiry
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "LISTEBD" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "LISTEBD" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "LISTEBD" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -131123,13 +131123,13 @@ file
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SAUVEDXF" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SAUVEDXF" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "SAUVEDXF" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: undocumented, but present (measured on 2022).
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -131286,13 +131286,13 @@ Generates an edge-defined polygon mesh surface from four adjoining linear entiti
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SURFGAU" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SURFGAU" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "SURFGAU" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -136792,13 +136792,13 @@ view
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "HIDEOBJECTS" (measured 2026-12-23).
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "HIDEOBJECTS" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -138249,13 +138249,13 @@ view
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "ISOLATEOBJECTS" (measured 2026-12-23).
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "ISOLATEOBJECTS" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -140420,13 +140420,13 @@ inquiry
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "LISTE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "LISTE" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "LISTE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -142721,13 +142721,13 @@ block
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "INSERM" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "INSERM" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "INSERM" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -147482,13 +147482,13 @@ Constructs multi-sided polyface meshes by specifying vertices individually and t
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "PMAILLE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "PMAILLE" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "PMAILLE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -153306,13 +153306,13 @@ Creates a polygon mesh surface by revolving a path curve (line, arc, circle, pol
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SURFREV" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SURFREV" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "SURFREV" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -154262,13 +154262,13 @@ Generates a 3D polygon mesh in the shape of a ruled surface. Users specify two s
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SURFREGL" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SURFREGL" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "SURFREGL" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: undocumented, but present (measured on 2022).
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -160527,13 +160527,13 @@ Creates a tabulated polygon mesh by sweeping a selected curve such as a line, ar
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SURFEXTR" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SURFEXTR" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "SURFEXTR" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -161365,13 +161365,13 @@ inquiry
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "TEMPS" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "TEMPS" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "TEMPS" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -163260,13 +163260,13 @@ view
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "UNISOLATEOBJECTS" (measured 2026-12-23).
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "UNISOLATEOBJECTS" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes

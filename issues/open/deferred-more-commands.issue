@@ -63,7 +63,24 @@ Measured with =probes/sunset/probe-hatches-frames-overrides.lsp= and =-2.lsp= (A
 Measured with =probes/sunset/probe-hatches-fence-xref-paths.lsp= and =probe-activex-raster.lsp= (AutoCAD 2022, BricsCAD
 V25 and V27). BricsCAD V27 stopped at -IMAGEATTACH of a file above the directory of the drawing: not to be probed again.
 
+* Done in 2.6.143
+
+- RULESURF, TABSURF, REVSURF, EDGESURF, PFACE (=command-meshes.lisp=), MINSERT;
+- HIDEOBJECTS, ISOLATEOBJECTS, UNISOLATEOBJECTS, ATTDISP, DXFOUT, -LWEIGHT (AutoCAD only), and LIST, DBLIST and TIME, which
+  take their input without writing anything (=command-hide-export.lisp=).
+
+Measured with =probes/sunset/probe-more-commands-6.lsp= and =-7.lsp= on BricsCAD V26 (macOS) only; to be run on AutoCAD
+2022, BricsCAD V25 and V27. CMDACTIVE has the bit 4 while a script runs, so that =(> (getvar "CMDACTIVE") 0)= does not tell
+whether a command is open: =-6= gave some commands too much input for that reason.
+
 * What remains
+
+- -ATTEDIT, which BricsCAD V26 does not have; TXT2MTXT (V26 gives one MTEXT, the texts from the top down with =\P= between
+  them and =\C1;= for a colour that is not that of the first, its corner at the box of the first, width 0); ATTREDEF, SCRIPT,
+  -XBIND, MLEDIT, REVCLOUD, BLEND, COPYTOLAYER, 3DALIGN;
+- the meshes on AutoCAD: where they begin on a closed curve, and the direction of a closed polyline in RULESURF (V26 goes
+  backwards, seen with one pick only); profiles that are splines or parts of an ellipse are cut at equal distances;
+- what LIST, DBLIST and TIME write; the decimals and the Objects option of DXFOUT;
 
 - the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP);
 - LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);

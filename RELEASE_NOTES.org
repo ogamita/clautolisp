@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.142 / alfe 2.6.142 /
-read-autolisp 2.6.142). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.143 / alfe 2.6.143 /
+read-autolisp 2.6.143). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1086,6 +1086,11 @@ as BricsCAD makes, but cut in another way). Measured on BricsCAD V26.
 *Correction*: ENTGET of a hatch made by -HATCH from an object gave that object as the owner of the hatch, and ENTMOD then
 refused the list; such a hatch was also saved in DXF files without its owner. A layer or colour added at the end of the
 list of ENTMOD now replaces the one before it for hatches and polylines too.
+
+*2.6.143*: new commands: the meshes RULESURF, TABSURF, REVSURF and EDGESURF (SURFTAB1, SURFTAB2), PFACE, MINSERT, HIDEOBJECTS,
+ISOLATEOBJECTS, UNISOLATEOBJECTS, ATTDISP and DXFOUT, which leaves the drawing its name and DBMOD; -LWEIGHT with the AutoCAD
+dialects. LIST, DBLIST and TIME take their input, and write nothing yet. Measured on BricsCAD V26; the AutoCAD dialects do
+the same until it is measured there, but for TABSURF, whose direction goes from the end that is picked, as documented.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
