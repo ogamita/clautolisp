@@ -29,6 +29,7 @@
                 #:autolisp-file-external-format
                 #:autolisp-function-list-definition
                 #:autolisp-current-directory
+                #:set-autolisp-current-directory
                 #:autolisp-load-file
                 #:set-autolisp-errno
                 #:set-autolisp-errno-for-error

@@ -1,6 +1,7 @@
 (defpackage #:clautolisp.cador.tests
   (:use #:cl)
   (:import-from #:fiveam
+                #:pass
                 #:def-suite
                 #:in-suite
                 #:test

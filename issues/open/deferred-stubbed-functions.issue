@@ -274,7 +274,8 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 == Express Tools: ACET-*, ACET::*, DOS_* ==
 
 BricsCAD V26 (macOS) has nearly all of them (probes/sunset/probe-express-functions.lsp). Those that only compute are done
-(see Resolved), and 77 on the objects of the drawing. Still nil here: files and programs, DOS_*, and on the objects:
+(see Resolved), and 77 on the objects of the drawing. Files, INI settings and DOS_* are done too, 33.
+Still nil here: programs, and on the objects:
 - ACET-APPID-DELETE (an error on V26, and the application stays); ACET-BLK-MATCH and ACET-BLKTBL-MATCH (the number of arguments was not
   found); ACET-GEOM-OBJECT-FUZ (0 to five decimals for every object tried);
 - those that cut arcs in pieces by a rule of BricsCAD that is not known: ACET-GEOM-OBJECT-POINT-LIST, ACET-ENT-CURVEPOINTS,
@@ -282,13 +283,20 @@ BricsCAD V26 (macOS) has nearly all of them (probes/sunset/probe-express-functio
 - of no clear use on V26: ACET-SS-REMOVE-DUPS (removes nothing), ACET-SS-SCALE-TO-FIT, ACET-SS-FILTER.
 V26 also takes an erased entity in SSADD, not clautolisp, and ENTMAKE of a BLOCK with the flag 2 and no attribute definition
 loses the flag there. That ENTMAKE and ENTMOD keep the last of a colour number and a true colour was measured on BricsCAD only: under the
-AutoCAD dialects both stay as given. Functions on files are measured (probes/sunset/probe-express-files.lsp) but not written yet.
+AutoCAD dialects both stay as given.
+Of DOS_*, DOS_COMMAND, DOS_ENCRYPT, DOS_ENCRYPT_V25, DOS_GETDIR, DOS_GETFILEM and DOS_POPUPMENU stay nil.
 Those that open a dialog, wait
 for a pick or touch the registry are not to be probed. ACET-GEOM-CALC-ARC-ERROR stays nil: for internal use by its
 documentation (|x| * 1.27273e-4 on V26, 3.65552 for 0). V26 has some more that nobody documents (ACET-RTOS, ACET-STR-BS-STRIP,
 ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...); they are not defined here.
 
 == Resolved ==
+
+  * The Express Tools on files, INI settings, and DOS_*, 33 (clautolisp
+    2.6.156): autolisp-builtins-core/source/express-files.lisp, measured
+    with probes/sunset/probe-express-files.lsp, -2.lsp and
+    probe-dos-functions.lsp. Not measured: Windows (where ACET-FILE-ATTR
+    has other numbers) and AutoCAD.
 
   * More of the Express Tools on the objects of the drawing, 26 (clautolisp
     2.6.155): extended data, groups, texts, the view, viewports, saved
