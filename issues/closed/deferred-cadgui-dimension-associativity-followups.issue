@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: Associative dimensions -- deferred follow-ups (radial/entmod auto-recompute, jogged regen, docs)
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: cadgui-3-2d-parity
@@ -18,8 +18,42 @@ the parent could close.
 
 * Status
 
-Items 1 and 3 are DONE (clautolisp 2.5.295). Only item 2 (jogged-dimension regen) remains,
-blocked on CAD-runner access for a group-14 vendor probe; the issue stays open for it.
+DONE. Items 1 and 3 shipped in clautolisp 2.5.295; item 2 (jogged-dimension regen) shipped
+in 2.5.296 -- the CAD-runner block was lifted by probing. All three items are resolved; the
+issue is closed.
+
+* Resolved (clautolisp 2.5.296)
+
+Item 2 is done. The deferral rested on "the vendors disagree on group 14 (a leader/jog
+point)", so cador stored no jog defpoints and the jogged type was left out of regen. The
+probe evidence refutes that premise:
+
+- The committed probe-dimdefpoints captures (AutoCAD 2022 + BricsCAD V26, 2026-12-21/22;
+  probe-results/) show group 14 = midpoint(group 13, group 15) on BOTH products -- it is the
+  DERIVED jog vertex, not an independent vendor choice. The real divergence is group 15 (the
+  chord point): BricsCAD puts it at centre + radius*unit(dimension-line - centre) -- which
+  cador already computes -- while AutoCAD uses a different chord point.
+- A fresh two-configuration BricsCAD V26 probe (thalassa, 2026-12-25, this session) confirmed
+  both facts independently: circle r6 @ origin override(4,8) dimline(20,0) gave 13=(4,8)
+  15=(6,0) 14=(5,4)=midpoint; circle r4 @ (10,0) override(16,6) dimline(28,-4) gave
+  13=(16,6) 15=(13.905,-0.868) 14=(14.952,2.566)=midpoint, and 15 was the toward-dimension-
+  line point (NOT the pick (14,0)), matching cador's formula. The user's jog-location input
+  appears in neither stored representation on either vendor.
+
+Implementation (2.5.296): %build-jogged-dimension now stores group 14 = midpoint(13,15) and
+associates the dimension with its circle / arc (:defining), via the extracted shared
+%jogged-dimension-geometry helper. %regen-jogged-dimension recovers centre (10), chord point
+(15), override (13) and the dimension-line location (from the text position 11), follows a
+live defining object when associated (translating the placement by the centre delta),
+rescales group 15 along its stored direction, and re-derives 14 = midpoint(13,15); the
+visible jog kink is re-rendered from DIMASZ since the vendors store no jog location.
+%regen-dimension routes type-4 AcDbRadialDimensionLarge to it. So a jogged dimension now
+regenerates on DIMREGEN and auto-recomputes when its circle is transformed / entmod'd, like
+every other family. Test command-dimregen-and-scale-regenerate-a-jogged-dimension (replaces
+command-dimregen-leaves-a-jogged-dimension-unchanged); group-14 assertion added to
+command-dimensions-carry-their-dxf-definition-points. cador suite 116603 green. Docs: the
+autolisp-spec DIMJOGGED and DIMREGEN clautolisp notes and the clautolisp user manual's
+Associative dimensions section updated (spec document version 0.14.66).
 
 * Items
 
@@ -53,7 +87,7 @@ blocked on CAD-runner access for a group-14 vendor probe; the issue stays open f
    boundary test command-scale-does-not-auto-recompute-a-radius-dimension-but-dimregen-does) and
    entmod-auto-recomputes-an-associated-dimension-post-commit. cador suite 116595 green.
 
-2. *Jogged-dimension regen.* A jogged radius dimension (group-70 type 4,
+2. [DONE, clautolisp 2.5.296 -- see Resolved above] *Jogged-dimension regen.* A jogged radius dimension (group-70 type 4,
    AcDbRadialDimensionLarge) is the one dimension type =%regen-dimension= leaves unchanged: its
    leader / jog definition points are deliberately NOT stored (to avoid picking a vendor side
    on group 14, per the =%build-jogged-dimension= note), so it is not regenerable. Making it

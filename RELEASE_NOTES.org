@@ -632,6 +632,14 @@ refactors with no user-visible effect do not require an entry.
   grid / snap display state. The Object / Polygonal non-rectangular flags are now exactly the
   measured vendor values (AutoCAD 884800, BricsCAD 884832). Observable via =entget= on a
   layout viewport (deferred-cadgui-viewport-flag-grid-artifact).
+- *Dimensioning: jogged radius dimensions are now regenerable and associative* (2.5.296).
+  A jogged (foreshortened) radius dimension (DIMJOGGED) now regenerates on =DIMREGEN= and
+  follows the circle / arc it measures when that object is transformed or =entmod='d, like
+  every other dimension family. A vendor probe (AutoCAD 2022 + BricsCAD V26) established that
+  its group-14 jog vertex is midpoint(13,15) on both products -- not the vendor disagreement
+  it had been deferred as -- so cador stores group 14 and the regen re-derives it; the chord
+  direction (group 15) is preserved and rescaled, so the products' divergence on where 15
+  sits does not affect the regen (deferred-cadgui-dimension-associativity-followups item 2).
 - *Associative dimensions: auto-recompute now covers every family and the entmod path*
   (2.5.295). Transforming or =entmod='ing an object that a radius / diameter / arc dimension
   measures now updates that dimension automatically, as the linear / aligned / ordinate /

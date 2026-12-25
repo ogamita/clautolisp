@@ -991,12 +991,15 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (pt~ (%ct-group d 15) 0.0d0 0.0d0))))
     ;; jogged dimension (circle r5 at origin, centre override (5,5), dimension line
     ;; (15,0)): 13 the centre override (5,5), 15 the chord point on the circle --
-    ;; (0,0)+5*unit(15,0) = (5,0) -- probe-dimdefpoints.
+    ;; (0,0)+5*unit(15,0) = (5,0) -- and 14 the jog vertex = midpoint(13,15) = (5,2.5).
+    ;; Measured on BricsCAD V26 (probe-dimdefpoints: 13=(5,5) 15=(5,0) 14=(5,2.5)); AutoCAD
+    ;; puts 15 elsewhere on the curve but also reports 14 = midpoint(13,15).
     (let ((mock (make-cador)))
       (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
       (clautolisp.autolisp-host:host-command mock '("._dimjogged" "5,0" "5,5" "15,0" "10,2"))
       (let ((d (%ct-last-data mock)))
         (is (pt~ (%ct-group d 13) 5.0d0 5.0d0))
+        (is (pt~ (%ct-group d 14) 5.0d0 2.5d0))
         (is (pt~ (%ct-group d 15) 5.0d0 0.0d0))))))
 
 (test command-dimcontinue-chains-angular-dimensions
@@ -2159,21 +2162,35 @@ the extension-line origins' x (the paired stations)."
         (is (< (abs (- (* 10.0d0 pi)
                        (clautolisp.cador::%entity-group-value dim 42))) 1d-3))))))
 
-(test command-dimregen-leaves-a-jogged-dimension-unchanged
-  ;; A jogged radius dimension (group-70 type 4, AcDbRadialDimensionLarge) deliberately
-  ;; does not store its leader / jog definition points, so it is NOT regenerable:
-  ;; %regen-dimension returns NIL and leaves the dimension untouched. In particular it
-  ;; must not be regenerated as a plain radius (which the type-4 dispatch would otherwise
-  ;; do, flattening the jog) -- the block member count is unchanged.
+(test command-dimregen-and-scale-regenerate-a-jogged-dimension
+  ;; deferred-cadgui-dimension-associativity-followups item 2: a jogged radius dimension
+  ;; (group-70 type 4, AcDbRadialDimensionLarge) is now regenerable and associative. Probe
+  ;; (AutoCAD 2022 + BricsCAD V26, probe-dimdefpoints) established group 14 = midpoint(13,15),
+  ;; so cador stores it and regen re-derives it; the group-15 chord direction is preserved and
+  ;; rescaled, so the vendor divergence on where 15 sits does not affect regen.
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
     (clautolisp.autolisp-host:host-command mock '("._dimjogged" "5,0" "5,5" "15,0" "10,2"))
-    (let* ((dim (first (clautolisp.cador::%all-dimensions mock)))
-           (block (clautolisp.cador::%entity-group-value dim 2))
-           (drawing (clautolisp.cador::cador-active-drawing mock))
-           (before (length (clautolisp.drawing:block-entities drawing block))))
-      (is (null (clautolisp.cador::%regen-dimension mock dim)))
-      (is (= before (length (clautolisp.drawing:block-entities drawing block)))))))
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+      ;; still a jogged dimension, measuring R = 5
+      (is (clautolisp.cador::%dimension-has-subclass-p dim "AcDbRadialDimensionLarge"))
+      (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+      ;; explicit DIMREGEN regenerates it (returns the entity, not NIL), still jogged, R = 5,
+      ;; and group 14 is the midpoint of 13 and 15
+      (is (clautolisp.cador::%regen-dimension mock dim))
+      (is (clautolisp.cador::%dimension-has-subclass-p dim "AcDbRadialDimensionLarge"))
+      (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+      (let ((g13 (clautolisp.cador::%dimension-defpoint dim 13))
+            (g14 (clautolisp.cador::%dimension-defpoint dim 14))
+            (g15 (clautolisp.cador::%dimension-defpoint dim 15)))
+        (is (< (abs (- (first g14) (* 0.5d0 (+ (first g13) (first g15))))) 1d-6))
+        (is (< (abs (- (second g14) (* 0.5d0 (+ (second g13) (second g15))))) 1d-6)))
+      ;; true associativity: scale ONLY the circle x2 about the origin -> the jogged
+      ;; dimension auto-recomputes to R = 10 via the post-commit flush, no explicit DIMREGEN
+      (let ((ss (host-ssget mock '((0 . "CIRCLE")) :mode "X")))
+        (clautolisp.autolisp-host:host-command mock (list "._scale" ss "" "0,0" "2"))
+        (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        (is (clautolisp.cador::%dimension-has-subclass-p dim "AcDbRadialDimensionLarge"))))))
 
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate

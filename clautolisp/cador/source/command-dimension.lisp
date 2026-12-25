@@ -953,6 +953,30 @@ DIMENSION measuring the selected arc's length."
 
 ;;; --- DIMJOGGED: jogged (foreshortened) radius dimension ---------------------
 
+(defun %jogged-dimension-geometry (host center radius center-override dimline jog layer)
+  "The block members of a jogged radius dimension and its derived points. The leader runs
+from CENTER-OVERRIDE (the foreshortened origin, 2D) through the kink at JOG to the
+dimension-line location DIMLINE, with the arrowhead on the arc toward DIMLINE. Returns
+(values MEMBERS ARCPT TPOS JOG-VERTEX): ARCPT is the dimensioned point on the curve
+(centre + radius toward the dimension line, the group-15 chord point), TPOS the text
+midpoint (group 11), JOG-VERTEX the group-14 jog vertex = midpoint of CENTER-OVERRIDE and
+ARCPT (the vendor rule -- see %build-jogged-dimension). Shared by creation and regen."
+  (let* ((u (let ((d (%v- dimline center)))
+              (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
+         (arcpt (%v+ center (%v* radius u)))        ; the dimensioned arc point (group 15)
+         (gap (%dim-text-gap host))
+         (nrm (list (- (second u)) (first u)))
+         (tpos (%v+ dimline (%v* gap nrm)))
+         (jogv (list (* 0.5d0 (+ (first center-override) (first arcpt)))
+                     (* 0.5d0 (+ (second center-override) (second arcpt)))))
+         (members '()))
+    (push (%dim-line-member center-override jog layer) members)  ; leader, with a jog
+    (push (%dim-line-member jog dimline layer) members)
+    (push (%dim-line-member dimline arcpt layer) members)
+    (push (%dim-arrowhead-member host arcpt u layer) members)
+    (push (%dim-text-member host tpos (%dim-radial-text host radius "R") layer) members)
+    (values (nreverse members) arcpt tpos jogv)))
+
 (defun %build-jogged-dimension (host entity center-override dimline jog)
   "Build a DIMJOGGED (jogged / foreshortened radius) DIMENSION on the CIRCLE/ARC
 ENTITY. The leader runs from CENTER-OVERRIDE (the foreshortened origin, 2D)
@@ -963,31 +987,31 @@ identical to a plain DIMRADIUS, the vendor contract. Returns the DIMENSION ename
 or NIL when ENTITY is not a circle / arc."
   (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
     (when center
-      (let* ((layer (%dimension-layer-name host))
-             (u (let ((d (%v- dimline center)))
-                  (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
-             (arcpt (%v+ center (%v* radius u)))        ; the dimensioned arc point
-             (gap (%dim-text-gap host))
-             (nrm (list (- (second u)) (first u)))
-             (tpos (%v+ dimline (%v* gap nrm)))
-             (members '()))
-        (push (%dim-line-member center-override jog layer) members)  ; leader, with a jog
-        (push (%dim-line-member jog dimline layer) members)
-        (push (%dim-line-member dimline arcpt layer) members)
-        (push (%dim-arrowhead-member host arcpt u layer) members)
-        (push (%dim-text-member host tpos (%dim-radial-text host radius "R") layer) members)
-        ;; Vendor: AcDbRadialDimensionLarge keeps group 10 the circle/arc centre,
-        ;; adds group 13 the centre override (the foreshortened origin) and group 15
-        ;; the chord point on the curve toward the dimension line -- measured on
-        ;; AutoCAD 2022 and BricsCAD V26 (probe-dimdefpoints: 10=(0,0) 13=(5,5)
-        ;; 15=(5,0) for a circle r5 at the origin, centre override (5,5), dimension
-        ;; line (15,0)). The vendors disagree on group 14 (a leader/jog point), so
-        ;; it is omitted rather than pick a side.
-        (let ((block (%make-dimension-block host (nreverse members))))
-          (%make-dimension-entity host block center tpos 4
-                                  "AcDbRadialDimensionLarge" radius ""
-                                  (list (cons 13 center-override)
-                                        (cons 15 arcpt))))))))
+      (let ((layer (%dimension-layer-name host)))
+        (multiple-value-bind (members arcpt tpos jogv)
+            (%jogged-dimension-geometry host center radius center-override dimline jog layer)
+          ;; Vendor: AcDbRadialDimensionLarge keeps group 10 the circle/arc centre, adds
+          ;; group 13 the centre override (the foreshortened origin), group 15 the chord
+          ;; point on the curve toward the dimension line, and group 14 the jog vertex --
+          ;; measured on AutoCAD 2022 and BricsCAD V26 (probe-dimdefpoints): for a circle r5
+          ;; at the origin, centre override (5,5), dimension line (15,0), both vendors report
+          ;; 14 = midpoint(13,15) exactly (BricsCAD 13=(5,5) 15=(5,0) 14=(5,2.5); AutoCAD
+          ;; 13=(5,5) 15=(4.851,1.213) 14=(4.925,3.106)). The vendors differ only on where 15
+          ;; sits on the curve: BricsCAD puts it at centre + radius*unit(dimline - centre) --
+          ;; the toward-dimension-line point, which cador computes here (arcpt) -- while
+          ;; AutoCAD computes a different chord point (confirmed on two further BricsCAD V26
+          ;; configs 2026-12-25). 14 is the common derived jog vertex, so cador stores it.
+          (let* ((block (%make-dimension-block host members))
+                 (dim (%make-dimension-entity host block center tpos 4
+                                              "AcDbRadialDimensionLarge" radius ""
+                                              (list (cons 13 center-override)
+                                                    (cons 14 jogv)
+                                                    (cons 15 arcpt)))))
+            ;; associate with the circle / arc it measures, so a transform / entmod of that
+            ;; object recomputes the dimension (true associativity, DIMASSOC = 2) and DIMREGEN
+            ;; regenerates it -- the same whole-object :defining association DIMRADIUS records.
+            (%dim-associate host dim (list entity) :radial)
+            dim))))))
 
 (defun %cmd-dimjogged (host tokens)
   "DIMJOGGED: pick a CIRCLE / ARC, then the centre location override, the
@@ -2883,10 +2907,10 @@ dimensions (SPEC-UNCERTAIN)."
 ;;; to the same block). This is what DIM Update and DIMREGEN need, and the foundation
 ;;; the associative-dimension work (deferred-cadgui-dimension-associativity) builds on:
 ;;; once a dimension tracks its defining OBJECTS, a geometry change updates 13/14 and a
-;;; regen recomputes. Today the linear / aligned / rotated family regenerates (its
-;;; geometry is fully recoverable from the entget); the radial / angular / ordinate /
-;;; arc / jogged types are not yet regenerable (their dimension-line placement is not
-;;; fully stored apart from the style gap) and are left unchanged.
+;;; regen recomputes. Every dimension family now regenerates: linear / aligned / rotated,
+;;; ordinate, radius / diameter, 3-point angular, arc-length, and jogged (foreshortened
+;;; radius) -- each recovers its defining geometry from the entget defpoints, and follows a
+;;; live defining object when one is associated (true associativity, DIMASSOC = 2).
 
 (defun %all-dimensions (host)
   "All top-level DIMENSION entities in the active space (block members excluded)."
@@ -3019,6 +3043,65 @@ are recovered from the dimension's own stored defpoints (centre + arc point in g
                 (%entity-set-group entity 15 (list (first p1) (second p1) 0.0d0))
                 entity))))))))
 
+(defun %regen-jogged-dimension (host entity)
+  "Regenerate a jogged (foreshortened) radius DIMENSION (group-70 type 4,
+AcDbRadialDimensionLarge) in place. Recovers the centre (group 10), the chord point
+(group 15) and the centre override (group 13) from the stored defpoints and the dimension-
+line location from the text position (group 11); when the dimension is associated with a
+live circle / arc (DIMASSOC = 2), the centre and radius are taken from that LIVE object and
+the placement (override, dimension line) is translated by the centre delta -- true
+associativity. The chord direction is preserved from the stored group 15 and rescaled to the
+new radius (so the AutoCAD-vs-BricsCAD divergence on WHERE 15 sits is irrelevant to regen);
+the jog vertex (group 14) is re-derived as midpoint(13,15), the vendor rule. The visible jog
+kink is re-rendered from DIMASZ, since the vendors do not store the user's jog location.
+Returns ENTITY or NIL."
+  (let* ((center (%dimension-defpoint entity 10))
+         (arcpt (%dimension-defpoint entity 15))
+         (override (%dimension-defpoint entity 13))
+         (tpos (%dimension-defpoint entity 11))
+         (block (%entity-group-value entity 2)))
+    (when (and center arcpt override tpos (stringp block))
+      (let* ((radius (%vlen (%v- arcpt center)))
+             (u (if (> radius 1d-9) (%vunit (%v- arcpt center)) (list 1.0d0 0.0d0)))
+             (gap (%dim-text-gap host))
+             (nrm (list (- (second u)) (first u)))
+             ;; invert tpos = dimline + gap*nrm (see %jogged-dimension-geometry)
+             (dimline (%v- tpos (%v* gap nrm))))
+        (when (> radius 1d-9)
+          ;; true associativity: recompute centre + radius from the live defining object,
+          ;; dragging the leader placement with a moved circle.
+          (let ((live (%dim-associated-defining-entity host entity)))
+            (when live
+              (multiple-value-bind (lc lr) (%dim-circle-center-radius live)
+                (when (and lc (> lr 1d-9))
+                  (let ((delta (%v- lc center)))
+                    (setf override (%v+ override delta))
+                    (setf dimline (%v+ dimline delta)))
+                  (setf center lc radius lr)))))
+          ;; re-render the visible jog kink: midpoint of the override -> dimension-line
+          ;; segment, pushed perpendicular by a jog size (DIMASZ). The vendors do not store
+          ;; the user's jog location, so it is derived identically at every regen.
+          (let* ((mid (list (* 0.5d0 (+ (first override) (first dimline)))
+                            (* 0.5d0 (+ (second override) (second dimline)))))
+                 (seg (%v- dimline override))
+                 (perp (if (> (%vlen seg) 1d-9)
+                           (let ((su (%vunit seg))) (list (- (second su)) (first su)))
+                           (list 0.0d0 1.0d0)))
+                 (jog (%v+ mid (%v* (%dim-arrow-size host) perp)))
+                 (layer (%dimension-layer-name host)))
+            (multiple-value-bind (members newarcpt newtpos jogv)
+                (%jogged-dimension-geometry host center radius override dimline jog layer)
+              (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+                (%erase-entity-and-run host m))
+              (dolist (data members) (%host-add-entity host data 'command block))
+              (%entity-set-group entity 42 (coerce radius 'double-float))
+              (%entity-set-group entity 10 (list (first center) (second center) 0.0d0))
+              (%entity-set-group entity 11 (list (first newtpos) (second newtpos) 0.0d0))
+              (%entity-set-group entity 13 (list (first override) (second override) 0.0d0))
+              (%entity-set-group entity 14 (list (first jogv) (second jogv) 0.0d0))
+              (%entity-set-group entity 15 (list (first newarcpt) (second newarcpt) 0.0d0))
+              entity)))))))
+
 (defun %regen-angular-dimension (host entity)
   "Regenerate a 3-point angular DIMENSION (group-70 type 5) in place from its stored
 geometry: group 15 = angle vertex, 13 / 14 = the ray endpoints, 10 = the dimension-arc
@@ -3092,13 +3175,11 @@ dimension style. A user text override (group 1) is re-applied. Returns ENTITY or
 (defun %regen-dimension (host entity)
   "Regenerate DIMENSION ENTITY from its stored defining geometry with the current
 dimension style, in place. Linear / aligned / rotated (type 0 / 1), ordinate (6),
-radius / diameter (4 / 3), 3-point angular (5, AcDbAngular subclass) and arc-length
-(5, AcDbArcDimension) dimensions are regenerated. Type 5 and type 4 each cover two
-subclasses, told apart by the group-100 marker (%dimension-has-subclass-p): type 5 is
-arc-length vs angular, and a type-4 jogged dimension (AcDbRadialDimensionLarge) is left
-unchanged -- its leader / jog definition points are deliberately not stored (to avoid
-picking a vendor side on group 14), so it is not regenerable. Returns ENTITY when
-regenerated, else NIL."
+radius / diameter (4 / 3), 3-point angular (5, AcDbAngular subclass), arc-length
+(5, AcDbArcDimension) and jogged radius (4, AcDbRadialDimensionLarge) dimensions are all
+regenerated. Type 5 and type 4 each cover two subclasses, told apart by the group-100
+marker (%dimension-has-subclass-p): type 5 is arc-length vs angular, and type 4 is jogged
+(AcDbRadialDimensionLarge) vs plain radius. Returns ENTITY when regenerated, else NIL."
   (when (eq (entity-handle-kind entity) :dimension)
     ;; point-picking families (linear / aligned / ordinate / angular): re-derive the
     ;; associated stored defpoints from their live objects before recomputing. No-op for
@@ -3108,8 +3189,9 @@ regenerated, else NIL."
       (case type
         ((0 1) (%regen-linear-dimension host entity))
         (6 (%regen-ordinate-dimension host entity))
-        ((3 4) (unless (%dimension-has-subclass-p entity "AcDbRadialDimensionLarge")
-                 (%regen-radial-dimension host entity)))
+        ((3 4) (if (%dimension-has-subclass-p entity "AcDbRadialDimensionLarge")
+                   (%regen-jogged-dimension host entity)
+                   (%regen-radial-dimension host entity)))
         (5 (if (%dimension-has-subclass-p entity "AcDbArcDimension")
                (%regen-arc-dimension host entity)
                (%regen-angular-dimension host entity)))
@@ -3119,9 +3201,8 @@ regenerated, else NIL."
   "DIMREGEN: regenerate every dimension -- rebuild its block and recompute its
 measurement from its stored defining geometry, using the current dimension style.
 Honours DIMASSOC: with DIMASSOC 0 (dimensions non-associative / exploded) it does
-nothing. The regenerable types change: linear / aligned / rotated, ordinate, radius /
-diameter, 3-point angular and arc-length; a jogged dimension is left unchanged (its
-leader / jog defpoints are not stored). Takes no arguments."
+nothing. Every dimension type regenerates: linear / aligned / rotated, ordinate, radius /
+diameter, 3-point angular, arc-length and jogged radius. Takes no arguments."
   (let ((assoc (let ((v (%sysvar-value host "DIMASSOC" 2))) (if (realp v) v 2))))
     (when (> assoc 0)
       (dolist (e (%all-dimensions host)) (%regen-dimension host e))))

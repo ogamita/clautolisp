@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.65
+#+VERSION: 0.14.66
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.65*.
+The current document version is *0.14.66*.
 
 Any modification of this document must increment its version number.
 
@@ -126158,15 +126158,36 @@ dimension
 
 *** Availability
 - AutoCAD, all versions: documented.
-- BricsCAD: not documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- BricsCAD: not documented, but the command is present (BricsCAD V26 creates an AcDbRadialDimensionLarge for it -- measured, probe-dimdefpoints).
+- clautolisp: implemented. See the clautolisp note.
 
 *** Compatibility
-AutoCAD all only. BricsCAD: not present.
+AutoCAD all; BricsCAD V26 present (undocumented).
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+DIMJOGGED creates a jogged (foreshortened) radius DIMENSION on a CIRCLE / ARC: pick the
+object, then the centre location override, the dimension-line location, and the jog
+location. It measures the true radius (the text is identical to DIMRADIUS). The entity is an
+AcDbRadialDimensionLarge (group-70 type 4) storing group 10 the true centre, group 13 the
+centre override, group 15 the chord point on the curve, and group 14 the jog vertex. A
+vendor probe (AutoCAD 2022 + BricsCAD V26, probe-dimdefpoints) found group 14 = midpoint(13,
+15) on BOTH products -- for a circle r5 at the origin, override (5,5), dimension line (15,0):
+BricsCAD 13=(5,5) 15=(5,0) 14=(5,2.5); AutoCAD 13=(5,5) 15=(4.851,1.213) 14=(4.925,3.106).
+The products differ only on where group 15 sits on the curve: BricsCAD puts it at
+centre + radius * unit(dimension-line - centre) -- the point on the curve toward the
+dimension-line location, which cador follows -- while AutoCAD computes a different chord
+point. Confirmed on two further BricsCAD V26 configurations (probe-dimdefpoints jog cases,
+2026-12-25): for a circle r4 at (10,0) with dimension line (28,-4), group 15 = (13.905,
+-0.868) = the toward-dimension-line point, NOT the pick point. A case-2 divergence resolved
+to the BricsCAD form for 15; group 14 is the common derived jog vertex, midpoint(13,15).
+
+The dimension is associative (DIMASSOC = 2) and regenerable: transforming or =entmod='ing
+the measured circle / arc recomputes it, and DIMREGEN regenerates it, re-deriving group 14
+as midpoint(13,15) and rescaling group 15 along its stored direction. The user's jog
+location is cosmetic and, like the vendors, is not stored; the visible jog kink is re-derived
+from DIMASZ at each regen.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-3FC7CFBD-DAAC-48E0-8C4E-1DC795A34D12.htm
@@ -126590,8 +126611,8 @@ for (pan / zoom in layouts, reopened xrefs). The recompute runs from a post-comm
 at the command / entmod boundary, so the radius / diameter / arc families (which rebuild
 their =*D= block destructively) regenerate as a standalone operation. The object-to-
 dimension association is persisted via the CLAL_DIMASSOC XData -- see the DIMASSOC system
-variable's clautolisp note. The jogged radius dimension is the one type still not
-auto-recomputed (not regenerable, as above).
+variable's clautolisp note. Every dimension family is regenerable, including the jogged
+radius dimension (see the DIMJOGGED command entry's clautolisp note).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-02EA1694-1141-45E2-8EEA-274701F00D31.htm

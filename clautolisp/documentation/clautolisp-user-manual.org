@@ -1378,8 +1378,8 @@ default value 2, modifying a measured object -- a transform command (~MOVE~,
 grip edit -- recomputes every dimension on that object automatically; no
 explicit ~DIMREGEN~ is needed. Scale a dimensioned circle by two and its
 radius dimension reads the new radius on its own. This holds for every
-dimension family (linear / aligned / ordinate / angular and radius /
-diameter / arc); only a jogged radius dimension is not auto-recomputed.
+dimension family -- linear / aligned / ordinate / angular, radius /
+diameter / arc, and jogged (foreshortened) radius.
 ~DIMREGEN~ still forces a regeneration of all dimensions, and remains the
 way to update the cases the CAD vendors also require it for. ~DIMASSOC~ 1
 keeps dimensions non-associative (drawn, but not tracked); ~DIMASSOC~ 0
