@@ -1314,9 +1314,14 @@ deferred-dimstyle-command)."
 ;;; DIMOVERRIDE applies them to selected dimensions; DIMOVERRIDE Clear removes
 ;;; them. The value channel round-trips through (entget <dim>) as real XData.
 ;;;
-;;; First landing: the automatic draw-time capture (recording, at creation, the
-;;; vars that differed from the named style) and the GUI are deferred; the cador
-;;; dimension's ACAD XData holds exactly the DSTYLE override group.
+;;; The automatic draw-time capture (recording, at creation, the vars that differed
+;;; from the named style) is implemented too, at the single dimension-create choke
+;;; point (%capture-dimension-overrides, called from %make-dimension-entity); only
+;;; the GUI remains deferred. The storage structure and the automatic capture were
+;;; measured byte-for-byte identical on AutoCAD 2022, BricsCAD V26 and clautolisp
+;;; (Case 0, Common) -- probes/sources/probe-dimoverride-capture.lsp; documented in
+;;; autolisp-spec under "** Command Entry: DIMOVERRIDE". The cador dimension's ACAD
+;;; XData holds exactly the DSTYLE override group.
 
 (defun %dimvar-code-real-p (code)
   "True iff the DIMSTYLE DXF group CODE carries a real (double) value, per the DXF
