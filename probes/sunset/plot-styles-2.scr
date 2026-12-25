@@ -1,0 +1,15 @@
+; plot-styles-2.scr: the 30 line patterns, with l.ctb. Also run with a.ctb (adaptive) and s.ctb (scaled).
+; The tables are made by plot-styles.py, in the directory of okw-result-file; see there.
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(command "_.ERASE" "_ALL" "")
+(defun lin (c x y l) (entmake (list (cons 0 "LINE") (cons 62 c) (list 10 x y 0.0) (list 11 (+ x l) y 0.0))))
+(defun sol (c x y w h) (entmake (list (cons 0 "SOLID") (cons 62 c) (list 10 x y 0.0) (list 11 (+ x w) y 0.0) (list 12 x (+ y h) 0.0) (list 13 (+ x w) (+ y h) 0.0))))
+(setq i 0)
+(repeat 30 (setq i (1+ i)) (lin i 10.0 (* i 6.0) 150.0))
+(progn (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO full bleed A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_W" "0,0" "200,280" "1:1" "0,0" "_Y" (strcat pd "l.ctb") "_Y" "_A" (strcat pd "plot-styles-2.pdf") "_N" "_Y") (say (strcat "plot-styles-2 " (vl-prin1-to-string (findfile (strcat pd "plot-styles-2.pdf"))))))
+(command)
+_.QUIT
+_Y

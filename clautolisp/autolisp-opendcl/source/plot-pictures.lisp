@@ -36,4 +36,5 @@ holds OCTETS; NIL for a file that cannot be read."
     (error () nil)))
 
 (setf clautolisp.cador:*picture-reader* 'picture-for-plot
-      clautolisp.cador:*octets-packer* 'zlib-compress)
+      clautolisp.cador:*octets-packer* 'zlib-compress
+      clautolisp.cador:*octets-unpacker* 'zlib-uncompress)

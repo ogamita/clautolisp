@@ -1,0 +1,16 @@
+; plot-styles-1.scr: colours 1 to 26 with the table mine.ctb. Also run with the tables of AutoCAD and scaled.ctb.
+; The tables are made by plot-styles.py, in the directory of okw-result-file; see there.
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(setq i 0)
+(repeat 26 (setq i (1+ i) x (if (> i 13) 42.0 0.0) y (+ 4.0 (* 4.0 (rem (1- i) 13))))
+ (entmake (list (cons 0 "LINE") (cons 62 i) (list 10 (+ x 2.0) y 0.0) (list 11 (+ x 14.0) y 0.0)))
+ (entmake (list (cons 0 "LINE") (cons 62 i) (cons 370 100) (list 10 (+ x 16.0) y 0.0) (list 11 (+ x 28.0) y 0.0)))
+ (entmake (list (cons 0 "SOLID") (cons 62 i) (list 10 (+ x 30.0) y 0.0) (list 11 (+ x 34.0) y 0.0) (list 12 (+ x 30.0) (+ y 3.0) 0.0) (list 13 (+ x 34.0) (+ y 3.0) 0.0)))
+ (entmake (list (cons 0 "LINE") (cons 62 i) (cons 420 8421376) (list 10 (+ x 36.0) y 0.0) (list 11 (+ x 40.0) y 0.0))))
+(progn (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_W" "0,0" "86,58" "_F" "_C" "_Y" (strcat pd "mine.ctb") "_Y" "_A" (strcat pd "plot-styles-1.pdf") "_N" "_Y") (say (strcat "plot-styles-1 " (vl-prin1-to-string (findfile (strcat pd "plot-styles-1.pdf"))))))
+(command)
+_.QUIT
+_Y

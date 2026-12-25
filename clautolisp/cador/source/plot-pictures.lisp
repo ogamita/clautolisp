@@ -150,7 +150,7 @@ inside of it is hidden."
           (let ((name (and file (logtest 1 flags)
                            (%picture-name sheet file
                                           (list (%group data 281 50) (%group data 282 50) (%group data 283 0) (logtest 8 flags))
-                                          (%color-parts sheet color))))
+                                          (%color-parts color))))
                 (all (list (list 0 0) (list (first size) 0) size (list 0 (second size)))))
             (when name
               (with-saved-state (sheet)
