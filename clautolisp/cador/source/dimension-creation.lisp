@@ -164,7 +164,8 @@ the text, on both of its sides."
   "Draw LOOK in the block NAME, instead of what is in it; NAME."
   (dolist (part (%dimension-block-entities host name))
     (setf (entity-handle-deleted-p part) t))
-  (let* ((size (%dimension-variable host "DIMASZ" 2.5d0))
+  (let* ((breaks (funcall '%dimension-breaks host *dimension-data*))
+         (size (%dimension-variable host "DIMASZ" 2.5d0))
          (line-color (%dimension-setting host "DIMCLRD" 0))
          (extension-color (%dimension-setting host "DIMCLRE" 0))
          (text-color (%dimension-setting host "DIMCLRT" 0))
@@ -200,12 +201,16 @@ the text, on both of its sides."
       (loop for (what . arguments) in (look-parts look)
             do (ecase what
                  (:line (destructuring-bind (p q &optional extension) arguments
-                          (draw "LINE" "AcDbLine" (if extension extension-color line-color)
-                                (cons 10 (%spatial p)) (cons 11 (%spatial q)))))
+                          (loop for (p q) in (if breaks (funcall '%broken-line host breaks p q) (list (list p q)))
+                                do (draw "LINE" "AcDbLine" (if extension extension-color line-color)
+                                         (cons 10 (%spatial p)) (cons 11 (%spatial q))))))
                  (:arc (destructuring-bind (center radius from to &optional text) arguments
-                         (draw "ARC" "AcDbCircle" (if text text-color line-color)
-                               (cons 10 (%spatial center)) (cons 40 radius)
-                               (cons 100 "AcDbArc") (cons 50 from) (cons 51 to))))
+                         (loop for (from to) in (if (and breaks (not text))
+                                                    (funcall '%broken-arc host breaks center radius from to)
+                                                    (list (list from to)))
+                               do (draw "ARC" "AcDbCircle" (if text text-color line-color)
+                                        (cons 10 (%spatial center)) (cons 40 radius)
+                                        (cons 100 "AcDbArc") (cons 50 from) (cons 51 to)))))
                  (:arrow (apply #'draw-arrow arguments))
                  (:text (draw-text))))
       (%ensure-layer host *definition-points-layer*)

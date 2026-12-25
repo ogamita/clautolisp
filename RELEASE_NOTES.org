@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.148 / alfe 2.6.148 /
-read-autolisp 2.6.148). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.149 / alfe 2.6.149 /
+read-autolisp 2.6.149). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1119,6 +1119,10 @@ the value of an expression answers the prompt of an open command, a text takes t
 command reads its answers from the lines that follow. A script that runs a script ends there. The text of SendCommand is read
 in the same way, with the keyboard aliases, and now also runs in the consoles of cadtui. The dimension style ISO-25 names its
 text style, and DIMALTF in a new metric drawing is 0.03937007874016, not 0.0394.
+
+*2.6.149*: two new commands. DIMBREAK cuts the lines of dimensions where objects cross them (Auto, Manual, Remove, Multiple); the
+cuts follow when those objects or the dimension move, and are kept in DXF files as BricsCAD keeps them. -ATTEXT writes the
+attributes of inserts to a text file, in the formats CDF, SDF and DXF.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

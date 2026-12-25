@@ -275,7 +275,8 @@ records, whose (0 . TYPE) names the record type."
     ("ACDB_DMDIMOBJECTCONTEXTDATA_CLASS" "AcDbDiametricDimensionObjectContextData" 10)
     ("ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS" "AcDbOrdinateDimensionObjectContextData" 10)
     ("ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS" "AcDbAngularDimensionObjectContextData" 10)
-    ("ACDB_LEADEROBJECTCONTEXTDATA_CLASS" "AcDbLeaderObjectContextData"))
+    ("ACDB_LEADEROBJECTCONTEXTDATA_CLASS" "AcDbLeaderObjectContextData")
+    ("BREAKDATA" "AcDbBreakData"))
   "(TYPE CLASS . CODES): CODES of the points that a file has with two numbers.")
 
 (defun %dxf-context-class (data)
@@ -305,7 +306,7 @@ records, whose (0 . TYPE) names the record type."
           unless (find (first class) (drawing-classes drawing)
                        :key (lambda (object) (cdr (assoc 1 object))) :test #'equalp)
             collect (list (cons 0 "CLASS") (cons 1 (first class)) (cons 2 (second class))
-                          (cons 3 "ObjectDBX Classes") (cons 90 1153) (cons 91 count) (cons 280 0) (cons 281 0)))))
+                          (cons 3 "ObjectDBX Classes") (cons 90 (if (equal "BREAKDATA" (first class)) 1024 1153)) (cons 91 count) (cons 280 0) (cons 281 0)))))
 
 (defun dxf-degrees->radians (degrees)
   (* (coerce degrees 'double-float) (/ pi 180d0)))

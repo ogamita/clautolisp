@@ -591,6 +591,7 @@ VERTEX."
             (%moved-groups host (entity-handle-data one) motion
                            :polyline polyline :mirror-text mirror-text)))
     (when finish (funcall finish))
+    (funcall '%move-breaks host entity motion)
     (%note-entity-modified entity)
     entity))
 
