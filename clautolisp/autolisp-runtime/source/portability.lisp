@@ -1548,7 +1548,13 @@ BricsCAD; Undo in OFFSET takes back all the objects of one offset on AutoCAD, th
 What FILLET and CHAMFER make of two entities has the scale and the weight of the second one on AutoCAD, and the current colour and
 linetype when they are on two layers; on BricsCAD it has what both share, and the current properties for the rest.
 On BricsCAD V25 and V27 MLEADERALIGN moves nothing when a program runs it, and MLEADER with Content first, or a leader added to a
-multileader with a block, stops the program: here they do in every dialect what they do on AutoCAD."
+multileader with a block, stops the program: here they do in every dialect what they do on AutoCAD.
+TRIM and BREAK leave one spline of a closed one on AutoCAD, over its start, and do nothing to the part that holds the start; on
+BricsCAD it is cut at its start too. EXTEND of an old polyline with a spline curve lengthens its frame on AutoCAD, and does nothing
+on BricsCAD. An MLINE that is cut has its vertex where the longest line ends on AutoCAD, on the edge on BricsCAD.
+In -MTEXT a number for the line spacing is the distance of the lines on AutoCAD, where 2x is a factor; on BricsCAD it is the factor.
+A point for the Rotation is refused on BricsCAD, and after Columns None the text comes without the other corner. The sides of the
+area of a turned text are turned on AutoCAD only."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
@@ -1559,7 +1565,9 @@ multileader with a block, stops the program: here they do in every dialect what 
    ("probe" . "probes/sunset/probe-align-and-blend-2.lsp") ("probe" . "probes/sunset/probe-bare-objects-2.lsp")
    ("probe" . "probes/sunset/probe-hatch-follows.lsp") ("probe" . "probes/sunset/probe-hatch-loops.lsp")
    ("probe" . "probes/sunset/probe-boundaries-2.lsp") ("probe" . "probes/sunset/probe-boundaries-3.lsp")
-   ("probe" . "probes/sunset/probe-curves-offset.lsp") ("probe" . "probes/sunset/probe-curves-offset-2.lsp")))
+   ("probe" . "probes/sunset/probe-curves-offset.lsp") ("probe" . "probes/sunset/probe-curves-offset-2.lsp")
+   ("probe" . "probes/sunset/probe-trim-extend-5.lsp") ("probe" . "probes/sunset/probe-trim-extend-6.lsp")
+   ("probe" . "probes/sunset/probe-mtext-command.lsp") ("probe" . "probes/sunset/probe-mtext-command-2.lsp")))
 
 (register-dialect-warning
  :tag "layer-state"
@@ -1693,7 +1701,8 @@ reactors of that list. ENTMOD: AutoCAD refuses such a colour, a 40 for a LINE an
 LWPOLYLINE without the marker AcDbEntity; BricsCAD ignores the groups of the class
 (10, 11, 40, ...) that no subclass marker precedes, and AutoCAD every group of an
 LWPOLYLINE without the marker AcDbPolyline. Each product's dialects do as it does; the
-others accept."
+others accept. ENTMAKE of a
+SPLINE with weights (41) whose flags (70) lack 4: AutoCAD drops the weights."
  :rationale
  "The entity is not made, or not changed, on one of the products, and nothing says it.
 Pass the whole list of ENTGET with its markers."

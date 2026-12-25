@@ -17,7 +17,8 @@ Left by deferred-ucs-command (2.6.99). Probes: probes/sunset/probe-ucs-command*.
   direction goes toward the cursor on BricsCAD, so that POLYGON with a radius, OFFSET and LINE after an arc leave
   another point there. BricsCAD V25 snapped points to the entities near them in the probe, OSMODE being 0.
 - GETANGLE on BricsCAD with a keyword North takes "north" for N, 90 degrees; clautolisp returns the keyword.
-- The options of -MTEXT Linespacing and Columns are read, without effect.
+- The options of -MTEXT have their effect since 2.6.174 (=probes/sunset/probe-mtext-command.lsp= and =-2=). Left: the groups 42
+  and 43 of a text in columns, which are those of the whole block; BricsCAD ends the command after a refused line spacing.
 
 Done in 2.6.128: Apply, UCSFOLLOW, UCSBASE, the points typed at the prompts, the outlines of entities whose
 210 is not that of the world (=probes/sunset/probe-typed-input.lsp= and =-2=).

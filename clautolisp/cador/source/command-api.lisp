@@ -1414,64 +1414,6 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
                    (%arc-entity host (list cx cy (or (third p1) 0.0d0)) radius start end)))))))
        tokens))))
 
-(defun %cmd-mtext (host tokens)
-  "MTEXT, -MTEXT: first corner point, the options Height, Justify, Rotation (in degrees) and Style
-(Linespacing and Columns are read only), the opposite corner or Width and the width, which goes to
-group 41, then the text line(s) until RETURN -> an MTEXT entity. The height is TEXTSIZE otherwise."
-  (let ((point (%command-token-point (first tokens))))
-    (unless point (return-from %cmd-mtext tokens))
-    (pop tokens)
-    (let ((width nil) (given-height nil) (attachment 1) (rotation 0.0d0) (style nil))
-      (loop
-        (let ((token (first tokens)) (value (second tokens)))
-          (cond ((%command-token-point token)
-                 (pop tokens)
-                 (when width (return))
-                 (let ((way (%v- (%command-token-point token) point)))
-                   (setf width (abs (+ (* (cos rotation) (first way)) (* (sin rotation) (second way)))))))
-                ((and (rest tokens)
-                      (%command-option-p token "h" "height" "j" "justify" "r" "rotation"
-                                         "l" "linespacing" "s" "style" "w" "width" "c" "columns"))
-                 (setf tokens (cddr tokens))
-                 (let ((number (%command-token-number value)))
-                   (cond ((%command-option-p token "h" "height") (setf given-height number))
-                         ((%command-option-p token "s" "style") (setf style value))
-                         ((and number (%command-option-p token "r" "rotation"))
-                          (setf rotation (* number (/ pi 180))))
-                         ((%command-option-p token "j" "justify")
-                          (let ((place (position-if (lambda (name) (%command-option-p value name))
-                                                    '("tl" "tc" "tr" "ml" "mc" "mr" "bl" "bc" "br"))))
-                            (when place (setf attachment (1+ place)))))
-                         ((and number (%command-option-p token "w" "width"))
-                          (setf width (abs number))))))
-                (t (return)))))
-      (let ((lines '()))
-        (loop
-          (let ((token (first tokens)))
-            (cond ((null tokens) (return))
-                  ((equal token "") (pop tokens) (return))
-                  ((%plain-string-token token) (push (pop tokens) lines))
-                  (t (return)))))
-        (let ((height (or (and given-height (plusp given-height) given-height)
-                          (let ((c (ignore-errors (cador-sysvar host "TEXTSIZE"))))
-                            (and c (numberp (sysvar-cell-value c))
-                                 (plusp (sysvar-cell-value c))
-                                 (coerce (sysvar-cell-value c) 'double-float)))
-                          2.5d0)))
-          (%command-entity
-           host
-           (append (list (cons 0 "MTEXT")
-                         (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
-                         (cons 8 (%current-layer-name host))
-                         (cons 10 (copy-list point)) (cons 40 height)
-                         (cons 71 attachment)
-                         (cons 7 (or style (%current-text-style-name host)))
-                         (cons 1 (format nil "~{~A~^\\P~}" (nreverse lines))))
-                   (unless (zerop rotation)
-                     (list (cons 11 (%spatial (%direction rotation))) (cons 50 rotation)))
-                   (when (and width (plusp width)) (list (cons 41 width)))))))))
-  tokens)
-
 (defun %wipeout-data (host points)
   "The WIPEOUT with the corners POINTS: a square, from their lowest left corner, and the corners in
 it, from its middle and downwards (AutoCAD 2022, BricsCAD V25 / V27, probe-entmake-raster-2.lsp)."
@@ -1831,7 +1773,6 @@ tokens it did not consume.")
 (define-cador-command '("BLOCK" "-BLOCK") '%cmd-block)
 ;; The 14 SCHMS-driven commands (schms-call-inventory section 9).
 (define-cador-command "ARC"     '%cmd-arc)
-(define-cador-command '("MTEXT" "-MTEXT") '%cmd-mtext)
 (define-cador-command "WIPEOUT" '%cmd-wipeout)
 (define-cador-command "MIRROR"  '%cmd-mirror)
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)

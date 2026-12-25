@@ -599,22 +599,13 @@ a mesh."
                    (%put-group (entity-handle-data vertex) 10 point)))
     (dolist (vertex (nthcdr (length points) vertices)) (setf (entity-handle-deleted-p vertex) t))
     (when (nthcdr (length vertices) points)
-      ;; the vertices are in the order they were made, before the SEQEND
-      (let* ((parts (%entity-parts host entity))
-             (end (find :seqend parts :key #'entity-handle-kind))
-             (drawing (cador-active-drawing host)))
-        (flet ((add (data)
-                 (clautolisp.drawing:add-entity
-                  drawing (remove-if (lambda (pair) (member (car pair) '(-1 5))) (copy-tree data))
-                  :block (entity-handle-block entity))))
-          (dolist (point (nthcdr (length vertices) points))
-            ;; without the widths and the bulge of the vertex it is made of
-            (add (loop for (code . value)
-                         in (%put-group (entity-handle-data (first vertices)) 10 point)
-                       collect (cons code (if (member code '(40 41 42)) 0.0d0 value)))))
-          (when end
-            (setf (entity-handle-deleted-p end) t)
-            (add (entity-handle-data end))))))
+      ;; without the widths and the bulge of the vertex they are made of
+      (funcall '%set-polyline-run host entity
+               (append vertices
+                       (loop for point in (nthcdr (length vertices) points)
+                             collect (loop for (code . value)
+                                             in (%put-group (entity-handle-data (first vertices)) 10 point)
+                                           collect (cons code (if (member code '(40 41 42)) 0.0d0 value)))))))
     (copy-list (entity-handle-data entity))))
 
 (define-entity-property "Coordinates" (:polyline-2d)

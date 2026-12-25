@@ -5066,15 +5066,17 @@ COMMAND-S (*COMMAND-SYNCHRONOUS-P*)."
 
 (defun %command-nil-argument-cancels-p (values context)
   "True when a NIL among the evaluated COMMAND arguments VALUES cancels the
-command instead of being an error: under a BricsCAD dialect. Measured on
+command instead of being an error: under a BricsCAD dialect, and in every one
+when it is the only argument (AutoCAD 2022: probe-mtext-command-2.lsp). Measured on
 BricsCAD V27.1.07 en_US (deferred-error-catalogue-command, case 395):
 (command-s \"_LINE\" '(0 0) '(5 5) nil) and (command \"_LINE\" '(0 0) nil)
 return nil and create nothing; AutoCAD 2022 signals an error."
   (and (member nil values)
-       (eq :bricscad
-           (ignore-errors
-            (clautolisp.autolisp-reader:autolisp-dialect-product
-             (current-evaluation-dialect context))))))
+       (or (null (rest values))
+           (eq :bricscad
+               (ignore-errors
+                (clautolisp.autolisp-reader:autolisp-dialect-product
+                 (current-evaluation-dialect context)))))))
 
 (defun %command-symbol-argument-position (values context)
   "Under a BricsCAD dialect, the position of the first symbol (T or another,
