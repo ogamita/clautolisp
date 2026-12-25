@@ -992,6 +992,7 @@ SummaryInfo of this file, or NIL."
                     (lambda (host object args) (declare (ignore host object)) (funcall method args)))))
             ((and (equal "AutoCAD.Layout" (cador-com-object-progid object)) (string-equal name "Delete"))
              '%layout-delete-method)
+            ((funcall '%plotting-method object name))
             ((and table (string-equal name "Delete"))
              (lambda (host object args) (declare (ignore args)) (%delete-record host object)))
             ((and (eq table :ucs) (string-equal name "GetUCSMatrix")) '%ucs-matrix)
@@ -1041,7 +1042,7 @@ Name property."
 (defparameter *document-collection-properties*
   '("Dictionaries" "Groups" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
     "SummaryInfo" "SelectionSets" "ActiveUCS" "ActiveViewport" "ActiveSelectionSet"
-    "PickfirstSelectionSet" "Utility" "Materials" "ActiveMaterial"))
+    "PickfirstSelectionSet" "Utility" "Materials" "ActiveMaterial" "Plot"))
 
 (defun %document-collection-property (host name)
   "The value of the property NAME, one of *DOCUMENT-COLLECTION-PROPERTIES*."
@@ -1072,6 +1073,9 @@ Name property."
            (com-object->vla
             (%live-com-object host "UTILITY"
                               (lambda () (make-cador-com-object :progid "AutoCAD.Utility")))))
+          ((is "Plot")
+           (com-object->vla
+            (%live-com-object host "PLOT" (lambda () (make-cador-com-object :progid "AutoCAD.Plot")))))
           ((is "SummaryInfo")
            (com-object->vla
             (%live-com-object host "SUMMARYINFO"

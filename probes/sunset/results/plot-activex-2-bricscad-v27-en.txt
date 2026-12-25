@@ -1,0 +1,276 @@
+product "27.0 BricsCAD"
+? types size
+types size => (REAL REAL)
+? types margins
+types margins => (SAFEARRAY SAFEARRAY)
+? types scale
+types scale => (REAL REAL)
+? types window
+types window => (SAFEARRAY SAFEARRAY)
+? types lists
+types lists => (VARIANT VARIANT VARIANT VARIANT)
+? invoke lists
+invoke lists => (LIST LIST)
+? invoke size
+invoke size => (NIL 210.0 297.0)
+? invoke margins
+invoke margins => (NIL (7.5 20.0) (7.5 20.0))
+? window set
+window set => nil
+? window reversed
+window reversed => ((1.0 2.0) (41.0 32.0))
+units 0 => ok 0
+? size, units 0
+size, units 0 => (210.0 297.0)
+? scale, units 0
+scale, units 0 => (1.0 76.3267359619786)
+units 2 => ERROR 0
+? size, units 2
+size, units 2 => (210.0 297.0)
+? scale, units 2
+scale, units 2 => (1.0 76.3267359619786)
+units 3 => ERROR 0
+? size, units 3
+size, units 3 => (210.0 297.0)
+? scale, units 3
+scale, units 3 => (1.0 76.3267359619786)
+units -1 => ERROR 0
+? size, units -1
+size, units -1 => (210.0 297.0)
+? scale, units -1
+scale, units -1 => (1.0 76.3267359619786)
+units 1 => ok 1
+? size, units 1
+size, units 1 => (210.0 297.0)
+? scale, units 1
+scale, units 1 => (1.0 3.00498960480231)
+rotation 1 => ok 1
+rotation 2 => ok 2
+rotation 3 => ok 3
+rotation 4 => ERROR 3
+rotation -1 => ERROR 3
+rotation 0 => ok 0
+standard 1 => ok 1
+? scale, standard 1
+scale, standard 1 => (1.0 1536.0)
+standard 5 => ok 5
+? scale, standard 5
+scale, standard 5 => (1.0 128.0)
+standard 16 => ok 16
+? scale, standard 16
+scale, standard 16 => (1.0 1.0)
+standard 17 => ok 17
+? scale, standard 17
+scale, standard 17 => (1.0 2.0)
+standard 27 => ok 27
+? scale, standard 27
+scale, standard 27 => (1.0 100.0)
+standard 32 => ok 32
+? scale, standard 32
+scale, standard 32 => (100.0 1.0)
+standard 33 => ok 33
+? scale, standard 33
+scale, standard 33 => (1000.0 1.0)
+standard -1 => ERROR 33
+? scale, standard -1
+scale, standard -1 => (1000.0 1.0)
+standard 0 => ok 0
+? scale, standard 0
+scale, standard 0 => (1.0 3.00498960480231)
+? custom (-1.0 2.0)
+custom (-1.0 2.0) => nil
+? custom gives
+custom gives => ((1.0 3.00498960480231) :VLAX-TRUE 0)
+? custom (1.0 -2.0)
+custom (1.0 -2.0) => nil
+? custom gives
+custom gives => ((1.0 3.00498960480231) :VLAX-TRUE 0)
+? custom (0.5 0.25)
+custom (0.5 0.25) => nil
+? custom gives
+custom gives => ((0.5 0.25) :VLAX-FALSE 0)
+device pdf => ok "Print As PDF.pc3"
+device pdf, small letters => ok "print as pdf.pc3"
+paper A0 => ok "A0"
+? size A0
+size A0 => (841.0 1189.0)
+? margins A0
+margins A0 => ((0.0 0.0) (0.0 0.0))
+? units A0
+units A0 => 1
+? local A0
+local A0 => "A0"
+paper A4 => ok "A4"
+? size A4
+size A4 => (210.0 297.0)
+? margins A4
+margins A4 => ((0.0 0.0) (0.0 0.0))
+? units A4
+units A4 => 1
+? local A4
+local A4 => "A4"
+paper a4 => ok "a4"
+? size a4
+size a4 => (210.0 297.0)
+? margins a4
+margins a4 => ((0.0 0.0) (0.0 0.0))
+? units a4
+units a4 => 1
+? local a4
+local a4 => "A4"
+paper B3 => ok "B3"
+? size B3
+size B3 => (353.0 500.0)
+? margins B3
+margins B3 => ((0.0 0.0) (0.0 0.0))
+? units B3
+units B3 => 1
+? local B3
+local B3 => "B3"
+paper ANSI_A => ok "ANSI_A"
+? size ANSI_A
+size ANSI_A => (215.9 279.4)
+? margins ANSI_A
+margins ANSI_A => ((0.0 0.0) (0.0 0.0))
+? units ANSI_A
+units ANSI_A => 1
+? local ANSI_A
+local ANSI_A => "ANSI A"
+paper ANSI_B => ok "ANSI_B"
+? size ANSI_B
+size ANSI_B => (279.4 431.8)
+? margins ANSI_B
+margins ANSI_B => ((0.0 0.0) (0.0 0.0))
+? units ANSI_B
+units ANSI_B => 1
+? local ANSI_B
+local ANSI_B => "ANSI B"
+paper Arch_C => ok "Arch_C"
+? size Arch_C
+size Arch_C => (457.2 609.6)
+? margins Arch_C
+margins Arch_C => ((0.0 0.0) (0.0 0.0))
+? units Arch_C
+units Arch_C => 1
+? local Arch_C
+local Arch_C => "Arch C"
+paper ISO_A4_(210.00_x_297.00_MM) => ok "ISO_A4_(210.00_x_297.00_MM)"
+? size ISO_A4_(210.00_x_297.00_MM)
+size ISO_A4_(210.00_x_297.00_MM) => (210.0 297.0)
+? margins ISO_A4_(210.00_x_297.00_MM)
+margins ISO_A4_(210.00_x_297.00_MM) => ((5.79374980926514 17.7937507629394) (5.79374694824219 17.7937622070312))
+? units ISO_A4_(210.00_x_297.00_MM)
+units ISO_A4_(210.00_x_297.00_MM) => 1
+? local ISO_A4_(210.00_x_297.00_MM)
+local ISO_A4_(210.00_x_297.00_MM) => "ISO A4 (210.00 x 297.00 MM)"
+paper ISO_expand_A4_(210.00_x_297.00_MM) => ok "ISO_expand_A4_(210.00_x_297.00_MM)"
+? size ISO_expand_A4_(210.00_x_297.00_MM)
+size ISO_expand_A4_(210.00_x_297.00_MM) => (210.0 297.0)
+? margins ISO_expand_A4_(210.00_x_297.00_MM)
+margins ISO_expand_A4_(210.00_x_297.00_MM) => ((5.79374980926514 10.7937498092651) (5.79374694824219 10.7937622070312))
+? units ISO_expand_A4_(210.00_x_297.00_MM)
+units ISO_expand_A4_(210.00_x_297.00_MM) => 1
+? local ISO_expand_A4_(210.00_x_297.00_MM)
+local ISO_expand_A4_(210.00_x_297.00_MM) => "ISO expand A4 (210.00 x 297.00 MM)"
+paper ISO A4 (210.00 x 297.00 MM) => ok "ISO A4 (210.00 x 297.00 MM)"
+? size ISO A4 (210.00 x 297.00 MM)
+size ISO A4 (210.00 x 297.00 MM) => (210.0 297.0)
+? margins ISO A4 (210.00 x 297.00 MM)
+margins ISO A4 (210.00 x 297.00 MM) => ((5.79374980926514 17.7937507629394) (5.79374694824219 17.7937622070312))
+? units ISO A4 (210.00 x 297.00 MM)
+units ISO A4 (210.00 x 297.00 MM) => 1
+? local ISO A4 (210.00 x 297.00 MM)
+local ISO A4 (210.00 x 297.00 MM) => ""
+paper ANSI_A_(11.00_x_8.50_Inches) => ok "ANSI_A_(11.00_x_8.50_Inches)"
+? size ANSI_A_(11.00_x_8.50_Inches)
+size ANSI_A_(11.00_x_8.50_Inches) => (279.4 215.9)
+? margins ANSI_A_(11.00_x_8.50_Inches)
+margins ANSI_A_(11.00_x_8.50_Inches) => ((5.79374980926514 17.7937507629394) (5.79376220703125 17.7937469482422))
+? units ANSI_A_(11.00_x_8.50_Inches)
+units ANSI_A_(11.00_x_8.50_Inches) => 1
+? local ANSI_A_(11.00_x_8.50_Inches)
+local ANSI_A_(11.00_x_8.50_Inches) => "ANSI A (11.00 x 8.50 Inches)"
+paper ANSI_full_bleed_A_(8.50_x_11.00_Inches) => ok "ANSI_full_bleed_A_(8.50_x_11.00_Inches)"
+? size ANSI_full_bleed_A_(8.50_x_11.00_Inches)
+size ANSI_full_bleed_A_(8.50_x_11.00_Inches) => (215.9 279.4)
+? margins ANSI_full_bleed_A_(8.50_x_11.00_Inches)
+margins ANSI_full_bleed_A_(8.50_x_11.00_Inches) => ((0.793749988079069 0.793749988079069) (0.793746948242197 0.793762207031263))
+? units ANSI_full_bleed_A_(8.50_x_11.00_Inches)
+units ANSI_full_bleed_A_(8.50_x_11.00_Inches) => 1
+? local ANSI_full_bleed_A_(8.50_x_11.00_Inches)
+local ANSI_full_bleed_A_(8.50_x_11.00_Inches) => "ANSI full bleed A (8.50 x 11.00 Inches)"
+? local unknown
+local unknown => ""
+? origin of three
+origin of three => nil
+? origin of two
+origin of two => (1.0 2.0)
+view unknown => ok ""
+view known => ok "PAV"
+type view => ok 3
+sheet stb => ERROR ""
+sheet capitals => ok "MONOCHROME.CTB"
+device none => ok "None"
+? back to none props
+back to none props => (("ConfigName" "None") ("CanonicalMediaName" "Letter_(8.50_x_11.00_Inches)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 3) ("StandardScale" 0) ("UseStandardScale" :VLAX-FALSE) ("CenterPlot" :VLAX-FALSE) ("PlotOrigin" (1.0 2.0)) ("StyleSheet" "MONOCHROME.CTB") ("PlotWithLineweights" :VLAX-TRUE) ("PlotWithPlotStyles" :VLAX-TRUE) ("ScaleLineweights" :VLAX-FALSE) ("PlotHidden" :VLAX-FALSE) ("PlotViewportBorders" :VLAX-FALSE) ("PlotViewportsFirst" :VLAX-TRUE) ("ShowPlotStyles" :VLAX-FALSE) ("ViewToPlot" "PAV"))
+? back to none size
+back to none size => (215.9 279.4)
+? back to none margins
+back to none margins => ((6.35 6.35) (6.35000508 6.35000508))
+? back to none scale
+back to none scale => (0.5 0.25)
+? back to none window
+back to none window => ((1.0 2.0) (41.0 32.0))
+? new layout props
+new layout props => (("ConfigName" "None") ("CanonicalMediaName" "") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 5) ("StandardScale" 16) ("UseStandardScale" :VLAX-TRUE) ("CenterPlot" :VLAX-FALSE) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :VLAX-TRUE) ("PlotWithPlotStyles" :VLAX-TRUE) ("ScaleLineweights" :VLAX-FALSE) ("PlotHidden" :VLAX-FALSE) ("PlotViewportBorders" :VLAX-FALSE) ("PlotViewportsFirst" :VLAX-TRUE) ("ShowPlotStyles" :VLAX-FALSE) ("ViewToPlot" ""))
+? new layout size
+new layout size => (0.0 0.0)
+? new layout margins
+new layout margins => ((0.0 0.0) (0.0 0.0))
+? new layout scale
+new layout scale => (1.0 1.0)
+? new layout window
+new layout window => ((0.0 0.0) (0.0 0.0))
+device pdf again => ok "Print As PDF.pc3"
+? copy the model
+copy the model => nil
+? model props
+model props => (("ConfigName" "Print As PDF.pc3") ("CanonicalMediaName" "ANSI_full_bleed_A_(8.50_x_11.00_Inches)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 3) ("StandardScale" 0) ("UseStandardScale" :VLAX-FALSE) ("CenterPlot" :VLAX-FALSE) ("PlotOrigin" (1.0 2.0)) ("StyleSheet" "MONOCHROME.CTB") ("PlotWithLineweights" :VLAX-TRUE) ("PlotWithPlotStyles" :VLAX-TRUE) ("ScaleLineweights" :VLAX-FALSE) ("PlotHidden" :VLAX-FALSE) ("PlotViewportBorders" :VLAX-FALSE) ("PlotViewportsFirst" :VLAX-TRUE) ("ShowPlotStyles" :VLAX-FALSE) ("ViewToPlot" "PAV"))
+? model size
+model size => (215.9 279.4)
+? model margins
+model margins => ((0.793749988079069 0.793749988079069) (0.793746948242197 0.793762207031263))
+? model scale
+model scale => (0.5 0.25)
+? model window
+model window => ((1.0 2.0) (41.0 32.0))
+? copied from the model props
+copied from the model props => (("ConfigName" "Print As PDF.pc3") ("CanonicalMediaName" "ANSI_full_bleed_A_(8.50_x_11.00_Inches)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 3) ("StandardScale" 0) ("UseStandardScale" :VLAX-FALSE) ("CenterPlot" :VLAX-FALSE) ("PlotOrigin" (1.0 2.0)) ("StyleSheet" "MONOCHROME.CTB") ("PlotWithLineweights" :VLAX-TRUE) ("PlotWithPlotStyles" :VLAX-TRUE) ("ScaleLineweights" :VLAX-FALSE) ("PlotHidden" :VLAX-FALSE) ("PlotViewportBorders" :VLAX-FALSE) ("PlotViewportsFirst" :VLAX-TRUE) ("ShowPlotStyles" :VLAX-FALSE) ("ViewToPlot" "PAV"))
+? copied from the model size
+copied from the model size => (215.9 279.4)
+? copied from the model margins
+copied from the model margins => ((0.793749988079069 0.793749988079069) (0.793746948242197 0.793762207031263))
+? copied from the model scale
+copied from the model scale => (0.5 0.25)
+? copied from the model window
+copied from the model window => ((1.0 2.0) (41.0 32.0))
+? copy the paper
+copy the paper => nil
+? copied from the new props
+copied from the new props => (("ConfigName" "Print As PDF.pc3") ("CanonicalMediaName" "ANSI_full_bleed_A_(8.50_x_11.00_Inches)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 3) ("StandardScale" 0) ("UseStandardScale" :VLAX-FALSE) ("CenterPlot" :VLAX-FALSE) ("PlotOrigin" (1.0 2.0)) ("StyleSheet" "MONOCHROME.CTB") ("PlotWithLineweights" :VLAX-TRUE) ("PlotWithPlotStyles" :VLAX-TRUE) ("ScaleLineweights" :VLAX-FALSE) ("PlotHidden" :VLAX-FALSE) ("PlotViewportBorders" :VLAX-FALSE) ("PlotViewportsFirst" :VLAX-TRUE) ("ShowPlotStyles" :VLAX-FALSE) ("ViewToPlot" "PAV"))
+? copied from the new size
+copied from the new size => (215.9 279.4)
+? copied from the new margins
+copied from the new margins => ((0.793749988079069 0.793749988079069) (0.793746948242197 0.793762207031263))
+? copied from the new scale
+copied from the new scale => (0.5 0.25)
+? copied from the new window
+copied from the new window => ((1.0 2.0) (41.0 32.0))
+? methods
+methods => (T T T T T T T T T T T T)
+? copies types
+copies types => (T T)
+? batch
+batch => :VLAX-FALSE
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

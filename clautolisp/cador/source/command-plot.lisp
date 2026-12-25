@@ -15,31 +15,72 @@
 
 ;;; --- The sizes of paper ------------------------------------------------------------------------------------------------------
 
+;;; The papers and their margins: probes/sunset/probe-plot-activex.lsp and the three that follow it.
+
 (defparameter *paper-sizes*
   '(("ISO" "B5" 176 250 :full-bleed) ("ISO" "B4" 250 353 :full-bleed) ("ISO" "B3" 353 500 :full-bleed) ("ISO" "B2" 500 707 :full-bleed)
     ("ISO" "B1" 707 1000 :full-bleed) ("ISO" "B0" 1000 1414 :full-bleed) ("ISO" "A5" 148 210 :full-bleed)
-    ("ISO" "2A0" 1189 1682 :full-bleed) ("ISO" "4A0" 1682 2378 :full-bleed)
-    ("ISO" "A4" 210 297) ("ISO" "A3" 297 420) ("ISO" "A2" 420 594) ("ISO" "A1" 594 841) ("ISO" "A0" 841 1189)
-    ("ARCH" "E1" 30 42) ("ARCH" "E" 36 48) ("ARCH" "D" 24 36) ("ARCH" "C" 18 24) ("ARCH" "B" 12 18 :full-bleed)
-    ("ARCH" "A" 9 12 :full-bleed) ("ANSI" "F" 28 40 :full-bleed) ("ANSI" "E" 34 44) ("ANSI" "D" 22 34) ("ANSI" "C" 17 22)
-    ("ANSI" "B" 11 17) ("ANSI" "A" 8.5d0 11))
-  "(STANDARD SIZE WIDTH HEIGHT [ONLY-KIND]) of the papers of DWG To PDF.pc3, upright: in mm, or in inches for ARCH and ANSI.")
+    ("ISO" "2A0" 1189 1682 :full-bleed :upright) ("ISO" "4A0" 1682 2378 :full-bleed :upright)
+    ("ISO" "A4" 210 297) ("ISO" "A3" 297 420) ("ISO" "A2" 420 594) ("ISO" "A1" 594 841) ("ISO" "A0" 841 1189 :upright)
+    ("ARCH" "E1" 30 42 :upright) ("ARCH" "E" 36 48 :upright) ("ARCH" "D" 24 36) ("ARCH" "C" 18 24) ("ARCH" "B" 12 18 :full-bleed)
+    ("ARCH" "A" 9 12 :full-bleed) ("ANSI" "F" 28 40 :full-bleed :upright) ("ANSI" "E" 34 44 :upright) ("ANSI" "D" 22 34)
+    ("ANSI" "C" 17 22) ("ANSI" "B" 11 17) ("ANSI" "A" 8.5d0 11))
+  "(STANDARD SIZE WIDTH HEIGHT [:FULL-BLEED] [:UPRIGHT]) of the papers of DWG To PDF.pc3, upright: in mm, or in inches for ARCH and
+ANSI. FULL-BLEED: only without margins; UPRIGHT: only in that direction.")
+
+(defparameter *other-papers*
+  '(("Letter" 8.5d0 11 t 6.35d0) ("Legal" 8.5d0 14 t 6.35d0) ("ISO B5" 182 237 nil 20.0d0) ("ISO B5" 237 182 nil 20.0d0)
+    ("ISO B4" 250 354 nil 20.0d0) ("ISO B4" 354 250 nil 20.0d0) ("ISO B2" 500 707 nil 20.0d0) ("ISO B2" 707 500 nil 20.0d0)
+    ("ISO B1" 707 1000 nil 20.0d0) ("ISO B1" 1000 707 nil 20.0d0) ("ISO C5" 229 162 nil 20.0d0) ("700mm" 700 1000 nil 20.0d0)
+    ("ISO A0" 1189 841 nil 20.0d0) ("ANSI E" 44 34 t 19.05d0) ("ARCH E" 48 36 t 19.05d0) ("ARCH E1" 42 30 t 19.05d0))
+  "(NAME WIDTH HEIGHT INCHES MARGIN) of the papers that BricsCAD has without a plotter, besides the plain ones; those in pixels left out.")
 
 (defstruct paper name (width 0) (height 0) (inches nil) (margins '(0 0)))
 
+(defun %named-paper (name width height inches margins)
+  (make-paper :name (format nil "~A (~A x ~A ~A)" name (%fixed-text width 2)
+                            ;; as BricsCAD writes it
+                            (if (string= name "Legal") "14.0" (%fixed-text height 2)) (if inches "Inches" "MM"))
+              :width width :height height :inches inches :margins margins))
+
+(defun %papers-of-sizes (kinds margins)
+  "The papers of *PAPER-SIZES* of the KINDS :FULL-BLEED, :EXPAND and :PLAIN; MARGINS is called with the kind and whether it is in inches."
+  (loop for (standard size width height . marks) in *paper-sizes*
+        for inches = (string/= standard "ISO")
+        append (loop for kind in (if (member :full-bleed marks) '(:full-bleed) '(:full-bleed :expand :plain))
+                     when (member kind kinds)
+                       append (loop for (w h) in (if (member :upright marks)
+                                                     (list (list width height))
+                                                     (list (list height width) (list width height)))
+                                    collect (%named-paper (format nil "~A ~A~A" standard
+                                                                  (ecase kind (:full-bleed "full bleed ") (:expand "expand ") (:plain ""))
+                                                                  size)
+                                                          w h inches (funcall margins kind inches))))))
+
 (defun %all-papers ()
-  "Every paper of the plotter, in both directions."
-  (loop for (standard size width height only) in *paper-sizes*
-        append (loop for kind in (if only (list only) '(:full-bleed :expand :plain))
-                     append (loop for (w h) in (list (list height width) (list width height))
-                                  for inches = (string/= standard "ISO")
-                                  collect (make-paper
-                                           :name (format nil "~A ~A~A (~A x ~A ~A)" standard
-                                                         (ecase kind (:full-bleed "full bleed ") (:expand "expand ") (:plain "")) size
-                                                         (%fixed-text w 2) (%fixed-text h 2) (if inches "Inches" "MM"))
-                                           :width w :height h :inches inches
-                                           ;; at the sides, above and below, in mm
-                                           :margins (ecase kind (:full-bleed '(0 0)) (:expand '(5 10)) (:plain '(5 17))))))))
+  "Every paper of the plotters of PDF files, with its margins at the sides and above and below, in mm."
+  (append
+   (when (%bricscad-p)
+     (loop for (standard names) in '(("ISO" ("A0" "A1" "A2" "A3" "A4" "A5" "B0" "B1" "B2" "B3" "B4" "B5"))
+                                     ("ANSI" ("A" "B" "C" "D" "E")) ("ARCH" ("A" "B" "C" "D" "E")))
+           append (loop for size in names
+                        for (nil nil width height) = (find-if (lambda (row) (and (string= standard (first row)) (string= size (second row))))
+                                                              *paper-sizes*)
+                        collect (make-paper :name (cond ((string= standard "ISO") size)
+                                                        (t (format nil "~A ~A" (if (string= standard "ARCH") "Arch" standard) size)))
+                                            :width width :height height :inches (string/= standard "ISO")))))
+   (%papers-of-sizes '(:full-bleed :expand :plain)
+                     (lambda (kind inches)
+                       (declare (ignore inches))
+                       ;; BricsCAD adds a line of its own: 1/32 of an inch
+                       (mapcar (lambda (margin) (if (%bricscad-p) (+ margin 0.79375d0) margin))
+                               (ecase kind (:full-bleed '(0 0)) (:expand '(5 10)) (:plain '(5 17))))))))
+
+(defun %papers-without-plotter ()
+  (append (when (%bricscad-p)
+            (loop for (name width height inches margin) in *other-papers*
+                  collect (%named-paper name width height inches (list (if inches 6.35d0 7.5d0) margin))))
+          (%papers-of-sizes '(:plain) (lambda (kind inches) (declare (ignore kind)) (if inches '(6.35d0 19.05d0) '(7.5d0 20.0d0))))))
 
 (defun %plain-paper-name (name)
   "NAME without what differs between the name that is shown, in English or in French, and the one that is kept."
@@ -48,21 +89,19 @@
              (let ((at (search from name))) (if at (concatenate 'string (subseq name 0 at) to (subseq name (+ at (length from)))) name))))
       (changed "POUCES" "INCHES" name))))
 
-(defun %lone-size (name)
-  "The paper of the size NAME, without its standard."
-  (or (find name *paper-sizes* :key #'second :test #'string-equal :end 14) (and (string-equal name "Letter") (car (last *paper-sizes*)))))
+(defun %find-paper (name papers)
+  (find (%plain-paper-name name) papers :key (lambda (paper) (%plain-paper-name (paper-name paper))) :test #'string=))
 
-(defun %paper-named (name)
-  (or (find (%plain-paper-name name) (%all-papers) :key (lambda (paper) (%plain-paper-name (paper-name paper))) :test #'string=)
-      ;; BricsCAD takes a size alone
-      (and (%lone-size name)
-           (%report-drawing-option (format nil "the paper ~A of -PLOT" name) "it wants the whole name" "a size will do")
-           nil)
-      (and (%bricscad-p)
-           (let ((row (%lone-size name)))
-             (and row (find-if (lambda (paper) (and (= (paper-width paper) (third row)) (= (paper-height paper) (fourth row))
-                                                    (or (fifth row) (equal '(5 17) (paper-margins paper)))))
-                               (%all-papers)))))))
+(defun %lone-size-p (name)
+  "Whether NAME is a size without its standard."
+  (or (find name *paper-sizes* :key #'second :test #'string-equal :end 14) (string-equal name "Letter")))
+
+(defun %paper-named (name &key asked)
+  "The paper NAME of the plotters of PDF files; ASKED: an answer to -PLOT."
+  (when (and asked (%lone-size-p name))
+    (%report-drawing-option (format nil "the paper ~A of -PLOT" name) "it wants the whole name" "a size will do"))
+  (or (%find-paper name (%all-papers))
+      (and (%bricscad-p) (string-equal name "Letter") (%find-paper "ANSI A" (%all-papers)))))
 
 (defun %kept-paper-name (paper) (substitute #\_ #\Space (paper-name paper)))
 
@@ -79,9 +118,10 @@ the units of paper for one of the drawing or :FIT, OFFSET a list of two or :CENT
 (defparameter *plot-areas* '(:display :extents :limits :view :window :layout) "In the order of the group 74.")
 
 (defparameter *plot-scales*
-  '((16 1 1) (17 1 2) (18 1 4) (19 1 8) (20 1 10) (21 1 16) (22 1 20) (23 1 30) (24 1 40) (25 1 50) (26 1 100) (27 2 1) (28 4 1)
-    (29 8 1) (30 10 1) (31 100 1) (32 1000 1))
-  "The group 75 of the scales that have one.")
+  '((16 1 1) (17 1 2) (18 1 4) (19 1 5) (20 1 8) (21 1 10) (22 1 16) (23 1 20) (24 1 30) (25 1 40) (26 1 50) (27 1 100) (28 2 1)
+    (29 4 1) (30 8 1) (31 10 1) (32 100 1) (33 1000 1) (1 1 1536) (2 1 768) (3 1 384) (4 1 192) (5 1 128) (6 1 96) (7 1 64) (8 1 48)
+    (9 1 32) (10 1 24) (11 1 16) (12 1 12) (13 1 4) (14 1 2) (15 1 1))
+  "The group 75 of the scales that have one, the decimal ones first.")
 
 (defun %plot-settings (layout)
   "The groups of LAYOUT before its marker AcDbLayout."
@@ -198,21 +238,32 @@ the units of paper for one of the drawing or :FIT, OFFSET a list of two or :CENT
     (destructuring-bind ((u0 v0) (u1 v1)) other
       (list (list (max x0 u0) (max y0 v0)) (list (min x1 u1) (min y1 v1))))))
 
+(defun %fitted-plot (host plot)
+  "Values: the width and the height of what can be printed, as the drawing of PLOT sees it, in mm; the mm of one unit of the drawing;
+the box that is plotted, or NIL for a layout, its width and its height."
+  (let* ((paper (plot-paper plot)) (unit (%paper-unit paper)) (turned (%turned-p paper (plot-landscape plot)))
+         (page-x (- (* unit (paper-width paper)) (* 2 (first (paper-margins paper)))))
+         (page-y (- (* unit (paper-height paper)) (* 2 (second (paper-margins paper)))))
+         (across (if turned page-y page-x)) (up (if turned page-x page-y))
+         (length (if (plot-inches plot) 25.4d0 1.0d0)) (layout (eq :layout (plot-area plot)))
+         (box (if layout nil (%plotted-box host plot)))
+         (wide (if layout nil (max 1d-9 (- (caadr box) (caar box))))) (tall (if layout nil (max 1d-9 (- (cadadr box) (cadar box))))))
+    (values across up
+            (cond ((not (eq :fit (plot-ratio plot))) (* length (plot-ratio plot)))
+                  (layout length)
+                  (t (min (/ across wide) (/ up tall))))
+            box wide tall)))
+
 (defun %write-plot (host plot)
   "Write the file of PLOT. Return the width and the height of what it shows, in the units of its paper."
   (let* ((paper (plot-paper plot)) (unit (%paper-unit paper)) (turned (%turned-p paper (plot-landscape plot)))
          (width (* unit (paper-width paper))) (height (* unit (paper-height paper)))
          (side (first (paper-margins paper))) (end (second (paper-margins paper)))
-         (page-x (- width (* 2 side))) (page-y (- height (* 2 end)))
-         ;; the paper as the drawing sees it, in mm
-         (across (if turned page-y page-x)) (up (if turned page-x page-y))
+         (page-x (- width (* 2 side))) (page-y (- height (* 2 end))) ; what can be printed
          (length (if (plot-inches plot) 25.4d0 1.0d0)) (layout (eq :layout (plot-area plot)))
-         (box (if layout nil (%plotted-box host plot)))
-         (x0 (if layout 0 (caar box))) (y0 (if layout 0 (cadar box)))
-         (wide (if layout nil (max 1d-9 (- (caadr box) x0)))) (tall (if layout nil (max 1d-9 (- (cadadr box) y0))))
-         (scale (cond ((not (eq :fit (plot-ratio plot))) (* length (plot-ratio plot)))
-                      (layout length)
-                      (t (min (/ across wide) (/ up tall)))))
+         (fit (multiple-value-list (%fitted-plot host plot)))
+         (across (first fit)) (up (second fit)) (scale (third fit)) (box (fourth fit))
+         (x0 (if layout 0 (caar box))) (y0 (if layout 0 (cadar box))) (wide (fifth fit)) (tall (sixth fit))
          (offset (cond ((consp (plot-offset plot)) (mapcar (lambda (number) (* length number)) (plot-offset plot)))
                        (layout '(0 0))
                        (t (list (/ (- across (* scale wide)) 2) (/ (- up (* scale tall)) 2))))))
@@ -353,7 +404,7 @@ the units of paper for one of the drawing or :FIT, OFFSET a list of two or :CENT
                                        (lambda (token)
                                          (if (equal "?" token)
                                              (funcall listed "Available media sizes:" (mapcar #'paper-name (%all-papers)))
-                                             (and (stringp token) (%paper-named token)))))
+                                             (and (stringp token) (%paper-named token :asked t)))))
                 ;; the quarter turn stays, so the orientation proposed depends on the paper
                 (plot-landscape plot) (%landscape-p (plot-paper plot) turned)))
         (setf (plot-inches plot) (eq :inches (options (if (plot-inches plot) :inches :mm) (:inches "i" "inches") (:mm "m" "millimeters")))

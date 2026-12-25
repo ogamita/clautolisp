@@ -1434,6 +1434,8 @@ that is taken is an error. BricsCAD V27 puts a new tab first and a copy last, go
 last tab, keeps the only layout, stores TabOrder as given and gives the layout there is.
 A viewport with a boundary (MVIEW Object and Polygonal, VPCLIP) takes only closed curves on
 AutoCAD, open ones too on BricsCAD, whose commands work on the boundary with the viewport.
+Plot settings through ActiveX: AutoCAD refuses the scales 1:5 and 1000:1, a scale of 0, an unknown
+view, CenterPlot for a plot of the layout, and CopyFrom between the model and a layout.
 The BricsCAD dialects do as V27, the others as AutoCAD."
  :rationale
  "What is drawn next is in another layout, or a loop over the layouts sees another order."
