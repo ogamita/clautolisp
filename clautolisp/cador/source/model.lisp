@@ -377,13 +377,27 @@ an explicit DIMREGEN. HANDLES is a list of entity handle-ids. Bound by the dimen
 (command-dimension.lisp) at load; NIL when that module is absent, so the mutation sites stay
 decoupled from it.")
 
+(defvar *cador-deferred-modified-box* nil
+  "When non-NIL, a one-element mutable box (list) whose car accumulates the handle-ids of
+objects modified in place inside a WITH-DEFERRED-OBJECT-MODIFICATIONS region. The region
+runs *cador-object-modified-hook* ONCE, on the de-duplicated set, AFTER the surrounding
+mutation (a command or an entmod) has fully committed -- so a dimension's *D block rebuild
+is a standalone post-commit operation and cannot corrupt the drawing mid-transform. NIL
+outside any region, where cador-notify-objects-modified runs the hook synchronously (the
+point-picking families, whose regen mutates in place and is safe either way).")
+
 (defun cador-notify-objects-modified (host handles)
-  "Run *cador-object-modified-hook* (if bound) for HANDLES -- a handle-id or list of them --
-after an in-place object edit, so associative dimensions recompute. No-op when no hook is
-bound or no handles are given."
+  "Note HANDLES -- a handle-id or list of them -- as objects modified in place, so
+associative dimensions recompute. Inside a WITH-DEFERRED-OBJECT-MODIFICATIONS region the
+handles are queued for the post-commit flush; otherwise *cador-object-modified-hook* (if
+bound) runs synchronously. No-op when no handles are given."
   (let ((list (remove nil (if (listp handles) handles (list handles)))))
-    (when (and *cador-object-modified-hook* list)
-      (funcall *cador-object-modified-hook* host list))))
+    (when list
+      (if *cador-deferred-modified-box*
+          (setf (car *cador-deferred-modified-box*)
+                (nconc (car *cador-deferred-modified-box*) (copy-list list)))
+          (when *cador-object-modified-hook*
+            (funcall *cador-object-modified-hook* host list))))))
 
 (defun cador-notify-entities-modified (host entities)
   "cador-notify-objects-modified for a list of ENTITY objects just modified in place (the
@@ -391,6 +405,32 @@ transform commands MOVE / ROTATE / SCALE / STRETCH / ALIGN / CHANGE / LENGTHEN),
 associative dimensions recompute."
   (cador-notify-objects-modified
    host (mapcar (lambda (e) (ignore-errors (clautolisp.drawing:entity-handle-id e))) entities)))
+
+(defun cador-run-deferred-object-modifications (host thunk)
+  "Call THUNK with object-modified notifications DEFERRED: every handle noted by
+cador-notify-objects-modified during THUNK is collected, and *cador-object-modified-hook* is
+run ONCE on the de-duplicated set AFTER THUNK returns and the deferral binding is gone -- so
+the hook's own entity mutations (a dimension's *D block erase / re-add) run as a standalone
+post-commit operation, never nested inside the surrounding transform / entmod. Re-entrant: a
+nested call accumulates into the outer region's box and lets the outer region flush. Returns
+THUNK's values."
+  (if *cador-deferred-modified-box*
+      (funcall thunk)                   ; nested region: the outer region owns the flush
+      (let ((box (list nil)))
+        (multiple-value-prog1
+            (let ((*cador-deferred-modified-box* box))
+              (funcall thunk))
+          ;; Flush with the box binding already popped, so a notify emitted by the hook's
+          ;; own regen is handled synchronously (and suppressed by the hook's re-entrancy
+          ;; guard), not re-queued into a box nobody will drain.
+          (let ((handles (remove-duplicates (car box) :test #'equal)))
+            (when (and handles *cador-object-modified-hook*)
+              (funcall *cador-object-modified-hook* host handles)))))))
+
+(defmacro with-deferred-object-modifications ((host) &body body)
+  "Run BODY with object-modified notifications deferred to a single post-commit flush.
+See cador-run-deferred-object-modifications."
+  `(cador-run-deferred-object-modifications ,host (lambda () ,@body)))
 
 (%define-document-session-accessor cador-open-complex-handle doc-session-open-complex-handle)
 (%define-document-session-accessor cador-open-block-definition doc-session-open-block-definition)

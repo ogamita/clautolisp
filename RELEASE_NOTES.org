@@ -632,6 +632,13 @@ refactors with no user-visible effect do not require an entry.
   grid / snap display state. The Object / Polygonal non-rectangular flags are now exactly the
   measured vendor values (AutoCAD 884800, BricsCAD 884832). Observable via =entget= on a
   layout viewport (deferred-cadgui-viewport-flag-grid-artifact).
+- *Associative dimensions: auto-recompute now covers every family and the entmod path*
+  (2.5.295). Transforming or =entmod='ing an object that a radius / diameter / arc dimension
+  measures now updates that dimension automatically, as the linear / aligned / ordinate /
+  angular families already did -- no explicit =DIMREGEN= needed. These families rebuild their
+  anonymous =*D= block destructively, so the recompute runs from a POST-COMMIT flush (the
+  command / entmod boundary), where the rebuild is a standalone operation and cannot corrupt
+  the dimension mid-edit (deferred-cadgui-dimension-associativity-followups item 1).
 - *Dimensioning: DIMSTYLE ? / STatus / Variables listings* (2.5.294). =(command "DIMSTYLE"
   "?")= lists the saved dimension style names; =STatus= names the current style and lists its
   DIM* variable values; =Variables [NAME]= lists a named (or the current) style's stored

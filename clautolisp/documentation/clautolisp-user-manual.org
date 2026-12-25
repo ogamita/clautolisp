@@ -1369,6 +1369,30 @@ entity's list: ~entget~ showed them without being asked, the ~-3~ filter
 matched nothing, and a ~-3~ cell attached at run time was saved as an
 invalid group ~-3~.
 
+*** Associative dimensions
+
+A dimension created on model geometry remembers the object it measures, so
+the dimension follows that object when it changes. With ~DIMASSOC~ at its
+default value 2, modifying a measured object -- a transform command (~MOVE~,
+~ROTATE~, ~SCALE~, ~STRETCH~, ~ALIGN~, ~CHANGE~, ~LENGTHEN~) or an ~entmod~ /
+grip edit -- recomputes every dimension on that object automatically; no
+explicit ~DIMREGEN~ is needed. Scale a dimensioned circle by two and its
+radius dimension reads the new radius on its own. This holds for every
+dimension family (linear / aligned / ordinate / angular and radius /
+diameter / arc); only a jogged radius dimension is not auto-recomputed.
+~DIMREGEN~ still forces a regeneration of all dimensions, and remains the
+way to update the cases the CAD vendors also require it for. ~DIMASSOC~ 1
+keeps dimensions non-associative (drawn, but not tracked); ~DIMASSOC~ 0
+turns associativity off and makes ~DIMREGEN~ a no-op.
+
+The association is stored on the dimension as XData under the application id
+~CLAL_DIMASSOC~ (a clautolisp-only key -- see the ~CLAL_~ namespace note),
+so it survives a DXF / DWG save and reopen and is visible through
+~(entget <dim> '("CLAL_DIMASSOC"))~. This is clautolisp's own
+representation, not AutoCAD's binary persistent-reactor form; the observable
+behaviour matches, the bytes on disk do not. The language-level reference
+for ~DIMASSOC~ and ~DIMREGEN~ is in the AutoLISP / Visual LISP specification.
+
 *** DXF pointer group codes under cador
 
 cador stores the drawing's object references as handles, but -- like

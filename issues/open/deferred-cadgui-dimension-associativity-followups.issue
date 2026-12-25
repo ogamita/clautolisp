@@ -4,7 +4,7 @@
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: cadgui-3-2d-parity
-#+BRANCH: (unscheduled)
+#+BRANCH: qt6-gui
 #+DATE: 2026-12-25
 #+PARENT: deferred-cadgui-dimension-associativity
 
@@ -16,9 +16,14 @@ associate, the point families auto-recompute on transform, and associations pers
 save / reopen. These three remnants are genuinely deferred or blocked and are tracked here so
 the parent could close.
 
+* Status
+
+Items 1 and 3 are DONE (clautolisp 2.5.295). Only item 2 (jogged-dimension regen) remains,
+blocked on CAD-runner access for a group-14 vendor probe; the issue stays open for it.
+
 * Items
 
-1. *Auto-recompute for the radius / diameter / arc families and the entmod / grip path.*
+1. [DONE, clautolisp 2.5.295] *Auto-recompute for the radius / diameter / arc families and the entmod / grip path.*
    Auto-recompute (clautolisp 2.5.287) fires only for the point-picking families: a transform
    command calls =cador-notify-entities-modified= -> =%dim-regen-dependents=, and
    =%dim-dependents-of-handles= deliberately returns ONLY :point-refs dimensions. The radius /
@@ -31,9 +36,22 @@ the parent could close.
    the command / entmod, and run =%dim-regen-dependents= once, after the surrounding mutation
    has fully committed (so the block erase / re-add is a standalone operation, as it is under
    =%cmd-dimregen= where it works). Then widen =%dim-dependents-of-handles= back to :defining
-   and restore a (deferred) =host-entmod= hook. Evidence the synchronous path corrupts:
-   command-scale-does-not-auto-recompute-a-radius-dimension-but-dimregen-does documents the
-   current boundary.
+   and restore a (deferred) =host-entmod= hook.
+
+   DONE (clautolisp 2.5.295) exactly as prescribed. =model.lisp= gains the deferral queue:
+   =*cador-deferred-modified-box*=, =cador-run-deferred-object-modifications= and the
+   =with-deferred-object-modifications= macro -- while a region is active,
+   =cador-notify-objects-modified= accumulates handles into the box instead of firing the hook,
+   and the hook runs ONCE on the de-duplicated set after the region exits (binding popped, so a
+   notify from the hook's own regen is handled synchronously and suppressed by the existing
+   =*dim-regen-in-progress*= guard). =host-command= wraps =%execute-command-tokens= in the
+   region (every transform command flushes post-commit); =host-entmod= wraps its own body and
+   now notes the modified handle (the removed hook, restored and deferred). Nested regions are
+   re-entrant: an =entmod= inside a =(command ...)= accumulates into the outer box.
+   =%dim-dependents-of-handles= widened to union :point-refs and :defining. Tests:
+   command-scale-auto-recomputes-a-radius-dimension-via-post-commit-flush (replaces the old
+   boundary test command-scale-does-not-auto-recompute-a-radius-dimension-but-dimregen-does) and
+   entmod-auto-recomputes-an-associated-dimension-post-commit. cador suite 116595 green.
 
 2. *Jogged-dimension regen.* A jogged radius dimension (group-70 type 4,
    AcDbRadialDimensionLarge) is the one dimension type =%regen-dimension= leaves unchanged: its
@@ -43,7 +61,7 @@ the parent could close.
    plus the representation change to store it. Blocked on CAD-runner access.
    Test command-dimregen-leaves-a-jogged-dimension-unchanged pins the current behaviour.
 
-3. *Documentation pass.* The whole DIMASSOC / DIMREGEN / associativity area shipped its
+3. [DONE, clautolisp 2.5.295] *Documentation pass.* The whole DIMASSOC / DIMREGEN / associativity area shipped its
    behaviour across clautolisp 2.5.201-288 without the autolisp-spec or the clautolisp user
    manual catching up. Needs: a System Variable Entry for DIMASSOC and a Command Entry for
    DIMREGEN in =autolisp-spec= (with the per-dialect classification of the associativity
@@ -51,6 +69,19 @@ the parent could close.
    CLAL_ namespace exception), and the matching user-facing section in
    =clautolisp/documentation/clautolisp-user-manual.org=. Remember the spec document-version
    bump on any spec edit.
+
+   DONE (clautolisp 2.5.295, spec document version 0.14.65). The DIMASSOC and DIMREGEN spec
+   entries already existed; both gained / refreshed their =*** clautolisp= notes. The DIMASSOC
+   note now documents the DIMASSOC 0/1/2 gate, the auto-recompute scope (transform + =entmod=
+   via post-commit flush) and the =CLAL_DIMASSOC= XData persistence (the =CLAL_= namespace
+   exception, visible through =(entget <dim> '("CLAL_DIMASSOC"))=, not AutoCAD's binary
+   AcDbDimAssoc form). The DIMREGEN note's stale closing sentence ("True associativity ... is
+   deferred") was replaced with the implemented behaviour. A user-facing =*** Associative
+   dimensions= subsection was added under =** Host backend= in the clautolisp user manual
+   (adjacent to the XData subsection, since CLAL_DIMASSOC is an XData mechanism). The
+   associativity behaviour is Case 0 (Common) -- both vendors auto-update associative dimensions
+   at DIMASSOC 2 -- so no per-dialect warning; the only clautolisp-specific part is the on-disk
+   association representation, documented as a deviation note rather than a divergence warning.
 
 * References
 

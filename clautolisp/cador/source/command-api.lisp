@@ -69,7 +69,15 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
            ;; "cancel the current command" call.
            (format nil "Command: *Cancel*~%"))
        :fresh-line t)))
-  (%execute-command-tokens host arguments)
+  ;; Run the command with associative-dimension recompute DEFERRED to a single
+  ;; post-commit flush: the transform commands (MOVE / ROTATE / SCALE / STRETCH / ...)
+  ;; notify cador-notify-entities-modified as they mutate, but the radius / diameter /
+  ;; arc families rebuild their *D block destructively and must not regen mid-command.
+  ;; with-deferred-object-modifications collects the dirty handles and regenerates once,
+  ;; after the whole command has committed (deferred-cadgui-dimension-associativity-followups
+  ;; item 1). The point families, which regen in place, are safe either way.
+  (with-deferred-object-modifications (host)
+    (%execute-command-tokens host arguments))
   nil)
 
 ;;; --- The drawing-command engine ----------------------------------

@@ -1921,12 +1921,13 @@ the extension-line origins' x (the paired stations)."
       ;; no %cmd-dimregen here: the SCALE command's object-modified hook recomputed it
       (is (< (abs (- 20.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
 
-(test command-scale-does-not-auto-recompute-a-radius-dimension-but-dimregen-does
-  ;; Auto-recompute scope boundary (deferred-cadgui-dimension-associativity): the radius /
-  ;; diameter / arc families (associated whole-object) are deliberately NOT auto-recomputed
-  ;; from a transform hook -- their regen rebuilds the *D block destructively, which corrupts
-  ;; the dimension mid-transform. So scaling the circle leaves the DIMRADIUS at its old value,
-  ;; and an explicit DIMREGEN then recomputes it (the circle scaled x2: radius 5 -> 10).
+(test command-scale-auto-recomputes-a-radius-dimension-via-post-commit-flush
+  ;; deferred-cadgui-dimension-associativity-followups item 1: the radius / diameter / arc
+  ;; families (associated whole-object via :defining) now auto-recompute on a transform too,
+  ;; because the object-modified hook runs from a POST-COMMIT flush
+  ;; (with-deferred-object-modifications wraps host-command), where their destructive *D block
+  ;; rebuild is a standalone operation and no longer corrupts the dimension mid-transform.
+  ;; Scaling the circle x2 makes the DIMRADIUS read 10 on its own -- no explicit DIMREGEN.
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
     (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))   ; pick on circle
@@ -1934,11 +1935,26 @@ the extension-line origins' x (the paired stations)."
           (ss (host-ssget mock '((0 . "CIRCLE")) :mode "X")))   ; the circle only
       (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
       (clautolisp.autolisp-host:host-command mock (list "._scale" ss "" "0,0" "2"))
-      ;; radius dimension NOT auto-recomputed by the transform hook (still 5)
-      (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
-      ;; explicit DIMREGEN recomputes it from the live (scaled) circle -> 10
-      (clautolisp.cador::%cmd-dimregen mock nil)
+      ;; no %cmd-dimregen here: the SCALE command's post-commit flush recomputed it -> 10
       (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
+
+(test entmod-auto-recomputes-an-associated-dimension-post-commit
+  ;; deferred-cadgui-dimension-associativity-followups item 1 (entmod path): host-entmod now
+  ;; notes the modified object and the associative-dimension regen runs from a post-commit
+  ;; flush (host-entmod's own with-deferred-object-modifications region), after modify-entity
+  ;; has committed. entmod the circle's radius group (40) 5 -> 8 and the DIMRADIUS follows to 8
+  ;; without an explicit DIMREGEN.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (let* ((cen (clautolisp.autolisp-host:host-entlast mock))   ; the circle, captured now
+           (data (clautolisp.autolisp-host:host-entget mock cen nil))
+           (modified (append (remove-if (lambda (p) (and (consp p) (eql (car p) 40))) data)
+                             (list (cons 40 8.0d0)))))
+      (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))
+      (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+        (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        (clautolisp.autolisp-host:host-entmod mock modified)
+        (is (< (abs (- 8.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))))))
 
 (test dimension-association-persists-across-dxf-save-and-reopen
   ;; Persistence (deferred-cadgui-dimension-associativity item a): an associative dimension

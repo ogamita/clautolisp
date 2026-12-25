@@ -1895,21 +1895,25 @@ RECORD."
         (return-from host-entmod
           (and (%entmod-table-record host record pure)
                (%table-record-entget-view host record (handle->ename host handle))))))
-    (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
-                    (clautolisp.drawing:drawing-error () nil))))
-      (when entity
-        (let ((document (current-document))
-              (ename (handle->ename host handle)))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :acdb :vlr-objectmodified (list ename))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :object :vlr-modified (list ename)))
-        ;; Associative dimensions are NOT recomputed from here: rebuilding a dimension's
-        ;; *D block while host-entmod is still mid-modification corrupts the drawing
-        ;; (the dimension is lost). entmod / grip edits are picked up by the next
-        ;; DIMREGEN or transform command; deferring this to a post-commit reactor is
-        ;; tracked in deferred-cadgui-dimension-associativity (entmod auto-recompute).
-        (entity->al-view host entity)))))
+    ;; Defer associative-dimension recompute to a post-commit flush (item 1 of
+    ;; deferred-cadgui-dimension-associativity-followups): rebuilding a dimension's *D
+    ;; block while host-entmod is still mid-modification corrupts the drawing (the
+    ;; dimension is lost), so the modified handle is noted and the regen runs ONCE after
+    ;; modify-entity has fully committed and this region exits -- the same standalone
+    ;; operation DIMREGEN performs. Nested inside a (command ...) that already defers, this
+    ;; just accumulates into the outer region's box.
+    (with-deferred-object-modifications (host)
+      (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
+                      (clautolisp.drawing:drawing-error () nil))))
+        (when entity
+          (let ((document (current-document))
+                (ename (handle->ename host handle)))
+            (clautolisp.autolisp-runtime:signal-document-event
+             document :acdb :vlr-objectmodified (list ename))
+            (clautolisp.autolisp-runtime:signal-document-event
+             document :object :vlr-modified (list ename)))
+          (cador-notify-objects-modified host (list handle))
+          (entity->al-view host entity))))))
 
 ;;; --- Entity property protocol: GETPROPERTYVALUE / SETPROPERTYVALUE / ... ----
 ;;;

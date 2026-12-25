@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.64
+#+VERSION: 0.14.65
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.64*.
+The current document version is *0.14.65*.
 
 Any modification of this document must increment its version number.
 
@@ -26257,6 +26257,26 @@ Controls the associativity of dimension objects and whether dimensions are explo
 *** Compatibility
 AutoCAD and BricsCAD. AutoCAD all; BricsCAD V20+.
 Divergence: type AutoCAD Integer, BricsCAD Short.
+
+*** clautolisp
+clautolisp implementation deviation -- not part of the normative specification above.
+
+DIMASSOC gates clautolisp's associative-dimension recompute. At its default value 2 a
+dimension tracks the object it measures: modifying that object -- a transform command
+(MOVE / ROTATE / SCALE / STRETCH / ALIGN / CHANGE / LENGTHEN) or an =entmod= / grip edit
+-- recomputes the dimension automatically, with no explicit DIMREGEN (see the DIMREGEN
+command entry). At 1 the dimension is non-associative (created, but not auto-recomputed);
+at 0 associativity is off and DIMREGEN is a no-op.
+
+The association between a dimension and its defining object(s) is clautolisp's own, carried
+in XData under the application id =CLAL_DIMASSOC= (the =CLAL_= namespace has no vendor
+counterpart and exists only in clautolisp). It is written onto the dimension entity, so it
+rides DXF / DWG save and reopen and is visible through =(entget <dim> '("CLAL_DIMASSOC"))=;
+on open the session association map is rebuilt from it. The point-picking families (linear /
+aligned / ordinate / angular) record their defining points by object + role; the radius /
+diameter / arc families record the whole measured object. This is not AutoCAD's binary
+AcDbDimAssoc persistent-reactor model -- the observable behaviour (dimensions follow their
+geometry when DIMASSOC is 2) matches; the on-disk representation does not.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-D77085A3-6E4C-4C18-AD70-21F54ED72492
@@ -126560,9 +126580,18 @@ rebuilding the block with the current dimension style. It honours DIMASSOC: with
 0 it does nothing. Regenerable dimension types: linear / aligned / rotated, ordinate,
 radius / diameter, 3-point angular, and arc-length. A jogged radius dimension is left
 unchanged -- its leader / jog definition points are deliberately not stored (to avoid
-picking a vendor side on group 14), so it is not regenerable. True associativity
-(recompute driven by a change to the measured object, via AcDbDimAssoc defining-object
-tracking) is deferred -- see deferred-cadgui-dimension-associativity.
+picking a vendor side on group 14), so it is not regenerable.
+
+True associativity is implemented: when DIMASSOC is 2, modifying a measured object (a
+transform command -- MOVE / ROTATE / SCALE / STRETCH / ALIGN / CHANGE / LENGTHEN -- or
+=entmod= / grip edit) recomputes every dimension associated with that object
+automatically, so DIMREGEN is only needed for the few cases the vendors also require it
+for (pan / zoom in layouts, reopened xrefs). The recompute runs from a post-commit flush
+at the command / entmod boundary, so the radius / diameter / arc families (which rebuild
+their =*D= block destructively) regenerate as a standalone operation. The object-to-
+dimension association is persisted via the CLAL_DIMASSOC XData -- see the DIMASSOC system
+variable's clautolisp note. The jogged radius dimension is the one type still not
+auto-recomputed (not regenerable, as above).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-02EA1694-1141-45E2-8EEA-274701F00D31.htm

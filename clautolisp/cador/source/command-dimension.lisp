@@ -729,16 +729,17 @@ stored defpoint untouched (the non-associative fallback). No-op when ENTITY carr
 defpoint mutations while it is regenerating.")
 
 (defun %dim-dependents-of-handles (host handles)
-  "The live point-picking DIMENSION entities whose :point-refs reference any handle in
-HANDLES. Only the point families (linear / aligned / ordinate / angular) are returned: their
-regen mutates the dimension in place and is safe to drive from an object-modified hook. The
-radius / diameter / arc families (associated whole-object via :defining) are deliberately
-EXCLUDED here -- their regen rebuilds the *D block by erasing and re-adding its members, which
-corrupts the dimension when driven mid-transform; those recompute on an explicit DIMREGEN.
-See deferred-cadgui-dimension-associativity (auto-recompute scope)."
+  "The live DIMENSION entities associated with any handle in HANDLES, across BOTH
+association shapes: the point-picking families (linear / aligned / ordinate / angular),
+referenced per-defpoint via :point-refs, and the radius / diameter / arc families,
+referenced whole-object via :defining. Both are returned because the object-modified hook
+now runs from a POST-COMMIT flush (with-deferred-object-modifications), where the :defining
+families' destructive *D block rebuild is a standalone operation and no longer corrupts the
+dimension mid-transform. See deferred-cadgui-dimension-associativity-followups item 1."
   (let ((wanted handles) (result '()))
     (maphash (lambda (dh assoc)
-               (let ((refs (mapcar #'second (getf assoc :point-refs))))
+               (let ((refs (append (mapcar #'second (getf assoc :point-refs))
+                                   (getf assoc :defining))))
                  (when (intersection wanted refs :test #'equal)
                    (let ((e (cador-find-entity-by-handle host dh)))
                      (when (and e (not (entity-handle-deleted-p e)))
