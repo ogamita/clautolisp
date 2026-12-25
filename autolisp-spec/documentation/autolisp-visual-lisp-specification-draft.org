@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.60
+#+VERSION: 0.14.61
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.60*.
+The current document version is *0.14.61*.
 
 Any modification of this document must increment its version number.
 
@@ -141855,7 +141855,7 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: partially implemented. Two corner points create one rectangular AcDbViewport entity in the current layout's paper space; the 2 / 3 / 4 options tile a region into that many viewports (with the arrangement keyword for 2 and 3); ON / OFF / Lock turn the selected viewports' display on / off and set / clear their display lock; and Object / Polygonal make a non-rectangular viewport (clipping a picked closed object, or a drawn polygon boundary). The remaining option keywords (Fit / Restore / Shadeplot / Layer) are deferred.
+- clautolisp: partially implemented. Two corner points create one rectangular AcDbViewport entity in the current layout's paper space; the 2 / 3 / 4 options tile a region into that many viewports (with the arrangement keyword for 2 and 3); ON / OFF / Lock turn the selected viewports' display on / off and set / clear their display lock; Object / Polygonal make a non-rectangular viewport (clipping a picked closed object, or a drawn polygon boundary); and Shadeplot sets the selected viewports' shade-plot mode (group 170). The remaining option keywords (Fit / Restore / Layer) are deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
@@ -141898,9 +141898,16 @@ are session display state (snap / GRID #x200 / UCS-icon), not a structural const
 exact integer is not pinned (AutoCAD emits a richer MVIEW XData block and an ACAD_REACTORS
 back-pointer on the boundary, both not modelled here).
 
+MVIEW Shadeplot <mode> <selection> sets the selected viewports' shade-plot mode: group 170 =
+the ACSHADEPLOT enum (As-displayed 0, Wireframe 1, Hidden 2, Rendered 3). Group 170 = ShadePlot
+mode is the standard AcDbViewport DXF code, measured on AutoCAD 2022 (pfenny, 2026-12-25: MVIEW
+Shadeplot Hidden set 170 = 2) and carried by BricsCAD V26 (thalassa, same day: a fresh viewport
+reports (170 . 0), As-displayed); a fresh clautolisp viewport likewise carries (170 . 0). The
+Visual-styles / Rendering-presets sub-modes (which carry extra group codes) are not modelled.
+
 Deferred (deferred-cadgui-layouts-plotting item 4): the remaining option keywords (Fit --
 which needs the layout's printable-area / plot-settings model, deferred to item 6 --
-Restore, Shadeplot, Layer), and the viewport's 340 -> model-view wiring. See the PSPACE /
+Restore, Layer), and the viewport's 340 -> model-view wiring. See the PSPACE /
 MSPACE entries for the active-space behaviour.
 
 *** Source Notes

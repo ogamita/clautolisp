@@ -611,6 +611,13 @@ refactors with no user-visible effect do not require an entry.
   additionally clears the UCS-icon bit #x20 for a non-rectangular viewport (rect 819296 ->
   884800) while BricsCAD keeps it (-> 884832). Part of Phase 3 (2D parity) of the cadgui
   release-3.0 epic (deferred-cadgui-layouts-plotting item 4).
+- *Layouts: MVIEW Shadeplot* (2.5.291). =MVIEW Shadeplot= <mode> <selection> sets the selected
+  floating viewports' shade-plot mode -- group 170 = the ACSHADEPLOT enum (As-displayed 0,
+  Wireframe 1, Hidden 2, Rendered 3). Group 170 = ShadePlot mode is the standard AcDbViewport
+  DXF code: measured on AutoCAD 2022 (pfenny, 2026-12-25: MVIEW Shadeplot Hidden set 170 = 2)
+  and carried by BricsCAD V26 (thalassa, same day: a fresh viewport reports (170 . 0)); a fresh
+  cador viewport now likewise carries (170 . 0). Part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-layouts-plotting item 4).
 - *Layouts: MVIEW ON / OFF / Lock* (2.5.248). =MVIEW ON= / =OFF= <selection> turn the
   selected floating viewports' model-space display on or off (an off viewport drops out of
   =(vports)=), and =MVIEW Lock ON= / =OFF= <selection> set or clear their display lock. The

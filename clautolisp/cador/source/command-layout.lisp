@@ -381,7 +381,8 @@ integer (see deferred-cadgui-viewport-flag-grid-artifact)."
               (cons 43 0.0d0) (cons 44 0.0d0)  ; front / back clip
               (cons 45 h)                      ; view height
               (cons 50 0.0d0) (cons 51 0.0d0)  ; snap / twist angle
-              (cons 72 100) (cons 90 flags))
+              (cons 72 100) (cons 90 flags)
+              (cons 170 0))                    ; shade-plot = As-displayed (both vendors carry it)
         (when boundary-handle (list (cons 340 boundary-handle))))
        'command paper-block))))
 
@@ -452,6 +453,26 @@ identical on AutoCAD 2022 and BricsCAD V26 (measured 2026-12-23)."
 the (vports) listing."
   (let ((flags (or (%entity-group-value entity 90) 0)))
     (%entity-set-group entity 90 (if lock-p (logior flags #x4000) (logandc2 flags #x4000)))))
+
+(defun %mview-shadeplot-mode (token)
+  "Map a MVIEW Shadeplot mode TOKEN (As-displayed / Wireframe / Hidden / Rendered, any case,
+with or without a leading _ or ._) to the ACSHADEPLOT* enum used by group 170 -- As-displayed
+0, Wireframe 1, Hidden 2, Rendered 3 (the ActiveX acShadePlot* constants). Returns NIL for an
+unrecognised token. Visual-styles / Rendering-presets (which carry extra group codes) are not
+modelled."
+  (cond ((%command-option-p token "a" "as" "asdisplayed" "as-displayed" "displayed") 0)
+        ((%command-option-p token "w" "wireframe") 1)
+        ((%command-option-p token "h" "hidden") 2)
+        ((%command-option-p token "r" "rendered") 3)
+        (t nil)))
+
+(defun %viewport-set-shadeplot (entity mode)
+  "Set AcDbViewport ENTITY's shade-plot mode: group 170 = the ACSHADEPLOT enum (As-displayed
+0, Wireframe 1, Hidden 2, Rendered 3). Group 170 = ShadePlot mode is the standard AcDbViewport
+DXF code: measured on AutoCAD 2022 (pfenny, 2026-12-25 -- MVIEW Shadeplot Hidden set 170 = 2)
+and carried by BricsCAD V26 (thalassa, 2026-12-25 -- a fresh viewport reports (170 . 0),
+As-displayed); the stored value is common to both vendors."
+  (%entity-set-group entity 170 mode))
 
 (defun %mview-piece (kw x0 y0 x1 y1)
   "Corners (LLX LLY URX URY) of piece KW within the region (X0 Y0)-(X1 Y1), X0<=X1, Y0<=Y1:
@@ -536,9 +557,11 @@ display on / off (group-90 OFF bit + group 68; an off viewport drops out of (vpo
 ON / OFF <selection> set / clear their display lock (group-90 lock bit). Object <closed
 entity> converts a picked closed object (circle / ellipse / closed polyline) into a
 non-rectangular viewport clipped to it; Polygonal <points...> [Close] builds a closed
-LWPOLYLINE boundary through the picked points and clips a viewport to it. Meaningful only in a
-layout (TILEMODE 0); a no-op on the Model tab. The remaining options (Fit, Restore, Shadeplot,
-LAyer) are accepted but deferred (consumed). Returns the unconsumed tokens."
+LWPOLYLINE boundary through the picked points and clips a viewport to it; Shadeplot <mode>
+<selection> sets the selected viewports' shade-plot mode (group 170 = the ACSHADEPLOT enum:
+As-displayed / Wireframe / Hidden / Rendered). Meaningful only in a layout (TILEMODE 0); a
+no-op on the Model tab. The remaining options (Fit, Restore, LAyer) are accepted but deferred
+(consumed). Returns the unconsumed tokens."
   (when (zerop (cador-tilemode host))
     (let ((paper (%current-paper-space-block host))
           (count nil) (arr nil) (p1 nil) (p2 nil))
@@ -607,8 +630,22 @@ LAyer) are accepted but deferred (consumed). Returns the unconsumed tokens."
                (when (and paper (>= (length pts) 3))
                  (%mview-create-polygonal-viewport host paper pts)))
              (return))
-            ((%command-option-p token "f" "fit" "s" "shadeplot"
-                                      "r" "restore" "la" "layer")
+            ;; Shadeplot <mode> <selection>: set the selected floating viewports' shade-plot
+            ;; mode -- group 170 = the ACSHADEPLOT enum (As-displayed / Wireframe / Hidden /
+            ;; Rendered). Mode first, then the selection (AutoCAD order).
+            ((and (null count) (%command-option-p token "s" "shadeplot"))
+             (pop tokens)
+             (let ((mode (and (stringp (first tokens))
+                              (%mview-shadeplot-mode (first tokens)))))
+               (when mode (pop tokens))
+               (multiple-value-bind (ents rest) (%command-selection host tokens)
+                 (setf tokens rest)
+                 (when mode
+                   (dolist (e ents)
+                     (when (eq (entity-handle-kind e) :viewport)
+                       (%viewport-set-shadeplot e mode))))))
+             (return))
+            ((%command-option-p token "f" "fit" "r" "restore" "la" "layer")
              (pop tokens) (return))
             (t (return)))))
       (when (and paper p1 p2)

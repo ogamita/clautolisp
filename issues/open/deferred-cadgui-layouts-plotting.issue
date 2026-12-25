@@ -132,14 +132,24 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    %mview-object-boundary-eligible-p / %mview-create-clipped-viewport / -object-viewport /
    -polygonal-viewport + the Object and Polygonal branches in %cmd-mview; tests command-mview-
    object-makes-a-non-rectangular-viewport, command-mview-polygonal-makes-a-closed-boundary-
-   viewport. Incidental finding filed: the hard-coded rect base flag 819808 (AutoCAD) vs 819296
+   viewport. MVIEW Shadeplot is DONE (2.5.291): Shadeplot <mode> <selection> sets group 170 =
+   the ACSHADEPLOT enum (As-displayed 0 / Wireframe 1 / Hidden 2 / Rendered 3); group 170 =
+   ShadePlot mode is the standard AcDbViewport DXF code, measured on AutoCAD 2022 (pfenny,
+   2026-12-25: Hidden -> 170=2) and carried by BricsCAD V26 (thalassa, same day: fresh viewport
+   (170 . 0)); a fresh cador viewport now also carries (170 . 0). %mview-shadeplot-mode /
+   %viewport-set-shadeplot + the Shadeplot branch in %cmd-mview; test command-mview-shadeplot-
+   sets-the-viewport-shade-plot-mode. (The BricsCAD MVIEW Shadeplot command-UI keyword flow was
+   not pinned by probe -- my -B script-mode invocation left 170 unchanged, a localized-prompt
+   issue -- but cador uses its own command parser and the stored representation is common.)
+   Visual-styles / Rendering-presets sub-modes deferred (extra group codes).
+   Incidental finding filed: the hard-coded rect base flag 819808 (AutoCAD) vs 819296
    (BricsCAD) is almost certainly a GRIDMODE artifact (#x200) -- both vendors measured 819296
    grid-off on 2026-12-25 -- not a true vendor divergence
-   ([[deferred-cadgui-viewport-flag-grid-artifact]]). Also still deferred: Restore / Shadeplot
-   (group 170 did not change under the probed MVIEW Shadeplot flow -- re-probe the flow before
-   implementing) / LAyer options, AutoCAD's richer MVIEW XData block + the boundary's
-   ACAD_REACTORS back-pointer, the viewport's 340 -> model view wiring, and modelling the sheet
-   (1) and auto floating viewport (2) as real entities rather than the measured hard-coded pair.
+   ([[deferred-cadgui-viewport-flag-grid-artifact]]). Also still deferred: Restore / LAyer
+   options, the Shadeplot Visual-styles / Rendering-presets sub-modes (extra group codes),
+   AutoCAD's richer MVIEW XData block + the boundary's ACAD_REACTORS back-pointer, the
+   viewport's 340 -> model view wiring, and modelling the sheet (1) and auto floating viewport
+   (2) as real entities rather than the measured hard-coded pair.
 
 5. *Layout / viewport rendering.* scene-view and the cadgui canvas render
    model space only; showing a layout (the paper sheet + each floating viewport

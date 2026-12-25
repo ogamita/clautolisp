@@ -4383,6 +4383,41 @@ on the default layer 0, for the dependent-symbol namespacing test."
           (is (< (abs (- 6.0d0 (g vp 40))) 1d-6))         ; width  = 26-20
           (is (< (abs (- 9.0d0 (g vp 41))) 1d-6)))))))    ; height = 11-2
 
+(test command-mview-shadeplot-sets-the-viewport-shade-plot-mode
+  ;; deferred-cadgui-layouts-plotting item 4: MVIEW Shadeplot <mode> <selection> sets the
+  ;; selected viewports' shade-plot mode in group 170 (the ACSHADEPLOT enum: As-displayed 0,
+  ;; Wireframe 1, Hidden 2, Rendered 3). Group 170 = ShadePlot mode is the standard
+  ;; AcDbViewport DXF code: measured on AutoCAD 2022 (pfenny, 2026-12-25 -- MVIEW Shadeplot
+  ;; Hidden set 170 = 2) and carried by BricsCAD V26 (thalassa, 2026-12-25 -- a fresh viewport
+  ;; reports (170 . 0)). A fresh cador viewport likewise carries (170 . 0).
+  (labels ((paper-of (mock kind)
+             (let ((blk (clautolisp.cador::%current-paper-space-block mock)))
+               (loop for h in (clautolisp.cador::%block-entity-handles mock blk)
+                     for e = (clautolisp.cador::cador-find-entity-by-handle mock h)
+                     when (and e (eq (clautolisp.cador::entity-handle-kind e) kind))
+                       return (values h e))))
+           (g (vp code) (clautolisp.cador::%entity-group-value vp code)))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._pspace"))
+      (clautolisp.autolisp-host:host-command mock '("._mview" "4,4" "16,11"))
+      (multiple-value-bind (vh vp) (paper-of mock :viewport)
+        (is (not (null vp)))
+        (is (eql 0 (g vp 170)))                      ; fresh viewport = As-displayed
+        (clautolisp.autolisp-host:host-command
+         mock (list "._mview" "_shadeplot" "_hidden" (clautolisp.cador::handle->ename mock vh) ""))
+        (is (eql 2 (g vp 170)))                      ; Hidden
+        (clautolisp.autolisp-host:host-command
+         mock (list "._mview" "_shadeplot" "_wireframe" (clautolisp.cador::handle->ename mock vh) ""))
+        (is (eql 1 (g vp 170)))                      ; Wireframe
+        (clautolisp.autolisp-host:host-command
+         mock (list "._mview" "_shadeplot" "_as" (clautolisp.cador::handle->ename mock vh) ""))
+        (is (eql 0 (g vp 170)))                      ; back to As-displayed
+        (clautolisp.autolisp-host:host-command
+         mock (list "._mview" "_shadeplot" "_rendered" (clautolisp.cador::handle->ename mock vh) ""))
+        (is (eql 3 (g vp 170)))))))                  ; Rendered
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears
