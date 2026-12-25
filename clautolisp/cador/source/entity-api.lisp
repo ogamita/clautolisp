@@ -2519,7 +2519,8 @@ ERRNO 43: not done.)"
       (t
        (when (and (integerp flags) (logbitp 0 flags)
                   (string-equal name "*U"))
-         (setf name (%allocate-anonymous-block-name host)))
+         (setf name (%allocate-anonymous-block-name host)
+               pure (substitute-if (cons 2 name) (lambda (pair) (and (consp pair) (eql 2 (car pair)))) pure)))
        ;; Redefinition: the new run replaces the old definition — its
        ;; previous contents are erased now, so the entities entmade
        ;; before the ENDBLK are the whole new content.
@@ -3200,6 +3201,9 @@ XData cell if any (see above)."
                                 (member (car pair) '(-1 5 -3) :test #'group-code-equal-p)))
                          pure))
          (marked (%class-marked-p new)))
+    ;; BricsCAD V26: an index takes the true colour away (probe-express-drawing-3.lsp)
+    (when (and (%bricscad-p) (%has-group-p 62 new) (not (%has-group-p 420 new)))
+      (setf old (remove-if (lambda (pair) (and (consp pair) (member (car pair) '(420 430)))) old)))
     ;; the layers that are frozen in a viewport are VPLAYER's (probe-more-commands-5.lsp)
     (when (equalp (%data-type-string old) "VIEWPORT")
       (setf new (%with-frozen-layers new (loop for pair in old
@@ -3326,6 +3330,7 @@ XData cell if any (see above)."
         (return-from host-entmod nil)))
     ;; A justified TEXT's 10 follows its 11 and its string, as on ENTMAKE.
     (setf pure (%normalise-text-alignment pure))
+    (unless (%find-table-record-by-id host handle) (setf pure (funcall '%colors-in-order pure)))
     ;; A symbol-table record (an ename from TBLOBJNAME): its own groups
     ;; change, as AutoCAD 2022 does -- (entmod (subst '(70 . 4) ...)) locks
     ;; the layer (layer-record-entmod-and-layer-lock). It returned nil.

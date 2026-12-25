@@ -119,6 +119,19 @@ thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPA
               collect pair)
         data)))
 
+(defun %colors-in-order (data)
+  "The groups DATA with the last colour they give: a true one, 420, takes the place of the index, 62, before it,
+and an index that of the true one. BricsCAD V26 (probe-express-drawing-3.lsp); not measured on AutoCAD."
+  (flet ((place (code) (position-if (lambda (pair) (and (consp pair) (eql code (car pair)))) data :from-end t))
+         (without (code) (remove-if (lambda (pair) (and (consp pair) (eql code (car pair)))) data)))
+    (let ((index (place 62)) (true (place 420)))
+      (cond ((not (and index true (%bricscad-p) (integerp (cdr (nth true data))))) data)
+            ((< true index) (without 420))
+            (t (let ((new (cons 62 (cdr (find 62 (%with-true-color-index (without 62)) :key #'%pair-code)))))
+                 (substitute-if new (lambda (pair) (eql 62 (%pair-code pair))) data)))))))
+
+(defun %pair-code (pair) (and (consp pair) (car pair)))
+
 (defun %copied-data (host data)
   "The groups DATA of an entity for its copy, without its reactors: on AutoCAD it takes the current transparency
 when it has none."
@@ -159,7 +172,7 @@ when it has none."
                                  ;; only an LWPOLYLINE lists the thickness 0
                                  (and (eql 39 (car pair)) (realp (cdr pair)) (zerop (cdr pair))
                                       (not (equalp type "LWPOLYLINE")))))
-                           data)))
+                           (%colors-in-order data))))
     (if (null new)
         data
         ;; before the points of a polyline, which repeat
