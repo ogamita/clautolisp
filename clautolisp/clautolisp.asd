@@ -332,6 +332,8 @@
    (:file "cador/source/command-spacing-similar")
    (:file "cador/source/command-names-scales")
    (:file "cador/source/command-script")
+   (:file "cador/source/dimension-breaks")
+   (:file "cador/source/command-attext")
    (:file "cador/source/area-around")
    (:file "cador/source/subentities")
    (:file "cador/source/selection-methods")

@@ -1197,8 +1197,10 @@ Nothing without a document."
 
 (defun %signal-entity-changed (entity change &optional xdata-p)
   "Notify the reactors that ENTITY changed. CHANGE is :MODIFIED, :ERASED or
-:UNERASED; XDATA-P: its extended data too. A viewport and its boundary follow each other."
+:UNERASED; XDATA-P: its extended data too. A viewport and its boundary follow each other, and a
+dimension follows what cuts it."
   (funcall '%follow-boundary entity change)
+  (funcall '%follow-breaks entity)
   (%call-with-entity-signallers
    entity
    (lambda (object database)
@@ -1305,7 +1307,8 @@ A dimension gets a block of its own, and each one with an extension dictionary, 
     (funcall '%own-extension-dictionary host new)
     (when (eq :image (entity-handle-kind new)) (funcall '%note-copied-image host new))
     (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
-      (%copy-dimension-block host new))
+      (%copy-dimension-block host new)
+      (funcall '%own-breaks host new))
     (when (and (eq :viewport (entity-handle-kind new)) (equalp block (entity-handle-block entity)))
       (funcall '%number-copied-viewport host new))
     (when signal (%signal-entity-appended new entity))
