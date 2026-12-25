@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.67
+#+VERSION: 0.14.68
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.67*.
+The current document version is *0.14.68*.
 
 Any modification of this document must increment its version number.
 
@@ -66705,7 +66705,7 @@ None.
 Erroneous for invalid point arguments.
 
 *** Compatibility
-Each point must be a list of 2 or 3 numbers: a 1- or 4-coordinate list, `nil` or a dotted pair is "bad argument type <P> ; expected <LIST> at [distance]" (AutoCAD 2022: "point 2D/3D"). When either point is 2D the distance is 2D: `(distance '(0 0) '(1 1 1))` is `1.41421`, the other point's Z is ignored, not taken as 0. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+Each point must be a list of 2 or 3 numbers: a 1- or 4-coordinate list, `nil` or a dotted pair is "bad argument type <P> ; expected <LIST> at [distance]" (AutoCAD 2022: "point 2D/3D"). When either point is 2D the distance is 2D: `(distance '(0 0) '(1 1 1))` is `1.41421`, the other point's Z is ignored, not taken as 0. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers). A NaN coordinate is carried, not an error: any coordinate a NaN makes the whole distance the NaN (`-nan(ind).0` on Windows, `nan.0` on macOS). Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (NaN "carried by ... DISTANCE", 2026-12-13); clautolisp under every dialect since 2.5.299.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -68836,6 +68836,9 @@ Autodesk documents a 3D point result.
 
 *** Side Effects
 None.
+
+*** Compatibility
+A NaN in the angle, the distance or a coordinate of the base point is carried into the result point, not an error: a NaN angle or distance makes both X and Y the NaN, a NaN base coordinate makes that axis the NaN, and Z carries on its own (`-nan(ind).0` on Windows, `nan.0` on macOS). Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (NaN "carried by ... POLAR", 2026-12-13, deferred-error-catalogue-strings-numbers); clautolisp under every dialect since 2.5.299.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

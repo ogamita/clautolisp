@@ -4496,6 +4496,16 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.299: polar and distance carry a NaN instead of trapping
+=polar= and =distance= given a NaN argument now carry it into the result rather
+than erroring in the host's SQRT / COS / SIN: =(distance (list n 0) '(1 1))= is
+the NaN, and =(polar pt ang dist)= puts the NaN in each component a NaN operand
+determines -- a NaN angle or distance in both X and Y, a NaN base coordinate in
+that axis, Z on its own. Matches BricsCAD V25 / V27 (NaN "carried by ... polar,
+distance", measured identical). clautolisp under every dialect. See the DISTANCE
+and POLAR Compatibility notes in the AutoLISP Spec;
+deferred-error-catalogue-strings-numbers.
+
 * clautolisp 2.5.220: vlax-vb* ActiveX constants keep AutoCAD's mixed-case name
 The fifteen bound =vlax-vb*= ActiveX enumeration constants now print in the
 preserved mixed case AutoCAD uses -- =(vl-symbol-name 'vlax-vbEmpty)= is

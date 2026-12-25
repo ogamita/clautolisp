@@ -149,13 +149,20 @@ nan.0); the builtins follow the list above. Under BricsCAD, FIX gives INT64_MIN
 and (expt -8.0 (/ 1.0 3)) the NaN; elsewhere FIX returns the NaN and EXPT keeps
 AutoCAD's error. VL-NANP (which = made trap) and VL-INFP no longer compare.
 AUTOLISP-INFINITY-P compares with EQL (= traps on a NaN).
-Tests: nan-catalogue-tests.lisp (4 tests); ieee-infinities-are-values keeps
+Tests: nan-catalogue-tests.lisp (5 tests); ieee-infinities-are-values keeps
 the EXPT error for the non-BricsCAD dialects. Spec: Compatibility of the
 functions above.
 
-Not done: POLAR and DISTANCE with a NaN (they compute through the host's
-trig and may still trap); a NaN read by VLE binary readers (%ieee-value keeps
-refusing it, unmeasured).
+POLAR and DISTANCE with a NaN: done, clautolisp 2.5.299. They computed through
+the host's SQRT / COS / SIN and trapped; now each short-circuits on a NaN
+operand and carries it, matching the measured "carried by ... POLAR, DISTANCE":
+DISTANCE is wholly the NaN when any coordinate is a NaN; POLAR's X uses the
+X-coordinate, the angle and the distance, Y the Y-coordinate, the angle and the
+distance, Z on its own. Test: nan-is-carried-by-polar-and-distance (builtins).
+Spec: Compatibility of DISTANCE and POLAR.
+
+Not done: a NaN read by VLE binary readers (%ieee-value keeps refusing it,
+unmeasured).
 
 Left: item 2 (rows 63, 67, 104, 111, 95, 109; (rtos 1.0 0), (angtos 1.0 -1)),
 per dialect under the section 7 rules.

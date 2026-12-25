@@ -5609,12 +5609,19 @@ or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
   ;; deferred-error-catalogue-strings-numbers.
   (let* ((a (%require-distance-point point-a))
          (b (%require-distance-point point-b))
-         (dx (- (first b) (first a)))
-         (dy (- (second b) (second a)))
-         (dz (if (and (third a) (third b))
-                 (- (third b) (third a))
-                 0d0)))
-    (sqrt (+ (* dx dx) (* dy dy) (* dz dz)))))
+         ;; A NaN coordinate is carried: the distance IS the NaN, as AutoCAD
+         ;; 2022 and BricsCAD V25/V27 answer (NaN "carried by ... DISTANCE",
+         ;; deferred-error-catalogue-strings-numbers). Short-circuit before
+         ;; the arithmetic, which would trap in SQRT on the host otherwise.
+         (nan (or (%first-nan a) (%first-nan b))))
+    (if nan
+        nan
+        (let* ((dx (- (first b) (first a)))
+               (dy (- (second b) (second a)))
+               (dz (if (and (third a) (third b))
+                       (- (third b) (third a))
+                       0d0)))
+          (sqrt (+ (* dx dx) (* dy dy) (* dz dz)))))))
 
 (defun builtin-angle (point-a point-b)
   ;; (angle P1 P2) -> angle in radians from P1 to P2 in the XY plane.
@@ -5636,9 +5643,17 @@ or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
          (y (coerce (require-number (nth 1 origin) "POLAR") 'double-float))
          (z (if (>= (length origin) 3)
                 (coerce (require-number (nth 2 origin) "POLAR") 'double-float)
-                0.0d0)))
-    (list (+ x (* d (cos a)))
-          (+ y (* d (sin a)))
+                0.0d0))
+         ;; A NaN in the angle, the distance or a planar coordinate is carried
+         ;; into the point component it determines (x uses X,A,D; y uses Y,A,D),
+         ;; as the products answer (NaN "carried by ... POLAR",
+         ;; deferred-error-catalogue-strings-numbers); short-circuit before the
+         ;; trig, which would trap in COS/SIN on the host otherwise. Z carries
+         ;; on its own.
+         (x-nan (%first-nan (list x a d)))
+         (y-nan (%first-nan (list y a d))))
+    (list (if x-nan x-nan (+ x (* d (cos a))))
+          (if y-nan y-nan (+ y (* d (sin a))))
           z)))
 
 ;;; --- String / conversion (autolisp-spec ch.7, 11) ------------------

@@ -114,3 +114,32 @@ literal string passes through; a keyword selects the sign/dialect spelling."
     (dolist (dialect '(:strict :autocad-2022))
       (is (equal (%nan-spelling dialect neg) (%nan-printed dialect "(fix n)")) "~S fix" dialect)
       (is (%edge-error-message dialect "(expt -8.0 (/ 1.0 3))") "~S expt" dialect))))
+
+(test nan-is-carried-by-polar-and-distance
+  ;; POLAR and DISTANCE carry a NaN input into the result instead of trapping
+  ;; in SQRT / COS / SIN on the host, as the products answer (NaN "carried by
+  ;; ... POLAR, DISTANCE", BricsCAD V25/V27 identical;
+  ;; deferred-error-catalogue-strings-numbers). The carried NaN keeps the sign
+  ;; of the input NaN, so it prints with this host's NaN spelling (:hw), per
+  ;; the component it determines: DISTANCE is wholly the NaN; POLAR's x uses
+  ;; the x-coordinate, the angle and the distance, y the y-coordinate, the
+  ;; angle and the distance, and z carries on its own.
+  (let ((neg (%host-nan-negative-p)))
+    (dolist (dialect +list-edge-dialects+)
+      (dolist (case '(;; DISTANCE: a NaN coordinate makes the whole distance the NaN.
+                      ("(distance (list n 0) '(1 1))" . :hw)
+                      ("(distance '(0 0) (list 1 n))" . :hw)
+                      ("(distance (list 0 0 n) '(1 1 1))" . :hw)
+                      ;; POLAR: a NaN origin coordinate carries into that axis only.
+                      ("(car (polar (list n 0) 0 1))" . :hw)
+                      ("(cadr (polar (list 0 n) 0 1))" . :hw)
+                      ("(caddr (polar (list 0 0 n) 0 1))" . :hw)
+                      ;; POLAR: a NaN angle or distance carries into both x and y.
+                      ("(car (polar '(0 0) n 1))" . :hw)
+                      ("(cadr (polar '(0 0) n 1))" . :hw)
+                      ("(car (polar '(0 0) 0 n))" . :hw)
+                      ("(cadr (polar '(0 0) 0 n))" . :hw)))
+        (let ((expected (%nan-expected dialect (cdr case) neg))
+              (printed (%nan-printed dialect (car case))))
+          (is (equal expected printed)
+              "~S ~A: expected ~S got ~S" dialect (car case) expected printed))))))
