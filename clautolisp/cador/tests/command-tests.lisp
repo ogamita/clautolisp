@@ -1445,6 +1445,45 @@ the extension-line origins' x (the paired stations)."
           (is (< (abs (- meas 85.0d0)) 1d-6)) (is (< (abs (- y (+ 5.0d0 (* 2.0d0 step)))) 1d-6))
           (is (< (abs (- (min x13 x14) 0.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 85.0d0)) 1d-6)))))))
 
+(test command-qdim-edit-remove-drops-the-nearest-station
+  ;; QDIM Edit, Remove sub-mode (the default): over three end-to-end lines (stations
+  ;; 0,10,25,40), a remove pick near x=10 drops that station, eXit returns to dimensioning,
+  ;; and Continuous dimensions the surviving 0,25,40 -> two dims (0,25) meas 25 and (25,40)
+  ;; meas 15, both at the Continuous level y=5. Mirrors clicking an X mark to prune a point.
+  (let ((mock (make-cador)) (prev "0,0") (enames '()))
+    (dolist (x '("10,0" "25,0" "40,0"))
+      (clautolisp.autolisp-host:host-command mock (list "._line" prev x ""))
+      (push (clautolisp.autolisp-host:host-entlast mock) enames)
+      (setq prev x))
+    (clautolisp.autolisp-host:host-command
+     mock (append '("._qdim") (nreverse enames) (list "" "_Edit" "10,0" "_eXit" "_Continuous" "0,5")))
+    (let ((rows (%ct-qdim-dim-rows mock)))
+      (is (= (length rows) 2))
+      (destructuring-bind (meas y x13 x14) (first rows)               ; (25,40) meas 15
+        (is (< (abs (- meas 15.0d0)) 1d-6)) (is (< (abs (- y 5.0d0)) 1d-6))
+        (is (< (abs (- (min x13 x14) 25.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 40.0d0)) 1d-6)))
+      (destructuring-bind (meas y x13 x14) (second rows)              ; (0,25) meas 25
+        (is (< (abs (- meas 25.0d0)) 1d-6)) (is (< (abs (- y 5.0d0)) 1d-6))
+        (is (< (abs (- (min x13 x14) 0.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 25.0d0)) 1d-6))))))
+
+(test command-qdim-edit-add-inserts-a-new-station
+  ;; QDIM Edit with Add: over one line (stations 0,10), switch to Add sub-mode and pick
+  ;; (25,0) as a new dimension point, eXit, Continuous -> stations 0,10,25 give two dims
+  ;; (0,10) meas 10 and (10,25) meas 15 at y=5. Mirrors adding a dimension point.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command
+       mock (list "._qdim" l1 "" "_Edit" "_Add" "25,0" "_eXit" "_Continuous" "0,5"))
+      (let ((rows (%ct-qdim-dim-rows mock)))
+        (is (= (length rows) 2))
+        (destructuring-bind (meas y x13 x14) (first rows)             ; (0,10) meas 10
+          (is (< (abs (- meas 10.0d0)) 1d-6)) (is (< (abs (- y 5.0d0)) 1d-6))
+          (is (< (abs (- (min x13 x14) 0.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 10.0d0)) 1d-6)))
+        (destructuring-bind (meas y x13 x14) (second rows)            ; (10,25) meas 15
+          (is (< (abs (- meas 15.0d0)) 1d-6)) (is (< (abs (- y 5.0d0)) 1d-6))
+          (is (< (abs (- (min x13 x14) 10.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 25.0d0)) 1d-6)))))))
+
 (test command-qdim-ordinate-marks-each-station
   ;; QDIM Ordinate over the two lines (stations 0, 10, 25): an ordinate dimension at
   ;; each station reading its X coordinate -> three ordinate dimensions 0, 10, 25.

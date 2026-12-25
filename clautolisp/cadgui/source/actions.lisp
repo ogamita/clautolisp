@@ -845,19 +845,26 @@ Reuses cador's %cmd-hatchedit + %take-pick + %take-pattern. The pick must land o
 hatch; _P then the three values restyle it.")
 
 (defparameter +cadgui-qdim-command+
-  (format nil "(progn ~A (progn (setq qdim-lst nil qdim-i 0) (if ss (while (< qdim-i (sslength ss)) (setq qdim-lst (cons (ssname ss qdim-i) qdim-lst) qdim-i (1+ qdim-i)))) (setq qdim-lst (reverse qdim-lst)) (if qdim-lst (progn (initget \"Continuous Staggered Baseline Ordinate Radius Diameter\") (setq qdim-r (getpoint \"Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter] <Continuous>: \")) (if (= (type qdim-r) (quote STR)) (progn (setq qdim-pos (getpoint \"Specify dimension line position: \")) (if qdim-pos (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" qdim-r qdim-pos))))) (if qdim-r (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" qdim-r)))))))))"
+  (format nil "(progn ~A (progn (setq qdim-lst nil qdim-i 0) (if ss (while (< qdim-i (sslength ss)) (setq qdim-lst (cons (ssname ss qdim-i) qdim-lst) qdim-i (1+ qdim-i)))) (setq qdim-lst (reverse qdim-lst)) (if qdim-lst (progn (initget \"Continuous Staggered Baseline Ordinate Radius Diameter Edit\") (setq qdim-r (getpoint \"Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter/Edit] <Continuous>: \")) (cond ((= (type qdim-r) (quote STR)) (if (= qdim-r \"Edit\") (progn (setq qdim-edit nil qdim-sub \"remove\" qdim-go t) (while qdim-go (initget \"Add Remove eXit\") (setq qdim-e (getpoint (if (= qdim-sub \"add\") \"Indicate dimension point to add, or [Remove/eXit] <eXit>: \" \"Indicate dimension point to remove, or [Add/eXit] <eXit>: \"))) (cond ((= (type qdim-e) (quote STR)) (cond ((= qdim-e \"Add\") (setq qdim-sub \"add\" qdim-edit (cons \"Add\" qdim-edit))) ((= qdim-e \"Remove\") (setq qdim-sub \"remove\" qdim-edit (cons \"Remove\" qdim-edit))) (t (setq qdim-go nil)))) (qdim-e (setq qdim-edit (cons qdim-e qdim-edit))) (t (setq qdim-go nil)))) (setq qdim-edit (reverse qdim-edit)) (initget \"Continuous Staggered Baseline Ordinate\") (setq qdim-r2 (getpoint \"Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate] <Continuous>: \")) (if (= (type qdim-r2) (quote STR)) (progn (setq qdim-pos (getpoint \"Specify dimension line position: \")) (if qdim-pos (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" \"Edit\") qdim-edit (list \"eXit\" qdim-r2 qdim-pos))))) (if qdim-r2 (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" \"Edit\") qdim-edit (list \"eXit\" qdim-r2)))))) (progn (setq qdim-pos (getpoint \"Specify dimension line position: \")) (if qdim-pos (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" qdim-r qdim-pos))))))) (qdim-r (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" qdim-r)))))))))"
           +cadgui-select-body+)
   "The :qdim action's AutoLISP: the QDIM (Quick Dimension) command. The interactive
 selection loop (+cadgui-select-body+) builds SS, then SS is expanded to its enames and a
 dimension-line position is read with a leading initget keyword list -- Continuous
-(default) / Staggered / Baseline / Ordinate / Radius / Diameter. The enames, a \"\" ending
-selection, the chosen mode keyword (if any) and the position point are delegated to the
-engine QDIM command (apply command), which dimensions the whole set at once: a series
+(default) / Staggered / Baseline / Ordinate / Radius / Diameter / Edit. The enames, a \"\"
+ending selection, the chosen mode keyword (if any) and the position point are delegated to
+the engine QDIM command (apply command), which dimensions the whole set at once: a series
 (Continuous / Staggered / Baseline / Ordinate) from the selection's stations, or one radial
 dimension per circle/arc (Radius / Diameter). Staggered nests the dimensions, pairing the
 stations centre-outward and stepping each dimension line one DIMDLI further out. Picking a
-point rather than a keyword runs the default Continuous mode. The engine's own datumPoint /
-seTtings modifiers and the interactive Edit mode are reachable by typing QDIM directly.")
+point rather than a keyword runs the default Continuous mode.
+
+Edit runs an interactive add / remove sub-loop over the candidate dimension points before
+dimensioning (as AutoCAD / BricsCAD do): in the default Remove sub-mode a pick drops the
+station nearest it, Add switches to inserting picked points, Remove switches back, and eXit
+(or Enter) ends the sub-loop; a fresh series mode (Continuous the default) and position then
+dimension the surviving points. The edit picks are delegated as the engine's
+QDIM ... Edit <picks> eXit <mode> <pos> token stream. The engine's datumPoint / seTtings
+modifiers are reachable by typing QDIM directly.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."

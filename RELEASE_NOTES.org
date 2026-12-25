@@ -306,6 +306,12 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui QDIM Edit mode* (2.5.269). The =QDIM= command's =Edit= keyword opens an
+  interactive add / remove sub-loop over the candidate dimension points before
+  dimensioning (as AutoCAD / BricsCAD do): Remove (default) drops the point nearest each
+  pick, Add inserts picked points, eXit ends the loop, then a series mode and position
+  dimension the surviving points. Engine support (%qdim-edit-stations) plus two cador tests
+  and a GUI self-test. See the clautolisp user manual, cadgui QDIM section.
 - *cadgui QDIM command, with Staggered* (2.5.268). Typing =QDIM= starts the Quick
   Dimension command in the GUI: the selection loop builds a set, then a dimension-line
   position is read with a mode keyword list -- Continuous (default) / Staggered / Baseline

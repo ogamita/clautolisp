@@ -2341,6 +2341,58 @@ command-line QDIM reproduces non-interactively."
   (dolist (e ents)
     (ignore-errors (%build-radial-dimension host e leader diameter-p))))
 
+(defun %qdim-nearest-station (stations axis-key coord)
+  "The station in STATIONS whose AXIS-KEY coordinate is nearest COORD (NIL if none)."
+  (let ((best nil) (bestd nil))
+    (dolist (s stations best)
+      (let ((d (abs (- (funcall axis-key s) coord))))
+        (when (or (null bestd) (< d bestd))
+          (setf best s bestd d))))))
+
+(defun %qdim-edit-stations (horiz stations tokens)
+  "Run the QDIM Edit sub-loop over TOKENS, returning (values EDITED-STATIONS REMAINING-TOKENS).
+Mirrors AutoCAD / BricsCAD QDIM Edit, which shows the candidate dimension points as X marks
+and lets you prune or extend them before dimensioning. Starting in Remove mode, a point token
+removes the station nearest it along the dominant axis (clicking an X mark); Add switches to
+add mode, where a point token inserts that point as a new station; Remove switches back; eXit
+(or an empty / absent token) ends the sub-loop. The edited set is re-sorted and de-duplicated
+along the axis, so the series mode read next dimensions exactly the surviving points."
+  (let ((axis-key (if horiz #'first #'second))
+        (edited (copy-list stations))
+        (submode :remove))
+    (loop
+      (let ((tok (first tokens)))
+        (cond
+          ((or (null tok) (and (stringp tok) (string= tok "")))
+           (when tok (setf tokens (rest tokens)))
+           (return))
+          ((%command-token-point tok)
+           (let* ((pt (%xy (%command-token-point tok)))
+                  (coord (funcall axis-key pt)))
+             (ecase submode
+               (:remove (let ((victim (%qdim-nearest-station edited axis-key coord)))
+                          (when victim
+                            (setf edited (remove victim edited :test #'equal :count 1)))))
+               (:add (push pt edited)))
+             (setf tokens (rest tokens))))
+          ((%command-option-p tok "a" "add")    (setf submode :add    tokens (rest tokens)))
+          ((%command-option-p tok "r" "remove") (setf submode :remove tokens (rest tokens)))
+          ((%command-option-p tok "x" "exit")   (setf tokens (rest tokens)) (return))
+          ;; an unrecognised keyword (the series mode) leaves Edit WITHOUT consuming it
+          (t (return)))))
+    (values (%qdim-stations edited axis-key) tokens)))
+
+(defun %qdim-build-series (host mode horiz stations pos datum)
+  "Build the linear QDIM series MODE over STATIONS with the dimension line through POS.
+Shared by the plain series path and the Edit path (which passes the edited station set)."
+  (when (and stations (member mode '(:continuous :baseline :ordinate :staggered)))
+    (let ((p (%xy pos)))
+      (ecase mode
+        (:continuous (%qdim-continuous host horiz stations p))
+        (:baseline   (%qdim-baseline host horiz stations p))
+        (:staggered  (%qdim-staggered host horiz stations p))
+        (:ordinate   (%qdim-ordinate host horiz stations p datum))))))
+
 (defun %cmd-qdim (host tokens)
   "QDIM: quick dimension a selection set. Select geometry (one or more picks ended by an
 empty token), an optional mode keyword (Continuous the default), then a dimension-line
@@ -2363,17 +2415,18 @@ DIMDLI apart), Ordinate 0/10/25, and two circles r5/r3 give Radius 5+3, Diameter
 Staggered is now implemented too (%qdim-staggered), its centre-outward pairing + DIMDLI
 step characterised on AutoCAD 2022 (QDIM _Staggered over 2/4/6 stations, 2026-12-25):
 BricsCAD V26 cannot drive any chaining mode non-interactively, so AutoCAD is the normative
-reference. The Edit mode (interactive add / remove of series points) stays deferred to the
-cadgui layer.
+reference.
+
+  Edit        prune / extend the candidate stations before dimensioning (see
+              %qdim-edit-stations), then a fresh series mode + position dimension the
+              surviving points.
 
 Two modifier keywords are consumed before the series mode (probed on both vendors,
 20261222T103418Z / 20261222T103610Z): datumPoint <pt> sets the ordinate datum (the
 origin an Ordinate series measures from -- AutoCAD-drivable, _datumPoint then _Ordinate);
 seTtings <priority> is the associative snap priority (Endpoint / Intersection) -- cador
 snaps to endpoints, so the keyword is accepted and consumed, Intersection not yet
-modelled. The Edit mode (interactive add / remove of series points, confirmed on both
-vendors) stays deferred to the cadgui layer; the :edit token consumes a position and
-builds nothing. Only axis-aligned runs are exercised -- a diagonal run would need aligned
+modelled. Only axis-aligned runs are exercised -- a diagonal run would need aligned
 dimensions (SPEC-UNCERTAIN)."
   (let ((ents '()))
     ;; selection set: picks until an empty / absent token
@@ -2411,23 +2464,33 @@ dimensions (SPEC-UNCERTAIN)."
              (keyword-p (and ktok (not (%command-token-point ktok))))
              (mode (if keyword-p (%qdim-mode ktok) :continuous)))
         (when keyword-p (setf tokens (rest tokens)))
-        (let ((pos (%command-token-point (first tokens))))
-          (when pos (setf tokens (rest tokens)))
-          (when pos
-            (case mode
-              ((:radius :diameter)
-               (%qdim-radial host (reverse ents) (%xy pos) (eq mode :diameter)))
-              ((:continuous :baseline :ordinate :staggered)
-               (multiple-value-bind (horiz stations) (%qdim-axis-stations host ents)
-                 (when stations
-                   (let ((p (%xy pos)))
-                     (ecase mode
-                       (:continuous (%qdim-continuous host horiz stations p))
-                       (:baseline   (%qdim-baseline host horiz stations p))
-                       (:staggered  (%qdim-staggered host horiz stations p))
-                       (:ordinate   (%qdim-ordinate host horiz stations p datum)))))))
-              ;; :edit / NIL -> interactive / unrecognised -> no-op
-              (t nil)))))))
+        (if (eq mode :edit)
+            ;; Edit: prune / extend the candidate stations, then read a FRESH series mode
+            ;; (Continuous the default) and the dimension-line position, dimensioning the
+            ;; surviving points. The station set is the one QDIM would use for a linear series.
+            (multiple-value-bind (horiz stations) (%qdim-axis-stations host ents)
+              (multiple-value-bind (edited rest-tokens)
+                  (%qdim-edit-stations horiz stations tokens)
+                (setf tokens rest-tokens)
+                (let* ((k2 (first tokens))
+                       (kw2-p (and k2 (not (%command-token-point k2))))
+                       (mode2 (if kw2-p (%qdim-mode k2) :continuous)))
+                  (when kw2-p (setf tokens (rest tokens)))
+                  (let ((pos (%command-token-point (first tokens))))
+                    (when pos (setf tokens (rest tokens)))
+                    (when pos
+                      (%qdim-build-series host mode2 horiz edited pos datum))))))
+            (let ((pos (%command-token-point (first tokens))))
+              (when pos (setf tokens (rest tokens)))
+              (when pos
+                (case mode
+                  ((:radius :diameter)
+                   (%qdim-radial host (reverse ents) (%xy pos) (eq mode :diameter)))
+                  ((:continuous :baseline :ordinate :staggered)
+                   (multiple-value-bind (horiz stations) (%qdim-axis-stations host ents)
+                     (%qdim-build-series host mode horiz stations pos datum)))
+                  ;; NIL / unrecognised -> no-op
+                  (t nil))))))))
   tokens)
 
 ;;; --- dimension regeneration: DIMREGEN / DIMASSOC / DIM Update ---------------

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: feat-cadgui-interactive-dim-command -- the DIM / QDIM interactive dimensioning pick loop
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-interactive-ux-pass1
@@ -547,3 +547,31 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   the commit, as for 2.5.265..2.5.267. STILL OPEN on slice 5: only the interactive QDIM Edit
   mode (add / remove series points) remains -- an interactive-pick-loop feature on top of the
   now-built QDIM command. STATUS stays NEXT (for the QDIM Edit remainder).
+
+* Resolved (2026-12-25, clautolisp 2.5.269) -- DONE
+
+The last slice-5 item, the interactive QDIM Edit mode, is implemented, which closes this
+issue: every DIM / QDIM interactive-dimensioning feature split out of
+[[deferred-dim-star-mutation-commands]] has shipped.
+
+- Engine (cador): %qdim-edit-stations runs the Edit sub-loop -- Remove (default) drops the
+  station nearest a pick, Add inserts picked points, eXit ends it; the edited set is re-sorted
+  and de-duplicated, and %cmd-qdim then reads a fresh series mode + position (via the shared
+  %qdim-build-series) to dimension the surviving points. Two cador tests cover remove-nearest
+  and add (command-qdim-edit-remove-drops-the-nearest-station, -edit-add-inserts-a-new-station).
+- GUI (cadgui): +cadgui-qdim-command+ gained the Edit branch -- an interactive add / remove
+  getpoint sub-loop (initget Add/Remove/eXit) that collects the edit picks and delegates them
+  to the engine as the QDIM ... Edit <picks> eXit <mode> <pos> token stream. Shell self-test
+  CADGUI_MDI_QDIMEDIT (qdimedit golden row) drives the whole GUI Edit path headless.
+- Docs: clautolisp user manual (cadgui QDIM Edit paragraph), AutoLISP Spec QDIM clautolisp note
+  (Edit now implemented; spec doc 0.14.51 -> 0.14.52), RELEASE_NOTES.
+
+The full slice-5 DIM/QDIM surface now implemented: general DIM interactive pick loop with
+inferred type, two-point empty-space start, per-object type-override keywords and Jogged;
+QDIM Continuous / Staggered / Baseline / Ordinate / Radius / Diameter / datumPoint / seTtings
+and now Edit. Verified on poseidon: cador 116453/116453, cadgui ASDF 774/774, qdimedit gate
+PASS, offscreen self-test suite 23/23 (0 regressions); thalassa cross-platform run follows the
+commit, as for 2.5.265..2.5.268.
+
+No new deferred work: the DIM/QDIM slice is complete. (Dimension associativity / DIMSTYLE /
+DIMEDIT text-rotation remain their own separate issues, not part of this one.)

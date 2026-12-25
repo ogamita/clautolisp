@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.51
+#+VERSION: 0.14.52
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.51*.
+The current document version is *0.14.52*.
 
 Any modification of this document must increment its version number.
 
@@ -147919,7 +147919,7 @@ dimension
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: implemented for the non-interactive series and radial modes (Continuous, Staggered, Baseline, Ordinate, Radius, Diameter) plus the datumPoint and seTtings modifiers; the interactive Edit mode is deferred.
+- clautolisp: implemented for the series and radial modes (Continuous, Staggered, Baseline, Ordinate, Radius, Diameter), the Edit add / remove mode, and the datumPoint and seTtings modifiers.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
@@ -147936,10 +147936,13 @@ geometry; Ordinate marks each station's coordinate; Radius / Diameter make one r
 dimension per circle or arc. datumPoint sets the Ordinate origin and seTtings is accepted
 (clautolisp snaps to endpoints; the Intersection priority is not yet modelled). The Staggered
 nesting + offset rule was characterised on AutoCAD 2022 (the normative reference; BricsCAD's
-command-line QDIM cannot drive the chaining modes non-interactively). The interactive Edit
-mode (add / remove series points) is deferred. In the cadgui GUI the QDIM command runs the
-interactive selection loop, then a dimension-line position is read with the mode keyword list.
-Support tier: implemented (series + radial modes); Edit deferred.
+command-line QDIM cannot drive the chaining modes non-interactively). Edit prunes or extends
+the candidate dimension points before dimensioning: in the default Remove sub-mode a pick drops
+the station nearest it, Add inserts picked points, Remove switches back, and eXit ends the
+sub-loop, after which a fresh series mode and position dimension the surviving points. In the
+cadgui GUI the QDIM command runs the interactive selection loop, then a dimension-line position
+is read with the mode keyword list (Edit included, with its own add / remove sub-loop).
+Support tier: implemented (series + radial modes, Edit).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-1FB628B7-C2AF-4B6D-B83E-20ADDD70614D.htm

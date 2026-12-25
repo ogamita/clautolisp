@@ -3998,6 +3998,63 @@ static int run_mdi_live(const std::string &grabPrefix) {
         return app.exec();
     }
 
+    // Headless QDIM Edit self-test (CADGUI_MDI_QDIMEDIT, feat-cadgui-interactive-dim-command
+    // slice 5, the last item): draw three end-to-end lines (stations 0,10,25,40), run :qdim,
+    // select ALL, choose Edit, pick near x=10 to remove that station (default Remove sub-mode),
+    // eXit, then Continuous + place. The surviving 0,25,40 are dimensioned -> the primitive
+    // count grows past the three source lines, so the GUI Edit path (select -> Edit sub-loop ->
+    // remove pick -> eXit -> series mode -> apply-command) drove the engine end to end. The
+    // exact edited geometry (which station drops, the resulting measurements) is asserted by the
+    // cador command-qdim-edit-remove / -add tests.
+    if (std::getenv("CADGUI_MDI_QDIMEDIT")) {
+        static int s = 0;
+        static size_t pb = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            MdiCanvas *cv = g_mdiwins[0]->canvas;
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  cv->feedPoint(0, 0); break;
+              case 5:  cv->feedPoint(10, 0); break;            // line 1: (0,0)-(10,0)
+              case 7:  line(0); break;
+              case 9:  cv->feedPoint(10, 0); break;
+              case 11: cv->feedPoint(25, 0); break;            // line 2: (10,0)-(25,0)
+              case 13: line(0); break;
+              case 15: cv->feedPoint(25, 0); break;
+              case 17: cv->feedPoint(40, 0); break;            // line 3: (25,0)-(40,0)
+              case 19:
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pb = g_mdidocs[0]->prims.size(); }
+                  g_docInCommand[0].store(true);
+                  eval_str("(clautolisp.cadgui:cadgui-workspace-invoke-action "
+                           "*mdi-ws* (aref *mdi-docs* 0) :qdim)"); break;   // parks on select
+              case 22: cv->feedLine("ALL"); break;             // select all four stations' lines
+              case 24: cv->feedLine(""); break;                // end the selection
+              case 26: cv->feedLine("Edit"); break;            // enter the Edit sub-loop
+              case 28: cv->feedPoint(10, 0); break;            // remove the station nearest x=10
+              case 30: cv->feedLine("eXit"); break;            // leave Edit
+              case 32: cv->feedLine("Continuous"); break;      // the series mode (getpoint keyword)
+              case 34: cv->feedPoint(0, 5); break;             // the dimension-line position
+              case 42: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa > pb);                       // dimensions over the edited set
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi qdimedit primsBefore=%zu primsAfter=%zu "
+                      "(want after>before, QDIM Edit pruned a station and dimensioned the rest) => %s\n",
+                      pb, pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
     // Headless typed-keyword selection self-test (CADGUI_MDI_SELALL, slice 3f):
     // draw two lines in doc A, run ERASE (opening the object-selection loop), then
     // feed the typed keyword "ALL" + Enter. ALL maps to ssget "_X" and selects

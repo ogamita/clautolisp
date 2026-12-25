@@ -2121,6 +2121,15 @@ extent) and stepping each dimension line one ~DIMDLI~ further from the geometry;
 radial dimension per circle or arc. Type the mode keyword (or its highlighted
 letters) at the position prompt, or pick a point directly to use ~Continuous~.
 
+The ~Edit~ keyword opens an add / remove sub-loop over the candidate dimension
+points before dimensioning, as AutoCAD and BricsCAD do. In the default ~Remove~
+sub-mode, each pick drops the dimension point nearest it; ~Add~ switches to
+inserting the points you pick; ~Remove~ switches back; and ~eXit~ (or Enter)
+ends the sub-loop. After ~eXit~ you choose a series mode (~Continuous~ the
+default) and the dimension-line position, and only the surviving points are
+dimensioned -- so you can prune the points QDIM would otherwise use, or add
+ones it missed.
+
 *Selecting and editing with grips.* With no command running, the cadgui
 canvas supports noun-first (pick-first) selection and hot-grip editing, as
 AutoCAD and BricsCAD do:
