@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.154 / alfe 2.6.154 /
-read-autolisp 2.6.154). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.155 / alfe 2.6.155 /
+read-autolisp 2.6.155). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1152,6 +1152,13 @@ ACET-SS-SORT), tables and dictionaries (ACET-TABLE-NAME-LIST, ACET-DICT-ENAME), 
 (ACET-INSERT-ATTRIB-GET), polylines (ACET-GEOM-VERTEX-LIST), system variables (ACET-SYSVAR-SET) and coordinate systems
 (ACET-UCS-SET). CHPROP takes =_bylayer=, =_byblock= and =_default= for the linetype and the lineweight; it wrote =_bylayer= as the
 name of the linetype. ENTMOD with a visibility of 0 takes the group 60 away.
+
+*2.6.155*: the VLAX-CURVE functions give points of the world for circles, arcs and polylines in any plane; they gave them in the
+plane of the object. vlax-curve-getClosestPointToProjection works along any direction. 26 more functions of the Express Tools:
+extended data (ACET-XDATA-SET, ACET-XDATA-GET), groups (ACET-GROUP-MAKE-ANON), texts (ACET-TJUST, ACET-TEXT2MTEXT), the view
+(ACET-SS-ZOOM-EXTENTS), viewports (ACET-VIEWPORT-LOCK-SET) and saved variables (ACET-SETVAR, ACET-GETVAR). Under the BricsCAD
+dialects ENTMAKE and ENTMOD given both a colour number and a true colour keep the last one, and the number is the nearest to the
+true colour. TBLSEARCH gives an anonymous block its number (=*U0=, not =*U=).
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

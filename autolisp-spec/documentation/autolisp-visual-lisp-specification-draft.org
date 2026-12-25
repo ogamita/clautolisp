@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.54
+#+VERSION: 0.14.55
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -78298,7 +78298,7 @@ Express Tools Function
 Returns the geometric extents of the given object.
 
 *** Return Values
-Measured on BricsCAD V26 (macOS), 2026-12-25. nil is an error.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil gives a box with nothing in it, ((1e80 1e80 1e80) (-1e80 -1e80 -1e80)).
 #+begin_example
 (acet-ent-geomextents ci) => ((2.0 2.0 0.0) (8.0 8.0 0.0))
 #+end_example
@@ -92912,7 +92912,7 @@ Arguments are described in the vendor page; see Source Notes.
 Create a new anonymous block from selectionset ss, using specified block name blockname. If blockname is NIL, a new block name is automatically determined.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The name of the block, *U with a number; the objects stay. A name given is an error there.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -92944,7 +92944,10 @@ Arguments are described in the vendor page; see Source Notes.
 Purges the specified block blockname from the drawing.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument).
+#+begin_example
+(acet-block-purge xn) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93242,7 +93245,7 @@ BricsCAD ExpressTools API Function
 Returns the entity name of the active viewport, when actually in a PaperSpace layout, NIL when in modelspace layout ("Model"), or when no active viewport is present.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93451,7 +93454,12 @@ Arguments are described in the vendor page; see Source Notes.
 This function updates and completes the given entity definition list with default entries for layer, color, lineweight and linetype.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The groups 6, 62 and 370 that are missing come after the 8, or the 370 after the 62; nothing without either of these.
+#+begin_example
+(acet-elist-add-defaults '((8 . "XA"))) => ((8 . "XA") (6 . "ByLayer") (62 . 256) (370 . -1))
+(acet-elist-add-defaults '((0 . "LINE") (8 . "XA"))) => ((0 . "LINE") (8 . "XA") (6 . "ByLayer") (62 . 256) (370 . -1))
+(acet-elist-add-defaults '((0 . "LINE") (62 . 3))) => ((0 . "LINE") (62 . 3) (370 . -1))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94172,7 +94180,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list with entity properties, as sequence of ("_layer" <layername> "_color" ...); this sequence can directly be used by (command); object can be an entity name (ENAME) or an (entget) list
 
 *** Return Values
-Measured on BricsCAD V26 (macOS), 2026-12-25.
+Measured on BricsCAD V26 (macOS), 2026-12-25. What the entity lists stays as it is: the colour 0, the lineweight 30.
 #+begin_example
 (acet-general-props-get li) => ("_layer" "XA" "_color" 1 "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
 (acet-general-props-get ar) => ("_layer" "0" "_color" "_bylayer" "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
@@ -95044,7 +95052,7 @@ BricsCAD ExpressTools API Function
 Returns the pixel size in dwg units.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. VIEWSIZE divided by the height of SCREENSIZE.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95610,7 +95618,7 @@ BricsCAD ExpressTools API Function
 Returns a list of the 2 extent points for current screen area, transformed into current UCS.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95671,7 +95679,11 @@ Arguments are described in the vendor page; see Source Notes.
 Verifies whether all points in pntlist are visible on screen - in this case, the function returns NIL; otherwise it returns a list of 2 point, suitable for Zoom/Window to ensure all points in pntlist are visible.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The corners of the box around the view and the points.
+#+begin_example
+(acet-geom-zoom-for-select '((1.0 1.0 0.0) (2.0 2.0 0.0))) => nil
+(acet-geom-zoom-for-select nil) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95764,7 +95776,12 @@ Arguments are described in the vendor page; see Source Notes.
 Loads custom variables from several storage places. varlist is a list of '(var1 saveMode var2 saveMode ...); saveMode can be a combination (bitflags) of : 1 = dictionary 2 = registry 4 = environment; if saveMode is NIL, the variable with its value is loaded from dictionary and registry
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The first value found.
+#+begin_example
+(acet-getvar '("XA1" 1 "XA2" 1)) => "one"
+(acet-getvar '("XA1" 1)) => "one"
+(acet-getvar '("XNONE" 1)) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95796,7 +95813,10 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a new anonymous group (*Ann named), using the entity list enamelist with optional description text, if description is not NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T.
+#+begin_example
+(acet-group-make-anon (list ar) "d2") => T
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95828,7 +95848,10 @@ Arguments are described in the vendor page; see Source Notes.
 Sets the groups specified in groupenames as "selectable".
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T. The groups are given as entity names; a name is an error.
+#+begin_example
+(acet-groups-sel (list (acet-dict-ename "ACAD_GROUP" "*A1"))) => T
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95857,7 +95880,7 @@ BricsCAD ExpressTools API Function
 Sets all groups to be "unselectable".
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The entity names of the groups that were selectable.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96086,7 +96109,7 @@ BricsCAD ExpressTools API Function
 This function unlocks all layers in the drawing. Returns a list of those layers (strings), which were locked before.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. One string, the names with commas between them, against the description; nil when no layer was locked.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97008,7 +97031,11 @@ BricsCAD ExpressTools API Function
 Sets the CMDECHO system variable : if val is NIL : 1 is used for any other value, 0 is used
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The value set.
+#+begin_example
+(acet-set-cmdecho nil) => 1
+(acet-set-cmdecho T) => 0
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97040,7 +97067,11 @@ Arguments are described in the vendor page; see Source Notes.
 Saves custom variables with their values to several storage places. varlist is a list of '(var1 var2 saveMode var2 val2 saveMode ...); saveMode can be a combination (bitflags) of : 1 = dictionary 2 = registry 4 = environment; if saveMode is NIL, the variable with its value is stored in dictionary and registry
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T.
+#+begin_example
+(acet-setvar '("XA1" "one" 1 "XA2" 2 1)) => T
+(acet-setvar '("XA3" "three" 1)) => T
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97441,7 +97472,7 @@ Arguments are described in the vendor page; see Source Notes.
 Redraws all entities contained in selectionset ss, using mode; mode argument is the same as used with (redraw) function : 1 show entity 2 hide entity 3 highlight entity 4 unhighlight entity If mode argument is NIL, mode 1 is used.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument).
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97729,7 +97760,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function zooms the display to the extents of given selectionset ss (scaled by factor 1.05). Returns a list (ptMin ptMax) specifying the extents used for zooming.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The corners of the box, in the world.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98188,7 +98219,12 @@ Arguments are described in the vendor page; see Source Notes.
 Purges the entry object from specified symbol table table, flagis actually ignored.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T always; nothing was purged there. clautolisp purges.
+#+begin_example
+(acet-table-purge "layer" "0" nil) => T
+(acet-table-purge "block" "XB" nil) => T
+(acet-table-purge "nosuch" "XA" T) => T
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98287,7 +98323,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a MText entity from given Text, AttDef or Attribute entity; the original entity is not deleted. Returns the ENAME of created MText entity, or NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Its upper left corner is that of the text; the width is 0.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98319,7 +98355,7 @@ Arguments are described in the vendor page; see Source Notes.
 This functions sets each text, mtext, attribute and derived entity in ss to the text justification; the justification string must be one of those as returned by (acet-tjust-keyword). Return the number of changes entities.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The number of the texts, which stay where they are; what is no text is an error, after the texts before it have changed. ALIGNED and FIT leave the second point at 0,0,0 there, which spoils the text; clautolisp puts it at the end of the line.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99123,7 +99159,12 @@ Arguments are described in the vendor page; see Source Notes.
 Loads a custom variables from several storage places as specified by savemode. saveMode can be a combination (bitflags) of : 1 = dictionary 2 = registry 4 = environment; if saveMode is NIL, the variable with its value is loaded from dictionary and registry (saveMode = 3); if the variable is successfully retrieved from one place, the other potential storage places are not examined (if savemode specifies more than 1 place).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Only the mode 1 was measured.
+#+begin_example
+(acet-var-getvar "XV2" 1) => nil
+(acet-var-getvar "XV3" 1) => 2.5
+(acet-var-getvar "xvar" 1) => "val"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99155,7 +99196,12 @@ Arguments are described in the vendor page; see Source Notes.
 Saves a custom variable varname with value varval to several storage places as specified by savemode. saveMode can be a combination (bitflags) of : 1 = dictionary 2 = registry 4 = environment; if saveMode is NIL, the variable with its value is stored in dictionary and registry
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T, or nil for what is no string or number, which is not saved. The variables of the drawing are in the dictionary BNS_VARIABLES; their names have no case. Only the mode 1 was measured.
+#+begin_example
+(acet-var-setvar "XV2" '(1 2.5 "a") 1) => nil
+(acet-var-setvar "XV3" 2.5 1) => T
+(acet-var-setvar "XVAR" nil 1) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99187,7 +99233,10 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list of viewport-frozen layers (strings) for the viewport specified by vpename. If vpename is not the ename of a modelspace viewport, or if no layers are viewport-frozen, NIL is returned.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil there for a viewport with frozen layers; clautolisp gives them.
+#+begin_example
+(acet-viewport-frozen-layer-list (acet-currentviewport-ename)) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99219,7 +99268,7 @@ Arguments are described in the vendor page; see Source Notes.
 Locks or Unlocks the viewport specified by vpename; setlocked is NIL to unlock, any other value locks the viewport. Returns vpename when locking status was changed, or NIL when the viewport is already in desired mode.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. There the viewport is not locked; clautolisp does what is described.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99248,7 +99297,7 @@ BricsCAD ExpressTools API Function
 Returns the pickable modelspace viewport as list (id msg); if there is no pickable modelspace viewport, id is NIL, and msg contains an error message; otherwise, id is a valid viewport ID number, and msg will be NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. (2 nil) in the model too.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99312,7 +99361,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of XData attached to an entity. The xkeylist argument list must have the format : (ename AppId dataKey).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The value of the key, or nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99344,7 +99393,7 @@ Arguments are described in the vendor page; see Source Notes.
 Assigns XData to an entity; The xkeylist argument list must have the format : (ename AppId dataList), where dataList must use the format (dataKey dataVal dxfKey); dataKey is a application provided key string dataVal is the isp data value to be stored dxfKey is the XData DXF group code appropriate for the dataVal (the DXF group code >= 1000)
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The extended data of the application: { KEY VALUE } for each key, in the order they came.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99626,7 +99675,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of definition points for the specified polyline. polyline (ename or vla-object) the polyline entity, as classic ENAME or VLA-Object; must be 2d/3d/Lightweight polyline (ACDB2DPOLYLINE ACDB3DPOLYLINE ACDBPOLYLINE) bulgePoints (integer) the number of points used to rasterise a bulge segment
 
 *** Return Values
-Measured on BricsCAD V26 (macOS), 2026-12-25.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The first point of a closed polyline is not given again.
 
 *** Availability
 - AutoCAD 2026: not documented.

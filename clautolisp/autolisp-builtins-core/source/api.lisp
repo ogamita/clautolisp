@@ -10820,6 +10820,43 @@ list on both products; AutoCAD refuses one that ends before a second point."
      "~A expects a 2D or 3D point, got ~S." operator-name pt))
   pt)
 
+(defvar *curve-axes* nil
+  "The axes (X Y Z) of the plane of the curve the operator is about, or NIL when it is that of the world.")
+
+(defun %curve-axes (object curve)
+  "The axes of the plane in which the descriptor CURVE of OBJECT gives its points."
+  (when (member (clautolisp.autolisp-host:curve-type curve) '(:circle :arc :polyline))
+    (let ((normal (cdr (assoc 210 (builtin-entget (%curve-ename object "VLAX-CURVE"))))))
+      (when (and normal (not (every #'= normal '(0 0 1))))
+        (append (%normal-axes normal) (list normal))))))
+
+(defun %nearest-of-curve-seen (curve point direction)
+  "The point of CURVE nearest to POINT as seen along the unit vector DIRECTION; of two, the one nearest in space
+(BricsCAD V26: probe-curve-planes.lsp)."
+  (let* ((from (clautolisp.autolisp-host:curve-start-param curve)) (to (clautolisp.autolisp-host:curve-end-param curve))
+         (point (if (cddr point) point (append point (list 0d0))))
+         (steps (if (and from to) (* 64 (max 4 (min 2000 (ceiling (- to from))))) 0)) (best nil) (best-seen nil) (best-far nil))
+    (labels ((at (p) (clautolisp.autolisp-host:curve-point-at-param curve (max from (min to p))))
+             (away (p) (mapcar #'- (at p) point))
+             (square (v) (reduce #'+ (mapcar #'* v v)))
+             (seen (p) (let ((v (away p))) (- (square v) (expt (reduce #'+ (mapcar #'* v direction)) 2))))
+             (narrow (a b)
+               (loop repeat 100 for third = (/ (- b a) 3)
+                     do (if (< (seen (+ a third)) (seen (- b third))) (setf b (- b third)) (setf a (+ a third))))
+               (/ (+ a b) 2))
+             (try (p)
+               (let ((seen (seen p)) (far (square (away p))))
+                 (when (or (null best) (< seen (- best-seen 1d-9)) (and (< seen (+ best-seen 1d-9)) (< far best-far)))
+                   (setf best p best-seen seen best-far far)))))
+      (when (plusp steps)
+        (let ((step (/ (- to from) steps)))
+          (try from)
+          (loop for i from 1 below steps for p = (+ from (* i step))
+                when (and (<= (seen p) (seen (- p step))) (<= (seen p) (seen (+ p step))))
+                  do (try (narrow (- p step) (+ p step))))
+          (try to)
+          (at best))))))
+
 (defmacro %def-curve-op (name (curve-var &rest extra) &body body)
   "Define a vlax-curve-* builtin whose BODY computes a value from the
 parsed descriptor (bound to CURVE-VAR), returning nil when the entity is
@@ -10829,62 +10866,76 @@ not an analytically-supported curve."
        (let ((,c (%curve ,curve-var ',(let ((string (string name)))
                                         (subseq string (length "BUILTIN-"))))))
          (if (null ,c) nil
-             (let ((,curve-var ,c)) ,@body))))))
+             (let ((*curve-axes* (%curve-axes ,curve-var ,c)) (,curve-var ,c)) ,@body))))))
 
 (defun %list->al-point (p) (and p (mapcar (lambda (x) (coerce x 'double-float)) p)))
 (defun %curve-real (x name) (coerce (require-number x name) 'double-float))
 
+(defun %curve-result (point)
+  "POINT, or a direction, of the curve in the world."
+  (%list->al-point (if (and point *curve-axes*)
+                       (destructuring-bind (x y z) *curve-axes* (%ocs->wcs point x y z))
+                       point)))
+
+(defun %curve-argument (point name)
+  "POINT, or a direction, in the plane of the curve."
+  (let ((point (%curve-point-arg point name)))
+    (if *curve-axes*
+        (mapcar (lambda (axis) (reduce #'+ (mapcar #'* axis (if (cddr point) point (append point (list 0d0)))))) *curve-axes*)
+        point)))
+
 (%def-curve-op builtin-vlax-curve-getstartpoint (curve)
-  (%list->al-point (clautolisp.autolisp-host:curve-start-point curve)))
+  (%curve-result (clautolisp.autolisp-host:curve-start-point curve)))
 (%def-curve-op builtin-vlax-curve-getendpoint (curve)
-  (%list->al-point (clautolisp.autolisp-host:curve-end-point curve)))
+  (%curve-result (clautolisp.autolisp-host:curve-end-point curve)))
 (%def-curve-op builtin-vlax-curve-getstartparam (curve)
   (clautolisp.autolisp-host:curve-start-param curve))
 (%def-curve-op builtin-vlax-curve-getendparam (curve)
   (clautolisp.autolisp-host:curve-end-param curve))
 (%def-curve-op builtin-vlax-curve-getpointatparam (curve p)
-  (%list->al-point (clautolisp.autolisp-host:curve-point-at-param
+  (%curve-result (clautolisp.autolisp-host:curve-point-at-param
                     curve (%curve-real p 'vlax-curve-getpointatparam))))
 (%def-curve-op builtin-vlax-curve-getpointatdist (curve d)
-  (%list->al-point (clautolisp.autolisp-host:curve-point-at-dist
+  (%curve-result (clautolisp.autolisp-host:curve-point-at-dist
                     curve (%curve-real d 'vlax-curve-getpointatdist))))
 (%def-curve-op builtin-vlax-curve-getparamatpoint (curve pt)
   (clautolisp.autolisp-host:curve-param-at-point
-   curve (%curve-point-arg pt 'vlax-curve-getparamatpoint)))
+   curve (%curve-argument pt 'vlax-curve-getparamatpoint)))
 (%def-curve-op builtin-vlax-curve-getdistatparam (curve p)
   (clautolisp.autolisp-host:curve-dist-at-param
    curve (%curve-real p 'vlax-curve-getdistatparam)))
 (%def-curve-op builtin-vlax-curve-getdistatpoint (curve pt)
   (clautolisp.autolisp-host:curve-dist-at-point
-   curve (%curve-point-arg pt 'vlax-curve-getdistatpoint)))
+   curve (%curve-argument pt 'vlax-curve-getdistatpoint)))
 (%def-curve-op builtin-vlax-curve-getparamatdist (curve d)
   (clautolisp.autolisp-host:curve-param-at-dist
    curve (%curve-real d 'vlax-curve-getparamatdist)))
 (%def-curve-op builtin-vlax-curve-getfirstderiv (curve p)
-  (%list->al-point (clautolisp.autolisp-host:curve-first-deriv
+  (%curve-result (clautolisp.autolisp-host:curve-first-deriv
                     curve (%curve-real p 'vlax-curve-getfirstderiv))))
 (%def-curve-op builtin-vlax-curve-getsecondderiv (curve p)
-  (%list->al-point (clautolisp.autolisp-host:curve-second-deriv
+  (%curve-result (clautolisp.autolisp-host:curve-second-deriv
                     curve (%curve-real p 'vlax-curve-getsecondderiv))))
 (%def-curve-op builtin-vlax-curve-getclosestpointto (curve pt &optional extend)
-  (%list->al-point (clautolisp.autolisp-host:curve-closest-point
-                    curve (%curve-point-arg pt 'vlax-curve-getclosestpointto)
+  (%curve-result (clautolisp.autolisp-host:curve-closest-point
+                    curve (%curve-argument pt 'vlax-curve-getclosestpointto)
                     (and extend t))))
 (%def-curve-op builtin-vlax-curve-getclosestpointtoprojection (curve pt normal &optional extend)
   ;; An ellipse or a spline: the nearest point seen along NORMAL (measured).
-  ;; SPEC-UNCERTAIN: for the others only the planar (normal ~ Z) case is supported, where
-  ;; projection is the identity and this reduces to getclosestpointto;
-  ;; a general oblique projection returns nil rather than wrong geometry.
-  (%curve-point-arg pt 'vlax-curve-getclosestpointtoprojection)
-  (%curve-point-arg normal 'vlax-curve-getclosestpointtoprojection)
-  (let* ((n (mapcar (lambda (x) (coerce x 'double-float)) normal))
+  ;; Along the normal of its plane it is getclosestpointto; along another direction the nearest of
+  ;; the curve seen so, but not of its extension (nil).
+  (let* ((pt (%curve-argument pt 'vlax-curve-getclosestpointtoprojection))
+         (n (mapcar (lambda (x) (coerce x 'double-float))
+                    (%curve-argument normal 'vlax-curve-getclosestpointtoprojection)))
          (len (sqrt (reduce #'+ (mapcar #'* n n)))))
     (cond ((and (plusp len) (eq :smooth (clautolisp.autolisp-host:curve-type curve)))
-           (%list->al-point (clautolisp.autolisp-host:curve-closest-point-seen
+           (%curve-result (clautolisp.autolisp-host:curve-closest-point-seen
                              curve pt n (and extend t))))
           ((and (plusp len) (> (abs (/ (or (third n) 0.0d0) len)) 0.999d0))
-           (%list->al-point (clautolisp.autolisp-host:curve-closest-point
-                             curve pt (and extend t)))))))
+           (%curve-result (clautolisp.autolisp-host:curve-closest-point
+                             curve pt (and extend t))))
+          ((and (plusp len) (not extend))
+           (%curve-result (%nearest-of-curve-seen curve pt (mapcar (lambda (x) (/ x len)) n)))))))
 (%def-curve-op builtin-vlax-curve-getarea (curve)
   (clautolisp.autolisp-host:curve-area curve))
 (%def-curve-op builtin-vlax-curve-getperimeter (curve)
@@ -14962,10 +15013,10 @@ AutoCAD 2025."
  "ACET-APPID-DELETE" "ACET-ARXLOAD-OR-BUST"
  "ACET-AUTOLOAD" "ACET-AUTOLOAD2"
  "ACET-AUTOLOADARX" "ACET-BLINK-AND-SHOW-OBJECT" "ACET-BLK-MATCH"
- "ACET-BLKTBL-MATCH" "ACET-BLOCK-MAKE-ANON" "ACET-BLOCK-PURGE"
+ "ACET-BLKTBL-MATCH"
  "ACET-CLEAR-TEMP-GRAPHICS" "ACET-CMD-EXIT" "ACET-COPYM"
- "ACET-COPYTOLAYER" "ACET-CURRENTVIEWPORT-ENAME" "ACET-DCL-LIST-MAKE"
- "ACET-ELIST-ADD-DEFAULTS" "ACET-ENT-CURVEPOINTS"
+ "ACET-COPYTOLAYER" "ACET-DCL-LIST-MAKE"
+ "ACET-ENT-CURVEPOINTS"
  "ACET-ERROR-INIT" "ACET-ERROR-RESTORE" "ACET-EXPLODE" "ACET-FILE-ATTR"
  "ACET-FILE-BACKUP" "ACET-FILE-BACKUP-DELETE" "ACET-FILE-CHDIR"
  "ACET-FILE-COPY" "ACET-FILE-DIR" "ACET-FILE-FIND"
@@ -14978,13 +15029,8 @@ AutoCAD 2025."
  "ACET-GEOM-IMAGE-BOUNDS"
  "ACET-GEOM-OBJECT-FUZ"
  "ACET-GEOM-OBJECT-POINT-LIST"
- "ACET-GEOM-PIXEL-UNIT"
- "ACET-GEOM-VIEW-POINTS"
- "ACET-GEOM-ZOOM-FOR-SELECT"
- "ACET-GETVAR" "ACET-GROUP-MAKE-ANON" "ACET-GROUPS-SEL"
- "ACET-GROUPS-UNSEL" "ACET-HELP" "ACET-HELP-TRAP" "ACET-INI-GET"
+ "ACET-HELP" "ACET-HELP-TRAP" "ACET-INI-GET"
  "ACET-INI-SET" "ACET-INIT-FAS-LIB"
- "ACET-LAYER-UNLOCK-ALL"
  "ACET-LAYERP-MARK" "ACET-LAYERP-MODE" "ACET-LAYTRANS"
  "ACET-LOAD-EXPRESSTOOLS"
  "ACET-MS-TO-PS" "ACET-PLINE-SEGMENT-LIST"
@@ -14993,22 +15039,19 @@ AutoCAD 2025."
  "ACET-PS-TO-MS" "ACET-REG-DEL" "ACET-REG-GET"
  "ACET-REG-MACHINE-PRODKEY" "ACET-REG-PRODKEY" "ACET-REG-PUT"
  "ACET-REG-USER-PRODKEY" "ACET-ROTATE-TEXT"
- "ACET-SAFE-COMMAND" "ACET-SET-CMDECHO" "ACET-SETVAR"
+ "ACET-SAFE-COMMAND"
  "ACET-SHX-LOADED" "ACET-SHX-RELOAD" "ACET-SPINNER"
  "ACET-SS-CLEAR-PREV"
  "ACET-SS-DRAG-MOVE" "ACET-SS-DRAG-ROTATE" "ACET-SS-DRAG-SCALE"
  "ACET-SS-FILTER"
- "ACET-SS-REDRAW"
  "ACET-SS-REMOVE-DUPS" "ACET-SS-SCALE-TO-FIT"
- "ACET-SS-ZOOM-EXTENTS"
  "ACET-SYS-BEEP" "ACET-SYS-COMMAND"
  "ACET-SYS-CONTROL-DOWN" "ACET-SYS-FOREGROUND" "ACET-SYS-KEYSTATE"
  "ACET-SYS-LMOUSE-DOWN" "ACET-SYS-MMOUSE-DOWN"
  "ACET-SYS-RMOUSE-DOWN" "ACET-SYS-SHIFT-DOWN"
  "ACET-SYS-SLEEP" "ACET-SYS-SPAWN" "ACET-SYS-TERM"
  "ACET-SYS-WAIT"
- "ACET-TABLE-PURGE"
- "ACET-TEMP-SEGMENT" "ACET-TEXT2MTEXT" "ACET-TJUST"
+ "ACET-TEMP-SEGMENT"
  "ACET-UI-ENTSEL" "ACET-UI-FENCE-SELECT" "ACET-UI-GET-LONG-NAME"
  "ACET-UI-GETCORNER" "ACET-UI-GETFILE" "ACET-UI-M-GET-NAMES"
  "ACET-UI-MESSAGE" "ACET-UI-PICKDIR" "ACET-UI-POLYGON-SELECT"
@@ -15017,10 +15060,7 @@ AutoCAD 2025."
  "ACET-UI-SINGLE-SELECT" "ACET-UI-STATUS" "ACET-UI-TABLE-NAME-GET"
  "ACET-UI-TABLE-NAME-GET-CMD" "ACET-UI-TABLE-NAME-GET-DLG"
  "ACET-UI-TXTED"
- "ACET-VAR-GETVAR" "ACET-VAR-SETVAR"
- "ACET-VIEWPORT-FROZEN-LAYER-LIST" "ACET-VIEWPORT-LOCK-SET"
- "ACET-VIEWPORT-NEXT-PICKABLE" "ACET-WMFIN" "ACET-XDATA-GET"
- "ACET-XDATA-SET"
+ "ACET-WMFIN"
     ;; VLAX-* — all now real: vlax-for is a runtime special form,
     ;; vlax-map-collection a builtin; nothing left to stub here.
     ;; VLR-* (4)

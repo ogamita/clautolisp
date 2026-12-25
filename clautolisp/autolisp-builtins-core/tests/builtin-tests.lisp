@@ -6814,9 +6814,10 @@ planar ops, on the +curve-line+ fixture where param == arc length
   (is (%pt~ (%curve +curve-line+ "(vlax-curve-getsecondderiv e 5.0)") '(0 0 0)))
   (is (%pt~ (%curve +curve-line+ "(vlax-curve-getclosestpointto e '(5.0 3.0 0.0))") '(5 0 0)))
   ;; projection onto a Z-normal plane is the identity → same closest point;
-  ;; an oblique projection is unsupported and documented to return nil.
+  ;; seen along the line all its points are at one place: the nearest in space (the rule of
+  ;; probe-curve-planes.lsp; this case itself was not measured).
   (is (%pt~ (%curve +curve-line+ "(vlax-curve-getclosestpointtoprojection e '(5.0 3.0 0.0) '(0.0 0.0 1.0))") '(5 0 0)))
-  (is (null (%curve +curve-line+ "(vlax-curve-getclosestpointtoprojection e '(5.0 3.0 0.0) '(1.0 0.0 0.0))")))
+  (is (%pt~ (%curve +curve-line+ "(vlax-curve-getclosestpointtoprojection e '(5.0 3.0 0.0) '(1.0 0.0 0.0))") '(5 0 0)))
   ;; a line is planar.
   (is (%curve +curve-line+ "(vlax-curve-isplanar e)")))
 
