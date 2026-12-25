@@ -282,6 +282,8 @@ that is not part of a drawing."))
   (oops-handles '())
   ;; command-layer-tools.lisp: the layers as they were before LAYISO, for LAYUNISO
   (layer-isolation nil)
+  ;; command-hide-export.lisp: the handles of what HIDEOBJECTS and ISOLATEOBJECTS hid
+  (hidden-objects '())
   ;; and as they were before each command that changed them, the last one first, for LAYERP
   (layer-states '())
   (tblnext-iterators (make-hash-table :test #'eq))
@@ -336,6 +338,7 @@ that is not part of a drawing."))
 (%define-document-session-accessor cador-previous-picked doc-session-previous-picked)
 (%define-document-session-accessor cador-oops-handles doc-session-oops-handles)
 (%define-document-session-accessor cador-layer-isolation doc-session-layer-isolation)
+(%define-document-session-accessor cador-hidden-objects doc-session-hidden-objects)
 (%define-document-session-accessor cador-layer-states doc-session-layer-states)
 (%define-document-session-accessor cador-tblnext-iterators doc-session-tblnext-iterators)
 (%define-document-session-accessor cador-dictnext-iterators doc-session-dictnext-iterators)

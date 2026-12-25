@@ -1392,6 +1392,34 @@ like attribute values are consumed so the driven sequence keeps flowing."
     (unless name (return-from %cmd-insert '()))
     (%insert-named-block host name tokens)))
 
+(defvar *insert-in-rows* nil "Whether INSERT asks for rows and columns: MINSERT.")
+
+(defun %take-rows-and-columns (tokens)
+  "(values GROUPS TOKENS) of the rows and columns of MINSERT and their distances, or of the two corners of a cell. One row
+and one column are an insert without any. (BricsCAD V26, probe-more-commands-6.lsp)"
+  (flet ((number-or (default)
+           (let ((number (%command-token-number (first tokens))))
+             (cond (number (pop tokens) number)
+                   ((equal (first tokens) "") (pop tokens) default)
+                   (t default)))))
+    (let* ((rows (max 1 (round (number-or 1)))) (columns (max 1 (round (number-or 1)))) (height 0.0d0) (width 0.0d0))
+      (when (or (< 1 rows) (< 1 columns))
+        (let ((from (and (< 1 rows) (< 1 columns) (not (%command-token-number (first tokens)))
+                         (%command-token-point (first tokens)))))
+          (if from
+              (let ((to (%command-token-point (second tokens))))
+                (setf tokens (cddr tokens))
+                (when to (setf width (- (first to) (first from)) height (- (second to) (second from)))))
+              (setf height (if (< 1 rows) (number-or 1.0d0) 0.0d0)
+                    width (if (< 1 columns) (number-or 1.0d0) 0.0d0)))))
+      (values (if (= 1 rows columns)
+                  '()
+                  (list (cons 70 columns) (cons 71 rows) (cons 44 (%num width)) (cons 45 (%num height))))
+              tokens))))
+
+(defun %cmd-minsert (host tokens)
+  (let ((*insert-in-rows* t)) (%cmd-insert host tokens)))
+
 (defun %insert-named-block (host name tokens)
   "What INSERT asks once it knows the block NAME."
   (progn
@@ -1440,7 +1468,11 @@ like attribute values are consumed so the driven sequence keeps flowing."
                                 (* (/ 180 pi) (%point-angle point (%command-token-point (pop tokens)))))
                                (t (next-number 0.0d0))))
                (attreq (let ((c (ignore-errors (cador-sysvar host "ATTREQ"))))
-                         (or (null c) (not (eql (sysvar-cell-value c) 0))))))
+                         (or (null c) (not (eql (sysvar-cell-value c) 0)))))
+               (grid (when *insert-in-rows*
+                       (multiple-value-bind (groups rest) (%take-rows-and-columns tokens)
+                         (setf tokens rest)
+                         groups))))
           (let ((attdefs (%block-attdefs host name))
                 ;; a corner is in the units of the drawing
                 (factor (if corner 1 (%insertion-factor host name))))
@@ -1461,6 +1493,13 @@ like attribute values are consumed so the driven sequence keeps flowing."
                                              (* factor xscale) (* factor yscale) (* factor zscale)
                                              (* (coerce rotation 'double-float) (/ pi 180.0d0))
                                              :layer (%current-layer-name host) :texts texts)))
+                    (when (and ename grid)
+                      (let ((entity (cador-find-entity-by-handle host (ename->handle ename 'command host))))
+                        (setf (entity-handle-data entity)
+                              (append (substitute-if (cons 100 "AcDbMInsertBlock")
+                                                     (lambda (pair) (equal pair '(100 . "AcDbBlockReference")))
+                                                     (entity-handle-data entity))
+                                      grid))))
                     (when (and ename *command-ucs*)
                       (%move-entity host (cador-find-entity-by-handle
                                           host (ename->handle ename 'command host))
@@ -1469,14 +1508,15 @@ like attribute values are consumed so the driven sequence keeps flowing."
             (%command-entity
              host
              ;; no 66: neither product lists one for an INSERT without attributes
-             (list (cons 0 "INSERT")
-                   (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference")
+             (list* (cons 0 "INSERT")
+                   (cons 100 "AcDbEntity") (cons 100 (if grid "AcDbMInsertBlock" "AcDbBlockReference"))
                    (cons 8 (%current-layer-name host))
                    (cons 2 name) (cons 10 (copy-list point))
                    (cons 41 (* factor xscale)) (cons 42 (* factor yscale)) (cons 43 (* factor zscale))
-                   (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0))))))
+                   (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0)))
+                   grid)))
           ;; consume trailing attribute values (up to RETURN / the next command)
-          (when attreq
+          (when (and attreq (not *insert-in-rows*))
             (loop
               (let ((token (first tokens)))
                 (cond ((or (null tokens) (eq token +input-end+)) (return))
@@ -1572,7 +1612,7 @@ tokens it did not consume.")
     (setf (gethash (string-upcase name) *cador-commands*) handler))
   names)
 
-(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST")
+(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH")
@@ -1617,6 +1657,7 @@ tokens it did not consume.")
 (define-cador-command "WIPEOUT" '%cmd-wipeout)
 (define-cador-command "MIRROR"  '%cmd-mirror)
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)
+(define-cador-command "MINSERT" '%cmd-minsert)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
 (define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
 ;; Recognised, but model-only no-ops (coordinate context /
