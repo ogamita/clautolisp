@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.52
+#+VERSION: 0.14.53
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -78308,8 +78308,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ent-geomextents (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-676F8B1B-7C23-4480-9DD4-19D0836EAE08.htm)
@@ -78343,8 +78343,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-attr (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78378,8 +78378,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-chdir (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78413,8 +78413,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-copy (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78448,8 +78448,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-cwd (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78483,8 +78483,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-dir (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78518,8 +78518,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-mkdir (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78553,8 +78553,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-move (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78588,8 +78588,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-remove (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78623,8 +78623,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-file-rmdir (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-05EB15E4-F0ED-4AC7-885D-94B4F6DE9F94.htm)
@@ -78658,8 +78658,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-help (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F2967662-438E-425A-BFCC-BD7526074C13.htm)
@@ -78728,8 +78728,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ini-get (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-9F789A1F-D7E1-4655-87C3-906B908AF5B8.htm)
@@ -78763,8 +78763,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ini-set (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-9F789A1F-D7E1-4655-87C3-906B908AF5B8.htm)
@@ -78798,8 +78798,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-layerp-mark (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78833,8 +78833,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-layerp-mode (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78868,8 +78868,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-laytrans (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78903,8 +78903,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-load-expresstools (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78938,8 +78938,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ms-to-ps (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78973,8 +78973,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ps-to-ms (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -79008,8 +79008,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-reg-del (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-9F789A1F-D7E1-4655-87C3-906B908AF5B8.htm)
@@ -79043,8 +79043,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-reg-get (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-9F789A1F-D7E1-4655-87C3-906B908AF5B8.htm)
@@ -79113,8 +79113,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-reg-prodkey (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-9F789A1F-D7E1-4655-87C3-906B908AF5B8.htm)
@@ -79148,8 +79148,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-reg-put (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-9F789A1F-D7E1-4655-87C3-906B908AF5B8.htm)
@@ -79218,8 +79218,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ss-drag-move (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-676F8B1B-7C23-4480-9DD4-19D0836EAE08.htm)
@@ -79253,8 +79253,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ss-drag-rotate (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-676F8B1B-7C23-4480-9DD4-19D0836EAE08.htm)
@@ -79288,8 +79288,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ss-drag-scale (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-676F8B1B-7C23-4480-9DD4-19D0836EAE08.htm)
@@ -79323,8 +79323,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-str-collate (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4CE7D81F-BFE6-4221-B9FE-EC7D7680546E.htm)
@@ -79358,8 +79358,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-str-equal (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4CE7D81F-BFE6-4221-B9FE-EC7D7680546E.htm)
@@ -79393,8 +79393,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-str-find (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4CE7D81F-BFE6-4221-B9FE-EC7D7680546E.htm)
@@ -79428,8 +79428,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-str-format (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4CE7D81F-BFE6-4221-B9FE-EC7D7680546E.htm)
@@ -79463,8 +79463,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-str-replace (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4CE7D81F-BFE6-4221-B9FE-EC7D7680546E.htm)
@@ -79498,8 +79498,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-str-wcmatch (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4CE7D81F-BFE6-4221-B9FE-EC7D7680546E.htm)
@@ -79533,8 +79533,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-beep (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79568,8 +79568,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-command (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79603,8 +79603,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-foreground (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79638,8 +79638,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-keystate (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79673,8 +79673,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-lasterr (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79708,8 +79708,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-procid (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79743,8 +79743,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-sleep (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79778,8 +79778,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-spawn (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79813,8 +79813,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-term (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79848,8 +79848,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-sys-wait (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
@@ -79883,8 +79883,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ui-message (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F2967662-438E-425A-BFCC-BD7526074C13.htm)
@@ -79918,8 +79918,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ui-pickdir (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F2967662-438E-425A-BFCC-BD7526074C13.htm)
@@ -79953,8 +79953,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ui-progress (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F2967662-438E-425A-BFCC-BD7526074C13.htm)
@@ -79988,8 +79988,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ui-status (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F2967662-438E-425A-BFCC-BD7526074C13.htm)
@@ -80023,8 +80023,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V26: present, undocumented (macOS, 2026-12-25).
+- Status: in both products; documented by Autodesk only.
 
 *** Source Notes
 - [acet-ui-txted (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F2967662-438E-425A-BFCC-BD7526074C13.htm)
@@ -92520,7 +92520,7 @@ Arguments are described in the vendor page; see Source Notes.
 Compares two angle a and b values based on tolerance fuz; both angles are normalised to 0...2Pi range. Returns T or NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Every call is an error on BricsCAD V26 (macOS, 2026-12-25), for a fault in the function; clautolisp does what the description says.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -92552,7 +92552,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the input angle value angle as normalised angle in range 0...2Pi.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-angle-format 7.0) => 0.71681
+(acet-angle-format -1.0) => 5.28319
+(acet-angle-format 6.283185307179586) => 6.28319
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -92968,7 +92973,12 @@ Arguments are described in the vendor page; see Source Notes.
 Removes any backspace characters (0x08) from input string string.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-bs-strip "ab\010c") => "abc"
+(acet-bs-strip "abc") => "abc"
+(acet-bs-strip "") => ""
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93000,7 +93010,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns num as a list of bit values (splitting num into bit values). Example : (acet-calc-bitlist 7) returns '(1 2 4)
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-calc-bitlist 7) => (1 2 4)
+(acet-calc-bitlist 0) => nil
+(acet-calc-bitlist 40) => (8 32)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93032,7 +93047,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the number num rounded to numerical prec; similar to (but not identical with !) (vle-roundto). Examples : (acet-calc-round 1.2345 0.1) results in 1.2 (acet-calc-round 1.2345 0.01) results in 1.23 (acet-calc-round 1.2345 0.001) results in 1.234 (acet-calc-round 1.2345 0.0001) results in 1.2345
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-calc-round 1.2345 0.1) => 1.2
+(acet-calc-round 1.2345 0.01) => 1.23
+(acet-calc-round 1.2345 0.001) => 1.234
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93064,7 +93084,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the tangent value for num; same as (tan) and (vle-tan).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-calc-tan 0.5) => 0.5463
+(acet-calc-tan 1) => 1.55741
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93343,7 +93367,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the angle value of ang in radians.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-dtor 180.0) => 3.14159
+(acet-dtor 90) => 1.5708
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93375,7 +93403,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the (cdr (assoc key assoclist)) value; assoclist is usually an (entget) list, but can be any assoc list.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-dxf 8 '((0 . "LINE") (8 . "A"))) => "A"
+(acet-dxf 9 '((0 . "LINE") (8 . "A"))) => nil
+(acet-dxf 10 '((10 1.0 2.0 3.0))) => (1.0 2.0 3.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93878,7 +93911,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the folder part of given filename.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-filename-directory "/a/b/c.dwg") => "/a/b/"
+(acet-filename-directory "c.dwg") => "/"
+(acet-filename-directory "/a/b/") => "/a/b/"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93910,7 +93948,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the filename without file extension.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-filename-ext-remove "/a/b/c.dwg") => "/a/b/c"
+(acet-filename-ext-remove "c.d.dwg") => "c.d"
+(acet-filename-ext-remove "c") => "c"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93942,7 +93985,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the extension part of given filename.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-filename-extension "/a/b/c.dwg") => ".dwg"
+(acet-filename-extension "c.d.DWG") => ".DWG"
+(acet-filename-extension "c") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93974,7 +94022,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the filename without path.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-filename-path-remove "/a/b/c.dwg") => "c.dwg"
+(acet-filename-path-remove "c.dwg") => "c.dwg"
+(acet-filename-path-remove "/a/b/") => ""
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94006,7 +94059,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the filename without path, if the file is located in support pathes; (this means, the filename without path can be found by (findfile) operation).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-filename-supportpath-remove "/nowhere/zz-none.dwg") => "/nowhere/zz-none.dwg"
+(acet-filename-supportpath-remove "zz-none.dwg") => "zz-none.dwg"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94038,7 +94095,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns T if the file specified by filename is valid, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-filename-valid "abc.dwg") => T
+(acet-filename-valid "a*b.dwg") => nil
+(acet-filename-valid "a?b") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94224,7 +94286,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the angle transformed from fromCS to toCS coordinate system. angle is in radians.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-angle-trans 1.0 0 1) => 1.0
+(acet-geom-angle-trans 1.0 0 1) => 0.4764
+(acet-geom-angle-trans 1.0 1 0) => 1.5236
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94256,7 +94323,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the x-vector for a given normal vector, calculated by the arbitrary axis algorithm, as used by the CAD system to express an UCS. zvec is a normal vector (3 real values), i.e. as obtained from 210 dxf group in an (entget) list.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. As long as =zvec= makes it: it is not a unit vector.
+#+begin_example
+(acet-geom-arbitrary-x '(0.0 0.0 1.0)) => (1.0 0.0 0.0)
+(acet-geom-arbitrary-x '(1.0 0.0 0.0)) => (0.0 1.0 0.0)
+(acet-geom-arbitrary-x '(0.0 1.0 1.0)) => (-1.0 0.0 0.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94288,7 +94360,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the difference angle for a bulge between points p1 -> p2 -> p3 (this is, the included angle center-p1 and center-p3, with center defined by the 3 arcus/center points); the sign of the result specifies the direction. angle is in radians.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Never negative, against the description, nor over pi.
+#+begin_example
+(acet-geom-arc-3p-d-angle '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0)) => 3.14159
+(acet-geom-arc-3p-d-angle '(1.0 0.0) '(0.0 -1.0) '(-1.0 0.0)) => 3.14159
+(acet-geom-arc-3p-d-angle '(1.0 0.0 0.0) '(-1.0 0.0 0.0) '(0.0 -1.0 0.0)) => 1.5708
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94320,7 +94397,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the bulge value for specified difference angle deltaang. arguments center and p1 are unused The bulge is the tangent of 1/4 of the included angle for an arc segment, made negative if the arc goes clockwise from the start point to the endpoint. A bulge of 0 indicates a straight segment, and a bulge of 1 is a semicircle.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-arc-bulge '(0.0 0.0) '(1.0 0.0) 3.141592653589793) => 1.0
+(acet-geom-arc-bulge '(0.0 0.0) '(1.0 0.0) -1.0) => -0.25534
+(acet-geom-arc-bulge nil nil 0) => 0.0
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94352,7 +94434,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the center point for for an arc or circle specified by 3 points p1, p2, p3.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-arc-center '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0)) => (0.0 0.0 0.0)
+(acet-geom-arc-center '(1.0 0.0 2.0) '(0.0 1.0 2.0) '(-1.0 0.0 2.0)) => (0.0 0.0 2.0)
+(acet-geom-arc-center '(1.0 0.0 2.0) '(0.0 1.0 3.0) '(-1.0 0.0 2.0)) => (0.0 0.25 2.25)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94384,7 +94471,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the angle included between center-p1 and center-p2. angle is in radians.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-arc-d-angle '(0.0 0.0) '(1.0 0.0) '(0.0 1.0)) => 1.5708
+(acet-geom-arc-d-angle '(0.0 0.0) '(0.0 1.0) '(1.0 0.0)) => 1.5708
+(acet-geom-arc-d-angle '(0.0 0.0) '(1.0 0.0) '(1.0 0.0)) => 0.0
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94448,7 +94540,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the cross-product vector of vectors v1 and v2 (normal vector of plane defined by v1 and v2, as list of 3 doubles).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-cross-product '(1.0 0.0 0.0) '(0.0 1.0 0.0)) => (0.0 0.0 1.0)
+(acet-geom-cross-product '(2 0 0) '(0 3 0)) => (0.0 0.0 6.0)
+(acet-geom-cross-product '(1.0 2.0) '(3.0 4.0)) => (0.0 0.0 -2.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94480,7 +94577,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the vector from p1 to p2, as list of 3 doubles.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-delta-vector '(1.0 2.0 3.0) '(4.0 6.0 8.0)) => (3.0 4.0 5.0)
+(acet-geom-delta-vector '(1 2) '(4 6)) => (3 4 0.0)
+(acet-geom-delta-vector '(1.0 2.0) '(4.0 6.0 8.0)) => (3.0 4.0 8.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94576,7 +94678,7 @@ Arguments are described in the vendor page; see Source Notes.
 Verifies, whether given 4 points p1 p2 p3 p4 define a valid arc/circle; fuz is a numerical tolerance - if NIL, tolerance 0.0 is used. Returns T if the 4 points belong to an arc/circle, NIL otherwise
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Every call is an error on BricsCAD V26 (macOS, 2026-12-25), for a fault in the function; clautolisp does what the description says.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94608,7 +94710,12 @@ Arguments are described in the vendor page; see Source Notes.
 Determines the extents of all points given in pointlist; pointlist must be a list of 2d or 3d points (mixed format is allowed). Returns a list of format (pLowerLeft pUpperRight); if all points of pointlist are 3d points, the returned pLowerLeft and pUpperRight are 3d points.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-list-extents '((1.0 5.0) (3.0 2.0) (2.0 8.0))) => ((1.0 2.0) (3.0 8.0))
+(acet-geom-list-extents '((1.0 5.0 1.0) (3.0 2.0 7.0) (2.0 8.0 0.0))) => ((1.0 2.0 0.0) (3.0 8.0 7.0))
+(acet-geom-list-extents '((1.0 5.0) (3.0 2.0 7.0))) => ((1.0 2.0) (3.0 5.0))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94640,7 +94747,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list of transformed points from pointlst; applies (trans point from to) to each point of pointlst.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-m-trans '((1.0 2.0) (3.0 4.0 5.0)) 0 1) => ((1.0 2.0 0.0) (3.0 4.0 5.0))
+(acet-geom-m-trans nil 0 1) => nil
+(acet-geom-m-trans '((1.0 2.0) (3.0 4.0 5.0)) 0 1) => ((-16.79423 -11.08846 0.0) (-14.06218 -10.35641 5.0))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94672,7 +94784,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the mid-point of given points p1 and p2, as 3D point if both p1 and p2 are 3D points, or as 2D points if either p1 or p2 is only in 2D.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-mid-point '(0.0 0.0) '(2.0 4.0)) => (1.0 2.0 0.0)
+(acet-geom-mid-point '(0.0 0.0 0.0) '(2.0 4.0 6.0)) => (1.0 2.0 3.0)
+(acet-geom-mid-point '(0.0 0.0) '(2.0 4.0 6.0)) => (1.0 2.0 3.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94704,7 +94821,10 @@ Arguments are described in the vendor page; see Source Notes.
 Please see (acet-geom-mid-point) function; both are identical in behaviour.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-midpoint '(0.0 0.0) '(2.0 4.0)) => (1.0 2.0 0.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94925,7 +95045,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the definition data of a polyline arc, given by p1, p2, and bulge values, using following format : (center radius deltaang start end).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The centre, the radius, the angle (negative clockwise), the length of the arc and its height over the chord; a bulge of 0 is an error.
+#+begin_example
+(acet-geom-pline-arc-info '(0.0 0.0) '(2.0 0.0) 1.0) => ((1.0 0.0) 1.0 3.14159 3.14159 1.0)
+(acet-geom-pline-arc-info '(0.0 0.0) '(2.0 0.0) -1.0) => ((1.0 0.0) 1.0 -3.14159 3.14159 1.0)
+(acet-geom-pline-arc-info '(0.0 0.0) '(2.0 0.0) 0.5) => ((1.0 0.75) 1.25 1.85459 2.31824 0.5)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94957,7 +95082,12 @@ Arguments are described in the vendor page; see Source Notes.
 Determines whether given point pt is contained in a band defined by ptList, using halfwidth. Returns T or NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T when a ray of the length =halfwidth=, from the point along X, crosses an odd number of the sides of =ptList=; there is no band.
+#+begin_example
+(acet-geom-point-inside '(1.0 0.5) '((0.0 0.0) (4.0 0.0)) 1.0) => nil
+(acet-geom-point-inside '(1.0 1.5) '((0.0 0.0) (4.0 0.0)) 1.0) => nil
+(acet-geom-point-inside '(1.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0)) 1.0) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94989,7 +95119,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a point created by rotating point pt around refPoint using angle rotAngle.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. With points in space: at their distance in space, on the height of =refPoint=.
+#+begin_example
+(acet-geom-point-rotate '(1.0 0.0) '(0.0 0.0) 1.5707963267948966) => (0.0 1.0)
+(acet-geom-point-rotate '(2.0 1.0 5.0) '(1.0 1.0 3.0) 1.5707963267948966) => (1.0 3.23607 3.0)
+(acet-geom-point-rotate '(2.0 1.0) '(1.0 1.0 3.0) 1.5707963267948966) => (1.0 2.0 3.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95021,7 +95156,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a point created by scaling the vector from fromPoint to toPoint with scale, and applied to fromPoint; if scale is NIL, 1.0 is used.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-point-scale '(2.0 4.0) '(0.0 0.0) 0.5) => (1.0 2.0 0.0)
+(acet-geom-point-scale '(2.0 4.0 6.0) '(1.0 1.0 1.0) 2.0) => (3.0 7.0 11.0)
+(acet-geom-point-scale '(2.0 4.0 6.0) '(1.0 1.0 1.0) nil) => (2.0 4.0 6.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95053,7 +95193,10 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a list of "rectangle corner points" for the rectangle defined by p1 and p2; returns a list of (ptLL ptLR ptUR ptUL ptLL).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-rect-points '(1 2) '(3 4)) => ((1 2 0.0) (3 2 0.0) (3 4 0.0) (1 4 0.0) (1 2 0.0))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95085,7 +95228,12 @@ Arguments are described in the vendor page; see Source Notes.
 Checks a polygon point sequence defined by pointlist for self-intersection; flag is actually ignored. Returns the first intersection point found, or NIL if the polygon does not self-intersect.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-self-intersect '((0.0 0.0) (4.0 4.0) (4.0 0.0) (0.0 4.0)) nil) => (2.0 2.0)
+(acet-geom-self-intersect '((0.0 0.0) (4.0 0.0) (4.0 4.0)) nil) => nil
+(acet-geom-self-intersect '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 0.0)) nil) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95181,7 +95329,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the unit vector (length is 1.0) for the vector from p1 to p2.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-unit-vector '(1.0 1.0) '(4.0 5.0)) => (0.6 0.8 0.0)
+(acet-geom-unit-vector '(1.0 1.0 1.0) '(1.0 1.0 3.0)) => (0.0 0.0 1.0)
+(acet-geom-unit-vector '(1.0 1.0) '(1.0 1.0)) => (0.0 0.0 0.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95213,7 +95366,12 @@ Arguments are described in the vendor page; see Source Notes.
 Adds vector addVec to vector vec and returns the new vector.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-vector-add '(1.0 2.0) '(3.0 4.0)) => (4.0 6.0 0.0)
+(acet-geom-vector-add '(1.0 2.0 3.0) '(3.0 4.0 5.0)) => (4.0 6.0 8.0)
+(acet-geom-vector-add '(1.0 2.0 3.0) '(3.0 4.0)) => (4.0 6.0 3.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95245,7 +95403,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the angle between 2 vectors v1 and v2; can be 3d vectors.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-vector-d-angle '(1.0 0.0 0.0) '(0.0 2.0 0.0)) => 1.5708
+(acet-geom-vector-d-angle '(1.0 0.0 0.0) '(-1.0 0.0 0.0)) => 3.14159
+(acet-geom-vector-d-angle '(1.0 0.0 0.0) '(1.0 -1.0 0.0)) => 0.7854
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95277,7 +95440,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns T if the vectors v1 and v2 are parallel, otherwise returns NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-vector-parallel '(1.0 0.0 0.0) '(2.0 0.0 0.0)) => T
+(acet-geom-vector-parallel '(1.0 0.0 0.0) '(-2.0 0.0 0.0)) => T
+(acet-geom-vector-parallel '(1.0 0.0 0.0) '(1.0 1.0 0.0)) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95309,7 +95477,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a vector from scaling the vector vec by scale; vec can be a 2d or 3d vector; result vector is always 3d.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-vector-scale '(1.0 2.0) 3.0) => (3.0 6.0 0.0)
+(acet-geom-vector-scale '(1.0 2.0 3.0) 2) => (2.0 4.0 6.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95341,7 +95513,12 @@ Arguments are described in the vendor page; see Source Notes.
 Determines the side of point pt, relative to the direction vector pA->pB. Returns 1.0, if pt is "left" of direction vector (mathematically positive), or -1.0 if pt is "right" of direction vector (mathematically negative), or 0.0 if pt is located on the direction vector.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-vector-side '(1.0 1.0) '(0.0 0.0) '(2.0 0.0)) => 1.0
+(acet-geom-vector-side '(1.0 -1.0) '(0.0 0.0) '(2.0 0.0)) => -1.0
+(acet-geom-vector-side '(1.0 0.0) '(0.0 0.0) '(2.0 0.0)) => 0.0
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95431,7 +95608,7 @@ BricsCAD ExpressTools API Function
 Returns the Z vector of the current UCS (cross-product of (getvar "UCSXDIR") and (getvar "UCSXDIR")).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95524,7 +95701,7 @@ BricsCAD ExpressTools API Function
 Returns the path of the operating system's special font folder (also on Linux and OSX platforms).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95902,7 +96079,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns lst as updated or appended by assoclst.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-assoc-append '((1 . 2) (3 . 4)) '((1 . 9) (5 . 6))) => (((1 . 2) (3 . 4)) (1 . 9) (5 . 6))
+(acet-list-assoc-append '((1 . 2)) nil) => (((1 . 2)))
+(acet-list-assoc-append nil '((1 . 2))) => (NIL (1 . 2))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95934,7 +96116,12 @@ Arguments are described in the vendor page; see Source Notes.
 dpValue a single dotted pair value assoclst a dotted pair list to be updated by dpValue; dpValue is appended to assoclst if not present yet. Returns assoclst as updated by dpValue.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-assoc-put '(1 . 5) '((1 . 2) (3 . 4))) => ((1 . 5) (3 . 4))
+(acet-list-assoc-put '(9 . 5) '((1 . 2) (3 . 4))) => ((1 . 2) (3 . 4) (9 . 5))
+(acet-list-assoc-put '(1 . 5) nil) => ((1 . 5))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95966,7 +96153,12 @@ Arguments are described in the vendor page; see Source Notes.
 Removes the item with key key from assoclst.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-assoc-remove 1 '((1 . 2) (3 . 4))) => ((3 . 4))
+(acet-list-assoc-remove 1 '((1 . 2) (3 . 4) (1 . 5))) => ((3 . 4))
+(acet-list-assoc-remove 9 '((1 . 2) (3 . 4))) => ((1 . 2) (3 . 4))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95998,7 +96190,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list lst as sorted by the assoc keys.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The key met last comes first; the list is not sorted, against the description. Dotted pairs are an error.
+#+begin_example
+(acet-list-group-by-assoc '(("b" 1 2) ("a" 3) ("b" 4))) => (("a" 3) ("b" 1 2 4))
+(acet-list-group-by-assoc nil) => nil
+(acet-list-group-by-assoc '((3 "x") (1 "y") (3 "z") (2))) => ((2) (1 "y") (3 "x" "z"))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96030,7 +96227,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns T if item is a true DottedPair, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-is-dotted-pair '(1 . 2)) => T
+(acet-list-is-dotted-pair '(1 2)) => nil
+(acet-list-is-dotted-pair '(1 2 . 3)) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96062,7 +96264,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list lst as sorted by index. lst input list is a "list of sub-lists", index specifies the entry in each sub-list, which is used as sorting value. Examples : (setq lst (list '(1 2 5) '(2 1 4) '(3 4 3) '(4 3 2) '(5 5 1))) (acet-list-isort lst 0) returns : ((1 2 5) (2 1 4) (3 4 3) (4 3 2) (5 5 1)) (acet-list-isort lst 1) returns : ((2 1 4) (1 2 5) (4 3 2) (3 4 3) (5 5 1)) (acet-list-isort lst 2) returns : ((5 5 1) (4 3 2) (3 4 3) (2 1 4) (1 2 5))
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-isort '((1 2 5) (2 1 4) (3 4 3) (4 3 2) (5 5 1)) 1) => ((2 1 4) (1 2 5) (4 3 2) (3 4 3) (5 5 1))
+(acet-list-isort '((3 "c") (1 "a") (2 "b")) 1) => ((1 "a") (2 "b") (3 "c"))
+(acet-list-isort '((3 1) (1 1) (2 1)) 1) => ((3 1) (1 1) (2 1))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96094,7 +96301,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list with all items in lst using the assoc key key.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-m-assoc 1 '((1 . 2) (3 . 4) (1 . 5))) => ((1 . 2) (1 . 5))
+(acet-list-m-assoc 9 '((1 . 2) (3 . 4) (1 . 5))) => nil
+(acet-list-m-assoc 1 nil) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96126,7 +96338,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list datalist, with updated item newval at index atidx; index is 0-based.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-put-nth 'x '(a b c) 0) => (X B C)
+(acet-list-put-nth 'x '(a b c) 2) => (A B X)
+(acet-list-put-nth 'x '(a b c) 3) => (A B C X)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96158,7 +96375,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list with any duplicates removed from datalist.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-remove-adjacent-dups '(1 1 2 2 1 3 3)) => (1 2 1 3)
+(acet-list-remove-adjacent-dups '("a" "a" "A" (1 2) (1 2))) => ("a" "A" (1 2))
+(acet-list-remove-adjacent-dups '(1 1.0 2)) => (1 2)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96190,7 +96412,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list by removing all duplicate entries from datalist, using optional tolerance fuz; a NIL fuz value means 0.0 tolerance. 0.0; datalist mus be a list of points !
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-remove-duplicate-points '((1.0 2.0) (3.0 4.0) (1.0 2.0)) nil) => ((1.0 2.0) (3.0 4.0))
+(acet-list-remove-duplicate-points '((1.0 2.0) (3.0 4.0) (1.05 2.0)) 0.1) => ((1.0 2.0) (3.0 4.0))
+(acet-list-remove-duplicate-points nil 0.1) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96254,7 +96481,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list datalist, with removed item at index atidx; index is 0-based.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-remove-nth 0 '(a b c)) => (B C)
+(acet-list-remove-nth 2 '(a b c)) => (A B)
+(acet-list-remove-nth 3 '(a b c)) => (A B C)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96286,7 +96518,12 @@ Arguments are described in the vendor page; see Source Notes.
 Splits the list lst at item item into 2 sub-lists (left-side and right-side part) and returns a list of both sub-lists; the split-item item is first entry in the right-side list part (if present).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-split '(a b c d) 'c) => ((A B) (C D))
+(acet-list-split '(a b c d) 'a) => (NIL (A B C D))
+(acet-list-split '(a b c d) 'z) => ((A B C D) NIL)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96571,7 +96808,12 @@ BricsCAD ExpressTools API Function
 Transforms the input point pt from the fromCS.coordinate system to toCS system, and returns the resulting point with Z value 0
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The coordinate systems do not count, against the description.
+#+begin_example
+(acet-point-flat '(1.0 2.0 3.0) 0 1) => (1.0 2.0 0.0)
+(acet-point-flat '(1.0 2.0) 1 0) => (1.0 2.0 0.0)
+(acet-point-flat '(1.0 2.0 3.0) 0 1) => (1.0 2.0 0.0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96661,7 +96903,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the angle value of rad in degrees.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-rtod 1.0) => 57.29578
+(acet-rtod 3) => 171.88734
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97024,7 +97270,7 @@ BricsCAD ExpressTools API Function
 Creates a filter list, specifying the actual "space", containing the model/paperspace flag and the actual layout name. Returns a list of format ((410 . "<layout>") (67 . 0/1)) Example : ((410 . "Layout2") (67 . 1)) or ((410 . "Model") (67 . 0))
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97472,7 +97718,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a string, with all wildcard characters contained in string escaped by ` character.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-str-esc-wildcards "a*b?c#d@e.f~g[h]i-j,k`l") => "a`*b`?c`#d`@e`.f`~g`[h`]i-j`,k`l"
+(acet-str-esc-wildcards "") => ""
+(acet-str-esc-wildcards "abc") => "abc"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97504,7 +97755,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the string string which is left- and right-trimmed for any character in trimchars.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-str-lr-trim " " "  a b  ") => "a b"
+(acet-str-lr-trim "xy" "xyaxbyx") => "axb"
+(acet-str-lr-trim "" " a ") => " a "
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97536,7 +97792,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the string string for occurrences of what.and returns a list of found positions.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-str-m-find "a" "banana") => (2 4 6)
+(acet-str-m-find "ana" "banana") => (2 4)
+(acet-str-m-find "A" "banana") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97568,7 +97829,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the string string which is trimmed for any preceding and trailing spaces.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-str-space-trim "  a b  ") => "a b"
+(acet-str-space-trim "\t a \n") => "\t a \n"
+(acet-str-space-trim "   ") => ""
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98756,7 +99022,7 @@ BricsCAD ExpressTools API Function
 Returns the version of ExpressTools API as double value (1.38 currently).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99043,7 +99309,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the arccosine of the given value.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet::acos 0.5) => 1.0472
+(acet::acos 1) => 0.0
+(acet::acos -1.0) => 3.14159
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99075,7 +99346,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of equidistant raster points along the specified arc. center (2d/3d point list) the center point of the arc startpoint (2d/3d point list) the start point of the arc endpoint (2d/3d point list) the end point of the arc maxangle (integer or double) maximum angle to scan. starting from startpoint alt (T/NIL) specifies the resolution mode : if NIL, the arc is rasterised using the default 9 raster points per full circle; if T, the number of raster points depends on the radius Scanning for raster points stops when endpoint or maxangle is reached, depending which happens first.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. =alt= T is an error, against the description; =maxangle= below 0 gives a whole turn. The end point always comes last.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99104,7 +99375,12 @@ BricsCAD ExpressTools API Function (acet:: namespace)
 (acet::expandfn- filename check) Returns the fully expanded name (string) of given filename (string); if check is specified as T, the existence of the file is verified.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet::expandfn "/a/b/../c.dwg" nil) => "/a/b/../c.dwg"
+(acet::expandfn "/nowhere/c.dwg" T) => nil
+(acet::expandfn "a.lsp" nil) => "a.lsp"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99136,7 +99412,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the filetype (string) of specified filename (string).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet::filetype "/a/b/c.dwg") => ".dwg"
+(acet::filetype "c") => nil
+(acet::filetype "/a.b/c") => ".b/c"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99168,7 +99449,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the base name (string) of the specified filename (string).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet::nameonly "/a/b/c.dwg") => "c.dwg"
+(acet::nameonly "c") => "c"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99200,7 +99485,11 @@ Arguments are described in the vendor page; see Source Notes.
 This function replaces the "\" respectively "/" characters in the fileName(string) by the path delimiter of the actual OS/Platform. As Windows accepts both path delimiters, no replacement is made under Windows; but path delimiter effectively happens on Linux and Mac. Therefore, Lisp application code can safely use this function on all platforms, the returned file name is always suitable for the running OS/Platform. Returns normalised file name as string.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet::normalize-filename "") => ""
+(acet::normalize-filename "a\\b/c") => "a/b/c"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99232,7 +99521,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the path (string) of the specified filename (string).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet::pathonly "/a/b/c.dwg") => "/a/b/"
+(acet::pathonly "c.dwg") => "/"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
