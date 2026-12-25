@@ -1,0 +1,14 @@
+product "BricsCAD" "26.0 BricsCAD"
+before SCRIPT
+after SCRIPT, CMDACTIVE 4
+end
+answers by expressions
+  1 LINE (5.0 0.0 0.0)
+  2 CIRCLE 3.0
+  3 TEXT "hello big world"
+MCX "abc" (7.0 8.0 0.0)
+  4
+MCX "def" (9.0 10.0 0.0)
+  5
+MCY "two words"
+  6

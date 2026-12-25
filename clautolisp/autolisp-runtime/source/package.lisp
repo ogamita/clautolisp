@@ -88,6 +88,9 @@
    #:apply-pending-document-switch
    #:queue-command-line-input
    #:run-command-line-input
+   #:replace-command-line-input
+   #:command-line-answer
+   #:*host-typed-input-function*
    #:make-weak-key-eq-hash-table
    #:*document-namespace-created-hook*
    #:*autolisp-value-printer*

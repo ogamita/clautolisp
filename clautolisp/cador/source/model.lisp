@@ -133,6 +133,12 @@ will grow a set of open drawings with this as the active pointer.")
    (undefined-commands       :initform '()
                              :accessor cador-undefined-commands
                              :documentation "The commands that UNDEFINE took away.")
+   (script-running-p         :initform nil
+                             :accessor cador-script-running-p
+                             :documentation "Whether the lines of a script are being run: 4 in CMDACTIVE.")
+   (last-script              :initform nil
+                             :accessor cador-last-script
+                             :documentation "The path of the last script that SCRIPT ran, for RSCRIPT.")
    (session-command-aliases  :initform :specified
                              :accessor cador-session-command-aliases
                              :documentation "The keyboard command

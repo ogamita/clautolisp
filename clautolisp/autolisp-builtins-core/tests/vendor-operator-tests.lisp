@@ -1140,6 +1140,11 @@ SETUP's program sent to the command line have run."
   ;; a LISP command, then another input
   (is (equal "(NIL 3 0)" (%after-sent-input '("FOO (setq x (1+ x)) ")
                                             "(defun c:foo () (setq x 2) (princ))")))
+  ;; what a LISP command asks for is typed after it
+  (is (equal "(NIL (\"ABC\" (7.0 8.0 0.0) \"TWO WORDS\") 0)"
+             (%after-sent-input '("FOO abc 7,8 two words
+")
+                                "(defun c:foo () (setq x (list (getstring) (getpoint) (getstring T))) (princ))")))
   ;; an error ends its own input only
   (is (equal "(NIL 2 0)" (%after-sent-input '("(car 1) (setq x 2) ")))))
 
@@ -5124,7 +5129,7 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
 (test bound-names-of-references-stay
   ;; BricsCAD V26: probes/sunset/probe-more-commands-18.lsp
   (dolist (case '(
-                  ("(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun xt (tb / d r) (setq d (tblnext tb T)) (while d (if (vl-string-search \"XBQ\" (strcase (cdr (assoc 2 d)))) (setq r (cons (list (cdr (assoc 2 d)) (cdr (assoc 70 d))) r))) (setq d (tblnext tb))) (vl-sort r '(lambda (a b) (< (car a) (car b))))) (defun xa () (mapcar 'xt '(\"BLOCK\" \"LAYER\"))) (entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"LX\") (70 . 0) (62 . 3) (6 . \"Continuous\"))) (setq a (entmakex '((0 . \"LINE\") (8 . \"LX\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))) (entmake '((0 . \"BLOCK\") (2 . \"BI\") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . \"CIRCLE\") (10 0.0 0.0 0.0) (40 . 1.0))) (entmake '((0 . \"ENDBLK\"))) (setq b (entmakex '((0 . \"INSERT\") (2 . \"BI\") (10 5.0 5.0 0.0)))) (setq f (strcat (getvar \"TEMPPREFIX\") \"XBQ.dxf\")) (if (findfile f) (vl-file-delete f)) (command \"_.-WBLOCK\" f \"\" '(0.0 0.0) a b \"\") (command \"_.-XREF\" \"_A\" f '(20.0 0.0) 1.0 1.0 0.0) (list (xa) (progn (command \"_.-XBIND\" \"_LA\" \"XBQ|LX\") (command \"_.-XBIND\" \"_B\" \"XBQ|BI\") (xa)) (progn (command \"_.-XBIND\" \"_LA\" \"XBQ|NONE\") (while (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command)) (command \"_.-XREF\" \"_D\" \"XBQ\") (vl-file-delete f) (xa))))"
+                  ("(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun xt (tb / d r) (setq d (tblnext tb T)) (while d (if (vl-string-search \"XBQ\" (strcase (cdr (assoc 2 d)))) (setq r (cons (list (cdr (assoc 2 d)) (cdr (assoc 70 d))) r))) (setq d (tblnext tb))) (vl-sort r '(lambda (a b) (< (car a) (car b))))) (defun xa () (mapcar 'xt '(\"BLOCK\" \"LAYER\"))) (entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"LX\") (70 . 0) (62 . 3) (6 . \"Continuous\"))) (setq a (entmakex '((0 . \"LINE\") (8 . \"LX\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))) (entmake '((0 . \"BLOCK\") (2 . \"BI\") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . \"CIRCLE\") (10 0.0 0.0 0.0) (40 . 1.0))) (entmake '((0 . \"ENDBLK\"))) (setq b (entmakex '((0 . \"INSERT\") (2 . \"BI\") (10 5.0 5.0 0.0)))) (setq f (vl-filename-mktemp \"xbq\")) (vl-mkdir f) (setq f (strcat f \"/XBQ.dxf\")) (command \"_.-WBLOCK\" f \"\" '(0.0 0.0) a b \"\") (command \"_.-XREF\" \"_A\" f '(20.0 0.0) 1.0 1.0 0.0) (list (xa) (progn (command \"_.-XBIND\" \"_LA\" \"XBQ|LX\") (command \"_.-XBIND\" \"_B\" \"XBQ|BI\") (xa)) (progn (command \"_.-XBIND\" \"_LA\" \"XBQ|NONE\") (while (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command)) (command \"_.-XREF\" \"_D\" \"XBQ\") (vl-file-delete f) (xa))))"
                    "((((\"XBQ\" 36) (\"XBQ|BI\" 48)) ((\"XBQ|LX\" 48))) (((\"XBQ\" 36) (\"XBQ$0$BI\" 0)) ((\"XBQ$0$LX\" 0))) (((\"XBQ$0$BI\" 0)) ((\"XBQ$0$LX\" 0))))")))
     (destructuring-bind (source expected) case
       (let ((got (%activex-print :bricscad-v27 source)))
@@ -5147,3 +5152,41 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (destructuring-bind (source expected) case
       (let ((got (%activex-print :bricscad-v27 source)))
         (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(defun %after-script (lines)
+  "X, printed, after a script of LINES, as TYPE it: SCRIPT runs it when the code has ended."
+  (uiop:with-temporary-file (:stream out :pathname path :type "scr" :external-format :utf-8)
+    (format out "~{~A~%~}" lines)
+    :close-stream
+    (second (let ((*read-default-float-format* 'double-float) (*package* (find-package :keyword)))
+              (read-from-string
+               (%after-sent-input '("(setq y 1) ")
+                                  (format nil "(setvar \"OSMODE\" 0) (defun tp (g) (cdr (assoc g (entget (entlast))))) (defun ad (v) (setq x (append x (list v)))) (command \"_.SCRIPT\" ~S)"
+                                          (namestring path))))))))
+
+(test a-script-runs-when-the-code-has-ended
+  ;; BricsCAD V26: probes/sunset/probe-more-commands-19.lsp, -20.lsp and -21.lsp
+  (flet ((is-script (expected lines)
+           (let ((got (%after-script lines)))
+             (is (equalp expected got) "~S~% GIVES ~S" lines got))))
+    ;; the value of an expression answers the prompt
+    (is-script '(5.0 "LINE" 3.0)
+               '("; a comment" "_.LINE" "(list 0 0)" "(list 5 0)" "" "(ad (car (tp 11))) (ad (tp 0))"
+                 "_.CIRCLE (list 1 1) (+ 1 2)" "(ad (tp 40))"))
+    ;; a text takes its line, also what looks like an expression
+    (is-script '("HELLO BIG (WORLD)" "POINT")
+               '("_.-TEXT 0,0 1 0 hello big (world)" "(ad (tp 1))" "_.POINT 3,3" "(ad (tp 0))"))
+    (is-script '(11)
+               '("(setq a 5" "; in an expression )" "      b 6)" "(ad (+ a b))"))
+    ;; a command after another, without an expression
+    (is-script '("CIRCLE" 4)
+               '("_.LINE 0,0 1,1 2,2 " "_.POINT 1,2" "_.CIRCLE 0,0 2" "(ad (tp 0)) (ad (sslength (ssget \"_X\")))"))
+    (is-script '(4 0)
+               '("(ad (logand 4 (getvar \"CMDACTIVE\")))" "(ad (logand 3 (getvar \"CMDACTIVE\")))"))))
+
+(test a-script-that-runs-a-script-ends-there
+  (uiop:with-temporary-file (:stream out :pathname second :type "scr")
+    (format out "(setq k (1+ k)) (ad k)~%(if (< k 3) (command \"_.RSCRIPT\"))~%(ad 'end)~%")
+    :close-stream
+    (is (equalp '(:first 1 2 3 :end)
+                (%after-script (list "(setq k 0) (ad 'first)" "_.SCRIPT" (namestring second) "(ad 'never)"))))))

@@ -482,7 +482,8 @@ where the session cannot say."
         ((string-equal string "CMDNAMES")
          (let ((run (cador-open-command host))) (if run (run-name run) (stored))))
         ((string-equal string "CMDACTIVE")
-         (if (or *cador-in-lisp-command* (cador-open-command host)) 1 0))
+         (logior (if (or *cador-in-lisp-command* (cador-open-command host)) 1 0)
+                 (if (cador-script-running-p host) 4 0)))
         ;; command-log.lisp: the current document's log file name.
         ((string-equal string "LOGFILENAME") (funcall 'command-log-name host))
         ;; The current document's own (multi-document slice 3).

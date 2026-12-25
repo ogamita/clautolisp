@@ -135,6 +135,19 @@ RESULTS. Returns the ui-console."
       (declare (ignore v))
       (is (null b)))))
 
+(test console-repl-step-runs-what-was-typed-meanwhile
+  ;; the input of SendCommand and SCRIPT runs when the line has been evaluated
+  (let* ((session (make-runtime-session))
+         (app (make-application-tree))
+         (d (make-instance 'ui-drawing :key "A")) (c (make-instance 'ui-console :key "console")))
+    (add-child app d) (add-child d c)
+    (make-console-context session c :document-key "A")
+    (clautolisp.autolisp-runtime:queue-command-line-input
+     "(setq y 2) "
+     (clautolisp.autolisp-runtime:scheduled-context-context (clautolisp.cadtui::ui-context c)))
+    (clautolisp.cadtui::%console-repl-step c "(setq x 1)")
+    (is (eql 2 (document-namespace-ref (console-namespace c) (intern-autolisp-symbol "Y"))))))
+
 (test console-repl-step-runs-a-cad-command-line
   ;; Rule 3: a non-Lisp line is a CAD command line, run as (command ...) in the
   ;; console's own namespace -- the same classification as the REPL-hosted

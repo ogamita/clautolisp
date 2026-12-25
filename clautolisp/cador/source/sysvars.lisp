@@ -535,7 +535,17 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
         ;; (when the host has tables at all).
         (let ((cell (gethash "DIMSTYLE" table)))
           (when (and cell (gethash :dimstyle (cador-tables host)))
-            (ensure-default-table-record host :dimstyle (sysvar-cell-value cell)))))
+            (ensure-default-table-record host :dimstyle (sysvar-cell-value cell))
+            ;; the record of ISO-25 names its text style (BricsCAD V26, 2026-12-25)
+            (let ((record (gethash "ISO-25" (gethash :dimstyle (cador-tables host))))
+                  (style (gethash "Standard" (or (gethash :style (cador-tables host)) (make-hash-table :test #'equalp)))))
+              (when (and record style (not (assoc 340 (symbol-table-record-data record))))
+                (setf (symbol-table-record-data record)
+                      (append (symbol-table-record-data record)
+                              (list (cons 340 (symbol-table-record-id style)))))))))
+        ;; which the documentation rounds to 0.0394 (V26, and the DXF files of AutoCAD 2022)
+        (let ((cell (gethash "DIMALTF" table)))
+          (when (and cell (eql measurement 1)) (setf (sysvar-cell-value cell) 0.03937007874016d0))))
       ;; A fresh drawing is created now: TDCREATE = TDUPDATE = this instant
       ;; as a Julian date (measured on BricsCAD); a drawing read from a file
       ;; keeps its header's.

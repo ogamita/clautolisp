@@ -79,7 +79,7 @@ leader under a text that is COPIED."
   (let ((lines '()))
     (loop
       (let ((token (first tokens)))
-        (when (or (null tokens) (%note-input-end token)) (return))
+        (when (or (null tokens) (and (not (%line-token token)) (%note-input-end token))) (return))
         (pop tokens)
         (if (equal token "") (return) (when (%text-token token) (push token lines)))))
     (values (and lines (format nil "~{~A~^\\P~}" (nreverse lines))) tokens)))

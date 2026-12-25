@@ -480,6 +480,9 @@ On =nihil=, all signal not-supported.
 |---------------------+-------------------+----------------+----------------------+---------------------------------|
 | =host-command=      | =command=, =command-s= | host arguments | =nil= on success | =backend-error= from a real backend |
 | =host-command-log=  | =clal-command-log= | host          | list of token-string lists, oldest first | =host-not-supported= if the host keeps no log |
+| =host-open-prompt=  | SendCommand, SCRIPT | host         | =:words=, =:word=, =:line= or =nil=: how much of the typed text the open command takes at once | none; =nil= by default |
+| =host-command-input-kind= | SendCommand, SCRIPT | host name | =:one= (it asks for a text), =:script= or =nil= | none; =nil= by default |
+| =host-typed-input-ended= | SendCommand, SCRIPT | host    | ignored: all that was typed has run | none; does nothing by default |
 
 [S: protocol.lisp:119–121; cador/source/command-api.lisp] =arguments= is the
 normalised token-string list the runtime's =command= special form produces:
@@ -500,8 +503,8 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.147) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 232 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+*As built* (clautolisp 2.6.148) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 234 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -ARRAY, -ATTDEF, -BLOCK, -BOUNDARY, -COLOR, -COPYTOLAYER, -DIMSTYLE, -GROUP, -HATCH, -HATCHEDIT, -IMAGE,
 -IMAGEADJUST, -IMAGEATTACH, -INSERT, -LAYDEL, -LAYER, -LAYMRG, -LAYOUT, -LINETYPE, -LWEIGHT, -MTEXT,
 -OBJECTSCALE, -OSNAP, -OVERKILL, -PAN, -PURGE, -RENAME, -SCALELISTEDIT, -STYLE, -TEXT, -UNITS, -VIEW,
@@ -518,10 +521,11 @@ LAYOUT, LAYTHW, LAYULK, LAYUNISO, LAYVPI, LEADER, LENGTHEN, LIMITS, LINE, LINETY
 MEASURE, MENULOAD, MINSERT, MIRROR, MLEADER, MLINE, MOVE, MSPACE, MTEXT, MVIEW, NEW, OFFSET, OOPS, OPEN,
 ORTHO, OSNAP, OVERKILL, PEDIT, PFACE, PLAN, PLINE, POINT, POLYGON, PSPACE, PURGE, QDIM, QLEADER, QSAVE,
 QTEXT, RAY, RECTANG, REDEFINE, REDO, REDRAW, REDRAWALL, REGEN, REGENALL, REGENAUTO, RENAME, REVCLOUD,
-REVERSE, REVSURF, ROTATE, ROTATE3D, RULESURF, SAVE, SAVEAS, SCALE, SCALETEXT, SELECT, SELECTSIMILAR,
-SETBYLAYER, SETVAR, SNAP, SOLID, SPLINE, SPLINEDIT, STRETCH, STYLE, TABSURF, TEXT, TEXTSCR, TEXTTOFRONT,
-TIME, TRACE, TRANSPARENCY, TRIM, TXT2MTXT, U, UCS, UCSICON, UNDEFINE, UNDO, UNGROUP, UNISOLATEOBJECTS,
-UNITS, UPDATEFIELD, VIEWRES, VPCLIP, VPLAYER, VPOINT, WBLOCK, WIPEOUT, XCLIP, XLINE, XPLODE, ZOOM (and the name of any writable system variable) -- and accepts 17 as recognised no-ops (no effect
+REVERSE, REVSURF, ROTATE, ROTATE3D, RSCRIPT, RULESURF, SAVE, SAVEAS, SCALE, SCALETEXT, SCRIPT, SELECT,
+SELECTSIMILAR, SETBYLAYER, SETVAR, SNAP, SOLID, SPLINE, SPLINEDIT, STRETCH, STYLE, TABSURF, TEXT,
+TEXTSCR, TEXTTOFRONT, TIME, TRACE, TRANSPARENCY, TRIM, TXT2MTXT, U, UCS, UCSICON, UNDEFINE, UNDO,
+UNGROUP, UNISOLATEOBJECTS, UNITS, UPDATEFIELD, VIEWRES, VPCLIP, VPLAYER, VPOINT, WBLOCK, WIPEOUT, XCLIP,
+XLINE, XPLODE, ZOOM (and the name of any writable system variable) -- and accepts 17 as recognised no-ops (no effect
 headless) -- -PDFIMPORT, ARRAYCLASSIC, BROWSER, CDORDER, CLIPIT, GEOMAPIMAGE,
 GEOMAPIMAGEUPDATE, GRADIENT, IMAGEADJUST, IMAGEEDIT,
 MLSTYLE, PDFCLIP, POINTCLOUDCROP, PROPERTIES, SHELL, SKETCH, SUPERHATCH. It strips the =.= and =_= prefixes

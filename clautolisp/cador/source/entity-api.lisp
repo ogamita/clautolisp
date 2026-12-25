@@ -1436,14 +1436,17 @@ after its 274, which ENTGET does not show."
                data))
     (:dimstyle
      (let ((style (and host (eq (%current-product) :autocad)
-                       (%standard-text-style-handle host))))
+                       (%standard-text-style-handle host)))
+           (own (find 340 data :key #'%view-code)))
        (loop for p in (%complete-dimstyle data)
-             collect p
+             ;; the 278 is in ENTGET only (BricsCAD V25 to V27), the 340 has its place after the 274
+             unless (or (eql 340 (%view-code p)) (and (eql 278 (%view-code p)) (%bricscad-p)))
+               collect p
              when (and (consp p) (eql 4 (%group-code-integer (car p))))
                collect (cons 5 "")
              when (and (consp p) (eql 274 (%group-code-integer (car p))))
-               ;; AutoCAD names its text style (trm2-probe), BricsCAD nothing
-               collect (if style (cons 340 style) (list 340)))))
+               ;; AutoCAD names its text style (trm2-probe), BricsCAD that of the record
+               collect (cond (style (cons 340 style)) (own) (t (list 340))))))
     (t data)))
 
 (defparameter +vport-standard-tail+
@@ -1609,7 +1612,7 @@ its ENDBLK."
                (172) (173) (174) (175) (176) (177) (271 . 4) (178) (179 . 0) (270)
                (271 . 4) (272) (273) (274) (275) (276 . 0) (277 . 2) (278 . 46)
                (279 . 0) (280) (281) (282) (283) (284) (285) (286) (288)
-               (289 . 3) (371 . -2) (372 . -2))))
+               (289 . 3) (340) (371 . -2) (372 . -2))))
 
 (defparameter *record-entget-hidden-codes*
   '((:dimstyle 287))
@@ -1730,6 +1733,8 @@ the stored group, else the layout's default, then the other stored groups."
                                             body)))
                             (when p (push p used))
                             p)
+                          ;; BricsCAD shows the 271 of a DIMSTYLE twice
+                          (and (eq kind :dimstyle) (find code body :key #'%view-code))
                           (and default (%record-default host code default))
                           (and (eq kind :dimstyle) (%dimstyle-default code)))
            when pair collect pair)

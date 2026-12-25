@@ -452,7 +452,7 @@ through more than two points is straight here."
                      (t (%note-refused-input "~A, an option of MLEADER that is not made" token)
                         (return-from %cmd-mleader '())))))
     (let ((token (first tokens)))
-      (when (and tokens (not (%note-input-end token)))
+      (when (and tokens (or (%line-token token) (not (%note-input-end token))))
         (pop tokens)
         (setf text (%text-token token))))
     (when (and text (string/= text ""))

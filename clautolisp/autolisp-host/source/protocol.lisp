@@ -323,6 +323,16 @@ recent first.")
 
 ;; Command dispatch
 (defgeneric host-command (host arguments)             (:documentation "Issue an AutoLISP (command ...) sequence. ARGUMENTS is the normalized token-string list produced by the runtime's COMMAND special form: each element is command-line input text; the empty string \"\" is the RETURN token and the one-backslash string \"\\\\\" is the PAUSE token. Returns nil on success."))
+;; What is typed on the command line (SendCommand, SCRIPT) is cut into answers by the prompt.
+(defgeneric host-open-prompt (host)
+  (:documentation "What the command that is open in HOST waits for: :WORDS, any number of words; :WORD, one word at a time, as a text may follow; :LINE, a text up to the end of the line; NIL when no command is open.")
+  (:method (host) (declare (ignore host)) nil))
+(defgeneric host-typed-input-ended (host)
+  (:documentation "All that was typed on the command line, a script for one, has run.")
+  (:method (host) (declare (ignore host)) nil))
+(defgeneric host-command-input-kind (host name)
+  (:documentation "How the command NAME takes what is typed after it: :ONE, one word at a time, as it asks for a text; :SCRIPT, with one answer that is the last of its input; or NIL.")
+  (:method (host name) (declare (ignore host name)) nil))
 (defgeneric host-command-log (host)                   (:documentation "Return the session's recorded (command ...) token sequences, oldest first — a list of token-string lists as passed to HOST-COMMAND. Backends without a command log signal :host-not-supported. Consumed by the CLAL-COMMAND-LOG clautolisp extension."))
 
 ;; Interactive prompts
