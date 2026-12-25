@@ -482,3 +482,29 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   after the commit, as for 2.5.262..2.5.265. STILL OPEN on slice 5: QDIM Staggered / Edit
   with the BricsCAD V26 DXFOUT comparison, and (new deferred) the GUI Jogged override.
   STATUS stays NEXT.
+- UPDATE (2026-12-25, 2.5.267): the GUI Jogged override completed. A circle or arc now
+  offers Jogged among its type-override keywords; after the keyword the form reads the
+  centre-override placement, then two extra points (the dimension-line location and the
+  jog), and feeds the six-token sequence (DIM ename \"Jogged\" centre dimline jog) to the
+  engine DIM -> %build-jogged-dimension (DIMJOGGED geometry). Added a cador command test
+  (._dim <pick-on-circle> \"Jogged\" ... -> AcDbRadialDimensionLarge, group-70 36, group-13
+  the centre override, radius 5) and an offscreen self-test dimjogged + golden row.
+  Verified on poseidon: cador tests 116413/116413; cadgui ASDF 772/772; offscreen
+  self-tests 21/21 (incl. dimjogged), 0 regressions. thalassa validation runs after the
+  commit.
+- QDIM Staggered / Edit -- BLOCKED (not implemented), the reason now pinned down. Faithful
+  Staggered needs the TRUE interactive vendor geometry, and the recorded probe decision
+  (deferred-dim-star-mutation-commands.issue, probe-qdim 2026-12-22) is that NEITHER headless
+  reference can supply it: AutoCAD 2022 under accoreconsole truncates Staggered (an artifact
+  of the missing display context -- 2/3 stations -> 1 dim, 4 -> 2, count ignored past 4, so
+  not the true arrangement), and BricsCAD V26 builds ZERO dimensions for the station-chaining
+  modes via command-line tokens (its QDIM needs interactive geometry picking). QDIM is also
+  not exposed as a cadgui GUI command at all yet. So QDIM Staggered/Edit cannot be built
+  soundly from the data in hand without shipping an unverified vendor behaviour (against the
+  project's dialect-divergence rules). GATE: capture the true interactive QDIM Staggered
+  geometry by driving a GUI AutoCAD or BricsCAD V26 session (not accoreconsole) over a range
+  of station counts, AND stand up a cadgui GUI QDIM command (select set + mode keyword +
+  interactive placement, exposing the already-confirmed Continuous/Baseline/Ordinate/Radius/
+  Diameter modes) as the host for Staggered and the interactive Edit add/remove loop. Until
+  that probe lands this stays deferred; it is a genuine vendor-access + probe dependency, not
+  a coding gap. STATUS stays NEXT (for the remaining QDIM work).

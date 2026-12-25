@@ -3905,6 +3905,46 @@ static int run_mdi_live(const std::string &grabPrefix) {
         return app.exec();
     }
 
+    // Headless DIM Jogged-override self-test (CADGUI_MDI_DIMJOGGED, feat-cadgui-interactive-
+    // dim-command slice 5): draw a CIRCLE, start DIM, pick the circle, type the "Jogged"
+    // override, then pick the centre override, the dimension-line location and the jog point.
+    // Assert a jogged dimension was built -- the GUI form read the extra two points and fed
+    // the six-token sequence to the engine DIM (apply command). The jogged GEOMETRY is
+    // asserted by the cador command-dim-circle-jogged-override test.
+    if (std::getenv("CADGUI_MDI_DIMJOGGED")) {
+        static int s = 0;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "(command \"CIRCLE\" (list 0.0 0.0 0.0) 5.0)"); break;
+              case 3:  typ(0, "DIM"); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(5, 0); break;    // pick the circle
+              case 7:  cadgui_feed_line(0, "Jogged"); break;           // the Jogged override keyword
+              case 9:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;    // centre override
+              case 11: g_mdiwins[0]->canvas->feedPoint(15, 0); break;   // dimension-line location
+              case 13: g_mdiwins[0]->canvas->feedPoint(10, 5); break;   // jog location
+              case 15: cadgui_feed_line(0, ""); break;                  // RETURN ends the DIM loop
+              case 26: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa > 1);                                 // the circle + the jogged dimension
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi dimjogged primsA=%zu "
+                      "(want >1, DIM Jogged read the two extra points and built a jogged dimension) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
     // Headless typed-keyword selection self-test (CADGUI_MDI_SELALL, slice 3f):
     // draw two lines in doc A, run ERASE (opening the object-selection loop), then
     // feed the typed keyword "ALL" + Enter. ALL maps to ssget "_X" and selects

@@ -2094,10 +2094,11 @@ vertical), ~Horizontal~, ~Vertical~, or ~Rotated~ (then an angle in degrees for
 the dimension line). For a *circle* or *arc*: ~Radius~ or ~Diameter~ (overriding
 the default); for an *arc* also ~Length~ (an arc-length dimension). For any
 object, ~Text~ (then a replacement dimension text) or ~Angle~ (then an angle in
-degrees for the dimension text). Type the keyword (or its highlighted letters)
-at the "Specify dimension line location or option:" prompt; you can give more
-than one before placing the dimension. (The ~Jogged~ radius override is not yet
-offered in the GUI ~DIM~ loop -- use ~DIMJOGGED~ for it.)
+degrees for the dimension text). A circle or arc also offers ~Jogged~ (a
+foreshortened radius dimension): after the keyword you pick the centre-override
+point, then the dimension-line location and the jog point. Type the keyword (or
+its highlighted letters) at the "Specify dimension line location or option:"
+prompt; you can give more than one before placing the dimension.
 
 The individual ~DIMLINEAR~,
 ~DIMALIGNED~, ~DIMRADIUS~, ~DIMDIAMETER~, ~DIMANGULAR~, ~DIMORDINATE~ and

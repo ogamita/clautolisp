@@ -791,6 +791,22 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (= 36 (%ct-group data 70)))                                   ; radial | block ref
       (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))              ; radius 5
 
+(test command-dim-circle-jogged-override-builds-a-jogged-dimension
+  ;; The GUI DIM Jogged override feeds (._dim <pick-on-circle> "Jogged" <centre-override>
+  ;; <dimension-line> <jog>). A circle r5 at the origin, centre override (5,5), dimension
+  ;; line (15,0), jog (10,5): a jogged radius DIMENSION (AcDbRadialDimensionLarge, group-70
+  ;; type 4 | 32 = 36) whose group-13 is the centre override, measuring the radius 5.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "Jogged" "5,5" "15,0" "10,5"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (is (= 36 (%ct-group data 70)))                                   ; radial-large | block ref
+      (let ((co (%ct-group data 13)))                                   ; the centre override
+        (is (and co (< (abs (- 5.0d0 (first co))) 1d-9)
+                    (< (abs (- 5.0d0 (second co))) 1d-9))))
+      (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))              ; radius 5
+
 (test command-dimcontinue-chains-from-the-previous-second-origin
   ;; DIMLINEAR (0,0)-(10,0) with the line at (5,2), then DIMCONTINUE to (20,0):
   ;; a second DIMENSION whose first extension origin (13) is the previous second

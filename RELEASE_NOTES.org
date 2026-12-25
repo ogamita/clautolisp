@@ -306,6 +306,11 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui DIM Jogged radius override* (2.5.267). The general =DIM= command now offers
+  =Jogged= among a circle's or arc's type-override keywords: after the keyword you pick
+  the centre-override point, then the dimension-line location and the jog, and =DIM=
+  builds a jogged (foreshortened) radius dimension. See the clautolisp user manual,
+  cadgui DIM section. Part of feat-cadgui-interactive-dim-command slice 5.
 - *cadgui DIM per-object type-override keywords* (2.5.266). After picking an
   object with the general =DIM= command, you can now type a type-override keyword
   before placing the dimension: for a line =Aligned= / =Horizontal= / =Vertical= /
