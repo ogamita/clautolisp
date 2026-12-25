@@ -32,7 +32,10 @@ MEASURED = {'locale': 'fr_FR', ':AUTOCAD': 2022, ':BRICSCAD': 25}
 # (scripts/optkw-probe-pair.py): applied after MEASURED_FILE, at their version.
 PAIRED_FILES = ['probe-results/optkw/fr_FR/bricscad-v27-windows-deeper-paired.sexp',
                 'probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp',
-                'probe-results/optkw/fr_FR/autocad-2022-windows-prompts-paired.sexp']
+                'probe-results/optkw/fr_FR/autocad-2022-windows-prompts-paired.sexp',
+                'probe-results/optkw/fr_FR/autocad-2022-console-paired.sexp',
+                'probe-results/optkw/fr_FR/autocad-2022-console-values-paired.sexp',
+                'probe-results/optkw/fr_FR/bricscad-v25-windows-values-paired.sexp']
 INVENTORY = 'autolisp-spec/documentation/commands-inventory.sexp'
 
 # English prompt headings, not keywords (the docs mix both).

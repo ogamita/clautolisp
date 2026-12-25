@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.176 / alfe 2.6.176 /
-read-autolisp 2.6.176). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.177 / alfe 2.6.177 /
+read-autolisp 2.6.177). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1314,6 +1314,17 @@ variables. Only the selection of objects by DIM itself is not made.
 =(command "_.QUIT" "_Y")= *saves them first*, as on the products. Before, the line did nothing. While the answer or the name of
 the file is missing, the program goes on. WCLOSE is CLOSE under the BricsCAD dialects. NETLOAD, VSLIDE, CUIUNLOAD and MENUUNLOAD
 take their answer and write a line that says why they do nothing; before, they stopped the input.
+
+*2.6.177*: *COMMAND reads the words of options in the language of the session*, as the products do. Under a French locale
+=(command "_.-LAYER" "CO" "ROUGE" "MURS" "")=, =(command "_.ERASE" "TOUT" "")=, =(command "_.ZOOM" "ET")= and
+=(osnap p "EXT")= work. Where the French word was measured, *the English one without a _ is refused there*, as AutoCAD 2022
+and BricsCAD V25 refuse it: write =_C=, =_ALL=, =_end=, which every language reads. An English session reads the English words
+as before. The words come from the table of option keywords of the specification, which has 315 options of AutoCAD 2022
+more, each one given to the program; a command that the table does not have reads English. Under the BricsCAD dialects
+PROMPTOPTIONTRANSLATEKEYWORDS 0 gives the English words back.
+
+In every language the beginning of an option is enough without the _ too: =CO= for Color. CHPROP takes the names of colours,
+and a value that it refuses (a linetype that is nowhere, Default for a lineweight on BricsCAD) no longer goes into the object.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

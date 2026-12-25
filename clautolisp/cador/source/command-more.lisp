@@ -219,7 +219,7 @@ drawing, or RETURN, the base point and a selection, which is erased."
 (defun %text-option (token)
   "The justification that TOKEN means, (HORIZONTAL . VERTICAL)."
   (and (stringp token)
-       (let ((entry (assoc (string-left-trim "_" token) *text-base-options* :test #'string-equal)))
+       (let ((entry (assoc (string-left-trim "_" (%international-word token)) *text-base-options* :test #'string-equal)))
          (when (and entry (%text-token token)) (cdr entry)))))
 
 (defun %attachment-of-justification (justification)

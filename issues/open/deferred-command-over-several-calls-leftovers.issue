@@ -24,7 +24,7 @@ Left:
   the last "" draw what they mean to.
 - TEXT with a point for its height: BricsCAD goes on, cador ends the command.
 - NEW and CLOSEALL do not wait for their answers (SAVE, SAVEAS, QSAVE, OPEN and CLOSE do since 2.6.151, as BricsCAD V26 does:
-  =probes/sunset/probe-save-commands.lsp=, to be run on AutoCAD 2022, BricsCAD V25 and V27);
+  =probes/sunset/probe-save-commands.lsp=, run on AutoCAD 2022, BricsCAD V25 and V27 since);
 - a file that is there is replaced by SAVE and SAVEAS at once, unless No comes in the same call; what the products ask then
   is not measured, but for the file of the drawing itself, which V26 replaces without a question. V26 asks for the decimals
   in the QSAVE of a DXF;

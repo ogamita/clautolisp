@@ -73,3 +73,124 @@ or :DOCUMENTED; NIL when the table has none (no translation)."
                               (%locale-language-territory)
                               command
                               (%session-alias-version)))
+
+;;; --- The words of the session's language in the input of COMMAND ----------------------------------------------------
+;;;
+;;; A French product reads CO, for COuleur, where an English one reads C, and _C in every language. A word without the _ is
+;;; one of the language alone: E is Echelle in the ZOOM of a French AutoCAD, not Extents, and where the prompt was measured
+;;; an English word is refused, as COMMAND refuses the English name of a command (%BARE-INTERNATIONAL-NAME). A command or
+;;; an option that the tables do not hold is read in English, as before.
+
+(defun %folded-word (word)
+  "WORD in capitals, without accents and spaces."
+  (let ((accented "ÀÂÄÁÃÇÉÈÊËÎÏÍÔÖÓÕÙÛÜÚÑ") (plain "AAAAACEEEEIIIOOOOUUUUN"))
+    (map 'string (lambda (c) (let ((i (position c accented))) (if i (char plain i) c)))
+         (remove-if (lambda (c) (find c " -'\"")) (string-upcase word)))))
+
+(defun %keyword-capitals (keyword)
+  "The capitals and the figures of KEYWORD, its abbreviation, or NIL when it has none of its own."
+  (let ((capitals (remove-if-not (lambda (c) (or (digit-char-p c) (and (both-case-p c) (upper-case-p c)))) keyword)))
+    (and (plusp (length capitals)) (string/= capitals keyword) (%folded-word capitals))))
+
+(defun %keyword-forms (keyword measured)
+  "The spellings of KEYWORD, folded: whole, and when it was MEASURED on a prompt its capitals and the word that has them.
+What stands between parentheses explains it, or has the capitals."
+  (let* ((open (position #\( keyword)) (bare (string-trim " .…" (subseq keyword 0 open))) (forms (list (%folded-word bare))))
+    (when measured
+      (let ((capitals (or (%keyword-capitals bare)
+                          (and open (%folded-word (string-trim "()" (subseq keyword open)))))))
+        (when (and capitals (every #'alphanumericp capitals)) (push capitals forms))
+        (let ((word (find-if (lambda (word) (and (string/= "" word) (upper-case-p (char word 0))))
+                             (%split-string-on #\Space bare))))
+          (when word (push (%folded-word word) forms)))))
+    (remove "" (remove-duplicates forms :test #'string=) :test #'string=)))
+
+(defvar *command-words* '() "((PRODUCT VERSION LOCALE NAME) . ROWS): the words read once from the tables.")
+
+(defun %yes-and-no (product locale)
+  "The rows of Yes and No in the language: they are the same in every command."
+  (let ((commands (cdr (assoc product (%option-keyword-locale-tables locale)))))
+    (loop for word in '("Yes" "No")
+          for row = (loop for (nil . versions) in commands
+                          do (loop for (nil . rows) in versions
+                                   for row = (assoc word rows :test #'string-equal)
+                                   when row do (return-from nil row)))
+          when row collect (list (list (string-upcase word)) (%keyword-forms (second row) t) nil))))
+
+(defun %measured-keyword-table (product locale name version)
+  "The keywords of the command NAME at VERSION. When its prompts were not measured at that version, those measured at the
+latest one come first: BricsCAD V25 takes TOUT and DE in a selection, which V27 shows and V25's documentation does not."
+  (let ((rows (cador-option-keyword-table product locale name version)))
+    (flet ((measured (rows) (remove :measured rows :key #'third :test-not #'eq)))
+      (if (measured rows)
+          rows
+          (append (loop for (nil . other) in (reverse (cdr (assoc (%international-command-name name)
+                                                                  (cdr (assoc product (%option-keyword-locale-tables locale)))
+                                                                  :test #'string-equal)))
+                        when (measured other) return it)
+                  rows)))))
+
+(defun %words-of-command (name)
+  "((INTERNATIONAL-FORMS LOCAL-FORMS MEASURED) ...) of the command NAME for the dialect and the locale of the session."
+  (let* ((product (%session-alias-product)) (locale (%locale-language-territory)) (version (%session-alias-version))
+         (key (list product version locale name)))
+    (when (%option-keyword-locale-tables locale)
+      (let ((known (assoc key *command-words* :test #'equal)))
+        (if known
+            (rest known)
+            (let ((rows (append
+                         (loop for (international local source)
+                                 in (some (lambda (name) (%measured-keyword-table product locale name version))
+                                          (list name (concatenate 'string "-" name) (string-left-trim "-" name)))
+                               for measured = (eq source :measured)
+                               collect (list (%keyword-forms international t) (%keyword-forms local measured) measured))
+                         (%yes-and-no product locale))))
+              (push (cons key rows) *command-words*)
+              rows))))))
+
+(defun %refused-color-p (token)
+  "Whether TOKEN is the English name of a colour, which an AutoCAD of another language refuses without a _."
+  (and (not (%command-bricscad-p)) (not (member token '("BYLAYER" "BYBLOCK") :test #'string-equal))
+       (some (lambda (row) (and (third row) (member (%folded-word token) (first row) :test #'string=)
+                                (not (member (%folded-word token) (second row) :test #'string=))))
+             (%words-of-command "-COLOR"))))
+
+(defun %command-in-words (host name)
+  "NAME when the session has a language with option words, or NIL. PROMPTOPTIONTRANSLATEKEYWORDS 0 makes BricsCAD read
+the English ones without a _."
+  (and (%option-keyword-locale-tables (%locale-language-territory))
+       (not (and (%command-bricscad-p) (eql 0 (%sysvar-value host "PROMPTOPTIONTRANSLATEKEYWORDS" 1))))
+       name))
+
+(defun %names-form-p (word forms)
+  "Whether WORD is one of FORMS or the beginning of the longest one, at least as long as the shortest."
+  (or (member word forms :test #'string=)
+      (let ((short (reduce #'min forms :key #'length)))
+        (and (<= short (length word)) (rest forms)
+             (some (lambda (form) (eql (length word) (mismatch word form))) forms)))))
+
+(defun %rows-named (token name)
+  "The rows of the command NAME whose local word TOKEN is."
+  (let ((word (%folded-word token)))
+    (and (string/= word "") (alpha-char-p (char word 0))
+         (loop for row in (%words-of-command name) when (%names-form-p word (second row)) collect row))))
+
+(defun %local-option-p (token spellings)
+  "Whether TOKEN, a word without a _, is one of the options SPELLINGS in the language of the session."
+  (let ((rows (%rows-named token *command-in-words*)))
+    (flet ((option-p (forms) (some (lambda (form) (%spells-option-p (concatenate 'string "_" form) spellings)) forms)))
+      (if rows
+          (some (lambda (row) (option-p (first row))) rows)
+          (and (%spells-option-p token spellings)
+               ;; the prompt has another word for it
+               (notany (lambda (row) (and (third row) (member (%folded-word token) (first row) :test #'string=)
+                                          (option-p (first row))))
+                       (%words-of-command *command-in-words*)))))))
+
+(defun %international-word (token &optional (name *command-in-words*))
+  "TOKEN, or when it is a word of the session's language for an option of the command NAME, the international word after a _."
+  (let ((row (and name (stringp token) (string/= token "") (char/= #\_ (char token 0))
+                  (first (%rows-named token name)))))
+    (if row
+        (concatenate 'string "_" (reduce (lambda (a b) (if (< (length a) (length b)) b a)) (first row)))
+        token)))

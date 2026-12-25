@@ -36,7 +36,7 @@ fraction like \"1/50xp\" is one."
 (defun %cmd-zoom (host tokens)
   "ZOOM: two corners, a scale, All, Center, Extents, Left, Previous, Scale, Window and Object, which is OBject
 on BricsCAD: there O is Out, In is the other way, and Right is there too. The view of a locked viewport stays."
-  (let* ((option (pop tokens))
+  (let* ((option (%international-word (pop tokens)))
          (locked (let ((viewport (%current-view-viewport host)))
                    (and viewport (logtest #x4000 (or (%entity-group-value viewport 90) 0)))))
          (bricscad (%command-bricscad-p)))

@@ -360,6 +360,11 @@ recent first.")
 (defgeneric host-grtext  (host kind text colour highlight)(:documentation "Display transient text."))
 (defgeneric host-grvecs  (host vectors transform)        (:documentation "Display a transient vector list."))
 (defgeneric host-grclear (host)                          (:documentation "Clear the transient graphics layer."))
+(defgeneric host-international-snaps (host modes)
+  (:documentation "MODES, the names of object snaps separated by commas, each in the language of the session, in the
+international names after a _; one that the language does not have becomes empty.")
+  (:method (host modes) (declare (ignore host)) modes))
+
 (defgeneric host-osnap (host point modes)
   (:documentation "The point that the object snaps MODES, a string, give near POINT, in the current UCS, or NIL.")
   (:method ((host t) point modes) (declare (ignore point modes)) nil))

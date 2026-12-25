@@ -140,6 +140,7 @@
                 #:host-grclear
                 #:host-grread
                 #:host-osnap
+                #:host-international-snaps
                 #:host-redraw
                 #:host-vlax-create-object
                 #:host-vlax-get-object

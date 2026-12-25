@@ -41,11 +41,31 @@ property group) when absent."
 
 (defun %color-token-value (token)
   "A CHPROP / CHANGE colour answer: :BYLAYER, 0 (ByBlock) or 1..255."
-  (let ((name (string-upcase (string-left-trim "_" token))))
+  (let ((name (string-upcase (%value-word token))))
     (cond ((string= name "BYLAYER") :bylayer)
           ((string= name "BYBLOCK") 0)
           (t (let ((n (%command-token-number token)))
-               (and n (<= 0 n 256) (round n)))))))
+               (if n
+                   (and (<= 0 n 256) (round n))
+                   (%layer-color-number token)))))))
+
+(defun %lineweight-token-value (token)
+  "The group 370 that TOKEN means, millimeters or a word, or NIL. BricsCAD takes no Default (V25 and V27), and a French
+one ByLayer and ByBlock only after a _ (V25)."
+  (let ((n (%command-token-number token)) (bricscad (%command-bricscad-p)))
+    (if n
+        (round (* 100 n))
+        (let ((name (if (and bricscad *command-in-words* (string/= "" token) (char/= #\_ (char token 0))) "" (%value-word token))))
+          (cond ((string-equal name "BYLAYER") -1)
+                ((string-equal name "BYBLOCK") -2)
+                ((and (string-equal name "DEFAULT") (not bricscad)) -3))))))
+
+(defun %linetype-token-p (host token)
+  "Whether TOKEN names a linetype that is there, or that the file of linetypes has."
+  (or (member (%value-word token) '("BYLAYER" "BYBLOCK") :test #'string-equal)
+      (null host)
+      (cador-find-table-record host :ltype token)
+      (%linetype-of-file-p token)))
 
 (defun %apply-property (entity option value)
   "Apply one CHPROP / CHANGE property OPTION (keyword) with VALUE."
@@ -54,7 +74,7 @@ property group) when absent."
               (cond ((or (eq c :bylayer) (eql c 256)) (%entity-remove-group entity 62))
                     (c (%entity-set-property entity 62 c)))))
     (:layer (%entity-set-group entity 8 value))
-    (:ltype (let ((name (string-left-trim "_" value)))
+    (:ltype (let ((name (%value-word value)))
               (if (string-equal name "BYLAYER")
                   (%entity-remove-group entity 6)
                   (%entity-set-property entity 6 (if (string-equal name "BYBLOCK") "ByBlock" value)))))
@@ -62,12 +82,9 @@ property group) when absent."
                 (when n (%entity-set-property entity 48 n))))
     (:thickness (let ((n (%command-token-number value)))
                   (when n (%entity-set-property entity 39 n))))
-    (:lweight (let ((n (%command-token-number value))
-                    (name (string-left-trim "_" (if (stringp value) value ""))))
-                (cond (n (%entity-set-property entity 370 (round (* 100 n))))
-                      ((string-equal name "BYLAYER") (%entity-remove-group entity 370))
-                      ((string-equal name "BYBLOCK") (%entity-set-property entity 370 -2))
-                      ((string-equal name "DEFAULT") (%entity-set-property entity 370 -3)))))
+    (:lweight (let ((weight (%lineweight-token-value value)))
+                (cond ((eql weight -1) (%entity-remove-group entity 370))
+                      (weight (%entity-set-property entity 370 weight)))))
     ;; Yes gives the current scale; an INSERT is as its block is
     (:annotative (let ((host *current-command-host*))
                    (when (and host (funcall '%context-class (entity-handle-data entity)) (not (eq :insert (entity-handle-kind entity))))
@@ -87,6 +104,14 @@ property group) when absent."
         ((%command-option-p token "lw" "lweight" "lineweight") :lweight)
         ((%command-option-p token "a" "annotative") :annotative)))
 
+(defun %property-value-p (option value)
+  "Whether the property that the token OPTION names can have VALUE."
+  (case (%property-option option)
+    (:color (%color-token-value value))
+    (:ltype (%linetype-token-p *current-command-host* value))
+    (:lweight (%lineweight-token-value value))
+    (t t)))
+
 (defun %take-property-changes (entities tokens)
   "Consume 'option value' pairs until RETURN, then apply them to ENTITIES. Nothing changes before the
 RETURN of a command that is open (AutoCAD 2022, BricsCAD V25 and V27)."
@@ -98,13 +123,29 @@ RETURN of a command that is open (AutoCAD 2022, BricsCAD V25 and V27)."
               ((equal token "") (pop tokens) (return))
               ((and (stringp token) (%property-option token))
                (cond ((%note-input-end (second tokens)) (return-from %take-property-changes tokens))
+                     ;; a colour that is none ends the command on BricsCAD, any other value is asked again
+                     ((and (%command-bricscad-p) (stringp (second tokens)) (string/= "" (second tokens))
+                           (eq :color (%property-option token)) (null (%color-token-value (second tokens))))
+                      (%note-refused-input "~A, for a colour" (second tokens))
+                      (setf tokens (cddr tokens))
+                      (return))
+                     ((and (stringp (second tokens)) (string/= "" (second tokens))
+                           (not (%property-value-p token (second tokens))))
+                      (%note-refused-input "~A, for a property" (second tokens))
+                      (setf tokens (cons token (cddr tokens))))
                      ((stringp (second tokens))
                       (push (cons (%property-option token) (second tokens)) changes)
                       (setf tokens (cddr tokens)))
                      (t (return))))
+              ;; a word that is no property is asked again
+              ((and (stringp token) (not (%explicit-command-token-p token)))
+               (%note-refused-input "~A, for a property" token)
+               (pop tokens))
               (t (return)))))
     (loop for (option . value) in (nreverse changes)
           do (when (eq option :layer) (%ensure-layer-exists *current-command-host* value))
+             (when (and (eq option :ltype) *current-command-host* (%linetype-of-file-p value))
+               (%ensure-linetype *current-command-host* value))
              (dolist (entity entities)
                (%apply-property entity option value)
                (%note-entity-modified entity))))

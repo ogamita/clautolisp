@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.68
+#+VERSION: 0.14.69
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -101631,6 +101631,30 @@ BricsCAD V27's in English and French, paired prompt by prompt, and AutoCAD
 2022's in French, matched with Autodesk's own French keyword for the same
 command (~scripts/optkw-deeper-pair.py~, ~probe-results/optkw/fr_FR/~).
 
+Since 2026-12-25 options of AutoCAD 2022 fr_FR are measured by giving them:
+the French word and the international one after ~_~ must bring the same
+prompt (~scripts/optkw-console-pair.py~, ~probes/optkw-autocad-fr-pairs.txt~:
+315 pairs). The words of values were given too: the colours, ByLayer and
+ByBlock, under ~_-COLOR~, and the object snaps, under ~_-OSNAP~.
+
+What ~command~ accepts in a session with a local language (AutoCAD 2022 and
+BricsCAD V25 fr_FR, ~probes/sunset/probe-option-words.lsp~):
+
+- a word after ~_~ is international: ~_ALL~, ~_C~, ~_end~;
+- a word without it is local: ~TOUT~, ~CO~ (COuleur), ~EXT~. The English
+  one is refused: ~ALL~ and ~L~ in a selection, ~C~ for the colour in
+  ~-LAYER~, ~END~ and ~MID~, also in the function ~osnap~. AutoCAD takes
+  the word without its accents;
+- an abbreviation is as long as the capitals at least: ~DE~ for DErnière,
+  not ~D~;
+- the English colours (~RED~) are refused by AutoCAD without ~_~ and taken
+  by BricsCAD, which takes ~ROUGE~ too. ~BYLAYER~ is taken by both,
+  ~DuCalque~ by AutoCAD only;
+- in BricsCAD, ~PROMPTOPTIONTRANSLATEKEYWORDS~ 0 makes the words English.
+
+A prompt can show other capitals than it takes: AutoCAD 2022's ELLIPSE
+shows ~rOtation~ and refuses ~O~.
+
 The table as generated on 2026-12-13 (the AutoCAD years 2021, 2023,
 2024 and 2025 added on 2026-12-21, the deeper prompts on 2026-12-22):
 
@@ -101640,7 +101664,8 @@ The table as generated on 2026-12-13 (the AutoCAD years 2021, 2023,
 |          | ko_KR pl_PL pt_BR ru_RU zh_CN zh_TW           |                  |                     |         |
 | BricsCAD | de_DE es_ES fr_FR it_IT ja_JP pl_PL pt_BR     | 25, 26, 27       | about 690           | ~44,000 |
 
-The measured pairs (642 entries; 400 before the deeper prompts) are the first prompts of 13
+The measured pairs (1086 entries; 642 before the options that were given,
+400 before the deeper prompts) are, to begin with, the first prompts of 13
 commands on AutoCAD 2022 and BricsCAD V25 fr_FR, and of 55 commands on
 BricsCAD V27 fr_FR, paired with the same prompts measured on BricsCAD
 V27 en_US. BricsCAD's ~selection options (?)~ (~sélectionner les options

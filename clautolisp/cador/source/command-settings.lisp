@@ -27,7 +27,8 @@ takes, or NIL after a RETURN or without any."
                (let ((true (answer (lambda (token) (and (%layer-true-color-number token) token)))))
                  (when true (host-setvar host "CECOLOR" (concatenate 'string "RGB:" true)))))
         (let ((color (answer (lambda (token)
-                               (%cecolor-value (string-upcase (string-left-trim "_" token)))))))
+                               (let ((color (string-upcase (%value-word token))) (*command-in-words* nil))
+                                 (%cecolor-value color))))))
           (when color (host-setvar host "CECOLOR" color)))))
   tokens)
 
@@ -120,7 +121,7 @@ takes, or NIL after a RETURN or without any."
 (defun %object-snap-number (token)
   "The value of OSMODE for the list of object snaps TOKEN, or NIL."
   (let ((number 0))
-    (dolist (name (%split-string-on #\, token) number)
+    (dolist (name (%split-string-on #\, (if *command-in-words* (funcall '%international-snaps token) token)) number)
       (let* ((name (string-upcase (string-left-trim "_" (string-trim " " name))))
              (entry (and (<= 3 (length name))
                          (find-if (lambda (entry)

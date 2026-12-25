@@ -395,7 +395,11 @@
   (if (/= xt-r xt-value) (setq xt-bad (cons (list xt-form xt-r) xt-bad))))
 ~A~%~{~{(xt '~A ~A)~%~}~}(reverse xt-bad)"
            prelude
-           (loop for (form value) in cases
+           (loop for (form given) in cases
+                 ;; a directory ends with \\, printed twice, on Windows
+                 for value = (if (and (uiop:os-windows-p) (or (search "acet-filename-directory" form) (search "acet::pathonly" form)))
+                                 (format nil "~{~A~^\\\\~}" (uiop:split-string given :separator "/"))
+                                 given)
                  collect (list form (with-output-to-string (out)
                                       (write-char #\" out)
                                       (loop for c across value do (when (find c "\"\\") (write-char #\\ out)) (write-char c out))
@@ -1215,7 +1219,7 @@
     ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-express-files.lsp
     (uiop:with-temporary-file (:pathname path :type "txt")
       (let ((name (substitute #\/ #\\ (uiop:native-namestring path))))
-        (is (equal "(T T nil)"
+        (is (equal "(T T NIL)"
                    (%activex-print
                     :bricscad-v27
                     (format nil "(acet-file-attr ~S 1) (setq r (acet-file-attr ~S)) (acet-file-attr ~S 0) (list (= 1 (logand 1 r)) (= 0 (logand 1 (acet-file-attr ~S))) (/= 16 (logand 16 (acet-file-attr ~S))))"

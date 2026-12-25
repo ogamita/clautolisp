@@ -6153,6 +6153,59 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
              (is (eq :saved (quit-with (format nil "\"_Y\" ~S" (namestring file))))))
         (unless (probe-file file) (with-open-file (out file :direction :output) out))))))
 
+(defun %print-in-locale (locale dialect source)
+  "What SOURCE prints under DIALECT in a session of the LOCALE."
+  (let ((saved (loop for name in '("LC_ALL" "LC_MESSAGES" "LANG") collect (cons name (uiop:getenv name)))))
+    (unwind-protect
+         (progn (loop for (name) in saved do (setf (uiop:getenv name) locale))
+                (%activex-print dialect source))
+      (loop for (name . value) in saved do (setf (uiop:getenv name) (or value ""))))))
+
+(defparameter +option-words-prelude+
+  "(setq zz (entmakex '((0 . \"LINE\") (6 . \"Continuous\") (370 . 30) (62 . 30) (10 200.0 0.0) (11 210.0 0.0))) yy (entmakex '((0 . \"LINE\") (10 200.0 30.0) (11 210.0 30.0))))
+(defun pr (codes toks / e) (setq e (entmakex '((0 . \"LINE\") (6 . \"Continuous\") (370 . 30) (62 . 30) (10 200.0 60.0) (11 210.0 60.0))))
+  (apply 'command (append (list \"_.CHPROP\" e \"\") toks)) (command) (setq codes (mapcar (function (lambda (c) (cdr (assoc c (entget e))))) codes)) (entdel e) codes)
+(defun se (w) (command \"_.SELECT\" yy \"\") (command) (command \"_.SELECT\" w \"\") (command) (if (ssmemb zz (ssget \"_P\")) 'all))
+(defun la (w) (command \"_.-LAYER\" \"_N\" \"FR1\" \"\") (command) (command \"_.-LAYER\" w \"3\" \"FR1\" \"\") (command) (cdr (assoc 62 (tblsearch \"LAYER\" \"FR1\"))))
+(defun co (w) (setvar \"CECOLOR\" \"30\") (command \"_.-COLOR\" w) (command) (getvar \"CECOLOR\"))
+(defun ju (w) (command \"_.TEXT\" \"_J\" w (list 300.0 0.0) 1.0 0.0 \"abc\") (command) (mapcar (function (lambda (c) (cdr (assoc c (entget (entlast)))))) '(72 73)))
+(command \"_.ZOOM\" \"_W\" (list 190.0 -10.0) (list 220.0 10.0))
+(defun os (w) (osnap (list 209.9 0.05 0.0) w))")
+
+(test option-words-are-read-in-the-language-of-the-session
+  ;; AutoCAD 2022 fr_FR (accoreconsole), BricsCAD V25 fr_FR and V27 en_US: probes/sunset/probe-option-words.lsp,
+  ;; probes/optkw-autocad-fr-pairs.txt
+  (loop for (locale dialect source expected)
+          in '(("fr_FR.UTF-8" :autocad-2022 "(list (se \"TOUT\") (se \"_ALL\") (se \"ALL\"))" "(ALL ALL nil)")
+               ("fr_FR.UTF-8" :bricscad-v25 "(list (se \"TOUT\") (se \"_ALL\") (se \"ALL\"))" "(ALL ALL NIL)")
+               ("en_US.UTF-8" :bricscad-v27 "(list (se \"TOUT\") (se \"_ALL\") (se \"ALL\"))" "(NIL ALL ALL)")
+               ("fr_FR.UTF-8" :autocad-2022 "(list (la \"CO\") (la \"_C\"))" "(3 3)")
+               ("fr_FR.UTF-8" :autocad-2022 "(la \"C\")" "7")
+               ("fr_FR.UTF-8" :bricscad-v25 "(la \"C\")" "7")
+               ("fr_FR.UTF-8" :bricscad-v25 "(la \"CO\")" "3")
+               ;; the beginning of a word is enough
+               ("en_US.UTF-8" :bricscad-v27 "(la \"CO\")" "3")
+               ("fr_FR.UTF-8" :autocad-2022 "(mapcar 'co '(\"ROUGE\" \"DuCalque\" \"BYLAYER\" \"_RED\" \"RED\"))"
+                "(\"1\" \"BYLAYER\" \"BYLAYER\" \"1\" \"30\")")
+               ("fr_FR.UTF-8" :bricscad-v25 "(mapcar 'co '(\"ROUGE\" \"DuCalque\" \"BYLAYER\" \"_RED\" \"RED\"))"
+                "(\"1\" \"30\" \"BYLAYER\" \"1\" \"1\")")
+               ("en_US.UTF-8" :bricscad-v27 "(mapcar 'co '(\"ROUGE\" \"RED\"))" "(\"30\" \"1\")")
+               ("fr_FR.UTF-8" :autocad-2022 "(mapcar 'ju '(\"HG\" \"MC\" \"_TL\"))" "((0 3) (1 2) (0 3))")
+               ("fr_FR.UTF-8" :autocad-2022 "(mapcar 'os '(\"EXT\" \"END\" \"_end\" \"MIL\" \"extr\"))"
+                "((210.0 0.0 0.0) nil (210.0 0.0 0.0) (205.0 0.0 0.0) (210.0 0.0 0.0))")
+               ("fr_FR.UTF-8" :bricscad-v25 "(mapcar 'os '(\"EXT\" \"END\" \"_end\" \"MIL\"))"
+                "((210.0 0.0 0.0) (209.9 0.05 0.0) (210.0 0.0 0.0) (205.0 0.0 0.0))")
+               ;; BricsCAD's variable gives the English words back
+               ("fr_FR.UTF-8" :bricscad-v25 "(progn (setvar \"PROMPTOPTIONTRANSLATEKEYWORDS\" 0) (list (se \"TOUT\") (se \"ALL\") (la \"C\")))"
+                "(NIL ALL 3)")
+               ;; what CHPROP refuses changes nothing
+               ("en_US.UTF-8" :bricscad-v27 "(list (pr '(62) '(\"_C\" \"RED\" \"\")) (pr '(62) '(\"_C\" \"ROUGE\" \"\")) (pr '(6) '(\"_LT\" \"DUCALQUE\" \"\")) (pr '(370) '(\"_LW\" \"DEFAULT\" \"\")) (pr '(370) '(\"_LW\" \"BYBLOCK\" \"\")))"
+                "((1) (30) (\"Continuous\") (30) (-2))")
+               ("fr_FR.UTF-8" :autocad-2022 "(list (pr '(6) '(\"TL\" \"DuBloc\" \"\")) (pr '(370) '(\"EP\" \"DuBloc\" \"\")) (pr '(370) '(\"EP\" \"_DEFAULT\" \"\")))"
+                "((\"ByBlock\") (-2) (-3))"))
+        do (is (equalp expected (%print-in-locale locale dialect (concatenate 'string +option-words-prelude+ source)))
+               "~A ~A ~A" locale dialect source)))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

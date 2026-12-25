@@ -570,3 +570,22 @@ local word (PEDIT Decurve / Straighten, "Redresser"), the second replaced the
 first.
 
 REMAINS: an English AutoCAD for the 212; other locales (need those installs).
+
+## The options themselves given to AutoCAD, and COMMAND in the session's language (2026-12-25, clautolisp 2.6.177)
+
+An English AutoCAD is not needed: scripts/optkw-console-pair.py gives each option read off a French prompt twice in
+accoreconsole, by the French word and by the international one after a _, and compares the prompt that follows.
+probes/optkw-autocad-fr-pairs.txt has the pairs (71 prompts), 315 are confirmed. Colours, ByLayer, ByBlock and the object
+snaps are in autocad-2022-console-values-paired.sexp and bricscad-v25-windows-values-paired.sexp.
+
+cador reads them: =(command "_.-LAYER" "CO" "ROUGE" "X" "")= under fr_FR; English words without a _ are refused where the
+prompt was measured. So does the function OSNAP. PROMPTOPTIONTRANSLATEKEYWORDS 0 is obeyed under the BricsCAD dialects.
+
+Known differences
+- BricsCAD wants the accents (DERNIER is refused for DErniere); cador takes the word without them, as AutoCAD.
+- A command of BricsCAD V25 whose prompt was not measured takes the words of V27's; one that has only the words of the
+  documentation takes these in full, and the English ones.
+- -LAYER M is still Make under fr_FR on BricsCAD V25, which refuses it: its prompt shows another word.
+- The word of ELLIPSE's Rotation is not known: the prompt shows rOtation and refuses O.
+
+REMAINS: other locales (need those installs); the prompts of the commands that are not in the pairs.
