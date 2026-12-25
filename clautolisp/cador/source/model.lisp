@@ -297,6 +297,7 @@ that is not part of a drawing."))
   (oops-handles '())
   ;; hatch-association.lisp: (HATCH . DATA) of those that an ERASE took the objects from, for OOPS
   (loosened-hatches '())
+  (freed-leaders '())
   ;; command-layer-tools.lisp: the layers as they were before LAYISO, for LAYUNISO
   (layer-isolation nil)
   ;; what MLEADER asks for first, and how MLEADERCOLLECT puts the blocks
@@ -358,6 +359,7 @@ that is not part of a drawing."))
 (%define-document-session-accessor cador-previous-picked doc-session-previous-picked)
 (%define-document-session-accessor cador-oops-handles doc-session-oops-handles)
 (%define-document-session-accessor cador-loosened-hatches doc-session-loosened-hatches)
+(%define-document-session-accessor cador-freed-leaders doc-session-freed-leaders)
 (%define-document-session-accessor cador-layer-isolation doc-session-layer-isolation)
 (%define-document-session-accessor cador-leader-order doc-session-leader-order)
 (%define-document-session-accessor cador-leader-arrangement doc-session-leader-arrangement)

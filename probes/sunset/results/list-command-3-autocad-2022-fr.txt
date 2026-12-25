@@ -1,0 +1,230 @@
+Redirect stdout (file: C:\msys64\home\USER\clal-cp-li3\accc274002).
+AcCoreConsole: StdOutConsoleMode: processed-output: disabled,auto
+AutoCAD Core Engine Console - Copyright 2021 Autodesk, Inc.  All rights reserved. (S.203.0.0)
+
+Execution Path:
+C:\Program Files\Autodesk\AutoCAD 2022\accoreconsole.exe
+Current Directory: C:\msys64\home\USER\clal-cp-li3
+
+Version Number: S.203.0.0 (UNICODE)
+LogFilePath has been set to the working folder.
+CoreHeartBeat
+Régénération du modèle.
+
+**** Variable système modifiée ****
+2 des variables système gérées ont été modifiées par rapport à la valeur préférée. Utilisez la commande MONITEURVARSYS pour afficher les modifications.
+
+
+Utilitaires de menu AutoCAD chargés.
+Commande:
+Commande:
+
+Commande:
+Commande: (setq okw-result-file "C:/msys64/home/USER/clal-cp-li3/results.txt")
+"C:/msys64/home/USER/clal-cp-li3/results.txt"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (setvar "QAFLAGS" 2)
+2
+
+Commande: (setvar "MEASUREMENT" 1)
+1
+
+Commande: (setvar "TEXTSIZE" 2.5)
+2.5
+
+Commande: (defun mk (l) (entmake (mapcar (function (lambda (g) g)) l)) (entlast))
+MK
+
+Commande: (defun li (n) (princ (strcat "\n@@@ " n "\n")) (command "_.LIST" (entlast) "") (princ "\n@@@ end\n") (princ))
+LI
+
+Commande: (entmake '((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0)))
+((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0))
+
+Commande: (setq ci (entlast))
+<Nom d'entité: 294e84d2040>
+
+Commande: (command "_.-LAYER" "_N" "Walls" "_OFF" "Walls" "")
+CoreHeartBeat
+nil
+
+Commande: (princ "\n@@@ layer\n")
+
+@@@ layer
+"\n@@@ layer\n"
+
+Commande: (command "_.-LAYER" "?" "*" "")
+
+    Nom du calque       Etat          Couleur     Type de ligne Ep. de ligne
+------------------ ----------- ------------------ ------------ ------------
+"0"                actif    -T   7 (blanc)        "Continuous"   Par défaut
+"Walls"            inactif   -T   7 (blanc)        "Continuous"   Par défaut
+
+Calque courant: "0"
+
+nil
+
+Commande: (command "_.-VIEW" "_S" "v1")
+nil
+
+Commande: (princ "\n@@@ view\n")
+
+@@@ view
+"\n@@@ view\n"
+
+Commande: (command "_.-VIEW" "?" "*")
+
+Vues enregistrées:
+
+Nom de la vue                    Espace
+
+"v1"                               o
+
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (command "_.-GROUP" "_C" "GG" "desc" ci "")
+nil
+
+Commande: (princ "\n@@@ group\n")
+
+@@@ group
+"\n@@@ group\n"
+
+Commande: (command "_.-GROUP" "?" "*")
+Groupes définis.                 Sélectionner
+  GG                              Oui
+Description: desc
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ block\n")
+
+@@@ block
+"\n@@@ block\n"
+
+Commande: (command "_.-INSERT" "?" "*")
+
+Blocs définis:
+
+Blocs     Blocs
+Utilisat  Sans nom
+    0         0
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ block2\n")
+
+@@@ block2
+"\n@@@ block2\n"
+
+Commande: (command "_.-BLOCK" "?" "*")
+
+Blocs définis:
+
+Blocs     Références  Blocs       Blocs
+Utilisat. Externes    Dépendants  Sans nom
+    0          0          0           0
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ layout\n")
+
+@@@ layout
+"\n@@@ layout\n"
+
+Commande: (command "_.-LAYOUT" "?")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ dimstyle\n")
+
+@@@ dimstyle
+"\n@@@ dimstyle\n"
+
+Commande: (command "_.-DIMSTYLE" "?" "*")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ dimst\n")
+
+@@@ dimst
+"\n@@@ dimst\n"
+
+Commande: (command "_.-DIMSTYLE" "_ST")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ mlstyle\n")
+
+@@@ mlstyle
+"\n@@@ mlstyle\n"
+
+Commande: (command "_.LTSCALE" "")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ xref\n")
+
+@@@ xref
+"\n@@@ xref\n"
+
+Commande: (command "_.-XREF" "?" "*")
+
+
+Nom de la Xréf                    Type de Xréf Chemin
+----------------------            ------------ ----------
+
+
+Total Xréf(s): 0
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ image\n")
+
+@@@ image
+"\n@@@ image\n"
+
+Commande: (command "_.-IMAGE" "?" "*")
+Commande inconnue "*".  Appuyez sur F1 pour obtenir de l'aide.
+nil
+

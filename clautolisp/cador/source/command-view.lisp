@@ -83,7 +83,7 @@ standard view."
                                     (cador-table host :view)))))))
           (:orthographic (let ((direction (answer (lambda (token) (%view-direction token *orthographic-views*)))))
                            (when direction (look-from direction))))
-          (:list (answer #'%answer-text))
+          (:list (funcall '%list-views host (answer #'%answer-text)))
           (t (look-from option))))))
   tokens)
 

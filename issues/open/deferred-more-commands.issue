@@ -184,7 +184,18 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
 - on AutoCAD, ENTMOD of a DIMSTYLE leaves the dimensions as they were drawn, also after DIMREGEN; seen in its core console,
   not followed; in the DXF of -ATTEXT the SEQEND is on the layer 0 there when it was made without a layer;
 - LAYERSTATE-IMPORTFROMDB gave no state on any product: only the order of its arguments and its error on AutoCAD are known;
-- what LIST, DBLIST and TIME write; the decimals and the Objects option of DXFOUT;
+- LIST, DBLIST, TIME, STATUS and the ? lists write since 2.6.175, as AutoCAD 2022 does (=probes/sunset/list-command-1.scr= to
+  =-4.scr=, in its core console). Not done: the wording of BricsCAD, which is not measured and gets AutoCAD's here without a
+  warning; -LINETYPE ?; the details of tables, meshes, helices and solids; the lines of STATUS about the disk and the
+  memory; the timer always runs (TIME ON and OFF do nothing). AutoCAD lists the area of a polyline whose arcs touch each other
+  otherwise (33.4506 for 32.6550);
+- the decimals and the Objects option of DXFOUT;
+- the object snaps in the input of COMMAND are done in 2.6.175 (=probes/sunset/probe-object-snaps.lsp= and =-2.lsp=: AutoCAD
+  2022, BricsCAD V25 and V27 agree). Not done: the snaps that OSMODE has running, which both products apply to the points of
+  a program too (that depends on the zoom of the moment; programs guard against it with =_non= or OSMODE 0, so points stay as
+  given here, on purpose); EXTension, PARallel, APPint beyond a plain crossing, TK and TT; a tangent as the first point of a
+  LINE, or in 3P of CIRCLE; the words in the input of a GETPOINT of a LISP command. A direct distance after a point
+  (=(command "_.ARC" p1 "_end" p2 "_A" 90.0)= on BricsCAD) goes by the place of the mouse, not followed;
 
 - LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
 - in a drawing without a name AutoCAD writes the path of a reference relative to its own directory; here it is kept, as on

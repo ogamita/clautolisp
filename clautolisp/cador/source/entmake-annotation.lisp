@@ -181,6 +181,53 @@ groups changed; NIL when it names a dimension style that is not there."
           (setf data (%put-groups data 40 (or height 0.0d0) 41 (or width 0.0d0)))))
       data)))
 
+;;; A leader whose note is erased (probe-object-snaps.lsp): it loses the note, its kind (73 becomes 3) and the horizontal
+;;; piece; after ENTDEL AutoCAD keeps all but the size of the note. The note brings it back when it comes back.
+
+(defvar *leaders-in* '(nil) "(ORDER LEADER ...): the leaders in the last creation order that was looked through.")
+
+(defun %leaders-in (drawing)
+  "The leaders of DRAWING, erased ones too."
+  (let ((order (clautolisp.drawing:drawing-creation-order drawing)))
+    (rest (if (eq order (first *leaders-in*))
+              *leaders-in*
+              (setf *leaders-in*
+                    (cons order (loop for handle in order
+                                      for entity = (clautolisp.drawing:find-entity drawing handle :include-deleted t)
+                                      when (and entity (eq :leader (entity-handle-kind entity))) collect entity)))))))
+
+(defun %leaders-of-note (host note erased &optional entdel)
+  "NOTE is about to be ERASED, or is back: its leaders lose it, or have it again."
+  (when (member (entity-handle-kind note) '(:mtext :tolerance :insert))
+    (let ((id (entity-handle-id note)) (drawing (cador-active-drawing host)))
+      (if erased
+          (loop for leader in (%leaders-in drawing)
+                when (and (not (entity-handle-deleted-p leader))
+                          (equalp id (%com-string (%group (entity-handle-data leader) 340))))
+                  do (%free-leader host leader id entdel))
+          (loop for row in (copy-list (cador-freed-leaders host))
+                for (leader note-id before after) = row
+                when (equalp id note-id)
+                  do (setf (cador-freed-leaders host) (remove row (cador-freed-leaders host) :test #'eq))
+                     (when (and (eq after (entity-handle-data leader)) (not (entity-handle-deleted-p leader)))
+                       (setf (entity-handle-data leader) before)
+                       (%note-entity-modified leader)))))))
+
+(defun %free-leader (host leader id entdel)
+  (let* ((before (entity-handle-data leader)) (points (%leader-points before))
+         (after (cond
+                  ((and entdel (not (%bricscad-p))) (%put-groups before 40 0.0d0 41 0.0d0))
+                  (t (let ((data (%put-groups (%put-leader-points before points nil) 73 3)))
+                       (if (%bricscad-p)
+                           (%drop-groups data 340)
+                           (%put-groups data 40 0.0d0 41 0.0d0 340 "0")))))))
+    (when entdel
+      (clautolisp.autolisp-runtime:report-vendor-divergence
+       "entity-group" "ENTDEL" "the note of a leader" "the leader keeps its groups 73, 75 and 340" "the leader loses its note"))
+    (setf (entity-handle-data leader) after)
+    (push (list leader id before after) (cador-freed-leaders host))
+    (%note-entity-modified leader)))
+
 (defun %entmade-tolerance (host data)
   (multiple-value-bind (head own xdata) (%split-common-groups data)
     (let ((given (%com-string (%group own 3))))

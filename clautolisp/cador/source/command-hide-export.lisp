@@ -98,25 +98,9 @@ its name, and is no less modified than before."
               (clautolisp.drawing:drawing-dbmod drawing) modified)))
     tokens))
 
-;;; --- What only shows something -----------------------------------------------------------------------------------------
-
-(defun %cmd-list (host tokens)
-  "LIST: a selection; what the products write of it in the text window is not written here."
-  (nth-value 1 (%command-selection host tokens)))
-
-(defun %cmd-time (host tokens)
-  "TIME: Display, ON, OFF and Reset, until RETURN."
-  (declare (ignore host))
-  (loop while (%command-option-p (first tokens) "d" "display" "on" "off" "r" "reset") do (pop tokens))
-  (when (equal (first tokens) "") (pop tokens))
-  tokens)
-
 (define-cador-command "HIDEOBJECTS" '%cmd-hideobjects)
 (define-cador-command "ISOLATEOBJECTS" '%cmd-isolateobjects)
 (define-cador-command "UNISOLATEOBJECTS" '%cmd-unisolateobjects)
 (define-cador-command "ATTDISP" '%cmd-attdisp)
 (define-cador-command "-LWEIGHT" '%cmd-lweight)
 (define-cador-command "DXFOUT" '%cmd-dxfout)
-(define-cador-command "LIST" '%cmd-list)
-(define-cador-command "DBLIST" '%cmd-nothing)
-(define-cador-command "TIME" '%cmd-time)

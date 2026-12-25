@@ -503,8 +503,8 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.174) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 251 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+*As built* (clautolisp 2.6.175) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 252 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -ARRAY, -ATTDEF, -ATTEDIT, -ATTEXT, -BLOCK, -BOUNDARY, -COLOR, -COPYTOLAYER, -DIMSTYLE, -GROUP, -HATCH,
 -HATCHEDIT, -IMAGE, -IMAGEADJUST, -IMAGEATTACH, -INSERT, -LAYDEL, -LAYER, -LAYMRG, -LAYOUT, -LINETYPE,
 -LWEIGHT, -MLEDIT, -MTEXT, -OBJECTSCALE, -OSNAP, -OVERKILL, -PAN, -PURGE, -RENAME, -SCALELISTEDIT,
@@ -525,7 +525,7 @@ ORTHO, OSNAP, OVERKILL, PASTEBLOCK, PASTECLIP, PASTEORIG, PEDIT, PFACE, PLAN, PL
 PSPACE, PURGE, QDIM, QLEADER, QSAVE, QTEXT, RAY, RECTANG, REDEFINE, REDO, REDRAW, REDRAWALL, REGEN,
 REGENALL, REGENAUTO, RENAME, REVCLOUD, REVERSE, REVSURF, ROTATE, ROTATE3D, RSCRIPT, RULESURF, SAVE,
 SAVEAS, SCALE, SCALETEXT, SCRIPT, SELECT, SELECTSIMILAR, SETBYLAYER, SETVAR, SHAPE, SNAP, SOLID, SPLINE,
-SPLINEDIT, STRETCH, STYLE, TABSURF, TEXT, TEXTSCR, TEXTTOFRONT, TIME, TRACE, TRANSPARENCY, TRIM,
+SPLINEDIT, STATUS, STRETCH, STYLE, TABSURF, TEXT, TEXTSCR, TEXTTOFRONT, TIME, TRACE, TRANSPARENCY, TRIM,
 TXT2MTXT, U, UCS, UCSICON, UNDEFINE, UNDO, UNGROUP, UNISOLATEOBJECTS, UNITS, UPDATEFIELD, VIEWRES,
 VPCLIP, VPLAYER, VPOINT, WBLOCK, WIPEOUT, XCLIP, XLINE, XPLODE, ZOOM (and the name of any writable
 system variable) -- and accepts 17 as recognised no-ops (no effect headless) -- -PDFIMPORT,

@@ -141,7 +141,7 @@ for another name after one that is unknown, until RETURN."
     (let ((name (pop tokens)))
       (cond ((or (not (%text-token name)) (equal name "")) (return tokens))
             ;; the list of the groups with a pattern, then the name
-            ((equal name "?") (pop tokens))
+            ((equal name "?") (funcall '%list-groups host (%text-token (pop tokens))))
             ;; one that is there: AutoCAD asks whether to define it again, BricsCAD for another name
             ((assoc name (%groups host) :test #'string-equal)
              (unless (%command-bricscad-p)
@@ -189,7 +189,7 @@ which RETURN means too, then the name of the group."
         (cond
           ((null token) (return nil))
           ((or (equal token "") (is "c" "create")) (return (%group-create host tokens)))
-          ((is "?") (pop tokens))
+          ((is "?") (funcall '%list-groups host (%text-token (pop tokens))))
           ((is "a" "add")
            (with-group (lambda (handle rest name)
                          (declare (ignore name))

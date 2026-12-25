@@ -67,6 +67,9 @@ takes, or NIL after a RETURN or without any."
   (cond ((or (null tokens) (%note-input-end (first tokens))) tokens)
         ((equal (first tokens) "") (rest tokens))
         ((not (%text-token (first tokens))) (rest tokens))
+        ((equal (first tokens) "?")
+         (when (%text-token (second tokens)) (funcall '%list-variables host (second tokens)))
+         (cddr tokens))
         (t (let ((name (string-upcase (string-left-trim "_" (pop tokens)))))
              (if (ignore-errors (cador-sysvar host name))
                  (%take-sysvar-value host name tokens)
@@ -367,7 +370,10 @@ handle, does not."
 
 (defun %cmd-style (host tokens)
   "-STYLE: the name, the font files, the height, the width, the oblique angle in degrees, backwards,
-upside down and, for a font of shapes, vertical. RETURN keeps what an existing style has."
+upside down and, for a font of shapes, vertical. RETURN keeps what an existing style has. ? and names list styles."
+  (when (equal (first tokens) "?")
+    (when (%text-token (second tokens)) (funcall '%list-text-styles host (second tokens)))
+    (return-from %cmd-style (cddr tokens)))
   (with-answers (tokens)
     (flet ((text-of (token) (and (%text-token token) (plusp (length token)) token))
            (yes-no (token) (cond ((%command-option-p token "y" "yes") :yes)

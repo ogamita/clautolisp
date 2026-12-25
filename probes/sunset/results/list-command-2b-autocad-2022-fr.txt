@@ -1,0 +1,553 @@
+Redirect stdout (file: C:\msys64\home\USER\clal-cp-li2\accc319762).
+AcCoreConsole: StdOutConsoleMode: processed-output: disabled,auto
+AutoCAD Core Engine Console - Copyright 2021 Autodesk, Inc.  All rights reserved. (S.203.0.0)
+
+Execution Path:
+C:\Program Files\Autodesk\AutoCAD 2022\accoreconsole.exe
+Current Directory: C:\msys64\home\USER\clal-cp-li2
+
+Version Number: S.203.0.0 (UNICODE)
+LogFilePath has been set to the working folder.
+CoreHeartBeat
+Régénération du modèle.
+
+**** Variable système modifiée ****
+2 des variables système gérées ont été modifiées par rapport à la valeur préférée. Utilisez la commande MONITEURVARSYS pour afficher les modifications.
+
+
+Utilitaires de menu AutoCAD chargés.
+Commande:
+Commande:
+
+Commande:
+Commande: (setq okw-result-file "C:/msys64/home/USER/clal-cp-li2/results.txt")
+"C:/msys64/home/USER/clal-cp-li2/results.txt"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (setvar "QAFLAGS" 2)
+2
+
+Commande: (setvar "MEASUREMENT" 1)
+1
+
+Commande: (setvar "TEXTSIZE" 2.5)
+2.5
+
+Commande: (defun mk (l) (entmake (mapcar (function (lambda (g) g)) l)) (entlast))
+MK
+
+Commande: (defun li (n) (princ (strcat "\n@@@ " n "\n")) (command "_.LIST" (entlast) "") (princ "\n@@@ end\n") (princ))
+LI
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0) (62 . 5) (370 . -3)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0) (62 . 5) (370 . -3))
+
+Commande: (li "l-low")
+
+@@@ l-low
+CoreHeartBeat
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace objet
+                   Couleur: 5 (bleu)    Type de ligne: "DUCALQUE"
+                   Epaisseur de ligne: Par défaut
+                   Maintien = f4
+                de point, X=   1.0000  Y=   2.0000  Z=   0.0000
+              vers point, X=  11.0000  Y=   7.0000  Z=   0.0000
+          Longueur =  11.1803,   Angle dans le plan XY =     27
+                  Delta X =  10.0000, Delta Y =    5.0000, Delta Z =   0.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "ARC") (10 1.0 2.0 0.0) (40 . 4.0) (50 . 0.5) (51 . 2.0) (39 . 1.0) (62 . 8)))
+((0 . "ARC") (10 1.0 2.0 0.0) (40 . 4.0) (50 . 0.5) (51 . 2.0) (39 . 1.0) (62 . 8))
+
+Commande: (li "arc-th")
+
+@@@ arc-th
+
+                  ARC       Calque: "0"
+                            Espace: Espace objet
+                   Couleur: 8    Type de ligne: "DUCALQUE"
+                   Hauteur  =    1.0000
+                   Maintien = f5
+            centre point, X=   1.0000  Y=   2.0000  Z=   0.0000
+             rayon    4.0000
+            départ angle     29
+               fin angle    115
+            longueur    6.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Hello 1") (39 . 1.0) (62 . 256) (210 0.0 1.0 0.0)))
+((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Hello 1") (39 . 1.0) (62 . 256) (210 0.0 1.0 0.0))
+
+Commande: (li "text-th")
+
+@@@ text-th
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Hauteur  =    1.0000
+                   Maintien = f6
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            départ point, X=  -1.0000  Y=   0.0000  Z=   2.0000
+           hauteur    2.5000
+             texte Hello 1
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+Direction d'extrusion relative au SCU:
+                   X=   0.0000  Y=   1.0000  Z=   0.0000
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 0) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 0) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-10")
+
+@@@ text-10
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f7
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            centre point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 4) (73 . 0) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 4) (73 . 0) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-40")
+
+@@@ text-40
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f8
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+            milieu point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 5) (73 . 0) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 5) (73 . 0) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-50")
+
+@@@ text-50
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f9
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+        fixé entre point, X=   1.0000  Y=   2.0000  Z=   0.0000
+                et point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle     45
+           largeur facteur d'échelle    3.3941
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 0) (73 . 1) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 0) (73 . 1) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-01")
+
+@@@ text-01
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fa
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+        bas/gauche point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 0) (73 . 2) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 0) (73 . 2) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-02")
+
+@@@ text-02
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fb
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+        mil/gauche point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 0) (73 . 3) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 0) (73 . 3) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-03")
+
+@@@ text-03
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fc
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+       haut/gauche point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 1) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 1) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-11")
+
+@@@ text-11
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fd
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+        bas/centre point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 3) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 1) (73 . 3) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-13")
+
+@@@ text-13
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = fe
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+       haut/centre point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 1) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 1) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-21")
+
+@@@ text-21
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = ff
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+         bas/droit point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 2) (40 . 2.5) (1 . "H")))
+((0 . "TEXT") (10 1.0 2.0 0.0) (11 5.0 6.0 0.0) (72 . 2) (73 . 2) (40 . 2.5) (1 . "H"))
+
+Commande: (li "text-22")
+
+@@@ text-22
+
+                  TEXT      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 100
+             Style = "Standard"
+        Annotatif: Non
+             Fichier de polices = txt
+         mil/droit point, X=   5.0000  Y=   6.0000  Z=   0.0000
+           hauteur    2.5000
+             texte H
+          rotation angle      0
+           largeur facteur d'échelle    1.0000
+       inclinaison angle      0
+        génération normal(e)
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 1) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One")))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 1) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One"))
+
+Commande: (li "mt-1")
+
+@@@ mt-1
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 101
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.5000
+Espacement:    Exactement (1.5x =    6.2500)
+Ancrage:                    En haut à gauche
+Direction:                  De gauche à droite
+Contenu:                    One
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 2) (72 . 3) (73 . 2) (44 . 1.5) (1 . "One")))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 2) (72 . 3) (73 . 2) (44 . 1.5) (1 . "One"))
+
+Commande: (li "mt-2")
+
+@@@ mt-2
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 102
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.5000
+Espacement:    Exactement (1.5x =    6.2500)
+Ancrage:                    En haut au centre
+Direction:                  De haut en bas
+Contenu:                    One
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 3) (72 . 5) (73 . 2) (44 . 1.5) (1 . "One")))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 3) (72 . 5) (73 . 2) (44 . 1.5) (1 . "One"))
+
+Commande: (li "mt-3")
+
+@@@ mt-3
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 103
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.5000
+Espacement:    Exactement (1.5x =    6.2500)
+Ancrage:                    En haut à droite
+Direction:                  DuStyle
+Contenu:                    One
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 6) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One")))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 6) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One"))
+
+Commande: (li "mt-6")
+
+@@@ mt-6
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 104
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.5000
+Espacement:    Exactement (1.5x =    6.2500)
+Ancrage:                    Au milieu à droite
+Direction:                  De gauche à droite
+Contenu:                    One
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 7) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One")))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 7) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One"))
+
+Commande: (li "mt-7")
+
+@@@ mt-7
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 105
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.5000
+Espacement:    Exactement (1.5x =    6.2500)
+Ancrage:                    En bas à gauche
+Direction:                  De gauche à droite
+Contenu:                    One
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 8) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One")))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 8) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One"))
+
+Commande: (li "mt-8")
+
+@@@ mt-8
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 106
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.5000
+Espacement:    Exactement (1.5x =    6.2500)
+Ancrage:                    En bas au centre
+Direction:                  De gauche à droite
+Contenu:                    One
+
+@@@ end
+
+Commande: (entmake '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 9) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One")))
+((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 30.0) (71 . 9) (72 . 1) (73 . 2) (44 . 1.5) (1 . "One"))
+
+Commande: (li "mt-9")
+
+@@@ mt-9
+
+                  MTEXT     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 107
+             Style = "Standard"
+        Annotatif: Non
+Emplacement:                X=   1.0000  Y=   2.0000  Z=   0.0000
+Largeur:                   30.0000
+Normale:                    X=   0.0000  Y=   0.0000  Z=   1.0000
+Rotation:                  0
+Hauteur du texte:           2.5000
+Espacement:    Exactement (1.5x =    6.2500)
+Ancrage:                    En bas à droite
+Direction:                  De gauche à droite
+Contenu:                    One
+
+@@@ end
+
+Commande: (entmake '((0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (70 . 1032) (71 . 3) (72 . 0) (73 . 0) (74 . 3) (12 1.0 0.0 0.0) (13 0.0 1.0 0.0) (11 0.0 0.0 0.0) (11 5.0 5.0 0.0) (11 9.0 0.0 0.0)))
+((0 . "SPLINE") (100 . "AcDbEntity") (100 . "AcDbSpline") (70 . 1032) (71 . 3) (72 . 0) (73 . 0) (74 . 3) (12 1.0 0.0 0.0) (13 0.0 1.0 0.0) (11 0.0 0.0 0.0) (11 5.0 5.0 0.0) (11 9.0 0.0 0.0))
+
+Commande: (li "spl-tan")
+
+@@@ spl-tan
+
+                  SPLINE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 108
+                         Longueur: 14.7884
+                            Ordre: 4
+                       Propriétés: Plane, Non rationnelle, Non périodique
+                 Fourchette paramétrique: Début   0.0000
+                                     Fin  13.4742
+         Nombre de points de contrôle: 5
+                  Points de contrôle: X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                                   X = 2.3570   , Y = 0.0000   , Z = 0.0000
+                                   X = 3.9880   , Y = 11.2031  , Z = 0.0000
+                                   X = 9.0000   , Y = -2.1344  , Z = 0.0000
+                                   X = 9.0000   , Y = 0.0000   , Z = 0.0000
+             Nombre de points de lissage: 3
+                  Données utilisateur: Points de lissage
+                                   X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                                   X = 5.0000   , Y = 5.0000   , Z = 0.0000
+                                   X = 9.0000   , Y = 0.0000   , Z = 0.0000
+              Tolérance du point de lissage: 1.0000E-10
+
+                                   Départ tangente
+                                   X = 1.0000   , Y = 0.0000   , Z = 0.0000
+
+                                   Fin tangente
+                                   X = 0.0000   , Y = 1.0000   , Z = 0.0000
+
+@@@ end
+
+Commande: (command "_.SPLINE" "_non" "0,0" "_non" "5,5" "_non" "10,0" "_non" "5,-5" "_C")
+nil
+
+Spécifiez la tangente: (li "spl-closed")
+
+@@@ spl-closed
+
+Point incorrect.
+; erreur: Fonction annulée
+

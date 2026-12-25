@@ -287,9 +287,10 @@ NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one besi
               (let ((action (cond ((option-p "s" "save") #'%save-ucs)
                                   ((option-p "r" "restore") #'%restore-ucs)
                                   ((option-p "d" "delete" "del") #'%delete-ucs))))
-                (if action
-                    (let ((name (name))) (when name (funcall action host name)))
-                    (%command-notice host "UCS: the option ~A is not there" token)))))))
+                (cond
+                    (action (let ((name (name))) (when name (funcall action host name))))
+                    ((option-p "?") (funcall '%list-coordinate-systems host (%text-token (pop tokens))))
+                    (t (%command-notice host "UCS: the option ~A is not there" token))))))))
         tokens))))
 
 (define-cador-command "UCS" '%cmd-ucs)

@@ -139,6 +139,7 @@
                 #:host-grvecs
                 #:host-grclear
                 #:host-grread
+                #:host-osnap
                 #:host-redraw
                 #:host-vlax-create-object
                 #:host-vlax-get-object

@@ -28,6 +28,6 @@ Left:
 - a file that is there is replaced by SAVE and SAVEAS at once, unless No comes in the same call; what the products ask then
   is not measured, but for the file of the drawing itself, which V26 replaces without a question. V26 asks for the decimals
   in the QSAVE of a DXF;
-- -LAYER: the option rEconcile reads one value and does nothing (stAte and MATerial are done, 2.6.150); "?" lists nothing. BricsCAD
+- -LAYER: the option rEconcile reads one value and does nothing (stAte and MATerial are done, 2.6.150). BricsCAD
   V25 lists the 420 of a true color directly after the 62, and locks the current layer for "".
 - AutoCAD 2022 hangs on =-LAYER Color 256=: not to be probed again.

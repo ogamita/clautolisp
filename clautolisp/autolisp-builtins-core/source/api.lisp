@@ -6669,8 +6669,12 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   (let* ((m (or mode (%rtos-units-sysvar "AUNITS" 0)))
          (p (max 0 (or precision (%rtos-units-sysvar "AUPREC" 0))))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))
-         (unitmode (%rtos-units-sysvar "UNITMODE" 0))
-         (two-pi (* 2 (rational pi)))
+         (unitmode (%rtos-units-sysvar "UNITMODE" 0)))
+    (make-autolisp-string (%angle-text angle m p dimzin unitmode))))
+
+(defun %angle-text (angle m p dimzin unitmode)
+  "The text of ANGLE, in radians, in the mode M of ANGTOS with the precision P."
+  (let* ((two-pi (* 2 (rational pi)))
          (rad (mod (rational (coerce angle 'double-float)) two-pi))
          (degrees (* rad (/ 180 (rational pi)))))
     (flet ((decimal (x suffix)
@@ -6679,14 +6683,26 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
                             (%apply-dimzin-decimal
                              (%ticks-text (%fixed-ticks x places) places) dimzin)
                             suffix))))
-      (make-autolisp-string
-       (case m
-         (1 (multiple-value-call #'%angtos-dms-text
-              (%angtos-dms-ticks degrees p (%angtos-second-places nil))))
-         (2 (decimal (* degrees 10/9) "g"))
-         (3 (decimal rad "r"))
-         (4 (%angtos-surveyor rad p unitmode))
-         (otherwise (decimal degrees "")))))))
+      (case m
+        (1 (multiple-value-call #'%angtos-dms-text
+             (%angtos-dms-ticks degrees p (%angtos-second-places nil))))
+        (2 (decimal (* degrees 10/9) "g"))
+        (3 (decimal rad "r"))
+        (4 (%angtos-surveyor rad p unitmode))
+        (otherwise (decimal degrees ""))))))
+
+(defun %listed-length (value mode precision)
+  "VALUE as LIST writes it: with the zero feet and inches, and every decimal."
+  (let ((n (coerce value 'double-float)))
+    (case mode
+      (1 (%format-scientific-real n precision))
+      (3 (%format-engineering-real n precision 0 1))
+      (4 (%format-architectural-real n precision 0 1))
+      (5 (%format-fractional-real n precision 0))
+      (t nil))))
+
+(setf clautolisp.autolisp-host:*linear-text-function* '%listed-length
+      clautolisp.autolisp-host:*angular-text-function* (lambda (angle mode precision) (%angle-text angle mode precision 0 0)))
 
 (defun %angtof-dms (text)
   "Degrees in a d/m/s TEXT -- 45d30'15.5\" 45d 45d30' 45.5d -- or NIL."
@@ -10760,16 +10776,15 @@ catalogue cases 378-384)."
   point)
 
 (defun builtin-osnap (point mode)
-  "(osnap PT MODE): NIL, no object being near PT without a view. BricsCAD V25 /
-V26 answer PT itself for a mode string that names no mode."
+  "(osnap PT MODE): the point that the object snaps MODE give near PT, or NIL. BricsCAD
+answers PT itself for a mode string that names no mode."
   (%require-point point "OSNAP")
   (let ((mode (autolisp-string-value (require-string mode "OSNAP"))))
     (unless (%osnap-modes-p mode)
       (%divergence "unknown-mode" "OSNAP" "a string that names no object snap mode"
                    "nil" "the point"))
-    (if (and (%bricscad-product-p) (not (%osnap-modes-p mode)))
-        (%list->al-point (if (cddr point) point (append point (list 0))))
-        nil)))
+    (cond ((%osnap-modes-p mode) (%list->al-point (host-osnap (current-evaluation-host) point mode)))
+          ((%bricscad-product-p) (%list->al-point (if (cddr point) point (append point (list 0))))))))
 
 (defun %osnap-modes-p (string)
   "True when STRING is a comma-separated list with an object snap mode, each
