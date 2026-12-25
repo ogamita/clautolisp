@@ -989,28 +989,28 @@ host Lisp and clautolisp version that built it."
                (clautolisp.autolisp-runtime:set-variable
                 load-pathname-sym prior-value))))))))
 
+(defun %define-autoload (path name)
+  "The function NAME loads the file PATH and calls what this defines; one that is there already stays."
+  (let ((symbol (intern-autolisp-symbol name)) (stub nil))
+    (unless (autolisp-symbol-value-bound-p symbol)
+      (setf stub (make-autolisp-subr
+                  name
+                  (lambda (&rest arguments)
+                    (set-autolisp-symbol-function symbol nil)
+                    (when (resolve-load-pathname path) (builtin-load (make-autolisp-string path)))
+                    (let ((function (autolisp-symbol-value symbol)))
+                      (if function
+                          (apply #'call-autolisp-function function arguments)
+                          (progn
+                            (builtin-princ (make-autolisp-string (format nil "~%AUTOLOAD: ~A does not define ~A.~%" path name)))
+                            nil))))))
+      (set-autolisp-symbol-function symbol stub))))
+
 (defun builtin-autoload (filename function-list)
+  ;; the names are those of commands: "ABC" is the function C:ABC (BricsCAD V26: probes/sunset/probe-autoload.lsp)
   (let ((path (autolisp-string-value (require-string filename "AUTOLOAD"))))
-    (require-proper-list function-list "AUTOLOAD")
-    (dolist (name function-list nil)
-      (let* ((command-name (autolisp-string-value (require-string name "AUTOLOAD")))
-             (symbol (intern-autolisp-symbol command-name))
-             (stub nil))
-        (setf stub
-              (make-autolisp-subr
-               command-name
-               (lambda (&rest arguments)
-                 (builtin-load (make-autolisp-string path))
-                 (let ((function (resolve-autolisp-function-designator symbol)))
-                   (when (eq function stub)
-                     (signal-builtin-host-error
-                      :autoload-definition-missing
-                      "AUTOLOAD"
-                      "AUTOLOAD loaded ~A but did not define ~A."
-                      path
-                      command-name))
-                   (apply #'call-autolisp-function function arguments)))))
-        (set-autolisp-symbol-function symbol stub)))))
+    (dolist (name (require-proper-list function-list "AUTOLOAD") nil)
+      (%define-autoload path (concatenate 'string "C:" (string-upcase (autolisp-string-value (require-string name "AUTOLOAD"))))))))
 
 (defun %vl-catch-all-apply-documented-arity-required-p ()
   "True under the dialect that asks for the DOCUMENTED contract.
@@ -15010,37 +15010,27 @@ AutoCAD 2025."
   '(;; ACET::* internal (8)
     ;; ACET-* (258)
  "ACET-ACAD-REFRESH" "ACET-ALERT"
- "ACET-APPID-DELETE" "ACET-ARXLOAD-OR-BUST"
- "ACET-AUTOLOAD" "ACET-AUTOLOAD2"
- "ACET-AUTOLOADARX" "ACET-BLINK-AND-SHOW-OBJECT" "ACET-BLK-MATCH"
+ "ACET-APPID-DELETE"
+ "ACET-BLINK-AND-SHOW-OBJECT" "ACET-BLK-MATCH"
  "ACET-BLKTBL-MATCH"
- "ACET-CLEAR-TEMP-GRAPHICS" "ACET-CMD-EXIT" "ACET-COPYM"
+ "ACET-CLEAR-TEMP-GRAPHICS" "ACET-COPYM"
  "ACET-COPYTOLAYER" "ACET-DCL-LIST-MAKE"
  "ACET-ENT-CURVEPOINTS"
- "ACET-ERROR-INIT" "ACET-ERROR-RESTORE" "ACET-EXPLODE"
  "ACET-FILE-READDIALOG"
  "ACET-FILE-WRITEDIALOG" "ACET-FILENAME-ASSOCIATED-APP"
  "ACET-FSCREEN-TOGGLE"
  "ACET-GEOM-CALC-ARC-ERROR"
- "ACET-GEOM-IMAGE-BOUNDS"
  "ACET-GEOM-OBJECT-FUZ"
  "ACET-GEOM-OBJECT-POINT-LIST"
  "ACET-HELP" "ACET-HELP-TRAP"
- "ACET-INIT-FAS-LIB"
- "ACET-LAYERP-MARK" "ACET-LAYERP-MODE" "ACET-LAYTRANS"
- "ACET-LOAD-EXPRESSTOOLS"
- "ACET-MS-TO-PS" "ACET-PLINE-SEGMENT-LIST"
- "ACET-PLINE-SEGMENT-LIST-APPLY" "ACET-PLINES-EXPLODE"
- "ACET-PLINES-REBUILD" "ACET-PREF-SUPPORTPATH-LIST"
- "ACET-PS-TO-MS" "ACET-REG-DEL" "ACET-REG-GET"
+ "ACET-LAYTRANS"
+ "ACET-REG-DEL" "ACET-REG-GET"
  "ACET-REG-MACHINE-PRODKEY" "ACET-REG-PRODKEY" "ACET-REG-PUT"
- "ACET-REG-USER-PRODKEY" "ACET-ROTATE-TEXT"
- "ACET-SAFE-COMMAND"
- "ACET-SHX-LOADED" "ACET-SHX-RELOAD" "ACET-SPINNER"
- "ACET-SS-CLEAR-PREV"
+ "ACET-REG-USER-PRODKEY"
+ "ACET-SPINNER"
  "ACET-SS-DRAG-MOVE" "ACET-SS-DRAG-ROTATE" "ACET-SS-DRAG-SCALE"
  "ACET-SS-FILTER"
- "ACET-SS-REMOVE-DUPS" "ACET-SS-SCALE-TO-FIT"
+ "ACET-SS-SCALE-TO-FIT"
  "ACET-SYS-BEEP" "ACET-SYS-COMMAND"
  "ACET-SYS-CONTROL-DOWN" "ACET-SYS-FOREGROUND" "ACET-SYS-KEYSTATE"
  "ACET-SYS-LMOUSE-DOWN" "ACET-SYS-MMOUSE-DOWN"
@@ -15051,8 +15041,7 @@ AutoCAD 2025."
  "ACET-UI-ENTSEL" "ACET-UI-FENCE-SELECT" "ACET-UI-GET-LONG-NAME"
  "ACET-UI-GETCORNER" "ACET-UI-GETFILE" "ACET-UI-M-GET-NAMES"
  "ACET-UI-MESSAGE" "ACET-UI-PICKDIR" "ACET-UI-POLYGON-SELECT"
- "ACET-UI-PROGRESS" "ACET-UI-PROGRESS-DONE"
- "ACET-UI-PROGRESS-INIT" "ACET-UI-PROGRESS-SAFE"
+ "ACET-UI-PROGRESS"
  "ACET-UI-SINGLE-SELECT" "ACET-UI-STATUS" "ACET-UI-TABLE-NAME-GET"
  "ACET-UI-TABLE-NAME-GET-CMD" "ACET-UI-TABLE-NAME-GET-DLG"
  "ACET-UI-TXTED"
@@ -15061,7 +15050,6 @@ AutoCAD 2025."
     ;; vlax-map-collection a builtin; nothing left to stub here.
     ;; VLR-* (4)
  "VLR-BEEP-REACTION" "VLR-DOCUMENT" "VLR-REACTION-NAME"
- "VLR-REACTION-NAMES"
     ;; DOS_* (6)
  "DOS_COMMAND"
  "DOS_ENCRYPT" "DOS_ENCRYPT_V25"
@@ -15074,7 +15062,7 @@ AutoCAD 2025."
  "ARX" "AUTOARXLOAD" "VL-ARX-IMPORT"
     ;; ACAD* (6) — ACAD_STRLSORT is a real builtin (pure string-list
     ;; sort, see BUILTIN-ACAD-STRLSORT), so it is NOT in this list.
- "ACAD-POP-DBMOD" "ACAD-PUSH-DBMOD" "ACAD_COLORDLG"
+   "ACAD_COLORDLG"
  "ACAD_HELPDLG" "ACAD_TRUECOLORCLI"
  "ACAD_TRUECOLORDLG"
     ;; Entity / selection-set / table / dictionary database.
@@ -16255,8 +16243,13 @@ variable convention below."
   ;; value is itself, so (= (vla-get-active doc) :vlax-true) compares
   ;; symbols (BricsCAD V26 returns :VLAX-TRUE for Document.Active).
   ;; The keywords of VLAX-IMPORT-TYPE-LIBRARY are their own values too.
-  (dolist (name '(":VLAX-TRUE" ":VLAX-FALSE" ":TLB-FILENAME" ":METHODS-PREFIX"
-                  ":PROPERTIES-PREFIX" ":CONSTANTS-PREFIX"))
+  ;; So are :VLAX-NULL and the names of reactors and their events, before
+  ;; VL-LOAD-COM too (probes/sunset/probe-colon-symbols.lsp on BricsCAD V26,
+  ;; 2026-12-25; AutoCAD 2022 predefines the same names). Another symbol with a
+  ;; colon is unbound.
+  (dolist (name (list* ":TLB-FILENAME"
+                       (loop for name being the hash-keys of clautolisp.autolisp-runtime::*autocad-shown-symbol-names*
+                             when (char= #\: (char name 0)) collect name)))
     (let ((sym (intern-autolisp-symbol name)))
       (unless (autolisp-symbol-value-bound-p sym)
         (%clal-set-autolisp-var name sym)))))

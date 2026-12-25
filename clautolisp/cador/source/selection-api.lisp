@@ -838,6 +838,13 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
                (append (pickset-members set) (list entity))))
        ap))))
 
+(defmethod host-forget-previous-selection ((host cador))
+  (setf (cador-previous-selection host) '() (cador-previous-picked host) '()))
+
+(defmethod host-set-dbmod ((host cador) value)
+  (let ((drawing (cador-active-drawing host)))
+    (when drawing (setf (clautolisp.drawing:drawing-dbmod drawing) value))))
+
 (defmethod host-ssdel ((host cador) ap ename)
   (let* ((set (ap->pickset host ap 'ssdel))
          (handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
