@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.185 / alfe 2.6.185 /
-read-autolisp 2.6.185). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.186 / alfe 2.6.186 /
+read-autolisp 2.6.186). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1382,6 +1382,12 @@ the frames follow =IMAGEFRAME= and =FRAME= (0 and 2 plot none).
 *2.6.185*: *Plots use the plot style tables* (.ctb and .stb files), as AutoCAD 2022: colours, grey, screening, lineweights, line
 patterns, ends and joins of lines, fill patterns. Before, only monochrome.ctb and grayscale.ctb had an effect. *Changed*: in PDF
 files the dark shades of the colours 10 to 255 are lighter, as on AutoCAD's paper.
+
+*2.6.186*: *Plots show gradients, transparency and the boundaries of XCLIP*, as AutoCAD 2022. What is transparent is plotted so when
+=PLOTTRANSPARENCYOVERRIDE= is 2, or 1 (the default) and the layout says so (its extended data =PLOTTRANSPARENCY=); the frame of a
+boundary follows =XCLIPFRAME= and =FRAME=. The texts of an MTEXT, and leaders, now have the colour of their entity in PDF files.
+/Fixed/: =ENTMOD= of a layout lost its block, after which the layout plotted empty; =ENTMOD= of a hatch with a gradient made a
+pattern of it under the AutoCAD dialects. =UCS= has the old option =New=.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

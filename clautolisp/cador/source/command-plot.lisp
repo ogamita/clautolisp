@@ -278,10 +278,13 @@ the box that is plotted, or NIL for a layout, its width and its height."
                        (on-paper (+ (first offset) (* scale wide)) (+ (second offset) (* scale tall)))))
              (shown (%cut-box (list (mapcar #'min low high) (mapcar #'max low high)) (list '(0 0) (list page-x page-y))))
              (pictures (make-array 0 :adjustable t :fill-pointer t))
+             (alphas (make-array 0 :adjustable t :fill-pointer t)) (shades (make-array 0 :adjustable t :fill-pointer t))
              (content
                (with-output-to-string (out)
                  (let ((sheet (make-sheet
-                               :host host :out out :pictures pictures :scale (* scale +points-per-mm+) :dash-scale (* scale +points-per-mm+)
+                               :host host :out out :pictures pictures :alphas alphas :shades shades
+                               :transparent (funcall '%transparency-plotted-p host (plot-layout plot))
+                               :scale (* scale +points-per-mm+) :dash-scale (* scale +points-per-mm+)
                                :weights (plot-weights plot) :weight-scale (if (plot-scale-weights plot) (plot-ratio-number plot) 1)
                                :styles (and (plot-styles plot) (%plot-table-named (plot-table plot)))
                                :place (lambda (point)
@@ -294,7 +297,7 @@ the box that is plotted, or NIL for a layout, its width and its height."
         (%write-pdf (plot-file plot) (* +points-per-mm+ width) (* +points-per-mm+ height)
                     ;; what was drawn upright is seen upright
                     (mod (+ (if turned 270 0) (if (plot-upside-down plot) 180 0)) 360)
-                    (layout-name (plot-layout plot)) content pictures)
+                    (layout-name (plot-layout plot)) content pictures alphas shades)
         (destructuring-bind ((a b) (c d)) shown (values (max 0 (/ (- c a) unit)) (max 0 (/ (- d b) unit))))))))
 
 (defun plot-ratio-number (plot) (if (realp (plot-ratio plot)) (plot-ratio plot) 1))

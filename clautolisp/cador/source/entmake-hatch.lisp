@@ -220,6 +220,8 @@ kind (76): those of its definition, when it is known."
           (if in-order (%read-hatch-in-order groups) (%read-hatch-by-code groups))
         (destructuring-bind (style pattern pixel seeds gradient) tail
           (let* ((given (%com-string (%group header 2)))
+                 ;; the name that ENTGET gives for a gradient under AutoCAD
+                 (given (if (string-equal given "SOLID,_O") "SOLID" given))
                  (solid (string-equal given "SOLID"))
                  (name (if (or solid in-order) (string-upcase given) given))
                  (type (%group style 76))

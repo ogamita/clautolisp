@@ -1114,14 +1114,14 @@ So under every dialect but the BricsCAD ones ENTMAKE / ENTMAKEX normalise."
 (defun %own-pointers-p (pairs)
   "True when a 330 after the first class marker of PAIRS -- pure data, an entmake list or an
 entget view, its strings CL or AutoLISP strings -- is no owner: those of an XRECORD, a HATCH, a
-multileader."
+multileader, and the block of a LAYOUT."
   (let ((type (cdr (find-if (lambda (pair)
                               (and (consp pair) (group-code-equal-p (car pair) 0)))
                             pairs))))
     (member (if (typep type 'clautolisp.autolisp-runtime:autolisp-string)
                 (clautolisp.autolisp-runtime:autolisp-string-value type)
                 type)
-            '("XRECORD" "HATCH" "MULTILEADER") :test #'equalp)))
+            '("XRECORD" "HATCH" "MULTILEADER" "LAYOUT") :test #'equalp)))
 
 (defun %data-group-value (data code)
   "The value of the first CODE group in the pure group-code list DATA,

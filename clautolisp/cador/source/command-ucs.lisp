@@ -265,6 +265,12 @@ NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one besi
              ((option-p "o" "origin" "m" "move")
               (let ((at (world (first tokens))))
                 (when at (pop tokens) (%change-ucs host at x y))))
+             ;; the old option New is still there: an origin, or one of the other ways
+             ((option-p "n" "new")
+              (let ((at (world (first tokens))))
+                (cond (at (pop tokens) (%change-ucs host at x y))
+                      ((equal (first tokens) "") (pop tokens))
+                      (tokens (setf tokens (%cmd-ucs host tokens))))))
              ((option-p "x") (turn x))
              ((option-p "y") (turn y))
              ((option-p "z") (turn z))

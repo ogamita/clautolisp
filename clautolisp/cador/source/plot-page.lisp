@@ -10,7 +10,7 @@
 
 (defstruct pen
   "What an entity in a block takes from the insert."
-  (color 7) (weight -3) (linetype "Continuous") (layer nil))
+  (color 7) (weight -3) (linetype "Continuous") (layer nil) (alpha 255))
 
 (defstruct plot-style
   "COLOR is NIL for that of the entity, or (RED GREEN BLUE); SCREEN is from 0 to 100; LINETYPE is NIL for that of the entity, or a
@@ -34,7 +34,11 @@ the page for a unit."
   (frozen '())           ; the handles of the layers that a viewport does not show
   (state '())            ; what was written last for the colour and the like
   ;; ((FILE SETTINGS INK) ENTRIES OCTETS MASK) for each picture, the one of all the sheets of the page
-  (pictures (make-array 0 :adjustable t :fill-pointer t)))
+  (pictures (make-array 0 :adjustable t :fill-pointer t))
+  (transparent nil)      ; whether what is transparent is so on the page
+  ;; the transparencies and the gradients, (TYPE COLOURS), of all the sheets of the page too: see plot-gradients.lisp
+  (alphas (make-array 0 :adjustable t :fill-pointer t))
+  (shades (make-array 0 :adjustable t :fill-pointer t)))
 
 ;;; --- The operators -----------------------------------------------------------------------------------------------------
 
@@ -416,6 +420,17 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
   "An entity that is not in the drawing, of GROUPS."
   (make-entity-handle :id "0" :kind (intern (string-upcase (%com-string (%group groups 0))) "KEYWORD") :data groups))
 
+(defun %with-own-look (groups data)
+  "GROUPS of a part of the entity DATA; what they do not say of its look is as the entity has it."
+  (flet ((missing (code) (null (assoc code groups))))
+    (cons (first groups)
+          (append (when (and (missing 62) (missing 420)) (list (cons 62 0)))
+                  (when (missing 370) (list (cons 370 -2)))
+                  (when (missing 440) (list (cons 440 #x1000000)))
+                  (when (missing 6) (list (cons 6 "ByBlock")))
+                  (when (and (missing 390) (%group data 390)) (list (cons 390 (%group data 390))))
+                  (rest groups)))))
+
 (defun %moved-sheet (sheet motion)
   "SHEET for the entities of a block that MOTION puts in the drawing."
   (let ((new (copy-sheet sheet)) (place (sheet-place sheet)))
@@ -435,6 +450,21 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
     (setf (sheet-state sheet) (sheet-state there))))
 
 (defun %plot-insert (sheet entity pen depth)
+  "The insert ENTITY, or what its boundary of XCLIP leaves of it."
+  (let ((host (sheet-host sheet)))
+    (multiple-value-bind (boundary inverted) (funcall '%insert-boundary host entity)
+      (cond
+        ((null boundary) (%plot-insert-parts sheet entity pen depth))
+        (t
+         (with-saved-state (sheet)
+           (funcall '%write-boundary-clip sheet boundary inverted)
+           (%plot-insert-parts sheet entity pen depth))
+         (when (funcall '%framed-inserts-p host)
+           (%set-ink sheet (pen-color pen))
+           (%set-line sheet (%weight-width sheet (pen-weight pen)) '())
+           (%write-path sheet (append boundary (list (first boundary))))))))))
+
+(defun %plot-insert-parts (sheet entity pen depth)
   (let* ((host (sheet-host sheet)) (data (entity-handle-data entity)) (name (%com-string (%group data 2)))
          (columns (max 1 (or (%group data 70) 1))) (rows (max 1 (or (%group data 71) 1)))
          (axes (%plane-axes (%3d (%group data 210 '(0 0 1))))) (angle (%num (%group data 50 0.0d0))))
@@ -459,7 +489,8 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
     (flet ((world (point) (%plane->world axes (list (first point) (second point) z))))
       (when polygons
         (if (eql 1 (%group data 70 0))
-            (%fill-polygons sheet (mapcar (lambda (polygon) (mapcar #'world polygon)) polygons) color)
+            (let ((polygons (mapcar (lambda (polygon) (mapcar #'world polygon)) polygons)))
+              (if (%gradient-p data) (funcall '%plot-gradient sheet data polygons) (%fill-polygons sheet polygons color)))
             (progn (%write-state sheet :dash "d" "[]" 0)
                    (loop for (from to) in (funcall '%hatch-strokes data polygons)
                          do (%write-path sheet (list (world from) (world to))))))))))
@@ -486,10 +517,15 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
                 (and (not shown) (not (eq kind :insert))))
       (let* ((color (%plotted-color host data pen layer)) (weight (%plotted-weight host data pen layer))
              (linetype (%plotted-linetype host data pen layer))
-             (own (make-pen :color color :weight weight :linetype linetype :layer layer))
+             (alpha (if (sheet-transparent sheet) (funcall '%plotted-alpha host data pen layer) 255))
+             (own (make-pen :color color :weight weight :linetype linetype :layer layer :alpha alpha))
              ;; the parts of the entity have their own styles
              (style (and (sheet-styles sheet) (funcall '%plot-style-for sheet data layer color)))
              (width (%weight-width sheet (or (and style (plot-style-weight style) (* 100 (plot-style-weight style))) weight))))
+        ;; the parts of an insert have their own
+        (cond ((eq kind :insert))
+              ((eql 0 alpha) (return-from %plot-entity nil))
+              (t (funcall '%write-alpha sheet alpha)))
         (when (sheet-styles sheet)
           (when style (setf color (funcall '%styled-color style color)))
           (setf (sheet-fill sheet) (and style (plot-style-fill style) (/= 64 (plot-style-fill style)) (plot-style-fill style)))
@@ -503,7 +539,7 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
                (dashes () (if (and style (plot-style-linetype style))
                               (funcall '%style-dashes sheet style)
                               (%dash-array sheet linetype (%num (%group data 48 1.0d0)))))
-               (parts (list) (dolist (groups list) (%plot-part sheet (%part-entity groups) own depth))))
+               (parts (list) (dolist (groups list) (%plot-part sheet (%part-entity (%with-own-look groups data)) own depth))))
           (case kind
             (:insert (%plot-insert sheet entity own depth))
             ((:dimension :arc_dimension :large_radial_dimension) (%plot-block sheet (%com-string (%group data 2)) nil own depth))
@@ -585,14 +621,15 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
 
 ;;; --- The file ---------------------------------------------------------------------------------------------------------------------
 
-(defun %write-pdf (path width height turn title content pictures)
+(defun %write-pdf (path width height turn title content pictures alphas shades)
   "Write the PDF file PATH of a page of WIDTH by HEIGHT points that shows CONTENT, operators in ASCII. It is shown turned
-clockwise by TURN degrees. PICTURES is the vector of a sheet."
+clockwise by TURN degrees. PICTURES, ALPHAS and SHADES are the vectors of a sheet."
   (let ((offsets '()) (place 0) (names '()) (next 7))
     ;; the objects from 7 on are the pictures, each before its mask
     (loop for (nil . picture) across pictures for index from 0
           when picture do (push (format nil "/Im~D ~D 0 R" index next) names)
                           (incf next (if (third picture) 2 1)))
+    (setf names (reverse names))
     (with-open-file (out path :direction :output :if-exists :supersede :element-type '(unsigned-byte 8))
       (labels ((put (control &rest arguments)
                  (let ((text (apply #'format nil control arguments)))
@@ -612,12 +649,21 @@ clockwise by TURN degrees. PICTURES is the vector of a sheet."
         (put "%PDF-1.4~%")
         (object "<< /Type /Catalog /Pages 2 0 R >>")
         (object "<< /Type /Pages /Kids [3 0 R] /Count 1 >>")
-        (object "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ~D ~D] /Rotate ~D /Resources << /Font << /F1 5 0 R >>~@[ /XObject <<~{ ~A~} >>~] >> /Contents 4 0 R >>"
-                (round width) (round height) turn (reverse names))
+        (object "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ~D ~D] /Rotate ~D /Resources << /Font << /F1 5 0 R >>~@[ /XObject <<~{ ~A~} >>~]~@[ /ExtGState <<~{ ~A~} >>~]~@[ /Shading <<~{ ~A~} >>~] >> /Contents 4 0 R >>"
+                (round width) (round height) turn names
+                (loop for alpha across alphas
+                      collect (format nil "/A~D << /ca ~A /CA ~:*~A >>" alpha (%pdf-number (/ alpha 255))))
+                ;; after the pictures, each after its colours
+                (loop for nil across shades for index from 0 collect (format nil "/Sh~D ~D 0 R" index (+ next 1 (* 2 index)))))
         (object "<< /Length ~D >>~%stream~%~A~%endstream" (length content) content)
         (object "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
         (object "<< /Title ~A /Producer (clautolisp) >>" (%pdf-string title))
         (loop for (nil . it) across pictures when it do (apply #'picture it))
+        (loop for (type colors) across shades
+              do (object "<< /FunctionType 0 /Domain [0 1] /Range [0 1 0 1 0 1] /Size [65] /BitsPerSample 8 /Filter /ASCIIHexDecode /Length ~D >>~%stream~%~A>~%endstream"
+                         (1+ (length colors)) colors)
+                 (object "<< /ShadingType ~D /ColorSpace /DeviceRGB /Coords ~A /Extend [true true] /Function ~D 0 R >>"
+                         type (if (= 2 type) "[0 0 1 0]" "[0 0 0 0 0 1]") (length offsets)))
         (let ((table place))
           (put "xref~%0 ~D~%0000000000 65535 f ~%" (1+ (length offsets)))
           (dolist (offset (reverse offsets)) (put "~10,'0D 00000 n ~%" offset))

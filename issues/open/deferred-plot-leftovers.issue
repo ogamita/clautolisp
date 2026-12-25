@@ -34,8 +34,13 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 
 - The driver of AutoCAD reduces the pictures of images to a low resolution, and may make JPEG pictures or few colours of them; ours
   keeps the pixels of the file. Pictures of four colours (CMYK) go in the file as they are: a viewer shows them duller than AutoCAD.
+- Gradients are shadings of the PDF file here, pictures of 400 dots an inch in AutoCAD's. The angle of a gradient in an oblong box is
+  followed exactly; AutoCAD's is some degrees off, but for multiples of 45 degrees.
+- The pieces of a transparent polyline with a width are one area here; where they overlap AutoCAD's are darker.
 
 ** Not measured
+- Gradients, transparency and XCLIP in the plots of BricsCAD (as AutoCAD's: =plot-gradients-1.scr= to =-5.scr=, since 2.6.186); the
+  transparency that a viewport gives to a layer.
 - The pictures of images in the plots of BricsCAD (as AutoCAD's: =plot-pictures-1.scr= to =-4.scr=, since 2.6.184).
 - The plot style tables (since 2.6.185, =plot-styles-1.scr= to =-4.scr= and =plot-styles.py=) were measured with colours only, in
   AutoCAD 2022: not those with names (.stb), nor on BricsCAD, nor a plot without lineweights.
@@ -50,8 +55,7 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 
 ** Not there
 - PLOT, PAGESETUP, EXPORTPDF, PUBLISH and DisplayPlotPreview of ActiveX; other plotters than those of PDF files.
-- Transparency; hatches with gradients (one
-  colour); shapes and texts in linetypes; the clip of an insert (XCLIP); hidden lines and shades.
+- Shapes and texts in linetypes; hidden lines and shades.
 - The pictures of TIFF files with the codes of fax machines (CCITT), tiles, planes or JPEG inside, of packed BMP files, and of the
   other formats that a CAD reads: only the frame.
 - Several pages, layers and links in the PDF file.

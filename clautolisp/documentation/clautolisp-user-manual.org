@@ -1378,7 +1378,7 @@ A point given to a command is in the current UCS, as in AutoCAD and
 BricsCAD: ~"X,Y"~ without a Z is at ~ELEVATION~, ~"*X,Y,Z"~ is in the
 world, ~"@X,Y"~ and ~"@D<A"~ go from the last point of the command. The
 command ~UCS~ has the options World, Origin, X, Y, Z, 3point, ZAxis,
-OBject, View, orthoGraphic, Previous, and NAmed with Save, Restore and
+OBject, View, orthoGraphic, Previous, New, and NAmed with Save, Restore and
 Delete, or takes the points alone; ~vl-ucs-previous~ and ~Previous~ go
 back through the same UCSs. The names ~*TOP*~ ... that orthoGraphic
 gives on AutoCAD are the English ones. ~ssget~ reads its points in the
@@ -1771,7 +1771,9 @@ provides that surface through the host backend:
   patterns. A table is looked for under the name given, then in the support directories; ~"monochrome.ctb"~, ~"grayscale.ctb"~,
   ~"Screening N%.ctb"~, ~"Fill Patterns.ctb"~ and ~"monochrome.stb"~ need no file, and one that is not found changes nothing. The texts are in Helvetica. The
   pictures of images are in the file, with their brightness, contrast, fade, transparency and boundary: PNG, JPEG, BMP, GIF, and TIFF
-  files but those with the codes of fax machines, tiles or JPEG inside. A picture that cannot be read shows its frame only, if
+  files but those with the codes of fax machines, tiles or JPEG inside. Hatches show their gradients, and inserts only what the
+  boundary of ~XCLIP~ leaves. What is transparent is plotted so when ~PLOTTRANSPARENCYOVERRIDE~ is 2, or when it is 1 and the
+  layout has the extended data ~(-3 ("PLOTTRANSPARENCY" (1071 . 1)))~, which AutoCAD reads there too. A picture that cannot be read shows its frame only, if
   ~IMAGEFRAME~ is 1, as with the others.
   Through ActiveX the settings are properties of the layout, and the object ~Plot~ writes the file:
   #+BEGIN_SRC lisp
