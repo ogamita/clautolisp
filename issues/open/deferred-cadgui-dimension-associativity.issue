@@ -70,10 +70,14 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
    stored defpoints in step for the fallback; with no association (DIMASSOC 1, or the
    object deleted) it recomputes from the stored defpoints as before. Tests
    command-dimregen-recomputes-a-radius-from-live-circle (resize + delete-fallback), and
-   the two stored-defpoint tests pin DIMASSOC 1. STILL OPEN on this item: (a) persist the
+   the two stored-defpoint tests pin DIMASSOC 1. Arc-length (DIMARC) joined the associated
+   families in 2.5.285: =%build-arc-dimension= associates the picked arc and
+   =%regen-arc-dimension= recomputes the centre + measured-arc endpoints from the live arc
+   (test command-dimregen-recomputes-an-arc-length-from-its-live-arc; its stored-defpoint
+   test pins DIMASSOC 1). STILL OPEN on this item: (a) persist the
    association as a DWG =AcDbDimAssoc= object in the dimension's extension dictionary
    (today's map is session-scoped) with the osnap reference / defpoint role; (b) extend
-   association to the linear / aligned / ordinate / angular / arc families (each picks or
+   association to the point-picking linear / aligned / ordinate / angular families (each picks or
    could pick its defining objects); (c) automatic recompute on object move (a reactor /
    modified-notification hook) so the dimension updates without an explicit DIMREGEN.
 2. *Regen for the remaining types.* Linear / aligned / rotated (2.5.201), ordinate and

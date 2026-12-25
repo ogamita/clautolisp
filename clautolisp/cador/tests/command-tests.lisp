@@ -1979,6 +1979,7 @@ the extension-line origins' x (the paired stations)."
   ;; (AcDbArcDimension) must regen as arc-length, never as a 3-point angular dimension,
   ;; which shares the group-70 base type 5.
   (let ((mock (make-cador)))
+    (clautolisp.cador::cador-set-sysvar mock "DIMASSOC" 1)   ; non-associative: stored-defpoint path
     (clautolisp.autolisp-host:host-command
      mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
     (clautolisp.autolisp-host:host-command mock '("._dimarc" "10,0" "20,20"))
@@ -1989,6 +1990,27 @@ the extension-line origins' x (the paired stations)."
       (clautolisp.cador::%cmd-dimregen mock nil)
       (is (< (abs (- (* 10.0d0 pi)
                      (clautolisp.cador::%entity-group-value dim 42))) 1d-3)))))
+
+(test command-dimregen-recomputes-an-arc-length-from-its-live-arc
+  ;; True associativity for arc-length (deferred-cadgui-dimension-associativity): a DIMARC
+  ;; created with DIMASSOC 2 tracks the arc it measures. Widen the LIVE arc from a quarter
+  ;; sweep (length 10*pi/2) to a half sweep (length 10*pi) by moving its end angle, and
+  ;; DIMREGEN recomputes the length from the live arc, not the dimension's stored endpoints.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))       ; quarter arc r10, 0..90 deg
+    (let ((arc (clautolisp.cador::cador-find-entity-by-handle
+                mock (clautolisp.cador::ename->handle
+                      (clautolisp.autolisp-host:host-entlast mock) 'entmod mock))))
+      (clautolisp.autolisp-host:host-command mock '("._dimarc" "10,0" "20,20"))
+      (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+        (is (< (abs (- (* 10.0d0 (/ pi 2.0d0))
+                       (clautolisp.cador::%entity-group-value dim 42))) 1d-3))
+        ;; widen the live arc's end angle 90 -> 180 degrees (group 51 is radians internally)
+        (clautolisp.cador::%entity-set-group arc 51 pi)
+        (clautolisp.cador::%cmd-dimregen mock nil)
+        (is (< (abs (- (* 10.0d0 pi)
+                       (clautolisp.cador::%entity-group-value dim 42))) 1d-3))))))
 
 (test command-dimregen-leaves-a-jogged-dimension-unchanged
   ;; A jogged radius dimension (group-70 type 4, AcDbRadialDimensionLarge) deliberately

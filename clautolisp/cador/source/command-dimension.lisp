@@ -717,11 +717,14 @@ the DIMENSION ename, or NIL when ENTITY is not an arc."
           (multiple-value-bind (members defpoint tpos p0 p1)
               (%arc-dimension-members host center radius a0 a1 dr
                                       (%dim-linear-text host arclen))
-            (let ((block (%make-dimension-block host members)))
-              (%make-dimension-entity host block defpoint tpos 5
-                                      "AcDbArcDimension" arclen ""
-                                      (list (cons 13 p0) (cons 14 p1)
-                                            (cons 15 center))))))))))
+            (let* ((block (%make-dimension-block host members))
+                   (dim (%make-dimension-entity host block defpoint tpos 5
+                                                "AcDbArcDimension" arclen ""
+                                                (list (cons 13 p0) (cons 14 p1)
+                                                      (cons 15 center)))))
+              ;; associate with the measured arc, so DIMREGEN recomputes from it
+              (%dim-associate host dim (list entity) :arc)
+              dim)))))))
 
 (defun %cmd-dimarc (host tokens)
   "DIMARC: pick an ARC, then the arc-length dimension location -> an arc-length
@@ -2761,17 +2764,28 @@ location. Recomputes the members, the measured angle (group 42) and the text pos
 
 (defun %regen-arc-dimension (host entity)
   "Regenerate an arc-length DIMENSION (group-70 type 5, AcDbArcDimension subclass) in
-place from its stored geometry: group 15 = arc centre, 13 / 14 = the measured-arc
+place. When the dimension is associated with a live arc (DIMASSOC = 2), the centre and the
+measured-arc endpoints are taken from that LIVE arc -- true associativity. Otherwise they
+are recovered from the stored geometry: group 15 = arc centre, 13 / 14 = the measured-arc
 endpoints, 10 = a point on the dimension arc (giving its radius). Recomputes the members,
-the measured length (group 42), the group-10 defpoint and the text position (group 11)
-with the current dimension style. A user text override (group 1) is re-applied. Returns
-ENTITY or NIL."
+the measured length (group 42), the defpoints and the text position with the current
+dimension style. A user text override (group 1) is re-applied. Returns ENTITY or NIL."
   (let* ((center (%dimension-defpoint entity 15))
          (p0 (%dimension-defpoint entity 13))
          (p1 (%dimension-defpoint entity 14))
          (g10 (%dimension-defpoint entity 10))
          (block (%entity-group-value entity 2)))
     (when (and center p0 p1 g10 (stringp block))
+      ;; true associativity: recompute centre + measured-arc endpoints from the live arc
+      (let ((live (%dim-associated-defining-entity host entity)))
+        (when live
+          (multiple-value-bind (lc lr) (%dim-circle-center-radius live)
+            (multiple-value-bind (la0 la1) (%entity-arc-angles live)
+              (when (and lc (> lr 1d-9) la0)
+                (setf g10 (%v+ g10 (%v- lc center))   ; dimension arc follows the centre
+                      center lc
+                      p0 (%v+ lc (list (* lr (cos la0)) (* lr (sin la0))))
+                      p1 (%v+ lc (list (* lr (cos la1)) (* lr (sin la1))))))))))
       (let ((radius (%vlen (%v- p0 center)))
             (dr (max 1d-9 (%vlen (%v- g10 center)))))
         (when (> radius 1d-9)
@@ -2792,6 +2806,10 @@ ENTITY or NIL."
               (%entity-set-group entity 42 (coerce arclen 'double-float))
               (%entity-set-group entity 10 (list (first defpoint) (second defpoint) 0.0d0))
               (%entity-set-group entity 11 (list (first tpos) (second tpos) 0.0d0))
+              ;; keep the stored defpoints in step for the non-associative fallback
+              (%entity-set-group entity 13 (list (first p0) (second p0) 0.0d0))
+              (%entity-set-group entity 14 (list (first p1) (second p1) 0.0d0))
+              (%entity-set-group entity 15 (list (first center) (second center) 0.0d0))
               entity)))))))
 
 (defun %regen-dimension (host entity)
