@@ -89,12 +89,14 @@ the one outside."
           (values (or width 0.0d0) (or tall height) (%last-line-height text height box))))))
 
 (defun %landing-length (data)
-  "The length of the horizontal piece between the line and the text."
-  (if (and (eql 1 (%part-group data :entity 291 1)) (eql 1 (%part-group data :entity 290 1))
-           ;; attached at the top or the bottom, there is none
-           (not (eql 1 (%part-group data :entity 271 0))))
-      (%num (%part-group data :leader 40 0.0d0))
-      0.0d0))
+  "The length of the horizontal piece between the line and the text, shown or not."
+  ;; attached at the top or the bottom, there is none
+  (if (eql 1 (%part-group data :entity 271 0)) 0.0d0 (%num (%part-group data :leader 40 0.0d0))))
+
+(defun %landing-shown-p (data)
+  "Whether the landing of DATA is drawn; otherwise, and for a curve, the line goes to its far end."
+  (and (eql 1 (%part-group data :entity 291 1)) (eql 1 (%part-group data :entity 290 1))
+       (not (eql 2 (%part-group data :entity 170 1)))))
 
 (defun %attachment-drop (type height last size)
   "How far the landing is below the top of a text HEIGHT high, LAST the height of its last line, SIZE that of its letters,
@@ -250,14 +252,16 @@ the gap away from the text, at the height of the landing."
     (append (list (cons 91 index) (cons 170 type) (cons 92 color)) (mapcar (lambda (handle) (cons 340 handle)) none)
             (list (cons 171 weight) (cons 40 0.0d0)) (mapcar (lambda (handle) (cons 341 handle)) none) (list (cons 93 0)))))
 
-(defun %multileader-groups (host points text &key command)
+(defun %multileader-groups (host points text &key command own (first-point (first points)))
   "The groups of a MULTILEADER of the current style through POINTS, the arrowhead first and the landing last, with TEXT.
-COMMAND: as MLEADER makes it, not AddMLeader."
+COMMAND: as MLEADER makes it, not AddMLeader; FIRST-POINT is then the first one that was given, and OWN are the groups
+that its options put in place of those of the style."
   (let* ((handle (%leader-style-handle host (or (%sysvar-value host "CMLEADERSTYLE" nil) "Standard")))
-         (object (and handle (cador-find-entity-by-handle host handle))) (style (and object (entity-handle-data object)))
+         (object (and handle (cador-find-entity-by-handle host handle))) (style (and object (append own (entity-handle-data object))))
          (landing (car (last points))) (run (- (first landing) (first (car (last points 2)))))
          ;; AutoCAD 2022 puts the text at the right, wherever the line comes from
-         (bricscad (%bricscad-p)) (rightward (or (not bricscad) (>= run 0))) (justified (and bricscad (<= run 0)))
+         (bricscad (%bricscad-p)) (rightward (or (not (or bricscad command)) (>= run 0)))
+         (justified (if command (minusp run) (and bricscad (<= run 0))))
          (standard-text (let ((record (cador-find-table-record host :style "Standard"))) (and record (symbol-table-record-id record))))
          (by-block (let ((record (cador-find-table-record host :ltype "ByBlock"))) (and record (symbol-table-record-id record))))
          (none (list 0.0d0 0.0d0 0.0d0)))
@@ -268,8 +272,16 @@ COMMAND: as MLEADER makes it, not AddMLeader."
              ;; BricsCAD V26, probe-annotative-objects-5.lsp: at the annotation scale MLEADER keeps the height of the
              ;; text, AddMLeader the length of the landing
              (scale (if current (* 1.0d0 (%scale-units host current)) own-scale))
-             (text-scale (if (and current command) 1 scale)) (landing-scale (if (and current (not command)) 1 scale))
+             ;; so does AutoCAD for the scale of the style
+             (text-scale (if (and current command) 1 scale))
+             (landing-scale (if (and (or current (not bricscad)) (not command)) 1 scale))
              (arrow (real 44 4.0d0)) (height (real 45 4.0d0)) (gap (real 42 2.0d0)) (dog (real 43 8.0d0))
+             (way (list (if rightward 1.0d0 -1.0d0) 0.0d0 0.0d0)) (content (own 170 2))
+             ;; a landing that is not drawn ends at the last point (probe-multileader-6.lsp)
+             (landing (if (and (eql 1 (own 290 1)) (eql 1 (own 291 1)) (not (eql 2 (own 173 1))))
+                          landing
+                          ;; the command of AutoCAD goes to the left for both sides
+                          (%v- (%3d landing) (%v* (* landing-scale dog) (if (and command (not bricscad)) '(1.0d0 0.0d0 0.0d0) way)))))
              (data
                (append
                 (%entity-head host "MULTILEADER" "AcDbMLeader")
@@ -285,13 +297,13 @@ COMMAND: as MLEADER makes it, not AddMLeader."
                       (cons 91 (if (and bricscad command) -939524096 -1073741824)) (cons 141 0.0d0)
                       (cons 92 (if (and bricscad (not command)) 16777216 0)) (cons 291 0) (cons 292 0) (cons 173 0) (cons 293 0)
                       (cons 142 0.0d0) (cons 143 0.0d0) (cons 294 0) (cons 295 0) (cons 296 0)
-                      (cons 110 (copy-list (if (and command (not bricscad)) (first points) none)))
+                      (cons 110 (copy-list (if (and command (not bricscad)) (%3d first-point) none)))
                       (cons 111 (list 1.0d0 0.0d0 0.0d0)) (cons 112 (list 0.0d0 1.0d0 0.0d0))
                       (cons 297 0) (cons 302 "LEADER{") (cons 290 1) (cons 291 1) (cons 10 (copy-list landing))
-                      (cons 11 (list (if rightward 1.0d0 -1.0d0) 0.0d0 0.0d0)) (cons 90 0) (cons 40 (* landing-scale dog))
+                      (cons 11 way) (cons 90 0) (cons 40 (* landing-scale dog))
                       (cons 304 "LEADER_LINE{"))
                 (loop for point in (butlast points) collect (cons 10 (copy-list point)))
-                (%line-look 0 (own 173 1) (own 91 -1056964608) (own 92 -2))
+                (%line-look 0 1 (own 91 -1056964608) (own 92 -2))
                 (list (cons 305 "}") (cons 271 (own 271 0)) (cons 303 "}")
                       (cons 272 (own 272 9)) (cons 273 (own 273 9)) (cons 301 "}"))
                 (and handle (list (cons 340 handle)))
@@ -305,14 +317,33 @@ COMMAND: as MLEADER makes it, not AddMLeader."
                       (cons 10 (list 1.0d0 1.0d0 1.0d0)) (cons 43 0.0d0) (cons 176 0) (cons 293 0) (cons 294 0)
                       (cons 178 0) (cons 179 1) (cons 45 own-scale) (cons 271 (own 271 0)) (cons 272 (own 272 9))
                       (cons 273 (own 273 9)) (cons 295 0)))))
-        (cond ((and (string= text "") (not bricscad))
-               (%put-leader-part data :context 10 (list (- (* scale gap)) (/ (* text-scale height) -2) 0.0d0)))
-              ((not command) (%with-leader-text data text))
-              (bricscad (%own-value (%with-leader-text data text) (getf *own-values* :justified)))
-              ;; AutoCAD 2022: the text by layer, the multileader as it was
-              (t (let ((color (%part-group data :entity 92)))
-                   (%put-leader-parts (%with-leader-text data text)
-                                      (list :entity 92 color) (list :entity 90 #x44400)))))))))
+        (cond (command (%with-command-text data text))
+              ((and bricscad (not (eql content 2)))
+               (%automation-error "AddMLeader: the style ~A has no text for its content" (%leader-style-name host handle)))
+              (bricscad (%with-leader-text data text))
+              ;; what it shows is at the origin until something changes
+              ((eql content 0) (funcall '%put-leader-content data (list (cons 290 0) (cons 296 0))))
+              ((and (eql content 1) (funcall '%with-block-of-style host data style)))
+              (t (let ((data (%put-leader-part data :context 304 (%com-string (own 300 "")))))
+                   (%put-leader-part data :context 10
+                                     (list (- (* scale gap)) (/ (nth-value 2 (%text-measures data)) -2) 0.0d0)))))))))
+
+(defun %with-command-text (data text)
+  "The new MULTILEADER DATA of the command MLEADER with TEXT, perhaps empty."
+  (let* ((bricscad (%bricscad-p)) (color (%part-group data :entity 92)) (left (eql 3 (%part-group data :context 171)))
+         (new (%with-leader-text data (if (string= text "") "x" text))))
+    (when (string= text "")
+      (let* ((size (%num (%part-group data :context 41 1.0d0))) (gap (%num (%part-group data :context 145 0.0d0)))
+             (way (if left -1.0d0 1.0d0)) (end (funcall '%leader-landing-end data))
+             ;; V27 puts it half the height of a line farther up at the left
+             (up (if (and bricscad left) (/ size 2) 0.0d0)) (near (%v+ end (list (* way gap) 0.0d0 0.0d0))))
+        (setf new (%put-leader-parts new (list :context 304 "") (list :context 12 (%v+ near (list 0.0d0 (+ up (/ size 2)) 0.0d0)))
+                                     (list :context 10 (%v+ near (list (- gap) up 0.0d0)))))))
+    (if bricscad
+        (%own-value new (getf *own-values* :justified))
+        ;; AutoCAD 2022: the text by layer, the multileader as it was
+        (%put-leader-parts new (list :entity 92 color) (list :entity 90 #x44400) (list :entity 175 (if left 2 0))
+                           (list :entity 179 (if left 3 1))))))
 
 (defun %add-mleader (host owner points index)
   "AddMLeader(Points, LeaderLineIndex): the index of the line is 0, whatever is given."
@@ -389,12 +420,24 @@ COMMAND: as MLEADER makes it, not AddMLeader."
                       (list (cons 100 "AcDbLine") (cons 10 (copy-list (first points)))
                             (cons 11 (copy-list (second points)))))))))
 
+(defun %curve-of-leader (points direction normal)
+  "The SPLINE of a curved line through POINTS, which leaves the first one toward the second, and comes in DIRECTION."
+  (let ((bricscad (%bricscad-p)) (start (%vunit (%v- (second points) (first points)))))
+    (multiple-value-bind (knots controls) (%fit-spline points :start-tangent start :end-tangent direction)
+      (append (list (cons 0 "SPLINE") (cons 6 "ByBlock") (cons 370 -2) (cons 100 "AcDbSpline")
+                    (cons 210 (copy-list normal)) (cons 70 (if bricscad 8 1064)) (cons 71 3)
+                    (cons 72 (length knots)) (cons 73 (length controls)) (cons 74 (if bricscad 0 (length points)))
+                    (cons 42 0.0d0) (cons 43 0.0d0))
+              (and (not bricscad) (list (cons 44 0.0d0) (cons 12 start) (cons 13 (copy-list direction))))
+              (map 'list (lambda (knot) (cons 40 (%num knot))) knots)
+              (loop for point in controls collect (cons 10 (mapcar #'%num point)))
+              (and (not bricscad) (loop for point in points collect (cons 11 (mapcar #'%num point))))))))
+
 (defun %multileader-parts (host data)
-  "The groups of the entities that the MULTILEADER DATA shows, in the order of EXPLODE. SPEC-UNCERTAIN: a curved line
-through more than two points is straight here."
+  "The groups of the entities that the MULTILEADER DATA shows, in the order of EXPLODE."
   (let* ((text (%com-string (%part-group data :context 304 ""))) (box (%leader-text-box data))
          (gap (%num (%part-group data :context 145 0.0d0))) (size (%num (%part-group data :context 140 0.0d0)))
-         (type (%part-group data :entity 170 1)) (length (%landing-length data)) (arrowhead (%leader-arrowhead host data))
+         (type (%part-group data :entity 170 1)) (length (%landing-length data)) (shown (%landing-shown-p data)) (arrowhead (%leader-arrowhead host data))
          (normal (%3d (%part-group data :context 11 '(0 0 1)))) (parts '()) (bricscad (%bricscad-p)))
     (labels ((add (groups) (push groups parts))
              (add-all (lists) (dolist (groups lists) (push groups parts)))
@@ -405,9 +448,11 @@ through more than two points is straight here."
                      (add (list* (first flat) own (cons 370 -2) (rest flat)))
                      (add-all (%run-of-leader points own))))))
       (when (eq :block (funcall '%leader-content data)) (add-all (funcall '%leader-insert-parts host data)))
-      (when box
+      (when (eq :text (funcall '%leader-content data))
         (multiple-value-bind (width height) (%text-measures data)
-          (add (list (cons 0 "MTEXT") (cons 100 "AcDbMText") (cons 10 (%3d (%part-group data :context 12)))
+          ;; also an empty one
+          (when (and bricscad (null box)) (setf height 0.0d0))
+          (add (list (cons 0 "MTEXT") (cons 100 "AcDbMText") (cons 10 (%3d (%part-group data :context 12 '(0 0 0))))
                      (cons 40 (%num (%part-group data :context 41))) (cons 41 (%num (%part-group data :context 43 0.0d0)))
                      (cons 46 0.0d0) (cons 71 (%part-group data :context 171 1)) (cons 72 (%part-group data :context 172 5))
                      (cons 1 text)
@@ -415,16 +460,16 @@ through more than two points is straight here."
                      (cons 210 (copy-list normal)) (cons 11 (%3d (%part-group data :context 13 '(1 0 0))))
                      (cons 42 width) (cons 43 height) (cons 50 0.0d0)
                      (cons 73 (%part-group data :context 170 1)) (cons 44 (%num (%part-group data :context 45 1.0d0))))))
-        (when (and bricscad (eql 1 (%part-group data :entity 292)))
+        (when (and box bricscad (eql 1 (%part-group data :entity 292)))
           (let ((run (%run-of-leader (%wider-box box gap) '(62 . 0))))
             (add-all (cons (%put-group (first run) 70 1) (rest run))))))
       (unless (eql type 0)
         (loop for (landing direction . lines) in (%leader-chains data)
               for end = (%v+ landing (%v* length direction))
-              do (when (and (not bricscad) (plusp length) (/= 2 type)) (add-all (%run-of-leader (list landing end))))
+              do (when (and (not bricscad) (plusp length) shown) (add-all (%run-of-leader (list landing end))))
                  (dolist (line lines)
                    (when line
-                     (let* ((curved (eql type 2)) (points (append line (list (if curved end landing)))) (tip (first points))
+                     (let* ((points (append line (list (if shown landing end)))) (tip (first points))
                             (way (%v- (second points) tip)) (reach (%vlen way)) (head nil))
                        ;; an arrowhead that takes more than half of the first piece is left out
                        (when (and (plusp size) (plusp reach) (<= (* 2 size) reach) (string-not-equal arrowhead "_None"))
@@ -433,24 +478,11 @@ through more than two points is straight here."
                            (when bricscad (add head))
                            (unless (member arrowhead *flat-arrowheads* :test #'string-equal)
                              (setf points (cons base (rest points))))))
-                       (if (and curved (null (cddr points)))
-                           (let* ((from (first points)) (third (/ (%vlen (%v- end from)) 3)))
-                             (add (append (list (cons 0 "SPLINE") (cons 6 "ByBlock") (cons 370 -2) (cons 100 "AcDbSpline")
-                                                (cons 210 (copy-list normal)) (cons 70 (if bricscad 8 1064)) (cons 71 3)
-                                                (cons 72 8) (cons 73 4) (cons 74 (if bricscad 0 2)) (cons 42 0.0d0) (cons 43 0.0d0))
-                                         (and (not bricscad)
-                                              (list (cons 44 0.0d0) (cons 12 (%vunit (%v- end from))) (cons 13 (copy-list direction))))
-                                         (append (loop for knot in (list 0 0 0 0 1 1 1 1)
-                                                       collect (cons 40 (* 3.0d0 third knot)))
-                                                 (loop for point in (list from (%v+ from (%v* 1/3 (%v- end from)))
-                                                                          (%v- end (%v* third direction)) end)
-                                                       collect (cons 10 (mapcar #'%num point)))
-                                                 (and (not bricscad)
-                                                      (loop for point in (list from end)
-                                                            collect (cons 11 (mapcar #'%num point))))))))
-                           (if bricscad (add-all (%run-of-leader points)) (add-run points)))
+                       (cond ((eql type 2) (add (%curve-of-leader points direction normal)))
+                             (bricscad (add-all (%run-of-leader points)))
+                             (t (add-run points)))
                        (when (and head (not bricscad)) (add head)))))
-                 (when (and bricscad (plusp length) (/= 2 type))
+                 (when (and bricscad (plusp length) shown)
                    (add-all (%run-of-leader (list landing end))))))
       (when (and box (not bricscad) (eql 1 (%part-group data :entity 292)))
         (let ((corners (%wider-box box gap))) (add-run (append corners (list (first corners))) '(62 . 0)))))
@@ -462,27 +494,30 @@ through more than two points is straight here."
                                   ;; the landing that is not shown
                                   (%num (%part-group data :leader 40 0.0d0))
                                   (%landing-length data))
+                with curved = (and (%bricscad-p) (eql 2 (%part-group data :entity 170 1)))
                 for (landing direction . lines) in (%leader-chains data)
-                append (list* landing (%v+ landing (%v* length direction)) (apply #'append lines)))
+                append (list* (if curved (%v+ landing (%v* length direction)) landing) (%v+ landing (%v* length direction)) (apply #'append lines)))
           (loop for part in (%multileader-parts host data)
                 when (equal "SOLID" (%group part 0))
                   append (loop for (code . value) in part when (member code '(10 12)) collect (%3d value)))
           (case (funcall '%leader-content data)
             (:block (funcall '%leader-block-corners host data))
-            (:text (%leader-text-points data)))))
+            (:text (%leader-text-points data))
+            (t (list (%3d (%part-group data :context 10 '(0 0 0))))))))
 
 (defun %leader-text-points (data)
-(let* ((gap (%num (%part-group data :context 145 0.0d0))) (at (%part-group data :context 12))
-                 (box (or (%leader-text-box data) (and at (make-list 4 :initial-element (%3d at))))))
-            (cond ((null box) '())
-                  ((%leader-text-box data) (%wider-box box gap (if (eql 1 (%part-group data :entity 292)) gap 0.0d0)))
-                  (t (let* ((axis (%3d (%part-group data :context 13 '(1 0 0)))) (along (%v* gap axis))
-                            (sides (list (%v+ (first box) along) (%v- (first box) along))))
-                       (if (%bricscad-p)
-                           sides
-                           (let ((down (%v* (- (%num (%part-group data :context 41 1.0d0)))
-                                            (%up-from (%part-group data :context 11 '(0 0 1)) axis))))
-                             (append sides (mapcar (lambda (side) (%v+ side down)) sides)))))))))
+  "The points of the box of the text of DATA, with the gap at its sides, also where an empty one is."
+  (let* ((gap (%num (%part-group data :context 145 0.0d0))) (at (%part-group data :context 12)) (box (%leader-text-box data)))
+    (cond ((and box (eql 1 (%part-group data :entity 271 0)))
+           ;; attached at the top or the bottom: the gap at the sides, and below it
+           (append (%wider-box box gap 0.0d0)
+                   (if (%bricscad-p) (last (%wider-box box gap) 2) (list (%3d (%part-group data :context 10 (first box)))))))
+          (box (%wider-box box gap 0.0d0))
+          (at (let* ((at (%3d at)) (axis (%3d (%part-group data :context 13 '(1 0 0)))) (along (%v* gap axis))
+                     (down (%v* (- (%num (%part-group data :context 41 1.0d0)))
+                                (%up-from (%part-group data :context 11 '(0 0 1)) axis)))
+                     (sides (list (%v+ at along) (%v- at along))))
+                (append sides (mapcar (lambda (side) (%v+ side down)) sides)))))))
 
 (defun %leader-content-box (host data)
   "The corners of the text of DATA, or of the box around its block, or NIL."
@@ -497,8 +532,9 @@ through more than two points is straight here."
 (defun %multileader-outline (host data)
   "The lines and the box of the text, or of the block, of the MULTILEADER DATA, as segments seen from above."
   (append (loop for (landing direction . lines) in (%leader-chains data)
-                append (loop for line in lines append (%chain->segments (mapcar #'%xy (append line (list landing)))))
-                append (%chain->segments (mapcar #'%xy (list landing (%v+ landing (%v* (%landing-length data) direction))))))
+                for end = (%v+ landing (%v* (%landing-length data) direction)) for shown = (%landing-shown-p data)
+                append (loop for line in lines append (%chain->segments (mapcar #'%xy (append line (list (if shown landing end))))))
+                when shown append (%chain->segments (mapcar #'%xy (list landing end))))
           (let ((box (%leader-content-box host data)))
             (and box (%chain->segments (mapcar #'%xy (append box (list (first box)))))))))
 
@@ -577,36 +613,6 @@ through more than two points is straight here."
 (defun %mark-annotative-leader (data scales-p)
   (let ((data (%put-leader-part data :entity 293 (if scales-p 1 0))))
     (if scales-p (%own-value data #x102A0) data)))
-
-;;; --- The command MLEADER --------------------------------------------------------------------------------------------
-
-(defun %cmd-mleader (host tokens)
-  "MLEADER: the arrowhead, the landing, and the lines of the text; or the option leader Landing first."
-  (let ((points '()) (landing-first nil) (text nil))
-    (loop until (rest points)
-          do (let ((token (first tokens)))
-               (when (or (null tokens) (%note-input-end token)) (return-from %cmd-mleader tokens))
-               (pop tokens)
-               (cond ((%command-token-point token) (push (%command-token-point token) points))
-                     ((equal token "") (return-from %cmd-mleader tokens))
-                     ((%command-option-p token "l" "landing") (setf landing-first t))
-                     ((%command-option-p token "h" "arrowhead") (setf landing-first nil))
-                     (t (%note-refused-input "~A, an option of MLEADER that is not made" token)
-                        (return-from %cmd-mleader '())))))
-    ;; the lines of the text, until an empty one
-    (loop for token = (first tokens)
-          while (and tokens (or (%line-token token) (not (%note-input-end token))))
-          do (pop tokens)
-             (let ((line (%text-token token)))
-               (when (equal line "") (return))
-               (setf text (if text (format nil "~A\\P~A" text line) line))))
-    (when (and text (string/= text ""))
-      (%command-entity host (%multileader-groups host (mapcar (lambda (point) (mapcar #'%num (%3d point)))
-                                                              (if landing-first points (reverse points)))
-                                                 text :command t)))
-    tokens))
-
-(define-cador-command "MLEADER" '%cmd-mleader)
 
 ;;; --- The properties -------------------------------------------------------------------------------------------------
 
@@ -755,12 +761,23 @@ through more than two points is straight here."
          (flet ((turned (vector)
                   (let ((vector (%3d vector)))
                     (%tidy (%v+ (%v* (cos turn) vector) (%v* (sin turn) (%cross-product normal vector)))))))
-           (%with-laid-out-text
-            (%map-parts (lambda (section code value)
-                          (case section
-                            (:context (case code (42 new) ((13 111 112) (turned value))))
-                            (:leader (and (eql code 11) (turned value)))))
-                        data)))))
+           (if (and (eql 1 (%part-group data :entity 271 0)) (eq :text (funcall '%leader-content data)))
+               ;; attached at the top or the bottom, the text turns around the end of the line
+               (let* ((pivot (%3d (%part-group data :leader 10 '(0 0 0))))
+                      (new (%map-parts (lambda (section code value)
+                                         (when (eq section :context)
+                                           (case code
+                                             (42 new)
+                                             (12 (%v+ pivot (turned (%v- (%3d value) pivot))))
+                                             ((13 111 112) (turned value)))))
+                                       data)))
+                 (if (%bricscad-p) (%put-leader-part new :leader 40 0.0d0) new))
+               (%with-laid-out-text
+                (%map-parts (lambda (section code value)
+                              (case section
+                                (:context (case code (42 new) ((13 111 112) (turned value))))
+                                (:leader (and (eql code 11) (turned value)))))
+                            data))))))
 
 (define-entity-property "LeaderLineWeight" (:multileader)
   :get (%part-group data :entity 171 -2)
@@ -873,7 +890,7 @@ through more than two points is straight here."
     (values (append (subseq data 0 place)
                     (list (cons 304 "LEADER_LINE{"))
                     (mapcar (lambda (point) (cons 10 (copy-list point))) points)
-                    (%line-look index (%part-group data :entity 170 1) (%part-group data :entity 91 -1056964608) -2)
+                    (%line-look index 1 (%part-group data :entity 91 -1056964608) -2)
                     (list (cons 305 "}"))
                     (nthcdr place data))
             index)))

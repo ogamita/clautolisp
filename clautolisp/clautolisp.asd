@@ -339,6 +339,7 @@
    (:file "cador/source/command-attedit")
    (:file "cador/source/command-blend")
    (:file "cador/source/command-mledit")
+   (:file "cador/source/command-mleader")
    (:file "cador/source/command-clipboard")
    (:file "cador/source/layer-states")
    (:file "cador/source/area-around")

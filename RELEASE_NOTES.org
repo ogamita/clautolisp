@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.172 / alfe 2.6.172 /
-read-autolisp 2.6.172). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.173 / alfe 2.6.173 /
+read-autolisp 2.6.173). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1271,6 +1271,14 @@ the attributes of its definition; GetBlockAttributeValue and SetBlockAttributeVa
 dialects ContentBlockType makes the blocks of AutoCAD (circle, box, slot...). EXPLODE gives the insert with its attributes. A
 text may be attached above or below the leader (TextAttachmentDirection, TextTopAttachmentType, TextBottomAttachmentType), and
 LeaderLineColor can be read and set. The box of a multileader now counts its arrowhead.
+
+*2.6.173*: MLEADER has its options (type of the line, landing, content, number of points, angles of the first two segments),
+and can begin with the landing or with the content; which of these comes first is kept for the next time. It asks the values of
+the attributes of a block. *It takes one text and ends*, as the products do: the note for 2.6.164, that it reads lines until an
+empty one, was wrong, and a program that still gives the empty string afterwards gives it to the command line. AddMLeader and
+MLEADER follow the whole style: a block or nothing for the content, a default text, a curve or no line, no landing. Curved
+leaders go through any number of points. New commands: AIMLEADEREDITADD, AIMLEADEREDITREMOVE and MLEADEREDIT add and remove
+leaders, MLEADERALIGN aligns multileaders, and MLEADERCOLLECT puts the blocks of several in a row, in a column or in rows.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

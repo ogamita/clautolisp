@@ -170,6 +170,39 @@ matrix too."
           (setf data (%put-leader-part data :context 341 handle)))
       (%with-laid-out-block host data :base (not bricscad) :matrix (or new bricscad)))))
 
+(defun %with-block-of-style (host data style)
+  "The new MULTILEADER DATA with the block of its STYLE, as AddMLeader of AutoCAD makes it (probe-multileader-6.lsp): at the
+origin, with empty attributes; or NIL when there is none."
+  (let* ((handle (%group style 343)) (name (%record-name-of-handle host :block-record handle)))
+    (flet ((real (code default) (%num (or (%group style code) default))))
+      (when name
+        (let* ((sizes (list (real 47 1.0d0) (real 49 1.0d0) (real 140 1.0d0))) (angle (real 141 0.0d0))
+               (scales (%v* (%num (%part-group data :context 40 1.0d0)) sizes)) (connection (or (%group style 177) 0))
+               (c (cos angle)) (s (sin angle)))
+          (multiple-value-bind (from to) (%attribute-tails data)
+            (setf data (append (ldiff data from)
+                               (mapcar (lambda (pair) (if (eql 302 (car pair)) (cons 302 "") pair)) (%leader-attribute-groups host name))
+                               to)))
+          (setf data (%put-leader-parts (%put-leader-part data :entity 344 handle :before 93)
+                                        (list :entity 10 sizes) (list :entity 43 angle) (list :entity 176 connection)
+                                        (list :context 177 connection)))
+          (setf data (%put-leader-content
+                      data
+                      (append (list (cons 290 0) (cons 296 1) (cons 341 handle) (cons 14 (list 0.0d0 0.0d0 1.0d0))
+                                    (cons 15 (list 0.0d0 0.0d0 0.0d0)) (cons 16 scales) (cons 46 angle)
+                                    (cons 93 -1073741824))
+                              (loop for row in (list (list (* c (first scales)) (- (* s (second scales))) 0.0d0 0.0d0)
+                                                     (list (* s (first scales)) (* c (second scales)) 0.0d0 0.0d0)
+                                                     (list 0.0d0 0.0d0 (third scales) 0.0d0) (list 0.0d0 0.0d0 0.0d0 1.0d0))
+                                    append (loop for number in row collect (cons 47 number))))))
+          (setf data (%put-block-matrix host data))
+          (destructuring-bind (left right low high) (%block-sides host name)
+            (declare (ignore right))
+            (%put-leader-part data :context 10
+                              (list (* (first scales) left)
+                                    (if (eql 1 connection) 0.0d0 (* (second scales) (/ (+ low high) 2)))
+                                    0.0d0))))))))
+
 (defun %leader-insert (host data)
   "The groups of the block of the MULTILEADER DATA, as an INSERT."
   (let ((scales (%part-group data :context 16 '(1.0d0 1.0d0 1.0d0))) (normal (%3d (%part-group data :context 14 '(0 0 1)))))
@@ -191,7 +224,10 @@ matrix too."
 
 (defun %leader-insert-parts (host data)
   "The groups of the INSERT of the MULTILEADER DATA, and of its attributes."
-  (let* ((insert (%leader-insert host data)) (attributes (%leader-attributes data)) (base (%block-base host (%group insert 2))))
+  (let* ((color (%part-group data :entity 93 -1056964608))
+         (color (and (/= color -1056964608) (cons 62 (funcall '%color-of-raw color))))
+         (insert (append (%leader-insert host data) (and color (list color))))
+         (attributes (%leader-attributes data)) (base (%block-base host (%group insert 2))))
     (cons insert
           (and attributes
                (append (loop for (handle . text) in attributes
@@ -205,7 +241,7 @@ matrix too."
                                                 1 (cdr text))
                                                ;; AutoCAD: as transparent as the block
                                                (and (not (%bricscad-p)) (list (cons 440 #x1000000)))))
-                       (list (list (cons 0 "SEQEND"))))))))
+                       (list (list* (cons 0 "SEQEND") (and color (list color)))))))))
 
 (defun %leader-block-corners (host data)
   "The corners of the box of the block of the MULTILEADER DATA."
@@ -386,6 +422,7 @@ away: at the top for a line that comes from above, whose text then hangs at its 
         (setf data (%put-leader-parts data (list :context 176 2) (list :context 171 (+ 3 (* 3 (floor (1- (%part-group data :context 171 1)) 3))))
                                       (list :context 12 (%v+ left (%v* width along))) (list :leader 11 (%v* -1 along))))
         (unless (%bricscad-p) (setf data (%put-leader-part data :leader 90 1))))
+      (when (and (%bricscad-p) (not above-p)) (setf data (%put-leader-part data :leader 11 along)))
       (%put-leader-parts data (list :leader 10 (if above-p (%v+ middle (%v* gap up)) (copy-list below))) (list :context 10 below)))))
 
 (define-entity-property "TextAttachmentDirection" (:multileader)

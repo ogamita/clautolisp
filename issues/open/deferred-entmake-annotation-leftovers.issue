@@ -9,7 +9,7 @@
 Left by entity-family-annotation (2.6.100). Probes: probes/sunset/probe-entmake-annotation.lsp and -2.lsp.
 
 - MULTILEADER (and the MLEADERSTYLE it needs): ENTMAKE accepts it as given; AddMLeader and MLEADER make whole ones since
-  2.6.140 ([[file:deferred-multileader-leftovers.issue][deferred-multileader-leftovers]]).
+  2.6.140 ([[file:../closed/deferred-multileader-leftovers.issue][deferred-multileader-leftovers]]).
 - MTEXT: the columns, the background and the frame (44 to 50, 63, 75, 90, 101) are neither checked nor
   filled in.
 - ARC_DIMENSION and LARGE_RADIAL_DIMENSION made by ENTMAKE are stored as given, not laid out again.

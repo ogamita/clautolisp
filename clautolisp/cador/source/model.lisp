@@ -299,6 +299,9 @@ that is not part of a drawing."))
   (loosened-hatches '())
   ;; command-layer-tools.lisp: the layers as they were before LAYISO, for LAYUNISO
   (layer-isolation nil)
+  ;; what MLEADER asks for first, and how MLEADERCOLLECT puts the blocks
+  (leader-order :arrowhead)
+  (leader-arrangement :horizontal)
   ;; command-hide-export.lisp: the handles of what HIDEOBJECTS and ISOLATEOBJECTS hid
   (hidden-objects '())
   ;; and as they were before each command that changed them, the last one first, for LAYERP
@@ -356,6 +359,8 @@ that is not part of a drawing."))
 (%define-document-session-accessor cador-oops-handles doc-session-oops-handles)
 (%define-document-session-accessor cador-loosened-hatches doc-session-loosened-hatches)
 (%define-document-session-accessor cador-layer-isolation doc-session-layer-isolation)
+(%define-document-session-accessor cador-leader-order doc-session-leader-order)
+(%define-document-session-accessor cador-leader-arrangement doc-session-leader-arrangement)
 (%define-document-session-accessor cador-hidden-objects doc-session-hidden-objects)
 (%define-document-session-accessor cador-layer-states doc-session-layer-states)
 (%define-document-session-accessor cador-tblnext-iterators doc-session-tblnext-iterators)

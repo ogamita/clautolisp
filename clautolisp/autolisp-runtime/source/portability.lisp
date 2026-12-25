@@ -1546,7 +1546,9 @@ curves would meet, and up to an eighth of a pixel on BricsCAD, by an edge. -BOUN
 area on AutoCAD only. The offset of a closed spline that goes clockwise is inside for a positive distance on AutoCAD, outside on
 BricsCAD; Undo in OFFSET takes back all the objects of one offset on AutoCAD, the last one on BricsCAD.
 What FILLET and CHAMFER make of two entities has the scale and the weight of the second one on AutoCAD, and the current colour and
-linetype when they are on two layers; on BricsCAD it has what both share, and the current properties for the rest."
+linetype when they are on two layers; on BricsCAD it has what both share, and the current properties for the rest.
+On BricsCAD V25 and V27 MLEADERALIGN moves nothing when a program runs it, and MLEADER with Content first, or a leader added to a
+multileader with a block, stops the program: here they do in every dialect what they do on AutoCAD."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")

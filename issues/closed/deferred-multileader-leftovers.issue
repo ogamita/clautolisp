@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: What is left of the multileaders
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: parity
 #+DEPENDS: -
@@ -64,9 +64,33 @@ Where we do not follow them:
 - BricsCAD V25 and V27: a landing 0.486 off after ScaleFactor following BlockScale, and 0.128 off after Rotate; V25: another base
   point of the content; V27: the attribute of a mirrored block farther left by its width.
 
-Left:
+* Done
 
-- Styles (MLEADERSTYLE) with a block for the content, not measured.
-- Curved leaders through more than two points.
-- The layout of a block or a text attached above, for leaders to the left or turned.
-- MLEADER: Content first and Options; MLEADERALIGN, MLEADERCOLLECT, MLEADEREDIT, MLEADERSTYLE and AIMLEADEREDITADD, -REMOVE.
+2.6.173 (=cador/source/command-mleader.lisp=, probes =probe-multileader-6.lsp= to =-9.lsp= on the three on 2026-12-25): styles with a
+block, nothing, a default text, a curve, no line or no landing; curves through any number of points; texts attached above for leaders
+to the left or turned; MLEADER with Options, landing first and content first; AIMLEADEREDITADD, AIMLEADEREDITREMOVE, MLEADEREDIT,
+MLEADERALIGN and MLEADERCOLLECT.
+
+MLEADER takes one text on the three products and ends. That it reads lines until an empty one (2.6.164) was a misreading.
+
+What differs between the products:
+
+- a curve ends 8 before the last point: to the left of it on AutoCAD, along the curve on BricsCAD;
+- landing No: AutoCAD puts the text at the point, BricsCAD one landing farther;
+- content None: BricsCAD makes an empty text;
+- a block with the landing at the left: BricsCAD puts it at the right all the same;
+- the type None: AutoCAD asks for two corners and the text;
+- the angle 0 takes the constraint away on BricsCAD; AutoCAD asks again;
+- AddMLeader with a style without a text is an error on BricsCAD;
+- BricsCAD V25 and V27: MLEADERALIGN moves nothing by COMMAND, Content first and AIMLEADEREDITADD of a multileader with a block stop
+  the program. Here they do what they do on AutoCAD, with the warning =edit-option=.
+
+Where we do not follow them:
+
+- AutoCAD 2022: MLEADERCOLLECT and landing first with a block leave the matrix (47) of the block as it was; after the type None every
+  MLEADER of the session stays at its first prompts;
+- BricsCAD V25 and V27: MLEADERCOLLECT begins 0.5 farther right and leaves gaps of a thousandth; AIMLEADEREDITADD stays open after the
+  empty answer; a style without landing shifts the landing by (-2 -2); other places when a turned text attached above is exploded.
+
+Not measured: MLEADERCOLLECT with Wrap and AIMLEADEREDITREMOVE (from the documentation), AutoCAD's MLEADER with a default text (whether
+it asks for the text), annotative multileaders in these commands. MLEADERSTYLE opens a dialog, so that a program cannot use it.
