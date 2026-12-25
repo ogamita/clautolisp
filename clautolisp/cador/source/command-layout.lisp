@@ -68,11 +68,12 @@ and the owning paper-space BLOCK_RECORD-HANDLE substituted."
         (cons 76 0)
         (cons 330 block-record-handle)))
 
-(defun %layout-create-layout-object (host name tab-order block-record-handle)
-  "Create a live LAYOUT object for layout NAME and file it in the ACAD_LAYOUT dictionary, so
-the owning BLOCK_RECORD's 340 resolves on entget. Mirrors the default-object population path
-(dictionary-api.lisp): add-entity, file in the dictionary, then append the body. Returns the
-new object's handle, or NIL when the ACAD_LAYOUT dictionary is absent."
+(defun %layout-install-layout-object (host name body)
+  "Create a live LAYOUT object for layout NAME with the AcDbPlotSettings..AcDbLayout group
+list BODY and file it in the ACAD_LAYOUT dictionary, so the owning BLOCK_RECORD's 340
+resolves on entget. Mirrors the default-object population path (dictionary-api.lisp):
+add-entity, file in the dictionary, then append the body. Returns the new object's handle,
+or NIL when the ACAD_LAYOUT dictionary is absent."
   (let ((dict-handle (%named-object-handle host "ACAD_LAYOUT")))
     (when dict-handle
       (let* ((drawing (cador-active-drawing host))
@@ -80,9 +81,14 @@ new object's handle, or NIL when the ACAD_LAYOUT dictionary is absent."
              (handle (clautolisp.drawing:entity-handle-id object)))
         (clautolisp.drawing:dictionary-add-entry drawing dict-handle name handle)
         (setf (clautolisp.drawing:entity-handle-data object)
-              (append (clautolisp.drawing:entity-handle-data object)
-                      (%new-paper-layout-body name tab-order block-record-handle)))
+              (append (clautolisp.drawing:entity-handle-data object) body))
         handle))))
+
+(defun %layout-create-layout-object (host name tab-order block-record-handle)
+  "Create a live LAYOUT object for layout NAME from the default paper template. Returns the
+new object's handle, or NIL when the ACAD_LAYOUT dictionary is absent."
+  (%layout-install-layout-object
+   host name (%new-paper-layout-body name tab-order block-record-handle)))
 
 (defun %layout-new (host name)
   "Add a paper layout named NAME: allocate a fresh *Paper_Space<n> block, a live ACAD_LAYOUT
@@ -162,10 +168,81 @@ not a layout."
       (%layout-activate host (getf record :name))
       name)))
 
+(defun %layout-settings-body (src-data new tab-order block-record-handle)
+  "The AcDbPlotSettings..AcDbLayout body of a source LAYOUT object's data SRC-DATA -- the
+slice from the first (100 . \"AcDbPlotSettings\") onward, which excludes the structural
+handle / owner groups -- copied with the AcDbLayout name (group 1 after the AcDbLayout
+marker) set to NEW, the tab order (group 71) to TAB-ORDER, and the owning paper-space
+block reference (the trailing group 330) to BLOCK-RECORD-HANDLE. NIL when SRC-DATA carries
+no plot-settings section."
+  (let ((start (position-if (lambda (p) (and (consp p) (eql (car p) 100)
+                                             (equal (cdr p) "AcDbPlotSettings")))
+                            src-data)))
+    (when start
+      (let ((body (copy-tree (subseq src-data start)))
+            (in-layout nil))
+        (dolist (pair body)
+          (when (consp pair)
+            (cond ((and (eql (car pair) 100) (equal (cdr pair) "AcDbLayout"))
+                   (setf in-layout t))
+                  ((and in-layout (eql (car pair) 1)) (setf (cdr pair) new))
+                  ((and in-layout (eql (car pair) 71)) (setf (cdr pair) tab-order)))))
+        ;; the trailing 330 in the AcDbLayout section is the owning block_record
+        (let ((owner (find 330 (reverse body)
+                           :key (lambda (p) (and (consp p) (car p))))))
+          (when owner (setf (cdr owner) block-record-handle)))
+        body))))
+
+(defun %layout-copy-block-entities (host src-block dest-block)
+  "Copy every entity of paper-space block SRC-BLOCK into DEST-BLOCK (owner handle group 330
+stripped, as the xref splice does). Returns the number copied."
+  (if (and (stringp src-block) (stringp dest-block))
+      (let ((drawing (cador-active-drawing host)) (n 0))
+        (dolist (e (clautolisp.drawing:block-entities drawing src-block) n)
+          (clautolisp.drawing:add-entity
+           drawing (remove 330 (clautolisp.drawing:entity-handle-data e) :key #'car)
+           :block dest-block)
+          (incf n)))
+      0))
+
+(defun %layout-copy (host source new)
+  "Copy paper layout SOURCE to a new layout NEW: allocate a fresh paper-space block, a live
+ACAD_LAYOUT object carrying SOURCE's plot / page settings (name / tab / owning block
+substituted, falling back to the default template when SOURCE's object is absent), a layout
+record at the last tab order, and a copy of SOURCE's paper-space geometry. Refuses Model,
+an empty NEW, an unknown SOURCE, or a NEW that already names a layout. Returns NEW or NIL."
+  (when (and (stringp new) (plusp (length new))
+             (not (%layout-record-for-name host new)))
+    (let ((src (%layout-record-for-name host source)))
+      (when (and src (not (string-equal source "Model")))
+        (%layout-ensure-table host)
+        (let ((block (%next-paper-space-block-name host))
+              (tab (%next-layout-tab-order host))
+              (src-block (getf src :block))
+              (src-handle (%named-object-handle host "ACAD_LAYOUT" source)))
+          (%layout-create-paper-block host block)
+          (let* ((record (cador-find-table-record host :block-record block))
+                 (block-handle (and record (symbol-table-record-id record)))
+                 (drawing (cador-active-drawing host))
+                 (src-obj (and src-handle (clautolisp.drawing:find-entity drawing src-handle)))
+                 (settings (and src-obj
+                                (%layout-settings-body
+                                 (clautolisp.drawing:entity-handle-data src-obj)
+                                 new tab block-handle))))
+            (if settings
+                (%layout-install-layout-object host new settings)
+                (%layout-create-layout-object host new tab block-handle)))
+          (%layout-copy-block-entities host src-block block)
+          (setf (cador-layouts host)
+                (append (cador-layouts host)
+                        (list (list :name new :tab-order tab :block block))))
+          new)))))
+
 (defun %cmd-layout (host tokens)
   "LAYOUT / -LAYOUT: manage the drawing's paper-space layouts (the layout table). One option
-per invocation: ? / List, New, Set, Rename, Delete; Copy / Template / SAveas are accepted
-but deferred (their tokens are consumed). Returns the unconsumed tokens."
+per invocation: ? / List, New, Set, Rename, Delete, Copy (duplicate a layout's settings and
+paper-space geometry under a new name); Template / SAveas are accepted but deferred (drawing-
+template file I/O; their tokens are consumed). Returns the unconsumed tokens."
   (let ((token (first tokens)))
     (cond
       ((null tokens))
@@ -185,7 +262,12 @@ but deferred (their tokens are consumed). Returns the unconsumed tokens."
       ((%command-option-p token "d" "delete")
        (pop tokens)
        (when (%plain-string-token (first tokens)) (%layout-delete host (pop tokens))))
-      ((%command-option-p token "c" "copy" "t" "template" "sa" "saveas")
+      ((%command-option-p token "c" "copy")
+       (pop tokens)
+       (let ((source (and (%plain-string-token (first tokens)) (pop tokens)))
+             (new (and (%plain-string-token (first tokens)) (pop tokens))))
+         (when (and source new) (%layout-copy host source new))))
+      ((%command-option-p token "t" "template" "sa" "saveas")
        (pop tokens)
        (when (%plain-string-token (first tokens)) (pop tokens))))
     tokens))

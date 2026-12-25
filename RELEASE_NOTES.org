@@ -532,8 +532,8 @@ refactors with no user-visible effect do not require an entry.
   ACAD_LAYOUT dictionary object, so the new layout's entget hard-pointer, DXF 340, resolves
   like Model and Layout1), =Set= makes one current (=CTAB=), =Rename= and =Delete= manage
   layouts (and their ACAD_LAYOUT object) with Model protected; =(layoutlist)=, the =Layouts=
-  ActiveX collection and the DXF 410 layout names all follow the table. Copy / Template /
-  SAveas remain deferred. See autolisp-spec LAYOUT Command Entry. Part of Phase 3 (2D parity)
+  ActiveX collection and the DXF 410 layout names all follow the table. Template / SAveas
+  remain deferred. See autolisp-spec LAYOUT Command Entry. Part of Phase 3 (2D parity)
   of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting).
 - *Layouts: active-space commands MODEL / MSPACE / PSPACE* (2.5.242). The current space now
   re-targets entity creation, not just a sysvar: =PSPACE= draws into the current layout's
@@ -543,6 +543,13 @@ refactors with no user-visible effect do not require an entry.
   rendering remain deferred. See autolisp-spec MODEL / MSPACE / PSPACE Command Entries. Part
   of Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting
   item 3).
+- *Layouts: LAYOUT Copy* (2.5.282). =LAYOUT Copy <source> <new>= duplicates a layout: a
+  fresh paper-space block, a live ACAD_LAYOUT object carrying the source's plot / page
+  settings (name, tab order and owning block substituted), and a copy of the source's
+  paper-space geometry. Model and an already-used name are refused; Template / SAveas
+  (drawing-template file I/O) remain deferred. See autolisp-spec LAYOUT Command Entry. Part
+  of Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting
+  item 2).
 - *Layouts: MVIEW ON / OFF / Lock* (2.5.248). =MVIEW ON= / =OFF= <selection> turn the
   selected floating viewports' model-space display on or off (an off viewport drops out of
   =(vports)=), and =MVIEW Lock ON= / =OFF= <selection> set or clear their display lock. The

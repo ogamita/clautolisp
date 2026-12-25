@@ -3872,6 +3872,34 @@ on the default layer 0, for the dependent-symbol namespacing test."
     (clautolisp.autolisp-host:host-command mock '("._-layout" "_d" "Model"))
     (is (clautolisp.cador::%layout-record-for-name mock "Model"))))
 
+(test command-layout-copy-duplicates-settings-and-geometry
+  ;; deferred-cadgui-layouts-plotting item 2: LAYOUT Copy SRC NEW duplicates a layout --
+  ;; a fresh paper-space block, a live ACAD_LAYOUT object, and a copy of SRC's paper-space
+  ;; geometry.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plan"))
+    (let* ((drawing (clautolisp.cador::cador-active-drawing mock))
+           (src-block (getf (clautolisp.cador::%layout-record-for-name mock "Plan") :block)))
+      ;; put a circle in Plan's paper-space block
+      (clautolisp.drawing:add-entity
+       drawing (list (cons 0 "CIRCLE") (cons 8 "0") (cons 10 (list 1.0d0 2.0d0 0.0d0))
+                     (cons 40 3.0d0))
+       :block src-block)
+      ;; copy Plan -> Plan2
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_c" "Plan" "Plan2"))
+      ;; Plan2 is now a paper layout with its own fresh block and a live ACAD_LAYOUT object
+      (is (equal '("Layout1" "Plan" "Plan2") (clautolisp.autolisp-host:host-layout-names mock)))
+      (let ((new-block (getf (clautolisp.cador::%layout-record-for-name mock "Plan2") :block)))
+        (is (stringp new-block))
+        (is (not (string-equal new-block src-block)))
+        (is (not (null (clautolisp.cador::%named-object-handle mock "ACAD_LAYOUT" "Plan2"))))
+        ;; the circle was copied into Plan2's paper-space block
+        (is (find :circle (clautolisp.drawing:block-entities drawing new-block)
+                  :key #'clautolisp.cador::entity-handle-kind)))
+      ;; copying refuses Model and a name that already exists
+      (is (null (clautolisp.cador::%layout-copy mock "Model" "FromModel")))
+      (is (null (clautolisp.cador::%layout-copy mock "Plan" "Plan2"))))))
+
 (test command-mspace-pspace-model-retarget-entity-creation
   ;; deferred-cadgui-layouts-plotting item 3: MSPACE / PSPACE / MODEL choose the active space,
   ;; and the active space re-targets where a drawn entity lands (not a bare sysvar toggle).

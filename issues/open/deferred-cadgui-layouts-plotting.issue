@@ -59,8 +59,15 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    default-objects.lisp Layout2 paper template, with the new name / tab order /
    owning block record) so the new layout's BLOCK_RECORD 340 resolves on entget, and
    appends a record; Set makes current (CTAB); Rename / Delete protect Model, keep
-   CTAB in step, and re-key / remove the ACAD_LAYOUT object (2.5.241). STILL
-   DEFERRED: Copy, Template / SAveas (drawing-template file I/O).
+   CTAB in step, and re-key / remove the ACAD_LAYOUT object (2.5.241). Copy (clautolisp
+   2.5.282) duplicates a layout: =%layout-copy= (command-layout.lisp) allocates a fresh
+   paper-space block, installs a live ACAD_LAYOUT object carrying the source's plot/page
+   settings (=%layout-settings-body= copies the AcDbPlotSettings..AcDbLayout slice with the
+   name / tab / owning block substituted; the default template when the source object is
+   absent), and copies the source's paper-space geometry (=%layout-copy-block-entities=);
+   Model and an existing name are refused. Test
+   command-layout-copy-duplicates-settings-and-geometry; spec LAYOUT entry synced (0.14.58).
+   STILL DEFERRED: Template / SAveas (drawing-template file I/O).
 
 3. *Active-space semantics: MSPACE / PSPACE / MODEL.* DONE (clautolisp 2.5.242,
    command-layout.lisp). A document-session PAPER-SPACE-ACTIVE flag plus the current
