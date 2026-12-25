@@ -21,7 +21,9 @@ the page for a unit."
   (weight-scale 1.0d0)
   (colors :color)        ; or :MONOCHROME, :GRAYSCALE
   (frozen '())           ; the handles of the layers that a viewport does not show
-  (state '()))           ; what was written last for the colour and the like
+  (state '())            ; what was written last for the colour and the like
+  ;; ((FILE SETTINGS INK) ENTRIES OCTETS MASK) for each picture, the one of all the sheets of the page
+  (pictures (make-array 0 :adjustable t :fill-pointer t)))
 
 ;;; --- The operators -----------------------------------------------------------------------------------------------------
 
@@ -432,13 +434,10 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
                         for point = (%group data code) when point collect (%3d point))))
     (if face corners (mapcar (lambda (point) (%plane->world axes point)) corners))))
 
-(defun %plot-picture (sheet entity)
-  "The frame of an image; what is behind a wipeout is covered."
-  (let ((paths (%joined-segments (%entity-outline (sheet-host sheet) entity))))
-    (if (eq :wipeout (entity-handle-kind entity))
-        (progn (%write-state sheet :fill "rg" 1 1 1)
-               (dolist (path paths) (%write-path sheet path "h f")))
-        (dolist (path paths) (%write-path sheet path)))))
+(defun %plot-wipeout (sheet entity)
+  "What is behind a wipeout is covered."
+  (%write-state sheet :fill "rg" 1 1 1)
+  (dolist (path (%joined-segments (%entity-outline (sheet-host sheet) entity))) (%write-path sheet path "h f")))
 
 (defun %plot-entity (sheet entity pen &optional (depth 0))
   "Write what ENTITY shows. PEN is what it takes when it has a property by block, or is on the layer 0 of a block."
@@ -474,7 +473,8 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
                                  (let ((corners (%plot-corners data))) (lines (list (append corners (list (first corners))))))
                                  (%fill-polygons sheet (list (%plot-corners data)) color)))
             (:3dface (lines (%seen-edges data)))
-            ((:image :wipeout) (%set-ink sheet color) (%set-line sheet (%weight-width sheet weight) '()) (%plot-picture sheet entity))
+            (:wipeout (%plot-wipeout sheet entity))
+            (:image (funcall '%plot-image sheet entity color (%weight-width sheet weight)))
             (:point (lines (list (list (%3d (%group data 10)) (%3d (%group data 10))))))
             (:polyline (cond ((logtest (+ 16 64) (%group data 70 0)) (parts (%mesh-faces host entity)))
                              ((logtest 8 (%group data 70 0)) (lines (%joined-segments (%entity-outline host entity))))
@@ -536,10 +536,14 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
 
 ;;; --- The file ---------------------------------------------------------------------------------------------------------------------
 
-(defun %write-pdf (path width height turn title content)
+(defun %write-pdf (path width height turn title content pictures)
   "Write the PDF file PATH of a page of WIDTH by HEIGHT points that shows CONTENT, operators in ASCII. It is shown turned
-clockwise by TURN degrees."
-  (let ((offsets '()) (place 0))
+clockwise by TURN degrees. PICTURES is the vector of a sheet."
+  (let ((offsets '()) (place 0) (names '()) (next 7))
+    ;; the objects from 7 on are the pictures, each before its mask
+    (loop for (nil . picture) across pictures for index from 0
+          when picture do (push (format nil "/Im~D ~D 0 R" index next) names)
+                          (incf next (if (third picture) 2 1)))
     (with-open-file (out path :direction :output :if-exists :supersede :element-type '(unsigned-byte 8))
       (labels ((put (control &rest arguments)
                  (let ((text (apply #'format nil control arguments)))
@@ -547,15 +551,24 @@ clockwise by TURN degrees."
                    (write-sequence (map '(vector (unsigned-byte 8)) #'char-code text) out)))
                (object (control &rest arguments)
                  (push place offsets)
-                 (put "~D 0 obj~%~?~%endobj~%" (length offsets) control arguments)))
+                 (put "~D 0 obj~%~?~%endobj~%" (length offsets) control arguments))
+               (picture (entries octets mask)
+                 (push place offsets)
+                 (put "~D 0 obj~%<< /Type /XObject /Subtype /Image ~A~@[ /SMask ~D 0 R~] /Length ~D >>~%stream~%"
+                      (length offsets) entries (and mask (1+ (length offsets))) (length octets))
+                 (incf place (length octets))
+                 (write-sequence octets out)
+                 (put "~%endstream~%endobj~%")
+                 (when mask (picture (first mask) (second mask) nil))))
         (put "%PDF-1.4~%")
         (object "<< /Type /Catalog /Pages 2 0 R >>")
         (object "<< /Type /Pages /Kids [3 0 R] /Count 1 >>")
-        (object "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ~D ~D] /Rotate ~D /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>"
-                (round width) (round height) turn)
+        (object "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ~D ~D] /Rotate ~D /Resources << /Font << /F1 5 0 R >>~@[ /XObject <<~{ ~A~} >>~] >> /Contents 4 0 R >>"
+                (round width) (round height) turn (reverse names))
         (object "<< /Length ~D >>~%stream~%~A~%endstream" (length content) content)
         (object "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
         (object "<< /Title ~A /Producer (clautolisp) >>" (%pdf-string title))
+        (loop for (nil . it) across pictures when it do (apply #'picture it))
         (let ((table place))
           (put "xref~%0 ~D~%0000000000 65535 f ~%" (1+ (length offsets)))
           (dolist (offset (reverse offsets)) (put "~10,'0D 00000 n ~%" offset))

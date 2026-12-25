@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.183 / alfe 2.6.183 /
-read-autolisp 2.6.183). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.184 / alfe 2.6.184 /
+read-autolisp 2.6.184). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1374,6 +1374,10 @@ named page setups of the drawing; each has the plot settings of a layout, =Name=
 page setup for a layout and a layout for a page setup. AutoCAD keeps the setups of the model apart from those of the layouts and
 gives back the setup there is for a name that is taken; BricsCAD copies between both kinds and makes a new setup. The dialects
 follow their product.
+
+*2.6.184*: *The pictures of images are in the PDF files* of -PLOT and =PlotToFile=, which showed only their frames: PNG, JPEG, BMP, GIF
+and TIFF files, with the brightness, the contrast, the fade, the transparency and the boundary that AutoCAD 2022 shows. *Changed*:
+the frames follow =IMAGEFRAME= and =FRAME= (0 and 2 plot none).
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

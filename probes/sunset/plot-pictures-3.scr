@@ -1,0 +1,25 @@
+; plot-pictures-3.scr: the curves of the brightness, with 0 to 100; -4 has the frames and the pictures of two colours.
+; The images are made by plot-pictures.py, in the directory of okw-result-file; see there.
+(setvar "CMDECHO" 0)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun ch (e l / d g) (setq d (entget e)) (foreach g l (if (assoc (car g) d) (setq d (subst g (assoc (car g) d) d)) (if (< (car g) 1000) (setq d (append (list (car d) (cadr d) (cons 100 "AcDbEntity")) (list g) (vl-remove (quote (100 . "AcDbEntity")) (cddr d))))))) (entmod d))
+(defun put (n x y l / e) (command "_.-IMAGE" "_A" (strcat pd n) (list x y 0.0) 1.0 0.0) (setq e (entlast)) (ch e (append (list (list 11 0.25 0.0 0.0) (list 12 0.0 0.25 0.0)) l)) e)
+(defun lin (a b c) (entmakex (list (cons 0 "LINE") (cons 62 c) (cons 10 a) (cons 11 b))))
+(defun plo (n) (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_W" "0,0" "80,55" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd n ".pdf") "_N" "_Y"))
+(setvar "IMAGEFRAME" 0)
+(put "ramp.png" 1.0 1.0 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 50) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 20.0 1.0 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 0) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 39.0 1.0 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 10) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 58.0 1.0 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 20) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 1.0 7.5 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 30) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 20.0 7.5 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 40) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 39.0 7.5 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 60) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 58.0 7.5 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 70) (cons 282 50) (cons 283 0)))
+(put "ramp.png" 1.0 14.0 (list (list 11 0.066 0.0 0.0) (list 12 0.0 0.18 0.0) (cons 281 80) (cons 282 50) (cons 283 0)))
+(plo "k0")
+(say (vl-prin1-to-string (quote done)))
+(command)
+_.QUIT
+_Y

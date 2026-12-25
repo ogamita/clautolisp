@@ -1767,7 +1767,10 @@ provides that surface through the host backend:
   weights, as displayed, file, keep the settings, go on). For a paper layout the questions after the line weights are: scale them, paper
   space first, hide its objects. Answers from the settings of the layout: ~(command "_.-PLOT" "_N" "Layout1" "" "DWG To PDF.pc3"
   file "_N" "_Y")~. The plotter is ~"Print As PDF.pc3"~ under the BricsCAD dialects. ~"monochrome.ctb"~ and ~"grayscale.ctb"~ are
-  known; other tables change nothing. The texts are in Helvetica, images show their frame only.
+  known; other tables change nothing. The texts are in Helvetica. The
+  pictures of images are in the file, with their brightness, contrast, fade, transparency and boundary: PNG, JPEG, BMP, GIF, and TIFF
+  files but those with the codes of fax machines, tiles or JPEG inside. A picture that cannot be read shows its frame only, if
+  ~IMAGEFRAME~ is 1, as with the others.
   Through ActiveX the settings are properties of the layout, and the object ~Plot~ writes the file:
   #+BEGIN_SRC lisp
   (setq doc (vla-get-activedocument (vlax-get-acad-object)) layout (vla-get-activelayout doc))
