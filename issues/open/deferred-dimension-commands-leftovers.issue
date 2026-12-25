@@ -53,4 +53,9 @@ Left, on AutoCAD:
   overrides (=probes/sunset/list-command-1.scr=).
 - =DIMCENTER= while =DIMCEN= is 0 hangs AutoCAD 2022: not to be probed again.
 
+The dimensioning mode of DIM and DIM1 is done in 2.6.176 (=probes/sunset/probe-dim-mode.lsp= and =-2.lsp=: AutoCAD 2022,
+BricsCAD V25 and V27). Not done: the objects and points that DIM itself takes since AutoCAD 2016, its options (Angular, Baseline,
+Layer ...) apart from the old words, and LEADER, which was not probed; a RETURN for the length of the leader of RADIUS. After the
+place of a radius =_CEN= is taken for the snap. Undo takes back the last dimension, not the last edit.
+
 Not made: TOLERANCE. MLEADER: [[file:../closed/deferred-multileader-leftovers.issue][deferred-multileader-leftovers]].

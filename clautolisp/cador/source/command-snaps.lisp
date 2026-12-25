@@ -55,6 +55,12 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
                 (after-word-p ()
                   (and (stringp before) (find-if #'alpha-char-p before) (not (%token-coordinates before)))))
            (cond ((command-p "LENGTHEN") (and (or (null before) (after-word-p)) (word-p "PERCENT")))
+                 ;; its word Center, unless a point is asked for
+                 ((command-p "DIM" "DIM1")
+                  (and (word-p "CENTER")
+                       (not (if (stringp before)
+                                (or (after-word-p) (%token-coordinates before))
+                                (numberp (ignore-errors (first before)))))))
                  ;; the answers of their options
                  ((command-p "TRIM" "EXTEND" "BLEND" "LEADER" "QLEADER" "MLEADER")
                   (and (after-word-p) (word-p "NONE" "QUICK" "TANGENT")))

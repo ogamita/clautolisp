@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.175 / alfe 2.6.175 /
-read-autolisp 2.6.175). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.176 / alfe 2.6.176 /
+read-autolisp 2.6.176). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1304,6 +1304,16 @@ CMDECHO is 0 (LIST, DIST, the ? lists) is written then too: a program that calle
 
 ENTMAKE and ENTMOD give an aligned or fit text the height, the width and the rotation that its two points ask for. A leader
 whose note is erased loses its landing, and has it back with the note.
+
+*2.6.176*: the commands DIM and DIM1 run, with the words of the old dimensioning mode, as AutoCAD 2022 and BricsCAD V25 and V27
+take them: =(command "_.DIM" "_UPDATE" set "" "_EXIT")=, =_HOR=, =_VER=, =_ROT=, =_ALI=, =_RAD=, =_DIA=, =_CEN=, =_ANG=, =_ORD=,
+=_CON=, =_BAS=, =_NEW=, =_HOM=, =_OBL=, =_TRO=, =_TED=, =_OVE=, =_RES=, =_SAV=, =_STY=, =_U=, and the names of the dimension
+variables. Only the selection of objects by DIM itself is not made.
+
+*The commands QUIT and EXIT end the program*, as =(quit)= does: =(command "_.QUIT" "_N")= loses the changes of the drawing, and
+=(command "_.QUIT" "_Y")= *saves them first*, as on the products. Before, the line did nothing. While the answer or the name of
+the file is missing, the program goes on. WCLOSE is CLOSE under the BricsCAD dialects. NETLOAD, VSLIDE, CUIUNLOAD and MENUUNLOAD
+take their answer and write a line that says why they do nothing; before, they stopped the input.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

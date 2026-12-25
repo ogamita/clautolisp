@@ -208,6 +208,44 @@ modified. Returns the remaining TOKENS."
   (dolist (key (mapcar #'car (cador-documents host)) tokens)
     (setf tokens (%close-document host key tokens))))
 
+;;; --- QUIT, and the commands that load what cannot be loaded here -------------------------------------------------------
+
+(defun %cmd-quit (host tokens)
+  "QUIT and EXIT: ends the program as (quit) does. Each changed drawing asks whether to save the changes, and Yes for a file
+when it has none; Yes and No both end the program (issue alfe-cad-quit-saves-modified-drawing). Nothing is done before all
+the answers are there."
+  (let ((savings '()))
+    (dolist (entry (cador-documents host))
+      (let ((drawing (cdr entry)))
+        (when (plusp (clautolisp.drawing:drawing-dbmod drawing))
+          (when (or (null tokens) (%note-input-end (first tokens))) (return-from %cmd-quit tokens))
+          (when (%yes-answer-p (pop tokens))
+            (let ((path (clautolisp.drawing:drawing-path drawing)))
+              (unless path
+                (when (or (null tokens) (%note-input-end (first tokens))) (return-from %cmd-quit tokens))
+                (setf path (pop tokens)))
+              (push (cons drawing (namestring path)) savings))))))
+    (loop for (drawing . path) in (reverse savings) do (cador-save-drawing host drawing path)))
+  (clautolisp.autolisp-runtime:call-autolisp-function
+   (clautolisp.autolisp-runtime:autolisp-symbol-function (clautolisp.autolisp-runtime:intern-autolisp-symbol "QUIT")))
+  tokens)
+
+(defun %unavailable-file-command (what)
+  "A command that takes the name of a file or a group, for which it can do nothing here."
+  (lambda (host tokens)
+    (declare (ignore host))
+    (unless (or (null tokens) (%note-input-end (first tokens)))
+      (let ((name (pop tokens)))
+        (when (and (%text-token name) (string/= name ""))
+          (%say what name))))
+    tokens))
+
+(define-cador-command '("QUIT" "EXIT") '%cmd-quit)
+(define-cador-command "WCLOSE" '%cmd-close)
+(define-cador-command "NETLOAD" (%unavailable-file-command "~A, a .NET assembly, which clautolisp cannot load"))
+(define-cador-command "VSLIDE" (%unavailable-file-command "~A, a slide, which clautolisp does not show"))
+(define-cador-command '("CUIUNLOAD" "MENUUNLOAD")
+    (%unavailable-file-command "~A, a customisation group: the files of clautolisp have none"))
 (define-cador-command "QSAVE" '%cmd-qsave)
 (define-cador-command "SAVE" '%cmd-save)
 (define-cador-command "SAVEAS" '%cmd-saveas)

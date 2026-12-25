@@ -6047,6 +6047,112 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
                      "  Total editing time:     0 days 00:0" "  Elapsed timer (on):     0 days 00:0"))
       (is (find-if (lambda (line) (eql 0 (search start line))) got) "~S is missing" start))))
 
+(defparameter *dimensioning-mode-prelude*
+  "(vl-load-com) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+ (foreach v '((\"DIMTXT\" . 1.0) (\"DIMASZ\" . 1.0) (\"DIMGAP\" . 0.625) (\"DIMTAD\" . 0) (\"DIMTIH\" . 0) (\"DIMTOH\" . 0) (\"DIMDLI\" . 3.75) (\"DIMCEN\" . 2.5) (\"DIMTOFL\" . 1) (\"DIMATFIT\" . 3) (\"DIMTIX\" . 0) (\"DIMTMOVE\" . 0) (\"DIMLUNIT\" . 2) (\"DIMDEC\" . 2) (\"DIMZIN\" . 8)) (setvar (car v) (cdr v)))
+ (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (and (cdr x) (atom (cdr x))) (cons (car x) (rd (cdr x))) (mapcar 'rd x))) (t x)))
+ (defun g (e codes) (rd (vl-remove nil (mapcar (function (lambda (c) (assoc c (entget e)))) codes))))
+ (defun op () (/= 0 (logand 3 (getvar \"CMDACTIVE\"))))
+ (defun dm (toks / e n) (setq e (entlast)) (command (car toks)) (setq toks (cdr toks))
+  (while (and toks (op)) (command (car toks)) (setq toks (cdr toks)))
+  (setq n (op)) (if n (command)) (if (op) (command))
+  (list n (length toks) (if (equal e (entlast)) 'NONE (g (entlast) '(0 1 10 13 14 50 70)))))
+ (command \"_.ZOOM\" \"_W\" '(70.0 -30.0) '(160.0 60.0))
+ (setq p0 '(100.0 0.0 0.0) p1 '(110.0 5.0 0.0))
+ (command \"_.-DIMSTYLE\" \"_S\" \"DA\") (while (op) (command)) (setvar \"DIMTXT\" 2.0) (command \"_.-DIMSTYLE\" \"_S\" \"DB\") (while (op) (command))"
+  "The variables, two dimension styles DA and DB, and DM, which gives a command its answers one by one.")
+
+(test the-dimensioning-mode-of-dim
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-dim-mode.lsp and -2.lsp
+  (dolist (case '((:autocad-2022 "(list (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 10.0 0.0) \"abc\" \"_EXIT\")) (dm (list \"_.DIM\" \"_VER\" p0 p1 '(115.0 3.0 0.0) \"\" \"_E\"))
+  (dm (list \"_.DIM\" \"_ROT\" 30.0 p0 p1 '(105.0 10.0 0.0) \"\" \"_E\")) (dm (list \"_.DIM1\" \"_ALI\" p0 p1 '(105.0 10.0 0.0) \"\"))
+  (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 20.0 0.0) \"\" \"_CON\" '(120.0 5.0 0.0) \"ctext\" \"_E\"))
+  (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 20.0 0.0) \"\" \"_BAS\" '(120.0 5.0 0.0) \"\" \"_E\"))
+  (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 10.0 0.0) \"\" \"\" p0 p1 '(105.0 14.0 0.0) \"\" \"_E\"))
+  (dm (list \"_.DIM\" \"_ORD\" '(110.0 5.0 0.0) \"_X\" '(114.0 7.0 0.0) \"\" \"_E\")))"
+                   "((nil 0 ((0 . \"DIMENSION\") (1 . \"abc\") (10 110.0 10.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.0) (70 . 32))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 115.0 5.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 1.57) (70 . 32))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 106.58 10.92 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.52) (70 . 32))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 107.0 11.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.0) (70 . 33))) (nil 0 ((0 . \"DIMENSION\") (1 . \"ctext\") (10 120.0 20.0 0.0) (13 110.0 5.0 0.0) (14 120.0 5.0 0.0) (50 . 0.0) (70 . 32))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 120.0 23.75 0.0) (13 100.0 0.0 0.0) (14 120.0 5.0 0.0) (50 . 0.0) (70 . 32))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 110.0 14.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.0) (70 . 32))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 0.0 0.0 0.0) (13 110.0 5.0 0.0) (14 114.0 7.0 0.0) (50 . 0.0) (70 . 102))))")
+                  (:bricscad-v27 "(list (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 10.0 0.0) \"abc\" \"_EXIT\")) (dm (list \"_.DIM\" \"_VER\" p0 p1 '(115.0 3.0 0.0) \"\" \"_E\"))
+  (dm (list \"_.DIM\" \"_ROT\" 30.0 p0 p1 '(105.0 10.0 0.0) \"\" \"_E\")) (dm (list \"_.DIM1\" \"_ALI\" p0 p1 '(105.0 10.0 0.0) \"\"))
+  (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 20.0 0.0) \"\" \"_CON\" '(120.0 5.0 0.0) \"ctext\" \"_E\"))
+  (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 20.0 0.0) \"\" \"_BAS\" '(120.0 5.0 0.0) \"\" \"_E\"))
+  (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 10.0 0.0) \"\" \"\" p0 p1 '(105.0 14.0 0.0) \"\" \"_E\"))
+  (dm (list \"_.DIM\" \"_ORD\" '(110.0 5.0 0.0) \"_X\" '(114.0 7.0 0.0) \"\" \"_E\")))"
+                   "((NIL 0 ((0 . \"DIMENSION\") (1 . \"abc\") (10 110.0 10.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.0) (70 . 32))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 115.0 5.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 1.57) (70 . 32))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 106.58 10.92 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.52) (70 . 32))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 107.0 11.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.0) (70 . 33))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"ctext\") (10 120.0 20.0 0.0) (13 110.0 5.0 0.0) (14 120.0 5.0 0.0) (50 . 0.0) (70 . 32))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 120.0 23.75 0.0) (13 100.0 0.0 0.0) (14 120.0 5.0 0.0) (50 . 0.0) (70 . 32))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 110.0 14.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.0) (70 . 32))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 0.0 0.0 0.0) (13 110.0 5.0 0.0) (14 114.0 7.0 0.0) (50 . 0.0) (70 . 102))))")
+                  (:autocad-2022 "(progn (setq c (progn (entmake '((0 . \"CIRCLE\") (10 130.0 0.0 0.0) (40 . 5.0))) (entlast)) c (list c '(135.0 0.0 0.0))
+   l1 (progn (entmake '((0 . \"LINE\") (10 100.0 0.0 0.0) (11 120.0 0.0 0.0))) (list (entlast) '(115.0 0.0 0.0)))
+   l2 (progn (entmake '((0 . \"LINE\") (10 100.0 0.0 0.0) (11 100.0 20.0 0.0))) (list (entlast) '(100.0 15.0 0.0))))
+  (list (dm (list \"_.DIM\" \"_RAD\" c \"rtext\" '(140.0 3.0 0.0) \"_E\")) (dm (list \"_.DIM\" \"_DIA\" c \"\" '(140.0 3.0 0.0) \"_E\"))
+   (progn (dm (list \"_.DIM\" \"_CEN\" c \"_E\")) (g (entlast) '(0 10 11))) (dm (list \"_.DIM\" \"_HOR\" \"\" l1 '(105.0 -5.0 0.0) \"\" \"_E\"))
+   (dm (list \"_.DIM\" \"_ANG\" l1 l2 '(110.0 10.0 0.0) \"\" \"\" \"_E\"))
+   (progn (dm (list \"_.DIM\" \"_ANG\" l1 l2 '(110.0 10.0 0.0) \"abc\" '(112.0 16.0 0.0) \"_E\")) (g (entlast) '(1 11 70)))
+   (dm (list \"_.DIM\" \"_ANG\" \"\" '(100.0 40.0 0.0) '(110.0 40.0 0.0) '(100.0 50.0 0.0) '(108.0 48.0 0.0) \"\" \"\" \"_E\"))
+   (dm (list \"_.DIM\" \"_HOR\" \"_cen\" '(135.0 0.0 0.0) '(140.0 0.0 0.0) '(135.0 9.0 0.0) \"\" \"_E\"))))"
+                   "((nil 0 ((0 . \"DIMENSION\") (1 . \"rtext\") (10 130.0 0.0 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (50 . 0.0) (70 . 164))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 125.21 -1.44 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (50 . 0.0) (70 . 163))) ((0 . \"LINE\") (10 130.0 -2.5 0.0) (11 130.0 2.5 0.0)) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 120.0 -5.0 0.0) (13 100.0 0.0 0.0) (14 120.0 0.0 0.0) (50 . 0.0) (70 . 32))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 120.0 0.0 0.0) (13 100.0 0.0 0.0) (14 100.0 20.0 0.0) (50 . 0.0) (70 . 34))) ((1 . \"abc\") (11 112.0 16.0 0.0) (70 . 162)) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 109.8 45.66 0.0) (13 110.0 40.0 0.0) (14 100.0 50.0 0.0) (50 . 0.0) (70 . 37))) (nil 0 ((0 . \"DIMENSION\") (1 . \"\") (10 140.0 9.0 0.0) (13 130.0 0.0 0.0) (14 140.0 0.0 0.0) (50 . 0.0) (70 . 32))))")
+                  (:bricscad-v27 "(progn (setq c (progn (entmake '((0 . \"CIRCLE\") (10 130.0 0.0 0.0) (40 . 5.0))) (entlast)) c (list c '(135.0 0.0 0.0))
+   l1 (progn (entmake '((0 . \"LINE\") (10 100.0 0.0 0.0) (11 120.0 0.0 0.0))) (list (entlast) '(115.0 0.0 0.0)))
+   l2 (progn (entmake '((0 . \"LINE\") (10 100.0 0.0 0.0) (11 100.0 20.0 0.0))) (list (entlast) '(100.0 15.0 0.0))))
+  (list (dm (list \"_.DIM\" \"_RAD\" c \"rtext\" '(140.0 3.0 0.0) \"_E\")) (dm (list \"_.DIM\" \"_DIA\" c \"\" '(140.0 3.0 0.0) \"_E\"))
+   (progn (dm (list \"_.DIM\" \"_CEN\" c \"_E\")) (g (entlast) '(0 10 11))) (dm (list \"_.DIM\" \"_HOR\" \"\" l1 '(105.0 -5.0 0.0) \"\" \"_E\"))
+   (dm (list \"_.DIM\" \"_ANG\" l1 l2 '(110.0 10.0 0.0) \"\" \"\" \"_E\"))
+   (progn (dm (list \"_.DIM\" \"_ANG\" l1 l2 '(110.0 10.0 0.0) \"abc\" '(112.0 16.0 0.0) \"_E\")) (g (entlast) '(1 11 70)))
+   (dm (list \"_.DIM\" \"_ANG\" \"\" '(100.0 40.0 0.0) '(110.0 40.0 0.0) '(100.0 50.0 0.0) '(108.0 48.0 0.0) \"\" \"\" \"_E\"))
+   (dm (list \"_.DIM\" \"_HOR\" \"_cen\" '(135.0 0.0 0.0) '(140.0 0.0 0.0) '(135.0 9.0 0.0) \"\" \"_E\"))))"
+                   "((NIL 0 ((0 . \"DIMENSION\") (1 . \"rtext\") (10 130.0 0.0 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (50 . 0.0) (70 . 164))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 125.21 -1.44 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (50 . 0.0) (70 . 163))) ((0 . \"LINE\") (10 130.0 -2.5 0.0) (11 130.0 2.5 0.0)) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 120.0 -5.0 0.0) (13 100.0 0.0 0.0) (14 120.0 0.0 0.0) (50 . 0.0) (70 . 32))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 100.0 20.0 0.0) (13 100.0 0.0 0.0) (14 120.0 0.0 0.0) (50 . 0.0) (70 . 34))) ((1 . \"abc\") (11 112.0 16.0 0.0) (70 . 162)) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 109.8 45.66 0.0) (13 110.0 40.0 0.0) (14 100.0 50.0 0.0) (50 . 0.0) (70 . 37))) (NIL 0 ((0 . \"DIMENSION\") (1 . \"\") (10 140.0 9.0 0.0) (13 130.0 0.0 0.0) (14 140.0 0.0 0.0) (50 . 0.0) (70 . 32))))")
+                  (:autocad-2022 "(progn (command \"_.-DIMSTYLE\" \"_R\" \"DA\") (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 10.0 0.0) \"\" \"_E\")) (setq d (entlast))
+  (defun dg () (g d '(1 3 10 11 53 70)))
+  (list (progn (dm '(\"_.DIM\" \"_RES\" \"DB\" \"_E\")) (getvar \"DIMSTYLE\")) (progn (dm (list \"_.DIM\" \"_UPDATE\" d \"\" \"_EXIT\")) (dg))
+   (progn (dm (list \"_.DIM\" \"_NEW\" \"xyz\" d \"\" \"_E\")) (dg)) (progn (dm (list \"_.DIM\" \"_TED\" (list d '(105.0 10.0 0.0)) '(103.0 14.0 0.0) \"_E\")) (dg))
+   (progn (dm (list \"_.DIM\" \"_TRO\" 30.0 d \"\" \"_E\")) (dg)) (progn (dm (list \"_.DIM\" \"_HOM\" d \"\" \"_E\")) (dg))
+   (progn (dm (list \"_.DIM\" \"_OVE\" \"DIMTXT\" 3.0 \"\" d \"\" \"_E\")) (cdr (assoc -3 (entget d '(\"ACAD\")))))
+   (list (dm '(\"_.DIM\" \"DIMTXT\" 1.5 \"_E\")) (getvar \"DIMTXT\")) (progn (dm '(\"_.DIM\" \"_SAV\" \"DC\" \"_E\")) (getvar \"DIMSTYLE\"))
+   (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 25.0 0.0) \"\" \"_U\" \"_E\")) (dm '(\"_.DIM\" \"_STY\" \"Standard\" \"_E\"))
+   (progn (dm (list \"._dim\" \"_update\" \"_all\" \"\" \"_DimStyle\" \"R\" \"DA\" \"_Exit\")) (list (getvar \"DIMSTYLE\") (dg)))))"
+                   "(\"DB\" ((1 . \"\") (3 . \"DB\") (10 110.0 10.0 0.0) (11 105.0 10.0 0.0) (53 . 0.0) (70 . 32)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 10.0 0.0) (11 105.0 10.0 0.0) (53 . 0.0) (70 . 32)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 14.0 0.0) (11 103.0 14.0 0.0) (53 . 0.0) (70 . 160)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 14.0 0.0) (11 103.0 14.0 0.0) (53 . 0.52) (70 . 160)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 14.0 0.0) (11 105.0 14.0 0.0) (53 . 0.0) (70 . 32)) ((\"ACAD\" (1000 . \"DSTYLE\") (1002 . \"{\") (1070 . 140) (1040 . 3.0) (1002 . \"}\"))) ((nil 0 NONE) 1.5) \"DC\" (nil 0 NONE) (nil 0 NONE) (\"DA\" ((1 . \"xyz\") (3 . \"DC\") (10 110.0 14.0 0.0) (11 105.0 14.0 0.0) (53 . 0.0) (70 . 32))))")
+                  (:bricscad-v27 "(progn (command \"_.-DIMSTYLE\" \"_R\" \"DA\") (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 10.0 0.0) \"\" \"_E\")) (setq d (entlast))
+  (defun dg () (g d '(1 3 10 11 53 70)))
+  (list (progn (dm '(\"_.DIM\" \"_RES\" \"DB\" \"_E\")) (getvar \"DIMSTYLE\")) (progn (dm (list \"_.DIM\" \"_UPDATE\" d \"\" \"_EXIT\")) (dg))
+   (progn (dm (list \"_.DIM\" \"_NEW\" \"xyz\" d \"\" \"_E\")) (dg)) (progn (dm (list \"_.DIM\" \"_TED\" (list d '(105.0 10.0 0.0)) '(103.0 14.0 0.0) \"_E\")) (dg))
+   (progn (dm (list \"_.DIM\" \"_TRO\" 30.0 d \"\" \"_E\")) (dg)) (progn (dm (list \"_.DIM\" \"_HOM\" d \"\" \"_E\")) (dg))
+   (progn (dm (list \"_.DIM\" \"_OVE\" \"DIMTXT\" 3.0 \"\" d \"\" \"_E\")) (cdr (assoc -3 (entget d '(\"ACAD\")))))
+   (list (dm '(\"_.DIM\" \"DIMTXT\" 1.5 \"_E\")) (getvar \"DIMTXT\")) (progn (dm '(\"_.DIM\" \"_SAV\" \"DC\" \"_E\")) (getvar \"DIMSTYLE\"))
+   (dm (list \"_.DIM\" \"_HOR\" p0 p1 '(105.0 25.0 0.0) \"\" \"_U\" \"_E\")) (dm '(\"_.DIM\" \"_STY\" \"Standard\" \"_E\"))
+   (progn (dm (list \"._dim\" \"_update\" \"_all\" \"\" \"_DimStyle\" \"R\" \"DA\" \"_Exit\")) (list (getvar \"DIMSTYLE\") (dg)))))"
+                   "(\"DB\" ((1 . \"\") (3 . \"DB\") (10 110.0 10.0 0.0) (11 105.0 10.0 0.0) (53 . 0.0) (70 . 32)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 10.0 0.0) (11 105.0 10.0 0.0) (53 . 0.0) (70 . 32)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 14.0 0.0) (11 103.0 14.0 0.0) (53 . 0.0) (70 . 160)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 14.0 0.0) (11 103.0 14.0 0.0) (53 . 0.52) (70 . 160)) ((1 . \"xyz\") (3 . \"DB\") (10 110.0 14.0 0.0) (11 105.0 14.0 0.0) (53 . 0.0) (70 . 32)) ((\"ACAD\" (1000 . \"DSTYLE\") (1002 . \"{\") (1070 . 140) (1040 . 3.0) (1002 . \"}\"))) ((NIL 0 NONE) 1.5) \"DC\" (T 0 ((0 . \"DIMENSION\") (1 . \"\") (10 110.0 25.0 0.0) (13 100.0 0.0 0.0) (14 110.0 5.0 0.0) (50 . 0.0) (70 . 32))) (NIL 2 NONE) (\"DA\" ((1 . \"xyz\") (3 . \"DC\") (10 110.0 14.0 0.0) (11 105.0 14.0 0.0) (53 . 0.0) (70 . 32))))")))
+    (destructuring-bind (dialect source expected) case
+      (is (equal expected (%activex-print dialect (concatenate 'string "(progn " *dimensioning-mode-prelude* source ")"))) "~A ~A"
+          dialect (subseq source 0 60)))))
+
+(test commands-that-programs-give-and-that-load-nothing-here
+  ;; not measured; QUIT that has not all its answers waits, and ends the program in THE-COMMAND-QUIT-ENDS-THE-PROGRAM
+  (dolist (case '((:autocad-2022 "(progn (command \"_.LINE\" p0 p1 \"\") (list (dm '(\"_.NETLOAD\" \"x.dll\")) (dm '(\"_.VSLIDE\" \"x.sld\")) (dm '(\"_.CUIUNLOAD\" \"ACET\"))
+   (progn (command \"_.QUIT\") (op)) (progn (command \"_Y\") (op)) (progn (command) (op)) (progn (command \"_.WSCURRENT\" \"\") (op))))"
+                   "((nil 0 NONE) (nil 0 NONE) (nil 0 NONE) T T nil nil)")
+                  (:bricscad-v27 "(progn (command \"_.LINE\" p0 p1 \"\") (list (dm '(\"_.NETLOAD\" \"x.dll\")) (dm '(\"_.VSLIDE\" \"x.sld\")) (dm '(\"_.CUIUNLOAD\" \"ACET\"))
+   (progn (command \"_.QUIT\") (op)) (progn (command \"_Y\") (op)) (progn (command) (op)) (progn (command \"_.WSCURRENT\" \"\") (op))))"
+                   "((NIL 0 NONE) (NIL 0 NONE) (NIL 0 NONE) T T NIL NIL)")))
+    (destructuring-bind (dialect source expected) case
+      (is (equal expected (%activex-print dialect (concatenate 'string "(progn " *dimensioning-mode-prelude* source ")"))) "~A ~A"
+          dialect (subseq source 0 60)))))
+
+(test the-command-quit-ends-the-program
+  ;; Yes saves a changed drawing and No does not; both end the program (alfe-cad-quit-saves-modified-drawing)
+  (uiop:with-temporary-file (:pathname file :type "dxf")
+    (flet ((quit-with (answers)
+             (when (probe-file file) (delete-file file))
+             ;; the end of the program comes out as ERR
+             (if (equal "1" (%activex-print :autocad-2022
+                                            (format nil "(progn (command \"_.LINE\" '(1.0 1.0) '(2.0 2.0) \"\") (command \"_.QUIT\"~@[ ~A~]) (command) 1)"
+                                                answers)))
+                 :goes-on
+                 (if (probe-file file) :saved :ended))))
+      (unwind-protect
+           (progn
+             (is (eq :goes-on (quit-with nil)))
+             (is (eq :goes-on (quit-with "\"_Y\"")))
+             (is (eq :ended (quit-with "\"_N\"")))
+             (is (eq :saved (quit-with (format nil "\"_Y\" ~S" (namestring file))))))
+        (unless (probe-file file) (with-open-file (out file :direction :output) out))))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(
