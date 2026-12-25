@@ -292,6 +292,9 @@
    #:initget-state
    #:initget-bits
    #:initget-keywords
+   ;; The pictures of the plots: a system with decoders sets them
+   #:*picture-reader*
+   #:*octets-packer*
    ;; COM bridge (Phase 13)
    #:cador-com-object
    #:make-cador-com-object

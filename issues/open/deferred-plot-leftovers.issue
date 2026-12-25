@@ -31,7 +31,11 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 - ActiveX, AutoCAD: a new layout or page setup has the default plotter of the user and its paper; ours has none.
 - BricsCAD has, without a plotter, six more sizes of paper, in pixels. Its margins have a rounding error in their last digits.
 
+- The driver of AutoCAD reduces the pictures of images to a low resolution, and may make JPEG pictures or few colours of them; ours
+  keeps the pixels of the file. Pictures of four colours (CMYK) go in the file as they are: a viewer shows them duller than AutoCAD.
+
 ** Not measured
+- The pictures of images in the plots of BricsCAD (as AutoCAD's: =plot-pictures-1.scr= to =-4.scr=, since 2.6.184).
 - What PlotToFile and PlotToDevice write on the products (the names of the files are documented by Autodesk).
 - When a new plotter keeps the paper: ours keeps it between two plotters of PDF files, and takes the first one otherwise. AutoCAD kept
   ANSI A upright, given before without a plotter, but not ISO A4.
@@ -43,8 +47,10 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 
 ** Not there
 - PLOT, PAGESETUP, EXPORTPDF, PUBLISH and DisplayPlotPreview of ActiveX; other plotters than those of PDF files.
-- What the files of plot styles say; screening; transparency; the pictures of images (only their frame); hatches with gradients (one
+- What the files of plot styles say; screening; transparency; hatches with gradients (one
   colour); shapes and texts in linetypes; the clip of an insert (XCLIP); hidden lines and shades.
+- The pictures of TIFF files with the codes of fax machines (CCITT), tiles, planes or JPEG inside, of packed BMP files, and of the
+  other formats that a CAD reads: only the frame.
 - Several pages, layers and links in the PDF file.
 
 The scripts can be run on pfenny in the core console. In the programs with windows the last question must have No: they might
