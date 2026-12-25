@@ -50,13 +50,8 @@ with NIL as far as that point."
          (if (eq (minusp left) (and line t)) (- size) size))))))
 
 (defun %offset-toward (host entity side distance)
-  "The new entity beside ENTITY, or NIL when there is none."
-  (handler-case
-      (let* ((made (host-entlast host)))
-        (%entity-offset host entity (%signed-offset host entity side distance))
-        (let ((last (host-entlast host)))
-          (unless (equal last made)
-            (cador-find-entity-by-handle host (ename->handle last 'command host)))))
+  "The new entities beside ENTITY, or NIL when there is none."
+  (handler-case (%offset-entities host entity (%num (%signed-offset host entity side distance)) t)
     (clautolisp.autolisp-runtime:autolisp-runtime-error () nil)))
 
 (defun %cmd-offset (host tokens)
@@ -86,14 +81,21 @@ sides until RETURN; Undo; RETURN or Exit."
                (let ((new (%offset-toward host entity side distance)))
                  (when new
                    (when (getf (cador-edit-choices host) :offset-layer)
-                     (%entity-set-group new 8 (%current-layer-name host)))
+                     (dolist (one new) (%entity-set-group one 8 (%current-layer-name host))))
                    (when erase (%erase-entity-and-run host entity))
-                   (push (cons new (and erase entity)) made))
-                 new))
+                   ;; Undo takes them all back in AutoCAD, the last one in BricsCAD
+                   (if (%command-bricscad-p)
+                       (loop for one in new
+                             for old = (and erase entity) then nil
+                             do (push (cons (list one) old) made))
+                       (push (cons new (and erase entity)) made)))
+                 (first (last new))))
              (undo ()
                (when made
+                 (when (member (entity-handle-kind (first (first (first made)))) '(:spline))
+                   (%report-edit-option "Undo of OFFSET after several new objects" "they are all taken back" "the last one is taken back"))
                  (destructuring-bind (new . old) (pop made)
-                   (%erase-entity-and-run host new)
+                   (dolist (one new) (%erase-entity-and-run host one))
                    (when old (%set-entity-erased old nil))))))
       (loop
         (cond

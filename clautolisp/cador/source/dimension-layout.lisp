@@ -318,10 +318,10 @@ and the line ends with the text."
   (let* ((m (%measures host text)) (gap (m-gap m)) (half (+ gap (/ (m-width m) 2)))
          (radius (%vlen (%v- chord center))) (out (%vunit (%v- chord center)))
          ;; the text leaves room for two arrowheads; that of a radius, if it is then before the center,
-         ;; or for the commands of AutoCAD
+         ;; or for a command
          (limit (- radius (* 2 (m-arrow m)) half))
          (at (let ((at (%dot-product (%v- (%flat place) center) out)))
-               (if (or far-chord (>= limit half) (and *command-place-p* (not (%bricscad-p)))) (min at limit) at)))
+               (if (or far-chord (>= limit half) *command-place-p*) (min at limit) at)))
          (corner (%along center at out)) (turn (%text-turn))
          ;; a turned text is after a hook, toward the center
          (side (list (if (minusp (first out)) 1.0d0 -1.0d0) 0.0d0))
@@ -336,7 +336,9 @@ and the line ends with the text."
                           (text-end (%along corner (if over (- half) half) out)))
                       (cond (turn (list (list :line (%along corner (m-arrow m) side) corner)
                                         (list :line corner arrow-end)))
-                            ((%bricscad-p) (%line-part arrow-end text-end))
+                            ;; an arrowhead that goes over the center has the line in it
+                            ((%bricscad-p)
+                             (%line-part (if (and *command-place-p* (> (m-arrow m) radius)) chord arrow-end) text-end))
                             (t (%line-part text-end arrow-end))))
                     (list '(:text)
                           (%arrow-part chord out block (%direction (%readable-angle (%angle-of out)))))

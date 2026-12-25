@@ -819,6 +819,12 @@ absent. Non-graphical objects and unknown types are left as they are."
                                     (cons 11 direction)
                                     defaults)
                              defaults))
+               ;; a SPLINE that is not in a plane has no normal
+               (defaults (if (and (string= up "SPLINE")
+                                  (integerp (%entity-group-value entity 70))
+                                  (not (logtest 8 (%entity-group-value entity 70))))
+                             (remove 210 defaults :key #'car)
+                             defaults))
                (defaults (if (string= up "MTEXT")
                              (append (%mtext-extent-groups entity) defaults)
                              defaults))
@@ -2373,6 +2379,9 @@ and bricscad additionally warn."
                   host (%with-multiline-style host (%with-filled-in-groups host pure))))
       (setf pure (or (%with-polyline-run host pure)
                      (return-from %host-add-entity (values nil nil))))
+      (when (equalp (%data-type-string pure) "SPLINE")
+        (setf pure (or (funcall '%as-made-spline pure)
+                       (return-from %host-add-entity (values nil nil)))))
       ;; the groups of an object are not those all entities have
       (let ((refusal (and (not (%object-data-p pure)) (%group-refusal host pure))))
         (when refusal
@@ -3427,6 +3436,9 @@ XData cell if any (see above)."
                   (%entmod-merged-groups old (%normalise-mtext-direction host pure old))))
         (when (equalp "MULTILEADER" (%data-type-string pure))
           (setf pure (funcall '%with-landing-at-text pure)))
+        ;; the flags of a SPLINE are what its points are
+        (when (equalp "SPLINE" (%data-type-string pure))
+          (setf pure (or (funcall '%as-made-spline pure) pure)))
         (when (equalp "DIMENSION" (%data-type-string pure))
           (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
         (unless (%object-data-p pure) (%ensure-entity-layer host pure))))

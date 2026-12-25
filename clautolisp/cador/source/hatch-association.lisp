@@ -253,7 +253,14 @@ counter-clockwise and the others clockwise; AutoCAD edges, or a POLYLINE where o
                   (notevery #'%plain-normal-p sources))
               (return-from %loop-made-again groups))
              ((logtest 8 flags)
-              (let ((loop (%text-loop (first sources)))) (and loop (%area-loop-groups loop))))
+              ;; the text itself, or that of a dimension or an insert; one of several texts is not found again
+               (let ((texts (%texts-of host (first sources))))
+                 (when (rest texts) (return-from %loop-made-again groups))
+                 (let ((loop (and texts (%text-loop (first texts) (first sources)))))
+                   (when loop
+                     (setf (area-loop-text loop)
+                           (cond ((logtest 1 flags) :across) ((logtest 16 flags) :inside) (t :island)))
+                     (%area-loop-groups loop)))))
              ((and (logtest 4 flags) (rest sources))
               (%report-edit-option "a hatch in an area that several objects bound, when one changes"
                                    "it stays and is not associative any more" "it follows")

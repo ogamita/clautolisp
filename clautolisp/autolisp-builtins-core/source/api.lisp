@@ -10721,7 +10721,7 @@ BricsCAD); always returns nil."
 
 (defun %curve (curve operator-name)
   "The curve descriptor of the entity behind CURVE, or NIL if the entity is
-a curve that is not supported (HELIX, LEADER). An entity that is
+a curve that is not supported (a LEADER with splines, a mesh). An entity that is
 no curve is an error on both products -- AutoCAD 2022's `AcDbCurve 47',
 BricsCAD's `Property not available' --, and so is an erased one (`AcDbCurve 48',
 catalogue cases 378-384)."
@@ -10825,7 +10825,8 @@ list on both products; AutoCAD refuses one that ends before a second point."
 
 (defun %curve-axes (object curve)
   "The axes of the plane in which the descriptor CURVE of OBJECT gives its points."
-  (when (member (clautolisp.autolisp-host:curve-type curve) '(:circle :arc :polyline))
+  ;; the points of a leader are those of the world
+  (when (and (member (clautolisp.autolisp-host:curve-type curve) '(:circle :arc :polyline)) (not (eq :leader (getf curve :subtype))))
     (let ((normal (cdr (assoc 210 (builtin-entget (%curve-ename object "VLAX-CURVE"))))))
       (when (and normal (not (every #'= normal '(0 0 1))))
         (append (%normal-axes normal) (list normal))))))

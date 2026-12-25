@@ -411,7 +411,8 @@ out of it, or NIL when it is on it."
       tokens)))
 
 (defun %cmd-dimcenter (host tokens)
-  "DIMCENTER: DIMCEN is the half of the mark; a negative one adds the lines of the axes."
+  "DIMCENTER: DIMCEN is the half of the mark; a negative one adds the lines of the axes, unless
+they would begin outside the circle."
   (multiple-value-bind (entity tokens) (%take-round host tokens)
     (let ((size (%dimension-variable host "DIMCEN" 2.5d0)))
       (when (and entity (/= 0 size))
@@ -424,7 +425,7 @@ out of it, or NIL when it is on it."
               (let* ((mark (abs size)) (from (* 2 mark)) (to (+ radius mark)))
                 (line (- mark) 0 mark 0)
                 (line 0 (- mark) 0 mark)
-                (when (and (minusp size) (< from to))
+                (when (and (minusp size) (< from radius))
                   (line (- from) 0 (- to) 0) (line from 0 to 0)
                   (line 0 (- from) 0 (- to)) (line 0 from 0 to)))))))
       tokens)))
