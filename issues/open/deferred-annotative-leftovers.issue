@@ -27,4 +27,7 @@ What is left:
 4. Where BricsCAD differs and we do not follow: at another scale ENTGET of V26 gives an angular or a diametric dimension
    its 11 or 15 as the 10, and a jogged one (0 0 0); after ENTMOD of the place of an object its context keeps the old
    place, though the object comes back to the new one.
-5. AutoCAD: OBJECTSCALE and the annotation properties; its files were not compared.
+   The same on V25 and V27 (measured 2026-12-25). On V25 alone the height of an attribute stays as it is at the first scale
+   when another is added; not followed either.
+5. AutoCAD: OBJECTSCALE and the annotation properties. Since 2.6.168 it opens our files with all the scales.
+6. The order in which VL-ANNOTATIVE-GETSCALES lists the scales differs between V25, V26 and V27.

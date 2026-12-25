@@ -1,0 +1,46 @@
+product "BricsCAD" "27.0 BricsCAD"
+OSMODE at the start 4135, ATTREQ 1, ANNOAUTOSCALE -4
+? marks, angular
+marks, angular => ("AcDbObjectContextData" "AcDbAnnotScaleObjectContextData" "AcDbDimensionObjectContextData" "AcDbAngularDimensionObjectContextData")
+? marks, ordinate
+marks, ordinate => ("AcDbObjectContextData" "AcDbAnnotScaleObjectContextData" "AcDbDimensionObjectContextData" "AcDbOrdinateDimensionObjectContextData")
+? marks, diametric
+marks, diametric => ("AcDbObjectContextData" "AcDbAnnotScaleObjectContextData" "AcDbDimensionObjectContextData" "AcDbDiametricDimensionObjectContextData")
+? marks, jogged
+marks, jogged => ("AcDbObjectContextData" "AcDbAnnotScaleObjectContextData" "AcDbDimensionObjectContextData" "AcDbRadialDimensionObjectContextData" "AcDbRadialDimensionLargeObjectContextData")
+? leader
+leader => (T ("AcDbObjectContextData" "AcDbAnnotScaleObjectContextData") (("*A1" (0 . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS") (70 . 4) (290 . 1) (340 . "1:1") (70 . 3) (10 1.0 1.0 0.0) (10 3.0 4.0 0.0) (10 6.0 4.0 0.0) (11 1.0 0.0 0.0) (290 . 0) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0)) ("*A2" (0 . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS") (70 . 4) (290 . 0) (340 . "1:2") (70 . 3) (10 1.0 1.0 0.0) (10 3.0 4.0 0.0) (10 6.0 4.0 0.0) (11 1.0 0.0 0.0) (290 . 0) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0))))
+? a dimension made at 1:2, set, its extended data
+a dimension made at 1:2, set, its extended data => (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}")) ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 147) (1040 . 0.313) (1070 . 141) (1040 . 1.25) (1070 . 42) (1040 . 0.313) (1070 . 44) (1040 . 0.625) (1070 . 41) (1040 . 1.25) (1070 . 140) (1040 . 1.25) (1070 . 40) (1040 . 0.0) (1002 . "}")))
+? at 1:1, its extended data
+at 1:1, its extended data => (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}")) ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 147) (1040 . 0.313) (1070 . 141) (1040 . 1.25) (1070 . 42) (1040 . 0.313) (1070 . 44) (1040 . 0.625) (1070 . 41) (1040 . 1.25) (1070 . 140) (1040 . 1.25) (1070 . 40) (1040 . 0.0) (1002 . "}")))
+? 1:2 removed
+1:2 removed => (T (("*A2" "1:1" 1)) (((0 . "LINE") (10 0.0 0.313 0.0) (11 0.0 8.625 0.0)) ((0 . "LINE") (10 20.0 0.313 0.0) (11 20.0 8.625 0.0)) ((0 . "LINE") (10 1.25 8.0 0.0) (11 18.75 8.0 0.0)) ((0 . "SOLID") (10 1.25 8.208 0.0) (11 1.25 7.792 0.0)) ((0 . "SOLID") (10 18.75 7.792 0.0) (11 18.75 8.208 0.0)) ((0 . "MTEXT") (10 10.0 8.951 0.0) (40 . 1.25) (41 . 0.0) (1 . "20") (11 1.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 0.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 8.0 0.0) (50 . 0.0))) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}")) ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 147) (1040 . 0.313) (1070 . 141) (1040 . 1.25) (1070 . 42) (1040 . 0.313) (1070 . 44) (1040 . 0.625) (1070 . 41) (1040 . 1.25) (1070 . 140) (1040 . 1.25) (1070 . 40) (1040 . 0.0) (1002 . "}"))))
+? annotative dimension style
+annotative dimension style => (1 1.0 (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))))
+? DIMALIGNED of the style
+DIMALIGNED of the style => ((("*A1" "1:1" 1)) ((0 . "DIMENSION") (67 . 0) (410 . "Model") (8 . "0") (280 . 0) (2 . "*D17") (10 20.0 8.0 0.0) (11 10.0 9.901 0.0) (12 0.0 0.0 0.0) (70 . 33) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 20.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (210 0.0 0.0 1.0) (3 . "ISO-25") (13 0.0 0.0 0.0) (14 20.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}")))) (((0 . "LINE") (10 0.0 0.625 0.0) (11 0.0 9.25 0.0)) ((0 . "LINE") (10 20.0 0.625 0.0) (11 20.0 9.25 0.0)) ((0 . "LINE") (10 2.5 8.0 0.0) (11 17.5 8.0 0.0)) ((0 . "SOLID") (10 2.5 8.417 0.0) (11 2.5 7.583 0.0)) ((0 . "SOLID") (10 17.5 7.583 0.0) (11 17.5 8.417 0.0)) ((0 . "MTEXT") (10 10.0 9.901 0.0) (40 . 2.5) (41 . 0.0) (1 . "20") (11 1.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 0.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 8.0 0.0) (50 . 0.0))))
+? DIMALIGNED of the style at 1:2
+DIMALIGNED of the style at 1:2 => ((("*A1" "1:2" 1)) (((0 . "LINE") (10 0.0 1.25 0.0) (11 0.0 10.5 0.0)) ((0 . "LINE") (10 20.0 1.25 0.0) (11 20.0 10.5 0.0)) ((0 . "LINE") (10 5.0 8.0 0.0) (11 15.0 8.0 0.0)) ((0 . "SOLID") (10 5.0 8.833 0.0) (11 5.0 7.167 0.0)) ((0 . "SOLID") (10 15.0 7.167 0.0) (11 15.0 8.833 0.0)) ((0 . "MTEXT") (10 10.0 11.803 0.0) (40 . 5.0) (41 . 0.0) (1 . "20") (11 1.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 0.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 8.0 0.0) (50 . 0.0))))
+? back at 1:1
+back at 1:1 => (((0 . "LINE") (10 0.0 1.25 0.0) (11 0.0 10.5 0.0)) ((0 . "LINE") (10 20.0 1.25 0.0) (11 20.0 10.5 0.0)) ((0 . "LINE") (10 5.0 8.0 0.0) (11 15.0 8.0 0.0)) ((0 . "SOLID") (10 5.0 8.833 0.0) (11 5.0 7.167 0.0)) ((0 . "SOLID") (10 15.0 7.167 0.0) (11 15.0 8.833 0.0)) ((0 . "MTEXT") (10 10.0 11.803 0.0) (40 . 5.0) (41 . 0.0) (1 . "20") (11 1.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 0.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 0.0 0.0) (50 . 0.0)) ((0 . "POINT") (10 20.0 8.0 0.0) (50 . 0.0)))
+? AddDimAligned of the style
+AddDimAligned of the style => (("*A1" "1:1" 1))
+OSMODE put back 4135
+? ENTMAKE of an insert of the annotative block
+ENTMAKE of an insert of the annotative block => (((41 . 1.0)) NIL)
+? InsertBlock of it
+InsertBlock of it => (((41 . 1.0)) (("*A1" "1:1" 1)))
+? a multileader
+a multileader => "MULTILEADER"
+? a multileader, set
+a multileader, set => (T T (("*A1" "1:1" 1) ("*A2" "1:2" 0)))
+? a multileader, marks
+a multileader, marks => ("AcDbObjectContextData" "AcDbAnnotScaleObjectContextData")
+? a multileader, context
+a multileader, context => (("*A1" (0 . "ACDB_MLEADEROBJECTCONTEXTDATA_CLASS") (70 . 4) (290 . 1) (340 . "1:1") (40 . 1.0) (10 113.0 105.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340) (12 115.0 107.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 105.0 105.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 101.0 101.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9)) ("*A2" (0 . "ACDB_MLEADEROBJECTCONTEXTDATA_CLASS") (70 . 4) (290 . 0) (340 . "1:2") (40 . 2.0) (10 121.0 105.0 0.0) (41 . 8.0) (140 . 8.0) (145 . 4.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340) (12 125.0 109.065 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 105.0 105.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 16.0) (304 . "LEADER_LINE{") (10 101.0 101.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9)))
+? -INSERT at 1:2
+? -INSERT of the annotative block at 1:2
+-INSERT of the annotative block at 1:2 => (((0 . "INSERT") (41 . 2.0)) (("*A1" "1:2" 1)))
+END
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

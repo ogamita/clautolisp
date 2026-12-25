@@ -119,14 +119,22 @@ NIL for another file. UNITS is as the group 281 of an IMAGEDEF has it: 2 centime
                                (%split-string-on #\, names))))
                    (and dictionary (%dictionary-entries host dictionary)))))
 
+(defun %ensure-raster-variables (host kind)
+  "Make the settings of the images, or with KIND :WIPEOUT those of the wipeouts, when the drawing has none."
+  (let ((name (if (eq kind :wipeout) "ACAD_WIPEOUT_VARS" "ACAD_IMAGE_VARS")))
+    (unless (let ((there (%named-object-handle host name))) (and there (%live-handle-p host there)))
+      (%add-dictionary-object
+       host (entity-handle-id (%ensure-root-dictionary host)) name
+       (if (eq kind :wipeout)
+           (list (cons 0 "WIPEOUTVARIABLES") (cons 330 "0") (cons 100 "AcDbWipeoutVariables") (cons 70 1))
+           (list (cons 0 "RASTERVARIABLES") (cons 330 "0") (cons 100 "AcDbRasterVariables")
+                 (cons 90 0) (cons 70 1) (cons 71 1)
+                 (cons 72 (if (eql 0 (%sysvar-value host "MEASUREMENT" 1)) 5 1))))))))
+
 (defun %image-unit (host)
   "The millimeters of the unit that the images of the drawing are measured in; the RASTERVARIABLES are made when
 there are none."
-  (unless (let ((there (%named-object-handle host "ACAD_IMAGE_VARS"))) (and there (%live-handle-p host there)))
-    (%add-dictionary-object host (entity-handle-id (%ensure-root-dictionary host)) "ACAD_IMAGE_VARS"
-                            (list (cons 0 "RASTERVARIABLES") (cons 330 "0") (cons 100 "AcDbRasterVariables")
-                                  (cons 90 0) (cons 70 1) (cons 71 1)
-                                  (cons 72 (if (eql 0 (%sysvar-value host "MEASUREMENT" 1)) 5 1)))))
+  (%ensure-raster-variables host :image)
   (let ((variables (safe-find-entity (cador-active-drawing host) (%named-object-handle host "ACAD_IMAGE_VARS"))))
     (or (nth (or (%entity-group-value variables 72) 0)
              '(1.0d0 1.0d0 10.0d0 1000.0d0 1.0d6 25.4d0 304.8d0 914.4d0 1609344.0d0))

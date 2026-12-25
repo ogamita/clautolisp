@@ -1321,6 +1321,33 @@ back, and the file."
     (let ((from (member "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" (rest (member "OBJECTS" lines :test #'string=)) :test #'string=)))
       (is (not (member "30" (subseq from 0 (min 24 (length from))) :test #'string=))))))
 
+(test definition-points-are-not-plotted-in-a-dxf-file
+  ;; AutoCAD 2022 refuses the whole file when the 290 of the layer Defpoints is 1 or left out
+  (let ((clautolisp.drawing::*dxf-links* (clautolisp.drawing::make-dxf-links :plot-style "2F" :material "28")))
+    (flet ((written (&rest groups)
+             (clautolisp.drawing::dxf-linked-record-groups
+              :layer (list* '(0 . "LAYER") '(5 . "7E") '(330 . "2") '(100 . "AcDbSymbolTableRecord")
+                            '(100 . "AcDbLayerTableRecord") '(2 . "DEFPOINTS") '(70 . 0) '(62 . 7) groups))))
+      (dolist (groups (list '() '((290 . 1)) '((290 . 1) (370 . -3)) '((370 . -3) (-3 ("A")))))
+        (let ((data (apply #'written groups)))
+          (is (= 1 (count 290 data :key #'car)))
+          (is (eql 0 (cdr (assoc 290 data))))
+          (is (< (position 62 data :key #'car) (position 290 data :key #'car)))
+          (is (null (assoc 390 (ldiff data (member 290 data :key #'car)))))))
+      (is (null (assoc 290 (clautolisp.drawing::dxf-linked-record-groups
+                            :layer '((0 . "LAYER") (5 . "7E") (2 . "0") (70 . 0)))))))))
+
+(test null-pointers-of-view-styles-are-in-a-dxf-file
+  ;; AutoCAD 2022 refuses the whole file, "GroupTable" not found, when the detail view style lacks its 340 = 0
+  (loop for (type class count) in '(("ACDBDETAILVIEWSTYLE" "AcDbDetailViewStyle" 1)
+                                    ("ACDBSECTIONVIEWSTYLE" "AcDbSectionViewStyle" 2))
+        for head = (list (cons 0 type) (cons 100 class) '(70 . 0) '(71 . 0) '(90 . 3) '(71 . 1)
+                         '(340 . "11") '(62 . 256) '(40 . 0.24d0))
+        for tail = '((62 . 256) (40 . 0.24d0) (300 . "") (71 . 2) (340 . "15"))
+        for whole = (append head (make-list count :initial-element '(340 . "0")) tail)
+        do (is (equal whole (clautolisp.drawing::%dxf-view-style-pointers (append head tail))))
+           (is (equal whole (clautolisp.drawing::%dxf-view-style-pointers whole)))))
+
 (test points-of-a-leader-in-a-dxf-file
   ;; the 211, 212 and 213 are points too: a drawing with a leader could not be written
   (let ((leader '((0 . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS") (70 . 2) (10 1.0d0 1.0d0 0.0d0) (10 3.0d0 4.0d0 0.0d0)

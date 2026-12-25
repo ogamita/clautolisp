@@ -1,0 +1,67 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? 3DALIGN, two, to 1 1 1
+3DALIGN, two, to 1 1 1 inputs (9 OF 9 ENDED "")
+3DALIGN, two, to 1 1 1 => 0
+   the line => ((0.0 0.0 0.0) (4.0 2.0 1.0))
+? 3DALIGN, two, to 1 0 1
+3DALIGN, two, to 1 0 1 inputs (9 OF 9 ENDED "")
+3DALIGN, two, to 1 0 1 => 0
+   the line => ((0.0 0.0 0.0) (4.0 2.0 1.0))
+? 3DALIGN, two, to 0 1 1
+3DALIGN, two, to 0 1 1 inputs (9 OF 9 ENDED "")
+3DALIGN, two, to 0 1 1 => 0
+   the line => ((0.0 0.0 0.0) (4.0 2.0 1.0))
+? 3DALIGN, two, to -1 0 0
+3DALIGN, two, to -1 0 0 inputs (9 OF 9 ENDED "")
+3DALIGN, two, to -1 0 0 => 0
+   the line => ((10.0 10.0 0.0) (6.0 8.0 1.0))
+? 3DALIGN, two, to 0 0 -1
+3DALIGN, two, to 0 0 -1 inputs (9 OF 9 ENDED "")
+3DALIGN, two, to 0 0 -1 => 0
+   the line => ((10.0 10.0 0.0) (11.0 12.0 -4.0))
+? 3DALIGN, two, from 1 1 1
+3DALIGN, two, from 1 1 1 inputs (8 OF 8 ENDED "")
+3DALIGN, two, from 1 1 1 => 0
+   the line => ((10.0 10.0 0.0) (14.041 8.586 -1.633))
+? 3DALIGN, two, from 1 1 1 to x
+3DALIGN, two, from 1 1 1 to x inputs (9 OF 9 ENDED "")
+3DALIGN, two, from 1 1 1 to x => 0
+   the line => ((10.0 10.0 0.0) (14.041 8.586 -1.633))
+? 3DALIGN, two, from 1 1 1 to y z
+3DALIGN, two, from 1 1 1 to y z inputs (9 OF 9 ENDED "")
+3DALIGN, two, from 1 1 1 to y z => 0
+   the line => ((0.0 0.0 0.0) (4.0 2.0 1.0))
+? 3DALIGN, two, from z to x
+3DALIGN, two, from z to x inputs (9 OF 9 ENDED "")
+3DALIGN, two, from z to x => 0
+   the line => ((10.0 10.0 0.0) (11.0 12.0 -4.0))
+? 3DALIGN, one, two places
+3DALIGN, one, two places inputs (8 OF 8 ENDED "")
+3DALIGN, one, two places => 0
+   the line => ((0.0 0.0 0.0) (4.0 2.0 1.0))
+? 3DALIGN, one, three places
+3DALIGN, one, three places inputs (8 OF 8 ENDED "")
+3DALIGN, one, three places => 0
+   the line => ((10.0 10.0 0.0) (12.2 10.786 3.942))
+? 3DALIGN, three, one place
+3DALIGN, three, one place inputs (8 OF 8 ENDED "")
+3DALIGN, three, one place => 0
+   the line => ((10.0 10.0 0.0) (14.0 11.0 -2.0))
+? 3DALIGN, three, oblique
+3DALIGN, three, oblique inputs (9 OF 9 ENDED "")
+3DALIGN, three, oblique => 0
+   the line => ((10.0 10.0 0.0) (11.952 11.952 3.658))
+? 3DALIGN, one, in a UCS
+3DALIGN, one, in a UCS inputs (7 OF 7 ENDED "")
+3DALIGN, one, in a UCS => 0
+   the line => ((3.66 13.66 0.0) (7.66 15.66 1.0))
+? 3DALIGN, two, in a UCS
+3DALIGN, two, in a UCS inputs (9 OF 9 ENDED "")
+3DALIGN, two, in a UCS => 0
+   the line => ((0.0 0.0 0.0) (4.0 2.0 1.0))
+? 3DALIGN, one, two places, in a UCS
+3DALIGN, one, two places, in a UCS inputs (8 OF 8 ENDED "")
+3DALIGN, one, two places, in a UCS => 0
+   the line => ((3.66 13.66 0.0) (1.66 17.66 1.0))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

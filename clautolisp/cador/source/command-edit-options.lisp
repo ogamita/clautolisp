@@ -282,6 +282,54 @@ space."
       (unless (%command-bricscad-p) (setf *command-last-point* start)))
     tokens))
 
+;;; --- 3DALIGN --------------------------------------------------------------------------------------------
+;;; Measured on AutoCAD 2022, which alone has it: probes/sunset/probe-align-and-blend-2.lsp and probe-align-3.lsp.
+
+(defun %3dalign-axes (points target)
+  "The axes of the plane of one to three POINTS. The x axis is that of the UCS without a second point; without a third
+one the y axis is horizontal in the UCS. NIL for points on one line and, for the TARGET, which AutoCAD does not take,
+when the x axis is neither horizontal nor vertical and there is no third point."
+  (destructuring-bind (origin &optional along side) points
+    (let* ((up (%command-direction '(0 0 1)))
+           (x (if along (%v- along origin) (%command-direction '(1 0 0)))))
+      (cond ((> 1d-9 (%vlen x)) nil)
+            (side (%align-axes origin (%v+ origin x) side))
+            (t (let* ((x (%vunit x)) (level (%cross-product up x)) (upright (> 1d-9 (%vlen level))))
+                 (unless (and target (not upright) (< 1d-9 (abs (%dot-product up x))))
+                   (let ((y (if upright (%command-direction '(0 1 0)) (%vunit level))))
+                     (list x y (%cross-product x y))))))))))
+
+(defun %cmd-3dalign (host tokens)
+  "3DALIGN: a selection, RETURN; Copy; one to three points of the objects, Continue or RETURN after the first or the
+second; then their places, eXit or RETURN after the first or the second."
+  (multiple-value-bind (entities tokens) (%command-selection host tokens)
+    (let ((copy (when (%command-option-p (first tokens) "c" "copy") (pop tokens) t)))
+      (flet ((points (&rest words)
+               ;; one to three points
+               (loop with points = '()
+                     do (let ((point (and tokens (%command-token-point (first tokens)))))
+                          (cond (point (pop tokens) (push (%3d point) points)
+                                       (when (= 3 (length points)) (return (reverse points))))
+                                ((and points tokens
+                                      (or (equal "" (first tokens)) (apply #'%command-option-p (first tokens) words)))
+                                 (pop tokens)
+                                 (return (reverse points)))
+                                (t (return nil)))))))
+        (let* ((from (points "c" "continue")) (to (and from (points "x" "exit"))))
+          (when to
+            (let ((axes (%3dalign-axes from nil)) (new (%3dalign-axes to t)))
+              (when (and axes new)
+                (let ((motion (make-motion
+                               :base (first from) :target (first to)
+                               :linear (loop for row in (apply #'mapcar #'list new)
+                                             collect (loop for column in (apply #'mapcar #'list axes)
+                                                           collect (%dot-product row column))))))
+                  (dolist (entity entities)
+                    (if copy
+                        (%copy-moved host entity motion :in-command t)
+                        (%move-entity host entity motion)))))))
+          tokens)))))
+
 ;;; --- LENGTHEN -------------------------------------------------------------------------------------------
 
 (defun %lengthened (host entity pick new-length new-angle)
@@ -670,6 +718,7 @@ and ends; Offset, a distance or Through, and entities with a side."
 (define-cador-command "SCALE"    '%cmd-scale)
 (define-cador-command "ROTATE"   '%cmd-rotate)
 (define-cador-command "ALIGN"    '%cmd-align)
+(define-cador-command "3DALIGN"  '%cmd-3dalign)
 (define-cador-command "LENGTHEN" '%cmd-lengthen)
 (define-cador-command "JOIN"     '%cmd-join)
 (define-cador-command "-ARRAY"   '%cmd-classic-array)

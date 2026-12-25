@@ -5,12 +5,34 @@
 
 (defun %trims-p (host) (not (eql 0 (%sysvar-value host "TRIMMODE" 1))))
 
-(defun %shared-properties (e1 e2)
-  "The common properties of what FILLET and CHAMFER make: those that the entities E1 and E2 share."
-  (loop for code in '(62 420 6 48 370 440)
-        for value = (%entity-group-value e1 code)
-        when (and value (equalp value (%entity-group-value e2 code)))
-          collect (cons code value)))
+(defun %shared-properties (host e1 e2)
+  "The common properties of what FILLET and CHAMFER make of the entities E1 and E2, picked in this order: those that both
+have, the current ones where they differ. On AutoCAD the scale of the linetype and the weight are those of E2, and the
+colour and the linetype are the current ones when the entities are on two layers (probe-bare-objects.lsp and -2.lsp)."
+  (let ((autocad (eq (%current-product) :autocad))
+        (two-layers (not (equalp (%entity-group-value e1 8) (%entity-group-value e2 8)))))
+    (labels ((value (entity code)
+               (or (%entity-group-value entity code)
+                   (case code (62 256) (6 "ByLayer") (48 1.0d0) (370 -1))))
+             (same (code) (equalp (value e1 code) (value e2 code)))
+             (of (entity &rest codes)
+               (loop for code in codes
+                     for group = (cons code (%entity-group-value entity code))
+                     when (and (cdr group) (not (%default-common-group-p group))) collect group))
+             (current (code name default)
+               (let ((value (%sysvar-value host name default)))
+                 (remove-if #'%default-common-group-p
+                            (list (cons code (if (eql code 6) (%com-string value) value)))))))
+      (when (or (and two-layers (or (of e1 62 420 6) (of e2 62 420 6)) (same 62) (same 420) (same 6))
+                (not (and (same 48) (same 370))))
+        (%report-edit-option "FILLET or CHAMFER of objects with other properties"
+                             "the colour and the linetype are the current ones, the scale and the weight those of the second"
+                             "what the objects share, the current properties for the rest"))
+      (append (if (and (same 62) (same 420) (not (and autocad two-layers))) (of e1 62 420) (%current-color-groups host))
+              (if (and (same 6) (not (and autocad two-layers))) (of e1 6) (current 6 "CELTYPE" "ByLayer"))
+              (if (or autocad (same 48)) (of e2 48) (current 48 "CELTSCALE" 1.0d0))
+              (if (or autocad (same 370)) (of e2 370) (current 370 "CELWEIGHT" -1))
+              (and (%entity-group-value e1 440) (same 440) (of e1 440))))))
 
 (defun %shared-layer (host e1 e2)
   "The layer of what FILLET and CHAMFER make: that of the entities E1 and E2, or the current one when they are on two
@@ -26,7 +48,7 @@
                                (cons 40 radius)
                                (cons 50 (mod from (* 2 pi)))
                                (cons 51 (mod to (* 2 pi)))
-                               (append (%shared-properties e1 e2)
+                               (append (%shared-properties host e1 e2)
                                        ;; the products give it the current one
                                        (unless (or (%entity-group-value e1 440) (%entity-group-value e2 440))
                                          (funcall '%current-transparency-groups host))))))
@@ -125,7 +147,7 @@ too short."
                                              (cons 8 (%shared-layer host e1 e2))
                                              (cons 10 (%3d q1))
                                              (cons 11 (%3d q2))
-                                             (%shared-properties e1 e2))))))))))
+                                             (%shared-properties host e1 e2))))))))))
 
 ;;; --- arcs and circles -------------------------------------------------------------------------------------
 

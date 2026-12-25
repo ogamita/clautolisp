@@ -1,0 +1,54 @@
+product "BricsCAD" "25.0 BricsCAD"
+(0 0 0 0)
+? SAVEAS format, name
+   "_.SAVEAS" -> "SAVEAS"
+   "2018" -> "SAVEAS"
+   "BASEb.dwg" -> "ended"
+SAVEAS format, name => 3 of 3 name "BASEb.dwg" titled 1 modified nil
+T
+? SAVEAS again
+   "_.SAVEAS" -> "SAVEAS"
+   "2018" -> "SAVEAS"
+   "BASEb.dwg" -> "ended"
+SAVEAS again => 3 of 6 name "BASEb.dwg" titled 1 modified nil
+? SAVEAS again Y
+   "_.SAVEAS" -> "SAVEAS"
+   "2018" -> "SAVEAS"
+   "BASEb.dwg" -> "ended"
+SAVEAS again Y => 3 of 6 name "BASEb.dwg" titled 1 modified nil
+? SAVEAS RETURN, name
+   "_.SAVEAS" -> "SAVEAS"
+   "" -> "SAVEAS"
+   "BASEc.dwg" -> "ended"
+SAVEAS RETURN, name => 3 of 5 name "BASEc.dwg" titled 1 modified nil
+T
+? SAVEAS name first
+   "_.SAVEAS" -> "SAVEAS"
+   "BASEd.dwg" -> "SAVEAS"
+   "" -> "SAVEAS"
+   "" -> "ended"
+SAVEAS name first => 4 of 4 name "BASEc.dwg" titled 1 modified nil
+nil
+? SAVEAS dxf
+   "_.SAVEAS" -> "SAVEAS"
+   "_DXF" -> "SAVEAS"
+   "BASEe.dxf" -> "SAVEAS"
+   "" -> "SAVEAS"
+   "" -> "ended"
+SAVEAS dxf => 5 of 5 name "BASEc.dxf" titled 1 modified nil
+nil
+? SAVE name
+   "_.SAVE" -> "SAVE"
+   "BASEg.dwg" -> "ended"
+SAVE name => 2 of 4 name "BASEg.dwg.dxf" titled 1 modified nil
+nil
+? SAVE RETURN
+   "_.SAVE" -> "SAVE"
+   "" -> "ended"
+SAVE RETURN => 2 of 4 name "BASEg.dwg.dwg.dxf" titled 1 modified nil
+? QSAVE titled
+   "_.QSAVE" -> "QSAVE"
+   "" -> "ended"
+QSAVE titled => 2 of 2 name "BASEg.dwg.dwg.dwg" titled 1 modified nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

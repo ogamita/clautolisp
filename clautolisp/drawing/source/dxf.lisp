@@ -427,6 +427,19 @@ DWG (2026-12-24).")
       (and (consp value) (= (length value) (length usual)) (every #'%dxf-same-value-p value usual))
       (if (realp usual) (and (realp value) (= value usual)) (equal value usual))))
 
+(defun %dxf-view-style-pointers (data)
+  "DATA, with the null pointers of the first part of a detail or section view style, which the
+ENTGET of BricsCAD leaves out: AutoCAD 2022 refuses every file without them."
+  (let* ((missing (cond ((equalp "ACDBDETAILVIEWSTYLE" (cdr (assoc 0 data))) 1)
+                        ((equalp "ACDBSECTIONVIEWSTYLE" (cdr (assoc 0 data))) 2)))
+         ;; 71 = 1, then the style, the colour and the height of the identifier's text
+         (part (and missing (member '(71 . 1) data :test #'equal)))
+         (place (and part (nthcdr 4 part))))
+    (if (and place
+             (equal '(71 340 62 40 62) (mapcar #'car (subseq part 0 (min 5 (length part))))))
+        (append (ldiff data place) (make-list missing :initial-element (cons 340 "0")) place)
+        data)))
+
 (defun %dxf-without-usual-groups (data)
   "DATA for a file: a dimension without its *DXF-USUAL-DIMENSION-GROUPS*, a TOLERANCE without the normal (0 0 1). What
 is in the other classes of an ARC_DIMENSION stays."
@@ -457,7 +470,7 @@ is in the other classes of an ARC_DIMENSION stays."
 (defun dxf-entity-for-file (data)
   "Entity DATA in entget units -> DXF file units (degrees); an MTEXT that
 has an 11 direction is written without its 50."
-  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file data))
+  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers data)))
                                                                #'dxf-radians->degrees)
                                    (lambda (point) (list (first point) (second point))))))
     (if (and (%mtext-p data) (assoc 11 data))

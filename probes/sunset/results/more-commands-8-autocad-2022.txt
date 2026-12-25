@@ -1,0 +1,45 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? TXT2MTXT, one
+TXT2MTXT, one inputs (3 OF 3 ENDED "")
+TXT2MTXT, one => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 1.0 0.0) (40 . 1.0) (41 . 2.264) (46 . 0.0) (71 . 1) (72 . 5) (1 . "abc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.189) (43 . 1.016) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, one line
+TXT2MTXT, one line inputs (4 OF 4 ENDED "")
+TXT2MTXT, one line => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 1.0 0.0) (40 . 1.0) (41 . 7.025) (46 . 0.0) (71 . 1) (72 . 5) (1 . "abc def") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.58) (43 . 1.033) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, from below
+TXT2MTXT, from below inputs (4 OF 4 ENDED "")
+TXT2MTXT, from below => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.092 3.0 0.0) (40 . 1.0) (41 . 2.654) (46 . 0.0) (71 . 1) (72 . 5) (1 . "high \\C3;low") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.454) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, far apart
+TXT2MTXT, far apart inputs (4 OF 4 ENDED "")
+TXT2MTXT, far apart => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.781) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 2.683) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, heights
+TXT2MTXT, heights inputs (4 OF 4 ENDED "")
+TXT2MTXT, heights => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 1.562) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\H2.0000;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.256) (43 . 3.699) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, indented
+TXT2MTXT, indented inputs (4 OF 4 ENDED "")
+TXT2MTXT, indented => 1
+   ((0 . "MTEXT") (8 . "0") (10 3.05 10.0 0.0) (40 . 1.0) (41 . 4.577) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 3.388) (43 . 1.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, middle
+TXT2MTXT, middle inputs (4 OF 4 ENDED "")
+TXT2MTXT, middle => 1
+   ((0 . "MTEXT") (8 . "0") (10 4.996 10.0 0.0) (40 . 1.0) (41 . 3.123) (46 . 0.0) (71 . 2) (72 . 5) (1 . "aaaa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.998) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, turned
+TXT2MTXT, turned inputs (4 OF 4 ENDED "")
+TXT2MTXT, turned => 1
+   ((0 . "MTEXT") (8 . "0") (10 -0.435 9.902 0.0) (40 . 1.0) (41 . 4.048) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 0.878 0.479 0.0) (42 . 3.388) (43 . 1.016) (50 . 0.5) (73 . 1) (44 . 1.341))
+? TXT2MTXT, oblique, width, codes
+TXT2MTXT, oblique, width, codes inputs (4 OF 4 ENDED "")
+TXT2MTXT, oblique, width, codes => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.081 10.0 0.0) (40 . 1.0) (41 . 9.01) (46 . 0.0) (71 . 1) (72 . 5) (1 . "\\W2.0000;\\La\\l \\{b\\} \\\\c \\W1.0000;%%c5") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 8.573) (43 . 3.098) (50 . 0.0) (73 . 1) (44 . 1.2))
+? 3DALIGN
+3DALIGN => ((9 OF 9 ENDED "") (10.0 10.0 0.0) (10.0 14.0 0.0))
+? BLEND
+BLEND inputs (3 OF 3 ENDED "")
+BLEND => 1
+   ((0 . "SPLINE") (8 . "0") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 8) (73 . 4) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 4.243) (40 . 4.243) (40 . 4.243) (40 . 4.243) (10 5.0 60.0 0.0) (10 6.414 60.0 0.0) (10 6.586 63.0 0.0) (10 8.0 63.0 0.0))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))
