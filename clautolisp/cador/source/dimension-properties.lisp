@@ -72,8 +72,8 @@ extended data of an entity.")
            (assoc code (cdr (assoc :dimstyle *entmake-table-record-defaults*)))
            (assoc code (remove-if-not #'cdr (cdr (assoc :dimstyle *record-layouts*)))))))
 
-(defvar *dimension-is-edited* nil
-  "Whether the dimension is there already: what the system variables say, other than its style, is for new ones.")
+(defvar *dimension-is-new* nil
+  "Whether a command makes the dimension: what the system variables say, other than its style, is for new ones.")
 
 (defun %dimension-value (host data name)
   "The dimension variable NAME of the entity DATA; the handle of a block, a text style or a
@@ -83,7 +83,7 @@ linetype set in it."
     (let ((override (assoc code (%dimension-overrides data)))
           (style (or (%com-string (%group data 3)) "Standard")))
       (cond (override (cddr override))
-            ((and (not *dimension-is-edited*) (string-equal style (%current-dimstyle-name host))) (%sysvar-value host name nil))
+            ((and *dimension-is-new* (string-equal style (%current-dimstyle-name host))) (%sysvar-value host name nil))
             (t (let ((record (cador-find-table-record host :dimstyle style)))
                  (or (and record (%group (symbol-table-record-data record) code))
                      (%style-default style name code))))))))

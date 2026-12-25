@@ -1201,13 +1201,14 @@ with :BASE or :OFFSET, which returns the new one."
 
 (defun %put-mline (host data points)
   "The MLINE DATA through POINTS, with its style, its scale and its justification."
-  (let* ((from (member 11 data :key #'car))
-         (offsets (nth-value 1 (%mline-style-groups host (%group data 2 "Standard")))))
-    (append (%put-groups (ldiff data from) 10 (first points) 72 (length points))
-            (%mline-vertices points
-                             (%mline-offsets offsets (%num (%group data 40 1.0d0)) (%group data 70 0))
-                             (%flag-value data 71 2) (%bricscad-p))
-            (remove-if-not #'xdata-cell-p from))))
+  (let ((from (member 11 data :key #'car)))
+    (multiple-value-bind (style offsets angles) (%mline-style-groups host (%group data 2 "Standard"))
+      (declare (ignore style))
+      (append (%put-groups (ldiff data from) 10 (first points) 72 (length points))
+              (%mline-vertices points
+                               (%mline-offsets offsets (%num (%group data 40 1.0d0)) (%group data 70 0))
+                               (%flag-value data 71 2) (%bricscad-p) angles)
+              (remove-if-not #'xdata-cell-p from)))))
 
 ;;; AutoCAD leaves the lines where they are when the scale or the justification changes, until the
 ;;; points do (probe-multiline-styles-3.lsp).

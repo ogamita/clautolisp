@@ -100,7 +100,6 @@ probed again, and not done here, as no program can use them in that way.
 * What remains
 
 - SELECTSIMILAR: its Settings; what the bits 4 to 64 of SELECTSIMILARMODE compare is from the documentation;
-- whether the properties of a dimension, read by ActiveX, go by the system variables set since: they do here;
 
 - the rest of TXT2MTXT: the codes for TrueType fonts; its settings (COMBINETEXTMODE);
 - group 43 of an MTEXT whose last line is a =g= is 0.09 of the height less on V26 when there are lines before it; contents
