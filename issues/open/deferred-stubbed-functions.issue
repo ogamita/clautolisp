@@ -279,13 +279,12 @@ What is around a program (errors, loading) and polylines taken apart are done to
 and the registry, programs and the questions without a dialog, 30.
 Still nil here, on the objects:
 - ACET-APPID-DELETE (an error on V26, and the application stays); ACET-BLK-MATCH and ACET-BLKTBL-MATCH (the number of arguments was not
-  found); ACET-GEOM-OBJECT-FUZ (0 to five decimals for every object tried);
-- those that cut arcs in pieces by a rule of BricsCAD that is not known: ACET-GEOM-OBJECT-POINT-LIST, ACET-ENT-CURVEPOINTS
-  (ACET-PLINE-SEGMENT-LIST gives the vertices instead);
-- ACET-SS-FILTER (V26 refuses the two arguments of its description), ACET-SS-SCALE-TO-FIT.
-V26 also takes an erased entity in SSADD, not clautolisp, and ENTMAKE of a BLOCK with the flag 2 and no attribute definition
-loses the flag there. That ENTMAKE and ENTMOD keep the last of a colour number and a true colour was measured on BricsCAD only: under the
-AutoCAD dialects both stay as given.
+  found);
+- ACET-SS-FILTER (V26 refuses the two arguments of its description).
+BricsCAD cuts arcs in pieces by a rule that is not known: ACET-GEOM-OBJECT-POINT-LIST and ACET-ENT-CURVEPOINTS cut them as AutoCAD does
+under every dialect, and ACET-PLINE-SEGMENT-LIST gives the vertices instead.
+On V26, ENTMAKE of a BLOCK with the flag 2 and no attribute definition
+loses the flag, not here.
 Of DOS_*, DOS_COMMAND, DOS_ENCRYPT, DOS_ENCRYPT_V25, DOS_GETDIR, DOS_GETFILEM and DOS_POPUPMENU stay nil.
 Of ACET-*, those that need a dialog or a screen stay nil: ACET-UI-PICKDIR, ACET-UI-GETFILE, ACET-UI-TXTED, ACET-UI-PROGRESS,
 ACET-UI-TABLE-NAME-GET (-CMD could be done; what it gives is not described), ACET-FILE-READDIALOG, ACET-SS-DRAG-*...
@@ -294,6 +293,21 @@ for a pick or touch the registry are not to be probed. V26 has some more that no
 ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...); they are not defined here.
 
 == Resolved ==
+
+  * The drawing functions of the Express Tools as on AutoCAD 2022
+    (clautolisp 2.6.162): express-drawing.lisp and express-programs.lisp,
+    from the results of probe-express-drawing.lsp, -2.lsp, -3.lsp,
+    probe-express-programs-2.lsp and -3.lsp. Not followed:
+    - ACET-VIEWPORT-LOCK-SET does not lock on AutoCAD;
+    - ACET-PLINE-SEGMENT-LIST-APPLY with four lists is an error on
+      AutoCAD and changes nothing on BricsCAD; it applies them here;
+    - ACET-VAR-SETVAR of a list or nil is an error on AutoCAD;
+    - ACET-UCS-GET of an entity, ACET-ERROR-INIT's answers, the next number in
+      ACET-BLOCK-MAKE-ANON, the place of ACAD_LAYOUT in
+      ACET-DICT-NAME-LIST;
+    - ACET-GEOM-VIEW-POINTS, ACET-GEOM-PIXEL-UNIT and
+      ACET-GEOM-ZOOM-FOR-SELECT follow the shape of the screen;
+    - ACET-SS-REMOVE-DUPS on AutoCAD was measured with lines only.
 
   * The answers of AutoCAD 2022 where they differ from those of BricsCAD,
     some sixty functions (clautolisp 2.6.161):
@@ -307,11 +321,6 @@ ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...)
       directory): not explained, AUTOLOAD is unchanged;
     - on AutoCAD, vlax-curve-getClosestPointToProjection takes another
       of several points equally near (2 forms of probe-curve-planes.lsp);
-    - the drawing functions with other rules on AutoCAD: ACET-SS-REMOVE,
-      ACET-SS-VISIBLE, ACET-SYSVAR-SET, ACET-XDATA-SET (the new keys in
-      reverse), ACET-SET-CMDECHO, ACET-SS-ZOOM-EXTENTS,
-      ACET-VIEWPORT-LOCK-SET, ACET-TJUST of an unknown word, and others
-      of probe-express-drawing.lsp, -2.lsp and -3.lsp.
     - ACET-GEOM-POINT-INSIDE: a slanted ray found by trying; right in
       37 cases of 37 on BricsCAD, 36 of 37 on AutoCAD;
     - (acet-angle-format 100.0) is 0.38348 on BricsCAD, 5.75222 here;

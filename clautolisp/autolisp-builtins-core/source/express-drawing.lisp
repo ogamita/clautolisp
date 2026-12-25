@@ -140,8 +140,15 @@
     (%express-set-or-nil (remove-if-not (lambda (ename) (builtin-ssmemb ename master)) (%express-members set operator)))))
  (("ACET-SS-REMOVE") (set master)
   (when master
-    (dolist (ename (%express-members set operator) master)
-      (when (builtin-ssmemb ename master) (builtin-ssdel ename master)))))
+    (let ((members (%express-members set operator)))
+      (if (and members
+               (%express-autocad-does-p operator "two sets" "a new set, or nil when nothing is left"
+                                        "the second set, changed"))
+          (let ((members (mapcar #'autolisp-ename-value members)))
+            (%express-set-or-nil (remove-if (lambda (ename) (member (autolisp-ename-value ename) members :test #'equal))
+                                            (%express-members master operator))))
+          (dolist (ename members master)
+            (when (builtin-ssmemb ename master) (builtin-ssdel ename master)))))))
  (("ACET-SS-SSGET-FILTER") (set filter)
   (when set
     (let ((matching (if filter
@@ -183,7 +190,7 @@
                                   #'car operator)))))
  (("ACET-SS-VISIBLE") (set flag)
   (let ((flag (require-int32 flag operator)) (enames (%express-members set operator)))
-    (dolist (ename enames (length enames))
+    (dolist (ename enames (if (and (null set) (%express-autocad-does-p operator "nil for the set" "nil" "0")) nil (length enames)))
       (let ((data (builtin-entget ename)))
         (builtin-entmod (append (remove 60 data :key #'%express-key) (list (cons 60 flag))))))))
  (("ACET-SS-ENTDEL") (set)
@@ -260,13 +267,15 @@
     (%express-truth (and (%express-polyline-p data) (not (logtest 88 (or (%express-group 70 data) 0)))))))
  (("ACET-LWPLINE-MAKE") (definition)
   (destructuring-bind (properties points) (require-proper-list definition operator)
-    (let ((polyline '(70 38 39 43)))
+    (let* ((polyline '(70 38 39 43))
+           (new
       (builtin-entmakex
        (append (list (cons 0 (make-autolisp-string "LWPOLYLINE")) (cons 100 (make-autolisp-string "AcDbEntity")))
                (remove-if (lambda (pair) (member (car pair) polyline)) properties)
                (list (cons 100 (make-autolisp-string "AcDbPolyline")) (cons 90 (length points)))
                (remove-if-not (lambda (pair) (member (car pair) polyline)) properties)
-               (mapcar (lambda (point) (list 10 (first point) (second point))) points))))))
+               (mapcar (lambda (point) (list 10 (first point) (second point))) points)))))
+      (if (%express-autocad-does-p operator "a polyline" "gives nothing" "gives its entity name") (%express-void) new))))
  (("ACET-GEOM-VERTEX-LIST") (object)
   ;; in the current coordinate system, or that of (ENAME SYSTEM); the first again at the end of a closed one
   (let ((to (if (and (consp object) (numberp (second object))) (second object) 1)))
@@ -288,24 +297,60 @@
                           (loop for (a b) on ring for bulge in bulges while b
                                 append (if (zerop bulge) (list b) (%express-arc-points a b bulge count))))))
           (mapcar (lambda (point) (builtin-trans point ename 0)) (if closed (butlast all) all)))))))
+ (("ACET-ENT-CURVEPOINTS") (ename reach)
+  (let ((reach (%express-real reach operator)) (kind (%express-kind (builtin-entget (require-ename ename operator)))))
+    (when (and (plusp reach) (member kind '("LINE" "ARC" "CIRCLE" "ELLIPSE" "SPLINE" "LWPOLYLINE" "POLYLINE") :test #'string=))
+      (%express-halved-curve ename reach))))
+ (("ACET-GEOM-OBJECT-FUZ") (object)
+  (if (and (%bricscad-product-p) (string= "CIRCLE" (%express-kind (%express-data object operator)))) 1d-8 0d0))
+ (("ACET-GEOM-OBJECT-POINT-LIST") (ename reach)
+  (let* ((data (builtin-entget (require-ename ename operator))) (kind (%express-kind data))
+         (reach (and reach (%express-real reach operator))))
+    (flet ((kind-p (&rest kinds) (member kind kinds :test #'string=))
+           (closed (points) (append points (list (first points)))))
+      (cond ((kind-p "CIRCLE")
+             (mapcar (lambda (part) (%express-curve-place ename (* 2 pi part)))
+                     (%express-steps (* 2 pi) (%express-turn-step (%express-group 40 data) reach))))
+            ((and (kind-p "LWPOLYLINE" "POLYLINE") (not (%express-3d-polyline-p data))) (%express-polyline-places ename data reach))
+            ((kind-p "POLYLINE") (builtin-acet-geom-vertex-list ename))
+            ((kind-p "LINE" "ARC" "ELLIPSE" "SPLINE") (%express-halved-curve ename (if (and reach (plusp reach)) reach 0.1d0)))
+            ((kind-p "TEXT" "MTEXT" "ATTRIB" "ATTDEF") (closed (%express-text-corners data 0.2d0)))
+            ((kind-p "POINT") (list (builtin-trans (%express-group 10 data) 0 1)))
+            ((and (kind-p "INSERT") (%express-autocad-does-p operator "an insert" "the corners of its box" "nil"))
+             (let ((box (builtin-vl-getgeomextents (%express-set (list ename)))))
+               (when box
+                 (destructuring-bind ((ax ay az) (bx by bz)) box
+                   (declare (ignore bz))
+                   (closed (list (list ax ay az) (list bx ay az) (list bx by az) (list ax by az)))))))))))
  ;; extended data: { KEY VALUE } for each key of an application
  (("ACET-XDATA-GET") (what)
   (destructuring-bind (&optional ename application key) (require-proper-list what operator)
+    (when (and (null key) (%express-autocad-does-p operator "nil for the key" "an error" "nil"))
+      (require-string key operator))
     (and key (cdr (third (find-if (lambda (block) (%express-equal-p key (cdr (second block))))
                                   (%express-xdata-blocks (require-ename ename operator) application)))))))
  (("ACET-XDATA-SET") (what)
   (destructuring-bind (&optional ename application values) (require-proper-list what operator)
-    (let ((blocks (%express-xdata-blocks (require-ename ename operator) (require-string application operator))))
+    (let* ((blocks (%express-xdata-blocks (require-ename ename operator) (require-string application operator)))
+           (old-p blocks) (new '()))
       (loop for entry in (require-proper-list values operator)
             do (destructuring-bind (key value code) (require-proper-list entry operator)
                  (let ((block (list (cons 1002 (make-autolisp-string "{")) (cons 1000 (require-string key operator))
                                     (cons (require-int32 code operator) value) (cons 1002 (make-autolisp-string "}"))))
                        (old (position-if (lambda (block) (%express-equal-p key (cdr (second block)))) blocks)))
-                   (if old (setf (nth old blocks) block) (setf blocks (append blocks (list block)))))))
+                   (if old (setf (nth old blocks) block) (push block new)))))
+      (setf blocks (append blocks
+                           (if (and (rest new) (%express-autocad-does-p operator "several new keys" "the last comes first"
+                                                                        "in their order"))
+                               new
+                               (reverse new))))
       (builtin-regapp application)
       (let ((data (cons application (apply #'append blocks))))
         (builtin-entmod (list (cons -1 ename) (list -3 data)))
-        data))))
+        (if (and old-p (%express-autocad-does-p operator "an entity that has data of the application"
+                                                "gives the groups without the application" "gives them with it"))
+            (rest data)
+            data)))))
  ;; layers, groups, blocks
  (("ACET-LAYER-UNLOCK-ALL") ()
   ;; the names of those that were locked, with commas
@@ -326,12 +371,20 @@
     (loop for (nil . group) in (and dictionary (%express-entries dictionary))
           when (eql 1 (%express-group 71 (builtin-entget group)))
             do (%express-make-group-selectable group 0 operator) and collect group)))
- (("ACET-BLOCK-PURGE") (name) (%express-purge "_B" (require-string name operator)) (%express-void))
+ (("ACET-BLOCK-PURGE") (name) (%express-purge "_B" (require-string name operator))
+  (if (%bricscad-product-p) (%express-void) (%express-truth (not (builtin-tblsearch (make-autolisp-string "BLOCK") name)))))
  (("ACET-TABLE-PURGE") (table entry flag)
   (declare (ignore flag))
   (%express-purge (concatenate 'string "_" (%express-text table operator)) (require-string entry operator))
   (autolisp-true))
- (("ACET-SET-CMDECHO") (value) (builtin-setvar (make-autolisp-string "CMDECHO") (if value 0 1)))
+ (("ACET-SET-CMDECHO") (value)
+  (let ((new (cond ((%express-autocad-does-p operator (lambda () (autolisp-value->string value nil))
+                                             "the value of CMDECHO, a number" "whether to be silent, T or nil")
+                    (require-int32 value operator))
+                   ((null value) 1)
+                   ((eq value (autolisp-true)) 0))))
+    ;; BricsCAD answers nil for a number
+    (and new (builtin-setvar (make-autolisp-string "CMDECHO") new))))
  ;; texts
  (("ACET-TEXT2MTEXT") (ename)
   ;; its upper left corner where that of the text was; the text stays
@@ -347,15 +400,26 @@
  (("ACET-TJUST") (set justification)
   ;; the texts change, then what is none is an error
   (let ((name (%express-text justification operator)) (enames (%express-members set operator)))
+    (when (and enames
+               (or (string-equal name "ALIGNED") (not (find name +express-justifications+ :key #'third :test #'string-equal)))
+               (some (lambda (ename) (string/= "MTEXT" (%express-kind (builtin-entget ename)))) enames)
+               (%express-autocad-does-p operator (format nil "~S for a text" name) "an error" "their number"))
+      (signal-builtin-argument-error :invalid-string-argument operator "~A does not know the justification ~S." operator name))
     (dolist (ename enames (length enames))
       (let ((data (builtin-entget ename)))
         (unless (member (%express-kind data) '("TEXT" "MTEXT" "ATTRIB" "ATTDEF") :test #'string=)
           (signal-builtin-argument-error :invalid-ename operator "~A expects texts, got ~S." operator ename))
         (%express-justify ename data name)))))
  (("ACET-ELIST-ADD-DEFAULTS") (data)
-  ;; after the layer, or after the colour
+  ;; after the layer, or after the colour; on AutoCAD at the end, with the thickness and the scale
   (let ((data (require-proper-list data operator)))
     (flet ((missing (&rest groups) (remove-if (lambda (group) (assoc (car group) data)) groups)))
+      (when (%express-autocad-does-p operator "the groups of an entity" "adds the missing groups at the end, 39 and 48 too"
+                                     "adds them after the layer and the colour, without 39 and 48")
+        (unless (assoc 62 data)
+          (signal-builtin-argument-error :invalid-list-argument operator "~A expects a group 62 in ~S." operator data))
+        (return-from builtin-acet-elist-add-defaults
+          (append data (missing (cons 6 (make-autolisp-string "BYLAYER")) (cons 39 0d0) (cons 48 1d0) (cons 370 -1)))))
       (loop with layer = (assoc 8 data) and color = (assoc 62 data)
             with weight = (missing (cons 370 -1))
             for pair in data
@@ -371,7 +435,27 @@
  (("ACET-SS-ZOOM-EXTENTS") (set)
   (let ((box (builtin-vl-getgeomextents (require-pickset set operator))))
     (when box (%express-zoom (first box) (second box) 1.05d0))
-    box))
+    ;; on AutoCAD what is shown, or nil when it has no size
+    (cond ((and box (%express-autocad-does-p operator "a set" "gives the box that is shown, a little larger" "gives that of the set"))
+           (let* ((size (%express-minus (second box) (first box))) (edge (%express-times size 0.025d0)))
+             (unless (every #'zerop (subseq size 0 2))
+               (list (%express-minus (first box) edge) (%express-plus (second box) edge)))))
+          (t box))))
+ (("ACET-SS-SCALE-TO-FIT") (set low high margin)
+  ;; (POINT FACTOR) of the scale that brings the set in the box of LOW and HIGH, with a margin
+  (let* ((box (builtin-vl-getgeomextents (require-pickset set operator))) (margin (%express-real margin operator))
+         (low (%express-reals low operator)) (high (%express-reals high operator)))
+    (when (and box (%express-autocad-does-p operator "a set and a box" "scales the set" "changes nothing"))
+      (let* ((sizes (%express-minus (second box) (first box))) (middle (%express-times (%express-plus (first box) (second box)) 0.5d0))
+             (factor (loop for size in (subseq sizes 0 2) for wanted in (%express-minus high low)
+                           unless (zerop size) minimize (/ wanted size (1+ (/ margin 2))))))
+        (when (and factor (plusp factor) (/= 1 factor))
+          (let ((from (%express-times (%express-minus (%express-times (%express-plus low high) 0.5d0) (%express-times middle factor))
+                                      (/ (- 1 factor)))))
+            (setf from (list (first from) (second from) 0d0))
+            (dolist (ename (%express-members set operator))
+              (builtin-vlax-invoke (builtin-vlax-ename->vla-object ename) (make-autolisp-string "ScaleEntity") from factor))
+            (list from factor)))))))
  (("ACET-GEOM-ZOOM-FOR-SELECT") (points)
   ;; nil when they are all seen, or the corners of the view and of them
   (let ((view (%express-view-corners)) (points (require-proper-list points operator)))
@@ -409,7 +493,7 @@
  (("ACET-SETVAR") (values)
   (loop for (name value mode) on (require-proper-list values operator) by #'cdddr
         do (%express-save-variable name value mode operator))
-  (autolisp-true))
+  (if (%express-autocad-does-p operator "variables" "nil" "T") nil (autolisp-true)))
  (("ACET-GETVAR") (values)
   (loop for (name mode) on (require-proper-list values operator) by #'cddr
         for value = (%express-saved-variable name mode operator)
@@ -462,16 +546,22 @@
   (let ((saved '()))
     (loop for (name . value) in (%express-names-and-values values operator)
           do (push (cons name (builtin-getvar name)) saved) (builtin-setvar name value))
-    (let ((stack (%express-saved-sysvars)))
-      (clautolisp.autolisp-runtime:set-autolisp-symbol-value stack (cons saved (and (clautolisp.autolisp-runtime:autolisp-symbol-value-bound-p stack) (clautolisp.autolisp-runtime:autolisp-symbol-value stack)))))
-    saved))
+    (let* ((stack (%express-saved-sysvars))
+           (all (cons saved (and (clautolisp.autolisp-runtime:autolisp-symbol-value-bound-p stack)
+                                 (clautolisp.autolisp-runtime:autolisp-symbol-value stack)))))
+      (clautolisp.autolisp-runtime:set-autolisp-symbol-value stack all)
+      (if (%express-autocad-does-p operator "variables" "gives all that is saved, the oldest first" "gives what it saved")
+          (mapcar (lambda (saved) (mapcar (lambda (pair) (list (car pair) (cdr pair))) (reverse saved))) (reverse all))
+          saved))))
  (("ACET-SYSVAR-RESTORE") ()
   (let ((stack (%express-saved-sysvars)))
     (when (and (clautolisp.autolisp-runtime:autolisp-symbol-value-bound-p stack) (clautolisp.autolisp-runtime:autolisp-symbol-value stack))
       (destructuring-bind (saved . rest) (clautolisp.autolisp-runtime:autolisp-symbol-value stack)
+        (when (and rest (%express-autocad-does-p operator "variables saved several times" "all are put back" "the last ones are"))
+          (setf saved (apply #'append saved rest) rest '()))
         (loop for (name . value) in saved do (builtin-setvar name value))
         (clautolisp.autolisp-runtime:set-autolisp-symbol-value stack rest)))
-    (%express-void)))
+    (if (%bricscad-product-p) (%express-void) nil)))
  ;; coordinate systems
  (("ACET-UCS-GET") (&optional from)
   (when from (require-ename from operator))
@@ -526,6 +616,43 @@
                   collect (let ((at (+ start (* angle (/ i count)))))
                             (list (+ cx (* radius (cos at))) (+ cy (* radius (sin at))) (third from))))
             (list to))))
+
+;;; Curves as points, by the rules of AutoCAD 2022 (probe-express-drawing.lsp); BricsCAD has others, which are not known
+
+(defun %express-curve-place (ename param)
+  (builtin-trans (builtin-vlax-curve-getpointatparam ename param) 0 1))
+
+(defun %express-halved-curve (ename reach)
+  "Points of the curve ENAME, in as many equal parts, 1, 2, 4..., that it is within REACH of the lines between them."
+  (let* ((start (builtin-vlax-curve-getstartparam ename)) (length (- (builtin-vlax-curve-getendparam ename) start)))
+    (flet ((place (part) (%express-curve-place ename (+ start (* length part)))))
+      (loop for count = (if (string= "LINE" (%express-kind (builtin-entget ename))) 1 2) then (* 2 count)
+            for points = (loop for i from 0 to count collect (place (/ i count)))
+            when (or (<= 4096 count) (= 1 count)
+                     (loop for (a b) on points for i from 0 while b
+                           always (<= (builtin-distance (%express-times (%express-plus a b) 0.5d0) (place (/ (+ i 1/2) count)))
+                                      reach)))
+              return points))))
+
+(defun %express-turn-step (radius reach)
+  "The angle of a side: 40 degrees, or what keeps the arc of RADIUS within REACH of it."
+  (if (and reach (< 0 reach radius)) (* 2 (acos (- 1 (/ reach radius)))) (* 2 pi 1/9)))
+
+(defun %express-steps (total step)
+  "0, STEP, 2 STEP... to TOTAL, as parts of it."
+  (append (loop for i from 0 for at = (* i step) while (< at (- total 1d-6)) collect (/ at total)) (list 1)))
+
+(defun %express-polyline-places (ename data reach)
+  (multiple-value-bind (points bulges closed) (%express-vertices data)
+    (let ((ring (if closed (append points (list (first points))) points)))
+      (cons (%express-curve-place ename 0)
+            (loop for (a b) on ring for bulge in bulges for i from 0
+                  while b
+                  append (if (zerop bulge)
+                             (list (%express-curve-place ename (1+ i)))
+                             (let* ((turn (* 4 (atan (abs bulge)))) (radius (/ (builtin-distance a b) 2 (sin (/ turn 2)))))
+                               (mapcar (lambda (part) (%express-curve-place ename (+ i part)))
+                                       (%express-steps turn (%express-turn-step radius reach))))))))))
 
 (defun %express-xdata-blocks (ename application)
   "The extended data of APPLICATION on ENAME, one list for each { KEY VALUE }."

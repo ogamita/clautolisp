@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.161 / alfe 2.6.161 /
-read-autolisp 2.6.161). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.162 / alfe 2.6.162 /
+read-autolisp 2.6.162). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1189,6 +1189,14 @@ erased entity, as in both products. ACET-SS-REMOVE-DUPS compares all but the han
 given together to ENTMOD or ENTMAKE, the last one wins in every dialect, as it did under those of BricsCAD.
 The constants of the Express Tools (ACET:YESNO, ACET:IDYES, ACET:READONLY...) have their values. Corrected under every dialect:
 ACET-GEOM-POINT-INSIDE with a short reach, ACET-CALC-ROUND at halves; ACET-GEOM-CALC-ARC-ERROR is new.
+
+*2.6.162*: the functions of the Express Tools that change the drawing do under the AutoCAD dialects what AutoCAD 2022 does, with the
+warning =express-function=. ACET-SS-REMOVE gives a new set and leaves the one given; ACET-SYSVAR-RESTORE undoes every
+ACET-SYSVAR-SET; ACET-SET-CMDECHO takes the number; ACET-PLINES-EXPLODE and ACET-PLINES-REBUILD keep the widths;
+ACET-SS-REMOVE-DUPS keeps the first of the same; ACET-SS-SCALE-TO-FIT scales (on BricsCAD it changes nothing);
+VLR-REACTION-NAMES gives the names in the order of each product. New under every dialect: ACET-GEOM-OBJECT-POINT-LIST,
+ACET-ENT-CURVEPOINTS and ACET-GEOM-OBJECT-FUZ. Corrected under the BricsCAD dialects: the widths ACET-PLINE-SEGMENT-LIST gives
+for a closed polyline, and ACET-SET-CMDECHO with a number, which changes nothing.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

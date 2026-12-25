@@ -78,8 +78,9 @@
       (finish))
     (nreverse chains)))
 
-(defun %express-chain-polyline (chain normal generate)
-  "Make the light polyline of CHAIN, (LAST-POINT (POINT BULGE DATA) ...); its entity name."
+(defun %express-chain-polyline (chain normal generate widths)
+  "Make the light polyline of CHAIN, (LAST-POINT (POINT BULGE DATA) ...); its entity name. WIDTHS has one entry for
+all the points, or one for each."
   (destructuring-bind (last . pieces) chain
     (let* ((data (third (first pieces))) (closed (and (rest pieces) (%express-same-place-p last (first (first pieces)))))
            (corners (append (loop for (point bulge) in pieces collect (cons point bulge)) (unless closed (list (cons last 0d0))))))
@@ -89,7 +90,12 @@
                  (remove-if-not (lambda (pair) (member (car pair) '(6 8 48 60 62 67 370 410 420 440))) data)
                  (list (cons 100 (text "AcDbPolyline")) (cons 90 (length corners))
                        (cons 70 (logior (if closed 1 0) (if generate 128 0))) (cons 38 (third (car (first corners)))))
-                 (loop for ((x y) . bulge) in corners collect (list 10 x y) collect (cons 42 bulge))
+                 (loop with widths = (cond ((null (rest widths)) (loop repeat (length corners) collect (or (first widths) '(0d0 0d0))))
+                                           ((= (length widths) (length corners)) widths)
+                                           (t (loop repeat (length corners) collect '(0d0 0d0))))
+                       for ((x y) . bulge) in corners
+                       for (start end) in widths
+                       collect (list 10 x y) collect (cons 40 start) collect (cons 41 end) collect (cons 42 bulge))
                  (list (cons 210 normal))))))))
 
 (defun %express-taken-apart (ename)
@@ -153,7 +159,33 @@
   (flet ((clean (data) (remove-if (lambda (pair) (or (not (consp pair)) (member (car pair) ignored))) data)))
     (autolisp-true-p (builtin-equal (clean one) (clean other) fuz))))
 
+(defun %express-rounded-duplicate-p (one other ignored fuz)
+  "As %EXPRESS-DUPLICATE-P, the numbers rounded to FUZ."
+  (labels ((rounded (object)
+             (cond ((consp object) (cons (rounded (car object)) (rounded (cdr object))))
+                   ((and (floatp object) (plusp fuz)) (floor (+ (/ object fuz) 0.5d0)))
+                   (t object))))
+    (%express-duplicate-p (rounded one) (rounded other) ignored 0d0)))
+
+(defun %express-turned-line (data)
+  "The groups of the line DATA drawn the other way."
+  (sublis (list (cons (assoc 10 data) (cons 10 (%express-group 11 data))) (cons (assoc 11 data) (cons 11 (%express-group 10 data))))
+          data :test #'eq))
+
 (defvar *express-dbmods* '() "What ACAD-PUSH-DBMOD kept.")
+
+(defparameter +autocad-reaction-names+
+  '((:deepclone "BEGINDEEPCLONE" "BEGINDEEPCLONEXLATION" "ABORTDEEPCLONE" "ENDDEEPCLONE")
+    (:dwg "BEGINDWGOPEN" "ENDDWGOPEN" "DWGFILEOPENED" "DATABASECONSTRUCTED" "DATABASETOBEDESTROYED" "BEGINSAVE"
+     "SAVECOMPLETE" "BEGINCLOSE")
+    (:editor "UNKNOWNCOMMAND" "COMMANDWILLSTART" "COMMANDENDED" "COMMANDCANCELLED" "COMMANDFAILED" "LISPWILLSTART"
+     "LISPENDED" "LISPCANCELLED" "BEGINCLOSE" "BEGINDXFIN" "ABORTDXFIN" "DXFINCOMPLETE" "BEGINDXFOUT" "ABORTDXFOUT"
+     "DXFOUTCOMPLETE" "BEGINDWGOPEN" "ENDDWGOPEN" "DWGFILEOPENED" "DATABASECONSTRUCTED" "DATABASETOBEDESTROYED"
+     "BEGINSAVE" "SAVECOMPLETE" "SYSVARWILLCHANGE" "SYSVARCHANGED")
+    (:insert "BEGININSERT" "BEGININSERTM" "OTHERINSERT" "ABORTINSERT" "ENDINSERT")
+    (:object "CANCELLED" "COPIED" "ERASED" "UNERASED" "GOODBYE" "OPENEDFORMODIFY" "MODIFIED" "SUBOBJMODIFIED"
+     "MODIFYUNDONE" "MODIFIEDXDATA" "UNAPPENDED" "REAPPENDED" "OBJECTCLOSED"))
+  "Those that AutoCAD 2022 gives in an order of its own; of the others the last of +REACTION-NAMES+ comes first.")
 
 (defparameter +reaction-names+
   '((:acdb "OBJECTUNERASED" "OBJECTERASED" "OBJECTMODIFIED" "OBJECTOPENEDFORMODIFY" "OBJECTREAPPENDED"
@@ -264,8 +296,11 @@
   (let ((scale (%express-viewport-scale vport operator))) (and scale (/ (%express-real value operator) scale))))
  (("ACET-ROTATE-TEXT") (ename angle) (%express-turn-text (require-ename ename operator) (%express-real angle operator) operator))
  (("ACET-EXPLODE") (object)
-  (%express-set (loop for ename in (if (typep object 'autolisp-ename) (list object) (%express-members object operator))
-                      append (%express-taken-apart ename))))
+  (let ((parts (loop for ename in (if (typep object 'autolisp-ename) (list object) (%express-members object operator))
+                     append (%express-taken-apart ename))))
+    (if (and (null parts) (%express-autocad-does-p operator "what has no parts" "nil" "an empty set"))
+        nil
+        (%express-set parts))))
  (("ACET-GEOM-IMAGE-BOUNDS") (ename)
   (let ((data (builtin-entget (require-ename ename operator))))
     (when (string= "IMAGE" (%express-kind data))
@@ -280,7 +315,7 @@
     (multiple-value-bind (points bulges closed) (%express-vertices data)
       (let ((widths (if (string= "LWPOLYLINE" (%express-kind data)) (%express-widths data) (mapcar (constantly (list 0d0 0d0)) points))))
         (when closed
-          (setf points (append points (list (first points))) bulges (append bulges (list 0d0)) widths (append widths (list (list 0d0 0d0)))))
+          (setf points (append points (list (first points))) bulges (append bulges (list 0d0)) widths (append widths (list (first widths)))))
         (list points (mapcar #'first widths) (mapcar #'second widths) bulges)))))
  (("ACET-PLINE-SEGMENT-LIST-APPLY") (object segments)
   (let ((data (%express-data object operator)))
@@ -299,58 +334,82 @@
                           collect (list 10 x y) collect (cons 40 start) collect (cons 41 end) collect (cons 42 bulge))
                     (remove-if-not (lambda (pair) (eql 210 (car pair))) data)))))))))
  (("ACET-PLINES-EXPLODE") (set)
-  ;; (SET ((LTYPEGEN ENAMES WIDTHS NORMAL START nil nil) ...)), the last part of each first
-  (let ((entries '()) (all '()))
+  ;; (SET ((LTYPEGEN ENAMES WIDTHS NORMAL START nil nil) ...)), the last part of each first; on AutoCAD the last polyline
+  ;; first, its parts in order, and all its widths unless they are the same
+  (let ((entries '()) (all '())
+        (autocad-p (and set (%express-autocad-does-p operator "a set" "gives the last polyline first, its parts in order"
+                                                     "gives the first polyline first, its last part first"))))
     (dolist (ename (%express-members set operator))
       (let* ((data (builtin-entget ename)) (kind (%express-kind data)))
         (when (member kind '("LWPOLYLINE" "POLYLINE") :test #'string=)
           (let* ((start (first (%express-vertices data)))
                  (widths (if (string= kind "LWPOLYLINE") (%express-widths data) (list (list 0d0 0d0))))
-                 (parts (reverse (%express-taken-apart ename))))
+                 (parts (%express-taken-apart ename)))
+            (unless autocad-p (setf parts (reverse parts)))
             (when parts
               (setf all (append all parts))
               (push (list (make-autolisp-string (if (logtest 128 (or (%express-group 70 data) 0)) "_on" "_off"))
                           parts
                           ;; the widths that follow each other are said once
-                          (loop for (width next) on widths unless (equal width next) collect width)
+                          (if (and autocad-p (notevery (lambda (width) (equal width (first widths))) widths))
+                              widths
+                              (loop for (width next) on widths unless (equal width next) collect width))
                           (%express-normal data) start nil nil)
                     entries))))))
-    (list (and (plusp (builtin-sslength set)) (%express-set all)) (nreverse entries))))
+    (list (and (plusp (builtin-sslength set)) (%express-set all)) (if autocad-p entries (nreverse entries)))))
  (("ACET-PLINES-REBUILD") (entries)
-  ;; without the widths, as on V26: the list does not say whose they are
+  ;; without the widths on V25, V26 and V27
   (%express-set-or-nil
-   (loop for (generation enames nil normal start) in (require-proper-list entries operator)
-         for pieces = (loop for ename in (reverse enames) for data = (builtin-entget ename)
+   (loop with autocad-p = (and entries (%express-autocad-does-p operator "polylines" "gives them their widths" "loses them"))
+         for (generation enames widths normal start) in (require-proper-list entries operator)
+         for pieces = (loop for ename in (if autocad-p enames (reverse enames)) for data = (builtin-entget ename)
                             for piece = (and data (multiple-value-list (%express-segment-ends data)))
                             when (first piece) collect (append piece (list data)))
          append (prog1 (loop for chain in (%express-chains pieces start)
-                             for new = (%express-chain-polyline chain normal (string-equal "_on" (autolisp-string-value generation)))
+                             for new = (%express-chain-polyline chain normal (string-equal "_on" (autolisp-string-value generation))
+                                                                (and autocad-p widths))
                              when new collect new)
                   (dolist (piece pieces) (builtin-entdel (%express-group -1 (fourth piece))))))))
  (("ACET-SS-REMOVE-DUPS") (set fuz ignored)
   ;; what is there again further on goes out of SET; a line drawn the other way is another, and one of another layer or
   ;; colour, unless IGNORED has the group
+  ;; AutoCAD goes from the first on, and compares the numbers rounded to FUZ
   (let ((kept '()) (removed '()) (fuz (%express-real fuz operator))
         (ignored (append '(-1 5 330 360 102) (require-proper-list ignored operator))))
-    (dolist (ename (reverse (%express-members set operator)))
+    (dolist (ename (let ((members (%express-members set operator)))
+                     (if (and (rest members)
+                              (%express-autocad-does-p operator "a set" "keeps the first of the same, and a line drawn the other way is the same"
+                                                       "keeps the last of the same, and a line drawn the other way is another"))
+                         members
+                         (reverse members))))
       (let ((data (builtin-entget ename)))
-        (if (some (lambda (other) (%express-duplicate-p data other ignored fuz)) kept) (push ename removed) (push data kept))))
-    (dolist (ename removed) (builtin-ssdel ename set))
+        (if (if (%bricscad-product-p)
+                (some (lambda (other) (%express-duplicate-p data other ignored fuz)) kept)
+                (let ((ignored (set-difference ignored '(10 11))))
+                  (flet ((same-p (data) (some (lambda (other) (%express-rounded-duplicate-p data other ignored fuz)) kept)))
+                    (or (same-p data) (and (string= "LINE" (%express-kind data)) (same-p (%express-turned-line data))))))) (push ename removed) (push data kept))))
+    (cond ((%bricscad-product-p) (dolist (ename removed) (builtin-ssdel ename set)))
+          ;; AutoCAD leaves SET as it is
+          (set (setf set (%express-set (mapcar (lambda (data) (%express-group -1 data)) (reverse kept))))))
     (list set (%express-set-or-nil removed))))
  (("ACET-SS-CLEAR-PREV") () (host-forget-previous-selection (current-evaluation-host)) nil)
  (("ACAD-PUSH-DBMOD") ()
   (setf *express-dbmods* (list* (builtin-getvar (make-autolisp-string "DBMOD")) *express-dbmods*))
   (autolisp-true))
  (("ACAD-POP-DBMOD") ()
-  (when *express-dbmods* (host-set-dbmod (current-evaluation-host) (pop *express-dbmods*)))
-  (autolisp-true))
+  (cond (*express-dbmods* (host-set-dbmod (current-evaluation-host) (pop *express-dbmods*)) (autolisp-true))
+        ((%express-autocad-does-p operator "nothing pushed" "nil" "T") nil)
+        (t (autolisp-true))))
  (("VLR-REACTION-NAMES") (type)
   (let* ((name (cond ((typep type 'autolisp-symbol) (autolisp-symbol-name type)) ((keywordp type) (symbol-name type)) (t "")))
          (entry (find-if (lambda (entry) (string-equal (%reactor-type-symbol-name (first entry))
                                                        (concatenate 'string ":" (string-left-trim ":" name))))
                          +reaction-names+)))
     (unless entry (signal-builtin-argument-error :invalid-reactor-type operator "~A expects the type of a reactor, got ~S." operator type))
-    (mapcar (lambda (name) (intern-autolisp-symbol (concatenate 'string ":VLR-" name))) (rest entry))))
+    (flet ((names (all) (mapcar (lambda (name) (intern-autolisp-symbol (concatenate 'string ":VLR-" name))) all)))
+      (if (and (cddr entry) (%express-autocad-does-p operator (lambda () name) "the names in another order" "this one"))
+          (names (or (rest (assoc (first entry) +autocad-reaction-names+)) (reverse (rest entry))))
+          (names (rest entry))))))
  ;; the meter at the foot of the window: only what it answers
  (("ACET-UI-PROGRESS-INIT") (message limit) (%express-text message operator) (require-number limit operator) (autolisp-true))
  (("ACET-UI-PROGRESS-SAFE") (value) (if (typep value 'autolisp-string) (autolisp-true) (require-number value operator)))
