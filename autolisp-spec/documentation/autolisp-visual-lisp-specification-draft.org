@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.56
+#+VERSION: 0.14.57
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -10525,7 +10525,9 @@ Function
 - `function-list` --- list of strings naming commands whose first use triggers the load.
 
 *** Description
-Registers deferred loading so that the named file is loaded when one of the named functions is invoked.
+Registers deferred loading so that the named file is loaded when one of the named commands is invoked: the name ="abc"= stands for the function =C:ABC=.
+
+Measured on BricsCAD V26 (macOS), 2026-12-25: a function that is defined already stays as it is; the command is defined even when there is no such file, and gives nil then, as it does when the file does not define it.
 
 *** Return Values
 Always returns `nil`.
@@ -75618,6 +75620,7 @@ Registers command-event callbacks with the host event system.
 
 *** Notes
 - Autodesk documents non-object reactor constructors as taking application data plus event/callback bindings.
+- The names of reactor types and events (=:vlr-command-reactor=, =:vlr-commandWillStart=...), as =:vlax-true=, =:vlax-false= and =:vlax-null=, are variables whose value is the symbol itself, also before =vl-load-com=: they need no quote. Another symbol with a colon is unbound (measured on BricsCAD V26, 2026-12-25; AutoCAD 2022 predefines the same names).
 - The accepted event names depend on the reactor class and are part of Autodesk's reactor-type tables.
 
 *** Availability
@@ -78228,7 +78231,7 @@ Express Tools Function
 Restores the DBMOD system variable to a previously stored value.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T, also when nothing was pushed.
 
 *** Side Effects
 Vendor-defined.
@@ -78263,7 +78266,7 @@ Express Tools Function
 Stores the current value of the DBMOD system variable on a private stack.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T.
 
 *** Side Effects
 Vendor-defined.
@@ -78840,7 +78843,7 @@ Express Tools Function
 Places a mark for Layer Previous (LAYERP) recording.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T for T, nil for nil or no argument.
 
 *** Side Effects
 Vendor-defined.
@@ -78875,7 +78878,7 @@ Express Tools Function
 Queries or sets the LAYERPMODE setting.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T when LAYERPMODE is 1, else nil; an argument, also nil, sets it.
 
 *** Side Effects
 Vendor-defined.
@@ -78945,7 +78948,7 @@ Express Tools Function
 Initializes the Express Tools utility functions; must be called before other acet-* functions.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T.
 
 *** Side Effects
 Vendor-defined.
@@ -78980,7 +78983,7 @@ Express Tools Function
 Converts a value from model space to paper space units.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil always, also for the entity name or the number of a viewport; without a viewport, in a layout, it waits for a pick. clautolisp multiplies by the scale of the viewport given, or of the current one, and gives nil when there is none.
 
 *** Side Effects
 Vendor-defined.
@@ -79015,7 +79018,7 @@ Express Tools Function
 Converts a value from paper space to model space units.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. As ACET-MS-TO-PS; clautolisp divides by the scale.
 
 *** Side Effects
 Vendor-defined.
@@ -85069,9 +85072,9 @@ events
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present but undocumented (the name is predefined in AutoCAD 2022, measured 2026-12-17).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: BricsCAD documented; present in AutoCAD.
 
 *** Source Notes
 - [vlr-reaction-names (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlr-reaction-names.htm)
@@ -92705,7 +92708,7 @@ Arguments are described in the vendor page; see Source Notes.
 Identical to (arxload filename).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The error of ARXLOAD when the module is not there.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -92769,7 +92772,7 @@ Arguments are described in the vendor page; see Source Notes.
 Defines AutoLoader commands and functions, based on definitions in ; loadlist has the 2 entries : first entry is the application file to be loaded (.lsp, .arx, .brx), second item is the Example : (autoload '("MyTool.lsp" "(myTool arg1 arg2"))
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument). The name is given as a call, "(myTool arg1 arg2)"; the function is defined only when the file is found.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -92801,7 +92804,7 @@ Arguments are described in the vendor page; see Source Notes.
 Similar to (acet-autoload), loadlist can have 1 or more arguments; the second argument can be a string or a Lisp function definition. NOTE : only the first argument (application file) is supported This function searches for a matching application file, and if found, loads the Lisp/BRX module immediately. If the application file is specified without extension, .lsp is automatically appended to the filename. supported file types : .lsp, .arx, .brx example : (acet-autoload2 '("MyTool" "C:MyTool" nil/t "MyTool" 2)) searches for MyTool.lsp in all support pathes, and loads it; other arguments are ignored (acet-autoload2 '("MyTool.brx" "MyTool")) searches for MyTool.brx in all support pathes, and loads it; other arguments are ignored
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument). The file is loaded at once.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -92833,7 +92836,7 @@ Arguments are described in the vendor page; see Source Notes.
 Similar to (acet-autoload2) function, but primarily intended for loading ARX/BRX modules; the loadlist argument can have a 3rd argument, which is a dedicated command function call which is executed after the ARX/BRX module is loaded. example : (acet-autoloadarx '("MyTool.brx" "(C:MyToolCmd)" "(command \"MyToolCmd\")")) The "MyTool.brx" module will be loaded, when triggered from a "(C:MyToolCmd)" call, and after successful module loading, it will automatically call the Lisp expression "(command \"MyToolCmd\")"
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument). Nothing is defined when the file is not there.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93201,7 +93204,7 @@ BricsCAD ExpressTools API Function
 Cancels all running commands (by using (command) calls).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument).
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93572,7 +93575,7 @@ Arguments are described in the vendor page; see Source Notes.
 Initialises an error handler due to arguments contained in initdata list; initdata is a list of up to three items or NIL : item 1 : list of system variables and value to set - '("cmdecho" 0 "osmode" 0 ...) or NIL the actual values of the specified system variables are saved for later (acet-error-restore) call, and will also be restored in case of an error item 2 : flag indicating UNDO usage : NIL means not using UNDO at all 0 means Undo/Begin is placed, but no UNDO is done in case of an error 1 means means Undo/Begin is placed, and UNDO operation is done in case of an error item 3 : optional a custom function or expression to be called in case of an error (can be a quoted expression, function, lambda, defun etc.); this optional error expression will only be used if the item 2 is provided as 1 When using this function, the Lisp code should also call the matching (acet-error-restore) at end of execution. Note : functions can be used in nested function calls. In such case, the UNDO operation handling is initialised resp. executed only in the first, outermost calls to (acet-error-init) and (acet-error-restore), while system variables are properly saved and restored with each nesting level.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing of use. *ERROR* becomes a function that ends the UNDO group, undoes it when item 2 is 1, evaluates item 3 (also when item 2 is 0, against the description), and puts the variables and the former *ERROR* back. Calls can be nested; ACET-ERROR-RESTORE ends the last one. In clautolisp an error ends all of them.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93601,7 +93604,7 @@ BricsCAD ExpressTools API Function
 Resets the error handler to original error handler which was active at preceding call of (acet-error-init) and also restores saved system variables (if any were stored). Note : functions can be used in nested function calls. In such case, the UNDO operation handling is initialised resp. executed only in the first, outermost calls to (acet-error-init) and (acet-error-restore), while system variables are properly saved and restored with each nesting level.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument). Harmless without ACET-ERROR-INIT.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93633,7 +93636,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a selectionset, containing all the entities created by exploding EnameOrSelectionset, which can be a single entity or a selectionset.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The set of what was made; an empty set, and the entity stays, when it cannot be exploded.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94710,7 +94713,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the boundary points of an image entity, as list (pLL pLR pUR pUL pLL).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured; what clautolisp gives, from the description: the corners in the order of the description, nil for what is no image.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95979,7 +95982,7 @@ Arguments are described in the vendor page; see Source Notes.
 Provided for backward compatibility, implementation does nothing (no operation); arguments flags and flag2 are ignored.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument).
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96816,7 +96819,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the definition data of polyline specified by entdata as a list of type (vertex-list startwidth-list endwidth-list bulge-list).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The first point comes again at the end for a closed polyline. An entity name is an error: the entity list is wanted. There a polyline with arcs is given as many short lines without bulge; clautolisp gives its vertices with their bulges.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96848,7 +96851,7 @@ Arguments are described in the vendor page; see Source Notes.
 Applies polyline definition data plinedata to the polyline specified by entity; entity can either by an ENAME or an (entget) list including the -1 DXF group, and must specify a polyline entity; the definition data plinedata to be applied to the polyline must be a list of type (vertex-list startwidth-list endwidth-list bulge-list) as returned by (acet-pline-segment-list).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T; given an entity name, the polyline did not change there. clautolisp changes it.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96880,7 +96883,7 @@ Arguments are described in the vendor page; see Source Notes.
 Explodes all polylines contained in selectionset ss, and returns a a list of definition data, 1 entry for each exploded polyline : (ExplodedData ExplodeData ...). ExplodedData : is a list of format (ltypegen enames widthlist ucs startpt flag1 flag2) ltypegen : string specifying whether linetype generation is on or off for the source polyline enames : list of entity names created by the explode operation widthlist : list of (start-width end-width) entries of the source polyline ucs : entity coordinate system of the source polyline startpt : start point of the source polyline flag1 : actually always NIL flag2 : actually always NIL
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Two elements, against the description: the set of the new entities, and the list of definition data. ltypegen is "_on" or "_off"; the entity names come from the last segment to the first; widths that follow each other and are equal come once.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96912,7 +96915,7 @@ Arguments are described in the vendor page; see Source Notes.
 Recreates new polylines based on plinedata definition data. plinedata : is a list of polyline definition data as returned by (acet-plines-explode) Returns a selectionset containing the recreated polylines, or NIL if no polyline was recreated.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The set of the new polylines, nil for nil. It takes the second element of what ACET-PLINES-EXPLODE gives. The widths are lost.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96975,7 +96978,7 @@ BricsCAD ExpressTools API Function
 Returns the list of support pathes defined.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. A list of strings.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97004,7 +97007,7 @@ BricsCAD ExpressTools API Function
 This function rotate the specified text entity (ename) by the given angle (double, in radians); returns T or NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The entity name. A TEXT turns around the middle of its box, an MTEXT around its insertion point. Another entity is an error.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97069,7 +97072,7 @@ BricsCAD ExpressTools API Function
 (acet-safe-command- bStart bAutoEnd cmdList) Executes the command list cmdList in safe way. If bStart is T, all items of cmdList are processed, and if bAutoEnd is T, the command sequence will be finished by an extra (command). If bStart is NIL, then an already running command is continued by all items of cmdList, bAutoEnd is ignored.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T. Without bAutoEnd a command that wants more stays open, and a call with bStart nil goes on with it.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97167,7 +97170,7 @@ BricsCAD ExpressTools API Function
 This function verifies whether the shxFile (string) SHX file is loaded: returns T or NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T or nil. clautolisp says T for a font that a text style of the drawing has.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97196,7 +97199,7 @@ BricsCAD ExpressTools API Function
 This function reloads the specified shxFile (string) SHX file; an internal (findfile) operation is included; returns T or NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+On BricsCAD V26 (macOS) an error for a function that is missing there (2026-12-25). clautolisp: T when the file is found, else nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97286,7 +97289,7 @@ BricsCAD ExpressTools API Function
 This function clears the "previous selectionset" in the current drawing document. Returns NIL always.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil; then (ssget "_P") is nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97603,7 +97606,7 @@ Arguments are described in the vendor page; see Source Notes.
 Filters the input selectionset ss and removes any geometrically duplicate entity. The argument fuz specifies tolerance for geometrical comparison (like 1e08); dxfToIgnore is a list of DXF group codes to be ignored in geometrical comparison, like (40 41 42). These DXF codes are always ignored : 6 8 39 62 370 390. Returns list of modified selectionset ss and selectionset, containing the removed entities : (list ss ssRemoved).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. (SET REMOVED). An entity goes out of the set when the same one comes again further on; nothing is erased. A line drawn the other way is not the same.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98915,7 +98918,7 @@ BricsCAD ExpressTools API Function
 Closes the statusbar progress meter. Always returns NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured; what clautolisp gives, from the description: nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98947,7 +98950,7 @@ Arguments are described in the vendor page; see Source Notes.
 Initialises the statusbar progress meter. message the text to be displayed for the statusbar progress meter limit the maximum value of range Returns T on success, NIL otherwise
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured; what clautolisp gives, from the description: T.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98979,7 +98982,7 @@ Arguments are described in the vendor page; see Source Notes.
 If messageOrPosition is a string, the new message text is displayed for the progress meter, and position is reset as 0; if messageOrPosition is an integer number, the progress meter is updated to specified position :positive value positions the progress meter to the absolute position, negative values are meant is increments. Returns T/NIL if message text is updated, or the actual position value.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured; what clautolisp gives, from the description: T for a text, the position for a number. No meter is shown.
 
 *** Availability
 - AutoCAD 2026: not documented.

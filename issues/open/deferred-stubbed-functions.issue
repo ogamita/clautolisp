@@ -275,12 +275,13 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 
 BricsCAD V26 (macOS) has nearly all of them (probes/sunset/probe-express-functions.lsp). Those that only compute are done
 (see Resolved), and 77 on the objects of the drawing. Files, INI settings and DOS_* are done too, 33.
-Still nil here: programs, and on the objects:
+What is around a program (errors, loading) and polylines taken apart are done too, 32.
+Still nil here, on the objects:
 - ACET-APPID-DELETE (an error on V26, and the application stays); ACET-BLK-MATCH and ACET-BLKTBL-MATCH (the number of arguments was not
   found); ACET-GEOM-OBJECT-FUZ (0 to five decimals for every object tried);
-- those that cut arcs in pieces by a rule of BricsCAD that is not known: ACET-GEOM-OBJECT-POINT-LIST, ACET-ENT-CURVEPOINTS,
-  ACET-PLINE-SEGMENT-LIST and -APPLY;
-- of no clear use on V26: ACET-SS-REMOVE-DUPS (removes nothing), ACET-SS-SCALE-TO-FIT, ACET-SS-FILTER.
+- those that cut arcs in pieces by a rule of BricsCAD that is not known: ACET-GEOM-OBJECT-POINT-LIST, ACET-ENT-CURVEPOINTS
+  (ACET-PLINE-SEGMENT-LIST gives the vertices instead);
+- ACET-SS-FILTER (V26 refuses the two arguments of its description), ACET-SS-SCALE-TO-FIT.
 V26 also takes an erased entity in SSADD, not clautolisp, and ENTMAKE of a BLOCK with the flag 2 and no attribute definition
 loses the flag there. That ENTMAKE and ENTMOD keep the last of a colour number and a true colour was measured on BricsCAD only: under the
 AutoCAD dialects both stay as given.
@@ -291,6 +292,15 @@ documentation (|x| * 1.27273e-4 on V26, 3.65552 for 0). V26 has some more that n
 ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...); they are not defined here.
 
 == Resolved ==
+
+  * Errors, commands, loading, polylines taken apart, DBMOD and the names
+    of reactions, 32 (clautolisp 2.6.157):
+    autolisp-builtins-core/source/express-programs.lisp, measured with
+    probes/sunset/probe-express-programs.lsp, -2.lsp, -3.lsp,
+    probe-autoload.lsp and probe-colon-symbols.lsp. Not measured: AutoCAD.
+    Do not call ACET-MS-TO-PS without a viewport in a layout on BricsCAD:
+    it waits for a pick. The ACET-UI-PROGRESS functions but one only
+    answer; no meter is shown.
 
   * The Express Tools on files, INI settings, and DOS_*, 33 (clautolisp
     2.6.156): autolisp-builtins-core/source/express-files.lisp, measured

@@ -8,7 +8,7 @@
 ;;;;     make -C clautolisp operator-availability
 ;;;; and `make -C clautolisp check-operator-availability' fails on drift.
 ;;;;
-;;;; 12 AutoCAD-only, 531 BricsCAD-only.
+;;;; 12 AutoCAD-only, 530 BricsCAD-only.
 
 (in-package #:clautolisp.autolisp-runtime)
 
@@ -553,7 +553,6 @@
     ("VLISP-OPTIMIZER" . :bricscad)
     ("VLR-DOCUMENT" . :bricscad)
     ("VLR-PERS-DICTNAME" . :bricscad)
-    ("VLR-REACTION-NAMES" . :bricscad)
     ("VMON" . :bricscad)
     ("XSTRCASE" . :bricscad)
     ("_VLAX-SAFEARRAY-MODE" . :bricscad)

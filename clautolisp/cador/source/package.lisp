@@ -87,6 +87,8 @@
                 #:host-nentselp
                 #:host-ssadd
                 #:host-ssdel
+                #:host-forget-previous-selection
+                #:host-set-dbmod
                 #:host-ssname
                 #:host-sslength
                 #:host-ssmemb

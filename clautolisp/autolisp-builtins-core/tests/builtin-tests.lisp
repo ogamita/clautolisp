@@ -1092,7 +1092,7 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (let* ((autoload-fn (autolisp-symbol-function (find-autolisp-symbol "AUTOLOAD")))
-         (target (intern-autolisp-symbol "AUTOLOAD-TARGET"))
+         (target (intern-autolisp-symbol "C:AUTOLOAD-TARGET"))
          (path (merge-pathnames
                 (format nil "autoload-target-~36R.lsp" (random (expt 36 6)))
                 (uiop:temporary-directory))))
@@ -1102,11 +1102,11 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
                                    :direction :output
                                    :if-exists :supersede
                                    :if-does-not-exist :create)
-             (write-line "(defun autoload-target (x) (+ x 1))" stream))
+             (write-line "(defun c:autoload-target (x) (+ x 1))" stream))
            (is (null
                 (call-autolisp-function autoload-fn
                                         (make-autolisp-string (namestring path))
-                                        (list (make-autolisp-string "AUTOLOAD-TARGET")))))
+                                        (list (make-autolisp-string "autoload-target")))))
            (is (= 5 (autolisp-eval (list target 4)))))
       (when (probe-file path)
         (delete-file path)))))

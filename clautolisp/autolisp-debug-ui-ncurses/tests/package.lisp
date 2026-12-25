@@ -11,8 +11,21 @@
 (def-suite ncurses-suite
   :description "TUI abstraction + four-pane ncurses debugger UI (spec §19).")
 
+(defun %run-in-own-directory (function)
+  "Call FUNCTION with a new directory as the default one: some tests write two.lsp there, and other runs of the
+suite, beside this one, do too."
+  (let ((directory (uiop:ensure-directory-pathname
+                    (merge-pathnames (format nil "clautolisp-ncurses-tests-~36R" (random (expt 36 8) (make-random-state t)))
+                                     (uiop:temporary-directory))))
+        (old *default-pathname-defaults*))
+    (ensure-directories-exist directory)
+    (setf *default-pathname-defaults* (truename directory))
+    (unwind-protect (funcall function)
+      (setf *default-pathname-defaults* old)
+      (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
+
 (defun run-all-tests ()
-  (let ((results (run 'ncurses-suite)))
+  (let ((results (%run-in-own-directory (lambda () (run 'ncurses-suite)))))
     (explain! results)
     (unless (results-status results)
       (error "clautolisp.ui.ncurses tests failed."))))
