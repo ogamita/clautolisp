@@ -149,6 +149,25 @@ regression across the dimension tests that hit the choke point). Handle-referenc
 DIMTXT captured, unchanged DIMCLRD not) and
 =dimension-draw-with-an-unsaved-style-captures-no-overrides=. RELEASE_NOTES entry.
 
+** Vendor parity probe (clautolisp 2.5.273) -- awaiting the BricsCAD / AutoCAD run
+
+The automatic-capture feature (2.5.272) assumes AutoCAD writes a drawn dimension's
+style differences as the ACAD "DSTYLE" XData group. =probes/sources/probe-dimoverride-capture.lsp=
+(manifest-wired; =make probe-bricscad= / =probe-autocad= / =probe-clautolisp=) settles
+it: each engine SAVES the current vars into a fresh style PROBE (so clautolisp's bare
+Standard record does not skew the comparison), then changes a var and draws a DIMLINEAR,
+and the captured value is the dimension's raw ACAD XData.
+
+clautolisp 2.5.273 baseline (confirmed locally, the intended AutoCAD form):
+- baseline (no var change)        -> nil (nothing captured)
+- DIMTXT -> 0.75 (real, code 140) -> (1000 . "DSTYLE") (1002 . "{") (1070 . 140) (1040 . 0.75) (1002 . "}")
+- DIMCLRD -> 1   (int,  code 176) -> (1000 . "DSTYLE") (1002 . "{") (1070 . 176) (1070 . 1)   (1002 . "}")
+
+RESTE: run on BricsCAD V26 (thalassa) and AutoCAD 2022 (pfenny), diff against this
+baseline, and record the verdict per the dialect-divergence taxonomy -- in particular
+whether BricsCAD auto-captures at all and whether its DSTYLE structure matches. A
+divergence feeds back into %capture-dimension-overrides (command-dimension.lisp).
+
 ** Still open (parked on dependencies)
 
 - =?= / =STatus= / =Variables= listings: cador commands have no text-output

@@ -102,6 +102,10 @@ probe-qdim.lsp                cad-probe-run-qdim-probes
 # DIM: the general dimensioning command's per-object sub-keyword flow (line
 # orientation; circle / arc Radius / Diameter / Jogged / arc Length).
 probe-dim.lsp                 cad-probe-run-dim-probes
+# DIMOVERRIDE auto-capture: does drawing a dimension whose DIM* vars differ from
+# its current saved style record the diff as ACAD DSTYLE XData, and with what
+# structure? Settles the premise of clautolisp 2.5.272 (deferred-dimstyle-command).
+probe-dimoverride-capture.lsp cad-probe-run-dimoverride-capture-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes
