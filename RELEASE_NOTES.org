@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.168 / alfe 2.6.168 /
-read-autolisp 2.6.168). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.169 / alfe 2.6.169 /
+read-autolisp 2.6.169). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1237,6 +1237,15 @@ missing in the detail and section view styles). New under the AutoCAD dialects: 
 ENTMAKE fills in for a MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE, PLOTSETTINGS, FIELD or SECTIONOBJECT made from some of
 them are AutoCAD's. In every dialect, what FILLET and CHAMFER make of two entities with different properties takes the
 current ones, or on AutoCAD some of the second entity's.
+
+*2.6.169*: AutoCAD 2022 keeps the images and wipeouts of the DXF files that clautolisp writes; before, it left them out
+without a word, because the file had no CLASS for them. Hatches follow: an associative hatch is among the reactors of the
+objects around it, its loops are made again after a command that changed one of them, and the copy of a hatch follows the copies
+of its objects; moved or copied without them, it is not associative any more, as on both products. ENTMOD and the ActiveX
+properties do not make it follow, there neither. -HATCH takes lines, arcs, open polylines and parts of ellipses that meet for
+one boundary, and writes its loops in the direction and with the kinds of each product; a solid one has AutoCAD's groups 450 to
+470 under the AutoCAD dialects. MIRROR that deletes the source moves the entity itself, whose name stays. New under the
+AutoCAD dialects: the command -MLEDIT. CHPROP, CHANGE, STRETCH and REVERSE tell the reactors what they changed.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

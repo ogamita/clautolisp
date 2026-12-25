@@ -10,12 +10,16 @@
 
 (defun %cmd-oops (host tokens)
   "OOPS: bring back what the last ERASE, -BLOCK or -WBLOCK took away."
-  (dolist (handle (cador-oops-handles host) tokens)
-    (let ((entity (clautolisp.drawing:find-entity (cador-active-drawing host) handle :include-deleted t)))
-      (when (and entity (entity-handle-deleted-p entity))
-        (if (member (entity-handle-kind entity) '(:attrib :vertex :seqend))
-            (setf (entity-handle-deleted-p entity) nil)
-            (%set-entity-erased entity nil))))))
+  (let ((back '()))
+    (dolist (handle (cador-oops-handles host))
+      (let ((entity (clautolisp.drawing:find-entity (cador-active-drawing host) handle :include-deleted t)))
+        (when (and entity (entity-handle-deleted-p entity))
+          (cond ((member (entity-handle-kind entity) '(:attrib :vertex :seqend))
+                 (setf (entity-handle-deleted-p entity) nil))
+                (t (%set-entity-erased entity nil)
+                   (push entity back))))))
+    (funcall '%hatches-after-oops host (nreverse back)))
+  tokens)
 
 ;;; --- -WBLOCK -------------------------------------------------------------------------------------------
 

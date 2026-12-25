@@ -301,10 +301,11 @@
                                           (assoc (car pair) (rest (%layout-groups (layout-entity copy)))))
                           collect (if kept (cons (car kept) (cdr kept)) (copy-tree pair))))))
     (unless (%command-bricscad-p) (%put-layout-at host copy place))
-    (funcall '%clip-copies host
-             (loop for handle in (%block-entity-handles host (layout-block source))
-                   for entity = (cador-find-entity-by-handle host handle)
-                   collect (cons entity (%clone-entity-with-run host entity :signal nil :block (layout-block copy)))))
+    (let ((copies (loop for handle in (%block-entity-handles host (layout-block source))
+                        for entity = (cador-find-entity-by-handle host handle)
+                        collect (cons entity (%clone-entity-with-run host entity :signal nil :block (layout-block copy))))))
+      (funcall '%clip-copies host copies)
+      (funcall '%hatch-copies host copies))
     (unless (%command-bricscad-p) (funcall '%never-shown host (layout-block copy)))
     copy))
 

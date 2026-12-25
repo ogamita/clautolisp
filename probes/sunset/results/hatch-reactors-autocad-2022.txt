@@ -1,0 +1,12 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+a circle => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+a second hatch => (("HATCH" "HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the first hatch erased => (("erased" "HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+and back => (("HATCH" "HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the circle erased => nil hatch ((71 . 1) (97 . 1) ("erased")) nil
+copied ("CIRCLE" "HATCH")
+   HATCH nil ((71 . 1) (97 . 1) ("CIRCLE"))
+   CIRCLE ("HATCH") 
+after the copy => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the circle alone copied => (("HATCH") nil) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the hatch alone copied => (("HATCH")) hatch ((71 . 0) (97 . 0) nil) nil

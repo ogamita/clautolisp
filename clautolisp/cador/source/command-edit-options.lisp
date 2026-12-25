@@ -142,7 +142,7 @@ several copies on a line. AutoCAD has no mOde in a COMMAND."
               (t (return))))
       (let ((base (%command-token-point (first tokens))))
         (flet ((copy (vector)
-                 (loop for entity in entities
+                 (loop for entity in (funcall '%hatches-first entities)
                        collect (%copy-moved host entity (apply #'%translation vector) :in-command t))))
           (cond
             ((or (%command-option-p (first tokens) "d" "displacement") (and base (equal (second tokens) "")))

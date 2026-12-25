@@ -363,6 +363,7 @@ NIL when it is closed. NIL for a kind that makes no boundary here."
                         (list (cons 97 0))))))
       (setf (cdr count) (1+ (cdr count))
             (entity-handle-data hatch) (append (ldiff data tail) loop-groups tail))
+      (funcall '%associate host hatch)
       (%note-entity-modified hatch)
       nil)))
 

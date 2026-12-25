@@ -528,6 +528,18 @@ space."
       ;; written again, the file has the same objects
       (is (equal (mapcar #'cdar (%file-objects d)) (mapcar #'cdar (%file-objects restored)))))))
 
+;;; Without its CLASS AutoCAD 2022 leaves an image or a wipeout out of the drawing (2026-12-25).
+(test classes-of-images-and-wipeouts-are-in-a-dxf-file
+  (let ((d (make-drawing :version :ac1027)))
+    (dolist (type '("IMAGE" "WIPEOUT" "WIPEOUT" "LINE" "MULTILEADER"))
+      (add-entity d (list (cons 0 type) (cons 10 (list 0d0 0d0 0d0)))))
+    (let ((classes (%objects-of-type "CLASS" (%file-objects d))))
+      (is (equal '(("IMAGE" "AcDbRasterImage" "ISM" "1" "1") ("MULTILEADER" "AcDbMLeader" "ACDB_MLEADER_CLASS" "1" "1")
+                   ("WIPEOUT" "AcDbWipeout" "WipeOut" "2" "1"))
+                 (sort (loop for class in classes
+                             collect (mapcar (lambda (code) (cdr (assoc code class))) '(1 2 3 91 281)))
+                       #'string< :key #'first))))))
+
 ;;; --- version output (drawing-codec-version-output.issue) ----------
 ;;; The writers honour the requested version: it becomes the file's
 ;;; $ACADVER, which a round-trip reads back into drawing-version.
@@ -1317,7 +1329,8 @@ back, and the file."
                  (remove 53 hatch :key #'car :test-not #'eql) '(0.5d0 1.0d0))))
     (is (= 1 (count "AcDbTextObjectContextData" lines :test #'string=)))
     (is (= 1 (count "AcDbHatchScaleContextData" lines :test #'string=)))
-    (is (= 2 (count "CLASS" lines :test #'string=)))
+    ;; and that of the dictionary of plot styles
+    (is (= 3 (count "CLASS" lines :test #'string=)))
     (let ((from (member "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" (rest (member "OBJECTS" lines :test #'string=)) :test #'string=)))
       (is (not (member "30" (subseq from 0 (min 24 (length from))) :test #'string=))))))
 

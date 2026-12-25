@@ -561,6 +561,7 @@ subentities) about the base point, in radians about +Z."
   "Copy(): duplicate ENTITY (and its subentity run) in place; return
 the new VLA-object."
   (let ((new (%clone-entity-with-run host entity)))
+    (funcall '%hatch-copied-alone host entity new)
     (host-vlax-ename->vla-object host (handle->ename host
                                                      (entity-handle-id new)))))
 

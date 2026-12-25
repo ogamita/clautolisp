@@ -570,8 +570,10 @@ one of several scales. The COMMAND EXPLODE does, and leaves what is by block so.
                          for part = (cador-find-entity-by-handle host handle)
                          when part collect part)))
         (unless (or similar command (%bricscad-p)) (return-from %explode-insert '()))
-        (loop for part in parts
-              collect (%exploded-part host entity part motion similar command))))))
+        (let ((new (loop for part in parts
+                         collect (%exploded-part host entity part motion similar command))))
+          (funcall '%hatch-copies host (mapcar #'cons parts new))
+          new)))))
 
 (defun %exploded-part (host insert part motion similar &optional command)
   (let* ((squeezed (and (not similar)

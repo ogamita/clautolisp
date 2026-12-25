@@ -171,8 +171,9 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
 - the rest of REVCLOUD: Modify; Calligraphy, whose widths are not measured; what the xdata say on AutoCAD; the length of an
   arc on AutoCAD while REVCLOUDAPPROXARCLEN is 0, which depends on the view;
 - -COPYTOLAYER is written from the documentation;
-- -MLEDIT, of AutoCAD only: measured for the style STANDARD (=probe-mledit.lsp=), not written. 3DALIGN and BLEND are done
-  in 2.6.168 (=probe-align-and-blend.lsp=, =-2.lsp=, =probe-align-3.lsp=); a BLEND out of any plane has no group 210 there,
+- -MLEDIT is done in 2.6.169 (=probe-mledit.lsp= and =-2.lsp=), but Cut Single, Cut All and Weld All are from the
+  documentation: AutoCAD without a window changes nothing with them. For Closed Cross beyond the end of a segment AutoCAD writes
+  odd places on the last corner, which are not followed. 3DALIGN and BLEND are done in 2.6.168 (=probe-align-and-blend.lsp=, =-2.lsp=, =probe-align-3.lsp=); a BLEND out of any plane has no group 210 there,
   here it has one;
 - the meshes: a closed polyline whose first segment is an arc, on AutoCAD; profiles that are splines or parts of an ellipse
   are cut at equal distances;

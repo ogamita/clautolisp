@@ -1161,6 +1161,10 @@ group when absent (the entmod convention)."
 (defvar *command-copies* '()
   "The (ENTITY . COPY) the running command made, the last first (command-group.lisp).")
 
+(defvar *command-erased* :none "The entities the running command erased, the last first; :NONE outside a command.")
+(defvar *command-clones* :none "The copies the running command made, for whatever; :NONE outside a command.")
+(defvar *command-moved-hatches* :none "The hatches the running command moved; :NONE outside a command.")
+
 (defvar *pending-modified-entities* :immediate
   "While a command runs, the entities it changed (each signalled once when
 it ends); :IMMEDIATE outside a command, where a change is signalled at
@@ -1269,6 +1273,7 @@ one ActiveX call are one change. Inside a command, the command does it."
 (defun %set-entity-erased (entity erased-p)
   "Erase ENTITY, or bring it back, and notify the reactors."
   (setf (entity-handle-deleted-p entity) erased-p)
+  (when (and erased-p (listp *command-erased*)) (pushnew entity *command-erased*))
   (%signal-entity-changed entity (if erased-p :erased :unerased)))
 
 (defun %note-entity-modified (entity)
@@ -1328,6 +1333,7 @@ A dimension gets a block of its own, and each one with an extension dictionary, 
       (funcall '%own-breaks host new))
     (when (and (eq :viewport (entity-handle-kind new)) (equalp block (entity-handle-block entity)))
       (funcall '%number-copied-viewport host new))
+    (when (listp *command-clones*) (push new *command-clones*))
     (when signal (%signal-entity-appended new entity))
     new))
 
@@ -2927,7 +2933,11 @@ in none of them, AutoCAD does not (probe-group-reactors.lsp)."
 (defun %note-new-group (host entity)
   "The entities of ENTITY, when it is a group, have it among their reactors."
   (when (eq :group (entity-handle-kind entity))
-    (funcall '%note-group-members host (entity-handle-id entity) '() (funcall '%members-of-group (entity-handle-data entity)))))
+    (funcall '%note-group-members host (entity-handle-id entity) '() (funcall '%members-of-group (entity-handle-data entity))))
+  (when (eq :hatch (entity-handle-kind entity))
+    (funcall '%report-entity-group "HATCH" "an associative hatch" "it is not among the reactors of its objects"
+             "it is among them")
+    (when (%bricscad-p) (funcall '%associate host entity))))
 
 (defmethod host-entmakex :around ((host cador) data)
   "An entity refused inside a block definition loses the definition: ENDBLK is
@@ -3460,6 +3470,7 @@ XData cell if any (see above)."
       (let ((now (setf (clautolisp.drawing:entity-deleted-status drawing handle)
                        (not (clautolisp.drawing:entity-deleted-status
                              drawing handle)))))
+        (when now (funcall '%hatch-after-entdel host entity))
         (%signal-entity-changed entity (if now :erased :unerased)))
       ename)))
 
