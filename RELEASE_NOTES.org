@@ -519,6 +519,16 @@ refactors with no user-visible effect do not require an entry.
   = 0), where before both were accepted but only consumed -- so =vlax= LineWeight and
   IsPlottable now reflect them. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
   (deferred-cadgui-app-shell-palettes).
+- *Associative linear / aligned / ordinate / angular dimensions* (2.5.286). The
+  point-picking dimension commands now associate too, by osnap back-resolution: an
+  extension origin, feature point or angular ray picked ON a model object (a line
+  endpoint, a circle / arc centre, an arc endpoint) is remembered, and =DIMREGEN=
+  re-derives it from the live object -- move the object and the dimension's measurement
+  follows. Completes the associative-dimension families begun with radius / diameter
+  (2.5.284) and arc-length (2.5.285). A point picked in free space, or snapped to a
+  geometry with no back-resolution role yet (an intersection vertex), stays on its stored
+  defpoint (the non-associative fallback). Part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-dimension-associativity).
 - *Associative arc-length dimensions* (2.5.285). A =DIMARC= created with =DIMASSOC= 2 now
   tracks the arc it measures, and =DIMREGEN= recomputes the length and block from the LIVE
   arc: widen or move the arc and the dimension follows. Same session-scoped association as

@@ -1852,6 +1852,60 @@ the extension-line origins' x (the paired stations)."
         (is (< (abs (- 20.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
         (is (pt~ (clautolisp.cador::%entity-group-value dim 10) 10.0d0 3.0d0))))))
 
+(test command-dimregen-recomputes-a-linear-dimension-from-live-endpoints
+  ;; Osnap back-resolution associativity (deferred-cadgui-dimension-associativity): a
+  ;; DIMLINEAR whose extension origins were picked ON a line's two endpoints tracks that
+  ;; line. Move the line (not the dimension's own defpoints) and DIMREGEN re-derives the
+  ;; extension origins from the live line, recomputing the measurement: a 10-long line
+  ;; whose far end moves to (16,0) makes the dimension read 16.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((line (clautolisp.cador::cador-find-entity-by-handle
+                 mock (clautolisp.cador::ename->handle
+                       (clautolisp.autolisp-host:host-entlast mock) 'entmod mock))))
+      ;; the two picks coincide with the line's endpoints -> associated
+      (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+      (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+        (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        ;; move the live line's far endpoint to (16,0)
+        (clautolisp.cador::%entity-set-group line 11 (list 16.0d0 0.0d0 0.0d0))
+        (clautolisp.cador::%cmd-dimregen mock nil)
+        (is (< (abs (- 16.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))))))
+
+(test command-dimregen-recomputes-an-ordinate-dimension-from-a-live-feature
+  ;; Osnap back-resolution for ordinate: a DIMORDINATE whose feature point was picked on a
+  ;; circle's centre tracks that circle. Move the circle and DIMREGEN re-derives the feature
+  ;; from its live centre: an X-datum at centre (4,7) reads 4; move the centre to (9,7) -> 9.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "4,7" "2"))
+    (let ((circle (clautolisp.cador::cador-find-entity-by-handle
+                   mock (clautolisp.cador::ename->handle
+                         (clautolisp.autolisp-host:host-entlast mock) 'entmod mock))))
+      (clautolisp.autolisp-host:host-command mock '("._dimordinate" "4,7" "4,12"))  ; X-datum
+      (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+        (is (< (abs (- 4.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        (clautolisp.cador::%entity-set-group circle 10 (list 9.0d0 7.0d0 0.0d0))
+        (clautolisp.cador::%cmd-dimregen mock nil)
+        (is (< (abs (- 9.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))))))
+
+(test command-dimregen-recomputes-an-angular-dimension-from-live-rays
+  ;; Osnap back-resolution for 3-point angular: rays picked on two lines' endpoints (vertex
+  ;; at their shared start) track those lines. Two lines from the origin to (10,0) and (0,10)
+  ;; give a 90 degree angle; move the first line's far end to (10,10) and DIMREGEN recomputes
+  ;; the angle from the live rays -> 45 degrees.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.cador::cador-find-entity-by-handle
+               mock (clautolisp.cador::ename->handle
+                     (clautolisp.autolisp-host:host-entlast mock) 'entmod mock))))
+      (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "0,10" ""))
+      (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "10,0" "0,10" "5,5"))
+      (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+        (is (< (abs (- 90.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-3))
+        (clautolisp.cador::%entity-set-group l1 11 (list 10.0d0 10.0d0 0.0d0))  ; ray1 -> 45 deg
+        (clautolisp.cador::%cmd-dimregen mock nil)
+        (is (< (abs (- 45.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-3))))))
+
 (test command-dimregen-does-nothing-with-dimassoc-zero
   ;; DIMREGEN honours DIMASSOC: with DIMASSOC 0 (dimensions non-associative) it leaves
   ;; the stored measurement alone even after a defining point moves.

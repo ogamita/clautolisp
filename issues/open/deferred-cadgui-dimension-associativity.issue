@@ -76,7 +76,17 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
    (test command-dimregen-recomputes-an-arc-length-from-its-live-arc; its stored-defpoint
    test pins DIMASSOC 1). STILL OPEN on this item: (a) persist the
    association as a DWG =AcDbDimAssoc= object in the dimension's extension dictionary
-   (today's map is session-scoped) with the osnap reference / defpoint role; (b) extend
+   (today's map is session-scoped) with the osnap reference / defpoint role. (b) DONE in
+   2.5.286: the point-picking linear / aligned / ordinate / angular families associate by
+   osnap back-resolution -- at creation each picked point coincident with a model object's
+   definition point (line end, circle / arc centre, arc end) records (defpoint-group object
+   role); a pre-regen step (=%dim-apply-point-associativity=, called from =%regen-dimension=)
+   re-derives those defpoints from the live objects before the family regen recomputes.
+   Helpers =%dim-definition-points= / =%dim-eval-point-role= / =%dim-resolve-point= /
+   =%dim-associate-points=. Tests: command-dimregen-recomputes-a-linear-dimension-from-live-
+   endpoints, -an-ordinate-dimension-from-a-live-feature, -an-angular-dimension-from-live-rays.
+   LIMITATION: a point picked in free space, or an angular vertex snapped to an intersection
+   (no definition-point role yet), stays on its stored defpoint. (OLD (b), superseded: extend
    association to the point-picking linear / aligned / ordinate / angular families (each picks or
    could pick its defining objects); (c) automatic recompute on object move (a reactor /
    modified-notification hook) so the dimension updates without an explicit DIMREGEN.

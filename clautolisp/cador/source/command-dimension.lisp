@@ -467,15 +467,20 @@ cases of it. NIL keeps the automatic horizontal/vertical choice by placement."
           ;; a chain base's orientation from group 10 vs the extension-origin
           ;; midpoint, so the midpoint spelling is kept -- a representational
           ;; difference, not a geometry or measurement one.)
-          (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
-                                  (if aligned-p "AcDbAlignedDimension"
-                                      "AcDbRotatedDimension")
-                                  measurement ""
-                                  (if aligned-p
-                                      (list (cons 13 a1) (cons 14 a2))
-                                      (list (cons 13 a1) (cons 14 a2)
-                                            (cons 50 (mod (atan uy ux) pi))
-                                            (cons 52 0.0d0)))))))))
+          (let ((dim (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
+                                             (if aligned-p "AcDbAlignedDimension"
+                                                 "AcDbRotatedDimension")
+                                             measurement ""
+                                             (if aligned-p
+                                                 (list (cons 13 a1) (cons 14 a2))
+                                                 (list (cons 13 a1) (cons 14 a2)
+                                                       (cons 50 (mod (atan uy ux) pi))
+                                                       (cons 52 0.0d0))))))
+            ;; associate the two extension origins with whatever objects they were
+            ;; snapped to, so DIMREGEN re-derives them from the live geometry
+            (%dim-associate-points host dim (list (cons 13 a1) (cons 14 a2))
+                                   (if aligned-p :aligned :linear))
+            dim))))))
 
 (defun %cmd-dimlinear (host tokens)
   "DIMLINEAR: first extension-line origin, second extension-line origin, then the
@@ -542,13 +547,93 @@ nothing. Returns DIM-ENTITY."
 (defun %dim-associated-defining-entity (host dim-entity)
   "The first live defining entity recorded for DIM-ENTITY, or NIL when there is no
 association or the entity is gone / deleted. The hook true associativity uses to recompute
-a dimension from its live defining geometry."
+a dimension from its live defining geometry (the radius / diameter / arc families, which
+associate a whole object rather than per-defpoint)."
   (let* ((dh (%dim-entity-handle dim-entity))
          (assoc (and dh (gethash dh (cador-dimension-associations host)))))
     (when assoc
       (let* ((h (first (getf assoc :defining)))
              (e (and h (cador-find-entity-by-handle host h))))
         (and e (not (entity-handle-deleted-p e)) e)))))
+
+;;; Osnap back-resolution for the point-picking families (linear / aligned / ordinate /
+;;; angular). cador's point commands carry no osnap provenance, so a dimension's defining
+;;; point is associated by COINCIDENCE: at creation each picked point that lands on a model
+;;; object's definition point (a line end, a circle / arc centre, an arc end) records that
+;;; object + role; DIMREGEN re-derives the defpoint from the live object. A role is a
+;;; geometry cue re-evaluated the same way at creation and regen, so it tracks the object.
+
+(defun %dim-definition-points (entity)
+  "The (ROLE . 2D-POINT) definition points ENTITY offers for osnap back-resolution -- the
+geometry a dimension's extension origin is typically snapped to. LINE ends, CIRCLE / ARC
+centre, ARC ends, a POINT; NIL for anything else."
+  (case (entity-handle-kind entity)
+    (:line (let ((a (%entity-group-value entity 10)) (b (%entity-group-value entity 11)))
+             (append (and (consp a) (list (cons :line-start (%xy a))))
+                     (and (consp b) (list (cons :line-end (%xy b)))))))
+    (:circle (let ((c (%entity-group-value entity 10)))
+               (and (consp c) (list (cons :center (%xy c))))))
+    (:arc (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
+            (multiple-value-bind (a0 a1) (%entity-arc-angles entity)
+              (when center
+                (append (list (cons :center center))
+                        (and a0 (list (cons :arc-start
+                                            (%v+ center (list (* radius (cos a0))
+                                                              (* radius (sin a0)))))
+                                      (cons :arc-end
+                                            (%v+ center (list (* radius (cos a1))
+                                                              (* radius (sin a1))))))))))) )
+    (:point (let ((p (%entity-group-value entity 10)))
+              (and (consp p) (list (cons :point (%xy p))))))
+    (t nil)))
+
+(defun %dim-eval-point-role (host handle role)
+  "The current 2D point of definition ROLE on the live object HANDLE, or NIL when the object
+is gone / deleted / no longer offers that role. Inverse of %dim-definition-points."
+  (let ((e (and handle (cador-find-entity-by-handle host handle))))
+    (when (and e (not (entity-handle-deleted-p e)))
+      (cdr (assoc role (%dim-definition-points e))))))
+
+(defun %dim-resolve-point (host point &optional (tol 1.0d-6))
+  "Resolve 2D POINT to (values HANDLE ROLE): a model object offering a definition point
+coincident with POINT within TOL, nearest wins. NIL when none -- the point was free, so the
+dimension is not associated at that defpoint."
+  (let ((best nil) (best-d nil) (best-role nil))
+    (dolist (e (%selectable-entities host))
+      (dolist (rp (%dim-definition-points e))
+        (let ((d (%vlen (%v- point (cdr rp)))))
+          (when (and (< d tol) (or (null best-d) (< d best-d)))
+            (setf best (%dim-entity-handle e) best-d d best-role (car rp))))))
+    (when best (values best best-role))))
+
+(defun %dim-associate-points (host dim-entity group-points kind)
+  "Record per-defpoint osnap associations for a point-picking dimension DIM-ENTITY:
+GROUP-POINTS is ((DEFPOINT-GROUP . 2D-POINT) ...); each point that resolves to a coincident
+model object (%dim-resolve-point) is stored as (GROUP HANDLE ROLE). Recorded only when
+DIMASSOC = 2 and at least one point resolved. Returns DIM-ENTITY."
+  (let ((assoc (let ((v (%sysvar-value host "DIMASSOC" 2))) (if (realp v) v 2))))
+    (when (and dim-entity (>= assoc 2))
+      (let ((dh (%dim-entity-handle dim-entity)) (refs '()))
+        (dolist (gp group-points)
+          (multiple-value-bind (handle role) (%dim-resolve-point host (cdr gp))
+            (when handle (push (list (car gp) handle role) refs))))
+        (when (and dh refs)
+          (setf (gethash dh (cador-dimension-associations host))
+                (list :kind kind :point-refs (nreverse refs)))))))
+  dim-entity)
+
+(defun %dim-apply-point-associativity (host entity)
+  "Pre-regen step for a point-picking dimension: override each associated stored defpoint
+with the point re-derived from its live defining object (osnap back-resolution), so the
+measurement follows the moved geometry. A ref whose object is gone / deleted leaves the
+stored defpoint untouched (the non-associative fallback). No-op when ENTITY carries no
+:point-refs (the radius / diameter / arc families associate differently). Returns ENTITY."
+  (let ((assoc (gethash (%dim-entity-handle entity) (cador-dimension-associations host))))
+    (dolist (ref (getf assoc :point-refs))
+      (destructuring-bind (group handle role) ref
+        (let ((p (%dim-eval-point-role host handle role)))
+          (when p (%entity-set-group entity group (list (first p) (second p) 0.0d0))))))
+    entity))
 
 (defun %radial-dimension-members (host center radius leader diameter-p text)
   "The block members + entity defining data of a radius (DIAMETER-P nil) / diameter (t)
@@ -853,9 +938,15 @@ through LOC (all 2D). Returns the DIMENSION ename."
     (let ((block (%make-dimension-block host members)))
       ;; DXF 3-point angular: group 10 the dimension-arc location (LOC), 13/14
       ;; the ray endpoints, 15 the angle vertex.
-      (%make-dimension-entity host block loc tpos 5
-                              "AcDb3PointAngularDimension" deg ""
-                              (list (cons 13 p1) (cons 14 p2) (cons 15 v))))))
+      (let ((dim (%make-dimension-entity host block loc tpos 5
+                                         "AcDb3PointAngularDimension" deg ""
+                                         (list (cons 13 p1) (cons 14 p2) (cons 15 v)))))
+        ;; associate the vertex and the two ray endpoints with the objects they were
+        ;; snapped to (an endpoint / centre; an intersection vertex has no definition-point
+        ;; role, so it stays on the stored defpoint)
+        (%dim-associate-points host dim (list (cons 13 p1) (cons 14 p2) (cons 15 v))
+                               :angular)
+        dim))))
 
 (defun %cmd-dimangular (host tokens)
   "DIMANGULAR (3-point): vertex, first ray endpoint, second ray endpoint, then the
@@ -903,9 +994,12 @@ ename."
           ;; or the QDIM datumPoint when one was set -- the world origin by default,
           ;; as cador has no separate UCS), group 13 the feature location, group 14
           ;; the leader endpoint.
-          (%make-dimension-entity host block origin leader type
-                                  "AcDbOrdinateDimension" measurement ""
-                                  (list (cons 13 feature) (cons 14 leader))))))))
+          (let ((dim (%make-dimension-entity host block origin leader type
+                                             "AcDbOrdinateDimension" measurement ""
+                                             (list (cons 13 feature) (cons 14 leader)))))
+            ;; associate the feature point with the object it was snapped to
+            (%dim-associate-points host dim (list (cons 13 feature)) :ordinate)
+            dim))))))
 
 (defun %cmd-dimordinate (host tokens)
   "DIMORDINATE: feature point, then leader endpoint -> an ordinate DIMENSION of the
@@ -2823,6 +2917,10 @@ unchanged -- its leader / jog definition points are deliberately not stored (to 
 picking a vendor side on group 14), so it is not regenerable. Returns ENTITY when
 regenerated, else NIL."
   (when (eq (entity-handle-kind entity) :dimension)
+    ;; point-picking families (linear / aligned / ordinate / angular): re-derive the
+    ;; associated stored defpoints from their live objects before recomputing. No-op for
+    ;; the radius / diameter / arc families (they override inside their own regen).
+    (%dim-apply-point-associativity host entity)
     (let ((type (logand (or (%entity-group-value entity 70) 0) 7)))
       (case type
         ((0 1) (%regen-linear-dimension host entity))
