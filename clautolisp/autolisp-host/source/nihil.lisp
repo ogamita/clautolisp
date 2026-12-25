@@ -263,6 +263,16 @@ backend share this instance.")
 ;;; install above.
 (setf clautolisp.autolisp-runtime:*host-command-function* #'host-command)
 
+;;; So is how what is typed on the command line is cut into answers.
+(setf clautolisp.autolisp-runtime:*host-typed-input-function*
+      (lambda (host what name)
+        (and host
+             (ecase what
+               (:prompt (host-open-prompt host))
+               (:input-kind (host-command-input-kind host name))
+               (:ended (host-typed-input-ended host))
+               (:aliases (host-command-aliases host))))))
+
 ;;; cador-2 slice 2b: the runtime->host current-document lock-step. The
 ;;; runtime flips its current document (SET-RUNTIME-SESSION-CURRENT-DOCUMENT)
 ;;; and then calls *DOCUMENT-ACTIVATION-HOOK*; this host-agnostic hook makes

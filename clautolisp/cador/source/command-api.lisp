@@ -108,7 +108,8 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   (previous-ucss '())
   (previous-selection '())
   (layer-states '())
-  (wants-more nil))
+  (wants-more nil)
+  (wants-line nil))     ; a text, with its spaces
 
 (defun %note-input-end (token)
   "Whether TOKEN is the end of the input; the command wants more then."
@@ -136,6 +137,11 @@ that name; NIL otherwise."
   (when (and (not (%note-input-end token)) (stringp token))
     (push token *options-taken*)
     token))
+
+(defun %line-token (token)
+  "%TEXT-TOKEN at a prompt that takes a whole line."
+  (when (and (eq token +input-end+) *command-run*) (setf (run-wants-line *command-run*) t))
+  (%text-token token))
 
 (defparameter *commands-of-one-call*
   '("NEW" "OPEN" "CLOSE" "CLOSEALL" "QSAVE" "SAVE" "SAVEAS" "LOAD" "MENULOAD" "CUILOAD" "U" "REDO")
@@ -668,7 +674,7 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
   (let ((*text-second-point* nil))
     (multiple-value-bind (place tokens) (%text-place host tokens)
       (cond ((null place) tokens)
-            ((or (null tokens) (%note-input-end (first tokens))) tokens)
+            ((or (null tokens) (and (not (%line-token (first tokens))) (%note-input-end (first tokens)))) tokens)
             (t (when (%text-token (first tokens))
                  (%place-text host place (list (cons 0 "TEXT") (cons 1 (pop tokens))) 73))
                tokens)))))
@@ -687,8 +693,9 @@ which AFLAGS keeps; the tag; the prompt, unless it is constant; the value; the p
                    (pop tokens)
                    (when bit (setf modes (logxor modes bit))))))))
     (host-setvar host "AFLAGS" modes)
-    (flet ((ask () (if (%text-token (first tokens)) (pop tokens) (return-from %cmd-attdef tokens))))
-      (let ((tag (loop for tag = (ask) unless (string= tag "") return (string-upcase tag))))
+    (flet ((ask (&optional (reader #'%line-token))
+             (if (funcall reader (first tokens)) (pop tokens) (return-from %cmd-attdef tokens))))
+      (let ((tag (loop for tag = (ask #'%text-token) unless (string= tag "") return (string-upcase tag))))
         (unless (logtest 2 modes)
           (setf prompt (ask))
           (when (and (string= prompt "") (%command-bricscad-p)) (setf prompt tag)))
@@ -1492,7 +1499,7 @@ and one column are an insert without any. (BricsCAD V26, probe-more-commands-6.l
                                    for flags = (or (%entity-group-value attdef 70) 0)
                                    collect (and attreq
                                                 (not (logtest 8 flags))
-                                                (%text-token (first tokens))
+                                                (%line-token (first tokens))
                                                 (not (%explicit-command-token-p
                                                       (first tokens)))
                                                 (let ((answer (pop tokens)))

@@ -107,12 +107,17 @@ Measured with =probes/sunset/probe-more-commands-17.lsp=, =-18.lsp= and =-19.lsp
 AutoCAD 2022, BricsCAD V25 and V27. So does =probe-dimension-style-records.lsp=, which shows that
 -DIMSTYLE Save draws them again too.
 
+* Done in 2.6.148
+
+- SCRIPT and RSCRIPT (=command-script.lisp=); the typed input of SendCommand is read in the same way.
+
+Measured with =probes/sunset/probe-more-commands-19.lsp=, =-20.lsp= and =-21.lsp= on BricsCAD V26 (macOS) only.
+
 * What remains
 
-- SCRIPT and RSCRIPT. Measured on V26 (=-19.lsp=): the script begins when the LISP that called COMMAND has ended, and the
-  rest of the file being loaded runs first; its lines are read as at the command line (a space ends an input, =;= begins a
-  comment, LISP expressions are evaluated); CMDACTIVE is 5 in a command there. It needs a hook at the end of the outermost
-  LISP in each program: the command line, cadtui and cadgui;
+- SCRIPT: V26 stops the script at a =;= in the middle of a line; here it is taken as a word. What it does with a file that is
+  not there, with a =nil= as an answer, and with a name that has spaces (-LAYER) is not measured; DELAY does not wait, and a
+  RETURN without an open command does not repeat the last one. CMDACTIVE has the bit 4 as soon as SCRIPT was called;
 - UNDEFINE: whether an undefined command stays so in the other drawings and in the next session is not measured;
 
 - SELECTSIMILAR: its Settings; what the bits 4 to 64 of SELECTSIMILARMODE compare is from the documentation;

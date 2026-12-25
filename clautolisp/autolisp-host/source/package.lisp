@@ -112,6 +112,9 @@
    #:host-prompt
    #:host-initget
    #:host-getstring
+   #:host-open-prompt
+   #:host-typed-input-ended
+   #:host-command-input-kind
    #:host-getint
    #:host-getreal
    #:host-getpoint

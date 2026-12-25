@@ -100,16 +100,18 @@ get* call would have read: RETURN as \"\", a number or point as text."
              (format nil "~{~A~^ ~}" (mapcar #'num token)))
             (t (princ-to-string token))))))
 
-(defun read-prompt-line (host)
+(defun read-prompt-line (host &key line)
   "Read one line from HOST's prompt-stream, returning the line as a CL string or
 :eof on end of stream / when no input was configured. At a real park point -- an
 interactive stream with no input available yet -- yield to the scheduler driver
 (slice 3f); a scripted/batch string stream never blocks, so it is read
 synchronously exactly as before."
-  (let ((stream (cador-prompt-stream host)))
+  (let ((stream (cador-prompt-stream host)) (typed nil))
     (cond
       ;; A LISP command run by COMMAND reads the rest of COMMAND's input first.
       ((cador-pending-input host) (%pending-input-line host))
+      ;; one that a script runs, what follows in the script; LINE: with its spaces
+      ((setf typed (clautolisp.autolisp-runtime:command-line-answer :line line)) typed)
       ((null stream) :eof)
       (t
        ;; The answer goes to the log after its prompt, as on AutoCAD and
@@ -253,11 +255,10 @@ running totals are combined at the end."
   nil)
 
 (defmethod host-getstring ((host cador) prompt &key controls)
-  (declare (ignore controls))
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (read-prompt-line host :line (getf controls :read-spaces))))
       (cond
         ((eq line :eof) nil)
         (t (clautolisp.autolisp-runtime:make-autolisp-string line))))))

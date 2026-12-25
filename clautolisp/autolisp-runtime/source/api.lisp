@@ -5245,6 +5245,37 @@ on a CAD's command line they end the command, not the application."
                          (remove-if (lambda (c) (member (char-code c) '(3 27))) text))))
     text))
 
+(defun replace-command-line-input (text &optional (context (current-evaluation-context)))
+  "Type TEXT in the place of what is typed and has not run yet: a script (SCRIPT)."
+  (let ((session (and context (evaluation-context-session context))))
+    (when session
+      (setf (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input session) ""))
+    (queue-command-line-input text context)))
+
+(defvar *host-typed-input-function* nil
+  "A function of a host, :PROMPT, :INPUT-KIND, :ALIASES or :ENDED, and the name of a command: what
+HOST-OPEN-PROMPT, HOST-COMMAND-INPUT-KIND, HOST-COMMAND-ALIASES and HOST-TYPED-INPUT-ENDED say.
+Set by the host module.")
+
+(defvar *typed-answers-p* nil
+  "True while something typed on the command line runs: what it asks for is typed after it.")
+
+(defun command-line-answer (&key line (context (current-evaluation-context)))
+  "The next word typed on the command line, or with LINE the rest of its line, when what was
+typed before it asks for an answer; NIL when there is none."
+  (let ((session (and *typed-answers-p* context (evaluation-context-session context))))
+    (when session
+      (symbol-macrolet
+          ((input (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input
+                   session)))
+        (let ((end (position-if (if line
+                                    (lambda (char) (member char '(#\Newline #\Return)))
+                                    #'%input-separator-p)
+                                input)))
+          (when end
+            (prog1 (subseq input 0 end)
+              (setf input (subseq input (1+ end))))))))))
+
 (defun %input-separator-p (char)
   (member char '(#\Space #\Tab #\Newline #\Return)))
 
@@ -5256,65 +5287,69 @@ complete."
           for c = (char text i)
           do (cond (string-p (case c (#\\ (incf i)) (#\" (setf string-p nil))))
                    ((char= c #\") (setf string-p t))
+                   ((char= c #\;) (setf i (or (position #\Newline text :start i) (length text))))
                    ((char= c #\() (incf depth))
                    ((char= c #\)) (decf depth)
                     (when (zerop depth) (return (1+ i))))))))
 
-(defun %next-command-line-input (text lisp-command-p)
+(defun %next-command-line-input (text prompt starts-p)
   "The next thing to run in TEXT: (values KIND WHAT REST), KIND :EXPRESSION with its text,
-:TOKENS with a command and its answers -- strings, or (:EXPRESSION . TEXT) --, or NIL when
-nothing is complete. LISP-COMMAND-P tells of a name that it is a C: function, which takes
-no answers."
-  (let ((start (position-if-not #'%input-separator-p text))
+:NAME with the name of a LISP command, :TOKENS with a command and its answers, or NIL when
+nothing is complete. PROMPT is that of the open command (HOST-OPEN-PROMPT). STARTS-P gives,
+of a word at the start of a line, :LISP for a LISP command, :ONE for a command that is to be
+given one word at a time, :SCRIPT for one whose answer is the last of its input, or NIL."
+  (let ((start (if prompt 0 (position-if-not #'%input-separator-p text)))
         (length (length text)))
-    (cond
-      ((null start) (values nil nil ""))
-      ((char= #\( (char text start))
-       (let ((end (%expression-end text start)))
-         (if (and end (< end length))
-             (values :expression (subseq text start end) (subseq text (1+ end)))
-             (values nil nil (subseq text start)))))
-      (t
-       (let ((tokens '()) (position start))
-         (loop
-           (when (= position length)
-             (return (values :tokens (nreverse tokens) "")))
-           (let* ((expression-p (char= #\( (char text position)))
-                  (end (if expression-p
-                           (let ((end (%expression-end text position)))
-                             (and end (< end length) end))
-                           (position-if #'%input-separator-p text :start position))))
-             ;; an answer nothing ends: wait for the rest
-             (when (null end) (return (values nil nil (subseq text start))))
-             ;; after an empty answer or a line's end, an expression is a new input
-             (when (and expression-p tokens
-                        (or (equal "" (first tokens))
-                            (member (char text (1- position)) '(#\Newline #\Return))))
+    (flet ((word-end (from) (position-if #'%input-separator-p text :start from))
+           (line-end (from)
+             (position-if (lambda (char) (member char '(#\Newline #\Return))) text :start from)))
+      (cond
+        ((or (null start) (= start length)) (values nil nil ""))
+        ((eq prompt :line)
+         (let ((end (line-end start)))
+           (if end
+               (values :tokens (list (subseq text start end)) (subseq text (1+ end)))
+               (values nil nil text))))
+        ((char= #\( (char text start))
+         (let ((end (%expression-end text start)))
+           (if (and end (< end length))
+               (values :expression (subseq text start end) (subseq text (1+ end)))
+               (values nil nil (subseq text start)))))
+        (t
+         (let ((tokens '()) (position start) (limit (and (eq prompt :word) 1)))
+           (loop
+             (when (or (= position length) (eql limit (length tokens)))
                (return (values :tokens (nreverse tokens) (subseq text position))))
-             (let ((token (subseq text position end)))
-               (push (if expression-p (cons :expression token) token) tokens)
-               (setf position (1+ end))
-               (when (and (null (rest tokens)) (funcall lisp-command-p token))
-                 (return (values :tokens (nreverse tokens) (subseq text position))))))))))))
-
-(defun %script-expression-value (text context)
-  "The value of the AutoLISP expression TEXT typed on the command line."
-  (autolisp-eval-progn
-   (read-runtime-from-string
-    text :options (derive-reader-options-for-dialect (current-evaluation-dialect context)
-                                                     :source-name "<command-line>"))
-   context))
+             ;; an expression is evaluated when what precedes it has run
+             (when (and tokens (char= #\( (char text position)))
+               (return (values :tokens (nreverse tokens) (subseq text position))))
+             (let ((end (word-end position)))
+               ;; an answer nothing ends: wait for the rest
+               (when (null end)
+                 (return (if tokens
+                             (values :tokens (nreverse tokens) (subseq text position))
+                             (values nil nil (subseq text position)))))
+               (let* ((word (subseq text position end))
+                      (starts (and (plusp (length word))
+                                   (or tokens (null prompt))
+                                   (or (null tokens)
+                                       (member (char text (1- position)) '(#\Newline #\Return)))
+                                   (funcall starts-p word))))
+                 (cond ((and starts tokens)
+                        (return (values :tokens (nreverse tokens) (subseq text position))))
+                       ((eq starts :lisp) (return (values :name word (subseq text (1+ end)))))
+                       ((eq starts :one) (setf limit 1))
+                       ((eq starts :script) (setf limit 2)))
+                 (push word tokens)
+                 (setf position (1+ end)))))))))))
 
 (defun %run-command-line-tokens (tokens context)
+  "Give the host TOKENS: strings, or one value as the answer to a prompt."
   (handler-case
       (%call-at-script-top-level
        (lambda ()
          (dispatch-autolisp-command
-          (mapcar (lambda (token)
-                    (if (consp token)
-                        (%script-expression-value (cdr token) context)
-                        (make-autolisp-string token)))
-                  tokens)
+          (mapcar (lambda (token) (if (stringp token) (make-autolisp-string token) token)) tokens)
           context)
          nil)
        context)
@@ -5323,27 +5358,48 @@ no answers."
       nil)))
 
 (defun run-command-line-input (&optional (context (current-evaluation-context)))
-  "At the top level: run the input SendCommand queued, and what that queues in turn.
-Each command or expression has the error handling of a script line. Returns NIL."
-  (let ((session (and context (evaluation-context-session context))))
+  "At the top level: run the input that SendCommand or SCRIPT queued, and what that queues in
+turn. The value of an expression answers the prompt of an open command. Each command or
+expression has the error handling of a script line. Returns NIL."
+  (let ((session (and context (evaluation-context-session context)))
+        (*typed-answers-p* t))
     (when session
       (symbol-macrolet
           ((input (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input
                    session)))
-        (flet ((lisp-command-p (name)
-                 (let ((symbol (find-autolisp-symbol
-                                (concatenate 'string "C:"
-                                             (string-upcase (string-left-trim "_." name))))))
-                   (and symbol (nth-value 1 (lookup-function symbol context))))))
+        (labels ((ask (what &optional name)
+                   (and *host-typed-input-function*
+                        (funcall *host-typed-input-function*
+                                 (current-evaluation-host context) what name)))
+                 (alias (name)
+                   (cdr (assoc name (ignore-errors (ask :aliases)) :test #'string-equal)))
+                 (starts (name)
+                   (let ((symbol (find-autolisp-symbol
+                                  (concatenate 'string "C:"
+                                               (string-upcase (string-left-trim "_." name))))))
+                     (if (and symbol (nth-value 1 (lookup-function symbol context)))
+                         :lisp
+                         (ask :input-kind (or (alias name) name))))))
           (loop
-            (multiple-value-bind (kind what rest)
-                (%next-command-line-input input #'lisp-command-p)
-              (setf input rest)
-              (unless kind (return))
-              (apply-pending-document-switch context)
-              (cond ((eq kind :expression) (run-autolisp-script-line what context))
-                    ((null (rest what)) (run-autolisp-script-line (first what) context))
-                    (t (%run-command-line-tokens what context))))))))
+            ;; a drawing that was closed or opened is the current one from here on
+            (when (plusp (length input)) (apply-pending-document-switch context))
+            (let ((prompt (ask :prompt)))
+              (multiple-value-bind (kind what rest)
+                  (%next-command-line-input input prompt #'starts)
+                (setf input rest)
+                (ecase kind
+                  ((nil) (ask :ended) (return))
+                  (:expression
+                   (let ((value (run-autolisp-script-line what context)))
+                     (when (and prompt value (not (typep value 'autolisp-symbol))
+                                (ask :prompt))
+                       (%run-command-line-tokens (list value) context))))
+                  (:name (run-autolisp-script-line what context))
+                  (:tokens
+                   (%run-command-line-tokens
+                    (let ((name (and (null prompt) (alias (first what)))))
+                      (if name (cons name (rest what)) what))
+                    context)))))))))
     nil))
 
 (defun eval-progn-form (arguments context)

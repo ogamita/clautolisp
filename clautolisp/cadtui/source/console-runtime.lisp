@@ -179,7 +179,9 @@ COMMAND does not (deferred-aliases-more-locales, 2026-12-21)."
   (let* ((sc (ui-context console))
          (evaluation-context (scheduled-context-context sc))
          (forms (read-runtime-from-string line :source-name "<cadtui-console>")))
-    (autolisp-eval-toplevel-progn forms evaluation-context)))
+    (prog1 (autolisp-eval-toplevel-progn forms evaluation-context)
+      ;; what SendCommand or SCRIPT typed meanwhile
+      (clautolisp.autolisp-runtime:run-command-line-input evaluation-context))))
 
 (defun %console-repl-step (console line)
   "Apply REPL rules 2/3 to one pass-through LINE on CONSOLE."
