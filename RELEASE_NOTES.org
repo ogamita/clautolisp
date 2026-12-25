@@ -299,6 +299,17 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *XBIND Dimstyle and the * bind-all option; xref dimension styles namespaced*
+  (2.5.297). XATTACH now namespaces a dimension's dimension style (group 3 on a
+  DIMENSION) the way it already namespaces layers / linetypes / text styles, and
+  =-XBIND Dimstyle xrefname|style= binds it into the drawing. =-XBIND <type> *=
+  binds every loaded dependent symbol of that type at once. See the -XBIND / -XREF
+  Command Entries. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  (deferred-cadgui-xrefs).
+- *Named dimension styles survive DXF / DWG save* (2.5.297). A dimension style
+  created with =DIMSTYLE Save= now carries the structural table-record groups a
+  DXF / DWG file needs, so it round-trips through save and reopen; previously such
+  a style was written without a record-start marker and was lost on reload.
 - *RENAME / PURGE Viewport* (2.5.277). =RENAME= and =PURGE= (and their =-= command-line
   forms) gain the =Viewport= type: RENAME re-keys a saved viewport configuration (in both
   the vport table and the configuration store), PURGE drops every saved configuration; the

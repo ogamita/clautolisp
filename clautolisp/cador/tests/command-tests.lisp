@@ -3646,6 +3646,86 @@ on the default layer 0, for the dependent-symbol namespacing test."
           (is (member bound layers :test #'string-equal))
           (is (not (member dep layers :test #'string-equal))))))))
 
+(defun %ct-write-external-dxf-with-two-layers (path)
+  "Write a drawing to PATH as DXF with circles on TWO named layers WALLS and DOORS plus
+one on layer 0, for the XBIND '*' bind-all test."
+  (let ((ext (make-cador)))
+    (clautolisp.autolisp-host:host-command ext '("._-layer" "_Make" "WALLS" ""))
+    (clautolisp.autolisp-host:host-command ext '("._circle" "3,4" "2"))   ; on WALLS
+    (clautolisp.autolisp-host:host-command ext '("._-layer" "_Make" "DOORS" ""))
+    (clautolisp.autolisp-host:host-command ext '("._circle" "6,6" "1"))   ; on DOORS
+    (clautolisp.autolisp-host:host-command ext '("._-layer" "_Set" "0" ""))
+    (clautolisp.autolisp-host:host-command ext '("._circle" "0,0" "1"))   ; on 0
+    (clautolisp.drawing:write-drawing
+     (clautolisp.cador::cador-active-drawing ext) path :format :dxf-ascii)))
+
+(test command-xbind-bind-all-binds-every-dependent-symbol-of-a-kind
+  ;; -XBIND LAyer * binds EVERY loaded dependent layer of the xref at once
+  ;; (%xref-bind-all-of-kind). Both xrefname|WALLS and xrefname|DOORS become bound records
+  ;; with the externally-dependent bit cleared, and the reserved layer 0 is untouched.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-two-layers p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep-walls (clautolisp.cador::%xref-dependent-name name "WALLS"))
+             (dep-doors (clautolisp.cador::%xref-dependent-name name "DOORS")))
+        ;; precondition: both dependent layers exist before the bind-all
+        (is (not (null (clautolisp.cador::cador-find-table-record mock :layer dep-walls))))
+        (is (not (null (clautolisp.cador::cador-find-table-record mock :layer dep-doors))))
+        (clautolisp.autolisp-host:host-command mock (list "._-xbind" "_LAyer" "*" ""))
+        ;; both dependent records are gone, bound to xrefname$0$symbol
+        (is (null (clautolisp.cador::cador-find-table-record mock :layer dep-walls)))
+        (is (null (clautolisp.cador::cador-find-table-record mock :layer dep-doors)))
+        (is (not (null (clautolisp.cador::cador-find-table-record
+                        mock :layer (format nil "~A$0$WALLS" name)))))
+        (is (not (null (clautolisp.cador::cador-find-table-record
+                        mock :layer (format nil "~A$0$DOORS" name)))))))))
+
+(defun %ct-write-external-dxf-with-dimstyle (path)
+  "Write a drawing to PATH as DXF with a DIMLINEAR drawn under a saved dimension style MYDIM,
+so the dimension carries group 3 = MYDIM and the drawing defines that :dimstyle record -- for
+the dimstyle dependent-symbol namespacing / XBIND test."
+  (let ((ext (make-cador)))
+    (clautolisp.autolisp-host:host-command ext '("._dimstyle" "_save" "MYDIM"))
+    (clautolisp.autolisp-host:host-command ext '("._dimlinear" "0,0" "10,0" "5,3"))
+    (clautolisp.drawing:write-drawing
+     (clautolisp.cador::cador-active-drawing ext) path :format :dxf-ascii)))
+
+(test command-xref-namespaces-and-xbinds-a-dependent-dimstyle
+  ;; The dimension-style dependent symbol (group 3 on a DIMENSION) is namespaced at XATTACH
+  ;; like layers / linetypes / styles: the spliced dimension's group 3 becomes xrefname|MYDIM
+  ;; and a dependent :dimstyle record is carried in; -XBIND Dimstyle then binds it.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-dimstyle p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep (clautolisp.cador::%xref-dependent-name name "MYDIM"))
+             (drawing (clautolisp.cador::cador-active-drawing mock))
+             (members (clautolisp.drawing:block-entities drawing name))
+             (styles (remove nil (mapcar (lambda (e)
+                                           (clautolisp.cador::%entity-group-value e 3))
+                                         members))))
+        ;; a spliced dimension member references the namespaced dimstyle
+        (is (member dep styles :test #'string-equal))
+        ;; the dependent :dimstyle record was carried in, externally dependent (bit 16)
+        (let ((rec (clautolisp.cador::cador-find-table-record mock :dimstyle dep)))
+          (is (not (null rec)))
+          (let ((flags (cdr (assoc 70 (clautolisp.drawing:table-record-dxf rec) :test #'eql))))
+            (is (and (integerp flags) (logtest flags 16)))))
+        ;; -XBIND Dimstyle binds it: bound record exists, dependent gone, member rewritten
+        (clautolisp.autolisp-host:host-command mock (list "._-xbind" "_Dimstyle" dep ""))
+        (let ((bound (format nil "~A$0$MYDIM" name)))
+          (is (not (null (clautolisp.cador::cador-find-table-record mock :dimstyle bound))))
+          (is (null (clautolisp.cador::cador-find-table-record mock :dimstyle dep)))
+          (let ((styles2 (remove nil (mapcar (lambda (e)
+                                               (clautolisp.cador::%entity-group-value e 3))
+                                             (clautolisp.drawing:block-entities drawing name)))))
+            (is (member bound styles2 :test #'string-equal))))))))
+
 (defun %ct-xref-member-count (mock name)
   "The number of (non-deleted) member entities of xref block NAME in MOCK."
   (length (clautolisp.drawing:block-entities

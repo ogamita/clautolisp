@@ -1530,8 +1530,16 @@ or replacing it) and set the DIMSTYLE sysvar to NAME. The scalar vars go under
 their DXF group codes (*dimstyle-var-codes*); each handle-reference var
 (*dimstyle-handle-ref-vars*) whose current name resolves to a record is stored
 as that record's HANDLE under codes 340-347, so the saved style remembers its
-text style / arrowheads / linetypes and entget shows them as enames. Returns NAME."
-  (let ((data (append
+text style / arrowheads / linetypes and entget shows them as enames. Returns NAME.
+
+The record opens with the structural DXF groups (0 . \"DIMSTYLE\") (2 . NAME)
+(70 . 0) a table record must carry, so the saved style round-trips through a DXF /
+DWG write and read (without them the writer emitted the record with no (0 . TYPE)
+start and the reader could not parse it back -- a named dimstyle was lost on save)."
+  (let ((data (list* (cons 0 "DIMSTYLE")
+                     (cons 2 name)
+                     (cons 70 0)
+               (append
                (loop for (var . code) in *dimstyle-var-codes*
                      for cell = (cador-sysvar host var)
                      when cell collect (cons code (sysvar-cell-value cell)))
@@ -1539,7 +1547,7 @@ text style / arrowheads / linetypes and entget shows them as enames. Returns NAM
                      for cell = (cador-sysvar host var)
                      for handle = (and cell (%dimstyle-ref-handle
                                              host kind (sysvar-cell-value cell)))
-                     when handle collect (cons code handle)))))
+                     when handle collect (cons code handle))))))
     (cador-add-table-record
      host (make-symbol-table-record :kind :dimstyle :name name :data data))
     (%set-current-dimstyle host name)

@@ -122,19 +122,45 @@ exists with bit 16 cleared, the dependent name is gone, and the member reference
 cador 116507 pass, 0 fail. RELEASE_NOTES + autolisp-spec (-XBIND Command Entry Availability /
 *** clautolisp, and the -XREF *** clautolisp note; spec 0.14.56) updated.
 
+* Progress -- dimstyle dependent symbols + XBIND bind-all (clautolisp 2.5.297, 2026-12-25)
+
+=command-xref.lisp=: a DIMENSION's dimension style (group 3) is now namespaced at XATTACH
+alongside layers / linetypes / text styles. Because group 3 is context-dependent (the
+dimstyle name on a DIMENSION, but continuation text on MTEXT / ATTDEF), it is handled by a
+dedicated =%xref-namespace-dimstyle= that rewrites group 3 ONLY when the entity's (0 . TYPE)
+is "DIMENSION"; the universal groups 8 / 6 / 7 stay in =*xref-dependent-symbol-groups*=.
+=-XBIND Dimstyle xrefname|style= binds it (=*xbind-symbol-kinds*= gained the "d" / "dimstyle"
+keyword, codes (3)). =-XBIND <type> *= binds every loaded dependent symbol of the named type
+at once: =%xref-dependent-records-of-kind= enumerates the =xrefname|symbol= records that
+still carry the externally-dependent bit (70 bit 16), =%xref-bind-all-of-kind= binds each.
+
+A prerequisite fidelity bug was fixed in the same change: =%dimstyle-save=
+(=command-dimension.lisp=) stored a style's record WITHOUT the structural DXF groups
+((0 . "DIMSTYLE") (2 . NAME) (70 . 0)), so the DXF writer emitted it with no record-start
+marker and the reader could not parse it back -- a named dimension style was silently LOST
+on a DXF / DWG save. The record now opens with those groups and round-trips. (Found while
+building the xref dimstyle test fixture; see also the DXF writer path in =drawing/dxf.lisp=.)
+
+Two cador tests: command-xref-namespaces-and-xbinds-a-dependent-dimstyle (the spliced
+dimension lands on =xrefname|MYDIM= with a dependent :dimstyle record, then -XBIND Dimstyle
+binds it) and command-xbind-bind-all-binds-every-dependent-symbol-of-a-kind (=-XBIND LAyer *=
+binds both WALLS and DOORS, layer 0 untouched). cador 116615 pass, 0 fail. RELEASE_NOTES +
+autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
+
 * Remaining (keeps this issue open)
 
-- =XBIND= Block (nested block names, group 2), Dimstyle (group 3), and the =*= bind-all
-  option -- the 2.5.280 command binds Layer / Linetype / Style only.
+- =XBIND= Block (nested block names, group 2) -- needs the recursive nested-block splice
+  first (copy the referenced block definition and its own members, namespacing them);
+  Layer / Linetype / Style (2.5.280), Dimstyle and =*= bind-all (2.5.297) are done.
 - Whole-xref =-XREF Bind= does not yet rename its dependent symbols (=xrefname|symbol= ->
   =xrefname$N$symbol=) the way per-symbol XBIND does; it leaves them under the dependent
   name.
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
-- Dimstyle (group 3, dimensions only) and nested-block (group 2) dependent-symbol
-  namespacing at XATTACH -- the 2.5.279 splice namespaces layers / linetypes / text styles
-  (the symbols an ordinary entity references); dimstyles and nested block names are
-  still spliced straight.
+- Nested-block (group 2) dependent-symbol namespacing at XATTACH -- the splice now
+  namespaces layers / linetypes / text styles (2.5.279) and a DIMENSION's dimstyle
+  (2.5.297); nested block names are still spliced straight (same recursive-splice gap as
+  XBIND Block above).
 - Overlay-vs-attach nesting semantics (an overlay is not carried when its host is itself
   xref'd); a resolution / notification model for missing files.
 

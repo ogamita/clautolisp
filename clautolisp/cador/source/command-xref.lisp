@@ -46,9 +46,14 @@ place."
 ;;; the Standard style) are SHARED with the host and merge, not namespaced.
 
 (defparameter *xref-dependent-symbol-groups*
-  ;; Entity group code -> symbol-table kind, for the dependent symbols that an
-  ;; ordinary entity references. Dimstyle (group 3, dimensions only) and nested
-  ;; block names (group 2) are NOT namespaced yet -- see the issue's Remaining.
+  ;; Entity group code -> symbol-table kind, for the dependent symbols that EVERY
+  ;; entity references the same way: layer (8), linetype (6), text style (7). These
+  ;; codes mean the same thing on every entity type. The dimension style (group 3)
+  ;; is handled SEPARATELY (%xref-namespace-dimstyle): group 3 is context-dependent
+  ;; -- the dimstyle name on a DIMENSION, but continuation text on MTEXT / ATTDEF --
+  ;; so it is namespaced only on a DIMENSION. Nested block names (group 2, on INSERT
+  ;; entities) are NOT namespaced yet: that needs a recursive copy of the referenced
+  ;; block definition and its own members -- see the issue's Remaining.
   '((8 . :layer) (6 . :ltype) (7 . :style)))
 
 (defun %xref-reserved-symbol-p (kind name)
@@ -100,18 +105,34 @@ invented."
                     host (make-symbol-table-record :kind kind :name dep :data data))))
                dep))))))
 
+(defun %xref-namespace-dimstyle (host external xref out)
+  "Namespace the dimension-style reference (group 3) of entity group-list OUT, but
+only when OUT is a DIMENSION -- group 3 is the dimstyle name there, yet means
+continuation text on MTEXT / ATTDEF, which must not be rewritten. OUT is modified in
+place. Returns OUT."
+  (let ((type (cdr (assoc 0 out :test #'eql))))
+    (when (and (stringp type) (string-equal type "DIMENSION"))
+      (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 3))) out)))
+        (when (and pair (stringp (cdr pair)))
+          (setf (cdr pair)
+                (%xref-ensure-dependent-symbol host external xref :dimstyle (cdr pair)))))))
+  out)
+
 (defun %xref-namespace-entity-data (host external xref data)
   "Return a copy of entity group-list DATA with its dependent-symbol references
-(layer 8, linetype 6, text style 7) rewritten to their xref-dependent spelling,
-ensuring the matching dependent records in HOST's tables
-(%xref-ensure-dependent-symbol)."
+rewritten to their xref-dependent spelling, ensuring the matching dependent records
+in HOST's tables (%xref-ensure-dependent-symbol). The universal references -- layer
+(8), linetype (6), text style (7) -- are rewritten on every entity; the dimension
+style (group 3) is rewritten only on a DIMENSION (%xref-namespace-dimstyle). A group
+absent from DATA is simply skipped."
   (let ((out (copy-tree data)))
-    (dolist (grp *xref-dependent-symbol-groups* out)
+    (dolist (grp *xref-dependent-symbol-groups*)
       (destructuring-bind (code . kind) grp
         (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) code))) out)))
           (when (and pair (stringp (cdr pair)))
             (setf (cdr pair)
-                  (%xref-ensure-dependent-symbol host external xref kind (cdr pair)))))))))
+                  (%xref-ensure-dependent-symbol host external xref kind (cdr pair)))))))
+    (%xref-namespace-dimstyle host external xref out)))
 
 (defun %splice-xref-members (host name external)
   "Copy EXTERNAL's model-space entities into block NAME of HOST's active drawing (world
@@ -235,11 +256,13 @@ already live in the host tables.)"
 
 (defparameter *xbind-symbol-kinds*
   ;; -XBIND symbol-type keyword (two spellings) -> table kind + the entity group
-  ;; codes that reference it. Block (nested block names, group 2) and Dimstyle
-  ;; (group 3) are not supported yet -- only the kinds the splice namespaces.
-  '(("la" "layer" :layer (8))
-    ("lt" "ltype" :ltype (6))
-    ("s"  "style" :style (7))))
+  ;; codes that reference it. These are exactly the kinds the splice namespaces
+  ;; (%xref-dependent-symbol-groups). Block (nested block names, group 2) is not
+  ;; supported yet -- it needs the recursive nested-block splice first.
+  '(("la" "layer"    :layer    (8))
+    ("lt" "ltype"    :ltype    (6))
+    ("s"  "style"    :style    (7))
+    ("d"  "dimstyle" :dimstyle (3))))
 
 (defun %xref-bound-name (host kind dep-name)
   "The bound spelling of a dependent symbol DEP-NAME (xrefname|symbol): xrefname$N$symbol
@@ -286,11 +309,34 @@ name, or NIL when NAME is not a loaded dependent record of KIND."
           (%xref-rewrite-symbol-references host codes name bound)
           bound)))))
 
+(defun %xref-dependent-records-of-kind (host kind)
+  "The names of every loaded xref-dependent record of table KIND in HOST -- those whose
+name carries a '|' (xrefname|symbol) and whose group-70 externally-dependent bit (16) is
+set. Sorted, so a bind-all is deterministic."
+  (let ((names '()))
+    (maphash (lambda (name rec)
+               (when (and (stringp name) (find #\| name)
+                          (logtest 16 (truncate
+                                       (%num (or (cdr (assoc 70 (symbol-table-record-data rec)
+                                                             :test #'eql))
+                                                 0)))))
+                 (push name names)))
+             (cador-table host kind))
+    (sort names #'string-lessp)))
+
+(defun %xref-bind-all-of-kind (host kind codes)
+  "Bind every loaded dependent symbol of table KIND (%xref-dependent-records-of-kind), the
+'*' bind-all option. Returns the number bound."
+  (let ((n 0))
+    (dolist (name (%xref-dependent-records-of-kind host kind) n)
+      (when (%xref-bind-symbol host kind codes name) (incf n)))))
+
 (defun %cmd-xbind (host tokens)
   "-XBIND / XBIND: bind individual dependent symbols of a loaded xref into the drawing.
-Reads (symbol-type keyword, dependent-symbol name) pairs -- type one of LAyer / LType /
-Style, name an xrefname|symbol -- until RETURN, binding each (%xref-bind-symbol). Block and
-Dimstyle binding are not yet supported (see command-xref.lisp header)."
+Reads (symbol-type keyword, name) pairs -- type one of LAyer / LType / Style / Dimstyle,
+name an xrefname|symbol or '*' -- until RETURN. '*' binds every loaded dependent symbol of
+that type (%xref-bind-all-of-kind); a specific name binds that one (%xref-bind-symbol).
+Block binding is not yet supported (see command-xref.lisp header)."
   (loop
     (let ((opt (first tokens)))
       (when (or (null opt) (equal opt ""))
@@ -306,7 +352,9 @@ Dimstyle binding are not yet supported (see command-xref.lisp header)."
               (let ((name (%plain-string-token (first tokens))))
                 (when (and name (plusp (length name)))
                   (pop tokens)
-                  (%xref-bind-symbol host kind codes name))))))))
+                  (if (string= name "*")
+                      (%xref-bind-all-of-kind host kind codes)
+                      (%xref-bind-symbol host kind codes name)))))))))
   nil)
 
 (defun %xref-attach (host path point xscale yscale rotation overlay-p)
