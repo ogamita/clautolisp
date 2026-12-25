@@ -6952,17 +6952,62 @@ representative call (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
   (dolist (form '("(dlg-sysvars)"
                   "(term_dialog)"
-                  "(dumpallproperties 'foo)"
-                  "(getpropertyvalue 'foo \"Color\")"
                   "(ispropertyreadonly 'foo \"Color\")"
                   "(ispropertyvalid 'foo \"Color\")"
-                  "(setpropertyvalue 'foo \"Color\" 1)"
                   "(lisp$install)"
                   "(lisp$enablefastcom t)"
                   "(bcad$disable-extended-error)"
                   "(bcad$licenselevels)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
+
+(test property-bag-common-entity-properties
+  "GETPROPERTYVALUE / SETPROPERTYVALUE / LISTALLPROPERTIES over the common
+entity properties, routed through the cador host
+(deferred-cadgui-app-shell-palettes). Reads the stored Layer and the
+BYLAYER / zero defaults; round-trips the table-independent Thickness and
+Color; a non-entity object or unsupported name yields nil, not an error."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (let* ((mock (clautolisp.cador:make-cador))
+         (session (clautolisp.autolisp-runtime:evaluation-context-session
+                   (clautolisp.autolisp-runtime:default-evaluation-context))))
+    (clautolisp.autolisp-runtime:set-runtime-session-host session mock)
+    (let* ((entmakex (autolisp-symbol-function (find-autolisp-symbol "ENTMAKEX")))
+           (getpv    (autolisp-symbol-function (find-autolisp-symbol "GETPROPERTYVALUE")))
+           (setpv    (autolisp-symbol-function (find-autolisp-symbol "SETPROPERTYVALUE")))
+           (listpv   (autolisp-symbol-function (find-autolisp-symbol "LISTALLPROPERTIES")))
+           (ename    (call-autolisp-function
+                      entmakex
+                      (list (cons 0 "LINE")
+                            (cons 8 "0")
+                            (cons 10 '(0.0d0 0.0d0 0.0d0))
+                            (cons 11 '(1.0d0 1.0d0 0.0d0))))))
+      (is (typep ename 'clautolisp.autolisp-runtime:autolisp-ename))
+      ;; Layer reads its stored value.
+      (let ((layer (call-autolisp-function getpv ename (make-autolisp-string "Layer"))))
+        (is (typep layer 'clautolisp.autolisp-runtime:autolisp-string))
+        (is (string= "0" (autolisp-string-value layer))))
+      ;; Group-absent defaults: Thickness 0.0, Color 256 (BYLAYER).
+      (is (eql 0.0d0 (call-autolisp-function getpv ename (make-autolisp-string "Thickness"))))
+      (is (eql 256 (call-autolisp-function getpv ename (make-autolisp-string "Color"))))
+      ;; SETPROPERTYVALUE then GETPROPERTYVALUE round-trips the scalar props.
+      (is (eql 2.5d0 (call-autolisp-function setpv ename (make-autolisp-string "Thickness") 2.5d0)))
+      (is (eql 2.5d0 (call-autolisp-function getpv ename (make-autolisp-string "Thickness"))))
+      (call-autolisp-function setpv ename (make-autolisp-string "Color") 1)
+      (is (eql 1 (call-autolisp-function getpv ename (make-autolisp-string "Color"))))
+      ;; LISTALLPROPERTIES lists the common property names as strings.
+      (let ((names (mapcar #'autolisp-string-value
+                           (call-autolisp-function listpv ename))))
+        (is (member "Layer" names :test #'string=))
+        (is (member "Thickness" names :test #'string=)))
+      ;; A non-entity object yields nil, never an error.
+      (is (null (call-autolisp-function getpv
+                                        (make-autolisp-string "notanentity")
+                                        (make-autolisp-string "Layer"))))
+      ;; An unsupported property name yields nil.
+      (is (null (call-autolisp-function getpv ename
+                                        (make-autolisp-string "Elevation")))))))
 
 (test misc-value-returning-builtins
   "DIMY_TILE returns 0 with no active dialog (the products do), 20 in one; EXPAND is the identity (NOT a

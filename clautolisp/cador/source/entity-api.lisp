@@ -1906,6 +1906,69 @@ RECORD."
            document :object :vlr-modified (list ename)))
         (entity->al-view host entity)))))
 
+;;; --- Entity property protocol: GETPROPERTYVALUE / SETPROPERTYVALUE / ... ----
+;;;
+;;; A clautolisp SUBSET of the AutoCAD/BricsCAD property protocol: the common
+;;; entity properties every graphical entity carries, each mapped to its DXF
+;;; group, a value KIND, and the effective default the vendors report when the
+;;; group is absent (BYLAYER colour 256, ByLayer lineweight -1, BYLAYER linetype,
+;;; linetype scale 1, no thickness). Geometry / type-specific properties (Radius,
+;;; Center, ...) are deferred -- deferred-cadgui-app-shell-palettes. Values pass
+;;; through HOST-ENTGET / HOST-ENTMOD in the AutoLISP representation (strings as
+;;; autolisp-string, numbers plain), so a present value is returned verbatim and
+;;; a string default is wrapped the way entget wraps.
+
+(defparameter *entity-property-table*
+  '(("Layer"         8   :string "0")
+    ("Linetype"      6   :string "BYLAYER")
+    ("LinetypeScale" 48  :real   1.0d0)
+    ("Color"         62  :int    256)
+    ("Lineweight"    370 :int    -1)
+    ("Thickness"     39  :real   0.0d0))
+  "NAME -> (DXF-GROUP KIND DEFAULT) for the common entity properties the property
+protocol exposes. Names compare case-insensitively (AutoCAD property names).")
+
+(defun %entity-property-spec (name)
+  "The *entity-property-table* row for property NAME (case-insensitive), or NIL."
+  (and (stringp name) (assoc name *entity-property-table* :test #'string-equal)))
+
+(defun %entity-property-default (spec)
+  "SPEC's default as an AutoLISP value (a string default wrapped like HOST-ENTGET)."
+  (if (eq (third spec) :string)
+      (clautolisp.autolisp-runtime:make-autolisp-string (fourth spec))
+      (fourth spec)))
+
+(defun %entity-property-coerce (spec value)
+  "VALUE coerced to SPEC's KIND: an integer-valued property rounds a number, a
+real-valued one coerces to double; a string property passes through."
+  (case (third spec)
+    (:int  (if (numberp value) (round value) value))
+    (:real (if (numberp value) (coerce value 'double-float) value))
+    (t     value)))
+
+(defmethod host-entity-property-value ((host cador) ename name)
+  (let ((spec (%entity-property-spec name))
+        (data (ignore-errors (host-entget host ename nil))))
+    (when (and spec data)
+      (let ((cell (assoc (second spec) data :test #'eql)))
+        (if cell (cdr cell) (%entity-property-default spec))))))
+
+(defmethod host-set-entity-property-value ((host cador) ename name value)
+  (let ((spec (%entity-property-spec name))
+        (data (ignore-errors (host-entget host ename nil))))
+    (when (and spec data)
+      (let* ((group (second spec))
+             (others (remove-if (lambda (pair)
+                                  (and (consp pair) (eql (car pair) group)))
+                                data))
+             (modified (append others
+                               (list (cons group (%entity-property-coerce spec value))))))
+        (and (host-entmod host modified) value)))))
+
+(defmethod host-entity-property-names ((host cador) ename)
+  (when (ignore-errors (host-entget host ename nil))
+    (mapcar #'first *entity-property-table*)))
+
 (defmethod host-entdel ((host cador) ename)
   (let* ((handle (ename->handle ename 'entdel host))
          (drawing (cador-active-drawing host))

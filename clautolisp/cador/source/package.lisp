@@ -73,6 +73,9 @@
                 #:host-unlock-document
                 #:host-entget
                 #:host-entmod
+                #:host-entity-property-value
+                #:host-set-entity-property-value
+                #:host-entity-property-names
                 #:host-entmake
                 #:host-entmakex
                 #:host-entdel

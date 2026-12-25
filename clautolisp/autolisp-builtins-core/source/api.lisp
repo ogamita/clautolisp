@@ -12969,13 +12969,60 @@ under it. A list of strings, nil when the key is absent or empty."
 ;;; STUB: _VLAX-SAFEARRAY-MODE — internal ActiveX SAFEARRAY policy.
 (defun builtin-_vlax-safearray-mode (&optional mode) (declare (ignore mode)) nil)
 
-;;; STUB: ActiveX property accessors — no COM in clautolisp.
-(defun builtin-listallproperties (obj) (declare (ignore obj)) nil)
-(defun builtin-dumpallproperties (obj &optional depth) (declare (ignore obj depth)) nil)
+;;; Entity property protocol (GETPROPERTYVALUE / SETPROPERTYVALUE /
+;;; LISTALLPROPERTIES / DUMPALLPROPERTIES): a clautolisp subset over the common
+;;; entity properties, routed to the host (cador's host-entity-property-* --
+;;; entity-api.lisp). A non-entity object or an unsupported property name yields
+;;; NIL rather than an error (the vendors' contract on a bad object). Geometry /
+;;; type-specific properties and the ISPROPERTY* predicates are deferred
+;;; (deferred-cadgui-app-shell-palettes).
+(defun %property-ename-arg (obj)
+  "OBJ when it is an entity name, else NIL (a non-ename argument yields NIL)."
+  (and (typep obj 'autolisp-ename) obj))
+
+(defun %property-name-arg (name)
+  "NAME as a CL string (an autolisp-string is unwrapped), else NIL."
+  (cond ((typep name 'autolisp-string) (autolisp-string-value name))
+        ((stringp name) name)
+        (t nil)))
+
+(defun %property-value->display (value)
+  "VALUE rendered for DUMPALLPROPERTIES: an autolisp-string shows its text; any
+other value is princ'd."
+  (if (typep value 'autolisp-string)
+      (autolisp-string-value value)
+      (princ-to-string value)))
+
+(defun builtin-getpropertyvalue (obj name)
+  (let ((en (%property-ename-arg obj)) (nm (%property-name-arg name)))
+    (and en nm (host-entity-property-value (current-evaluation-host) en nm))))
+
+(defun builtin-setpropertyvalue (obj name value)
+  (let ((en (%property-ename-arg obj)) (nm (%property-name-arg name)))
+    (and en nm (host-set-entity-property-value (current-evaluation-host) en nm value))))
+
+(defun builtin-listallproperties (obj)
+  (let ((en (%property-ename-arg obj)))
+    (when en
+      (mapcar #'make-autolisp-string
+              (host-entity-property-names (current-evaluation-host) en)))))
+
+(defun builtin-dumpallproperties (obj &optional depth)
+  (declare (ignore depth))
+  (let ((en (%property-ename-arg obj)))
+    (when en
+      (let ((host (current-evaluation-host)))
+        (dolist (nm (host-entity-property-names host en))
+          (format *standard-output* "~A = ~A~%"
+                  nm (%property-value->display
+                      (host-entity-property-value host en nm)))))))
+  nil)
+
+;;; STUB: ISPROPERTYREADONLY / ISPROPERTYVALID -- the property write/validity
+;;; predicates; deferred with the rest of the property protocol
+;;; (deferred-cadgui-app-shell-palettes).
 (defun builtin-ispropertyreadonly (obj name) (declare (ignore obj name)) nil)
 (defun builtin-ispropertyvalid    (obj name) (declare (ignore obj name)) nil)
-(defun builtin-getpropertyvalue   (obj name) (declare (ignore obj name)) nil)
-(defun builtin-setpropertyvalue   (obj name value) (declare (ignore obj name value)) nil)
 
 ;;; STUB: VL-* management surface.
 (defun builtin-vl-list-loaded-lisp ()  nil) ; we don't track per-load filenames yet

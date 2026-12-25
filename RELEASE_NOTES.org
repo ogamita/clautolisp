@@ -299,6 +299,17 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Entity property protocol: GETPROPERTYVALUE / SETPROPERTYVALUE / LISTALLPROPERTIES
+  / DUMPALLPROPERTIES* (2.5.276). These were no-op stubs; they now read and write the
+  common entity properties every graphical entity carries -- =Layer=, =Linetype=,
+  =LinetypeScale=, =Color= (ACI integer), =Lineweight=, =Thickness= -- with
+  case-insensitive names, BYLAYER / zero defaults for an absent group, and =nil= (not an
+  error) for a non-entity or unsupported name. Geometry / type-specific properties and the
+  =ispropertyreadonly= / =ispropertyvalid= predicates remain deferred. See the AutoLISP Spec
+  entries for these functions (clautolisp deviation notes).
+- *RENAME / -RENAME documented as implemented* (2.5.276). The AutoLISP Spec entries for both
+  commands said "not yet implemented"; they are corrected to describe the shipped behaviour
+  (Layer, Linetype, text Style, Dimension style, Block, UCS and View; Viewport deferred).
 - *New entities take the current CECOLOR* (2.5.258). An entity created by a drawing
   command now carries the current CECOLOR as its colour (DXF group 62) when CECOLOR
   is an explicit colour index, instead of always being BYLAYER; BYLAYER / BYBLOCK are

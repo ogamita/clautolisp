@@ -32,6 +32,10 @@
    ;; --- Entity API (autolisp-spec ch.16) -------------------------
    #:host-entget
    #:host-entmod
+   ;; Entity property protocol (GETPROPERTYVALUE / SETPROPERTYVALUE / ...)
+   #:host-entity-property-value
+   #:host-set-entity-property-value
+   #:host-entity-property-names
    #:host-entmake
    #:host-entmakex
    #:host-entdel

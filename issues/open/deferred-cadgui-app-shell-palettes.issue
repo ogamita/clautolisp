@@ -30,18 +30,27 @@ remainder, lightest -> heaviest.
    the layer dictionary), rEconcile, Xref, and the ? listing (which needs a
    testable listing surface).
 
-2. *A RENAME / -RENAME command.* Symbol-table records support rename-by-rewrite
-   and the alias targets + spec page exist; a thin command over the table
-   machinery. (Also noted in deferred-cadgui-blocks-dynamic-xref.issue for
-   block rename.)
+2. *A RENAME / -RENAME command.* DONE (shipped earlier; spec synced clautolisp
+   2.5.276). =%cmd-rename= (cador command-api.lisp), registered "RENAME" /
+   "-RENAME", renames Layer / Linetype / text Style / Dimension style / Block /
+   UCS / View records by table re-key plus a reference-rewrite pass (and the
+   current-record sysvar); Viewport is deferred. The AutoLISP Spec RENAME and
+   -RENAME entries previously said "not yet implemented" -- corrected to the
+   shipped behaviour in 2.5.276. (Block rename is also noted in
+   deferred-cadgui-blocks-dynamic-xref.issue.)
 
-3. *Back SETPROPERTYVALUE / GETPROPERTYVALUE / DUMPALLPROPERTIES.* Today nil
-   stubs (autolisp-builtins-core api.lisp ~13006). CHPROP already maps property
-   name <-> group code (command-modify.lisp). Doing this cleanly needs new host
-   generics (host-get-property-value / host-set-property-value) implemented in
-   cador over that mapping, called by the builtins -- a layered design, modest
-   but cross-module (the builtins layer is below cador and cannot call cador's
-   mapping directly).
+3. *Back SETPROPERTYVALUE / GETPROPERTYVALUE / DUMPALLPROPERTIES.* DONE
+   (clautolisp 2.5.276). Three host generics -- =host-entity-property-value= /
+   =host-set-entity-property-value= / =host-entity-property-names= (autolisp-host
+   protocol.lisp, nihil.lisp signals unsupported) -- are implemented on cador
+   (entity-api.lisp) over a =*entity-property-table*= mapping the common property
+   names (Layer, Linetype, LinetypeScale, Color, Lineweight, Thickness) to DXF
+   groups via the entget/entmod path, and the builtins GETPROPERTYVALUE /
+   SETPROPERTYVALUE / LISTALLPROPERTIES / DUMPALLPROPERTIES call them through
+   =(current-evaluation-host)= (autolisp-builtins-core api.lisp). Invalid object
+   or unsupported name -> nil. Test property-bag-common-entity-properties
+   (builtins-core). Remaining: geometry / type-specific properties and the
+   =ispropertyreadonly= / =ispropertyvalid= predicates (still nil stubs).
 
 ** Medium (cadgui side, model-testable)
 
@@ -79,8 +88,8 @@ remainder, lightest -> heaviest.
 
 * Resolution path
 
-Items 1-3 are the natural next bounded increments (one record write or one
-command each; item 3 adds a small host-protocol pair). Items 4-6 extend the
-cadgui Action-Layer and are model-testable without Qt. Items 7-8 are a real UI
-subsystem and should become their own issue when the cadgui palette framework
-is scheduled.
+Items 2 and 3 are DONE (RENAME/-RENAME spec sync; the property-bag builtins
+over the new host property protocol). Item 1's remaining LAYER sub-options and
+items 4-6 (which extend the cadgui Action-Layer and are model-testable without
+Qt) are the next bounded increments. Items 7-8 are a real UI subsystem and
+should become their own issue when the cadgui palette framework is scheduled.

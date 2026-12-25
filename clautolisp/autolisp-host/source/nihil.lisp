@@ -37,6 +37,18 @@ backend share this instance.")
   (declare (ignore group-code-list))
   (signal-host-not-supported host 'entmod))
 
+(defmethod host-entity-property-value ((host nihil) ename name)
+  (declare (ignore ename name))
+  (signal-host-not-supported host 'getpropertyvalue))
+
+(defmethod host-set-entity-property-value ((host nihil) ename name value)
+  (declare (ignore ename name value))
+  (signal-host-not-supported host 'setpropertyvalue))
+
+(defmethod host-entity-property-names ((host nihil) ename)
+  (declare (ignore ename))
+  (signal-host-not-supported host 'listallproperties))
+
 (defmethod host-entmake ((host nihil) group-code-list)
   (declare (ignore group-code-list))
   (signal-host-not-supported host 'entmake))

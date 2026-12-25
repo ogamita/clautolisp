@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.53
+#+VERSION: 0.14.54
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.53*.
+The current document version is *0.14.54*.
 
 Any modification of this document must increment its version number.
 
@@ -72338,6 +72338,23 @@ None.
 - [Generic Properties Functions (BricsCAD)](https://developer.bricsys.com/bricscad/help/en_US/V25/DevRef/source/GenericPropertiesFunctions.htm)
 - Status: documented by release history and family documentation.
 
+*** clautolisp
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+clautolisp implements a bounded subset of the generic property protocol over
+the common entity properties every graphical entity carries: =Layer= and
+=Linetype= (strings), =LinetypeScale= and =Thickness= (reals), =Color= (the ACI
+integer; 256 = BYLAYER, 0 = BYBLOCK) and =Lineweight= (the integer
+hundredth-of-a-millimetre code; -1 = ByLayer, -2 = ByBlock, -3 = Default).
+Property names are matched case-insensitively. When the backing DXF group is
+absent the effective default is returned (=Color= 256, =Lineweight= -1,
+=Linetype= "BYLAYER", =LinetypeScale= 1.0, =Thickness= 0.0). A non-entity first
+argument or an unsupported property name yields =nil= rather than an error.
+Geometry and type-specific properties (=Radius=, =Center=, ...) and the
+=ispropertyreadonly= / =ispropertyvalid= predicates are not yet implemented
+(clautolisp deferred-cadgui-app-shell-palettes).
+
 #+LATEX: \newpage
 
 ** Function Entry: SETPROPERTYVALUE
@@ -72379,6 +72396,20 @@ Mutates the target object's property state.
 - [What's New or Changed with AutoLISP](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP/files/GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E.htm)
 - [Generic Properties Functions (BricsCAD)](https://developer.bricsys.com/bricscad/help/en_US/V25/DevRef/source/GenericPropertiesFunctions.htm)
 - Status: documented by release history and family documentation.
+
+*** clautolisp
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+clautolisp sets the same common-property subset =getpropertyvalue= reads
+(=Layer=, =Linetype=, =LinetypeScale=, =Color=, =Lineweight=, =Thickness=;
+names case-insensitive). The value is written into the entity's backing DXF
+group through the =entget= / =entmod= path; a number is coerced to the
+property's kind (integer-valued properties round, real-valued ones become
+doubles). On success the stored value is returned; a non-entity first argument
+or an unsupported property name yields =nil= and changes nothing. Geometry and
+type-specific properties are not yet implemented (clautolisp
+deferred-cadgui-app-shell-palettes).
 
 #+LATEX: \newpage
 
@@ -72460,6 +72491,17 @@ Added by Autodesk in AutoCAD 2011 as part of the generic property family.
 - [What's New or Changed with AutoLISP](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP/files/GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E.htm)
 - [Generic Properties Functions (BricsCAD)](https://developer.bricsys.com/bricscad/help/en_US/V25/DevRef/source/GenericPropertiesFunctions.htm)
 - Status: documented by release history and family documentation.
+
+*** clautolisp
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+clautolisp prints one =Name = value= line per supported common property (the
+subset =getpropertyvalue= exposes) to the command output and returns =nil=. The
+optional =show-readonly= flag is accepted and ignored (no property in the
+current subset is read-only). A non-entity first argument prints nothing and
+returns =nil=. Geometry and type-specific properties are not yet implemented
+(clautolisp deferred-cadgui-app-shell-palettes).
 
 #+LATEX: \newpage
 
@@ -83590,6 +83632,19 @@ Vendor-defined; see Source Notes.
 *** Source Notes
 - [listallproperties (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/listAllProperties.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+
+*** clautolisp
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+clautolisp implements =listallproperties= as the companion of
+=getpropertyvalue=: called with an entity name, =(listallproperties ename)=
+returns the list of supported common property-name strings for that live entity
+(=Layer=, =Linetype=, =LinetypeScale=, =Color=, =Lineweight=, =Thickness=), or
+=nil= for a non-entity argument. (The normative syntax above shows no argument;
+clautolisp requires the entity whose properties are listed, matching the rest of
+the property family.) Geometry and type-specific properties are not yet
+implemented (clautolisp deferred-cadgui-app-shell-palettes).
 
 #+LATEX: \newpage
 
@@ -104227,14 +104282,26 @@ edit
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented for Layer, Linetype, text Style, Dimension style, Block, UCS and View; Viewport and the AutoCAD-only material / style keywords deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+Implemented. =(command "-RENAME" type old new)= renames a symbol-table record
+and updates every reference. For Layer / LType / Style / Dimstyle the per-kind
+table is re-keyed, the record's own name rewritten, and the naming group
+rewritten on every entity that referenced the old name (8 layer, 6 linetype, 7
+text style, 3 dimstyle), plus a layer's linetype reference and the
+current-record system variable (CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE). Block
+also rewrites the block registry, the owned geometry and every INSERT (group 2);
+UCS and View are a table-only re-key (UCS follows UCSNAME). Viewport, and the
+AutoCAD-only Material / Multileader style / Plot style / Detail view style /
+Section view style keywords, are deferred. An unrecognised type, or a missing or
+already-used name, leaves the drawing unchanged.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-3C68B0FF-A56F-401E-A58B-6174259252A6.htm
@@ -149832,14 +149899,20 @@ edit
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented. With no modal dialog, RENAME behaves like -RENAME (renames Layer, Linetype, text Style, Dimension style, Block, UCS and View; Viewport deferred).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+Implemented. clautolisp has no modal dialog, so =RENAME= runs the same
+command-line rename logic as =-RENAME= (see that entry): it renames Layer,
+Linetype, text Style, Dimension style, Block, UCS and View records and updates
+every reference. Viewport renaming is deferred. An unrecognised type, or a
+missing or already-used name, leaves the drawing unchanged.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-99C5072C-C71E-4BF7-9B3B-69B3BEA07940.htm
