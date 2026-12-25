@@ -1,0 +1,45 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-cadgui-ux-pass1-crossplatform-live-reruns -- macOS/Windows live re-runs + by-eye polish nits from UX pass 1
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadgui-interactive-ux-pass1
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-25
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+Split out of [[cadgui-interactive-ux-pass1]] when that issue was closed (clautolisp
+2.5.269 era): every implementable item of UX pass 1 -- Group A (A1 bare-command
+dispatch, A2 keyboard-to-command-line, A3 REPL transcript) and Group B (B1 rubber-band
+preview, B2 per-command point models, B3 pick-first + grips + grip-drag + entity hover)
+-- is implemented, offscreen-tested (the cadgui ASDF + headless self-test suites are
+green), and the Linux live matrix rows G/N/O/X are verified under Xvfb + Window Maker.
+
+What remains are not features but RE-RUNS and cosmetic polish that need a real macOS /
+Windows display, and so were routed to "a screen-capable agent or human":
+
+* Remaining
+
+- *macOS live re-run* of the by-eye rows G/N/O/X on the native thalassa --mdi shell,
+  especially row X (the crash-1 interactive timing path), which passed on Linux but
+  "still wants a macOS re-run after thread/ECL changes" (cadgui-no-exit-off-main-thread).
+- *Windows live re-run* of the same rows on the native pfenny --mdi shell.
+- *By-eye polish nits* that the headless self-tests cannot cover (on-screen appearance /
+  interactive timing), per cadgui/shell/cadgui-live-checklist.md:
+  - G.3: ghost rubber-band crispness nits.
+  - N: grip-glyph anti-aliasing across platforms.
+  - trace-console follow (MINOR 2).
+
+* Notes
+
+- The Linux live-screenshot harness is cadgui/shell/run-cadgui-live-screenshot.sh
+  (Xvfb + Window Maker + xdotool); the macOS/Windows equivalent needs each platform's
+  own display + a scripted-input path (synthetic toolbar/keyboard input was unreliable
+  under a WM-less Xvfb, so a floating WM was required -- the same care applies per OS).
+- Driving a CAD GUI on thalassa / pfenny is slot-locked and may surface on the live
+  console: coordinate per the bricscad-thalassa and pfenny CAD-slot conventions.
+- This is pure cross-platform verification + cosmetics; no engine or Lisp behaviour is
+  pending. If a re-run surfaces a real platform bug, that bug gets its OWN issue.

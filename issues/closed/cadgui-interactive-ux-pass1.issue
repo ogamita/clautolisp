@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui-interactive-ux-pass1 — first hands-on review of the cadgui shell: command line, console, keyboard, preview, grips
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-2-qt6-gui-host
@@ -430,3 +430,23 @@ cadgui/shell/cadgui-live-checklist.md):
 That closes out the live matrix rows for Linux. Remaining pass1 tails are the
 non-draw by-eye polish (G.3 ghost crispness nits, grip glyph AA across platforms,
 trace-console follow MINOR 2) and the macOS/Windows re-runs of the same rows.
+
+* Resolved (2026-12-25, clautolisp 2.5.269 era) -- DONE
+
+Every implementable item of UX pass 1 is done, offscreen-tested, and Linux-live-verified:
+
+- Group A: A1 bare-command dispatch (cadgui-translate-input-line, lisp-vs-command with
+  ( / ' / ! -> lisp, else command-name lookup + -COMMAND projection, unknown -> report),
+  A2 keyboard routed to the command line (bare 'e' zoom-extents removed; present in both
+  canvases), A3 REPL transcript (cadgui-run-command-line / cadgui-repl-transcript /
+  cadgui-report-unknown-command). Done 2.5.106/107/108, covered by input-tests.lisp.
+- Group B: B1 rubber-band preview, B2 per-command point models (LINE/PLINE/SPLINE/MLINE/
+  ELLIPSE/POLYGON/DONUT/SOLID), B3 pick-first + visible grips + grip-drag (CLAL-GRIPEDIT)
+  + entity hover-highlight. Done 2.5.109-2.5.253, revalidated against current Lisp (the
+  frozen-lib draw regression was root-caused + fixed at 2.5.253).
+- Linux live matrix rows G/N/O/X verified under Xvfb + Window Maker (2.5.253).
+
+The cadgui ASDF suite and the headless offscreen self-test suite are green (23/23 as of
+2.5.269). The only remaining work is cross-platform (macOS/Windows) LIVE RE-RUNS of the
+by-eye rows + cosmetic polish nits -- not features, and display-gated -- split out to
+[[deferred-cadgui-ux-pass1-crossplatform-live-reruns]]. This issue is closed.
