@@ -97,10 +97,11 @@ thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPA
            (list (cons 440 (%transparency-group percent))))))))
 
 (defun %default-common-group-p (pair)
-  "Whether the group PAIR has the value that an entity does not list: by layer, the scale 1."
+  "Whether the group PAIR has the value that an entity does not list: by layer, the scale 1, visible."
   (destructuring-bind (code . value) pair
     (case code
       (62 (eql 256 value))
+      (60 (eql 0 value))
       (6 (and (stringp value) (string-equal value "ByLayer")))
       (48 (and (realp value) (= 1 value)))
       (370 (eql -1 value))
