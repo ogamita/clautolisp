@@ -8,7 +8,7 @@
 ;;;;     make -C clautolisp operator-availability
 ;;;; and `make -C clautolisp check-operator-availability' fails on drift.
 ;;;;
-;;;; 12 AutoCAD-only, 347 BricsCAD-only.
+;;;; 17 AutoCAD-only, 347 BricsCAD-only.
 
 (in-package #:clautolisp.autolisp-runtime)
 
@@ -29,6 +29,7 @@
     ("ACET-COPYM" . :bricscad)
     ("ACET-COPYTOLAYER" . :bricscad)
     ("ACET-FSCREEN-TOGGLE" . :bricscad)
+    ("ACET-GEOM-ARC-DELTA-ANGLE" . :autocad)
     ("ACET-GEOM-MID-POINT" . :bricscad)
     ("ACET-GET-ATT" . :bricscad)
     ("ACET-GET-WINFONT-PATH" . :bricscad)
@@ -36,6 +37,7 @@
     ("ACET-GROUPS-UNSEL" . :bricscad)
     ("ACET-HELP-TRAP" . :autocad)
     ("ACET-LAYER-OFF" . :bricscad)
+    ("ACET-LIST-INSERT-NTH" . :autocad)
     ("ACET-LIST-REMOVE-DUPLICATE-POINTS" . :bricscad)
     ("ACET-MOD-ATT" . :bricscad)
     ("ACET-REG-MACHINE-PRODKEY" . :autocad)
@@ -44,10 +46,13 @@
     ("ACET-SHX-LOADED" . :bricscad)
     ("ACET-SHX-RELOAD" . :bricscad)
     ("ACET-SS-MOD" . :bricscad)
+    ("ACET-STR-ENV-EXPAND" . :autocad)
+    ("ACET-STR-IS-PRINTABLE" . :autocad)
     ("ACET-SYS-MMOUSE-DOWN" . :bricscad)
     ("ACET-SYS-RMOUSE-DOWN" . :bricscad)
     ("ACET-TBL-MATCH" . :bricscad)
     ("ACET-TEXT2MTEXT" . :bricscad)
+    ("ACET-TJUST-GROUP-CODES" . :autocad)
     ("ACET::ACOS" . :bricscad)
     ("ACET::ARC-POINT-LIST" . :bricscad)
     ("ACET::EXPANDFN" . :bricscad)

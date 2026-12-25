@@ -133,12 +133,12 @@
  (("ACET-LIST-PUT-NTH") (item list index)
   (let ((index (require-int32 index operator)))
     (require-proper-list list operator)
-    (cond ((minusp index) (append (list item) (rest list) (list nil)))
+    (cond ((minusp index) (append (list item) (rest list) (make-list (- index))))
           ((null list) (append (make-list index) (list item)))
           (t (builtin-acet-list-put-nth item list index)))))
  (("ACET-LIST-REMOVE-NTH") (index list)
   (if (minusp (require-int32 index operator))
-      (append (rest (require-proper-list list operator)) (list nil))
+      (append (rest (require-proper-list list operator)) (make-list (- index)))
       (builtin-acet-list-remove-nth index list)))
  (("ACET-LIST-REMOVE-DUPLICATES") (list &optional fuzz)
   ;; with a fuzz, the numbers are compared after they are rounded to it
@@ -238,7 +238,11 @@
   (%express-truth (oddp (%express-crossings point 5.67d0 (require-number reach operator) (require-proper-list points operator)))))
  (("ACET-GEOM-CALC-ARC-ERROR") (radius)
   (let ((radius (%express-real radius operator)))
-    (if (zerop radius) 2.44939d0 (* 1.272727d-4 (abs radius)))))
+    ;; without a radius, a pixel
+    (if (zerop radius)
+        (let ((height (%express-sysvar "VIEWSIZE")) (screen (%express-sysvar "SCREENSIZE")))
+          (if (and (plusp height) (plusp (second screen))) (/ height (second screen)) 2.44939d0))
+        (* 1.272727d-4 (abs radius)))))
  (("ACET-GEOM-SELF-INTERSECT") (points &optional flag)
   (declare (ignore flag))
   ;; the first two sides that meet, but for a side and the next, and for the ends of a closed line
@@ -282,11 +286,28 @@
   (when (some #'identity (require-proper-list sets operator)) (builtin-acet-ss-union sets)))
  (("ACET-LAYER-LOCKED") (name) (and (builtin-acet-layer-locked name) name))
  (("ACET-GENERAL-PROPS-GET") (object)
-  ;; the colour is a string
+  ;; the colour is a string, the lineweight in millimetres
   (loop for (name value) on (builtin-acet-general-props-get object) by #'cddr
-        append (list name (if (and (integerp value) (string= "_color" (autolisp-string-value name)))
-                              (make-autolisp-string (princ-to-string value))
-                              value))))
+        for key = (autolisp-string-value name)
+        append (list name (cond ((not (integerp value)) value)
+                                ((string= "_color" key) (make-autolisp-string (if (zerop value) "_byblock" (princ-to-string value))))
+                                ((string= "_lweight" key) (/ value 100d0))
+                                (t value)))))
+ (("ACET-INSERT-ATTRIB-GET") (object)
+  ;; a list without a mode that it knows: nil
+  (if (and (consp object) (not (member (second object) '(1 2 3 4))))
+      (progn (require-ename (first object) operator) nil)
+      (builtin-acet-insert-attrib-get object)))
+ (("ACET-ENT-GEOMEXTENTS") (ename) (builtin-acet-ent-geomextents (require-ename ename operator)))
+ (("ACET-ELIST-ADD-DEFAULTS") (data)
+  ;; after the layer
+  (let* ((data (require-proper-list data operator)) (layer (assoc 8 data)))
+    (unless layer (signal-builtin-argument-error :invalid-list-argument operator "~A expects a group 8 in ~S." operator data))
+    (loop for pair in data
+          collect pair
+          when (eq pair layer)
+            append (remove-if (lambda (group) (assoc (car group) data))
+                              (list (cons 6 (make-autolisp-string "BYLAYER")) (cons 39 0d0) (cons 48 1d0) (cons 62 256) (cons 370 -1))))))
  (("ACET-TJUST-KEYWORD") (data)
   (let ((kind (%express-kind (require-proper-list data operator))))
     (unless (and (typep kind 'string) (not (member kind '("TEXT" "MTEXT" "ATTRIB" "ATTDEF" "") :test #'string=)))
@@ -297,7 +318,7 @@
         (make-autolisp-string (or own keyword))))))
  (("ACET-GEOM-OBJECT-END-POINTS") (object)
   ;; of what is a curve
-  (unless (member (%express-kind (%express-data object operator)) '("TEXT" "POINT" "INSERT") :test #'equal)
+  (unless (member (%express-kind (%express-data object operator)) '("TEXT" "MTEXT" "ATTRIB" "ATTDEF" "POINT" "INSERT") :test #'equal)
     (builtin-acet-geom-object-end-points object)))
  (("ACET-PLINE-IS-2D") (object) (builtin-acet-pline-is-2d (%express-data object operator)))
  (("ACET-PLINE-SEGMENT-LIST") (object)

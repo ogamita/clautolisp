@@ -1,0 +1,19 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: The entities of a group have no reactors
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+After -GROUP Create, ENTGET of an entity of the group gives, on AutoCAD 2022 and on BricsCAD V25 and V27, the group among its
+reactors:
+
+: (0 . "ARC") (5 . "2B8") (102 . "{ACAD_REACTORS") (330 . <GROUP>) (102 . "}") (330 . <BLOCK_RECORD>)
+
+(=probes/sunset/results/express-drawing-2-*.txt=, 2026-12-25). Here the groups 102 are missing, and on AutoCAD the owner stays before
+the handle. =%set-group-handles= (cador) is where the entities of a group change; =%put-reactors= and =%without-reactor=
+(=viewport-clip.lisp=) do it for the boundaries of viewports.
+
+To measure first: an entity of two groups; Remove, Explode and UNGROUP; a copy of the entity; ERASE and U of it; a group made with
+ENTMAKE or AppendItems; and what ENTMOD does with these groups.

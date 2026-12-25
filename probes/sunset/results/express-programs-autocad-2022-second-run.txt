@@ -1,0 +1,178 @@
+? (PROGN (SETVAR "CMDECHO" 0) (SETVAR "OSMODE" 0) (VARS))
+= (0 0 0)
+? (TYPE *ERROR*)
+= SUBR
+? (NULL (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1 "osmode" 3)) nil)))
+= T
+? (VARS)
+= (1 3 0)
+? (= ERR0 *ERROR*)
+= nil
+? (TYPE *ERROR*)
+= LIST
+? (NULL (ACET-ERROR-RESTORE))
+= nil
+? (VARS)
+= (0 0 0)
+? (EQUAL ERR0 *ERROR*)
+= T
+? (PROGN (SETQ N0 (CNT)) (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1 "osmode" 3)) 0)) (LI (QUOTE (0 0 0)) (QUOTE (1 1 0))) (- (CNT) N0))
+= 1
+? (NULL (*ERROR* "test 1"))
+= nil
+? (LIST (VARS) (- (CNT) N0) (EQUAL ERR0 *ERROR*))
+= ((0 0 0) 1 T)
+? (PROGN (SETQ N0 (CNT) HIT nil) (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1 "osmode" 3)) 1 (QUOTE (SETQ HIT (CONS "expr" HIT))))) (LI (QUOTE (0 0 0)) (QUOTE (2 1 0))) (- (CNT) N0))
+= 1
+? (NULL (*ERROR* "test 2"))
+= nil
+? (LIST HIT (VARS) (- (CNT) N0) (EQUAL ERR0 *ERROR*))
+= (("expr") (0 0 0) 0 T)
+? (PROGN (SETQ N0 (CNT) HIT nil) (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1)) 0 (QUOTE (SETQ HIT (CONS "expr" HIT))))) (NULL (*ERROR* "test 3")))
+= nil
+? (LIST HIT (VARS) (EQUAL ERR0 *ERROR*))
+= (("expr") (0 0 0) T)
+? (PROGN (ACET-ERROR-INIT (LIST (QUOTE ("osmode" 5)) nil)) (ACET-ERROR-INIT (LIST (QUOTE ("osmode" 7)) nil)) (GETVAR "OSMODE"))
+= 7
+? (PROGN (ACET-ERROR-RESTORE) (LIST (GETVAR "OSMODE") (EQUAL ERR0 *ERROR*)))
+= (5 nil)
+? (PROGN (ACET-ERROR-RESTORE) (LIST (GETVAR "OSMODE") (EQUAL ERR0 *ERROR*)))
+= (0 T)
+? (PROGN (ACET-ERROR-INIT nil) (LIST (VARS) (EQUAL ERR0 *ERROR*)))
+= ((0 0 0) nil)
+? (PROGN (ACET-ERROR-RESTORE) (LIST (VARS) (EQUAL ERR0 *ERROR*)))
+= ((0 0 0) T)
+? (NULL (ACET-ERROR-RESTORE))
+= nil
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T T (LIST "_.LINE" (QUOTE (0 0 0)) (QUOTE (5 0 0)) "")))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 0)
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T T (LIST "_.LINE" (QUOTE (0 0 0)) (QUOTE (5 1 0)))))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 0)
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T nil (LIST "_.LINE" (QUOTE (0 0 0)) (QUOTE (5 2 0)))))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 1)
+? (IF (/= 0 (LOGAND 3 (GETVAR "CMDACTIVE"))) (ACET-SAFE-COMMAND nil T (LIST (QUOTE (9 9 0)) "")))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (2 0)
+? (ACET-CMD-EXIT)
+= nil
+? (ACET-INIT-FAS-LIB 1 2)
+= T
+? (ACET-LOAD-EXPRESSTOOLS)
+= ERROR no function definition: ACET-LOAD-EXPRESSTOOLS
+? (PUT "xal.lsp" "(defun c:xal () (setq xalhit (cons 1 xalhit)) \"ran\")\n(defun xalf (a b) (setq xalhit (cons (list a b) xalhit)) (+ a b))\n")
+= "xal.lsp"
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "xalf a b"))
+= ERROR type d'argument incorrect: consp XALF
+? (TYPE XALF)
+= nil
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(xalf a b)"))
+= nil
+? (TYPE XALF)
+= SUBR
+? (XALF 2 3)
+= 5
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(c:xal)"))
+= nil
+? (C:XAL)
+= "ran"
+? XALHIT
+= (1 (2 3))
+? (PUT "xal2.lsp" "(defun xalg (a) (* a 2))\n(setq xalloaded T)\n")
+= "xal2.lsp"
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "xal2.lsp") "(xalg a)"))
+= ERROR type d'argument incorrect: consp "(xalg a)"
+? (LIST (TYPE XALG) XALLOADED)
+= (nil nil)
+? (XALG 4)
+= ERROR no function definition: XALG
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "none.lsp") "(xalh a)"))
+= ERROR type d'argument incorrect: consp "(xalh a)"
+? (QUOTE SKIPPED)
+= SKIPPED
+? (SETQ PL1 (MK (QUOTE ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 1.0) (42 . 0.0) (10 10.0 0.0) (40 . 1.0) (41 . 1.0) (42 . 1.0) (10 10.0 10.0) (40 . 1.0) (41 . 0.0) (42 . 0.0) (10 0.0 10.0)))))
+= <Nom d'entité: 20a572f64b0>
+? (SETQ PL2 (MK (QUOTE ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (62 . 3) (100 . "AcDbPolyline") (90 . 3) (70 . 129) (38 . 2.0) (10 20.0 0.0) (10 30.0 0.0) (10 30.0 10.0)))))
+= <Nom d'entité: 20a572f64c0>
+? (ACET-PLINE-SEGMENT-LIST PL2)
+= (((20.0 0.0 2.0) (30.0 0.0 2.0) (30.0 10.0 2.0) (20.0 0.0 2.0)) (0.0 0.0 0.0) (0.0 0.0 0.0) (0.0 0.0 0.0))
+? (ACET-PLINE-SEGMENT-LIST (ENTGET PL2))
+= (((20.0 0.0 2.0) (30.0 0.0 2.0) (30.0 10.0 2.0) (20.0 0.0 2.0)) (0.0 0.0 0.0) (0.0 0.0 0.0) (0.0 0.0 0.0))
+? (ACET-PLINE-SEGMENT-LIST PL1)
+= (((0.0 0.0 0.0) (10.0 0.0 0.0) (10.0 10.0 0.0) (0.0 10.0 0.0)) (0.0 1.0 1.0 0.0) (1.0 1.0 0.0 0.0) (0.0 1.0 0.0 0.0))
+? (SETQ PE (ACET-PLINES-EXPLODE (SS-OF (LIST PL1 PL2))))
+= (<Selection set: 1b> (("_on" (<Nom d'entité: 20a572f6510> <Nom d'entité: 20a572f6520> <Nom d'entité: 20a572f6530>) ((0.0 0.0)) (0.0 0.0 1.0) (20.0 0.0 2.0) nil nil) ("_off" (<Nom d'entité: 20a572f64d0> <Nom d'entité: 20a572f64e0> <Nom d'entité: 20a572f64f0>) ((0.0 1.0) (1.0 1.0) (1.0 0.0) (0.0 0.0)) (0.0 0.0 1.0) (0.0 0.0 0.0) nil nil)))
+? (LENGTH PE)
+= 2
+? (LIST (ENTGET PL1) (ENTGET PL2))
+= (nil nil)
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR (QUOTE PROPS) (CADR X)))) PE)
+= ERROR type d'argument incorrect: consp <Selection set: 1b>
+? (SETQ SR (ACET-PLINES-REBUILD PE))
+= ERROR type d'argument incorrect: consp <Selection set: 1b>
+? (LIST (SSLENGTH SR) (PROPS (SSNAME SR 0)) (PROPS (SSNAME SR 1)))
+= ERROR type d'argument incorrect: lselsetp nil
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR (QUOTE ENTGET) (CADR X)))) PE)
+= ERROR type d'argument incorrect: consp <Selection set: 1b>
+? (ACET-PLINES-EXPLODE (SSADD))
+= (nil nil)
+? (ACET-PLINES-REBUILD nil)
+= <Selection set: 36>
+? (SETQ TX (MK (QUOTE ((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Text") (50 . 0.5)))))
+= <Nom d'entité: 20a572f6540>
+? (ACET-ROTATE-TEXT TX 0.25)
+= ERROR no function definition: ACET-ROTATE-TEXT
+? (ASSOC 50 (ENTGET TX))
+= (50 . 0.5)
+? (ASSOC 10 (ENTGET TX))
+= (10 1.0 2.0 0.0)
+? (SETQ MT (MK (QUOTE ((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 10.0) (71 . 5) (1 . "Text")))))
+= <Nom d'entité: 20a572f6550>
+? (ACET-ROTATE-TEXT MT 0.25)
+= ERROR no function definition: ACET-ROTATE-TEXT
+? (LIST (ASSOC 50 (ENTGET MT)) (ASSOC 11 (ENTGET MT)) (ASSOC 10 (ENTGET MT)))
+= ((50 . 0.0) (11 1.0 0.0 0.0) (10 1.0 2.0 0.0))
+? (ACET-ROTATE-TEXT (LI (QUOTE (0 0 0)) (QUOTE (1 0 0))) 0.25)
+= ERROR no function definition: ACET-ROTATE-TEXT
+? (ACET-EXPLODE (LI (QUOTE (0 0 0)) (QUOTE (1 0 0))))
+= nil
+? (PROGN (SETQ PL3 (MK (QUOTE ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (10 20.0 0.0) (10 30.0 0.0) (10 30.0 10.0))))) (SETQ SX (ACET-EXPLODE PL3)))
+= <Selection set: 38>
+? (LIST (SSLENGTH SX) (NULL (ENTGET PL3)))
+= (2 T)
+? (acet-ss-clear-prev)
+= nil
+? (SSGET "_P")
+= nil
+? (= (QUOTE LIST) (TYPE (ACET-PREF-SUPPORTPATH-LIST)))
+= T
+? (= (QUOTE STR) (TYPE (CAR (ACET-PREF-SUPPORTPATH-LIST))))
+= T
+? (ACET-SHX-LOADED "txt.shx")
+= ERROR no function definition: ACET-SHX-LOADED
+? (ACET-SHX-LOADED "nosuch.shx")
+= ERROR no function definition: ACET-SHX-LOADED
+? (ACET-SHX-RELOAD "nosuch.shx")
+= ERROR no function definition: ACET-SHX-RELOAD
+? (PROGN (SETVAR "TILEMODE" 0) (SETQ VP (MK (QUOTE ((0 . "VIEWPORT") (100 . "AcDbEntity") (67 . 1) (100 . "AcDbViewport") (10 100.0 100.0 0.0) (40 . 100.0) (41 . 50.0) (68 . 2) (69 . 2) (12 0.0 0.0) (45 . 200.0))))))
+= nil
+? (MAPCAR (FUNCTION (LAMBDA (C) (ASSOC C (ENTGET VP)))) (QUOTE (40 41 45 69 90)))
+= ERROR type d'argument incorrect: lentityp nil
+? (ACET-MS-TO-PS 10.0 VP)
+= ERROR no function definition: ACET-MS-TO-PS
+? (ACET-PS-TO-MS 10.0 VP)
+= ERROR no function definition: ACET-PS-TO-MS
+? (ACET-MS-TO-PS 10.0 2)
+= ERROR no function definition: ACET-MS-TO-PS
+? (ACET-PS-TO-MS 10.0 2)
+= ERROR no function definition: ACET-PS-TO-MS
+? (SETVAR "TILEMODE" 1)
+= 1
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

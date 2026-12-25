@@ -292,9 +292,21 @@ Of ACET-*, those that need a dialog or a screen stay nil: ACET-UI-PICKDIR, ACET-
 ACET-UI-TABLE-NAME-GET (-CMD could be done; what it gives is not described), ACET-FILE-READDIALOG, ACET-SS-DRAG-*...
 Those that open a dialog, wait
 for a pick or touch the registry are not to be probed. V26 has some more that nobody documents (ACET-RTOS, ACET-STR-BS-STRIP,
-ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...); they are not defined here.
+ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING...); they are not defined here.
+
+Of the functions that AutoCAD 2022 has and nobody documents, not defined here: ACET-PATH-TO-LIST ("" gives the current directory) and
+ACET-GEOM-ARC-POINT-LIST (its last argument is not understood).
 
 == Resolved ==
+
+  * What the runs of AutoCAD 2022 that had stopped were to tell
+    (clautolisp 2.6.165): twenty functions more give its answers, and
+    six that BricsCAD lacks. ACET-GEOM-CALC-ARC-ERROR of 0 is the size of
+    a pixel there. Not followed: ACET:ACETAUTO is 0 there and nil on
+    BricsCAD; ACET-APPID-DELETE of an application in use is an error;
+    ACET-PLINES-REBUILD of nil gives a set; ACET-TABLE-NAME-LIST of
+    "vport" gives nil; the separator at the end of
+    ACET-FILENAME-DIRECTORY is always a backslash.
 
   * The drawing functions of the Express Tools as on AutoCAD 2022
     (clautolisp 2.6.162): express-drawing.lisp and express-programs.lisp,
@@ -326,10 +338,8 @@ ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...)
     - ACET-GEOM-POINT-INSIDE: a slanted ray found by trying; right in
       37 cases of 37 on BricsCAD, 36 of 37 on AutoCAD;
     - (acet-angle-format 100.0) is 0.38348 on BricsCAD, 5.75222 here;
-    - the functions of AutoCAD 2022 that BricsCAD lacks, not defined
-      here: ACET-GEOM-POINT-FUZ, ACET-GEOM-LIST-FUZ, and perhaps others
-      of the end of probe-express-measured.lsp, where AutoCAD's run
-      stopped before.
+    - two functions of AutoCAD 2022 that BricsCAD lacks, not defined
+      here: ACET-GEOM-POINT-FUZ and ACET-GEOM-LIST-FUZ.
     Do not probe: (acet-calc-bitlist 1073741824) hangs AutoCAD;
     (acet-table-purge "layer" NAME nil) stops V25;
     ACET-GROUP-MAKE-ANON with nil as description hangs AutoCAD;

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.164 / alfe 2.6.164 /
-read-autolisp 2.6.164). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.165 / alfe 2.6.165 /
+read-autolisp 2.6.165). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1213,6 +1213,12 @@ AddLeaderLine, AddLeaderLineEx, RemoveLeader, RemoveLeaderLine, GetLeaderIndex, 
 SetLeaderLineVertices, GetVertexCount, GetDoglegDirection and SetDoglegDirection, and the properties TextLeftAttachmentType,
 TextRightAttachmentType, TextRotation, TextLineSpacingFactor, LeaderLineWeight, LeaderLinetype and others that say how the text and
 the block are attached.
+
+*2.6.165*: more of the Express Tools functions give under the AutoCAD dialects what AutoCAD 2022 gives: ACET-GENERAL-PROPS-SET takes an
+entity name and gives T; ACET-GENERAL-PROPS-GET gives the lineweight in millimetres; ACET-ELIST-ADD-DEFAULTS puts the missing groups
+after the layer; ACET-TABLE-PURGE says whether the entry is gone; ACET-TJUST leaves what is no text; ACET-UCS-TO-OBJECT changes
+nothing; functions with nothing to give give nil. New: ACET-LIST-INSERT-NTH, ACET-IS-SYMBOL-TABLE, ACET-STR-IS-PRINTABLE,
+ACET-STR-ENV-EXPAND, ACET-GEOM-ARC-DELTA-ANGLE and ACET-TJUST-GROUP-CODES.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
