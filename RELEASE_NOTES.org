@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.184 / alfe 2.6.184 /
-read-autolisp 2.6.184). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.185 / alfe 2.6.185 /
+read-autolisp 2.6.185). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1378,6 +1378,10 @@ follow their product.
 *2.6.184*: *The pictures of images are in the PDF files* of -PLOT and =PlotToFile=, which showed only their frames: PNG, JPEG, BMP, GIF
 and TIFF files, with the brightness, the contrast, the fade, the transparency and the boundary that AutoCAD 2022 shows. *Changed*:
 the frames follow =IMAGEFRAME= and =FRAME= (0 and 2 plot none).
+
+*2.6.185*: *Plots use the plot style tables* (.ctb and .stb files), as AutoCAD 2022: colours, grey, screening, lineweights, line
+patterns, ends and joins of lines, fill patterns. Before, only monochrome.ctb and grayscale.ctb had an effect. *Changed*: in PDF
+files the dark shades of the colours 10 to 255 are lighter, as on AutoCAD's paper.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

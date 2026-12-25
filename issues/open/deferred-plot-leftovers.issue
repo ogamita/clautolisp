@@ -16,8 +16,9 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 ** Differences that were measured and are not followed
 - The texts are in Helvetica; AutoCAD draws those of an SHX font with lines, which are wider, so that an MTEXT may be wrapped
   elsewhere.
-- AutoCAD takes only plot style tables that are installed; ours takes any name ending in .ctb or .stb. Only monochrome and
-  grayscale have an effect.
+- AutoCAD takes only plot style tables that are installed; ours takes any name ending in .ctb or .stb. A table that is
+  not found changes nothing.
+- Line fill patterns (horizontal bars, checkerboard...) start at the corner of the page; those of AutoCAD may be moved by the margins.
 - BricsCAD refuses the canonical name of a paper (with underscores); ours takes it under every dialect.
 - AutoCAD gives a layout that is shown for the first time the paper of its default plotter, Letter in the core console here; ours leaves
   the groups at 0 under its dialects.
@@ -36,6 +37,8 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 
 ** Not measured
 - The pictures of images in the plots of BricsCAD (as AutoCAD's: =plot-pictures-1.scr= to =-4.scr=, since 2.6.184).
+- The plot style tables (since 2.6.185, =plot-styles-1.scr= to =-4.scr= and =plot-styles.py=) were measured with colours only, in
+  AutoCAD 2022: not those with names (.stb), nor on BricsCAD, nor a plot without lineweights.
 - What PlotToFile and PlotToDevice write on the products (the names of the files are documented by Autodesk).
 - When a new plotter keeps the paper: ours keeps it between two plotters of PDF files, and takes the first one otherwise. AutoCAD kept
   ANSI A upright, given before without a plotter, but not ISO A4.
@@ -47,7 +50,7 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 
 ** Not there
 - PLOT, PAGESETUP, EXPORTPDF, PUBLISH and DisplayPlotPreview of ActiveX; other plotters than those of PDF files.
-- What the files of plot styles say; screening; transparency; hatches with gradients (one
+- Transparency; hatches with gradients (one
   colour); shapes and texts in linetypes; the clip of an insert (XCLIP); hidden lines and shades.
 - The pictures of TIFF files with the codes of fax machines (CCITT), tiles, planes or JPEG inside, of packed BMP files, and of the
   other formats that a CAD reads: only the frame.

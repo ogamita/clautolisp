@@ -283,7 +283,7 @@ the box that is plotted, or NIL for a layout, its width and its height."
                  (let ((sheet (make-sheet
                                :host host :out out :pictures pictures :scale (* scale +points-per-mm+) :dash-scale (* scale +points-per-mm+)
                                :weights (plot-weights plot) :weight-scale (if (plot-scale-weights plot) (plot-ratio-number plot) 1)
-                               :colors (%plotted-colors plot)
+                               :styles (and (plot-styles plot) (%plot-table-named (plot-table plot)))
                                :place (lambda (point)
                                         (points (on-paper (+ (first offset) (* scale (- (first point) x0)))
                                                           (+ (second offset) (* scale (- (second point) y0)))))))))
@@ -298,14 +298,6 @@ the box that is plotted, or NIL for a layout, its width and its height."
         (destructuring-bind ((a b) (c d)) shown (values (max 0 (/ (- c a) unit)) (max 0 (/ (- d b) unit))))))))
 
 (defun plot-ratio-number (plot) (if (realp (plot-ratio plot)) (plot-ratio plot) 1))
-
-(defun %plotted-colors (plot)
-  "The effect of the plot style table of PLOT. Only those that every installation has are known; the files are not read."
-  (let ((table (string-downcase (plot-table plot))))
-    (cond ((not (plot-styles plot)) :color)
-          ((member table '("monochrome.ctb" "monochrome.stb") :test #'string=) :monochrome)
-          ((string= table "grayscale.ctb") :grayscale)
-          (t :color))))
 
 ;;; --- The command ------------------------------------------------------------------------------------------------------------------------
 

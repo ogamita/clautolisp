@@ -12,6 +12,16 @@
   "What an entity in a block takes from the insert."
   (color 7) (weight -3) (linetype "Continuous") (layer nil))
 
+(defstruct plot-style
+  "COLOR is NIL for that of the entity, or (RED GREEN BLUE); SCREEN is from 0 to 100; LINETYPE is NIL for that of the entity, or a
+number for *PLOT-LINETYPES*; WEIGHT is NIL, or in millimeters; FILL is NIL, or from 64 to 72; END and JOIN are those of the PDF
+operators J and j."
+  (color nil) (gray nil) (screen 100) (linetype nil) (adaptive t) (weight nil) (fill nil) (end 1) (join 1))
+
+(defstruct style-table
+  "The styles of a file: BY-COLOR is a vector for the colours from 1, or BY-NAME a list of (NAME . STYLE)."
+  (by-color nil) (by-name '()) (scale 1.0d0))
+
 (defstruct sheet
   "Where the entities go: OUT gets the operators, PLACE gives the point of the page for one of the world, SCALE the points of
 the page for a unit."
@@ -19,7 +29,8 @@ the page for a unit."
   (dash-scale 1.0d0)     ; the points of the page for a unit of the linetypes
   (weights t)            ; whether the lines have their widths
   (weight-scale 1.0d0)
-  (colors :color)        ; or :MONOCHROME, :GRAYSCALE
+  (styles nil)           ; the STYLE-TABLE, see plot-styles.lisp
+  (fill nil)             ; the pattern of the areas, from 65 to 72
   (frozen '())           ; the handles of the layers that a viewport does not show
   (state '())            ; what was written last for the colour and the like
   ;; ((FILE SETTINGS INK) ENTRIES OCTETS MASK) for each picture, the one of all the sheets of the page
@@ -80,18 +91,35 @@ the page for a unit."
                (if (integerp true) (parts true) (abs (or (%layer-record-group host layer 62) 7)))))
             (t index)))))
 
-(defun %color-parts (sheet color)
-  "The red, the green and the blue of COLOR, from 0 to 1. The colour 7 is black on paper; the table of the plot styles does not
-change a true colour."
-  (let ((rgb (cond ((consp color) color) ((eql 7 color) '(0 0 0)) (t (or (%color-index-rgb color) '(0 0 0))))))
-    (ecase (if (consp color) :color (sheet-colors sheet))
-      (:color (mapcar (lambda (part) (/ part 255)) rgb))
-      (:monochrome (list 0 0 0))
-      (:grayscale (let ((gray (/ (+ (* 299 (first rgb)) (* 587 (second rgb)) (* 114 (third rgb))) 255000))) (list gray gray gray))))))
+(defparameter *plotted-shades*
+  #((0 63 127 191 255) (127 159 191 223 255) (0 55 110 165 221) (110 138 165 193 221) (0 46 92 138 184)
+    (92 115 138 161 184) (0 37 74 112 149) (74 93 112 131 149) (0 28 57 86 114) (57 71 86 100 114))
+  "The five values that the red, the green and the blue have in the ten shades of every hue.")
+
+(defun %plotted-index-rgb (index)
+  "(RED GREEN BLUE) of the colour INDEX on paper, where the dark shades are lighter than on the screen; 7 is black there.
+Measured in AutoCAD 2022: probes/sunset/plot-styles-3.scr."
+  (cond ((<= 10 index 249)
+         (multiple-value-bind (hue shade) (floor (- index 10) 10)
+           (multiple-value-bind (sixth step) (floor hue 4)
+             (let ((values (aref *plotted-shades* shade)) (up step) (down (- 4 step)))
+               (mapcar (lambda (place) (nth place values))
+                       (ecase sixth
+                         (0 (list 4 up 0)) (1 (list down 4 0)) (2 (list 0 4 up)) (3 (list 0 down 4)) (4 (list up 0 4))
+                         (5 (list 4 0 down))))))))
+        ((<= 250 index 255) (make-list 3 :initial-element (nth (- index 250) '(84 118 152 186 219 250))))
+        (t (case index
+             (1 '(255 0 0)) (2 '(255 255 0)) (3 '(0 255 0)) (4 '(0 255 255)) (5 '(0 0 255)) (6 '(255 0 255))
+             (8 '(128 128 128)) (9 '(220 220 220)) (t '(0 0 0))))))
+
+(defun %color-parts (color)
+  "The red, the green and the blue of COLOR, from 0 to 1. The colour 7 is black on paper."
+  (mapcar (lambda (part) (/ part 255))
+          (if (consp color) color (%plotted-index-rgb color))))
 
 (defun %set-ink (sheet color)
   "The lines and the areas that follow are in COLOR."
-  (let ((parts (%color-parts sheet color)))
+  (let ((parts (%color-parts color)))
     (apply #'%write-state sheet :stroke "RG" parts)
     (apply #'%write-state sheet :fill "rg" parts)))
 
@@ -161,14 +189,14 @@ a CLOSED one are stretched, a whole number of times; those of a closed polyline,
 
 (defun %write-line (sheet path width dashes &optional (closed t))
   "The line through PATH, with DASHES that fit its length."
-  (if (null dashes)
-      (%set-line sheet width)
-      (multiple-value-bind (dashes phase)
-          (%fitted-dashes dashes (%page-length sheet path)
-                          (and closed (cddr path) (> 1d-9 (%vlen (%v- (%3d (first path)) (%3d (car (last path))))))
-                               closed))
-        (%set-line sheet width dashes phase)))
-  (%write-path sheet path))
+  (cond ((eq :style (first dashes)) (funcall '%write-patterned-line sheet path width dashes))
+        ((null dashes) (%set-line sheet width) (%write-path sheet path))
+        (t (multiple-value-bind (dashes phase)
+               (%fitted-dashes dashes (%page-length sheet path)
+                               (and closed (cddr path) (> 1d-9 (%vlen (%v- (%3d (first path)) (%3d (car (last path))))))
+                                    closed))
+             (%set-line sheet width dashes phase))
+           (%write-path sheet path))))
 
 ;;; --- Texts ----------------------------------------------------------------------------------------------------------------
 
@@ -261,13 +289,22 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
 (defun %fill-polygons (sheet polygons color &optional (operator "f*"))
   "Fill POLYGONS, lists of points of the world; one in another is a hole, but not with the OPERATOR \"f\"."
   (when polygons
-    (%set-ink sheet color)
-    (dolist (polygon polygons)
-      (loop for point in polygon for first = t then nil
-            for (x y) = (%page-point sheet point)
-            do (%write-operator sheet (if first "m" "l") x y))
-      (%write-operator sheet "h"))
-    (%write-operator sheet operator)))
+    (let ((areas (mapcar (lambda (polygon) (mapcar (lambda (point) (%page-point sheet point)) polygon)) polygons)))
+      (flet ((areas ()
+               (dolist (area areas)
+                 (loop for (x y) in area for first = t then nil do (%write-operator sheet (if first "m" "l") x y))
+                 (%write-operator sheet "h"))))
+        (cond ((sheet-fill sheet)
+               (with-saved-state (sheet)
+                 (areas)
+                 (%write-operator sheet (if (string= operator "f") "W n" "W* n"))
+                 (funcall '%write-fill-pattern sheet (%corners-of-points (apply #'append areas)) (sheet-fill sheet)
+                          (mapcar (lambda (part) (* 255 part)) (%color-parts color)))))
+              (t (%set-ink sheet color) (areas) (%write-operator sheet operator)))))))
+
+(defun %corners-of-points (points)
+  (list (list (reduce #'min points :key #'first) (reduce #'min points :key #'second))
+        (list (reduce #'max points :key #'first) (reduce #'max points :key #'second))))
 
 (defun %spans-of-polyline (host entity)
   "((FROM TO BULGE WIDTH-THERE WIDTH-HERE) ...) of the light, or of the 2D, polyline ENTITY, in its plane."
@@ -347,11 +384,11 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
         (let ((same (and (every (lambda (span) (= (fourth span) (fifth span) (fourth (first spans)))) spans) (fourth (first spans)))))
           (%set-ink sheet color)
           (cond ((notany #'wide-p spans) (lines width))
-                ((and dashes same)
-                 (%write-operator sheet "J" 0)
+                ((and dashes same (not (eq :style (first dashes))))
+                 (%write-state sheet :cap "J" 0)
                  (setf dashes (mapcar (lambda (length) (max length 0.1d0)) dashes))
                  (lines (* same (sheet-scale sheet)))
-                 (%write-operator sheet "J" 1))
+                 (%write-state sheet :cap "J" 1))
                 (t (%fill-polygons sheet (mapcar (lambda (area) (mapcar #'world area)) (%wide-areas (remove-if-not #'wide-p spans) closed))
                                    color "f")
                    (dolist (span (remove-if #'wide-p spans)) (%write-line sheet (path (list span)) width dashes)))))))))
@@ -449,13 +486,23 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
                 (and (not shown) (not (eq kind :insert))))
       (let* ((color (%plotted-color host data pen layer)) (weight (%plotted-weight host data pen layer))
              (linetype (%plotted-linetype host data pen layer))
-             (own (make-pen :color color :weight weight :linetype linetype :layer layer)))
+             (own (make-pen :color color :weight weight :linetype linetype :layer layer))
+             ;; the parts of the entity have their own styles
+             (style (and (sheet-styles sheet) (funcall '%plot-style-for sheet data layer color)))
+             (width (%weight-width sheet (or (and style (plot-style-weight style) (* 100 (plot-style-weight style))) weight))))
+        (when (sheet-styles sheet)
+          (when style (setf color (funcall '%styled-color style color)))
+          (setf (sheet-fill sheet) (and style (plot-style-fill style) (/= 64 (plot-style-fill style)) (plot-style-fill style)))
+          (%write-state sheet :cap "J" (if style (plot-style-end style) 1))
+          (%write-state sheet :join "j" (if style (plot-style-join style) 1)))
         (labels ((lines (paths)
                  (when paths
                    (%set-ink sheet color)
-                   (let ((width (%weight-width sheet weight)) (dashes (dashes)))
+                   (let ((dashes (dashes)))
                      (dolist (path paths) (%write-line sheet path width dashes)))))
-               (dashes () (%dash-array sheet linetype (%num (%group data 48 1.0d0))))
+               (dashes () (if (and style (plot-style-linetype style))
+                              (funcall '%style-dashes sheet style)
+                              (%dash-array sheet linetype (%num (%group data 48 1.0d0)))))
                (parts (list) (dolist (groups list) (%plot-part sheet (%part-entity groups) own depth))))
           (case kind
             (:insert (%plot-insert sheet entity own depth))
@@ -467,19 +514,19 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
             (:multileader (parts (%multileader-parts host data)))
             (:mline (parts (%mline-parts-lines host data)))
             (:hatch (%set-ink sheet color)
-             (%set-line sheet (%weight-width sheet weight) '())
+             (%set-line sheet width '())
              (%plot-hatch sheet data color))
             ((:solid :trace) (if (eql 0 (%sysvar-value host "FILLMODE" 1))
                                  (let ((corners (%plot-corners data))) (lines (list (append corners (list (first corners))))))
                                  (%fill-polygons sheet (list (%plot-corners data)) color)))
             (:3dface (lines (%seen-edges data)))
             (:wipeout (%plot-wipeout sheet entity))
-            (:image (funcall '%plot-image sheet entity color (%weight-width sheet weight)))
+            (:image (funcall '%plot-image sheet entity color width))
             (:point (lines (list (list (%3d (%group data 10)) (%3d (%group data 10))))))
             (:polyline (cond ((logtest (+ 16 64) (%group data 70 0)) (parts (%mesh-faces host entity)))
                              ((logtest 8 (%group data 70 0)) (lines (%joined-segments (%entity-outline host entity))))
-                             (t (%plot-polyline sheet entity color (%weight-width sheet weight) (dashes)))))
-            (:lwpolyline (%plot-polyline sheet entity color (%weight-width sheet weight) (dashes)))
+                             (t (%plot-polyline sheet entity color width (dashes)))))
+            (:lwpolyline (%plot-polyline sheet entity color width (dashes)))
             ((:line :ray :xline :circle :arc :ellipse :spline :helix) (lines (%joined-segments (%entity-outline host entity))))))))))
 
 ;;; --- The viewports of a sheet ---------------------------------------------------------------------------------------------------
@@ -517,15 +564,17 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
       (unless boundary
         (when (eq t (%plotted-layer-p sheet (or (%com-string (%group data 8)) "0")))
           (let ((corners (%viewport-frame viewport)) (layer (or (%com-string (%group data 8)) "0")))
-            (%set-ink sheet (%plotted-color host data (make-pen) layer))
-            (%set-line sheet (%weight-width sheet (%plotted-weight host data (make-pen) layer)) '())
-            (%write-path sheet (append corners (list (first corners))))))))))
+            (%plot-entity sheet (%part-entity (list (cons 0 "LWPOLYLINE") (cons 8 layer) (cons 62 (%group data 62 256))
+                                                    (cons 370 (%group data 370 -1)) (cons 390 (%group data 390)) (cons 90 4) (cons 70 1)
+                                                    (cons 10 (first corners)) (cons 10 (second corners)) (cons 10 (third corners))
+                                                    (cons 10 (fourth corners))))
+                          (make-pen))))))))
 
 (defun %plot-space (sheet block)
   "What the layout of BLOCK shows: its viewports, and its entities."
   (let ((host (sheet-host sheet)) (*outline-arc-steps* 180))
-    (%write-operator sheet "J" 1)
-    (%write-operator sheet "j" 1)
+    (%write-state sheet :cap "J" 1)
+    (%write-state sheet :join "j" 1)
     (when (%paper-block-name-p block)
       (let ((model (%drawn-order host "*Model_Space")))
         (dolist (viewport (%sheet-viewports host block))

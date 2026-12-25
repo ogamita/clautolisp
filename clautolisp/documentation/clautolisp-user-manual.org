@@ -1766,8 +1766,10 @@ provides that surface through the host backend:
   (detailed, layout, plotter, paper, millimetres, landscape, not upside down, extents, to fit, centred, plot styles, no table, line
   weights, as displayed, file, keep the settings, go on). For a paper layout the questions after the line weights are: scale them, paper
   space first, hide its objects. Answers from the settings of the layout: ~(command "_.-PLOT" "_N" "Layout1" "" "DWG To PDF.pc3"
-  file "_N" "_Y")~. The plotter is ~"Print As PDF.pc3"~ under the BricsCAD dialects. ~"monochrome.ctb"~ and ~"grayscale.ctb"~ are
-  known; other tables change nothing. The texts are in Helvetica. The
+  file "_N" "_Y")~. The plotter is ~"Print As PDF.pc3"~ under the BricsCAD dialects. The plot style tables
+  (~.ctb~ and ~.stb~ files) are read: colours, grey, screening, lineweights, line patterns, ends and joins of lines, fill
+  patterns. A table is looked for under the name given, then in the support directories; ~"monochrome.ctb"~, ~"grayscale.ctb"~,
+  ~"Screening N%.ctb"~, ~"Fill Patterns.ctb"~ and ~"monochrome.stb"~ need no file, and one that is not found changes nothing. The texts are in Helvetica. The
   pictures of images are in the file, with their brightness, contrast, fade, transparency and boundary: PNG, JPEG, BMP, GIF, and TIFF
   files but those with the codes of fax machines, tiles or JPEG inside. A picture that cannot be read shows its frame only, if
   ~IMAGEFRAME~ is 1, as with the others.
