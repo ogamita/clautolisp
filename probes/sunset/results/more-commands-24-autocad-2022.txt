@@ -1,0 +1,121 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? Multiple
+Multiple inputs (5 OF 5 ENDED "")
+Multiple => 0
+multiple
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0) nil nil nil)
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0) nil nil nil)
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+    no data
+the line
+ (-1 . "<LINE>")
+ (0 . "LINE")
+ (330 . "<BLOCK_RECORD>")
+ (5 . "2BC")
+ (100 . "AcDbEntity")
+ (67 . 0)
+ (410 . "Model")
+ (8 . "0")
+ (100 . "AcDbLine")
+ (10 5.0 -30.0 0.0)
+ (11 5.0 0.0 0.0)
+ (210 0.0 0.0 1.0)
+? Manual
+Manual inputs (5 OF 5 ENDED "")
+Manual => 0
+manual
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0) nil nil nil)
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0) nil nil nil)
+   ("LINE" (2.5 -10.0 0.0) (12.0 -10.0 0.0) nil nil nil)
+   ("LINE" (14.0 -10.0 0.0) (17.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+    (-1 . "<BREAKDATA>")
+    (0 . "BREAKDATA")
+    (5 . "2D3")
+    (102 . "{ACAD_REACTORS")
+    (330 . "<DICTIONARY>")
+    (102 . "}")
+    (330 . "<DICTIONARY>")
+    (100 . "AcDbBreakData")
+    (70 . 0)
+    (330 . "<DIMENSION>")
+    (90 . 1)
+    (100 . "AcDbBreakPointRef")
+    (71 . 2)
+    (72 . 0)
+    (91 . 3)
+    (10 12.0 -10.0 0.0)
+    (11 14.0 -10.0 0.0)
+? COPY
+COPY inputs (5 OF 6 ENDED "")
+COPY => 1
+   ((0 . "DIMENSION") (8 . "0") (280 . 0) (2 . "*D2") (10 20.0 -50.0 0.0) (11 10.0 -48.099 0.0) (12 0.0 0.0 0.0) (70 . 32) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 20.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (210 0.0 0.0 1.0) (3 . "ISO-25") (13 0.0 -60.0 0.0) (14 20.0 -60.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0))
+copy
+   ("LINE" (0.0 -59.375 0.0) (0.0 -48.75 0.0) nil nil nil)
+   ("LINE" (20.0 -59.375 0.0) (20.0 -48.75 0.0) nil nil nil)
+   ("LINE" (2.5 -50.0 0.0) (12.0 -50.0 0.0) nil nil nil)
+   ("LINE" (14.0 -50.0 0.0) (17.5 -50.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -49.583 0.0) (2.5 -50.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -49.583 0.0) (17.5 -50.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -48.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+    (-1 . "<BREAKDATA>")
+    (0 . "BREAKDATA")
+    (5 . "2EB")
+    (102 . "{ACAD_REACTORS")
+    (330 . "<DICTIONARY>")
+    (102 . "}")
+    (330 . "<DICTIONARY>")
+    (100 . "AcDbBreakData")
+    (70 . 0)
+    (330 . "<DIMENSION>")
+    (90 . 1)
+    (100 . "AcDbBreakPointRef")
+    (71 . 2)
+    (72 . 0)
+    (91 . 3)
+    (10 12.0 -50.0 0.0)
+    (11 14.0 -50.0 0.0)
+? Remove
+Remove inputs (3 OF 3 ENDED "")
+Remove => 0
+    no data
+? DIMASZ 5
+DIMASZ 5 inputs (3 OF 4 ENDED "")
+DIMASZ 5 => 0
+DIMASZ 5
+   ("LINE" (30.0 -19.375 0.0) (30.0 -8.75 0.0) nil nil nil)
+   ("LINE" (60.0 -19.375 0.0) (60.0 -8.75 0.0) nil nil nil)
+   ("LINE" (35.0 -10.0 0.0) (55.0 -10.0 0.0) nil nil nil)
+   ("SOLID" (35.0 -9.167 0.0) (35.0 -10.833 0.0) nil nil nil)
+   ("SOLID" (55.0 -9.167 0.0) (55.0 -10.833 0.0) nil nil nil)
+   ("MTEXT" (45.0 -8.098 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+? DIMSCALE 2
+DIMSCALE 2 inputs (3 OF 4 ENDED "")
+DIMSCALE 2 => 0
+DIMSCALE 2
+   ("LINE" (70.0 -18.75 0.0) (70.0 -7.5 0.0) nil nil nil)
+   ("LINE" (100.0 -18.75 0.0) (100.0 -7.5 0.0) nil nil nil)
+   ("LINE" (75.0 -10.0 0.0) (95.0 -10.0 0.0) nil nil nil)
+   ("SOLID" (75.0 -9.167 0.0) (75.0 -10.833 0.0) nil nil nil)
+   ("SOLID" (95.0 -9.167 0.0) (95.0 -10.833 0.0) nil nil nil)
+   ("MTEXT" (85.0 -6.195 0.0) (1.0 0.0 0.0) 5.0 0.0 nil)
+angular
+   ("ARC" (0.0 100.0 0.0) nil 11.314 0.221 1.349)
+   ("SOLID" (11.452 102.531 0.0) (10.623 102.439 0.0) nil nil nil)
+   ("SOLID" (2.439 110.623 0.0) (2.531 111.452 0.0) nil nil nil)
+   ("MTEXT" (9.345 109.345 0.0) (0.707 -0.707 0.0) 2.5 5.498 nil)
+? angular
+angular inputs (3 OF 4 ENDED "")
+angular => 0
+angular cut
+   ("ARC" (0.0 100.0 0.0) nil 11.314 0.221 1.349)
+   ("SOLID" (11.452 102.531 0.0) (10.623 102.439 0.0) nil nil nil)
+   ("SOLID" (2.439 110.623 0.0) (2.531 111.452 0.0) nil nil nil)
+   ("MTEXT" (9.345 109.345 0.0) (0.707 -0.707 0.0) 2.5 5.498 nil)
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

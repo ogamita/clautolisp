@@ -324,7 +324,8 @@ state, 2 freezes them, 4 gives the properties to the layers in VIEWPORT only. Tr
                      (cond ((eq :no-file states) :no-file)
                            (states (loop for (name groups) in states do (%import-layer-state host name groups)) t))))
           (:import-from-drawing (let ((groups (%state-of-drawing name a)))
-                                  (and groups (%import-layer-state host a groups)))))))))
+                                  (cond (groups (and (%import-layer-state host a groups) t))
+                                        ((not (%find-support-file (list name))) :no-file)))))))))
 
 ;;; AutoCAD only, from its documentation; not measured.
 

@@ -139,13 +139,15 @@ EQUAL."
 
 (defun %entity-values-for-code (entity code)
   "All values the entity carries under group CODE, in order (a code may
-repeat, e.g. multiple 10 vertices)."
+repeat, e.g. multiple 10 vertices). One without a group 60, which shows, has the
+value 0 for it on the three products (probe-meshes-and-hidden.lsp)."
   (let ((layout (and (or (group-code-equal-p code 410) (group-code-equal-p code 67))
                      (%entity-layout-name entity))))
     (cond ((null layout)
-           (loop for pair in (entity-handle-data entity)
-                 when (and (consp pair) (group-code-equal-p code (car pair)))
-                   collect (cdr pair)))
+           (or (loop for pair in (entity-handle-data entity)
+                     when (and (consp pair) (group-code-equal-p code (car pair)))
+                       collect (cdr pair))
+               (and (group-code-equal-p code 60) (list 0))))
           ((group-code-equal-p code 410) (list layout))
           (t (list (if (string-equal layout "Model") 0 1))))))
 

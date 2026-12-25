@@ -100,5 +100,12 @@
         (signal-builtin-argument-error :invalid-string-argument operator "~A cannot read the file ~A."
                                        operator (autolisp-string-value path))))
     (%layer-state-truth (eq t done))))
- (("LAYERSTATE-IMPORTFROMDB") (path name)
-  (%layer-state-truth (%layer-state :import-from-drawing (%layer-state-string path operator) (%layer-state-string name operator)))))
+ ;; the documentation has the file first; AutoCAD 2022 has it last (probe-autocad-leftovers.lsp)
+ (("LAYERSTATE-IMPORTFROMDB") (first second)
+  (%divergence "layer-state" operator "a drawing and the name of a state" "the name is first; a file that is not there is an error"
+               "it is always an error; the file is first here")
+  (let* ((file (if (%bricscad-product-p) first second)) (name (if (%bricscad-product-p) second first))
+         (done (%layer-state :import-from-drawing (%layer-state-string file operator) (%layer-state-string name operator))))
+    (when (and (eq :no-file done) (not (%bricscad-product-p)))
+      (signal-builtin-argument-error :invalid-string-argument operator "~A cannot read the file ~A." operator (autolisp-string-value file)))
+    (%layer-state-truth (eq t done)))))

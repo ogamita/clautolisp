@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.166 / alfe 2.6.166 /
-read-autolisp 2.6.166). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.167 / alfe 2.6.167 /
+read-autolisp 2.6.167). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1223,6 +1223,13 @@ ACET-STR-ENV-EXPAND, ACET-GEOM-ARC-DELTA-ANGLE and ACET-TJUST-GROUP-CODES.
 *2.6.166*: the entities of a group have it among their reactors, as in AutoCAD and BricsCAD: ENTGET gives the group in
 ={ACAD_REACTORS=, and DXF files have it. Under the BricsCAD dialects, an entity made with ENTMAKE from the list of a member keeps these
 reactors without being in the groups, as in BricsCAD; the new warning says so.
+
+*2.6.167*: the commands of 2.6.143 to 2.6.150 were measured on AutoCAD 2022, BricsCAD V25 and V27. Under the AutoCAD dialects
+RULESURF, TABSURF, REVSURF and EDGESURF make a MESH while MESHTYPE is 1 (set it to 0 for the polygon meshes of before); TXT2MTXT makes
+one paragraph as wide as the texts; DIMSPACE puts the text on the row; -ATTEXT writes every decimal and refuses a template without
+a tag; ENTGET shows no group 60 for what HIDEOBJECTS hid; LAYERSTATE-IMPORTFROMDB takes the name of the state first. New for them:
+the command -ATTEDIT. Under the BricsCAD dialects the scales in the file of -ATTEXT are 0, as in BricsCAD. In every dialect the
+filter =(60 . 0)= of SSGET takes the entities without a group 60.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

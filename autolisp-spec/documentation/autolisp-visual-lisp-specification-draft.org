@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.61
+#+VERSION: 0.14.62
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -70130,8 +70130,8 @@ Adds the imported layer state to the current drawing.
 Not documented on the vendor page.
 
 *** Availability
-- AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). It gave an error without a message for a DWG and for a DXF that hold the state (=probes/sunset/probe-more-commands-27.lsp=).
+- AutoCAD 2026: documented (Windows, macOS). AutoCAD 2022 takes the name first and the file last, against the documentation; it gives an error when the file is not there, =nil= for a state that is not in it (measured 2026-12-25, =probes/sunset/probe-autocad-leftovers.lsp=).
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). It gave an error without a message for a DWG and for a DXF that hold the state (=probes/sunset/probe-more-commands-27.lsp=). V25 and V27 gave an error too.
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also

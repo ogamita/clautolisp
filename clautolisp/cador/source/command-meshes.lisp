@@ -1,15 +1,58 @@
 ;;;; command-meshes.lisp -- PFACE, and the meshes between curves: RULESURF, TABSURF, REVSURF, EDGESURF.
 ;;;;
-;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-6.lsp and -7.lsp. Not measured on
-;;;; AutoCAD; what its documentation says otherwise is done with its dialects, where noted.
+;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-6.lsp and -7.lsp, and
+;;;; on AutoCAD 2022, BricsCAD V25 and V27 the same day.
 
 (in-package #:clautolisp.cador)
 
 ;;; --- The mesh --------------------------------------------------------------------------------------------------------
 
+(defun %faces-of-grid (rows columns closed-m closed-n)
+  "The numbers of the four corners of each face of ROWS times COLUMNS vertices, in the order of AutoCAD."
+  (loop for m below (if closed-m rows (1- rows)) for below = (* columns (mod (1+ m) rows))
+        append (loop for n below (if closed-n columns (1- columns)) for next = (mod (1+ n) columns)
+                     collect (list (+ (* columns m) n) (+ below n) (+ below next) (+ (* columns m) next)))))
+
+(defun %merged-vertices (points faces)
+  "(values POINTS FACES) with one vertex where several are at the same place; a face without three corners is no face."
+  (let ((kept '()) (count 0) (numbers (make-hash-table)))
+    (loop for point in points for i from 0
+          for at = (position-if (lambda (other) (> 1d-9 (%vlen (%v- point other)))) kept)
+          do (if at
+                 (setf (gethash i numbers) (- count 1 at))
+                 (progn (push point kept) (setf (gethash i numbers) count) (incf count))))
+    (values (reverse kept)
+            (loop for face in faces
+                  for corners = (remove-duplicates (loop for number in face collect (gethash number numbers)) :from-end t)
+                  when (<= 3 (length corners)) collect corners))))
+
+(defun %mesh-of-faces (points faces)
+  "The groups of a MESH with the vertices POINTS, its edges all without a crease."
+  (multiple-value-setq (points faces) (%merged-vertices points faces))
+  (let ((edges (%face-edges faces)))
+    (append (list (cons 100 "AcDbSubDMesh") (cons 71 2) (cons 72 0) (cons 91 0) (cons 92 (length points)))
+            (loop for point in points collect (cons 10 (copy-list point)))
+            (list (cons 93 (loop for face in faces sum (1+ (length face)))))
+            (loop for face in faces collect (cons 90 (length face)) append (loop for number in face collect (cons 90 number)))
+            (list (cons 94 (length edges)))
+            (loop for (one other) in edges collect (cons 90 one) collect (cons 90 other))
+            (list (cons 95 (length edges)))
+            (loop repeat (length edges) collect (cons 140 0.0d0))
+            (list (cons 90 0)))))
+
+(defun %draws-mesh-objects-p (host)
+  "The commands of surfaces make a MESH on AutoCAD while MESHTYPE is 1, a polygon mesh on BricsCAD."
+  (and (eql 1 (%sysvar-value host "MESHTYPE" 1))
+       (progn (%report-edit-option "RULESURF, TABSURF, REVSURF or EDGESURF, while MESHTYPE is 1" "a MESH is made" "a POLYLINE is made")
+              (not (%command-bricscad-p)))))
+
 (defun %draw-mesh (host rows columns points &key closed-m closed-n)
-  "The polygon mesh of the POINTS of the world, row after row."
+  "The mesh of the POINTS of the world, row after row."
   (let ((layer (%current-layer-name host)) (*command-draws* nil))
+    (when (%draws-mesh-objects-p host)
+      (return-from %draw-mesh
+        (%command-entity host (list* (cons 0 "MESH") (cons 100 "AcDbEntity") (cons 8 layer)
+                                     (%mesh-of-faces points (%faces-of-grid rows columns closed-m closed-n))))))
     (%command-entity host (list (cons 0 "POLYLINE") (cons 8 layer) (cons 66 1) (cons 10 (list 0.0d0 0.0d0 0.0d0))
                                 (cons 70 (+ 16 (if closed-m 1 0) (if closed-n 32 0))) (cons 71 rows) (cons 72 columns)))
     (dolist (point points)
@@ -62,16 +105,21 @@ as with DIVIDE, and the first on AutoCAD (documented for neither)."
                            (clautolisp.autolisp-host:curve-point-at-dist curve (/ (* length i) count)))))))
 
 (defun %profile-closed-p (curve)
-  "Whether CURVE makes a mesh that is closed across. A whole ellipse makes an open one that ends where it starts."
+  "Whether CURVE makes a mesh that is closed across. A whole ellipse makes an open one that ends where it starts on
+BricsCAD."
   (and (clautolisp.autolisp-host:curve-closed-p curve)
-       (member (clautolisp.autolisp-host:curve-type curve) '(:circle :polyline)) t))
+       (member (clautolisp.autolisp-host:curve-type curve)
+               (if (%command-bricscad-p) '(:circle :polyline) '(:circle :polyline :ellipse)))
+       t))
 
 (defun %profile-points (curve count)
-  "The points of the profile CURVE: the corners of a polyline, each of its arcs in COUNT pieces; COUNT pieces of another."
+  "The points of the profile CURVE: the corners of a polyline, each of its arcs in COUNT pieces; COUNT pieces of another.
+AutoCAD goes round a closed polyline from its second corner."
   (if (eq :polyline (clautolisp.autolisp-host:curve-type curve))
       (flet ((at (param) (%3d (clautolisp.autolisp-host:curve-point-at-param curve param))))
         (let* ((last (round (clautolisp.autolisp-host:curve-end-param curve))) (closed (%profile-closed-p curve)))
-          (append (loop for i below last
+          (append (loop for segment below last
+                        for i = (if (and closed (not (%command-bricscad-p))) (mod (1+ segment) last) segment)
                         for from = (at i) for to = (at (1+ i))
                         for straight = (> 1d-9 (%vlen (%v- (at (+ i 0.5d0)) (%v* 0.5d0 (%v+ from to)))))
                         append (if straight (list from) (loop for k below count collect (at (+ i (/ (float k 1d0) count))))))
@@ -139,7 +187,7 @@ to the pick (its documentation), BricsCAD V26 from the start."
 
 (defun %cmd-rulesurf (host tokens)
   "RULESURF: two curves, both open or both closed, or one and a point; open ones from the ends that are nearest to the
-picks. BricsCAD V26 goes backwards along a closed polyline."
+picks. It goes backwards along a closed polyline."
   (%with-curve-picks host tokens 2
     (lambda (entities picks rest)
       (let* ((tab (%surface-tab host "SURFTAB1"))
@@ -151,7 +199,7 @@ picks. BricsCAD V26 goes backwards along a closed polyline."
                                             (loop repeat (if (first closed) tab (1+ tab)) collect (%3d (%entity-group-value entity 10))))
                                            (t (let ((points (%even-points curve tab)))
                                                 (cond ((%pick-near-end-p curve pick) (reverse points))
-                                                      ((and (%command-bricscad-p) (first closed)
+                                                      ((and (first closed)
                                                             (eq :polyline (clautolisp.autolisp-host:curve-type curve)))
                                                        (reverse points))
                                                       (t points))))))))
@@ -161,16 +209,21 @@ picks. BricsCAD V26 goes backwards along a closed polyline."
 (defun %same-place-p (one other) (> 1d-6 (%vlen (%v- one other))))
 
 (defun %cmd-edgesurf (host tokens)
-  "EDGESURF: four curves that touch, in any order; SURFTAB1 pieces along the first one, from its start, SURFTAB2 across.
-Between them the surface of Coons."
+  "EDGESURF: four curves that touch, in any order; SURFTAB1 pieces along the first one, from its start, on AutoCAD from the end
+that is nearest to the pick; SURFTAB2 across. Between them the surface of Coons."
   (%with-curve-picks host tokens 4
     (lambda (entities picks rest)
-      (declare (ignore picks))
       (let ((curves (loop for e in entities collect (%curve-of host e))) (m (%surface-tab host "SURFTAB1")) (n (%surface-tab host "SURFTAB2")))
         (when (and (notany #'null curves) (notany #'clautolisp.autolisp-host:curve-closed-p curves))
           (let* ((sides (loop for curve in curves for first = t then nil collect (%even-points curve (if first m n))))
-                 (bottom (first sides)))
-            (labels ((side-from (corner sides)
+                 (bottom (if (and (not (%command-bricscad-p)) (%pick-near-end-p (first curves) (first picks)))
+                             (reverse (first sides))
+                             (first sides))))
+            (labels ((blend (i count)
+                       ;; AutoCAD blends the sides by a cubic, BricsCAD by a line
+                       (let ((part (/ (float i 1d0) count)))
+                         (if (%command-bricscad-p) part (* part part (- 3 (* 2 part))))))
+                     (side-from (corner sides)
                        ;; the side that touches CORNER, from there, and the others
                        (dolist (side sides nil)
                          (cond ((%same-place-p corner (first side)) (return (values side (remove side sides))))
@@ -186,8 +239,8 @@ Between them the surface of Coons."
                              (top (if (%same-place-p (first evenly) (first top)) evenly (reverse evenly)))
                              (p00 (first bottom)) (p10 (first (last bottom))) (p01 (first top)) (p11 (first (last top))))
                         (%draw-mesh host (1+ m) (1+ n)
-                                    (loop for b in bottom for a in top for i from 0 for u = (/ (float i 1d0) m)
-                                          append (loop for l in left for r in right for j from 0 for v = (/ (float j 1d0) n)
+                                    (loop for b in bottom for a in top for i from 0 for u = (blend i m)
+                                          append (loop for l in left for r in right for j from 0 for v = (blend j n)
                                                        collect (%tidy
                                                                 (%v- (%v+ (%v+ (%v* (- 1 v) b) (%v* v a)) (%v+ (%v* (- 1 u) l) (%v* u r)))
                                                                      (%v+ (%v+ (%v* (* (- 1 u) (- 1 v)) p00) (%v* (* u (- 1 v)) p10))

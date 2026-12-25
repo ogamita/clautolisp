@@ -155,24 +155,41 @@ text height between its two parts; next to each other with #."
                    (incf pen advance))))
     (values (- (or to 0.0d0) (or from 0.0d0)) low (max high size) size)))
 
+(defun %words-of-runs (runs)
+  "The words of the line RUNS, as (RUNS . SPACE): the parts a word is made of, and the run of the space before it."
+  (let ((words '()) (word '()) (space nil))
+    (loop for run in runs for (height string mark) = run for look = (cddr run)
+          do (if mark
+                 (push run word)
+                 (loop for from = 0 then (1+ to) for to = (position #\Space string :start from)
+                       for part = (subseq string from to)
+                       do (when (string/= "" part) (push (list* height part look) word))
+                          (when to
+                            (push (cons (reverse word) space) words)
+                            (setf word '() space (list* height " " look)))
+                       while to)))
+    (reverse (cons (cons (reverse word) space) words))))
+
+(defun %joined-runs (runs)
+  "RUNS, those next to each other that look the same being one."
+  (let ((joined '()))
+    (dolist (run runs (reverse joined))
+      (let ((last (first joined)))
+        (if (and last (not (third last)) (not (third run)) (eql (first last) (first run)) (equal (cddr last) (cddr run)))
+            (setf (first joined) (list* (first run) (concatenate 'string (second last) (second run)) (cddr run)))
+            (push run joined))))))
+
 (defun %wrapped-line (runs height width)
-  "The lines RUNS makes when it is at most WIDTH wide: it is cut between words. Signals
-UNKNOWN-MTEXT-CODE for a long line of several runs."
+  "The lines RUNS makes when it is at most WIDTH wide: it is cut between words."
   (if (<= (values (%mtext-line-box runs height)) width)
       (list runs)
-      (destructuring-bind ((run-height string &optional mark lower &rest look) &rest others) runs
-        (declare (ignore lower))
-        (when (or mark others) (error 'unknown-mtext-code))
-        (let ((lines '()) (line nil))
-          (loop for from = 0 then (1+ to)
-                for to = (position #\Space string :start from)
-                for word = (subseq string from to)
-                for longer = (if line (concatenate 'string line " " word) word)
-                do (if (or (null line) (<= (values (%ink longer run-height)) width))
-                       (setf line longer)
-                       (progn (push line lines) (setf line word)))
-                while to)
-          (loop for part in (reverse (cons line lines)) collect (list (list* run-height part (and look (list* nil nil look)))))))))
+      (let ((lines '()) (line nil))
+        (loop for (word . space) in (%words-of-runs runs) for first = t then nil
+              for longer = (if (or first (null line)) word (append line (list space) word))
+              do (if (or (null line) (<= (values (%mtext-line-box (%joined-runs longer) height)) width))
+                     (setf line longer)
+                     (progn (push line lines) (setf line word))))
+        (mapcar #'%joined-runs (reverse (cons line lines))))))
 
 (defun %mtext-extents (text height &optional (width 0.0d0) &key exact (factor 1))
   "(values WIDTH HEIGHT) of the ink of the MTEXT contents TEXT in the Standard style, in a box

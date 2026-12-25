@@ -1519,12 +1519,16 @@ EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on Brics
 away from the entities on AutoCAD, towards them on BricsCAD. In a selection, a point on nothing starts a window on BricsCAD
 only. REDO takes a whole UNDO back on AutoCAD, one step after the other on BricsCAD. SCALETEXT, JUSTIFYTEXT, -LAYMRG,
 -LAYDEL, -IMAGE and -IMAGEADJUST are commands of AutoCAD only, -IMAGEATTACH is one of BricsCAD. An image without a
-resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a boundary can be inverted on AutoCAD only."
+resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a boundary can be inverted on AutoCAD only. While MESHTYPE is 1, AutoCAD makes RULESURF, TABSURF, REVSURF and
+EDGESURF give MESH objects, BricsCAD polygon meshes. TXT2MTXT makes one paragraph as wide as the texts on AutoCAD, a line of each on
+BricsCAD. -ATTEXT wants the tag of an attribute in its template on AutoCAD. -ATTEDIT is a command of AutoCAD only."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
    ("probe" . "probes/sunset/probe-more-commands.lsp") ("probe" . "probes/sunset/probe-more-commands-2.lsp")
-   ("probe" . "probes/sunset/probe-image-and-clip.lsp") ("probe" . "probes/sunset/probe-image-and-clip-2.lsp")))
+   ("probe" . "probes/sunset/probe-image-and-clip.lsp") ("probe" . "probes/sunset/probe-image-and-clip-2.lsp")
+   ("probe" . "probes/sunset/probe-more-commands-7.lsp") ("probe" . "probes/sunset/probe-txt2mtxt-autocad.lsp")
+   ("probe" . "probes/sunset/probe-attedit.lsp")))
 
 (register-dialect-warning
  :tag "layer-state"

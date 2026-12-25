@@ -1,0 +1,62 @@
+product "BricsCAD" "25.0 BricsCAD"
+d1
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0))
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0))
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0))
+d2
+   ("LINE" (0.0 -19.375 0.0) (0.0 -3.75 0.0))
+   ("LINE" (20.0 -19.375 0.0) (20.0 -3.75 0.0))
+   ("LINE" (2.5 -5.0 0.0) (17.5 -5.0 0.0))
+? by d2
+by d2 inputs (4 OF 4 ENDED "")
+by d2 => 0
+by d2
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0))
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0))
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0))
+? Remove
+Remove inputs (3 OF 3 ENDED "")
+Remove => 0
+? Auto
+Auto inputs (3 OF 3 ENDED "")
+Auto => 0
+Auto d1
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0))
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0))
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0))
+? Remove 2
+Remove 2 inputs (3 OF 3 ENDED "")
+Remove 2 => 0
+? by a line along
+by a line along inputs (4 OF 4 ENDED "")
+by a line along => 0
+line along
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0))
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0))
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0))
+? save
+save => T
+(3 OF 3 ENDED "")
+(T NIL)
+? delete
+delete => T
+? from dwg
+from dwg => ERROR  <0>
+? names
+names => nil
+? from dwg, name first
+from dwg, name first => nil
+? names
+names => nil
+? delete
+delete => nil
+? from dxf
+from dxf => ERROR  <0>
+? names
+names => nil
+? no such state
+no such state => ERROR  <0>
+? no such file
+no such file => ERROR  <0>
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130))

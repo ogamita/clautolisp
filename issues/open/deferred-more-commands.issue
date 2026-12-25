@@ -69,8 +69,7 @@ V25 and V27). BricsCAD V27 stopped at -IMAGEATTACH of a file above the directory
 - HIDEOBJECTS, ISOLATEOBJECTS, UNISOLATEOBJECTS, ATTDISP, DXFOUT, -LWEIGHT (AutoCAD only), and LIST, DBLIST and TIME, which
   take their input without writing anything (=command-hide-export.lisp=).
 
-Measured with =probes/sunset/probe-more-commands-6.lsp= and =-7.lsp= on BricsCAD V26 (macOS) only; to be run on AutoCAD
-2022, BricsCAD V25 and V27. CMDACTIVE has the bit 4 while a script runs, so that =(> (getvar "CMDACTIVE") 0)= does not tell
+Measured with =probes/sunset/probe-more-commands-6.lsp= and =-7.lsp= on BricsCAD V26 (macOS); see 2.6.167 for the others. CMDACTIVE has the bit 4 while a script runs, so that =(> (getvar "CMDACTIVE") 0)= does not tell
 whether a command is open: =-6= gave some commands too much input for that reason.
 
 * Done in 2.6.144
@@ -83,8 +82,8 @@ whether a command is open: =-6= gave some commands too much input for that reaso
 - ENTMAKE keeps one group of those given twice; group 43 of an MTEXT with a line spacing (73, 44) or with texts of several
   heights.
 
-Measured with =probes/sunset/probe-more-commands-8.lsp=, =-9.lsp= and =-10.lsp= on BricsCAD V26 (macOS) only; to be run on
-AutoCAD 2022, BricsCAD V25 and V27. =probe-line-spacing-and-groups-twice.lsp= was, and since 2.6.163 all three give what we do. The
+Measured with =probes/sunset/probe-more-commands-8.lsp=, =-9.lsp= and =-10.lsp= on BricsCAD V26 (macOS) only, and TXT2MTXT on AutoCAD 2022
+(2.6.167); to be run on BricsCAD V25 and V27. =probe-line-spacing-and-groups-twice.lsp= was, and since 2.6.163 all three give what we do. The
 option Name of COPYTOLAYER and the layer name given to -COPYTOLAYER stopped V26: not to be probed again.
 
 * Done in 2.6.145
@@ -93,8 +92,8 @@ option Name of COPYTOLAYER and the layer name given to -COPYTOLAYER stopped V26:
 - the option Annotative of CHPROP and CHANGE;
 - the commands that edit a dimension take the sizes from its style, not from the system variables.
 
-Measured with =probes/sunset/probe-more-commands-11.lsp=, =-15.lsp= and =-16.lsp= on BricsCAD V26 (macOS) only; to be run on
-AutoCAD 2022, BricsCAD V25 and V27. TORIENT, TCOUNT, BURST, NCOPY and MPEDIT stopped V26 when COMMAND ran them: not to be
+Measured with =probes/sunset/probe-more-commands-11.lsp=, =-15.lsp= and =-16.lsp= on BricsCAD V26 (macOS); see 2.6.167 for
+the others. TORIENT, TCOUNT, BURST, NCOPY and MPEDIT stopped V26 when COMMAND ran them: not to be
 probed again, and not done here, as no program can use them in that way.
 
 * Done in 2.6.147
@@ -103,8 +102,8 @@ probed again, and not done here, as no program can use them in that way.
 - what -XBIND gave to the drawing stays after -XREF Detach;
 - ENTMOD of a DIMSTYLE record, and -DIMSTYLE Save, draw the dimensions of the style again.
 
-Measured with =probes/sunset/probe-more-commands-17.lsp=, =-18.lsp= and =-19.lsp= on BricsCAD V26 (macOS) only; to be run on
-AutoCAD 2022, BricsCAD V25 and V27. So does =probe-dimension-style-records.lsp=, which shows that
+Measured with =probes/sunset/probe-more-commands-17.lsp=, =-18.lsp= and =-19.lsp= on BricsCAD V26 (macOS); see 2.6.167 for
+the others. =probe-dimension-style-records.lsp= shows that
 -DIMSTYLE Save draws them again too.
 
 * Done in 2.6.148
@@ -117,8 +116,10 @@ Measured with =probes/sunset/probe-more-commands-19.lsp=, =-20.lsp= and =-21.lsp
 
 - DIMBREAK (=dimension-breaks.lisp=) and -ATTEXT (=command-attext.lisp=).
 
-Measured with =probes/sunset/probe-more-commands-22.lsp= to =-26.lsp= on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022,
-BricsCAD V25 and V27.
+Measured with =probes/sunset/probe-more-commands-22.lsp= to =-26.lsp= on BricsCAD V26 (macOS). DIMBREAK (-23 and -24, 2026-12-25)
+is the same on BricsCAD V25 and V27. On AutoCAD 2022 the breaks made with Manual are the same; Auto and picked objects gave no break
+in its core console, which displays nothing and so finds no crossings: that says nothing of the program with a screen, and is not
+followed.
 
 * Done in 2.6.150
 
@@ -126,8 +127,7 @@ BricsCAD V25 and V27.
 - DIMBREAK: other dimensions and the lines in an insert cut a dimension, but not a line that lies along its own
   (=probe-more-commands-27.lsp=).
 
-Measured on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022, BricsCAD V25 and V27. That All takes the table,
-multileader and visual styles too is assumed for AutoCAD.
+Measured on BricsCAD V26 (macOS); see 2.6.167 for the others.
 
 * Done in 2.6.159
 
@@ -135,13 +135,28 @@ multileader and visual styles too is assumed for AutoCAD.
 
 From the documentation, not measured: a probe would write over the clipboard of the user.
 
+* Done in 2.6.167
+
+The probes of 2.6.143 to 2.6.150 were run on AutoCAD 2022, BricsCAD V25 and V27 (2026-12-25). V25 and V27 do as V26 but for
+what is said below, and what AutoCAD does otherwise is done with its dialects:
+
+- RULESURF, TABSURF, REVSURF and EDGESURF make a MESH while MESHTYPE is 1; EDGESURF blends its sides by a cubic
+  (=probe-more-commands-6.lsp=, =-7.lsp=, =probe-meshes-and-hidden.lsp=);
+- HIDEOBJECTS: ENTGET shows no group 60; =(60 . 0)= in a filter of SSGET takes what has none, on all three. On V27
+  UNISOLATEOBJECTS shows what was hidden otherwise too;
+- TXT2MTXT makes one paragraph as wide as the texts (=probe-txt2mtxt-autocad.lsp=);
+- -ATTEDIT, a command of AutoCAD only (=command-attedit.lisp=, =probe-attedit.lsp=);
+- DIMSPACE puts the point of the text on the row, and takes dimensions that are not parallel;
+- -ATTEXT writes every decimal, and wants a tag in its template; on BricsCAD the scales are 0 (=probe-attext-numbers.lsp=);
+- -SCALELISTEDIT, patterns for -XBIND, visual styles for -PURGE, LAYERSTATE-IMPORTFROMDB (=probe-autocad-leftovers.lsp=);
+- on V27 SELECTSIMILAR leaves the previous selection too.
+
 * What remains
 
 - the clipboard: that of the system (texts, pictures, another program); the options Rotate, Scale and Mirror that PASTECLIP has
   on BricsCAD; that a copy keeps its height when it is pasted, that lengths follow INSUNITS from one drawing to another, and
   that PASTEBLOCK does not ask for attributes, is assumed; PASTESPEC and COPYLINK;
 
-- -ATTEXT: BL:XSCALE gave 0 on V26 for an insert whose scale is 2; here it gives the scale;
 - MLEADERALIGN run by COMMAND changes nothing on V26;
 - SCRIPT: V26 stops the script at a =;= in the middle of a line; here it is taken as a word. What it does with a file that is
   not there, with a =nil= as an answer, and with a name that has spaces (-LAYER) is not measured; DELAY does not wait, and a
@@ -156,9 +171,16 @@ From the documentation, not measured: a probe would write over the clipboard of 
 - the rest of REVCLOUD: Modify; Calligraphy, whose widths are not measured; what the xdata say on AutoCAD; the length of an
   arc on AutoCAD while REVCLOUDAPPROXARCLEN is 0, which depends on the view;
 - -COPYTOLAYER is written from the documentation;
-- -ATTEDIT, 3DALIGN and BLEND, which BricsCAD V26 for macOS does not have, nor -MLEDIT;
-- the meshes on AutoCAD: where they begin on a closed curve, and the direction of a closed polyline in RULESURF (V26 goes
-  backwards, seen with one pick only); profiles that are splines or parts of an ellipse are cut at equal distances;
+- 3DALIGN and BLEND, which BricsCAD V26 for macOS does not have, nor -MLEDIT;
+- the meshes: a closed polyline whose first segment is an arc, on AutoCAD; profiles that are splines or parts of an ellipse
+  are cut at equal distances;
+- TXT2MTXT on AutoCAD: texts in two directions (it takes another corner and aligns them on the right), the widths of the
+  letters of SHX fonts, \F for a font with a type in its name;
+- -ATTEDIT: a backslash for the empty value is from the documentation (COMMAND takes it for a pause), and a window or a
+  point are the only ways to select that were thought of; whether a window by COMMAND ends the selection for a pick too;
+- on AutoCAD, ENTMOD of a DIMSTYLE leaves the dimensions as they were drawn, also after DIMREGEN; seen in its core console,
+  not followed; in the DXF of -ATTEXT the SEQEND is on the layer 0 there when it was made without a layer;
+- LAYERSTATE-IMPORTFROMDB gave no state on any product: only the order of its arguments and its error on AutoCAD are known;
 - what LIST, DBLIST and TIME write; the decimals and the Objects option of DXFOUT;
 
 - LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);

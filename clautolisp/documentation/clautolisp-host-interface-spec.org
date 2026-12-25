@@ -503,9 +503,9 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.159) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 242 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
--ARRAY, -ATTDEF, -ATTEXT, -BLOCK, -BOUNDARY, -COLOR, -COPYTOLAYER, -DIMSTYLE, -GROUP, -HATCH,
+*As built* (clautolisp 2.6.167) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 243 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+-ARRAY, -ATTDEF, -ATTEDIT, -ATTEXT, -BLOCK, -BOUNDARY, -COLOR, -COPYTOLAYER, -DIMSTYLE, -GROUP, -HATCH,
 -HATCHEDIT, -IMAGE, -IMAGEADJUST, -IMAGEATTACH, -INSERT, -LAYDEL, -LAYER, -LAYMRG, -LAYOUT, -LINETYPE,
 -LWEIGHT, -MTEXT, -OBJECTSCALE, -OSNAP, -OVERKILL, -PAN, -PURGE, -RENAME, -SCALELISTEDIT, -STYLE, -TEXT,
 -UNITS, -VIEW, -VPOINT, -VPORTS, -WBLOCK, -XBIND, -XREF, 3DARRAY, 3DFACE, 3DMESH, 3DPOLY, 3DROTATE,
@@ -526,10 +526,10 @@ REVERSE, REVSURF, ROTATE, ROTATE3D, RSCRIPT, RULESURF, SAVE, SAVEAS, SCALE, SCAL
 SELECTSIMILAR, SETBYLAYER, SETVAR, SHAPE, SNAP, SOLID, SPLINE, SPLINEDIT, STRETCH, STYLE, TABSURF, TEXT,
 TEXTSCR, TEXTTOFRONT, TIME, TRACE, TRANSPARENCY, TRIM, TXT2MTXT, U, UCS, UCSICON, UNDEFINE, UNDO,
 UNGROUP, UNISOLATEOBJECTS, UNITS, UPDATEFIELD, VIEWRES, VPCLIP, VPLAYER, VPOINT, WBLOCK, WIPEOUT, XCLIP,
-XLINE, XPLODE, ZOOM (and the name of any writable system variable) -- and accepts 17 as recognised no-ops (no effect
-headless) -- -PDFIMPORT, ARRAYCLASSIC, BROWSER, CDORDER, CLIPIT, GEOMAPIMAGE,
-GEOMAPIMAGEUPDATE, GRADIENT, IMAGEADJUST, IMAGEEDIT,
-MLSTYLE, PDFCLIP, POINTCLOUDCROP, PROPERTIES, SHELL, SKETCH, SUPERHATCH. It strips the =.= and =_= prefixes
+XLINE, XPLODE, ZOOM (and the name of any writable system variable) -- and accepts 17 as recognised
+no-ops (no effect headless) -- -PDFIMPORT, ARRAYCLASSIC, BROWSER, CDORDER, CLIPIT, GEOMAPIMAGE,
+GEOMAPIMAGEUPDATE, GRADIENT, IMAGEADJUST, IMAGEEDIT, MLSTYLE, PDFCLIP, POINTCLOUDCROP, PROPERTIES,
+SHELL, SKETCH, SUPERHATCH. It strips the =.= and =_= prefixes
 and keeps =-=. An *unknown* command, or an engine command that fails, stops the
 interpretation of the remaining tokens without signalling -- a program that
 drives many commands still runs where only some exist -- and leaves a

@@ -1,0 +1,20 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? ISOPLANE, Right
+ISOPLANE, Right => ((2 OF 2 ENDED "") nil)
+SNAPISOPAIR => 2
+? ISOPLANE, Toggle
+ISOPLANE, Toggle => ((2 OF 2 ENDED "") nil)
+SNAPISOPAIR => 1
+? ISOPLANE, RETURN
+ISOPLANE, RETURN => ((2 OF 2 ENDED "") nil)
+SNAPISOPAIR => 2
+? VIEWRES
+VIEWRES => ((3 OF 3 ENDED "") nil)
+? DIMSPACE, 2
+DIMSPACE, 2 => ((6 OF 6 ENDED "") (((10.0 3.0 0.0) (5.0 4.901 0.0)) ((10.0 5.0 0.0) (5.0 5.0 0.0)) ((10.0 7.0 0.0) (5.0 7.0 0.0))))
+? DIMSPACE, Auto
+DIMSPACE, Auto => ((6 OF 6 ENDED "") (((10.0 3.0 0.0) (5.0 4.901 0.0)) ((10.0 8.0 0.0) (5.0 8.0 0.0)) ((10.0 13.0 0.0) (5.0 13.0 0.0))))
+? DIMSPACE, 0
+DIMSPACE, 0 => ((5 OF 5 ENDED "") (((10.0 3.0 0.0) (5.0 4.901 0.0)) ((10.0 3.0 0.0) (5.0 3.0 0.0))))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130))

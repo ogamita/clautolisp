@@ -3,6 +3,8 @@
 ;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-22.lsp and -25.lsp. The formats CDF and
 ;;;; SDF go by a template, a file with one field a line: a tag or BL:something, then C or N, three digits for the width and
 ;;;; three for the decimals. An insert that has none of the tags is left out. The format DXF is a part of a DXF file.
+;;;; On AutoCAD 2022, BricsCAD V25 and V27 too (2026-12-25): AutoCAD writes every decimal, leaves the blanks at the end of a
+;;;; text out in the format CDF, and does not take a template without any tag.
 
 (in-package #:clautolisp.cador)
 
@@ -34,9 +36,16 @@
       (let ((digits (if (zerop decimals) "" (string-right-trim "0" (format nil "~V,'0D" decimals part)))))
         (format nil "~:[~;-~]~D~:[.~A~;~]" (and (minusp value) (plusp scaled)) whole (string= "" digits) digits)))))
 
+(defun %fixed-text (value decimals)
+  "VALUE with DECIMALS decimals."
+  (let* ((text (%rounded-text value decimals)) (point (position #\. text)))
+    (concatenate 'string text (if (or point (zerop decimals)) "" ".")
+                 (make-string (- decimals (if point (- (length text) point 1) 0)) :initial-element #\0))))
+
 (defun %attext-number (value width decimals)
-  "VALUE with at most DECIMALS decimals and WIDTH characters."
-  (let ((text (%rounded-text value decimals)))
+  "VALUE with at most DECIMALS decimals, all of them on AutoCAD, and WIDTH characters."
+  (let* ((value (* (rational value) (+ 1 (rational 1d-14))))
+         (text (if (%command-bricscad-p) (%rounded-text value decimals) (%fixed-text value decimals))))
     (subseq text 0 (min width (length text)))))
 
 (defun %attext-values (host insert)
@@ -48,7 +57,10 @@
 
 (defun %attext-block-field (insert name number)
   "The value of the field BL:NAME of INSERT, the NUMBERth."
-  (flet ((group (code default) (let ((value (%entity-group-value insert code))) (if value value default))))
+  (labels ((group (code default) (let ((value (%entity-group-value insert code))) (if value value default)))
+           (scale (code)
+             (%report-edit-option "a template of -ATTEXT with a scale of the insert" "the scale" "0")
+             (if (%command-bricscad-p) 0 (group code 1))))
     (let ((at (group 10 '(0 0 0))) (up (group 210 '(0 0 1))))
       (cond ((string= name "NAME") (%com-string (group 2 "")))
             ((string= name "X") (first at))
@@ -59,9 +71,9 @@
             ((string= name "HANDLE") (entity-handle-id insert))
             ((string= name "LAYER") (%com-string (group 8 "0")))
             ((string= name "ORIENT") (* (/ 180 pi) (group 50 0)))
-            ((string= name "XSCALE") (group 41 1))
-            ((string= name "YSCALE") (group 42 1))
-            ((string= name "ZSCALE") (group 43 1))
+            ((string= name "XSCALE") (scale 41))
+            ((string= name "YSCALE") (scale 42))
+            ((string= name "ZSCALE") (scale 43))
             ((string= name "XEXTRUDE") (first up))
             ((string= name "YEXTRUDE") (second up))
             ((string= name "ZEXTRUDE") (third up))))))
@@ -77,7 +89,11 @@
                             (cdr attribute)))
           do (push (if (char= kind #\C)
                        (let* ((text (cond ((null value) "") ((stringp value) value) (t (%attext-number value width 6))))
-                              (text (subseq text 0 (min width (length text)))))
+                              (text (subseq text 0 (min width (length text))))
+                              (text (if (and delimiter (not (%command-bricscad-p)))
+                                        ;; a blank before the quote gets lost
+                                        (string-right-trim " " (%string-replaced text (concatenate 'string " " quote) quote))
+                                        text)))
                          (if delimiter
                              (concatenate 'string quote text quote)
                              (format nil "~VA" width text)))
@@ -86,7 +102,9 @@
                                             (t 0)))
                               (text (%attext-number number width decimals)))
                          (cond ((not delimiter) (format nil "~V@A" width text))
-                               ((char= #\- (char text 0)) text)
+                               ((or (char= #\- (char text 0)) (and (%command-bricscad-p) (minusp number))) text)
+                               ;; no room for the blank
+                               ((and (= width (length text)) (not (%command-bricscad-p))) text)
                                (t (concatenate 'string " " text)))))
                    texts))
     (when found
@@ -152,8 +170,13 @@ file to write."
           (let* ((template (or (eq format :dxf) (answer #'%answer-text)))
                  (lines (and (stringp template)
                              (%attext-lines (or (%find-support-file (list template (concatenate 'string template ".txt"))) template))))
-                 (output (and template (answer #'%answer-text))))
-            (cond ((or (null output) (%input-ended-early-p)))
+                 (tagged (or (not (stringp template)) (null lines)
+                             (notevery (lambda (field) (eql 0 (search "BL:" (first field)))) (%attext-template lines))
+                             (progn (%report-edit-option "a template of -ATTEXT without the tag of an attribute" "refused, no file" "an empty file")
+                                    (%command-bricscad-p))))
+                 (output (and template tagged (answer #'%answer-text))))
+            (cond ((not tagged))
+                  ((or (null output) (%input-ended-early-p)))
                   ((and (stringp template) (null lines)) (%note-refused-input "the template ~A, which cannot be read" template))
                   (t (let ((path (if (search "." (file-namestring output))
                                      output

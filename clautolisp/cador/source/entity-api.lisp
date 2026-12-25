@@ -333,6 +333,10 @@ only those whose APPNAME is requested by NAMES (a list of CL strings);
                             (member (car grp) names :test #'string-equal)))
                      groups)))
 
+(defun %hidden-by-command-p (host entity)
+  "Whether HIDEOBJECTS or ISOLATEOBJECTS hid ENTITY."
+  (and (cador-hidden-objects host) (member (entity-handle-id entity) (cador-hidden-objects host) :test #'equal)))
+
 (defun entity->al-view (host entity &optional applist)
   "The AutoLISP entget / entmake view of a stored ENTITY-HANDLE: the
 (-1 . ename) head, the wrapped ordinary group codes, and — only when
@@ -352,6 +356,12 @@ supplies the ename intern cache for the (-1 . ename) head."
                                          (null (safe-find-entity (cador-active-drawing host)
                                                                  (cdr pair)))))
                                   ordinary)
+                       ordinary))
+         ;; what HIDEOBJECTS hides has no group 60 in AutoCAD 2022, though SSGET finds one (probe-meshes-and-hidden.lsp)
+         (ordinary (if (and (%hidden-by-command-p host entity)
+                            (progn (%report-entity-group "ENTGET" "an entity that HIDEOBJECTS or ISOLATEOBJECTS hid" "no group 60" "(60 . 1)")
+                                   (eq :autocad (%current-product))))
+                       (remove-if (lambda (pair) (and (consp pair) (eql 60 (car pair)))) ordinary)
                        ordinary))
          (xdata-cell (find-if #'xdata-cell-p data))
          (names (%applist-names applist))
@@ -1309,6 +1319,9 @@ A dimension gets a block of its own, and each one with an extension dictionary, 
                 (setf (cdr pair) (entity-handle-id new))))
             (funcall '%own-extension-dictionary host (clautolisp.drawing:add-entity drawing data :block block))))))
     (funcall '%own-extension-dictionary host new)
+    ;; the copy of what HIDEOBJECTS hid shows
+    (when (%hidden-by-command-p host entity)
+      (setf (entity-handle-data new) (remove 60 (entity-handle-data new) :key (lambda (pair) (and (consp pair) (car pair))))))
     (when (eq :image (entity-handle-kind new)) (funcall '%note-copied-image host new))
     (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
       (%copy-dimension-block host new)
@@ -3372,6 +3385,10 @@ XData cell if any (see above)."
                  (safe-find-entity drawing handle :include-deleted t))
         (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1080)
         (return-from host-entmod nil)))
+    ;; what HIDEOBJECTS hid stays hidden, though its list does not say it on AutoCAD
+    (let ((entity (safe-find-entity drawing handle)))
+      (when (and entity (eq (%current-product) :autocad) (%hidden-by-command-p host entity) (not (%last-group 60 pure)))
+        (setf pure (append pure (list (cons 60 1))))))
     ;; A justified TEXT's 10 follows its 11 and its string, as on ENTMAKE.
     (setf pure (%normalise-text-alignment pure))
     (unless (%find-table-record-by-id host handle) (setf pure (funcall '%colors-in-order pure)))

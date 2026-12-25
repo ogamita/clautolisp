@@ -1,7 +1,7 @@
 ;;;; command-spacing-similar.lisp -- DIMSPACE, DIMDISASSOCIATE, SELECTSIMILAR, -OBJECTSCALE, ISOPLANE and VIEWRES.
 ;;;;
-;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-11.lsp, -15.lsp and -16.lsp. Not
-;;;; measured on AutoCAD.
+;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-11.lsp, -15.lsp and -16.lsp, and
+;;;; on AutoCAD 2022, BricsCAD V25 and V27: those, and probe-autocad-leftovers.lsp.
 
 (in-package #:clautolisp.cador)
 
@@ -47,9 +47,20 @@ STEP is NIL for twice the text height."
                 for i from 1
                 do (let ((point (%tidy (funcall place (line-of entity) (* side i step)))))
                      (%edit-dimensions host (list entity)
-                                       (lambda (data) (%put-group data 10 (list (first point) (second point)
-                                                                                (third (%3d (%group data 10)))))))
+                                       (lambda (data)
+                                         (if (or (%command-bricscad-p) (%angular-dimension-p data))
+                                             (%put-group data 10 (list (first point) (second point) (third (%3d (%group data 10)))))
+                                             (%with-text-on-row data (lambda (at) (funcall place at (* side i step)))))))
                      (%note-entity-modified entity))))))))
+
+(defun %with-text-on-row (data place)
+  "The linear dimension DATA as AutoCAD spaces it: PLACE moves its text point on the row, and its dimension line goes
+through there, whatever its direction."
+  (let* ((text (%3d (%group data 11 '(0 0 0)))) (at (%3d (%group data 10))) (angle (%linear-series-angle data))
+         (across (list (- (sin angle)) (cos angle) 0.0d0)) (new (%tidy (funcall place (%flat text)))))
+    (%put-groups data 11 (list (first new) (second new) (third text))
+                      10 (%tidy (%v+ at (%v* (%dot-product across (%v- new (%flat at))) across)))
+                      70 (logior 128 (%group data 70 0)))))
 
 (defun %dimension-factor (host data)
   "What the sizes of the dimension DATA are multiplied by."
@@ -62,14 +73,16 @@ STEP is NIL for twice the text height."
     (flet ((linear-p (data) (member (%dimension-class data) *linear-dimensions* :test #'equal)))
       (cond ((eq base entity) nil)
             ((and (linear-p one) (linear-p other))
-             (> 1d-6 (abs (sin (- (%linear-series-angle one) (%linear-series-angle other))))))
+             (or (> 1d-6 (abs (sin (- (%linear-series-angle one) (%linear-series-angle other)))))
+                 (progn (%report-edit-option "a dimension that is not parallel to the first, for DIMSPACE" "moved" "refused")
+                        (not (%command-bricscad-p)))))
             ((and (%angular-dimension-p one) (%angular-dimension-p other))
              (let ((a (%angular-corner one)) (b (%angular-corner other)))
                (and a b (> 1d-6 (%vlen (%v- a b))))))))))
 
 (defun %cmd-dimspace (host tokens)
   "DIMSPACE: the dimension that stays, those that move, and the distance between them, 0 to put them on one line; Auto and
-RETURN take twice the text height. A dimension that is not parallel is not taken, nor a negative distance."
+RETURN take twice the text height. On BricsCAD a dimension that is not parallel is not taken, nor a negative distance."
   (multiple-value-bind (base at rest) (%take-dimension-pick host tokens)
     (declare (ignore at))
     (if (not (and (%dimension-p base) (or (%angular-dimension-p (entity-handle-data base))
@@ -121,7 +134,10 @@ selection then. What SEttings asks is a dialog."
                                      (and (%in-active-space-p host entity)
                                           (some (lambda (one) (%similar-p one entity mode)) entities)))
                                    (reverse (%selectable-entities host)))))
-        (setf (cador-pickfirst host) (make-pickset :members found))))
+        (setf (cador-pickfirst host) (make-pickset :members found))
+        ;; on BricsCAD V27 it is the previous selection too, before anything uses it
+        (when (and (%command-bricscad-p) (<= 27 (or (%current-dialect-version) 27)))
+          (setf (cador-previous-selection host) (copy-list found)))))
     rest))
 
 ;;; --- -OBJECTSCALE ------------------------------------------------------------------------------------------------------

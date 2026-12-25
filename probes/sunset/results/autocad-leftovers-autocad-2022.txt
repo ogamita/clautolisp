@@ -1,0 +1,187 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+ACAD_MATERIAL ("ByBlock" "ByLayer" "Global")
+ACAD_TABLESTYLE ("Standard")
+ACAD_MLEADERSTYLE ("Annotatif" "Standard")
+ACAD_DETAILVIEWSTYLE ("Metric50")
+ACAD_SECTIONVIEWSTYLE ("Metric50")
+ACAD_VISUALSTYLE ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+ACAD_PLOTSTYLENAME ("Normal")
+ACAD_SCALELIST ("A0" "A1" "A2" "A3" "A4" "A5" "A6" "A7" "A8" "A9" "B0" "B1" "B2" "B3" "B4" "B5" "B6")
+(("MX1" ADDED) ("MX2" ADDED) ("TX1" ADDED) ("TX2" ADDED) ("UX1" ADDED) ("UX2" ADDED) ("VX1" ADDED))
+(((0 . "STYLE") (100 . "AcDbSymbolTableRecord") (100 . "AcDbTextStyleTableRecord") (2 . "SX1") (70 . 0) (40 . 0.0) (41 . 1.0) (50 . 0.0) (71 . 0) (42 . 2.5) (3 . "txt") (4 . "")) ((0 . "STYLE") (100 . "AcDbSymbolTableRecord") (100 . "AcDbTextStyleTableRecord") (2 . "") (70 . 1) (40 . 0.0) (41 . 1.0) (50 . 0.0) (71 . 0) (42 . 2.5) (3 . "ltypeshp.shx") (4 . "")))
+ACAD_MATERIAL ("ByBlock" "ByLayer" "Global" "MX1" "MX2")
+ACAD_TABLESTYLE ("Standard" "TX1" "TX2")
+ACAD_MLEADERSTYLE ("Annotatif" "Standard" "UX1" "UX2")
+ACAD_DETAILVIEWSTYLE ("Metric50")
+ACAD_SECTIONVIEWSTYLE ("Metric50")
+ACAD_VISUALSTYLE ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "VX1" "Wireframe" "X-Ray")
+ACAD_PLOTSTYLENAME ("Normal")
+ACAD_SCALELIST ("A0" "A1" "A2" "A3" "A4" "A5" "A6" "A7" "A8" "A9" "B0" "B1" "B2" "B3" "B4" "B5" "B6")
+(("Standard" 0 "arial.ttf") ("Annotatif" 0 "arial.ttf") ("SX1" 0 "txt") ("" 1 "ltypeshp.shx"))
+? Materials
+Materials inputs (4 OF 4 ENDED "")
+Materials => ("ByBlock" "ByLayer" "Global")
+? Tablestyles
+Tablestyles inputs (4 OF 4 ENDED "")
+Tablestyles => ("Standard")
+? Multileaderstyles
+Multileaderstyles inputs (4 OF 4 ENDED "")
+Multileaderstyles => ("Standard")
+? Visualstyles
+Visualstyles inputs (4 OF 4 ENDED "")
+Visualstyles => ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "VX1" "Wireframe" "X-Ray")
+? Shapes
+Shapes inputs (4 OF 4 ENDED "")
+Shapes => (("Standard" 0 "arial.ttf") ("Annotatif" 0 "arial.ttf") ("SX1" 0 "txt"))
+? Textstyles
+Textstyles inputs (4 OF 4 ENDED "")
+Textstyles => (("Standard" 0 "arial.ttf"))
+? All
+All inputs (4 OF 4 ENDED "")
+All => (("ByBlock" "ByLayer" "Global") ("Standard") ("Standard") ("Metric50") ("Metric50") ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "VX1" "Wireframe" "X-Ray") ("Normal") ("A0" "A1" "A2" "A3" "A4" "A5" "A6" "A7" "A8" "A9" "B0" "B1" "B2" "B3" "B4" "B5" "B6"))
+(("Standard" 0 "arial.ttf"))
+? quotes
+quotes inputs (4 OF 4 ENDED "")
+quotes => 0
+  |"a,"b""; 7.00|
+  |"x"y" z"; 1.01|
+  |"'q', r"; 25.00|
+  |"a , b"; 0.00|
+  |"p,"q "; 100000.00|
+? quotes, plain
+quotes, plain inputs (4 OF 4 ENDED "")
+quotes, plain => 0
+  |'a, "b"', 7.00|
+  |'x "y" z', 1.01|
+  |''q', r', 25.00|
+  |'a , b', 0.00|
+  |'p, "q', 100000.00|
+? quotes, S
+quotes, S inputs (4 OF 4 ENDED "")
+quotes, S => 0
+  |a, "b"            7.00|
+  |x "y" z           1.01|
+  |'q', r           25.00|
+  |a , b             0.00|
+  |p, "q        100000.00|
+? numbers with one
+numbers with one inputs (4 OF 4 ENDED "")
+numbers with one => 0
+  |'ATX', 1, 0.00, 2.00, 1.00, 1.00, 0.0, 1.0, 1,'a,'|
+  |'ATX', 2, 0.00, 2.00, 1.00, 1.00, 0.0, 1.0, 1,'x "'|
+  |'ATX', 3, 0.00, 2.00, 1.00, 1.00, 0.0, 1.0, 1,''q''|
+  |'ATX', 4, 0.00, 2.00, 1.00, 1.00, 0.0, 1.0, 1,'a ,'|
+  |'ATX', 5, 0.00, 2.00, 1.00, 1.00, 0.0, 1.0, 1,'p,'|
+? too narrow
+too narrow inputs (4 OF 4 ENDED "")
+too narrow => 0
+  |'a,',10.0,28.|
+  |'x "',20.0,28.|
+  |''q'',30.0,28.|
+  |'a ,',40.0,28.|
+  |'p,',50.0,28.|
+before
+   ((70 . 32) (10 10.0 3.0 0.0) (11 5.0 4.901 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 4.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 4.25 0.0))
+      ("LINE" (2.5 3.0 0.0) (7.5 3.0 0.0))
+      ("MTEXT" (5.0 4.901 0.0) (1.0 0.0 0.0))
+   ((70 . 32) (10 10.0 4.0 0.0) (11 5.0 5.901 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 5.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 5.25 0.0))
+      ("LINE" (2.5 4.0 0.0) (7.5 4.0 0.0))
+      ("MTEXT" (5.0 5.901 0.0) (1.0 0.0 0.0))
+? DIMSPACE
+DIMSPACE inputs (5 OF 5 ENDED "")
+DIMSPACE => 0
+after
+   ((70 . 32) (10 10.0 3.0 0.0) (11 5.0 4.901 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 4.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 4.25 0.0))
+      ("LINE" (2.5 3.0 0.0) (7.5 3.0 0.0))
+      ("MTEXT" (5.0 4.901 0.0) (1.0 0.0 0.0))
+   ((70 . 160) (10 10.0 9.0 0.0) (11 5.0 9.0 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 10.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 10.25 0.0))
+      ("LINE" (2.5 9.0 0.0) (7.5 9.0 0.0))
+      ("MTEXT" (5.0 10.901 0.0) (1.0 0.0 0.0))
+? REGEN
+REGEN inputs (1 OF 1 ENDED "")
+REGEN => 0
+after REGEN
+   ((70 . 160) (10 10.0 9.0 0.0) (11 5.0 9.0 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 10.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 10.25 0.0))
+      ("LINE" (2.5 9.0 0.0) (7.5 9.0 0.0))
+      ("MTEXT" (5.0 10.901 0.0) (1.0 0.0 0.0))
+after ENTMOD
+   ((70 . 160) (10 10.0 9.0 0.0) (11 5.0 9.0 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 10.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 10.25 0.0))
+      ("LINE" (2.5 9.0 0.0) (7.5 9.0 0.0))
+      ("MTEXT" (5.0 10.901 0.0) (1.0 0.0 0.0))
+? DIMUPDATE
+DIMUPDATE inputs (4 OF 4 ENDED "")
+DIMUPDATE => 0
+after -DIMSTYLE Apply
+   ((70 . 160) (10 10.0 9.0 0.0) (11 5.0 9.0 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 10.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 10.25 0.0))
+      ("LINE" (2.5 9.0 0.0) (7.5 9.0 0.0))
+      ("MTEXT" (5.0 10.901 0.0) (1.0 0.0 0.0))
+? MOVE
+MOVE inputs (5 OF 5 ENDED "")
+MOVE => 0
+after MOVE
+   ((70 . 160) (10 11.0 9.0 0.0) (11 6.0 9.0 0.0) (13 1.0 0.0 0.0) (14 11.0 0.0 0.0))
+      ("LINE" (1.0 0.625 0.0) (1.0 10.25 0.0))
+      ("LINE" (11.0 0.625 0.0) (11.0 10.25 0.0))
+      ("LINE" (3.5 9.0 0.0) (8.5 9.0 0.0))
+      ("MTEXT" (6.0 10.901 0.0) (1.0 0.0 0.0))
+upright
+   ((70 . 32) (10 -5.0 10.0 0.0) (11 -6.901 5.0 0.0) (13 0.0 0.0 0.0) (14 0.0 10.0 0.0))
+      ("LINE" (-0.625 0.0 0.0) (-6.25 0.0 0.0))
+      ("LINE" (-0.625 10.0 0.0) (-6.25 10.0 0.0))
+      ("LINE" (-5.0 2.5 0.0) (-5.0 7.5 0.0))
+      ("MTEXT" (-6.901 5.0 0.0) (0.0 1.0 0.0))
+? DIMSPACE, one that is upright
+DIMSPACE, one that is upright inputs (6 OF 6 ENDED "")
+DIMSPACE, one that is upright => 0
+after
+   ((70 . 32) (10 10.0 3.0 0.0) (11 5.0 4.901 0.0) (13 0.0 0.0 0.0) (14 10.0 0.0 0.0))
+      ("LINE" (0.0 0.625 0.0) (0.0 4.25 0.0))
+      ("LINE" (10.0 0.625 0.0) (10.0 4.25 0.0))
+      ("LINE" (2.5 3.0 0.0) (7.5 3.0 0.0))
+      ("MTEXT" (5.0 4.901 0.0) (1.0 0.0 0.0))
+   ((70 . 160) (10 -6.901 10.0 0.0) (11 -6.901 15.0 0.0) (13 0.0 0.0 0.0) (14 0.0 10.0 0.0))
+      ("LINE" (-0.625 0.0 0.0) (-8.151 0.0 0.0))
+      ("LINE" (-0.625 10.0 0.0) (-8.151 10.0 0.0))
+      ("LINE" (-6.901 2.5 0.0) (-6.901 7.5 0.0))
+      ("LINE" (-6.901 10.0 0.0) (-6.901 17.294 0.0))
+      ("MTEXT" (-8.803 15.0 0.0) (0.0 1.0 0.0))
+   ((70 . 160) (10 11.0 9.0 0.0) (11 6.0 9.0 0.0) (13 1.0 0.0 0.0) (14 11.0 0.0 0.0))
+      ("LINE" (1.0 0.625 0.0) (1.0 10.25 0.0))
+      ("LINE" (11.0 0.625 0.0) (11.0 10.25 0.0))
+      ("LINE" (3.5 9.0 0.0) (8.5 9.0 0.0))
+      ("MTEXT" (6.0 10.901 0.0) (1.0 0.0 0.0))
+? save
+save => T
+? names
+names => ("S1")
+T
+? has
+has => T
+? import, there already
+import, there already => nil
+? delete
+delete => T
+? import
+import => nil
+? names
+names => nil
+? no such state
+no such state => nil
+? no such file
+no such file => ERROR Demande ADS erronée
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130))

@@ -1,0 +1,12 @@
+product "BricsCAD" "27.0 BricsCAD"
+? DIMSPACE, on both sides
+DIMSPACE, on both sides => ((6 OF 6 ENDED "") (((10.0 73.0 0.0) (5.0 74.901 0.0)) ((10.0 76.0 0.0) (5.0 77.901 0.0)) ((10.0 70.0 0.0) (5.0 71.901 0.0))))
+? DIMSPACE, one that is not parallel
+DIMSPACE, one that is not parallel => ((6 OF 6 OPEN "DIMSPACE") (((10.0 73.0 0.0) (5.0 74.901 0.0)) ((-5.0 80.0 0.0) (-6.901 75.0 0.0)) ((10.0 76.0 0.0) (5.0 77.901 0.0))))
+? DIMDISASSOCIATE
+DIMDISASSOCIATE => ((3 OF 3 ENDED "") (((10.0 53.0 0.0) (0.0 50.0 0.0))))
+? SELECTSIMILAR
+SELECTSIMILAR => ((3 OF 3 ENDED "") NIL)
+SELECTSIMILAR, previous => (2 T) mode 130
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130))
