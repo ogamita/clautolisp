@@ -1485,12 +1485,79 @@ Default / ByLayer give the standard -3. NIL when TOKEN is neither."
         (t (let ((n (%command-token-number token)))
              (and n (round (* 100 n)))))))
 
+;;; --- -LAYER stAte: named layer-state snapshots -----------------------------
+;;;
+;;; The vendor LAYERSTATE / LAYERSTATESAVE commands are GUI dialogs with no
+;;; command-line arguments; the command-line surface for saving / restoring a
+;;; named set of layer settings is -LAYER's stAte option. Save snapshots every
+;;; layer record's restorable groups under a name; Restore writes them back onto
+;;; the layers that still exist. Stored per document (cador-layer-states); not
+;;; persisted to DWG (as the viewport-configuration store is not).
+
+(defparameter *layer-state-groups* '(62 70 6 370 290)
+  "The layer-record groups a layer-state snapshot captures and restores: 62 colour
+(its sign carries On/Off), 70 flags (freeze bit 1, lock bit 4), 6 linetype, 370
+lineweight, 290 plot.")
+
+(defun %layer-state-snapshot (host)
+  "An alist (LAYER-NAME . ((GROUP . VALUE) ...)) of every layer record's restorable
+groups (*layer-state-groups*), omitting a group a record does not carry."
+  (let ((states '()))
+    (maphash (lambda (name record)
+               (let ((groups '()))
+                 (dolist (g *layer-state-groups*)
+                   (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) g)))
+                                        (symbol-table-record-data record))))
+                     (when pair (push (cons g (cdr pair)) groups))))
+                 (push (cons name (nreverse groups)) states)))
+             (cador-table host :layer))
+    states))
+
+(defun %layer-state-save (host name)
+  "Save the current layer settings as the layer state NAME (replacing one of the same
+name). Returns NAME."
+  (setf (gethash name (cador-layer-states host)) (%layer-state-snapshot host))
+  name)
+
+(defun %layer-state-restore (host name)
+  "Restore layer state NAME: write each saved group back onto the layer record of the
+same name that still exists (a layer absent from the saved state keeps its current
+settings; a saved layer no longer in the drawing is skipped). Returns NAME, or NIL when
+there is no such saved state."
+  (let ((state (gethash name (cador-layer-states host))))
+    (when state
+      (dolist (entry state name)
+        (destructuring-bind (layer . groups) entry
+          (when (cador-find-table-record host :layer layer)
+            (dolist (g groups)
+              (%set-layer-record-group host layer (car g) (cdr g)))))))))
+
+(defun %layer-state-delete (host name)
+  "Delete the saved layer state NAME. Returns T when one was removed, else NIL."
+  (remhash name (cador-layer-states host)))
+
+(defun %cmd-layer-state (host tokens)
+  "Handle -LAYER's stAte sub-command: a sub-option (Save / Restore / Delete) and a state
+name. Returns the remaining TOKENS. Edit / Name / Import / EXport / ? are not implemented."
+  (let ((sub (first tokens)))
+    (flet ((name-arg () (and (%plain-string-token (first tokens)) (pop tokens))))
+      (cond
+        ((%command-option-p sub "sa" "save")
+         (pop tokens) (let ((n (name-arg))) (when n (%layer-state-save host n))))
+        ((%command-option-p sub "r" "restore")
+         (pop tokens) (let ((n (name-arg))) (when n (%layer-state-restore host n))))
+        ((%command-option-p sub "d" "delete")
+         (pop tokens) (let ((n (name-arg))) (when n (%layer-state-delete host n))))
+        (t nil))))
+  tokens)
+
 (defun %cmd-layer (host tokens)
   "LAYER / -LAYER: an option loop until RETURN. New/Make create layer records
 (Make also sets CLAYER, Set sets CLAYER creating the layer if needed); Color,
 Ltype, LWeight (group 370) and Plot (group 290, Plot/Noplot) are applied to the
 named layer; the state keywords (On/Off/Freeze/Thaw/Lock/Unlock) are applied too.
-TRansparency, MATerial, stAte and the ? listing are consumed. Comma-separated name
+stAte Save / Restore / Delete manages named layer-state snapshots (%cmd-layer-state).
+TRansparency, MATerial and the ? listing are consumed. Comma-separated name
 lists are honoured (New/Off/... accept them)."
   (flet ((names (token) (%split-string-on #\, token)))
     (loop
@@ -1569,6 +1636,11 @@ lists are honoured (New/Off/... accept them)."
                (dolist (n (names who))
                  (%ensure-layer host n)
                  (when plottable (%set-layer-record-group host n 290 plottable))))))
+          ((%command-option-p token "state")
+           ;; stAte Save / Restore / Delete <name> -- named layer-state snapshots.
+           ;; Matched by the full word: "s" is Set and "a" is the ? listing.
+           (pop tokens)
+           (setf tokens (%cmd-layer-state host tokens)))
           ((%command-option-p token "a" "?")
            (pop tokens)
            (when (%plain-string-token (first tokens)) (pop tokens)))

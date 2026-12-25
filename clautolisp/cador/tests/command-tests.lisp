@@ -2326,6 +2326,34 @@ the extension-line origins' x (the paired stations)."
     (clautolisp.autolisp-host:host-command mock '("._layer" "_p" "_p" "SHOWN" ""))
     (is (eql 1 (clautolisp.cador::%layer-record-group mock "SHOWN" 290)))))
 
+(test command-layer-state-save-and-restore-round-trips-settings
+  ;; -LAYER stAte Save snapshots the layer settings under a name; Restore writes them
+  ;; back. Save WALLS at colour 1 (on); change it to colour 3 and off; Restore returns it
+  ;; to colour 1 (positive = on).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_m" "WALLS" "_c" "1" "WALLS" ""))
+    (is (eql 1 (clautolisp.cador::%layer-record-group mock "WALLS" 62)))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_state" "_save" "BASE" ""))
+    ;; mutate: off (colour sign goes negative) then recolour 3 (stays off -> -3)
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_off" "WALLS" "_c" "3" "WALLS" ""))
+    (is (eql 3 (abs (clautolisp.cador::%layer-record-group mock "WALLS" 62))))
+    ;; restore: back to colour 1, positive (on)
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_state" "_restore" "BASE" ""))
+    (is (eql 1 (clautolisp.cador::%layer-record-group mock "WALLS" 62)))))
+
+(test command-layer-state-delete-drops-the-snapshot
+  ;; -LAYER stAte Delete removes a saved state so a later Restore is a no-op.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_m" "WALLS" "_c" "2" "WALLS" ""))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_state" "_save" "S" ""))
+    (is (not (null (gethash "S" (clautolisp.cador::cador-layer-states mock)))))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_state" "_delete" "S" ""))
+    (is (null (gethash "S" (clautolisp.cador::cador-layer-states mock))))
+    ;; recolour, then a restore of the deleted state changes nothing
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_c" "5" "WALLS" ""))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_state" "_restore" "S" ""))
+    (is (eql 5 (clautolisp.cador::%layer-record-group mock "WALLS" 62)))))
+
 (test command-reinit-reloads-the-specified-aliases
   ;; REINIT resets the session command-alias table to the specified (embedded)
   ;; one, discarding a table a prior load installed -- the vendors' PGP reload.

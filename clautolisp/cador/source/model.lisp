@@ -282,6 +282,10 @@ that is not part of a drawing."))
   ;; descriptor is a dynamic block (vlax IsDynamicBlock); an anonymous *U
   ;; representation's :effective-name is its dynamic parent.
   (dynamic-blocks (make-hash-table :test #'equalp))
+  ;; command-api.lisp -LAYER stAte: named layer-state snapshots. NAME -> an alist
+  ;; (LAYER-NAME . ((GROUP . VALUE) ...)) of each layer record's restorable groups
+  ;; captured at Save time; -LAYER stAte Restore applies them back.
+  (layer-states (make-hash-table :test #'equalp))
   ;; command-layout.lisp: the drawing's layouts, an ordered list of plists
   ;; (:name NAME :tab-order N :block BLOCK-NAME). NIL until a LAYOUT command
   ;; populates it, so a drawing that never touches LAYOUT keeps the historical
@@ -357,6 +361,7 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor cador-live-collection-ids doc-session-live-collection-ids)
 (%define-document-session-accessor cador-entity-vla-map doc-session-entity-vla-map)
 (%define-document-session-accessor cador-ldata-store doc-session-ldata-store)
+(%define-document-session-accessor cador-layer-states doc-session-layer-states)
 (%define-document-session-accessor cador-open-complex-handle doc-session-open-complex-handle)
 (%define-document-session-accessor cador-open-block-definition doc-session-open-block-definition)
 (%define-document-session-accessor cador-block-edit-session doc-session-block-edit-session)

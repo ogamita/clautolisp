@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.56
+#+VERSION: 0.14.57
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.56*.
+The current document version is *0.14.57*.
 
 Any modification of this document must increment its version number.
 
@@ -102789,9 +102789,18 @@ this subset of options, writing the layer symbol-table record so tblsearch
 - Ltype / Linetype -- the linetype name is stored on the record (group 6).
 - On / Off / Freeze / Thaw / LOck / Unlock -- the record's state flags
   (group 70 bit 1 freeze, bit 4 lock) and colour sign (OFF).
+- Lweight -- the lineweight in 1/100 mm (group 370; Default -3).
+- Plot -- the plot preference (group 290; Plot 1, Noplot 0).
+- stAte Save / Restore / Delete -- named layer-state snapshots: Save captures
+  every layer record's colour / state-flags / linetype / lineweight / plot
+  groups under a name, Restore writes them back onto the layers that still
+  exist, Delete drops the snapshot. Stored per document, not written to DWG.
+  The vendor LAYERSTATE / LAYERSTATESAVE dialogs are GUI-only and remain
+  unimplemented. stAte is entered as the full word (clautolisp maps "a" to the
+  ? listing and "s" to Set), not the vendor "A" mnemonic.
 Comma-separated name lists are honoured. The remaining options (?, Rename,
-Lweight, TRansparency, MATerial, Plot, Pstyle, stAte, Description, rEconcile,
-Xref) are accepted and their tokens consumed, but not yet modelled.
+TRansparency, MATerial, Pstyle, Description, rEconcile, Xref) are accepted and
+their tokens consumed, but not yet modelled.
 Support tier: partial.
 
 *** Source Notes
