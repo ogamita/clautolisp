@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.58
+#+VERSION: 0.14.59
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -123340,13 +123340,13 @@ edit
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "COPIERBASE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "COPIERBASE" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "COPIERBASE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -123383,13 +123383,13 @@ edit
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "COPIERPRESS" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "COPIERPRESS" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "COPIERPRESS" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -124840,13 +124840,13 @@ edit
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "COUPERPRESS" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "COUPERPRESS" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "COUPERPRESS" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -147042,13 +147042,13 @@ edit
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "COLLERBLOC" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "COLLERBLOC" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "COLLERBLOC" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -147085,13 +147085,13 @@ edit
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "COLLERPRESS" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "COLLERPRESS" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "COLLERPRESS" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -147128,13 +147128,13 @@ edit
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "COLLERORIG" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "COLLERORIG" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "COLLERORIG" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes

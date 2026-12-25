@@ -129,7 +129,17 @@ BricsCAD V25 and V27.
 Measured on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022, BricsCAD V25 and V27. That All takes the table,
 multileader and visual styles too is assumed for AutoCAD.
 
+* Done in 2.6.159
+
+- COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP, PASTEORIG and PASTEBLOCK (=command-clipboard.lisp=).
+
+From the documentation, not measured: a probe would write over the clipboard of the user.
+
 * What remains
+
+- the clipboard: that of the system (texts, pictures, another program); the options Rotate, Scale and Mirror that PASTECLIP has
+  on BricsCAD; that a copy keeps its height when it is pasted, that lengths follow INSUNITS from one drawing to another, and
+  that PASTEBLOCK does not ask for attributes, is assumed; PASTESPEC and COPYLINK;
 
 - -ATTEXT: BL:XSCALE gave 0 on V26 for an insert whose scale is 2; here it gives the scale;
 - MLEADERALIGN run by COMMAND changes nothing on V26;
@@ -151,7 +161,6 @@ multileader and visual styles too is assumed for AutoCAD.
   backwards, seen with one pick only); profiles that are splines or parts of an ellipse are cut at equal distances;
 - what LIST, DBLIST and TIME write; the decimals and the Objects option of DXFOUT;
 
-- the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP);
 - LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
 - in a drawing without a name AutoCAD writes the path of a reference relative to its own directory; here it is kept, as on
   BricsCAD. The values 0 and 2 of REFPATHTYPE are as documented, not measured; nor is what SAVEAS elsewhere does;
