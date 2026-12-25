@@ -2002,6 +2002,35 @@ resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a
 - probe: probes/sunset/probe-image-and-clip.lsp
 - probe: probes/sunset/probe-image-and-clip-2.lsp
 
+** =[layer-state]= --- The functions of the layer states that the products take otherwise
+
+*** Message
+
+: [layer-state] in C:DEMO: LAYERSTATE-REMOVELAYERS given the layers as strings: they are taken out on AutoCAD, it is an error on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+LAYERSTATE-REMOVELAYERS takes the names of the layers one after the other on AutoCAD, in a list on BricsCAD.
+LAYERSTATE-SAVE with nil for the mask saves nothing on AutoCAD, everything on BricsCAD. LAYERSTATE-IMPORT of a file that is not there is nil on AutoCAD, an
+error on BricsCAD. What AutoCAD does is from its
+documentation, what BricsCAD does was measured on V26.
+
+*** References
+
+- probe: probes/sunset/probe-layer-states-2.lsp
+
 ** =[null-extents]= --- GetBoundingBox of what has no box
 
 *** Message

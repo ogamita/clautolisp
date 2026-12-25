@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.51
+#+VERSION: 0.14.52
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -69748,7 +69748,7 @@ Updates the named layer state in the current drawing.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name. The BricsCAD parallel family is `vl-layerstates-*`; see chapter 24 cross-reference.
+- BricsCAD V26: not present (measured on macOS).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -69790,7 +69790,7 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name (parallel BricsCAD family `vl-layerstates-*` does not currently document a comparator). See Phase 4 cross-reference.
+- BricsCAD V26: not present (measured on macOS).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -69832,7 +69832,7 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: parallel function is `vl-layerstates-delete` (chapter 24).
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -69875,11 +69875,11 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name. See Phase 4 cross-reference.
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
-- No direct BricsCAD analogue. BricsCAD's parallel ~vl-layerstates-*~ family does not currently document this operation; consider implementing in user code or treating as AutoCAD-only.
+- BricsCAD V26 has this function too, beside its ~vl-layerstates-*~ family.
 - Family pair documented in `vendor-inventory-2026.org` §10 item 6.
 
 *** Source Notes
@@ -69917,11 +69917,11 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name. See Phase 4 cross-reference.
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
-- No direct BricsCAD analogue. BricsCAD's parallel ~vl-layerstates-*~ family does not currently document this operation; consider implementing in user code or treating as AutoCAD-only.
+- BricsCAD V26 has this function too, beside its ~vl-layerstates-*~ family.
 - Family pair documented in `vendor-inventory-2026.org` §10 item 6.
 
 *** Source Notes
@@ -69959,11 +69959,11 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name. See Phase 4 cross-reference.
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
-- No direct BricsCAD analogue. BricsCAD's parallel ~vl-layerstates-*~ family does not currently document this operation; consider implementing in user code or treating as AutoCAD-only.
+- BricsCAD V26 has this function too, beside its ~vl-layerstates-*~ family.
 - Family pair documented in `vendor-inventory-2026.org` §10 item 6.
 
 *** Source Notes
@@ -70002,7 +70002,7 @@ None.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: parallel function is `vl-layerstates-list` (chapter 24).
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). The names come in the order in which the states were made.
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -70044,7 +70044,7 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: parallel function is `vl-layerstates-has` (chapter 24).
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -70086,11 +70086,11 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name. See Phase 4 cross-reference.
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). A file that is not there is an error, not nil.
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
-- No direct BricsCAD analogue. BricsCAD's parallel ~vl-layerstates-*~ family does not currently document this operation; consider implementing in user code or treating as AutoCAD-only.
+- BricsCAD V26 has this function too, beside its ~vl-layerstates-*~ family.
 - Family pair documented in `vendor-inventory-2026.org` §10 item 6.
 
 *** Source Notes
@@ -70129,11 +70129,11 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name. See Phase 4 cross-reference.
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). It gave an error without a message for a DWG and for a DXF that hold the state (=probes/sunset/probe-more-commands-27.lsp=).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
-- No direct BricsCAD analogue. BricsCAD's parallel ~vl-layerstates-*~ family does not currently document this operation; consider implementing in user code or treating as AutoCAD-only.
+- BricsCAD V26 has this function too, beside its ~vl-layerstates-*~ family.
 - Family pair documented in `vendor-inventory-2026.org` §10 item 6.
 
 *** Source Notes
@@ -70172,11 +70172,11 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: not under this name. See Phase 4 cross-reference.
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). It takes the names in one list: a string is an error.
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
-- No direct BricsCAD analogue. BricsCAD's parallel ~vl-layerstates-*~ family does not currently document this operation; consider implementing in user code or treating as AutoCAD-only.
+- BricsCAD V26 has this function too, beside its ~vl-layerstates-*~ family.
 - Family pair documented in `vendor-inventory-2026.org` §10 item 6.
 
 *** Source Notes
@@ -70215,7 +70215,7 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: parallel function is `vl-layerstates-rename` (chapter 24).
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=).
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -70262,7 +70262,7 @@ Mutates the per-layer visibility / property settings, or applies viewport overri
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS only).
-- BricsCAD V26: parallel function is `vl-layerstates-restore` (chapter 24).
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). It returns T, not a list; the mask stored with the state chooses what is restored; the current layer comes back whatever the mask.
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -70315,7 +70315,7 @@ Creates or updates the named layer-state record in the drawing.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS).
-- BricsCAD V26: parallel function is `vl-layerstates-save` (chapter 24).
+- BricsCAD V26: present, not documented (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=). A name that exists is replaced; nil for the mask saves everything and returns T.
 - Status: AutoCAD-named family with BricsCAD divergence — see Phase 4 reconciliation.
 
 *** See Also
@@ -81487,8 +81487,12 @@ BricsCAD Extension Function
 *** Description
 Activates a saved layer state. Parallel to AutoCAD `layerstate-restore`.
 
+BricsCAD V26 (measured on macOS, =probes/sunset/probe-layer-states.lsp=, =-2.lsp= and =-3.lsp=) takes `(vl-layerstates-restore name [mask [viewport [flags]]])`: `mask` chooses what
+is restored, everything by default, and the mask stored with the state is ignored. The flag 1 turns off the layers that
+are not in the state, 2 freezes them. The current layer comes back whatever the mask.
+
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`, or `nil` when there is no such state.
 
 *** Side Effects
 Vendor-defined.
@@ -81683,7 +81687,7 @@ BricsCAD Extension Function
 Saves a layer state. Parallel to AutoCAD `layerstate-save`.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`, or `nil` when the name is empty or is already that of a state (BricsCAD V26, measured on macOS).
 
 *** Side Effects
 Vendor-defined.

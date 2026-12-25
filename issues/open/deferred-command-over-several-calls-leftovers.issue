@@ -22,6 +22,8 @@ Left:
   the last "" draw what they mean to.
 - each run fires the reactors again, and handles are skipped.
 - TEXT with a point for its height: BricsCAD goes on, cador ends the command.
-- -LAYER: the options stAte, MATerial and rEconcile read one value and do nothing; "?" lists nothing. BricsCAD
+- SAVE, SAVEAS, QSAVE and OPEN do not wait for a file given in a later call of COMMAND: SAVE and SAVEAS write at once under
+  the name of the drawing (DXFOUT waits since 2.6.150);
+- -LAYER: the option rEconcile reads one value and does nothing (stAte and MATerial are done, 2.6.150); "?" lists nothing. BricsCAD
   V25 lists the 420 of a true color directly after the 62, and locks the current layer for "".
 - AutoCAD 2022 hangs on =-LAYER Color 256=: not to be probed again.

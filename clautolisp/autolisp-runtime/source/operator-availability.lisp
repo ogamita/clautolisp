@@ -8,7 +8,7 @@
 ;;;;     make -C clautolisp operator-availability
 ;;;; and `make -C clautolisp check-operator-availability' fails on drift.
 ;;;;
-;;;; 65 AutoCAD-only, 531 BricsCAD-only.
+;;;; 59 AutoCAD-only, 531 BricsCAD-only.
 
 (in-package #:clautolisp.autolisp-runtime)
 
@@ -333,12 +333,6 @@
     ("ISPROPERTYVALID" . :bricscad)
     ("LAYERSTATE-ADDLAYERS" . :autocad)
     ("LAYERSTATE-COMPARE" . :autocad)
-    ("LAYERSTATE-EXPORT" . :autocad)
-    ("LAYERSTATE-GETLASTRESTORED" . :autocad)
-    ("LAYERSTATE-GETLAYERS" . :autocad)
-    ("LAYERSTATE-IMPORT" . :autocad)
-    ("LAYERSTATE-IMPORTFROMDB" . :autocad)
-    ("LAYERSTATE-REMOVELAYERS" . :autocad)
     ("LISP$ENABLEFASTCOM" . :bricscad)
     ("LISP$INSTALL" . :bricscad)
     ("LISP$VERSION" . :bricscad)

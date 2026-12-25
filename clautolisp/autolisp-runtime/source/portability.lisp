@@ -1509,6 +1509,23 @@ resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a
    ("probe" . "probes/sunset/probe-image-and-clip.lsp") ("probe" . "probes/sunset/probe-image-and-clip-2.lsp")))
 
 (register-dialect-warning
+ :tag "layer-state"
+ :title "The functions of the layer states that the products take otherwise"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [layer-state] in C:DEMO: LAYERSTATE-REMOVELAYERS given the layers as strings: they are taken out on AutoCAD, it is an error on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "LAYERSTATE-REMOVELAYERS takes the names of the layers one after the other on AutoCAD, in a list on BricsCAD.
+LAYERSTATE-SAVE with nil for the mask saves nothing on AutoCAD, everything on BricsCAD. LAYERSTATE-IMPORT of a file that is not there is nil on AutoCAD, an
+error on BricsCAD. What AutoCAD does is from its
+documentation, what BricsCAD does was measured on V26."
+ :references
+ '(("probe" . "probes/sunset/probe-layer-states-2.lsp")))
+
+(register-dialect-warning
  :tag "null-extents"
  :title "GetBoundingBox of what has no box"
  :kind :vendor-divergence

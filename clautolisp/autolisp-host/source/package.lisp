@@ -41,6 +41,7 @@
    #:host-put-object-property
    #:host-layout-viewport
    #:host-viewport-layer-property
+   #:host-layer-state
    #:host-put-viewport-layer-property
    #:host-entupd
    #:host-entlast

@@ -86,6 +86,28 @@
         (let ((scale (%num (%dimension-setting host "DIMSCALE" 1.0d0)))) (if (plusp scale) scale 1.0d0)))
      2))
 
+(defun %cutting-curves (host entity)
+  "The curves of ENTITY that cut a dimension: the lines of another one, those in an insert; none of a text."
+  (cond ((%dimension-p entity) (%dimension-lines host entity))
+        ((member (entity-handle-kind entity) '(:text :mtext :attdef :solid :trace)) '())
+        ((eq :insert (entity-handle-kind entity)) (%insert-edges host entity))
+        (t (%edge-curves host entity))))
+
+(defun %lies-along-p (at curve)
+  "Whether CURVE is a line on which the function AT stays: it then crosses it nowhere."
+  (when (eq :line (entity-handle-kind curve))
+    (let* ((p (%xy (%entity-group-value curve 10))) (way (%v- (%xy (%entity-group-value curve 11)) p)) (length (%vlen way)))
+      (and (plusp length)
+           (loop for u in '(0.0d0 0.5d0 1.0d0)
+                 for v = (%v- (%xy (funcall at u)) p)
+                 always (< (abs (/ (- (* (first way) (second v)) (* (second way) (first v))) length)) 1d-6))))))
+
+(defun %crossings-with (host at entity)
+  "The numbers from 0 to 1 where the function AT meets ENTITY."
+  (loop for curve in (%cutting-curves host entity)
+        unless (%lies-along-p at curve)
+          append (%crossings host at (loop for i from 0 to 64 collect (/ i 64.0d0)) curve nil)))
+
 (defun %pieces-left (host breaks at place length)
   "((U V) ...), what BREAKS leave of 0 to 1. AT gives the point at a number, PLACE the number of a point that is there or
 NIL; LENGTH is that of the whole."
@@ -94,7 +116,7 @@ NIL; LENGTH is that of the whole."
       (if (consp break)
           (let ((u (funcall place (first break))) (v (funcall place (second break))))
             (when (and u v) (push (list (min u v) (max u v)) cuts)))
-          (dolist (u (%crossings host at (loop for i from 0 to 64 collect (/ i 64.0d0)) break nil))
+          (dolist (u (%crossings-with host at break))
             (push (list (- u half) (+ u half)) cuts))))
     (loop for (u v) in (sort cuts #'< :key #'first)
           do (when (> (- (min u 1.0d0) from) 1d-9) (push (list from (min u 1.0d0)) left))
@@ -175,7 +197,7 @@ NIL; LENGTH is that of the whole."
          (references (and there (%break-references there)))
          (lines (%dimension-lines host entity)) (new '()))
     (clautolisp.drawing:do-entities (other (cador-active-drawing host))
-      (when (and (not (eq other entity)) (not (%dimension-p other))
+      (when (and (not (eq other entity))
                  (equalp (entity-handle-block other) (entity-handle-block entity))
                  (not (find (entity-handle-id other) references
                             :key (lambda (reference) (princ-to-string (%group reference 331))) :test #'equalp))
@@ -185,7 +207,7 @@ NIL; LENGTH is that of the whole."
 
 (defun %entity-crossed-by-p (host line other)
   (flet ((crosses-p (at)
-           (%crossings host at (loop for i from 0 to 64 collect (/ i 64.0d0)) other nil)))
+           (%crossings-with host at other)))
     (if (eq :line (entity-handle-kind line))
         (let* ((p (%xy (%entity-group-value line 10))) (way (%v- (%xy (%entity-group-value line 11)) p)))
           (and (plusp (%vlen way)) (crosses-p (lambda (u) (%v+ p (%v* u way))))))

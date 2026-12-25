@@ -3059,15 +3059,24 @@ record's identity, type, name, ownership and subclass markers.")
 (defun %entmod-table-record (host record pure)
   "Apply the groups of PURE (ENTMOD's data, as pure values) to table RECORD:
 every group but the structural ones (*RECORD-STRUCTURAL-GROUP-CODES*) and
-the pointers (330-369, 390-399) replaces or adds the record's own. Returns
-RECORD."
-  (declare (ignore host))
+the pointers (330-369, 390-399), but for the material of a layer, replaces or
+adds the record's own. Returns RECORD."
+  ;; the colour of a layer with a true one is the nearest index (BricsCAD V26: probe-layer-states-2.lsp)
+  (let ((true (and (eq :layer (symbol-table-record-kind record)) (%bricscad-p) (%last-group 420 pure))))
+    (when (integerp true)
+      (let ((index (clautolisp.autolisp-runtime:aci-nearest-index
+                    (ldb (byte 8 16) true) (ldb (byte 8 8) true) (ldb (byte 8 0) true)))
+            (given (%last-group 62 pure)))
+        (setf pure (append pure (list (cons 62 (if (and (integerp given) (minusp given)) (- index) index))))))))
   (dolist (pair pure record)
     (when (consp pair)
       (let ((code (%group-code-integer (car pair))))
         (when (and (integerp code)
                    (not (member code *record-structural-group-codes*))
-                   (not (<= 330 code 369))
+                   ;; the material of a layer changes (BricsCAD V26: probe-more-commands-26.lsp)
+                   (or (not (<= 330 code 369))
+                       (and (= code 347) (eq :layer (symbol-table-record-kind record))
+                            (stringp (cdr pair)) (safe-find-entity (cador-active-drawing host) (cdr pair))))
                    (not (<= 390 code 399))
                    (< code 1000))
           (let* ((data (symbol-table-record-data record))

@@ -227,7 +227,15 @@ Freeze, Thaw, LOck, Unlock and Description, until RETURN."
              (pop tokens)
              (with-layers (name) (%set-layer-flag host name 4 nil)))
             ;; the list; what cador does not have, with its answer
-            ((%command-option-p token "?" "a" "state" "mat" "material" "e" "reconcile")
+            ((%command-option-p token "a" "state")
+             (pop tokens)
+             (setf tokens (funcall '%layer-state-options host tokens)))
+            ((%command-option-p token "mat" "material")
+             (pop tokens)
+             (let* ((name (name-token)) (material (and name (%named-object-handle host "ACAD_MATERIAL" name))))
+               (with-layers (layer :default t)
+                 (when material (%set-layer-record-group host layer 347 material)))))
+            ((%command-option-p token "?" "e" "reconcile")
              (pop tokens)
              (when (stringp (first tokens)) (pop tokens)))
             ;; a command that comes next; anything else is refused, and the option asked again
