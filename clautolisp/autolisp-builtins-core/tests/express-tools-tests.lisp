@@ -1925,3 +1925,80 @@ ccc" "(\"CCC\")"))
   (flet ((warned-p (source) (search "express-function" (nth-value 1 (%dialect-print :autocad-2022 source)))))
     (is (warned-p "(acet-geom-midpoint '(0.0 0.0) '(2.0 4.0))"))
     (is (not (warned-p "(acet-geom-midpoint '(0.0 0.0 0.0) '(2.0 4.0 6.0))")))))
+
+;;;; What the products change in the drawing in their own ways: in the order of probes/sunset/probe-express-drawing.lsp, -2.lsp,
+;;;; -3.lsp, probe-express-programs-2.lsp and -3.lsp on AutoCAD 2022
+
+(defparameter +express-autocad-changing-cases+
+  '(("(acet-ss-remove (sst (list li ci)) (sst (list ar ci pl)))" "(\"SET\" AR PL)")
+    ("(acet-ss-remove (sst (list ar)) (sst (list ar)))" "nil")
+    ("(progn (setq s1 (sst (list ar ci pl))) (acet-ss-remove (sst (list ci)) s1) s1)" "(\"SET\" AR CI PL)")
+    ("(acet-ss-visible nil 0)" "nil")
+    ("(acet-ss-scale-to-fit (sst (list li)) '(0.0 0.0 0.0) '(100.0 100.0 0.0) 1.0)" "((-2.94118 -5.88235 0.0) 6.66667)")
+    ("(acet-ss-scale-to-fit (sst (list ci)) '(0.0 0.0) '(10.0 20.0) 0.5)" "((5.0 -10.0 0.0) 1.33333)")
+    ("(acet-elist-add-defaults '((0 . \"LINE\")))" "ERR")
+    ("(acet-elist-add-defaults '((0 . \"LINE\") (62 . 3) (8 . \"XA\")))" "((0 . \"LINE\") (62 . 3) (8 . \"XA\") (6 . \"BYLAYER\") (39 . 0.0) (48 . 1.0) (370 . -1))")
+    ("(acet-geom-object-point-list li nil)" "((16.6667 33.3333 0.0) (83.3333 66.6667 0.0))")
+    ("(acet-geom-object-point-list ar nil)" "((24.0 0.0 0.0) (23.6955 1.53073 0.0) (22.8284 2.82843 0.0) (21.5307 3.69552 0.0) (20.0 4.0 0.0))")
+    ("(acet-geom-object-point-list ar 0.1)" "((24.0 0.0 0.0) (23.6955 1.53073 0.0) (22.8284 2.82843 0.0) (21.5307 3.69552 0.0) (20.0 4.0 0.0))")
+    ("(acet-geom-object-point-list ci nil)" "((9.0 10.0 0.0) (8.06418 12.5711 0.0) (5.69459 13.9392 0.0) (3.0 13.4641 0.0) (1.24123 11.3681 0.0) (1.24123 8.63192 0.0) (3.0 6.5359 0.0) (5.69459 6.06077 0.0) (8.06418 7.42885 0.0) (9.0 10.0 0.0))")
+    ("(acet-geom-object-point-list ci 0.1)" "((9.0 10.0 0.0) (8.605 11.7332 0.0) (7.49801 13.1241 0.0) (5.89767 13.898 0.0) (4.12003 13.902 0.0) (2.51619 13.1354 0.0) (1.4029 11.7495 0.0) (1.00004 10.0182 0.0) (1.38717 8.28318 0.0) (2.48783 6.88728 0.0) (4.08465 6.10614 0.0) (5.86225 6.09404 0.0) (7.46955 6.85336 0.0) (8.58912 8.23415 0.0) (8.99984 9.96369 0.0) (9.0 10.0 0.0))")
+    ("(acet-geom-object-point-list pl nil)" "((0.0 0.0 0.0) (0.0 0.0 0.0) (0.46791 -1.28558 0.0) (1.6527 -1.96962 0.0) (3.0 -1.73205 0.0) (3.87939 -0.68404 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0))")
+    ("(acet-geom-object-point-list i0 nil)" "((30.0 0.0 0.0) (32.0 0.0 0.0) (32.0 1.5 0.0) (30.0 1.5 0.0) (30.0 0.0 0.0))")
+    ("(acet-ent-curvepoints li 0.5)" "((16.6667 33.3333 0.0) (83.3333 66.6667 0.0))")
+    ("(acet-ent-curvepoints ar 0.5)" "((24.0 0.0 0.0) (22.8284 2.82843 0.0) (20.0 4.0 0.0))")
+    ("(acet-ent-curvepoints ci 0.25)" "((9.0 10.0 0.0) (8.69552 11.5307 0.0) (7.82843 12.8284 0.0) (6.53073 13.6955 0.0) (5.0 14.0 0.0) (3.46927 13.6955 0.0) (2.17157 12.8284 0.0) (1.30448 11.5307 0.0) (1.0 10.0 0.0) (1.30448 8.46927 0.0) (2.17157 7.17157 0.0) (3.46927 6.30448 0.0) (5.0 6.0 0.0) (6.53073 6.30448 0.0) (7.82843 7.17157 0.0) (8.69552 8.46927 0.0) (9.0 10.0 0.0))")
+    ("(progn (setvar \"ORTHOMODE\" 0) (acet-sysvar-set '(\"orthomode\" 1 \"OSMODE\" 1)))" "(((\"ORTHOMODE\" 0) (\"OSMODE\" 0)))")
+    ("(list (getvar \"ORTHOMODE\") (getvar \"OSMODE\"))" "(1 1)")
+    ("(acet-sysvar-set '(\"osmode\" 2))" "(((\"ORTHOMODE\" 0) (\"OSMODE\" 0)) ((\"OSMODE\" 1)))")
+    ("(progn (acet-sysvar-restore) (list (getvar \"ORTHOMODE\") (getvar \"OSMODE\")))" "(0 0)")
+    ("(progn (acet-sysvar-restore) (list (getvar \"ORTHOMODE\") (getvar \"OSMODE\")))" "(0 0)")))
+
+(defparameter +express-autocad-setting-cases+
+  '(("(acet-ss-zoom-extents (sst (list li ci)))" "((-0.25 -0.2 0.0) (10.25 8.2 0.0))")
+    ("(acet-ss-zoom-extents (sst (list pt)))" "nil")
+    ("(acet-xdata-set (list li \"XAPP\" '((\"KEY\" 5 1070))))" "(\"XAPP\" (1002 . \"{\") (1000 . \"KEY\") (1070 . 5) (1002 . \"}\"))")
+    ("(acet-xdata-set (list li \"XAPP\" '((\"K2\" \"text\" 1000) (\"K3\" (1.0 2.0 3.0) 1010))))" "((1002 . \"{\") (1000 . \"KEY\") (1070 . 5) (1002 . \"}\") (1002 . \"{\") (1000 . \"K3\") (1010 1.0 2.0 3.0) (1002 . \"}\") (1002 . \"{\") (1000 . \"K2\") (1000 . \"text\") (1002 . \"}\"))")
+    ("(acet-xdata-set (list li \"XAPP\" '((\"KEY\" 6 1070))))" "((1002 . \"{\") (1000 . \"KEY\") (1070 . 6) (1002 . \"}\") (1002 . \"{\") (1000 . \"K3\") (1010 1.0 2.0 3.0) (1002 . \"}\") (1002 . \"{\") (1000 . \"K2\") (1000 . \"text\") (1002 . \"}\"))")
+    ("(acet-xdata-get (list li \"XAPP\" nil))" "ERR")))
+
+(defparameter +express-autocad-polyline-cases+
+  '(("(progn (setq pl1 (lw 0.0 0 '(((10 0.0 0.0) (40 . 0.0) (41 . 1.0) (42 . 0.0)) ((10 10.0 0.0) (40 . 1.0) (41 . 1.0) (42 . 1.0)) ((10 10.0 10.0) (40 . 1.0) (41 . 0.0) (42 . 0.0)) ((10 0.0 10.0))))) nil)" "nil")
+    ("(progn (setq pl2 (lw 2.0 129 '(((10 20.0 0.0)) ((10 30.0 0.0)) ((10 30.0 10.0))))) nil)" "nil")
+    ("(progn (setq pl3 (lw 0.0 0 '(((10 0.0 50.0) (40 . 0.5) (41 . 0.5)) ((10 5.0 50.0) (40 . 0.5) (41 . 0.5)) ((10 5.0 55.0))))) nil)" "nil")
+    ("(acet-pline-segment-list (entget pl1))" "(((0.0 0.0 0.0) (10.0 0.0 0.0) (10.0 10.0 0.0) (0.0 10.0 0.0)) (0.0 1.0 1.0 0.0) (1.0 1.0 0.0 0.0) (0.0 1.0 0.0 0.0))")
+    ("(progn (setq pe (acet-plines-explode (ss-of (list pl1 pl2 pl3)))) (sslength (car pe)))" "8")
+    ("(mapcar (function (lambda (x) (mapcar 'props (cadr x)))) (cadr pe))" "((((0 . \"LINE\") (8 . \"0\") (10 0.0 50.0 0.0) (11 5.0 50.0 0.0)) ((0 . \"LINE\") (8 . \"0\") (10 5.0 50.0 0.0) (11 5.0 55.0 0.0))) (((0 . \"LINE\") (8 . \"0\") (10 20.0 0.0 2.0) (11 30.0 0.0 2.0)) ((0 . \"LINE\") (8 . \"0\") (10 30.0 0.0 2.0) (11 30.0 10.0 2.0)) ((0 . \"LINE\") (8 . \"0\") (10 30.0 10.0 2.0) (11 20.0 0.0 2.0))) (((0 . \"LINE\") (8 . \"0\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ((0 . \"ARC\") (8 . \"0\") (10 10.0 5.0 0.0) (40 . 5.0) (50 . 4.71239) (51 . 1.5708)) ((0 . \"LINE\") (8 . \"0\") (10 10.0 10.0 0.0) (11 0.0 10.0 0.0))))")
+    ("(mapcar 'caddr (cadr pe))" "(((0.5 0.5) (0.5 0.5) (0.0 0.0)) ((0.0 0.0)) ((0.0 1.0) (1.0 1.0) (1.0 0.0) (0.0 0.0)))")
+    ("(progn (setq sr (acet-plines-rebuild (cadr pe))) (sslength sr))" "3")
+    ("(props (ssname sr 0))" "((0 . \"LWPOLYLINE\") (8 . \"0\") (90 . 3) (70 . 0) (38 . 0.0) (39 . 0.0) (10 0.0 50.0) (40 . 0.5) (41 . 0.5) (42 . 0.0) (91 . 0) (10 5.0 50.0) (40 . 0.5) (41 . 0.5) (42 . 0.0) (91 . 0) (10 5.0 55.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))")
+    ("(props (ssname sr 1))" "((0 . \"LWPOLYLINE\") (8 . \"0\") (90 . 3) (70 . 129) (43 . 0.0) (38 . 2.0) (39 . 0.0) (10 20.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 30.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 30.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))")
+    ("(props (ssname sr 2))" "((0 . \"LWPOLYLINE\") (8 . \"0\") (90 . 4) (70 . 0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 1.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 1.0) (41 . 1.0) (42 . 1.0) (91 . 0) (10 10.0 10.0) (40 . 1.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))")
+    ("(mapcar (function (lambda (x) (mapcar (function (lambda (e) (null (entget e)))) (cadr x)))) (cadr pe))" "((T T) (T T T) (T T T))")
+    ("(progn (setq l1 (li '(0 0 0) '(3 0 0)) l2 (li '(0 0 0) '(3 0 0)) l3 (li '(3 0 0) '(0 0 0)) l4 (li '(0 0 0) '(4 0 0)) sd (ss-of (list l1 l2 l3 l4))) (sslength sd))" "4")
+    ("(mapcar 'sslength (setq rd (acet-ss-remove-dups sd 1e-8 nil)))" "(2 2)")
+    ("(mapcar (function (lambda (e) (null (ssmemb e (cadr rd))))) (list l1 l2 l3 l4))" "(T nil nil T)")
+    ("(mapcar 'sslength (acet-ss-remove-dups (ss-of (list l1 l3 l4)) 1e-8 '(10 11)))" "(2 1)")
+    ("(acad-pop-dbmod)" "nil")
+    ("(vlr-reaction-names :vlr-command-reactor)" "(:VLR-unknownCommand :VLR-commandWillStart :VLR-commandEnded :VLR-commandCancelled :VLR-commandFailed)")))
+
+(defparameter +express-polylines+
+  "(defun xt-show (x) (xt-round x))
+(defun mk (l) (entmakex l))
+(defun li (a b) (mk (list '(0 . \"LINE\") (cons 10 a) (cons 11 b))))
+(defun props (e / d) (setq d (entget e)) (mapcar (function (lambda (p) (if (= 'ENAME (type (cdr p))) (car p) p))) (vl-remove-if (function (lambda (p) (member (car p) '(-1 5 330 360 410 100 67 370 210 48 60 6)))) d)))
+(defun ss-of (l / s) (setq s (ssadd)) (foreach e l (ssadd e s)) s)
+(defun lw (z closed pts) (mk (append (list '(0 . \"LWPOLYLINE\") '(100 . \"AcDbEntity\") '(8 . \"0\") '(100 . \"AcDbPolyline\") (cons 90 (length pts)) (cons 70 closed) (cons 38 z)) (apply 'append pts))))"
+  "What the probe of the polylines defines.")
+
+(test express-functions-that-change-the-drawing-as-on-autocad
+  (is (equal "nil" (%express-failures +express-autocad-setting-cases+ +express-drawing+ :autocad-2022)))
+  (is (equal "nil" (%express-failures +express-autocad-changing-cases+ +express-drawing+ :autocad-2022)))
+  (is (equal "nil" (%express-failures +express-autocad-polyline-cases+ +express-polylines+ :autocad-2022))))
+
+(test express-functions-that-change-the-drawing-as-on-bricscad
+  (is (equal "nil" (%express-failures '(("(caddr (acet-pline-segment-list (entget pc)))" "(0.5 0.5 0.5 0.5)")
+                                        ("(progn (acet-set-cmdecho nil) (list (acet-set-cmdecho 0) (getvar \"CMDECHO\")))" "(NIL 1)")
+                                        ("(acet-set-cmdecho t)" "0")
+                                        ("(acet-geom-object-point-list i0 nil)" "nil"))
+                                      +express-drawing+))))
