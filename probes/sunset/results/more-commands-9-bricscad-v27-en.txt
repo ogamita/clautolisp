@@ -1,0 +1,39 @@
+product "BricsCAD" "27.0 BricsCAD"
+? TXT2MTXT, colour in the middle
+TXT2MTXT, colour in the middle inputs (5 OF 5 ENDED "")
+TXT2MTXT, colour in the middle => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "a\\P{\\C1;\\H2;b}\\Pc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.256) (43 . 4.667) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, colour of the first
+TXT2MTXT, colour of the first inputs (4 OF 4 ENDED "")
+TXT2MTXT, colour of the first => 1
+   ((0 . "MTEXT") (8 . "MCL") (62 . 1) (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "a\\P\\C256;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.0) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, colour on one line
+TXT2MTXT, colour on one line inputs (5 OF 5 ENDED "")
+TXT2MTXT, colour on one line => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "a {\\C1;b} \\C1;c") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.965) (43 . 1.333) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, true colour
+TXT2MTXT, true colour inputs (4 OF 4 ENDED "")
+TXT2MTXT, true colour => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "a\\P\\c1193046;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.0) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, style
+TXT2MTXT, style inputs (4 OF 4 ENDED "")
+TXT2MTXT, style => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "a\\P\\Ftxt;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.0) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, style of both
+TXT2MTXT, style of both inputs (4 OF 4 ENDED "")
+TXT2MTXT, style of both => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.0 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "a\\Pb") (7 . "MCS") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.0) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, right
+TXT2MTXT, right inputs (4 OF 4 ENDED "")
+TXT2MTXT, right => 1
+   ((0 . "MTEXT") (8 . "0") (10 4.941 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 3) (72 . 1) (1 . "aaaa\\Pbb") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.998) (43 . 3.0) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, nearly a line
+TXT2MTXT, nearly a line inputs (5 OF 5 ENDED "")
+TXT2MTXT, nearly a line => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "a\\Pb\\Pc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 4.667) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+? TXT2MTXT, widths
+TXT2MTXT, widths inputs (4 OF 4 ENDED "")
+TXT2MTXT, widths => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.101 10.0 0.0) (40 . 1.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "{\\W2;a}\\P\\W2;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.334) (43 . 3.0) (50 . 0.0) (73 . 2) (44 . 1.0) (75 . 0))
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

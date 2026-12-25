@@ -1338,11 +1338,8 @@ to erase it. The Frames form is consumed."
            (when (and (<= 3 (length points))
                       (or (/= (first (first points)) (first (second points)))
                           (/= (second (first points)) (second (second points)))))
-             ;; the command makes the settings, ENTMAKE does not (probe-bare-objects.lsp)
-             (unless (funcall '%named-object-handle host "ACAD_WIPEOUT_VARS")
-               (funcall '%add-dictionary-object
-                        host (entity-handle-id (%ensure-root-dictionary host)) "ACAD_WIPEOUT_VARS"
-                        (list (cons 0 "WIPEOUTVARIABLES") (cons 330 "0") (cons 100 "AcDbWipeoutVariables") (cons 70 1))))
+             ;; the command makes the settings, ENTMAKE only on AutoCAD (probe-bare-objects.lsp)
+             (funcall '%ensure-raster-variables host :wipeout)
              (%command-entity host (%wipeout-data host points)))))
     (let ((token (first tokens)))
       (cond
@@ -1553,8 +1550,10 @@ and one column are an insert without any. (BricsCAD V26, probe-more-commands-6.l
     (cador-add-table-record
      host (make-symbol-table-record
            :kind :layer :name name
-           :data (list (cons 0 "LAYER") (cons 2 name) (cons 70 0)
-                       (cons 62 7) (cons 6 "Continuous")))))
+           :data (list* (cons 0 "LAYER") (cons 2 name) (cons 70 0)
+                        (cons 62 7) (cons 6 "Continuous")
+                        ;; the layer of the dimensions' points is never plotted
+                        (when (equalp name "Defpoints") (list (cons 290 0)))))))
   name)
 
 (defun %layer-color-number (token)
@@ -1631,7 +1630,7 @@ tokens it did not consume.")
     (setf (gethash (string-upcase name) *cador-commands*) handler))
   names)
 
-(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT")
+(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH")

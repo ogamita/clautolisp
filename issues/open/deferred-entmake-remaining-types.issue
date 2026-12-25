@@ -11,7 +11,7 @@ entity-family-nongraphical-objects (2.6.101) and entity-family-3d-solids (2.6.10
 probe-entmake-raster*.lsp and probe-entmake-objects*.lsp; results in probes/sunset/results.
 
 Hatches:
-- MPOLYGON is accepted as given. AutoCAD refused the data of the probe; BricsCAD adds the groups of a
+- MPOLYGON is accepted as given. AutoCAD refused the data of both probes; BricsCAD adds the groups of a
   gradient, with 452 1. Given the groups of a HATCH, BricsCAD V26 reads 73 and 72 the other way round
   (=probe-bare-objects.lsp=); data as it writes them itself were not tried.
 - Boundaries that BricsCAD misreads: 92 without the polyline bit, 42 with 72 0, a spline without 97, an
@@ -28,8 +28,8 @@ Objects and others:
 - AutoCAD refused the full data of a LIGHT; the groups it needs are not known. SUN is kept as given.
 - Since 2.6.137 the groups that are not given to a LAYOUT, PLOTSETTINGS, MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE,
   FIELD, FIELDLIST, SPATIAL_FILTER or SECTIONOBJECT are those of BricsCAD V25 to V27 (=probe-bare-objects.lsp=). The
-  SECTIONSETTINGS object that BricsCAD makes for a SECTIONOBJECT (360) is not made. What AutoCAD does of data that
-  have only some of these groups is not measured: they are kept as given.
+  SECTION_SETTINGS object that both products make for a SECTIONOBJECT (360) is not made. Since 2.6.168 AutoCAD's groups
+  are those of AutoCAD 2022 (=probe-bare-objects-2.lsp=), but for a LAYOUT and the user's plotter in a PLOTSETTINGS.
 
 Polylines, meshes and helices (probe-entmake-solids*.lsp):
 - The spline of an AutoCAD helix has longer steps when its two radii differ (0.92 and 0.99 for 1 to 3 and

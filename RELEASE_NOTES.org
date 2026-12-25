@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.167 / alfe 2.6.167 /
-read-autolisp 2.6.167). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.168 / alfe 2.6.168 /
+read-autolisp 2.6.168). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1230,6 +1230,13 @@ one paragraph as wide as the texts; DIMSPACE puts the text on the row; -ATTEXT w
 a tag; ENTGET shows no group 60 for what HIDEOBJECTS hid; LAYERSTATE-IMPORTFROMDB takes the name of the state first. New for them:
 the command -ATTEDIT. Under the BricsCAD dialects the scales in the file of -ATTEXT are 0, as in BricsCAD. In every dialect the
 filter =(60 . 0)= of SSGET takes the entities without a group 60.
+
+*2.6.168*: AutoCAD 2022 opens the DXF files that clautolisp writes. Before, it refused every one with a dimension (the layer
+Defpoints has to be written as not plotted) and every one of the BricsCAD dialects, even an empty drawing (two null pointers were
+missing in the detail and section view styles). New under the AutoCAD dialects: the commands BLEND and 3DALIGN; the groups that
+ENTMAKE fills in for a MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE, PLOTSETTINGS, FIELD or SECTIONOBJECT made from some of
+them are AutoCAD's. In every dialect, what FILLET and CHAMFER make of two entities with different properties takes the
+current ones, or on AutoCAD some of the second entity's.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

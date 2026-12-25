@@ -42,20 +42,32 @@ those of the dictionaries that are not entities; EXTENSIONS, owner -> its DICTIO
     (and dictionary
          (list (cons 102 "{ACAD_XDICTIONARY") (cons 360 dictionary) (cons 102 "}")))))
 
+(defun %dxf-unplotted-definition-points (kind data)
+  "DATA, but the layer Defpoints is never plotted: AutoCAD 2022 refuses a file where its 290 is 1 or left out."
+  (if (and (eq kind :layer) (equalp "Defpoints" (cdr (assoc 2 data))))
+      (let* ((data (remove 290 data :key #'car))
+             (own (or (member "AcDbLayerTableRecord" data :key #'cdr :test #'equal) data))
+             ;; after what a layer has before it: its owner is a 330 too
+             (rest (member-if (lambda (pair) (or (eql -3 (car pair)) (and (realp (car pair)) (<= 300 (car pair)))))
+                              own)))
+        (append (ldiff data rest) (list (cons 290 0)) rest))
+      data))
+
 (defun dxf-linked-record-groups (kind data)
   "DATA, the groups of a record in the order of a file, with its extension dictionary and,
 for a layer, its plot style and its material: AutoCAD refuses a layer without the first."
-  (let ((extension (and (not (find "{ACAD_XDICTIONARY" data :key #'cdr :test #'equal))
-                        (dxf-extension-dictionary-groups (cdr (second data)))))
-        (pointers (and (eq kind :layer)
-                       (loop for (code . handle)
-                               in (list (cons 390 (dxf-links-plot-style *dxf-links*))
-                                        (cons 347 (dxf-links-material *dxf-links*)))
-                             when (and handle (not (assoc code data)))
-                               collect (cons code handle))))
-        (xdata (member-if (lambda (pair) (or (eql -3 (car pair))
-                                             (and (realp (car pair)) (<= 1000 (car pair)))))
-                          data)))
+  (let* ((data (%dxf-unplotted-definition-points kind data))
+         (extension (and (not (find "{ACAD_XDICTIONARY" data :key #'cdr :test #'equal))
+                         (dxf-extension-dictionary-groups (cdr (second data)))))
+         (pointers (and (eq kind :layer)
+                        (loop for (code . handle)
+                                in (list (cons 390 (dxf-links-plot-style *dxf-links*))
+                                         (cons 347 (dxf-links-material *dxf-links*)))
+                              when (and handle (not (assoc code data)))
+                                collect (cons code handle))))
+         (xdata (member-if (lambda (pair) (or (eql -3 (car pair))
+                                              (and (realp (car pair)) (<= 1000 (car pair)))))
+                           data)))
     (append (subseq data 0 2) extension (ldiff (cddr data) xdata) pointers xdata)))
 
 (defparameter *dxf-common-codes*

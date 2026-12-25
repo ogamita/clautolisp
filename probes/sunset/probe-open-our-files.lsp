@@ -1,0 +1,20 @@
+;;;; probe-open-our-files.lsp -- BricsCAD opens fa.dxf, fb.dxf and fc.dxf, written by clautolisp (the drawings of
+;;;; probe-annotative-objects-file.lsp, -file-2.lsp and probe-multileader-file.lsp), beside the results. (2026-12-25)
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun of-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun of-try (n f / r) (setq r (vl-catch-all-apply f)) (of-out (strcat n " => " (if (vl-catch-all-error-p r) (strcat "ERR " (vl-catch-all-error-message r)) (vl-prin1-to-string r)))))
+(defun of-r (x) (/ (fix (+ (* 1000.0 x) (if (< x 0) -0.5 0.5))) 1000.0))
+(of-out (strcat "product " (vl-prin1-to-string (getvar "ACADVER"))))
+(setq of-dir (vl-filename-directory okw-result-file) of-docs (vla-get-documents (vlax-get-acad-object)))
+(foreach n '("fa" "fb" "fc")
+  (setq of-f (strcat of-dir "/" n ".dxf") of-d nil)
+  (if (findfile of-f) (progn
+    (of-try (strcat "open " n) (function (lambda () (setq of-d (vla-open of-docs of-f)) T)))
+    (if of-d (progn
+      (vlax-for o (vla-get-modelspace of-d)
+        (of-try (vla-get-objectname o) (function (lambda () (vl-annotative-getscales o))))
+        (of-try "  box" (function (lambda (/ p q) (vla-getboundingbox o 'p 'q) (mapcar 'of-r (append (vlax-safearray->list p) (vlax-safearray->list q)))))))
+      (of-try "close" (function (lambda () (vla-close of-d :vlax-false) T))))))))
+(of-out "end")
+(princ)

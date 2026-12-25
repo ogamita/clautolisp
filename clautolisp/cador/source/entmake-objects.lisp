@@ -211,7 +211,7 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
 ;;; --- What BricsCAD writes for the groups that are not given --------------------------------
 ;;;
 ;;; BricsCAD V25 to V27 (probe-entmake-raster.lsp, probe-bare-objects.lsp). AutoCAD 2022 makes nothing of these
-;;; types without any of their groups; what it does with some of them is not measured.
+;;; types without any of their groups; for some of them see *AUTOCAD-WHOLE-OBJECTS*.
 
 (defparameter *bricscad-whole-objects*
   '(
@@ -276,6 +276,67 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
     ("ACDBDICTIONARYWDFLT" "AcDbDictionary" (281 . 1) "AcDbDictionaryWithDefault"))
   "(TYPE MARKER-OR-GROUP...): an object BricsCAD makes from its type alone.")
 
+(defparameter *autocad-whole-objects*
+  '(
+    ("SECTIONOBJECT" "AcDbSection" (90 . 1) (91 . 4) (1 . "") (10 0.0d0 0.0d0 0.0d0) (40 . 5.0d0) (41 . 5.0d0)
+     (70 . 70) (62 . 9) (92 . 0) (93 . 0))
+    ("PLOTSETTINGS" "AcDbPlotSettings" (1 . "") (2 . "none_device") (4 . "") (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0)
+     (43 . 0.0d0) (44 . 0.0d0) (45 . 0.0d0) (46 . 0.0d0) (47 . 0.0d0) (48 . 0.0d0) (49 . 0.0d0) (140 . 0.0d0)
+     (141 . 0.0d0) (142 . 1.0d0) (143 . 1.0d0) (70 . 688) (72 . 0) (73 . 0) (74 . 5) (7 . "") (75 . 16)
+     (147 . 1.0d0) (76 . 0) (77 . 2) (78 . 300) (148 . 0.0d0) (149 . 0.0d0))
+    ("MATERIAL" "AcDbMaterial" (1 . "") (2 . "") (70 . 0) (40 . 1.0d0) (90 . -1040187392) (71 . 0) (41 . 1.0d0)
+     (91 . -1040187392) (42 . 1.0d0) (72 . 1) (3 . "") (73 . 2) (74 . 1) (75 . 1) (43 . 1.0d0) (43 . 0.0d0)
+     (43 . 0.0d0) (43 . 0.0d0) (43 . 0.0d0) (43 . 1.0d0) (43 . 0.0d0) (43 . 0.0d0) (43 . 0.0d0) (43 . 0.0d0)
+     (43 . 1.0d0) (43 . 0.0d0) (43 . 0.0d0) (43 . 0.0d0) (43 . 0.0d0) (43 . 1.0d0) (44 . 0.5d0) (76 . 0)
+     (45 . 1.0d0) (92 . -1040187392) (46 . 1.0d0) (77 . 1) (4 . "") (78 . 2) (79 . 1) (170 . 1) (47 . 1.0d0)
+     (47 . 0.0d0) (47 . 0.0d0) (47 . 0.0d0) (47 . 0.0d0) (47 . 1.0d0) (47 . 0.0d0) (47 . 0.0d0) (47 . 0.0d0)
+     (47 . 0.0d0) (47 . 1.0d0) (47 . 0.0d0) (47 . 0.0d0) (47 . 0.0d0) (47 . 0.0d0) (47 . 1.0d0) (48 . 1.0d0)
+     (171 . 1) (6 . "") (172 . 2) (173 . 1) (174 . 1) (49 . 1.0d0) (49 . 0.0d0) (49 . 0.0d0) (49 . 0.0d0)
+     (49 . 0.0d0) (49 . 1.0d0) (49 . 0.0d0) (49 . 0.0d0) (49 . 0.0d0) (49 . 0.0d0) (49 . 1.0d0) (49 . 0.0d0)
+     (49 . 0.0d0) (49 . 0.0d0) (49 . 0.0d0) (49 . 1.0d0) (140 . 1.0d0) (141 . 1.0d0) (175 . 1) (7 . "") (176 . 2)
+     (177 . 1) (178 . 1) (142 . 1.0d0) (142 . 0.0d0) (142 . 0.0d0) (142 . 0.0d0) (142 . 0.0d0) (142 . 1.0d0)
+     (142 . 0.0d0) (142 . 0.0d0) (142 . 0.0d0) (142 . 0.0d0) (142 . 1.0d0) (142 . 0.0d0) (142 . 0.0d0) (142 . 0.0d0)
+     (142 . 0.0d0) (142 . 1.0d0) (143 . 1.0d0) (179 . 1) (8 . "") (270 . 2) (271 . 1) (272 . 1) (144 . 1.0d0) (144 . 0.0d0)
+     (144 . 0.0d0) (144 . 0.0d0) (144 . 0.0d0) (144 . 1.0d0) (144 . 0.0d0) (144 . 0.0d0) (144 . 0.0d0) (144 . 0.0d0)
+     (144 . 1.0d0) (144 . 0.0d0) (144 . 0.0d0) (144 . 0.0d0) (144 . 0.0d0) (144 . 1.0d0) (145 . 1.0d0) (146 . 1.0d0)
+     (273 . 0) (9 . "") (274 . 2) (275 . 1) (276 . 1) (147 . 1.0d0) (147 . 0.0d0) (147 . 0.0d0) (147 . 0.0d0)
+     (147 . 0.0d0) (147 . 1.0d0) (147 . 0.0d0) (147 . 0.0d0) (147 . 0.0d0) (147 . 0.0d0) (147 . 1.0d0) (147 . 0.0d0)
+     (147 . 0.0d0) (147 . 0.0d0) (147 . 0.0d0) (147 . 1.0d0) (148 . 0.0d0) (149 . 0.0d0) (468 . 0.0d0) (93 . 0)
+     (94 . 127) (282 . 0))
+    ("VISUALSTYLE" "AcDbVisualStyle" (2 . "") (70 . 10) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1) (90 . 2)
+     (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (40 . 0.6d0) (176 . 1) (40 . 30.0d0) (176 . 1) (62 . 7)
+     (420 . 16777215) (176 . 1) (90 . 1) (176 . 1) (90 . 4) (176 . 1) (62 . 7) (176 . 1) (62 . 257) (176 . 1)
+     (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0d0) (176 . 1) (90 . 8) (176 . 1) (62 . 7) (176 . 1) (40 . 1.0d0)
+     (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7) (176 . 1) (90 . 5) (176 . 1)
+     (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 1) (176 . 1) (40 . 0.0d0) (176 . 1) (90 . 0)
+     (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1)
+     (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1)
+     (40 . 0.0d0) (176 . 1) (40 . 1.0d0) (176 . 1) (90 . 0) (176 . 1) (62 . 18) (420 . 0) (176 . 1) (90 . 50)
+     (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50)
+     (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1) (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0d0)
+     (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1) (40 . 1.0d0) (176 . 1)
+     (40 . 1.0d0) (176 . 1))
+    ("MLEADERSTYLE" "AcDbMLeaderStyle" (179 . 2) (170 . 2) (171 . 1) (172 . 0) (90 . 2) (40 . 0.0d0) (41 . 0.0d0)
+     (173 . 1) (91 . -1073741824) (340 . "0") (92 . -2) (290 . 1) (42 . 0.4d0) (291 . 1) (43 . 2.0d0) (3 . "")
+     (341 . "0") (44 . 0.18d0) (300 . "") (342 . "0") (174 . 7) (178 . 6) (175 . 0) (176 . 0) (93 . -1073741824)
+     (45 . 0.2d0) (292 . 0) (297 . 0) (46 . 5.0d0) (343 . "0") (94 . -1073741824) (47 . 1.0d0) (49 . 1.0d0)
+     (140 . 1.0d0) (293 . 1) (141 . 0.0d0) (294 . 1) (177 . 0) (142 . 1.0d0) (295 . 1) (296 . 0) (143 . 0.125d0)
+     (271 . 0) (272 . 9) (273 . 9) (298 . 1))
+    ("TABLESTYLE" "AcDbTableStyle" (280 . 0) (3 . "") (70 . 0) (71 . 8) (40 . 0.06d0) (41 . 0.06d0) (280 . 0)
+     (281 . 0) (7 . :absent) (140 . 0.18d0) (170 . 2) (62 . 0) (63 . 7) (283 . 0) (90 . 512) (91 . 0) (1 . "")
+     (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1)
+     (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0) (7 . :absent) (140 . 0.25d0) (170 . 5) (62 . 0)
+     (63 . 7) (283 . 0) (90 . 512) (91 . 0) (1 . "") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0)
+     (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0)
+     (7 . :absent) (140 . 0.18d0) (170 . 5) (62 . 0) (63 . 7) (283 . 0) (90 . 512) (91 . 0) (1 . "") (274 . -2)
+     (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (278 . -2)
+     (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0))
+    ("FIELD" "AcDbField" (1 . "") (2 . "") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 0) (95 . 1) (96 . 0)
+     (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (94 . 0) (300 . "") (302 . "")
+     (304 . "ACVALUE_END") (301 . "") (98 . 0)))
+  "(TYPE MARKER-OR-GROUP...): what AutoCAD 2022 makes of some groups of these types (probe-bare-objects.lsp and -2.lsp);
+a group whose value is :ABSENT is only there when it is given. The device of a PLOTSETTINGS is that of the user there.")
+
 (defun %whole-object-groups (own whole)
   "The groups WHOLE of a type, markers as strings, with the values of the groups OWN in their places; a group OWN that
 WHOLE does not have comes after the one before it. OWN as it is, its marks too, when it has more groups of a code
@@ -304,12 +365,13 @@ than WHOLE, or some of a run."
                       (t (setf (rest (last (nth at slots))) (list pair))))))))
       (loop for slot in (cons (nreverse first) slots)
             append (loop for part in slot
+                         unless (and (consp part) (eq :absent (cdr part)))
                          collect (if (stringp part) (cons 100 part)
                                      (cons (car part) (if (consp (cdr part)) (%3d (cdr part)) (cdr part)))))))))
 
 (defun %entmade-whole-object (data whole)
   "The object or entity DATA, of the type that has the groups WHOLE, as the product writes it, or NIL."
-  (if (or (%bricscad-p) (null (%current-product)))
+  (if whole
       (if (%object-data-p data)
           (let ((from (member-if-not (lambda (code) (member code '(0 5 102 330 360))) data :key #'car)))
             (append (ldiff data from)
@@ -324,9 +386,27 @@ than WHOLE, or some of a run."
   (let ((type (%data-type-string data)))
     (flet ((is (name) (equalp type name)))
       (cond ((null (%current-product)) data)
-            ((is "MATERIAL") (substitute '(273 . 1) '(273 . 0) data :test #'equal))
-            ((is "TABLESTYLE") (remove 67 data :key #'car))
-            ((and (is "VISUALSTYLE") (eq (%current-product) :autocad)) (remove '(420 . 0) data :test #'equal))
+            ((is "MATERIAL")
+             ;; the matrices are read whole
+             (remove-if (lambda (pair)
+                          (and (member (car pair) '(43 47 49 142 144 147)) (> 16 (count (car pair) data :key #'car))))
+                        (substitute '(273 . 1) '(273 . 0) data :test #'equal)))
+            ((is "TABLESTYLE")
+             (let ((data (remove 67 data :key #'car)))
+               ;; a row of the table begins with its text style
+               (if (and (eq (%current-product) :autocad) (not (%data-has-code-p data 7)))
+                   (remove-if (lambda (pair) (member (car pair) '(140 170 62 63 283 90 91))) data)
+                   data)))
+            ((and (is "FIELD") (%bricscad-p) (%data-has-code-p data 301) (not (%data-has-code-p data 98)))
+             (append data (list (cons 98 (length (%com-string (%group data 301)))))))
+            ((and (is "PLOTSETTINGS") (not (eql 4 (%group data 74))))
+             ;; the view belongs to a plot of a view
+             (loop for pair in data
+                   unless (eql 6 (car pair)) collect pair
+                   else when (%bricscad-p) collect (cons 6 "")))
+            ((is "VISUALSTYLE")
+             (let ((data (substitute-if '(177 . 3) (lambda (pair) (eql 177 (car pair))) data)))
+               (if (eq (%current-product) :autocad) (remove '(420 . 0) data :test #'equal) data)))
             (t data)))))
 
 (defparameter *types-autocad-never-makes*
@@ -374,7 +454,15 @@ than WHOLE, or some of a run."
              (let ((data (%entmade-particular-object data)))
                (and data (%entmade-object data (parts *object-groups*)))))
             ((equalp type "ACDBPLACEHOLDER") (remove 100 data :key #'car))
+            ((and (eq (%current-product) :autocad)
+                  (or (and (equalp type "FIELDLIST") (not (member "AcDbFieldList" data :key #'cdr :test #'equalp)))
+                      (and (equalp type "SPATIAL_FILTER") (> 24 (count 40 data :key #'car)))))
+             (%report-entity-group type "without all of its class" "nil, nothing made" "the groups are filled in")
+             (%refused-entity :missing-group))
             ((parts *bricscad-whole-objects*)
-             (%entmade-whole-object (%object-as-kept data) (parts *bricscad-whole-objects*)))
+             (%entmade-whole-object (%object-as-kept data)
+                                    (parts (if (eq (%current-product) :autocad)
+                                               *autocad-whole-objects*
+                                               *bricscad-whole-objects*))))
             (t (multiple-value-bind (made known) (%with-solid-groups data)
                  (if known made data)))))))

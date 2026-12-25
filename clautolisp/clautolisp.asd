@@ -335,6 +335,7 @@
    (:file "cador/source/dimension-breaks")
    (:file "cador/source/command-attext")
    (:file "cador/source/command-attedit")
+   (:file "cador/source/command-blend")
    (:file "cador/source/command-clipboard")
    (:file "cador/source/layer-states")
    (:file "cador/source/area-around")
