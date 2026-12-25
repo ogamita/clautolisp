@@ -771,7 +771,8 @@ metrics of the Standard style are measured."
   (when (string-equal "Standard" (or (%com-string (%group data 7)) "Standard"))
     (multiple-value-bind (width height)
         (%mtext-extents (or (%com-string (%group data 1)) "") (%num (%group data 40 1.0d0))
-                        (%num (%group data 41 0.0d0)))
+                        (%num (%group data 41 0.0d0))
+                        :exact (eql 2 (%group data 73 1)) :factor (%num (%group data 44 1.0d0)))
       (and width (list (cons 42 width) (cons 43 height))))))
 
 (defun %mtext-extent-groups (entity) (%mtext-data-extents (entity-handle-data entity)))
@@ -2254,6 +2255,24 @@ writes nothing, :UNKNOWN when that was not measured (nothing is written).")
                      :test #'equalp)
              t))))
 
+(defparameter *types-with-single-groups* '("LINE" "CIRCLE" "ARC" "POINT" "TEXT" "MTEXT")
+  "The types none of whose groups but 100, 102 and 330, and those of the contents and the columns of an MTEXT, is there
+more than once.")
+
+(defun %with-groups-once (pure)
+  "PURE, of one of these types, with each group once: where it is first, with the value given last, as the products make
+it (BricsCAD V26, 2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp)."
+  (if (not (member (%data-type-string pure) *types-with-single-groups* :test #'equalp))
+      pure
+      (let ((seen '()) (depth 0)
+            (several (if (equalp "MTEXT" (%data-type-string pure)) '(1 3 48 49 50 75 76 78 79 100 102 330 360) '(100 102 330 360))))
+        (loop for pair in pure
+              for code = (and (consp pair) (car pair))
+              do (when (eql code 102) (setf depth (if (equal (cdr pair) "}") 0 1)))
+              if (or (not (integerp code)) (plusp depth) (member code several) (<= 1000 code)) collect pair
+              else unless (member code seen)
+                     collect (progn (push code seen) (cons code (%last-group code pure)))))))
+
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
 DATA against the entity-family registry (clautolisp.drawing), add the
@@ -2274,7 +2293,9 @@ and bricscad additionally warn."
   (setf clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
   (let* ((pure (%normalise-text-alignment
                 (%normalise-entmade-arc-angles
-                 (al-data->pure data operator-name host) operator-name)))
+                 (let ((pure (al-data->pure data operator-name host)))
+                   (if (member operator-name '(entmake entmakex)) (%with-groups-once pure) pure))
+                 operator-name)))
          (drawing (cador-active-drawing host))
          (missing-markers (clautolisp.drawing:entity-dxf-missing-markers pure)))
     ;; An INSERT referencing an undefined block is rejected by both vendors

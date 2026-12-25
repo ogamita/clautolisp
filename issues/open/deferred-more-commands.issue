@@ -73,11 +73,29 @@ Measured with =probes/sunset/probe-more-commands-6.lsp= and =-7.lsp= on BricsCAD
 2022, BricsCAD V25 and V27. CMDACTIVE has the bit 4 while a script runs, so that =(> (getvar "CMDACTIVE") 0)= does not tell
 whether a command is open: =-6= gave some commands too much input for that reason.
 
+* Done in 2.6.144
+
+- TXT2MTXT: one MTEXT, the texts from the top down, those on a line joined by a space, the others by =\P=; what differs from
+  the first is a code before the text (colour, height, font, slant, width), in braces unless it is the last;
+- REVCLOUD: a polyline whose arcs turn by 110 degrees and begin at equal distances along the path, past its corners; the
+  object is replaced; an open path makes an open cloud; clockwise paths and Reverse turn the arcs over;
+- COPYTOLAYER and -COPYTOLAYER (=command-text-cloud.lisp=);
+- ENTMAKE keeps one group of those given twice; group 43 of an MTEXT with a line spacing (73, 44) or with texts of several
+  heights.
+
+Measured with =probes/sunset/probe-more-commands-8.lsp=, =-9.lsp=, =-10.lsp= and
+=probe-line-spacing-and-groups-twice.lsp= on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022, BricsCAD V25 and V27. The
+option Name of COPYTOLAYER and the layer name given to -COPYTOLAYER stopped V26: not to be probed again.
+
 * What remains
 
-- -ATTEDIT, which BricsCAD V26 does not have; TXT2MTXT (V26 gives one MTEXT, the texts from the top down with =\P= between
-  them and =\C1;= for a colour that is not that of the first, its corner at the box of the first, width 0); ATTREDEF, SCRIPT,
-  -XBIND, MLEDIT, REVCLOUD, BLEND, COPYTOLAYER, 3DALIGN;
+- the rest of TXT2MTXT: the codes for TrueType fonts; its settings (COMBINETEXTMODE);
+- group 43 of an MTEXT whose last line is a =g= is 0.09 of the height less on V26 when there are lines before it; contents
+  given in two groups 1 are put together there; group 42 is not known for contents with the codes F, Q or W;
+- the rest of REVCLOUD: Modify; Calligraphy, whose widths are not measured; what the xdata say on AutoCAD; the length of an
+  arc on AutoCAD while REVCLOUDAPPROXARCLEN is 0, which depends on the view;
+- -COPYTOLAYER is written from the documentation;
+- -ATTEDIT, 3DALIGN and BLEND, which BricsCAD V26 for macOS does not have; ATTREDEF, SCRIPT, -XBIND, MLEDIT;
 - the meshes on AutoCAD: where they begin on a closed curve, and the direction of a closed polyline in RULESURF (V26 goes
   backwards, seen with one pick only); profiles that are splines or parts of an ellipse are cut at equal distances;
 - what LIST, DBLIST and TIME write; the decimals and the Objects option of DXFOUT;
