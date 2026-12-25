@@ -601,16 +601,16 @@ refactors with no user-visible effect do not require an entry.
   (drawing-template file I/O) remain deferred. See autolisp-spec LAYOUT Command Entry. Part
   of Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting
   item 2).
-- *Layouts: MVIEW Object (non-rectangular viewports)* (2.5.289). =MVIEW Object= <closed
-  entity> converts a picked closed paper-space object (circle, ellipse, or a closed polyline)
-  into a non-rectangular floating viewport clipped to that boundary: the viewport spans the
-  boundary's bounding box and hard-points it through group 340 with the non-rectangular-clip
-  flag (group-90 bit #x10000) set. Measured on BricsCAD V26 (thalassa, 2026-12-25): a circle
-  boundary gives a viewport with flag 884832 (the rectangular 819296 plus #x10000) and 340
-  pointing at the kept circle; #x10000 is the standard DXF non-rectangular-clip flag, so the
-  AutoCAD-normative path is 819808 | #x10000 = 885344. =MVIEW Polygonal= (draw an arbitrary
-  boundary) stays deferred. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
-  (deferred-cadgui-layouts-plotting item 4).
+- *Layouts: MVIEW Object / Polygonal (non-rectangular viewports)* (2.5.289, 2.5.290).
+  =MVIEW Object= <closed entity> clips a floating viewport to a picked closed paper-space
+  object (circle, ellipse, or closed polyline), kept as the boundary; =MVIEW Polygonal=
+  <points> builds a closed LWPOLYLINE boundary through the picked points and clips a viewport
+  to it. The viewport spans the boundary's bounding box and hard-points it through group 340
+  with the standard DXF non-rectangular-clip flag (group-90 bit #x10000) set. Measured on
+  BricsCAD V26 (thalassa) and AutoCAD 2022 (pfenny), 2026-12-25: both set #x10000; AutoCAD
+  additionally clears the UCS-icon bit #x20 for a non-rectangular viewport (rect 819296 ->
+  884800) while BricsCAD keeps it (-> 884832). Part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-layouts-plotting item 4).
 - *Layouts: MVIEW ON / OFF / Lock* (2.5.248). =MVIEW ON= / =OFF= <selection> turn the
   selected floating viewports' model-space display on or off (an off viewport drops out of
   =(vports)=), and =MVIEW Lock ON= / =OFF= <selection> set or clear their display lock. The

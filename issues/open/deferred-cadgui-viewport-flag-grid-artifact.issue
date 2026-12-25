@@ -1,0 +1,60 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: MVIEW viewport group-90 base flag: the 819808 vs 819296 "vendor divergence" is likely a GRIDMODE artifact
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-25
+#+PARENT: deferred-cadgui-layouts-plotting
+
+* Symptom
+
+=%mview-create-viewport= (clautolisp/cador/source/command-layout.lisp) hard-codes the
+floating-viewport group-90 flag per vendor: =819808= under AutoCAD / strict, =819296= under
+BricsCAD. That divergence was recorded as a measured vendor difference (2026-12-23, see the
+tests command-mview-creates-a-floating-viewport-entity and the MVIEW spec note). The exact
+integers are asserted in those tests.
+
+* Evidence it is a session (GRIDMODE) artifact, not a vendor divergence
+
+While measuring MVIEW Object / Polygonal on 2026-12-25 (for
+[[deferred-cadgui-layouts-plotting]] item 4), a fresh rectangular MVIEW viewport was read
+back on BOTH vendors from a grid-off empty drawing:
+
+- BricsCAD V26 (thalassa): rectangular viewport group 90 = =819296=.
+- AutoCAD 2022 (pfenny, accoreconsole, C:/gitlab-runner/dwg/empty.dwg): rectangular viewport
+  group 90 = =819296= as well -- NOT 819808.
+
+819808 (=0xC8260) and 819296 (=0xC8060) differ by exactly =0x200= = 512, which is the GRID
+display bit in the VIEWPORT status flag. The original 2026-12-23 AutoCAD measurement very
+likely ran in a grid-ON drawing (819808), and the BricsCAD one grid-OFF (819296); the low
+bits of group 90 (snap / grid / UCS-icon) are viewport DISPLAY state, not a structural vendor
+constant. So the recorded "AutoCAD 819808 / BricsCAD 819296" divergence is almost certainly a
+GRIDMODE difference between the two capture sessions, and both products produce 819296 with
+grid off.
+
+* Why it was not fixed inline
+
+The 2.5.289 / 2.5.290 MVIEW Object / Polygonal work builds the non-rectangular flag on top of
+this base and only needed the CLIP bit (#x10000, confirmed structural on both vendors) plus
+the AutoCAD UCS-icon #x20 clear. Changing the base flag itself touches the existing
+rectangular-viewport tests (which assert 819808 / 819296 exactly) and the (vports) / numbering
+story, so it is its own change.
+
+* Proposed resolution
+
+1. Probe both vendors with GRIDMODE explicitly ON and OFF (a controlled =-VPORTS= /
+   =SETVAR GRIDMODE= sweep on pfenny + thalassa) and record group 90 for each. Confirm the
+   #x200 hypothesis and whether any genuine vendor-specific bit remains once grid is pinned.
+2. If confirmed: make the base flag GRIDMODE-aware (or drop the per-vendor split and assert
+   only the structural bits), and switch the rectangular-viewport tests from exact-integer
+   assertions to structural-bit assertions (as command-mview-object-makes-a-non-rectangular-
+   viewport already does for the clip path).
+3. Update the MVIEW spec note and RELEASE_NOTES if the recorded divergence is withdrawn.
+
+* References
+
+- clautolisp/cador/source/command-layout.lisp (=%mview-create-viewport=, the flag let-binding).
+- clautolisp/cador/tests/command-tests.lisp (command-mview-creates-a-floating-viewport-entity).
+- Parent: [[deferred-cadgui-layouts-plotting]]; [[cadgui-release-3.0-epic]].

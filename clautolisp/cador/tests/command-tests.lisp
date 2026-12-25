@@ -4292,13 +4292,14 @@ on the default layer 0, for the dependent-symbol namespacing test."
 
 (test command-mview-object-makes-a-non-rectangular-viewport
   ;; deferred-cadgui-layouts-plotting item 4: MVIEW Object converts a closed paper-space
-  ;; object into a NON-RECTANGULAR floating viewport clipped to it. Measured BricsCAD V26
-  ;; (thalassa, 2026-12-25): MVIEW Object on a circle r3 at (14,8) gave a viewport 10=(14,8)
-  ;; 40=41=6 (centre +/- radius, i.e. the circle's bounding box), group-90 flag 884832 (the
-  ;; rectangular flag 819296 with the delta 65536 = #x10000 set), group 340 -> the circle,
-  ;; and the circle kept. #x10000 is the standard DXF VIEWPORT non-rectangular-clipping flag,
-  ;; so the normative AutoCAD path is the measured AutoCAD base flag 819808 | #x10000 =
-  ;; 885344 (direct AutoCAD confirmation of the clip bit pending a pfenny slot).
+  ;; object into a NON-RECTANGULAR floating viewport clipped to it. Measured on BricsCAD V26
+  ;; (thalassa) + AutoCAD 2022 (pfenny), 2026-12-25: MVIEW Object on a circle r3 at (14,8)
+  ;; gives a viewport 10=(14,8) 40=41=6 (centre +/- radius = the circle's bounding box), the
+  ;; standard DXF non-rectangular-clip bit #x10000 set in group 90, group 340 -> the circle,
+  ;; and the circle kept. The non-rect divergence: AutoCAD CLEARS the UCS-icon bit #x20
+  ;; (rect 819296 -> 884800), BricsCAD KEEPS it (819296 -> 884832). The rest of group 90 is
+  ;; session display state (grid #x200 etc.), so the exact integer is not asserted on the
+  ;; AutoCAD path (see deferred-cadgui-viewport-flag-grid-artifact).
   (labels ((paper-of (mock kind)
              (let ((blk (clautolisp.cador::%current-paper-space-block mock)))
                (loop for h in (clautolisp.cador::%block-entity-handles mock blk)
@@ -4316,14 +4317,14 @@ on the default layer 0, for the dependent-symbol namespacing test."
                (clautolisp.autolisp-host:host-command
                 mock (list "._mview" "_object" (clautolisp.cador::handle->ename mock ch)))
                ch)))
-    ;; Default (strict -> AutoCAD normative).
+    ;; Default (strict -> AutoCAD normative): clip bit set, UCS-icon bit #x20 cleared.
     (let ((mock (make-cador)))
       (let ((ch (build mock)))
         (multiple-value-bind (vh vp) (paper-of mock :viewport)
           (declare (ignore vh))
           (is (not (null vp)))
-          (is (logtest (g vp 90) #x10000))          ; non-rectangular clip bit
-          (is (eql 885344 (g vp 90)))               ; 819808 | #x10000 (AutoCAD normative)
+          (is (logtest (g vp 90) #x10000))          ; non-rectangular clip bit set
+          (is (not (logtest (g vp 90) #x20)))       ; AutoCAD clears the UCS-icon bit
           (is (equal ch (g vp 340)))                ; 340 hard-pointer -> the boundary
           (let ((c (g vp 10)))                      ; viewport spans the circle's bbox
             (is (< (abs (- 14.0d0 (first c))) 1d-6))
@@ -4331,7 +4332,7 @@ on the default layer 0, for the dependent-symbol namespacing test."
           (is (< (abs (- 6.0d0 (g vp 40))) 1d-6))   ; width  = diameter
           (is (< (abs (- 6.0d0 (g vp 41))) 1d-6))   ; height = diameter
           (is (not (null (clautolisp.cador::cador-find-entity-by-handle mock ch)))))))  ; kept
-    ;; Under a BricsCAD dialect the measured BricsCAD base flag applies: 819296 | #x10000.
+    ;; Under a BricsCAD dialect: #x10000 set, #x20 kept, exact flag 884832 (directly measured).
     (let* ((mock (make-cador))
            (session (clautolisp.autolisp-runtime:evaluation-context-session
                      (clautolisp.autolisp-runtime:current-evaluation-context))))
@@ -4342,9 +4343,45 @@ on the default layer 0, for the dependent-symbol namespacing test."
              (build mock)
              (multiple-value-bind (vh vp) (paper-of mock :viewport)
                (declare (ignore vh))
+               (is (logtest (g vp 90) #x10000))
+               (is (logtest (g vp 90) #x20))        ; BricsCAD keeps the UCS-icon bit
                (is (eql 884832 (g vp 90)))))        ; 819296 | #x10000 (BricsCAD V26 measured)
         (clautolisp.autolisp-runtime:set-runtime-session-dialect
          session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))
+
+(test command-mview-polygonal-makes-a-closed-boundary-viewport
+  ;; deferred-cadgui-layouts-plotting item 4: MVIEW Polygonal builds a closed LWPOLYLINE
+  ;; boundary through the picked points and clips a viewport to it. Measured on AutoCAD 2022
+  ;; (pfenny, 2026-12-25): the boundary is a closed LWPOLYLINE (group 70 bit 1) on the current
+  ;; layer with the picked vertices, and the viewport (group 90 clip bit #x10000) hard-points
+  ;; it through 340, spanning its bounding box -- points (20,2)(26,2)(26,8)(23,11)(20,8) give
+  ;; 10=(23,6.5) 40=6 41=9.
+  (labels ((paper-of (mock kind)
+             (let ((blk (clautolisp.cador::%current-paper-space-block mock)))
+               (loop for h in (clautolisp.cador::%block-entity-handles mock blk)
+                     for e = (clautolisp.cador::cador-find-entity-by-handle mock h)
+                     when (and e (eq (clautolisp.cador::entity-handle-kind e) kind))
+                       return (values h e))))
+           (g (vp code) (clautolisp.cador::%entity-group-value vp code)))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._pspace"))
+      (clautolisp.autolisp-host:host-command
+       mock '("._mview" "_polygonal" "20,2" "26,2" "26,8" "23,11" "20,8" "_close"))
+      (multiple-value-bind (bh boundary) (paper-of mock :lwpolyline)
+        (is (not (null boundary)))                        ; a closed LWPOLYLINE boundary exists
+        (is (logtest (g boundary 70) 1))                  ; closed
+        (multiple-value-bind (vh vp) (paper-of mock :viewport)
+          (declare (ignore vh))
+          (is (not (null vp)))
+          (is (logtest (g vp 90) #x10000))                ; non-rectangular clip bit
+          (is (equal bh (g vp 340)))                      ; 340 -> the polyline boundary
+          (let ((c (g vp 10)))                            ; viewport spans the polygon bbox
+            (is (< (abs (- 23.0d0 (first c))) 1d-6))
+            (is (< (abs (- 6.5d0 (second c))) 1d-6)))
+          (is (< (abs (- 6.0d0 (g vp 40))) 1d-6))         ; width  = 26-20
+          (is (< (abs (- 9.0d0 (g vp 41))) 1d-6)))))))    ; height = 11-2
 
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 

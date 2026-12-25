@@ -334,12 +334,15 @@ paper-space block). A no-op on the Model tab, as in the vendors."
   "Create one AcDbViewport entity spanning corner points P1 and P2 (paper-space XY) in
 PAPER-BLOCK, numbered with the drawing's next floating-viewport id (group 69). Returns the
 viewport's ename. When BOUNDARY-HANDLE is given (a hex handle string), the viewport is
-NON-RECTANGULAR: the group-90 flag gains the non-rectangular-clip bit #x10000 (65536) and a
-group 340 hard-pointer to the clip-boundary entity is emitted -- measured on BricsCAD V26
-(thalassa, 2026-12-25): a rectangular viewport's flag 819296 becomes 884832 for an Object /
-Polygonal viewport (delta exactly 65536), and 340 points at the boundary; #x10000 is the
-standard DXF VIEWPORT non-rectangular-clipping flag, so the AutoCAD-normative path is the
-AutoCAD base flag 819808 with the same bit set."
+NON-RECTANGULAR: the group-90 flag gains the non-rectangular-clip bit #x10000 (65536), a
+group 340 hard-pointer to the clip-boundary entity is emitted, and -- measured on AutoCAD
+2022 (pfenny, 2026-12-25) -- AutoCAD additionally CLEARS the UCS-icon bit #x20 for a
+non-rectangular viewport while BricsCAD V26 (thalassa, same day) keeps it. #x10000 is the
+standard DXF VIEWPORT non-rectangular-clipping flag; both vendors set it (BricsCAD rect
+819296 -> 884832, delta #x10000; AutoCAD rect 819296 -> 884800, delta #x10000 with #x20
+cleared). The remaining low bits of group 90 are session display state (snap / GRID #x200 /
+UCS-icon) rather than a structural constant, so callers assert the clip bit, not the exact
+integer (see deferred-cadgui-viewport-flag-grid-artifact)."
   (let* ((x1 (float (first p1) 1.0d0)) (y1 (float (second p1) 1.0d0))
          (x2 (float (first p2) 1.0d0)) (y2 (float (second p2) 1.0d0))
          (cx (/ (+ x1 x2) 2.0d0)) (cy (/ (+ y1 y2) 2.0d0))
@@ -354,8 +357,11 @@ AutoCAD base flag 819808 with the same bit set."
          (bricscad-p (eq (%viewport-product) :bricscad))
          (id (cador-next-floating-viewport-id host))
          (status (if bricscad-p id 2))
-         (flags (logior (if bricscad-p 819296 819808)
-                        (if boundary-handle #x10000 0))))
+         (flags (let ((f (logior (if bricscad-p 819296 819808)
+                                 (if boundary-handle #x10000 0))))
+                  ;; AutoCAD clears the UCS-icon bit #x20 for a non-rectangular viewport
+                  ;; (measured 2026-12-25); BricsCAD keeps it.
+                  (if (and boundary-handle (not bricscad-p)) (logandc2 f #x20) f))))
     (setf (cador-next-floating-viewport-id host) (1+ id))
     (nth-value 1
       (%host-add-entity
@@ -392,20 +398,39 @@ CIRCLE, ELLIPSE and a closed LWPOLYLINE / POLYLINE (group-70 bit 1)."
             (and (integerp flag) (logtest flag 1))))
          (t nil))))
 
+(defun %mview-create-clipped-viewport (host paper-block boundary)
+  "Create a non-rectangular floating viewport clipped to BOUNDARY (any entity): the viewport
+spans BOUNDARY's bounding box (group 10 = box centre, 40 / 41 = box width / height) and
+hard-points BOUNDARY through group 340 with the non-rectangular-clip flag set. Returns the
+viewport's ename."
+  (destructuring-bind ((minx miny &rest r1) (maxx maxy &rest r2))
+      (%entity-bounding-box host boundary)
+    (declare (ignore r1 r2))
+    (%mview-create-viewport host paper-block
+                            (list minx miny) (list maxx maxy)
+                            (entity-handle-id boundary))))
+
 (defun %mview-create-object-viewport (host paper-block boundary)
-  "Create a non-rectangular floating viewport clipped to the closed BOUNDARY entity (MVIEW
-Object). The viewport spans BOUNDARY's bounding box (group 10 = box centre, 40/41 = box
-width / height) and hard-points BOUNDARY through group 340 with the non-rectangular-clip
-flag set. Returns the viewport's ename, or NIL when BOUNDARY is ineligible. Measured on
-BricsCAD V26 (thalassa, 2026-12-25): MVIEW Object on a circle r3 at (14,8) gave a viewport
-10=(14,8) 40=41=6 (centre +/- radius), flag 884832, 340 -> the circle (which is kept)."
+  "MVIEW Object: clip a floating viewport to the closed BOUNDARY entity (which is kept).
+Returns the viewport's ename, or NIL when BOUNDARY is ineligible. Measured on BricsCAD V26
+(thalassa) + AutoCAD 2022 (pfenny), 2026-12-25: MVIEW Object on a circle r3 at (14,8) gave a
+viewport 10=(14,8) 40=41=6 (centre +/- radius) with the non-rectangular-clip bit set and 340
+-> the kept circle (which also gains an ACAD_REACTORS back-pointer, deferred here)."
   (when (%mview-object-boundary-eligible-p boundary)
-    (destructuring-bind ((minx miny &rest r1) (maxx maxy &rest r2))
-        (%entity-bounding-box host boundary)
-      (declare (ignore r1 r2))
-      (%mview-create-viewport host paper-block
-                              (list minx miny) (list maxx maxy)
-                              (entity-handle-id boundary)))))
+    (%mview-create-clipped-viewport host paper-block boundary)))
+
+(defun %mview-create-polygonal-viewport (host paper-block points)
+  "MVIEW Polygonal: build a closed LWPOLYLINE boundary through POINTS (>= 3 paper-space
+vertices) in PAPER-BLOCK and clip a viewport to it. Returns the viewport's ename, or NIL for
+fewer than three points. Measured on AutoCAD 2022 (pfenny, 2026-12-25): the boundary is a
+closed LWPOLYLINE (group 70 bit 1) on the current layer carrying the picked vertices, and the
+viewport's 340 hard-points it (same non-rectangular-clip flag as Object)."
+  (when (>= (length points) 3)
+    (let ((boundary (nth-value 0 (%host-add-entity
+                                  host (%lwpolyline-data host points :closed t)
+                                  'command paper-block))))
+      (when boundary
+        (%mview-create-clipped-viewport host paper-block boundary)))))
 
 (defun %viewport-set-on (host entity on-p)
   "Turn AcDbViewport ENTITY on (ON-P true) or off. MVIEW ON / OFF toggles the group-90 OFF
@@ -510,9 +535,10 @@ viewports (%mview-create-tiled). ON / OFF <selection> turn the selected viewport
 display on / off (group-90 OFF bit + group 68; an off viewport drops out of (vports)); Lock
 ON / OFF <selection> set / clear their display lock (group-90 lock bit). Object <closed
 entity> converts a picked closed object (circle / ellipse / closed polyline) into a
-non-rectangular viewport clipped to it. Meaningful only in a layout (TILEMODE 0); a no-op on
-the Model tab. The remaining options (Fit, Polygonal, Restore, Shadeplot, LAyer) are accepted
-but deferred (consumed). Returns the unconsumed tokens."
+non-rectangular viewport clipped to it; Polygonal <points...> [Close] builds a closed
+LWPOLYLINE boundary through the picked points and clips a viewport to it. Meaningful only in a
+layout (TILEMODE 0); a no-op on the Model tab. The remaining options (Fit, Restore, Shadeplot,
+LAyer) are accepted but deferred (consumed). Returns the unconsumed tokens."
   (when (zerop (cador-tilemode host))
     (let ((paper (%current-paper-space-block host))
           (count nil) (arr nil) (p1 nil) (p2 nil))
@@ -568,9 +594,21 @@ but deferred (consumed). Returns the unconsumed tokens."
                  (let ((bnd (find-if #'%mview-object-boundary-eligible-p ents)))
                    (when bnd (%mview-create-object-viewport host paper bnd)))))
              (return))
+            ;; Polygonal <points...> [Close]: build a closed LWPOLYLINE boundary through the
+            ;; picked points and clip a viewport to it.
+            ((and (null count) (%command-option-p token "p" "polygonal"))
+             (pop tokens)
+             (multiple-value-bind (pts rest) (%take-points tokens)
+               (setf tokens rest)
+               (when (and (stringp (first tokens))
+                          (or (equal (first tokens) "")
+                              (%command-option-p (first tokens) "c" "close")))
+                 (pop tokens))
+               (when (and paper (>= (length pts) 3))
+                 (%mview-create-polygonal-viewport host paper pts)))
+             (return))
             ((%command-option-p token "f" "fit" "s" "shadeplot"
-                                      "p" "polygonal" "r" "restore"
-                                      "la" "layer")
+                                      "r" "restore" "la" "layer")
              (pop tokens) (return))
             (t (return)))))
       (when (and paper p1 p2)

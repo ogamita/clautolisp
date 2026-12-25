@@ -120,21 +120,26 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    STILL DEFERRED: MVIEW Fit -- measured as a viewport covering the layout's PRINTABLE AREA
    (AutoCAD 256.997 x 194.998 centred 128.5,97.5; BricsCAD 257 x 195; both 2026-12-23), which
    needs the plot-settings / printable-area model (item 6) before it can be faithful, so it is
-   deferred to land with item 6. MVIEW Object is DONE (clautolisp 2.5.289): it converts a
-   closed paper-space object (circle / ellipse / closed polyline) into a NON-RECTANGULAR
-   viewport clipped to it -- the viewport spans the boundary's bounding box and hard-points it
-   through group 340 with the group-90 non-rectangular-clip bit #x10000 set. Measured on
-   BricsCAD V26 (thalassa, 2026-12-25): flag 819296 -> 884832 (delta #x10000), 340 -> the kept
-   boundary; #x10000 being the standard DXF clip flag, the AutoCAD-normative path is
-   819808 | #x10000 = 885344 (direct AutoCAD confirmation of the clip bit pending a runner
-   slot). %mview-create-viewport gained an optional boundary-handle;
-   %mview-object-boundary-eligible-p / %mview-create-object-viewport + the Object branch in
-   %cmd-mview; test command-mview-object-makes-a-non-rectangular-viewport. Also still
-   deferred: the Polygonal (draw an arbitrary boundary; needs the boundary-entity measurement)
-   / Restore / Shadeplot (group 170 did not change under the probed MVIEW Shadeplot flow --
-   re-probe the flow before implementing) / LAyer options, the viewport's 340 -> model view
-   wiring, and modelling the sheet (1) and auto floating viewport (2) as real entities rather
-   than the measured hard-coded pair.
+   deferred to land with item 6. MVIEW Object (2.5.289) and Polygonal (2.5.290) are DONE:
+   Object clips a viewport to a picked closed object (circle / ellipse / closed polyline,
+   kept); Polygonal builds a closed LWPOLYLINE boundary through the picked points and clips to
+   it. The viewport spans the boundary's bounding box and hard-points it through group 340 with
+   the standard DXF non-rectangular-clip bit #x10000 set. Measured on BricsCAD V26 (thalassa)
+   AND AutoCAD 2022 (pfenny), 2026-12-25: both set #x10000; AutoCAD additionally CLEARS the
+   UCS-icon bit #x20 for a non-rect viewport (rect 819296 -> 884800), BricsCAD KEEPS it
+   (-> 884832); the Polygonal boundary is a closed LWPOLYLINE (group 70 bit 1) on the current
+   layer. %mview-create-viewport gained an optional boundary-handle (+ the AutoCAD #x20 clear);
+   %mview-object-boundary-eligible-p / %mview-create-clipped-viewport / -object-viewport /
+   -polygonal-viewport + the Object and Polygonal branches in %cmd-mview; tests command-mview-
+   object-makes-a-non-rectangular-viewport, command-mview-polygonal-makes-a-closed-boundary-
+   viewport. Incidental finding filed: the hard-coded rect base flag 819808 (AutoCAD) vs 819296
+   (BricsCAD) is almost certainly a GRIDMODE artifact (#x200) -- both vendors measured 819296
+   grid-off on 2026-12-25 -- not a true vendor divergence
+   ([[deferred-cadgui-viewport-flag-grid-artifact]]). Also still deferred: Restore / Shadeplot
+   (group 170 did not change under the probed MVIEW Shadeplot flow -- re-probe the flow before
+   implementing) / LAyer options, AutoCAD's richer MVIEW XData block + the boundary's
+   ACAD_REACTORS back-pointer, the viewport's 340 -> model view wiring, and modelling the sheet
+   (1) and auto floating viewport (2) as real entities rather than the measured hard-coded pair.
 
 5. *Layout / viewport rendering.* scene-view and the cadgui canvas render
    model space only; showing a layout (the paper sheet + each floating viewport
