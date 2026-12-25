@@ -5102,3 +5102,48 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (destructuring-bind (source expected) case
       (let ((got (%activex-print :bricscad-v27 source)))
         (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test scale-list-by-command
+  ;; BricsCAD V26: probes/sunset/probe-more-commands-18.lsp
+  (dolist (case '(
+                  ("(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun sc (/ k r) (foreach g (dictsearch (namedobjdict) \"ACAD_SCALELIST\") (cond ((= 3 (car g)) (setq k (cdr g))) ((= 350 (car g)) (setq r (cons (list k (cdr (assoc 300 (entget (cdr g))))) r))))) (reverse r)) (defun ha (n) (if (vl-some '(lambda (x) (= n (cadr x))) (sc)) T)) (setvar \"CANNOSCALE\" \"1:1\") (command \"_.-SCALELISTEDIT\" \"_R\" \"_Y\" \"_E\") (list (sc) (progn (command \"_.-SCALELISTEDIT\" \"_A\" \"C3\" \"1:3\" \"_A\" \"C4\" \"1=4.5\" \"_E\") (cddddr (cddddr (cddddr (cddddr (sc)))))) (progn (command \"_.-SCALELISTEDIT\" \"_D\" \"C3,C4\" \"_D\" \"C*\" \"_D\" \"1:1\" \"_E\") (length (sc))) (progn (command \"_.-SCALELISTEDIT\" \"_D\" \"C3\" \"_E\") (list (ha \"C3\") (ha \"C4\"))) (progn (command \"_.-SCALELISTEDIT\" \"_R\" \"_N\" \"_E\") (ha \"C4\")) (progn (command \"_.-SCALELISTEDIT\" \"_R\" \"_Y\" \"_E\") (list (length (sc)) (ha \"C4\")))))"
+                   "(((\"A0\" \"1:1\") (\"A1\" \"1:2\") (\"A2\" \"1:4\") (\"A3\" \"1:5\") (\"A4\" \"1:8\") (\"A5\" \"1:10\") (\"A6\" \"1:16\") (\"A7\" \"1:20\") (\"A8\" \"1:30\") (\"A9\" \"1:40\") (\"B0\" \"1:50\") (\"B1\" \"1:100\") (\"B2\" \"2:1\") (\"B3\" \"4:1\") (\"B4\" \"8:1\") (\"B5\" \"10:1\") (\"B6\" \"100:1\")) ((\"B6\" \"100:1\") (\"B7\" \"C3\") (\"B8\" \"C4\")) 19 (NIL T) T (17 NIL))")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test undefined-commands
+  ;; BricsCAD V26: probes/sunset/probe-more-commands-18.lsp
+  (dolist (case '(
+                  ("(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun tr (n / m) (setq m (entlast)) (command n 1.0 2.0 '(0.0 0.0) \"\") (while (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command)) (if (equal m (entlast)) 'nothing 'made)) (entmake '((0 . \"POINT\") (10 0.0 0.0 0.0))) (command \"_.UNDEFINE\" \"_DONUT\") (list (getcname \"_DONUT\") (tr \"_DONUT\") (tr \"_.DONUT\") (progn (command \"_.REDEFINE\" \"_DONUT\") (tr \"_DONUT\"))))"
+                   "(\"DONUT\" NOTHING MADE MADE)")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test bound-names-of-references-stay
+  ;; BricsCAD V26: probes/sunset/probe-more-commands-18.lsp
+  (dolist (case '(
+                  ("(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun xt (tb / d r) (setq d (tblnext tb T)) (while d (if (vl-string-search \"XBQ\" (strcase (cdr (assoc 2 d)))) (setq r (cons (list (cdr (assoc 2 d)) (cdr (assoc 70 d))) r))) (setq d (tblnext tb))) (vl-sort r '(lambda (a b) (< (car a) (car b))))) (defun xa () (mapcar 'xt '(\"BLOCK\" \"LAYER\"))) (entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"LX\") (70 . 0) (62 . 3) (6 . \"Continuous\"))) (setq a (entmakex '((0 . \"LINE\") (8 . \"LX\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))) (entmake '((0 . \"BLOCK\") (2 . \"BI\") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . \"CIRCLE\") (10 0.0 0.0 0.0) (40 . 1.0))) (entmake '((0 . \"ENDBLK\"))) (setq b (entmakex '((0 . \"INSERT\") (2 . \"BI\") (10 5.0 5.0 0.0)))) (setq f (strcat (getvar \"TEMPPREFIX\") \"XBQ.dxf\")) (if (findfile f) (vl-file-delete f)) (command \"_.-WBLOCK\" f \"\" '(0.0 0.0) a b \"\") (command \"_.-XREF\" \"_A\" f '(20.0 0.0) 1.0 1.0 0.0) (list (xa) (progn (command \"_.-XBIND\" \"_LA\" \"XBQ|LX\") (command \"_.-XBIND\" \"_B\" \"XBQ|BI\") (xa)) (progn (command \"_.-XBIND\" \"_LA\" \"XBQ|NONE\") (while (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command)) (command \"_.-XREF\" \"_D\" \"XBQ\") (vl-file-delete f) (xa))))"
+                   "((((\"XBQ\" 36) (\"XBQ|BI\" 48)) ((\"XBQ|LX\" 48))) (((\"XBQ\" 36) (\"XBQ$0$BI\" 0)) ((\"XBQ$0$LX\" 0))) (((\"XBQ$0$BI\" 0)) ((\"XBQ$0$LX\" 0))))")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test attredef-gives-new-inserts
+  ;; BricsCAD V26: probes/sunset/probe-more-commands-19.lsp
+  (dolist (case '(
+                  ("(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (entmake '((0 . \"BLOCK\") (2 . \"MCB\") (70 . 2) (10 0.0 0.0 0.0))) (foreach y '((\"A\" 0.0) (\"C\" 2.0)) (entmake (list '(0 . \"ATTDEF\") (list 10 0.0 (cadr y) 0.0) '(40 . 1.0) '(1 . \"d\") (cons 3 (car y)) (cons 2 (car y)) '(70 . 0)))) (entmake '((0 . \"ENDBLK\"))) (defun ai (x r sc v) (entmake (list '(0 . \"INSERT\") '(66 . 1) '(2 . \"MCB\") '(8 . \"0\") (list 10 x 0.0 0.0) (cons 41 sc) (cons 42 sc) (cons 43 sc) (cons 50 r))) (foreach y '((\"A\" 0.0) (\"C\" 2.0)) (entmake (list '(0 . \"ATTRIB\") (list 10 x (* sc (cadr y)) 0.0) '(40 . 1.5) (cons 1 (strcat v (car y))) (cons 2 (car y)) '(70 . 0) '(62 . 3)))) (entmake '((0 . \"SEQEND\")))) (ai 50.0 0.0 1.0 \"v\") (ai 90.0 0.5 2.0 \"w\") (setq i1 (ssname (ssget \"_X\" '((0 . \"INSERT\") (2 . \"MCB\"))) 0)) (defun a1 (i / e r) (setq e (entnext i)) (while (and e (= \"ATTRIB\" (cdr (assoc 0 (entget e))))) (setq r (cons (mapcar '(lambda (g) (cdr (assoc g (entget e)))) '(2 1 10 40 50 62)) r) e (entnext e))) (reverse r)) (defun aa (/ s n r) (setq s (ssget \"_X\" '((0 . \"INSERT\") (2 . \"MCB\"))) n 0) (repeat (sslength s) (setq r (cons (a1 (ssname s n)) r) n (1+ n))) r) (defun df (p g v l) (entmakex (append (list '(0 . \"ATTDEF\") (cons 10 p) '(40 . 1.0) (cons 1 v) (cons 3 g) (cons 2 g) '(70 . 0)) l))) (setq n1 (df '(70.0 1.0 0.0) \"A\" \"dA\" '((62 . 5))) n2 (df '(70.0 3.0 0.0) \"B\" \"dB\" nil) n3 (entmakex '((0 . \"LINE\") (10 70.0 0.0 0.0) (11 75.0 0.0 0.0)))) (command \"_.ATTREDEF\" \"MCB\" n1 n2 n3 \"\" '(70.0 0.0 0.0)) (list (entget n1) (entget i1) (rd (aa)) (progn (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" \"MCB\"))) r nil) (while e (setq r (cons (cdr (assoc 0 (entget e))) r) e (entnext e))) (reverse r))))"
+                   "(NIL NIL (((\"A\" \"vA\" (50.0 1.0 0.0) 1.0 0.0 5) (\"B\" \"dB\" (50.0 3.0 0.0) 1.0 0.0 NIL)) ((\"A\" \"wA\" (89.04 1.76 0.0) 2.0 0.5 5) (\"B\" \"dB\" (87.12 5.27 0.0) 2.0 0.5 NIL))) (\"LINE\" \"ATTDEF\" \"ATTDEF\"))")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test a-changed-dimension-style-draws-its-dimensions-again
+  ;; BricsCAD V26: probes/sunset/probe-more-commands-19.lsp
+  (dolist (case '(
+                  ("(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun bt (d / e r) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" (cdr (assoc 2 (entget d))))))) (while e (if (= \"MTEXT\" (cdr (assoc 0 (entget e)))) (setq r (cdr (assoc 40 (entget e))))) (setq e (entnext e))) r) (setvar \"DIMSCALE\" 1.0) (setvar \"DIMTXT\" 2.5) (command \"_.-DIMSTYLE\" \"_S\" (getvar \"DIMSTYLE\") \"_Y\") (command \"_.DIMLINEAR\" '(0.0 -20.0) '(10.0 -20.0) '(5.0 -15.0)) (setq d (entlast) s (entget (tblobjname \"DIMSTYLE\" (getvar \"DIMSTYLE\")))) (list (rd (bt d)) (progn (entmod (if (assoc 140 s) (subst '(140 . 1.0) (assoc 140 s) s) (append s '((140 . 1.0))))) (rd (bt d))) (rd (getvar \"DIMTXT\")) (rd (cdr (assoc 140 (tblsearch \"DIMSTYLE\" (getvar \"DIMSTYLE\"))))) (progn (command \"_.DIMREGEN\") (rd (bt d)))))"
+                   "(2.5 1.0 2.5 1.0 1.0)")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))

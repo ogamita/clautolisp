@@ -733,6 +733,7 @@ angle."
       (setf record (cador-find-table-record host :dimstyle name)))
     (setf name (symbol-table-record-name record))
     (loop for (code . value) in groups do (%set-table-record-group host :dimstyle name code value))
+    (funcall '%redraw-dimensions host name)
     (host-set-derived-sysvar host "DIMSTYLE" name)))
 
 (defun %restore-dimension-style (host name)

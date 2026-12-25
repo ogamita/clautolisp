@@ -1392,6 +1392,19 @@ text style -- ((2 . \"Standard\") (70 . 0) (340 . <Standard>))."
                          #'< :key #'%view-code)
             (and style (list (cons 340 style))))))
 
+(defun %complete-dimstyle (data)
+  "The groups DATA of a DIMSTYLE record with those that it does not say, in the order of the products."
+  (let* ((defaults (cdr (assoc :dimstyle (symbol-value '*entmake-table-record-defaults*))))
+         (known (lambda (p) (and (consp p) (assoc (%group-code-integer (car p)) defaults))))
+         (at (position-if known data)))
+    (if (or (null at) (<= (length defaults) (count-if known data)))
+        data
+        (append (subseq data 0 at)
+                (loop for (code . value) in defaults
+                      collect (or (find code data :key (lambda (p) (and (consp p) (%group-code-integer (car p)))))
+                                  (cons code value)))
+                (remove-if known (nthcdr at data))))))
+
 (defun %tblsearch-view-groups (kind data &optional host)
   "The groups TBLSEARCH / TBLNEXT show of a KIND record holding DATA
 (BricsCAD V25 / V27, tr-probe, 2026-12-14): an LTYPE without its 74 groups
@@ -1424,7 +1437,7 @@ after its 274, which ENTGET does not show."
     (:dimstyle
      (let ((style (and host (eq (%current-product) :autocad)
                        (%standard-text-style-handle host))))
-       (loop for p in data
+       (loop for p in (%complete-dimstyle data)
              collect p
              when (and (consp p) (eql 4 (%group-code-integer (car p))))
                collect (cons 5 "")
@@ -1688,6 +1701,11 @@ change of the drawing."
                       (clautolisp.drawing:drawing-dbmod drawing) dbmod)
                 (clautolisp.drawing:entity-handle-id entity))))))
 
+(defun %dimstyle-default (code)
+  "The group CODE of a dimension style that does not say, as a DXF file means it; or NIL."
+  (let ((pair (assoc code (cdr (assoc :dimstyle (symbol-value '*entmake-table-record-defaults*))))))
+    (and pair (cons code (cdr pair)))))
+
 (defun %record-laid-out (host record)
   "RECORD's groups from its 2 on, in its kind's layout (*RECORD-LAYOUTS*):
 the stored group, else the layout's default, then the other stored groups."
@@ -1712,7 +1730,8 @@ the stored group, else the layout's default, then the other stored groups."
                                             body)))
                             (when p (push p used))
                             p)
-                          (and default (%record-default host code default)))
+                          (and default (%record-default host code default))
+                          (and (eq kind :dimstyle) (%dimstyle-default code)))
            when pair collect pair)
      (remove-if (lambda (p) (member p used :test #'eq)) body))))
 
@@ -3296,9 +3315,12 @@ XData cell if any (see above)."
     (let ((record (%find-table-record-by-id host handle)))
       (when record
         (return-from host-entmod
-          (and (if (eq :layer (symbol-table-record-kind record))
-                   (funcall '%call-noting-layers host (lambda () (%entmod-table-record host record pure)))
-                   (%entmod-table-record host record pure))
+          (and (case (symbol-table-record-kind record)
+                 (:layer (funcall '%call-noting-layers host (lambda () (%entmod-table-record host record pure))))
+                 ;; its dimensions follow (BricsCAD V26: probe-more-commands-19.lsp)
+                 (:dimstyle (prog1 (%entmod-table-record host record pure)
+                              (funcall '%redraw-dimensions host (symbol-table-record-name record))))
+                 (t (%entmod-table-record host record pure)))
                (%table-record-entget-view host record (handle->ename host handle))))))
     (let ((old (safe-find-entity drawing handle)))
       (when old

@@ -1005,6 +1005,39 @@ a point for the second. NIL when the input ends before."
             (values (- new old) (cddr tokens))
             (values nil tokens))))))
 
+(defun %define-block-of (host name base entities &key definitions-last)
+  "Make the block NAME of ENTITIES, which leave the drawing, with BASE as its origin; with DEFINITIONS-LAST its attribute
+definitions come after the rest."
+  ;; Redefinition: the previous contents are erased.
+  (when (cador-find-table-record host :block-record name)
+    (loop for handle in (cador-creation-order host)
+          for entity = (gethash handle (cador-entities host))
+          when (and entity
+                    (entity-handle-block entity)
+                    (string-equal (entity-handle-block entity) name))
+            do (setf (entity-handle-deleted-p entity) t)))
+  (let ((header (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)
+                      (cons 10 (list 0.0d0 0.0d0 0.0d0)))))
+    (cador-add-table-record
+     host (make-symbol-table-record :kind :block-record
+                                    :name name :data header))
+    (clautolisp.drawing:add-block (cador-active-drawing host)
+                                  name header))
+  (let ((motion (if *command-ucs*
+                    ;; the axes of the UCS are those of the block
+                    (funcall '%frame-inverse (cons base (rest *command-ucs*)))
+                    (%translation (- (first base)) (- (second base)) (- (third base))))))
+    (%note-erased-entities host entities)
+    ;; the entities of the block are new ones, in the order of those selected, which are erased
+    (dolist (entity (stable-sort (sort (copy-list entities) #'<
+                                       :key (lambda (entity)
+                                              (parse-integer (entity-handle-id entity) :radix 16)))
+                                 (lambda (a b)
+                                   (and definitions-last (not (eq :attdef (entity-handle-kind a)))
+                                        (eq :attdef (entity-handle-kind b))))))
+      (%move-entity host (%clone-entity-with-run host entity :signal nil :block name) motion)
+      (%erase-entity-and-run host entity))))
+
 (defun %cmd-block (host tokens)
   "-BLOCK: block name, base point, object selection, RETURN. Registers
 the definition and ABSORBS the selected entities into it — translated
@@ -1024,32 +1057,7 @@ happens (it purges beforehand)."
       (unless base (return-from %cmd-block tokens))
       (pop tokens)
       (multiple-value-bind (entities tokens) (%command-selection host tokens)
-        ;; Redefinition: the previous contents are erased.
-        (when (cador-find-table-record host :block-record name)
-          (loop for handle in (cador-creation-order host)
-                for entity = (gethash handle (cador-entities host))
-                when (and entity
-                          (entity-handle-block entity)
-                          (string-equal (entity-handle-block entity) name))
-                  do (setf (entity-handle-deleted-p entity) t)))
-        (let ((header (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)
-                            (cons 10 (list 0.0d0 0.0d0 0.0d0)))))
-          (cador-add-table-record
-           host (make-symbol-table-record :kind :block-record
-                                          :name name :data header))
-          (clautolisp.drawing:add-block (cador-active-drawing host)
-                                        name header))
-        (let ((motion (if *command-ucs*
-                          ;; the axes of the UCS are those of the block
-                          (funcall '%frame-inverse (cons base (rest *command-ucs*)))
-                          (%translation (- (first base)) (- (second base)) (- (third base))))))
-          (%note-erased-entities host entities)
-          ;; the entities of the block are new ones, in the order of those selected, which are erased
-          (dolist (entity (sort (copy-list entities) #'<
-                                :key (lambda (entity)
-                                       (parse-integer (entity-handle-id entity) :radix 16))))
-            (%move-entity host (%clone-entity-with-run host entity :signal nil :block name) motion)
-            (%erase-entity-and-run host entity)))
+        (%define-block-of host name base entities)
         tokens))))
 
 ;;; --- The 14 SCHMS-driven commands (schms-call-inventory §7/§9) ----
@@ -1800,7 +1808,8 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
         while tokens
         do (let* ((refused (%bare-international-name host (first tokens)))
                   (name (%resolve-command-name host (%command-name (first tokens))))
-                  (handler (and name (not refused) (%command-handler host name)
+                  (handler (and name (not refused) (not (funcall '%undefined-command-p host (first tokens) name))
+                                (%command-handler host name)
                                 (%command-of-product-p name) (%command-handler host name)))
                   (lisp (and name (not refused) (not handler)
                              (%registered-lisp-command host name)))

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.146 / alfe 2.6.146 /
-read-autolisp 2.6.146). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.147 / alfe 2.6.147 /
+read-autolisp 2.6.147). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1107,6 +1107,12 @@ ENTMAKE makes: after SETVAR of a dimension variable only the commands, and in th
 use the new value, which the dimension then keeps as its own. Under the AutoCAD dialects a dimension made by AddDim... looks
 as its style says: save the variables in the style first. A new MLINE has the angles its style gives for its ends, and EXPLODE
 of an MLINE gives its caps and joints and the colours and linetypes of its style, as BricsCAD V26 does.
+
+*2.6.147*: new commands: -SCALELISTEDIT, UNDEFINE and REDEFINE (a dot before the name still runs an undefined command),
+-XBIND, ATTREDEF and UPDATEFIELD (which computes no field). DIMREGEN draws the dimensions again. ENTMOD of a dimension style, and -DIMSTYLE Save, draw the
+dimensions of the style again. The dimension style ISO-25 of new metric drawings had no sizes in its record, so other programs
+that opened a DXF file from here took their own: it has them now. TBLSEARCH shows all the values of a dimension style, also those
+that a file leaves out because they are the default; so does ENTGET under the BricsCAD dialects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

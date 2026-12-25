@@ -568,7 +568,12 @@
              (is (eql 4 (host-getvar metric "INSUNITS")))
              (is (eql 1 (host-getvar metric "MEASUREMENT")))
              ;; The current dimension style is a record of the DIMSTYLE table.
-             (is (gethash "ISO-25" (gethash :dimstyle (clautolisp.cador::cador-tables metric)))))
+             (is (gethash "ISO-25" (gethash :dimstyle (clautolisp.cador::cador-tables metric))))
+             ;; It has the sizes, which the DXF file takes from there.
+             (let ((record (symbol-table-record-data
+                            (gethash "ISO-25" (gethash :dimstyle (clautolisp.cador::cador-tables metric))))))
+               (loop for (code . value) in '((41 . 2.5) (44 . 1.25) (140 . 2.5) (147 . 0.625))
+                     do (is (%ct-near value (or (cdr (assoc code record)) 0))))))
         (loop for (var . value) in saved
               do (setf (uiop:getenv var) (or value "")))))))
 

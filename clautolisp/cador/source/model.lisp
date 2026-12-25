@@ -130,6 +130,9 @@ CLAUTOLISP.DRAWING:DRAWING. Phase 17a holds exactly one; Phase 17f
 will grow a set of open drawings with this as the active pointer.")
    (vla-objects              :initform (make-hash-table :test #'eq)
                              :reader   cador-vla-objects)
+   (undefined-commands       :initform '()
+                             :accessor cador-undefined-commands
+                             :documentation "The commands that UNDEFINE took away.")
    (session-command-aliases  :initform :specified
                              :accessor cador-session-command-aliases
                              :documentation "The keyboard command
