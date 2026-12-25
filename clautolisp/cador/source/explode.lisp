@@ -302,6 +302,8 @@ selection, which can be a selection set or a window, without a RETURN. SPEC-UNCE
         ((:dimension :arc_dimension :large_radial_dimension) (replaced (%explode-dimension host entity)))
         (:leader (let ((parts (%leader-parts host (entity-handle-data entity))))
                    (replaced (and parts (%add-parts host entity parts)))))
+        (:hatch (let ((parts (funcall '%hatch-parts (entity-handle-data entity))))
+                  (replaced (and parts (%add-parts host entity parts)))))
         (:mline (let ((parts (%mline-parts-lines (entity-handle-data entity))))
                   (replaced (and parts (%add-parts host entity parts)))))
         (:mtext (handler-case (let ((parts (%mtext-parts host entity)))

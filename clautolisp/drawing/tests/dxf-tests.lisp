@@ -380,6 +380,22 @@ with its type."
       ;; And the record itself carries that handle, so the reference resolves.
       (is (search (format nil "~%5~%~A~%" handle) text)))))
 
+(test dxf-writer-names-the-owner-of-a-hatch-made-from-an-entity
+  "The 330 of the entity a boundary was made from is no owner."
+  (let* ((drawing (make-drawing))
+         (hatch (add-entity drawing (list (cons 0 "HATCH") (cons 100 "AcDbEntity") (cons 8 "0")
+                                          (cons 100 "AcDbHatch") (cons 2 "SOLID") (cons 97 1)
+                                          (cons 330 "1B")))))
+    (add-table-record drawing (make-symbol-table-record
+                               :kind :block-record :name "*Model_Space"
+                               :data (list (cons 0 "BLOCK_RECORD") (cons 5 "1F")
+                                           (cons 2 "*Model_Space"))))
+    (let* ((data (clautolisp.drawing::dxf-entity-data-with-owner drawing hatch))
+           (owners (remove 330 data :key #'car :test-not #'eql)))
+      (is (= 2 (length owners)))
+      (is (< (position (first owners) data) (position 100 data :key #'car)))
+      (is (equal "1B" (cdr (second owners)))))))
+
 (test dxf-entities-keep-an-owner-they-already-have
   "An entity that already carries a 330 keeps it: a drawing read from a
 file has real owners, and the writer must not overwrite them with model

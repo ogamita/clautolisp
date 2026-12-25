@@ -1015,7 +1015,11 @@ none: its block, or the model space."
                  (if (and block (string-equal block "*Paper_Space") (not (assoc 67 data)))
                      (append data (list (cons 67 1)))
                      data)))))
-    (if (assoc 330 data)
+    ;; past its first class the 330 of an entity that is no part of another is no owner, but
+    ;; one of the entities a hatch was made from
+    (if (assoc 330 (if (member (cdr (assoc 0 data)) '("ATTRIB" "VERTEX" "SEQEND") :test #'equalp)
+                       data
+                       (ldiff data (member 100 data :key #'car))))
         data
         (let ((handle (dxf-owner-handle
                        drawing

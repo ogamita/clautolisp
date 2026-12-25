@@ -266,7 +266,8 @@ boundaries; the common groups that are not given stay. NIL when the product chan
                  (if (eq (%current-product) :autocad)
                      (entity-handle-data entity)
                      (%entmod-merged-groups entity data))))
-      (let ((groups (%entmade-hatch host (remove-if (lambda (pair) (member (car pair) '(-1 5))) data))))
+      (let ((groups (%last-common-groups
+                     (%entmade-hatch host (remove-if (lambda (pair) (member (car pair) '(-1 5))) data)))))
         (when groups
           (append (list (first groups))
                   (loop for pair in (entity-handle-data entity)

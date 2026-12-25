@@ -272,14 +272,15 @@ the drawing keeps implicit)."
   ;; The 102 groups only in the HEADER, before the first 100 marker: after
   ;; it they are the object's data -- an XRECORD's (102 . \"{\") lists --
   ;; and stored as given (xrecord-102-payload-lost). An XRECORD's whole body
-  ;; is data, its 330 pointers included; another object's 330 is its owner
+  ;; is data, its 330 pointers included, as are the boundaries a HATCH was made
+  ;; from; another object's 330 is its owner
   ;; wherever it stands (a sequence's VERTEX / ATTRIB).
   (let ((in-group nil) (in-body nil) (out '())
-        (xrecord-p (%xrecord-pairs-p data)))
+        (own-pointers-p (%own-pointers-p data)))
     (dolist (pair data (nreverse out))
       (cond
-        ((and in-body (or xrecord-p (not (and (consp pair)
-                                              (group-code-equal-p (car pair) 330)))))
+        ((and in-body (or own-pointers-p (not (and (consp pair)
+                                                   (group-code-equal-p (car pair) 330)))))
          (push pair out))
         (in-group
          (when (%reactor-group-end-p pair) (setf in-group nil)))
@@ -426,14 +427,15 @@ entity that stores none, and the {ACAD_REACTORS (330 . dict)} group for
 an object a dictionary owns."
   (let ((zero nil) (five nil) (reactors '()) (owner nil) (rest '())
         (in-group nil) (in-body nil)
-        (xrecord-p (%xrecord-pairs-p view)))
+        (own-pointers-p (%own-pointers-p view)))
     (dolist (pair view)
       (cond
         ;; past the first 100 marker a 102 group is the object's own data, as
-        ;; stored (an XRECORD's lists), and so is an XRECORD's 330 pointer
+        ;; stored (an XRECORD's lists), and so are the 330 of an XRECORD and those
+        ;; of a HATCH, the entities its boundaries were made from
         ((and in-body (not in-group) (consp pair)
               (or (group-code-equal-p (car pair) 102)
-                  (and xrecord-p (group-code-equal-p (car pair) 330))))
+                  (and own-pointers-p (group-code-equal-p (car pair) 330))))
          (push pair rest))
         (in-group
          (push pair reactors)
@@ -1056,16 +1058,17 @@ So under every dialect but the BricsCAD ones ENTMAKE / ENTMAKEX normalise."
     (when (and (consp pair) (group-code-equal-p (car pair) 0) (stringp (cdr pair)))
       (return (cdr pair)))))
 
-(defun %xrecord-pairs-p (pairs)
-  "True when PAIRS -- pure data, an entmake list or an entget view, its
-strings CL or AutoLISP strings -- is an XRECORD's."
+(defun %own-pointers-p (pairs)
+  "True when a 330 after the first class marker of PAIRS -- pure data, an entmake list or an
+entget view, its strings CL or AutoLISP strings -- is no owner: those of an XRECORD, a HATCH, a
+multileader."
   (let ((type (cdr (find-if (lambda (pair)
                               (and (consp pair) (group-code-equal-p (car pair) 0)))
                             pairs))))
-    (equalp "XRECORD"
-            (if (typep type 'clautolisp.autolisp-runtime:autolisp-string)
+    (member (if (typep type 'clautolisp.autolisp-runtime:autolisp-string)
                 (clautolisp.autolisp-runtime:autolisp-string-value type)
-                type))))
+                type)
+            '("XRECORD" "HATCH" "MULTILEADER") :test #'equalp)))
 
 (defun %data-group-value (data code)
   "The value of the first CODE group in the pure group-code list DATA,
@@ -3054,6 +3057,18 @@ RECORD."
 (defun %has-group-p (code pure)
   (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code))) pure))
 
+(defun %last-common-groups (groups)
+  "GROUPS of an entity with each common group once: where it is first, with the value given last.
+A multileader has groups of its own with such codes."
+  (if (equalp "MULTILEADER" (%data-type-string groups))
+      groups
+      (let ((seen '()))
+        (loop for pair in groups
+              for code = (and (consp pair) (car pair))
+              if (not (member code +entity-common-groups+)) collect pair
+              else unless (member code seen)
+                     collect (progn (push code seen) (cons code (%last-group code groups)))))))
+
 (defun %class-marked-p (pure)
   "Whether PURE has a subclass marker other than AcDbEntity's."
   (find-if (lambda (pair)
@@ -3202,9 +3217,9 @@ XData cell if any (see above)."
                                         old)))
             (%with-vertex-count
              (after-the-layer
-              (if (%has-group-p 0 new)
-                  new
-                  (cons (cons 0 (%data-type-string old)) new))
+              (%last-common-groups (if (%has-group-p 0 new)
+                                       new
+                                       (cons (cons 0 (%data-type-string old)) new)))
               missing))))
          ((and (eq product :bricscad) (not marked))
           (substituted #'common-p))

@@ -31,12 +31,13 @@ BricsCAD V26 opens a DXF file of ours with multileaders, and has their texts, st
 
 Left:
 
-- AutoCAD 2022, BricsCAD V25 and V27: not measured; the two probes are to be run there. Under the AutoCAD dialects the
+- AutoCAD 2022, BricsCAD V25 and V27: not measured; the three probes are to be run there. Under the AutoCAD dialects the
   results are those of BricsCAD V26.
 - Methods: AddLeader, AddLeaderLine, AddLeaderLineEx, GetLeaderIndex, GetLeaderLineIndexes, GetLeaderLineVertices,
   SetLeaderLineVertices, GetVertexCount, GetDoglegDirection, SetDoglegDirection, RemoveLeader, RemoveLeaderLine and those for
-  block attributes; the properties TextRotation, TextDirection, TextLeftAttachmentType, TextRightAttachmentType and the like,
-  and the Block ones.
+  block attributes. BricsCAD V26 for macOS knows none of them, nor LeaderCount, nor the properties that follow
+  (=probe-multileader-3.lsp=, 2026-12-25): that probe is to be run on Windows first. The properties
+  TextRotation, TextDirection, TextLeftAttachmentType, TextRightAttachmentType and the like, and the Block ones.
 - Attachments other than 1, blocks for the content, curved leaders through more than two points.
 - A multileader whose text is put on the other side by a mirror.
 - MLEADER: Content first and Options; MLEADERALIGN, MLEADERCOLLECT, MLEADEREDIT, MLEADERSTYLE and AIMLEADEREDITADD, -REMOVE.
