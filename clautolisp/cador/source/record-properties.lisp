@@ -201,10 +201,12 @@ NAME and, in PUT, VALUE are bound."
   :put (%put-tab-order host record (%integer-value value name most-negative-fixnum most-positive-fixnum)))
 
 (defun %layout-entity (host record)
-  "The LAYOUT object of the layout RECORD."
-  (let ((handle (progn (%ensure-root-dictionary host)
-                       (%named-object-handle host "ACAD_LAYOUT" record))))
-    (or (and handle (safe-find-entity (cador-active-drawing host) handle))
+  "The LAYOUT object of the layout RECORD, or RECORD itself when that is a page setup."
+  (let ((handle (and (stringp record)
+                     (progn (%ensure-root-dictionary host)
+                            (%named-object-handle host "ACAD_LAYOUT" record)))))
+    (or (and (entity-handle-p record) record)
+        (and handle (safe-find-entity (cador-active-drawing host) handle))
         (%automation-error "Automation Error. The layout ~A has no plot settings here" record))))
 
 ;;; --- Materials --------------------------------------------------------------------------------------

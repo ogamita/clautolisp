@@ -56,12 +56,14 @@
 ;;; --- Dictionaries --------------------------------------------------------------------
 
 (defun %object-collection-kind (host handle)
-  "What the wrapper of the object HANDLE is besides an entity: NIL, :XRECORD, or (KIND .
-HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :MATERIALS, :DICTIONARY and :GROUP."
+  "What the wrapper of the object HANDLE is besides an entity: NIL, :XRECORD, :PLOTSETTINGS, or
+(KIND . HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :MATERIALS, :PLOT-CONFIGURATIONS,
+:DICTIONARY and :GROUP."
   (let* ((drawing (cador-active-drawing host))
          (entity (safe-find-entity drawing handle)))
     (case (and entity (entity-handle-kind entity))
       (:xrecord :xrecord)
+      (:plotsettings :plotsettings)
       (:group (cons :group handle))
       (:dictionary
        (let ((root (clautolisp.drawing:drawing-root-dictionary-handle drawing)))
@@ -73,6 +75,9 @@ HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :MATERIALS, :DICTIONARY a
                      ((equalp handle (clautolisp.drawing:dictionary-member-handle
                                       drawing root "ACAD_MATERIAL"))
                       :materials)
+                     ((equalp handle (clautolisp.drawing:dictionary-member-handle
+                                      drawing root "ACAD_PLOTSETTINGS"))
+                      :plot-configurations)
                      (t :dictionary))
                handle))))))
 
@@ -81,7 +86,7 @@ HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :MATERIALS, :DICTIONARY a
   (let ((kind (cador-com-object-collection-kind object)))
     (if (consp kind) (car kind) kind)))
 
-(defun %dictionary-type-p (type) (member type '(:dictionaries :groups :materials :dictionary)))
+(defun %dictionary-type-p (type) (member type '(:dictionaries :groups :materials :plot-configurations :dictionary)))
 
 (defun %dictionary-entries (host handle)
   "The (KEY . HANDLE) entries of the dictionary HANDLE whose objects are there, by key."
@@ -898,6 +903,8 @@ box around the point, 1% of the height of the view."
                                          (%dictionary-dxf))))
      ("Delete" . %delete-dictionary-object-method))
     (:materials ("Add" . %materials-add))
+    (:plot-configurations ("Add" . %plot-configurations-add))
+    (:plotsettings ("Delete" . %delete-dictionary-object-method))
     (:hyperlinks ("Add" . %hyperlinks-add))
     (:groups
      ("Add" . ,(lambda (host object args)
@@ -1042,7 +1049,8 @@ Name property."
 (defparameter *document-collection-properties*
   '("Dictionaries" "Groups" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
     "SummaryInfo" "SelectionSets" "ActiveUCS" "ActiveViewport" "ActiveSelectionSet"
-    "PickfirstSelectionSet" "Utility" "Materials" "ActiveMaterial" "Plot"))
+    "PickfirstSelectionSet" "Utility" "Materials" "ActiveMaterial" "Plot"
+    "PlotConfigurations"))
 
 (defun %document-collection-property (host name)
   "The value of the property NAME, one of *DOCUMENT-COLLECTION-PROPERTIES*."
@@ -1054,6 +1062,12 @@ Name property."
                  (and handle (%live-handle-p host handle) (%handle->vla host handle)))
                (%add-dictionary-object host (%named-object-handle host) "ACAD_GROUP"
                                        (%dictionary-dxf))))
+          ((is "PlotConfigurations")
+           (%ensure-root-dictionary host)
+           (let ((handle (%named-object-handle host "ACAD_PLOTSETTINGS")))
+             (if (and handle (%live-handle-p host handle))
+                 (%handle->vla host handle)
+                 (%add-dictionary-object host (%named-object-handle host) "ACAD_PLOTSETTINGS" (%dictionary-dxf)))))
           ((is "Materials")
            (%ensure-root-dictionary host)
            (%handle->vla host (or (%named-object-handle host "ACAD_MATERIAL")

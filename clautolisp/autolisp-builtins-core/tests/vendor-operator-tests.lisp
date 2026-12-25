@@ -6512,6 +6512,30 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (vla-setlayoutstoplot p (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbstring '(0 . 0)) '(\"NOPE\")))) (vla-startbatchmode p 1) (vlax-method-applicable-p p \"PlotToFile\") (vlax-method-applicable-p p \"PlotToDevice\") (vlax-method-applicable-p p \"DisplayPlotPreview\")
     (vlax-property-available-p p \"NumberOfCopies\" T) (vlax-property-available-p p \"Application\") (try '(vla-displayplotpreview p 0)) (= (vlax-vla-object->ename (vla-item (vla-get-layouts (vla-get-document (vla-item (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"Model\"))) \"Model\")) (vlax-vla-object->ename (vla-item (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"Model\")))))")))))
 
+(test the-page-setups-of-the-drawing-by-activex
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-plot-configurations.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"AcDbDictionary\" 0) :vlax-false (\"PcModel\" \"None\" \"\" 0 0) (\"PcPaper\" \"None\" \"\" 5 16) ((\"PcModel\" :vlax-true) (\"PcOne\" :vlax-false) (\"PcPaper\" :vlax-false)) \"AcDbPlotSettings\" \"PcModel\" NO nil nil nil nil nil NO NO nil \"ISO_A3_(420.00_x_297.00_MM)\" \"monochrome.ctb\" 18 NO :vlax-false \"\" NO :vlax-false \"PLOTSETTINGS\" (T T T T) (T T nil nil))")
+                                          (:bricscad-v27 "((\"AcDbDictionary\" 0) :VLAX-TRUE (\"PcModel\" \"None\" \"\" 5 16) (\"PcPaper\" \"None\" \"\" 5 16) ((\"PcModel\" :VLAX-TRUE) (\"PcOne\" :VLAX-TRUE) (\"PcPaper\" :VLAX-FALSE)) \"AcDbPlotSettings\" \"PcModel\" NO NIL NIL NIL NIL NIL NO NO NIL \"ISO_A3_(420.00_x_297.00_MM)\" \"monochrome.ctb\" 18 NIL :VLAX-FALSE \"PcModel\" NIL :VLAX-TRUE \"PLOTSETTINGS\" (T T T T) (T T NIL NIL))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setq d (vla-get-activedocument (vlax-get-acad-object)) ls (vla-get-layouts d) m (vla-item ls \"Model\") l (vla-item ls \"Layout1\") c (vla-get-plotconfigurations d))
+  (defun try (e / r) (setq r (vl-catch-all-apply 'eval (list e))) (if (vl-catch-all-error-p r) 'NO r))
+  (defun names (/ r) (vlax-for x c (setq r (cons (list (vla-get-name x) (vla-get-modeltype x)) r))) (reverse r))
+  (defun see (o) (list (vla-get-name o) (vla-get-configname o) (vla-get-canonicalmedianame o) (vla-get-plottype o) (vla-get-standardscale o)))
+  (setq pdf (cadr (vlax-safearray->list (vlax-variant-value (vla-getplotdevicenames m)))) a (list (vla-get-objectname c) (vla-get-count c)))
+  (setq one (vla-add c \"PcOne\") two (vla-add c \"PcModel\" :vlax-true) three (vla-add c \"PcPaper\" :vlax-false))
+  (list a (vla-get-modeltype one) (see two) (see three) (names) (vla-get-objectname two) (vla-get-name (vla-item c \"PCMODEL\")) (try '(vla-item c \"Nope\"))
+    (vla-put-configname two pdf) (vla-put-canonicalmedianame two \"ISO_A3_(420.00_x_297.00_MM)\") (vla-put-standardscale two 18) (vla-put-stylesheet two \"monochrome.ctb\") (vla-put-plottype two 1)
+    (try '(vla-put-plottype two 5)) (try '(vla-put-plottype three 2)) (vla-copyfrom m two) (vla-get-canonicalmedianame m) (vla-get-stylesheet m) (vla-get-standardscale m)
+    (try '(vla-copyfrom l two)) (vla-get-modeltype l) (progn (vla-copyfrom three l) (vla-get-name three)) (try '(vla-copyfrom three two)) (vla-get-modeltype three)
+    (cdr (assoc 0 (entget (vlax-vla-object->ename two)))) (mapcar (function (lambda (x) (vlax-method-applicable-p two x))) '(\"GetPaperSize\" \"SetCustomScale\" \"CopyFrom\" \"Delete\"))
+    (mapcar (function (lambda (x) (vlax-property-available-p two x))) '(\"ConfigName\" \"PlotOrigin\" \"Block\" \"TabOrder\"))))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(T \"Aaa\" 2 nil (\"Aaa\" \"Ccc\") nil (\"Aaa\" \"Ccc\") nil (\"Aaa\") 1)")
+                                          (:bricscad-v27 "(NIL \"aaa\" 2 NIL (\"aaa\" \"Ccc\") NIL (\"aaa\" \"Ccc\") NIL (\"aaa\") 1)")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setq d (vla-get-activedocument (vlax-get-acad-object)) c (vla-get-plotconfigurations d))
+  (defun try (e / r) (setq r (vl-catch-all-apply 'eval (list e))) (if (vl-catch-all-error-p r) 'NO r))
+  (defun names (/ r) (vlax-for x c (setq r (cons (vla-get-name x) r))) (reverse r))
+  (setq a (vla-add c \"Aaa\" :vlax-true) b (vla-add c \"Bbb\" :vlax-false) h (vla-get-handle a) again (vla-add c \"aaa\" :vlax-true))
+  (list (= h (vla-get-handle again)) (vla-get-name again) (vla-get-count c) (vla-put-name b \"Ccc\") (names) (try '(vla-put-name b \"aaa\")) (names) (vla-delete b) (names)
+    (progn (command \"_.-PLOT\" \"_N\" \"Model\" \"aaa\") (command) (vla-get-count c))))")))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

@@ -839,7 +839,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     (:attdef . "AcDbAttributeDefinition") (:attrib . "AcDbAttribute")
     (:insert . "AcDbBlockReference") (:3dface . "AcDbFace")
     (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf") (:image . "AcDbRasterImage")
-    (:group . "AcDbGroup") (:acad_table . "AcDbTable") (:tablestyle . "AcDbTableStyle") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
+    (:group . "AcDbGroup") (:acad_table . "AcDbTable") (:tablestyle . "AcDbTableStyle") (:plotsettings . "AcDbPlotSettings") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
   "Entity kind -> the ActiveX ObjectName class string.")
 
 (defparameter *entity-com-properties*
