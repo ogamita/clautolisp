@@ -313,28 +313,35 @@ the centre override of a jogged dimension. 13/14 on a linear/aligned dimension a
 what DIMCONTINUE / DIMBASELINE read to extend a chain (the chain base is selected
 by group-70 type, not merely by carrying 13/14, so angular / ordinate dimensions
 that also carry 13/14 are not mistaken for a linear base)."
-  (%command-entity
-   host
-   (append
-    (list (cons 0 "DIMENSION") (cons 100 "AcDbEntity")
-          (cons 8 (%dimension-layer-name host))
-          (cons 2 block-name)
-          (cons 10 (list (first defpoint) (second defpoint) 0.0d0))
-          (cons 11 (list (first textpos) (second textpos) 0.0d0))
-          (cons 70 (logior type 32))
-          (cons 1 (or user-text ""))
-          (cons 3 (let ((s (%sysvar-value host "DIMSTYLE" "Standard")))
-                    (if (stringp s) s "Standard")))
-          (cons 42 (coerce measurement 'double-float))
-          (cons 100 "AcDbDimension")
-          (cons 100 subclass))
-    (loop for (code . val) in extra
-          when val
-            collect (if (realp val)
-                        ;; a scalar group (e.g. 50 rotation / 52 oblique, radians)
-                        (cons code (coerce val 'double-float))
-                        ;; a 2D definition point
-                        (cons code (list (first val) (second val) 0.0d0)))))))
+  (let ((entity
+          (%command-entity
+           host
+           (append
+            (list (cons 0 "DIMENSION") (cons 100 "AcDbEntity")
+                  (cons 8 (%dimension-layer-name host))
+                  (cons 2 block-name)
+                  (cons 10 (list (first defpoint) (second defpoint) 0.0d0))
+                  (cons 11 (list (first textpos) (second textpos) 0.0d0))
+                  (cons 70 (logior type 32))
+                  (cons 1 (or user-text ""))
+                  (cons 3 (let ((s (%sysvar-value host "DIMSTYLE" "Standard")))
+                            (if (stringp s) s "Standard")))
+                  (cons 42 (coerce measurement 'double-float))
+                  (cons 100 "AcDbDimension")
+                  (cons 100 subclass))
+            (loop for (code . val) in extra
+                  when val
+                    collect (if (realp val)
+                                ;; a scalar group (e.g. 50 rotation / 52 oblique, radians)
+                                (cons code (coerce val 'double-float))
+                                ;; a 2D definition point
+                                (cons code (list (first val) (second val) 0.0d0))))))))
+    ;; automatic draw-time override capture (deferred-dimstyle-command): record on
+    ;; the new dimension the scalar DIM* vars that differ from its named style's
+    ;; STORED values, as AutoCAD does. A style with no stored values (the default
+    ;; unsaved Standard) captures nothing.
+    (%capture-dimension-overrides host entity)
+    entity))
 
 ;;; --- linear / aligned dimension geometry ------------------------------------
 
@@ -1365,6 +1372,55 @@ DIMENSION ENTITY, replacing any existing one. OVERRIDES NIL clears it. Returns E
   (declare (ignore host))
   (%entity-set-xdata-app entity "ACAD" nil)
   entity)
+
+;;; --- automatic draw-time override capture (deferred-dimstyle-command) --------
+;;;
+;;; When a dimension is created, AutoCAD records (in its DSTYLE XData) the DIM*
+;;; vars whose current value differs from the value stored in its named style --
+;;; so the dimension remembers that it was drawn with modified settings. We do the
+;;; same at the single dimension-create choke point (%make-dimension-entity), but
+;;; ONLY for scalar vars actually STORED in the style's :dimstyle record: a style
+;;; that was never Saved (notably the default Standard, whose bare record carries
+;;; no DIM* values) has nothing to compare against, so nothing is captured and
+;;; existing dimensions are unaffected. Handle-reference vars (text style /
+;;; arrowheads / linetypes) are not captured here.
+
+(defun %dimstyle-record-stored-pairs (host name)
+  "The (code . value) pairs stored in the :dimstyle record NAME, or NIL when the
+record is absent or carries no stored values."
+  (let ((record (cador-find-table-record host :dimstyle name)))
+    (and record (remove-if-not #'consp (symbol-table-record-data record)))))
+
+(defun %dimvar-values-equal-p (code a b)
+  "True iff two values of the DIM* var at DXF CODE are equal: string-compared for
+the text vars (3/4), within a tolerance for a real-typed code, else integer-equal."
+  (cond ((member code '(3 4))
+         (string= (if (stringp a) a (princ-to-string a))
+                  (if (stringp b) b (princ-to-string b))))
+        ((%dimvar-code-real-p code)
+         (< (abs (- (coerce a 'double-float) (coerce b 'double-float))) 1d-9))
+        (t (ignore-errors (= (round a) (round b))))))
+
+(defun %capture-dimension-overrides (host entity)
+  "Record on the freshly-created DIMENSION ENTITY the scalar DIM* vars whose current
+value differs from the value stored in its named style (the automatic draw-time
+override capture). Only vars actually stored in the style record are compared;
+returns ENTITY (overrides written via %set-dimension-overrides when any differ)."
+  (let* ((name (let ((s (%sysvar-value host "DIMSTYLE" "Standard")))
+                 (if (stringp s) s "Standard")))
+         (stored (%dimstyle-record-stored-pairs host name))
+         (overrides
+           (and stored
+                (loop for (var . code) in *dimstyle-var-codes*
+                      for cell = (cador-sysvar host var)
+                      for pair = (and cell (assoc code stored :test #'eql))
+                      when (and cell pair
+                                (not (%dimvar-values-equal-p
+                                      code (sysvar-cell-value cell) (cdr pair))))
+                        collect (cons var (sysvar-cell-value cell))))))
+    (when overrides
+      (%set-dimension-overrides host entity overrides))
+    entity))
 
 (defun %dimension-overrides (host entity)
   "Read DIMENSION ENTITY's per-style overrides back as an alist (var-name . value)

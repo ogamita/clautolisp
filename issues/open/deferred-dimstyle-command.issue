@@ -129,13 +129,32 @@ from the existing =*dimstyle-var-codes*= map; the value type (string 1000 / real
 the entget cell) and =command-dimoverride-string-var-round-trips= (DIMPOST). cador
 116013 checks green. RELEASE_NOTES entry.
 
+** Automatic draw-time override capture DONE (clautolisp 2.5.272)
+
+Every dimension builder (linear, aligned, radial, diameter, arc, jogged, ordinate,
+angular) funnels through the single choke point =%make-dimension-entity=
+(=command-dimension.lisp=). After it creates the DIMENSION entity, the new
+=%capture-dimension-overrides= records, as the ACAD DSTYLE XData AutoCAD writes, the
+scalar DIM* vars whose current value differs from the value STORED in the dimension's
+current named style -- reusing =%set-dimension-overrides= so =(entget <dim> '("ACAD"))=
+and DIMOVERRIDE read them back. The comparison is only against vars actually stored in
+the style's =:dimstyle= record (=%dimstyle-record-stored-pairs=), with per-type value
+equality (=%dimvar-values-equal-p=: string for codes 3/4, tolerance for a real code,
+integer-equal otherwise). A style that was never Saved -- notably the default Standard,
+whose record stores only the structural code 70 -- has no stored DIM* values, so nothing
+is captured and every existing dimension is unaffected (cador suite 116477 green, no
+regression across the dimension tests that hit the choke point). Handle-reference vars
+(text style / arrowheads / linetypes) are not captured here. Tests
+=dimension-draw-captures-overrides-vs-its-saved-style= (Save MY, change DIMTXT, draw ->
+DIMTXT captured, unchanged DIMCLRD not) and
+=dimension-draw-with-an-unsaved-style-captures-no-overrides=. RELEASE_NOTES entry.
+
 ** Still open (parked on dependencies)
 
 - =?= / =STatus= / =Variables= listings: cador commands have no text-output
   channel yet (no command writes prose), so a headless listing has nowhere to
   go. Needs that channel first.
-- Automatic draw-time override capture: recording, when a dimension is created,
-  the vars that differed from its named style at that moment (today overrides are
-  set explicitly with DIMOVERRIDE). Needs a hook in every dimension-create path.
-- A user-manual / autolisp-spec entry for DIMOVERRIDE (shipped as a command;
-  documentation follow-up).
+- A user-manual / autolisp-spec entry for DIMOVERRIDE and the automatic capture
+  (both shipped as observable behaviour; DIMSTYLE / DIMOVERRIDE are AutoLISP operators,
+  so the home is the autolisp-spec DIMENSION / DIMSTYLE material, not a program manual).
+  Documentation follow-up.

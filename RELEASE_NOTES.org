@@ -435,6 +435,13 @@ refactors with no user-visible effect do not require an entry.
   picking an ellipse drew nothing. Ellipse-in-Ttt and ellipse-plus-ellipse Ttr remain
   deferred, as do old-style (VERTEX-run) POLYLINE spans. Part of Phase 3 (2D parity) of
   the cadgui release-3.0 epic (deferred-cadgui-circle-tangent-curved).
+- *Automatic dimension style-override capture* (2.5.272). A dimension drawn while a DIM*
+  variable differs from the value stored in its current (Saved) dimension style now records
+  that difference as a per-dimension override automatically -- the ACAD DSTYLE XData AutoCAD
+  writes -- so =(entget <dim> '("ACAD"))= and DIMOVERRIDE read it back. Only vars actually
+  stored in the style are compared, so the default (never-Saved) Standard captures nothing
+  and existing dimensions are unchanged. Part of a real DIMSTYLE command
+  (deferred-dimstyle-command).
 - *External-reference lifecycle: XREF Reload / Unload / Path / Bind* (2.5.228,
   2.5.229). The =-XREF= command gains the rest of the common xref lifecycle on
   top of Attach / Overlay / Detach: =Unload= drops an xref's geometry while

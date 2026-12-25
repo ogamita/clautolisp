@@ -4014,6 +4014,34 @@ xref tests to attach."
       (clautolisp.autolisp-host:host-command mock (list "._dimoverride" "_Clear" dim ""))
       (is (null (clautolisp.cador::%dimension-overrides mock e))))))
 
+(test dimension-draw-captures-overrides-vs-its-saved-style
+  ;; Automatic draw-time capture: Save the current vars into MY, change DIMTXT, then
+  ;; draw a dimension -- the new dimension records DIMTXT as an override (it differs
+  ;; from the value stored in MY). An unchanged var (DIMCLRD) is NOT captured.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimstyle" "_Save" "MY"))
+    (clautolisp.cador::cador-set-sysvar mock "DIMTXT" 0.75d0)
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let ((e (first (clautolisp.cador::%all-dimensions mock))))
+      (is (not (null e)))
+      (when e
+        (let ((ov (clautolisp.cador::%dimension-overrides mock e)))
+          (let ((txt (assoc "DIMTXT" ov :test #'string-equal)))
+            (is (and txt (< (abs (- (cdr txt) 0.75d0)) 1d-6))))
+          (is (null (assoc "DIMCLRD" ov :test #'string-equal))))))))
+
+(test dimension-draw-with-an-unsaved-style-captures-no-overrides
+  ;; The default Standard style is never Saved (its record stores only the structural
+  ;; code 70, no DIM* values), so a dimension drawn after changing a var records NO
+  ;; automatic override -- existing dimensions are unaffected by the capture.
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-set-sysvar mock "DIMTXT" 0.75d0)
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let ((e (first (clautolisp.cador::%all-dimensions mock))))
+      (is (not (null e)))
+      (when e
+        (is (null (clautolisp.cador::%dimension-overrides mock e)))))))
+
 (test command-dimoverride-string-var-round-trips
   ;; DIMPOST (text var, code 3) round-trips as a string override.
   (let ((mock (make-cador)))
