@@ -437,4 +437,5 @@ entity of that, unless QAFLAGS has the bit 1: then it takes a selection up to it
                                 (%add-parts host entity parts)
                                 (replaced t))
                   (unknown-mtext-code () nil)))
+        (:acad_table (replaced (funcall '%explode-table host entity)))
         (:multileader (%explode-multileader host entity) t)))))

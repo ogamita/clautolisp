@@ -22,7 +22,7 @@ Images, shapes and viewports:
   BricsCAD V26, and an IMAGE of ENTMAKE gets its IMAGEDEF_REACTOR there.)
 - AutoCAD's SHAPE with a name the shape file does not have: we do not read .shx files.
 - OLE2FRAME: contents kept as given.
-- TABLE (ACAD_TABLE) is accepted as given.
+- TABLE (ACAD_TABLE): since 2.6.180 see deferred-table-leftovers.
 
 Objects and others:
 - AutoCAD refused the full data of a LIGHT; the groups it needs are not known. SUN is kept as given.
