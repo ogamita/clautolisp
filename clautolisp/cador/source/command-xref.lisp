@@ -11,11 +11,13 @@
 ;;;;
 ;;;; Done (clautolisp 2.5.228): Reload / Unload / Path editing (pure model ops on the xref
 ;;;; block). Done (clautolisp 2.5.229): -XREF Bind -- convert a whole xref into an ordinary
-;;;; block. Deferred (see the issue): XCLIP, XOPEN, the -XBIND / XBIND per-symbol binding
-;;;; (meaningless until the xref's dependent symbols are namespaced xref|layer rather than
-;;;; spliced straight into the host tables), overlay-vs-attach nesting semantics, and that
-;;;; dependent-symbol prefixing itself. cador has no UCS, so the splice is in world
-;;;; coordinates.
+;;;; block. Done (clautolisp 2.5.279): dependent-symbol namespacing -- a splice carries the
+;;;; xref's layers / linetypes / text styles into the host tables as xrefname|symbol
+;;;; (%xref-namespace-entity-data) rather than merging them, with the reserved symbols
+;;;; (layer 0, BYLAYER / BYBLOCK / Continuous, Standard) shared. Deferred (see the issue):
+;;;; XCLIP, XOPEN, the -XBIND / XBIND per-symbol binding (now unblocked by the namespacing),
+;;;; dimstyle (group 3) and nested-block (group 2) namespacing, and overlay-vs-attach
+;;;; nesting semantics. cador has no UCS, so the splice is in world coordinates.
 
 (defun %xref-block-name (path)
   "The xref block name for external drawing PATH: its file name without directory or
@@ -32,11 +34,91 @@ place."
         (progn (setf (cdr pair) value) data)
         (append data (list (cons code value))))))
 
+;;; --- dependent-symbol namespacing (xref|symbol) -----------------------------
+;;;
+;;; An xref's named-object-table symbols (layers, linetypes, text styles) are
+;;; carried into the host drawing under an "xrefname|symbol" name so they do not
+;;; merge with the host's own symbols -- AutoCAD / BricsCAD name every dependent
+;;; symbol of a loaded xref that way, and -XBIND / XBIND bind them by that name.
+;;; The RESERVED symbols (layer 0, the BYLAYER / BYBLOCK / Continuous linetypes,
+;;; the Standard style) are SHARED with the host and merge, not namespaced.
+
+(defparameter *xref-dependent-symbol-groups*
+  ;; Entity group code -> symbol-table kind, for the dependent symbols that an
+  ;; ordinary entity references. Dimstyle (group 3, dimensions only) and nested
+  ;; block names (group 2) are NOT namespaced yet -- see the issue's Remaining.
+  '((8 . :layer) (6 . :ltype) (7 . :style)))
+
+(defun %xref-reserved-symbol-p (kind name)
+  "True when NAME is a RESERVED/default symbol of KIND (layer 0, the BYLAYER /
+BYBLOCK / Continuous linetypes, the Standard style). Such a symbol is shared
+with the host drawing and is NOT namespaced when an xref is attached; every
+other symbol the xref brings is carried as xrefname|symbol. Matched
+case-insensitively, as symbol-table keys are."
+  (and (stringp name)
+       (member name (cdr (assoc kind *default-table-records*)) :test #'string-equal)
+       t))
+
+(defun %xref-dependent-name (xref sym)
+  "The xref-dependent spelling of symbol SYM brought by xref XREF: xref|SYM."
+  (format nil "~A|~A" xref sym))
+
+(defun %xref-set-dependent-flag (data)
+  "Return table-record DATA with the externally-dependent-on-xref bit (group-70
+bit 16) set, preserving the other flag bits (0 when the group is absent)."
+  ;; SPEC-UNCERTAIN: a loaded xref's dependent symbols carry bit 16 (externally
+  ;; dependent); whether the resolved bit (group-70 bit 32) should accompany it
+  ;; is not verified here -- tblsearch / XBIND key on bit 16. See
+  ;; issues/open/deferred-spec-research.issue (xref dependent-symbol flags).
+  (let ((flags (truncate (%num (or (cdr (assoc 70 data :test #'eql)) 0)))))
+    (%xref-set-data-group data 70 (logior flags 16))))
+
+(defun %xref-ensure-dependent-symbol (host external xref kind sym)
+  "Return the name SYM should resolve to in HOST's KIND table once xref XREF is
+attached. A reserved symbol merges, so SYM is returned unchanged. Otherwise the
+dependent spelling xref|SYM is returned, and -- when EXTERNAL defines SYM in its
+KIND table and HOST does not already carry the dependent record -- a copy of
+EXTERNAL's record is added to HOST under the dependent name, its group 2 renamed
+and the externally-dependent bit set (%xref-set-dependent-flag). When EXTERNAL
+does not define SYM, SYM is returned unchanged -- no dependent record is
+invented."
+  (cond
+    ((or (not (stringp sym)) (zerop (length sym))) sym)
+    ((%xref-reserved-symbol-p kind sym) sym)
+    (t (let ((ext-rec (clautolisp.drawing:find-table-record external kind sym)))
+         (if (null ext-rec)
+             sym
+             (let ((dep (%xref-dependent-name xref sym)))
+               (unless (cador-find-table-record host kind dep)
+                 (let ((data (%xref-set-dependent-flag
+                              (%xref-set-data-group
+                               (copy-tree (symbol-table-record-data ext-rec))
+                               2 dep))))
+                   (cador-add-table-record
+                    host (make-symbol-table-record :kind kind :name dep :data data))))
+               dep))))))
+
+(defun %xref-namespace-entity-data (host external xref data)
+  "Return a copy of entity group-list DATA with its dependent-symbol references
+(layer 8, linetype 6, text style 7) rewritten to their xref-dependent spelling,
+ensuring the matching dependent records in HOST's tables
+(%xref-ensure-dependent-symbol)."
+  (let ((out (copy-tree data)))
+    (dolist (grp *xref-dependent-symbol-groups* out)
+      (destructuring-bind (code . kind) grp
+        (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) code))) out)))
+          (when (and pair (stringp (cdr pair)))
+            (setf (cdr pair)
+                  (%xref-ensure-dependent-symbol host external xref kind (cdr pair)))))))))
+
 (defun %splice-xref-members (host name external)
   "Copy EXTERNAL's model-space entities into block NAME of HOST's active drawing (world
 coordinates; the owner handle group 330 is stripped so it does not dangle). Model-space
 entities are those whose owning block is NIL (the add-entity default) or \"*Model_Space\".
-Returns the number copied."
+Each member's dependent-symbol references (layer / linetype / text style) are namespaced
+xref|symbol and the matching dependent records are added to HOST's tables
+(%xref-namespace-entity-data); reserved symbols (layer 0, BYLAYER / BYBLOCK / Continuous,
+Standard) merge. Returns the number copied."
   (let ((drawing (cador-active-drawing host))
         (count 0))
     (clautolisp.drawing:map-entities
@@ -46,7 +128,9 @@ Returns the number copied."
                     (or (null blk) (string-equal blk "*Model_Space")))
            (clautolisp.drawing:add-entity
             drawing
-            (remove 330 (clautolisp.drawing:entity-handle-data e) :key #'car)
+            (%xref-namespace-entity-data
+             host external name
+             (remove 330 (clautolisp.drawing:entity-handle-data e) :key #'car))
             :block name)
            (incf count))))
      external)

@@ -3309,6 +3309,45 @@ xref tests to attach."
                            (and (stringp n) (string-equal n name)))))
                   (clautolisp.cador::%selectable-entities mock))))))))
 
+(defun %ct-write-external-dxf-with-layer (path)
+  "Write a two-circle drawing to PATH as DXF: a circle on a named layer WALLS and a circle
+on the default layer 0, for the dependent-symbol namespacing test."
+  (let ((ext (make-cador)))
+    (clautolisp.autolisp-host:host-command ext '("._-layer" "_Make" "WALLS" ""))
+    (clautolisp.autolisp-host:host-command ext '("._circle" "3,4" "2"))   ; on WALLS (current)
+    (clautolisp.autolisp-host:host-command ext '("._-layer" "_Set" "0" ""))
+    (clautolisp.autolisp-host:host-command ext '("._circle" "0,0" "1"))   ; on 0
+    (clautolisp.drawing:write-drawing
+     (clautolisp.cador::cador-active-drawing ext) path :format :dxf-ascii)))
+
+(test command-xattach-namespaces-dependent-symbols-and-merges-reserved
+  ;; XATTACH carries the xref's non-reserved symbols into the host tables as
+  ;; xrefname|symbol (dependent, group-70 bit 16) and rewrites the spliced members'
+  ;; references to match; the reserved layer 0 merges (not namespaced).
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-layer p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep (clautolisp.cador::%xref-dependent-name name "WALLS"))
+             (drawing (clautolisp.cador::cador-active-drawing mock))
+             (members (clautolisp.drawing:block-entities drawing name))
+             (layers (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 8))
+                             members)))
+        ;; the WALLS member is now on xrefname|WALLS; the layer-0 member stays on 0
+        (is (member dep layers :test #'string-equal))
+        (is (member "0" layers :test #'string-equal))
+        ;; a dependent layer record xrefname|WALLS exists, flagged externally dependent
+        (let ((rec (clautolisp.cador::cador-find-table-record mock :layer dep)))
+          (is (not (null rec)))
+          (let ((flags (cdr (assoc 70 (clautolisp.drawing:table-record-dxf rec)
+                                   :test #'eql))))
+            (is (and (integerp flags) (logtest flags 16)))))      ; externally dependent
+        ;; the reserved layer 0 is NOT namespaced (no xrefname|0 record)
+        (is (null (clautolisp.cador::cador-find-table-record
+                   mock :layer (clautolisp.cador::%xref-dependent-name name "0"))))))))
+
 (defun %ct-xref-member-count (mock name)
   "The number of (non-deleted) member entities of xref block NAME in MOCK."
   (length (clautolisp.drawing:block-entities

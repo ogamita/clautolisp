@@ -448,3 +448,20 @@ a zero-length dash (a dot, in ANSI35 / ANSI36) is sized on screen -- clautolisp
 draws it as a short mark (period x 0.03). The ANSI33 / ANSI35 / ANSI38 cases in
 probes/sources/probe-commands.lsp exercise these; match the exhibited dash
 start-offset and dot rendering against a vendor screenshot / exploded hatch.
+
+** Xref dependent-symbol table-record flags (XATTACH; cador namespacing)
+
+Attaching an xref (clautolisp 2.5.279) carries its non-reserved layers /
+linetypes / text styles into the host tables as =xrefname|symbol= and sets the
+externally-dependent-on-xref bit (group-70 bit 16) on the copied record
+(%xref-set-dependent-flag in cador/source/command-xref.lisp). tblsearch and
+XBIND key on bit 16.
+
+Unverified: whether a loaded, resolved xref's dependent symbols also carry the
+*resolved* bit (group-70 bit 32) in AutoCAD / BricsCAD, and whether the reserved
+(merged, not namespaced) set should match clautolisp's -- layer =0=, the
+=BYLAYER= / =BYBLOCK= / =Continuous= linetypes, the =Standard= style -- or
+whether a vendor namespaces its own =Standard= style / dimstyle when the xref
+redefines it. Probe: attach a drawing with a named layer + a redefined
+=Standard= style in a real CAD, read the dependent records' group-70 flags and
+which names were prefixed.

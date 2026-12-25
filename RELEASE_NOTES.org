@@ -474,6 +474,14 @@ refactors with no user-visible effect do not require an entry.
   reloads, and =Bind= converts the whole xref into an ordinary block. See
   autolisp-spec -XREF / XATTACH / XREF Command Entries. Part of Phase 3 (2D
   parity) of the cadgui release-3.0 epic.
+- *Xref dependent-symbol namespacing* (2.5.279). Attaching an xref now carries
+  its layers, linetypes and text styles into the host drawing's tables under
+  the =xrefname|symbol= name (flagged externally dependent) and rewrites the
+  spliced geometry's references to match, instead of merging the names into the
+  host tables; the reserved symbols (layer =0=, the =BYLAYER= / =BYBLOCK= /
+  =Continuous= linetypes, the =Standard= style) stay shared. This matches
+  AutoCAD / BricsCAD and is the groundwork for per-symbol =XBIND=. Part of
+  Phase 3 (2D parity) of the cadgui release-3.0 epic.
 - *CLAL-DEFINE-COMMAND-ALIAS: define one keyboard alias at run time* (2.5.234). The new
   =(clal-define-command-alias alias command)= extension adds (or case-insensitively
   replaces) a single keyboard command alias in the session, completing the PGP story

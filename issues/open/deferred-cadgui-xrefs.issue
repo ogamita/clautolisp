@@ -90,16 +90,36 @@ dependent symbols only) was deliberately NOT registered: it is moot until the xr
 dependent symbols are namespaced (see Remaining), so registering it would misrepresent the
 vendor command.
 
+* Progress -- dependent-symbol namespacing (clautolisp 2.5.279, 2026-12-25)
+
+=command-xref.lisp=: =%splice-xref-members= now namespaces the xref's dependent symbols
+instead of merging them. =%xref-namespace-entity-data= rewrites each spliced member's
+layer (group 8), linetype (group 6) and text-style (group 7) reference to its
+=xrefname|symbol= spelling, and =%xref-ensure-dependent-symbol= copies the external
+drawing's matching table record into the host under that name with the externally-dependent
+bit (group-70 bit 16) set, once per symbol. The RESERVED symbols -- layer =0=, the
+=BYLAYER= / =BYBLOCK= / =Continuous= linetypes, the =Standard= style (the
+=*default-table-records*= names, via =%xref-reserved-symbol-p=) -- are shared with the host
+and merge, not namespaced. Reload re-runs the splice and is idempotent (the dependent
+record already exists). One cador test
+(command-xattach-namespaces-dependent-symbols-and-merges-reserved): the WALLS member lands
+on =xrefname|WALLS= with a dependent layer record, the layer-0 member stays on =0=, and no
+=xrefname|0= record is created. cador 116501 pass, 0 fail. RELEASE_NOTES updated; the
+group-70 resolved-bit and the exact reserved set are a =;;; SPEC-UNCERTAIN:= follow-up in
+deferred-spec-research. No autolisp-spec change (the namespacing matches the vendor -- it is
+conformance, not a deviation).
+
 * Remaining (keeps this issue open)
 
 - The =-XBIND= / =XBIND= command: binding individual named dependent symbols
-  (xrefname|symbolname). Blocked on dependent-symbol namespacing (below); =-XREF Bind=
-  already binds the whole xref.
+  (=xrefname|symbolname= -> =xrefname$0$symbolname=). Now UNBLOCKED by the namespacing
+  above; =-XREF Bind= already binds the whole xref.
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
-- Dependent-symbol namespacing: the xref's layers / linetypes / text styles should be
-  carried in prefixed =xref|layer= so they do not merge into the host drawing's tables
-  (today the spliced entities' symbol references resolve against the host tables).
+- Dimstyle (group 3, dimensions only) and nested-block (group 2) dependent-symbol
+  namespacing -- the 2.5.279 increment namespaces layers / linetypes / text styles
+  (the symbols an ordinary entity references); dimstyles and nested block names are
+  still spliced straight.
 - Overlay-vs-attach nesting semantics (an overlay is not carried when its host is itself
   xref'd); a resolution / notification model for missing files.
 
