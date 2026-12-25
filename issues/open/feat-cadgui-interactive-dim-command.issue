@@ -508,3 +508,14 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   Diameter modes) as the host for Staggered and the interactive Edit add/remove loop. Until
   that probe lands this stays deferred; it is a genuine vendor-access + probe dependency, not
   a coding gap. STATUS stays NEXT (for the remaining QDIM work).
+- UPDATE (2026-12-25): tried the interactive BricsCAD V26 probe on thalassa (two launches,
+  details in deferred-dim-star-mutation-commands.issue UPDATE). Result is CONCLUSIVE and
+  NEGATIVE for the BricsCAD-script path: after ZOOM Extents, a valid size-3 selection made
+  by window / crossing / database / pickfirst ALL still build zero Staggered (and zero
+  Continuous, one Ordinate) -- BricsCAD's chaining-mode station extraction needs the LIVE
+  on-screen preview, which no scripted selection substitutes for. So characterising Staggered
+  via scripted BricsCAD is structurally impossible; the sound path is an AutoCAD-2022-on-pfenny
+  re-probe (AutoCAD DOES emit staggered geometry headless -- its 4-station case gives the
+  nesting: inner pair (s1,s2) near, outer pair (s0,s3) one DIMDLI out), then implement the
+  full nesting in a new cadgui GUI QDIM command. That is a pfenny/AutoCAD task plus a GUI-QDIM
+  build -- a multi-slice effort, left for a session with pfenny access. STATUS stays NEXT.

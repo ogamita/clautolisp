@@ -373,6 +373,43 @@ host being reachable again:
   to the cadgui pick loop with the interactive DIM command. A Staggered mode keyword
   currently consumes a position and builds nothing.
 
+  UPDATE (2026-12-25): a second, deliberately interactive BricsCAD V26 probe on thalassa
+  ruled out the SELECTION METHOD as the cause and pinned the mechanism exactly. Driving
+  BricsCAD V26 (open -a "BricsCAD V26" --args -b run.scr, the Aqua-attached batch recipe),
+  four collinear lines (stations 0/10/25/40), ZOOM Extents to establish a real view, then
+  QDIM Staggered fed the selection five different ways:
+    - bare enames at the Select prompt;
+    - ssget "_W" window pick AFTER zoom -- returned a valid set of size 3;
+    - ssget "_C" crossing pick AFTER zoom -- size 3;
+    - ssget "_X" database selection -- size 3;
+    - PICKFIRST implied selection (sssetfirst).
+  Every method that produced a non-empty set (window, crossing, database -- all size 3,
+  i.e. exactly what an interactive pick yields) STILL built ZERO Staggered dimensions, and
+  zero Continuous, and only ONE Ordinate dim (at the origin, not three). In every case the
+  position point (0,5) was consumed -- LASTPROMPT echoes it with the mode correctly
+  defaulted ("<Superposee> : 0,5"). (Without the ZOOM, ssget "_W"/"_C" return nil in batch
+  mode: there is no selectable viewport -- a separate batch-mode limitation, not the cause
+  here, since the database "_X" selection and the post-zoom window selection both gave a
+  real size-3 set and still failed.)
+  CONCLUSION: BricsCAD's QDIM chaining-mode station extraction (Continuous / Baseline /
+  Staggered, and the full Ordinate series) requires the LIVE interactive display preview --
+  the on-screen rubber-band where the cursor positions the dimension line and the staggered
+  chain is computed from the picked geometry on the canvas. No scripted selection method
+  substitutes for it. The per-object modes (Radius / Diameter) work from a scripted set
+  because they map one object -> one dimension and need no chain computation. Raw probe
+  output is in the session record (job cfffa92a, qdim-iprobe-raw.txt); the probe is a
+  one-off diagnostic (not committed).
+  So the remaining paths to characterise Staggered are: (a) TRUE synthetic GUI input --
+  cliclick / osascript mouse picks + cursor moves on a live BricsCAD Aqua session (very
+  fragile, needs canvas-pixel mapping, and intrudes on pjb's live console); or (b) lean on
+  AutoCAD 2022 accoreconsole, which DOES emit staggered geometry headless (unlike BricsCAD):
+  its 4-station case already revealed the nesting -- for sorted stations s0<s1<s2<s3, the
+  INNER pair (s1,s2) at the near offset and the OUTER pair (s0,s3) one DIMDLI further out.
+  A focused AutoCAD-on-pfenny re-probe over more station counts would give the full nesting
+  rule, which the cadgui GUI (which has the live display BricsCAD's script path lacks) can
+  then reproduce without truncation. Path (b) is the sound next step; it is a pfenny /
+  AutoCAD task, not a thalassa / BricsCAD one.
+
 - *Cross-vendor confirmation (bonus).* The same BricsCAD V26 run independently confirmed
   QDIM Radius (2 dims, R 5 and 3) and Diameter (2 dims, 2R 10 and 6), matching AutoCAD
   2022 and cador. Continuous / Baseline / Ordinate stay AutoCAD-confirmed (the normative
