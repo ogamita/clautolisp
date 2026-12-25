@@ -271,7 +271,27 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 `== NAME[s] (Mn) ==` section here with a one-paragraph rationale
 + a sorted-by-effort upgrade-paths bullet list.
 
+== Express Tools: ACET-*, ACET::*, DOS_* ==
+
+BricsCAD V26 (macOS) has nearly all of them (probes/sunset/probe-express-functions.lsp). Those that only compute are done
+(see Resolved). Still nil here: selection sets (ACET-SS-*), objects, attributes, extended data and properties
+(ACET-GENERAL-PROPS-*, ACET-INSERT-ATTRIB-*, ACET-XDATA-*, ACET-PLINE-*, ACET-GEOM-OBJECT-*, -VERTEX-LIST, -TEXTBOX),
+layers, tables and dictionaries, system variables (ACET-SYSVAR-*), files and programs, DOS_*. Those that open a dialog, wait
+for a pick or touch the registry are not to be probed. ACET-GEOM-CALC-ARC-ERROR stays nil: for internal use by its
+documentation (|x| * 1.27273e-4 on V26, 3.65552 for 0). V26 has some more that nobody documents (ACET-RTOS, ACET-STR-BS-STRIP,
+ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...); they are not defined here.
+
 == Resolved ==
+
+  * The functions of the Express Tools that only compute, 68 (clautolisp
+    2.6.153): autolisp-builtins-core/source/express-tools.lisp, measured
+    on BricsCAD V26 (macOS) with probes/sunset/probe-express-pure.lsp and
+    -2.lsp. ACET-ANGLE-EQUAL and ACET-GEOM-IS-ARC, always an error there
+    by a fault of their own, do what the documentation says. Not
+    measured: AutoCAD and Windows (which path a bare name has, "/" here),
+    a number for the ALT of ACET::ARC-POINT-LIST (taken as nil), whole
+    numbers between one turn and three in ACET-ANGLE-FORMAT.
+    (acet::expandfn "~/zz" nil) is nil on V26, the name here.
 
   * VL-VPLAYER-* (9) and the VLE functions on entities, tables,
     dictionaries, curves, selection sets and transactions (clautolisp

@@ -1,0 +1,8 @@
+;;;; probe-express-functions.lsp -- which functions of the Express Tools (ACET-...) and of DOSLib a product has. (2026-12-25)
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun ex-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(ex-out (strcat "product " (vl-prin1-to-string (getvar "PRODUCT")) " " (vl-prin1-to-string (getvar "ACADVER"))))
+(foreach n (vl-sort (vl-remove-if-not '(lambda (n) (wcmatch n "ACET*,DOS_*,DOS`-*,EXPRESS*")) (atoms-family 1)) '<)
+  (ex-out (strcat n " " (vl-prin1-to-string (type (eval (read n)))))))
+(ex-out "end")
