@@ -3945,6 +3945,59 @@ static int run_mdi_live(const std::string &grabPrefix) {
         return app.exec();
     }
 
+    // Headless QDIM Staggered self-test (CADGUI_MDI_QDIMSTAG, feat-cadgui-interactive-dim-
+    // command slice 5): draw three end-to-end lines (stations 0,10,25,40) in doc A, run the
+    // interactive :qdim action, select ALL in the selection loop, type the "Staggered" mode
+    // at the position prompt, then pick the dimension-line position. Assert the primitive
+    // count grew past the three source lines -- QDIM built the nested Staggered dimensions
+    // through the GUI select-loop + mode-keyword + apply-command path. The exact centre-out
+    // pairing and DIMDLI offsets are asserted by the cador command-qdim-staggered tests.
+    if (std::getenv("CADGUI_MDI_QDIMSTAG")) {
+        static int s = 0;
+        static size_t pb = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            MdiCanvas *cv = g_mdiwins[0]->canvas;
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  cv->feedPoint(0, 0); break;
+              case 5:  cv->feedPoint(10, 0); break;            // line 1: (0,0)-(10,0)
+              case 7:  line(0); break;
+              case 9:  cv->feedPoint(10, 0); break;
+              case 11: cv->feedPoint(25, 0); break;            // line 2: (10,0)-(25,0)
+              case 13: line(0); break;
+              case 15: cv->feedPoint(25, 0); break;
+              case 17: cv->feedPoint(40, 0); break;            // line 3: (25,0)-(40,0)
+              case 19:
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pb = g_mdidocs[0]->prims.size(); }
+                  g_docInCommand[0].store(true);
+                  eval_str("(clautolisp.cadgui:cadgui-workspace-invoke-action "
+                           "*mdi-ws* (aref *mdi-docs* 0) :qdim)"); break;   // parks on select
+              case 22: cv->feedLine("ALL"); break;             // select all three lines
+              case 24: cv->feedLine(""); break;                // end the selection
+              case 26: cv->feedLine("Staggered"); break;       // the mode keyword (getpoint)
+              case 28: cv->feedPoint(0, 5); break;             // the dimension-line position
+              case 36: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa > pb);                       // staggered dimensions were drawn
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi qdimstag primsBefore=%zu primsAfter=%zu "
+                      "(want after>before, QDIM Staggered built the nested dimensions) => %s\n",
+                      pb, pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
     // Headless typed-keyword selection self-test (CADGUI_MDI_SELALL, slice 3f):
     // draw two lines in doc A, run ERASE (opening the object-selection loop), then
     // feed the typed keyword "ALL" + Enter. ALL maps to ssget "_X" and selects

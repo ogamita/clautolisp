@@ -2297,6 +2297,39 @@ datum offsets the measured value and (0,0) is the default."
                       (list (first pos) (second s)))))   ; horizontal leader -> Y-datum
       (%build-ordinate-dimension host s leader datum))))
 
+(defun %qdim-staggered (host horiz stations pos)
+  "Staggered: nested linear dimensions, the stations paired SYMMETRICALLY FROM THE CENTRE
+OUTWARD -- the central pair innermost, out to (first, last) -- each dimension line stepped
+one DIMDLI*DIMSCALE further from the geometry. For N stations it makes floor(N/2) linear
+dimensions: pair j (j counted from the outside) spans STATIONS[j]..STATIONS[N-1-j] and sits
+at offset (m-1-j)*step from POS's level (so the central pair is at POS, the outermost
+furthest out); the middle station of an odd set is left unpaired.
+
+Vendor: AutoCAD 2022 (probe-results/autocad/ms-windows, QDIM _Staggered over 2/4/6 stations,
+2026-12-25; DIMDLI=3.75, position (0,5)). N=4 (0,10,25,40) -> (10,25) at y=5 and (0,40) at
+y=8.75; N=6 (0,10,25,40,60,85) -> (25,40)@y5, (10,60)@y8.75, (0,85)@y12.5 -- exactly this
+pairing and DIMDLI step. (accoreconsole drops the trailing station of an odd set -- a
+headless display artifact; the normative rule, applied here, pairs centre-out and leaves the
+true middle station unpaired. See deferred-dim-star-mutation-commands.issue.) BricsCAD V26
+cannot drive QDIM chaining modes non-interactively at all, so AutoCAD is the normative
+reference for this mode."
+  (when (rest stations)
+    (let* ((v (coerce stations 'vector))
+           (n (length v))
+           (m (floor n 2))
+           (step (* (%dim-var host "DIMDLI" 3.75d0) (%dim-scale host)))
+           (dir (if horiz
+                    (if (>= (second pos) (second (aref v 0))) 1.0d0 -1.0d0)
+                    (if (>= (first pos) (first (aref v 0))) 1.0d0 -1.0d0))))
+      (dotimes (j m)
+        (let* ((a (aref v j))                 ; left station of pair j
+               (b (aref v (- n 1 j)))          ; right station of pair j
+               (off (* dir (- m 1 j) step))    ; innermost pair (j=m-1) at POS, outward steps
+               (p3 (if horiz
+                       (list (/ (+ (first a) (first b)) 2.0d0) (+ (second pos) off))
+                       (list (+ (first pos) off) (/ (+ (second a) (second b)) 2.0d0)))))
+          (%build-linear-dimension host a b p3 nil))))))
+
 (defun %qdim-radial (host ents leader diameter-p)
   "Radius (DIAMETER-P nil) or diameter (DIAMETER-P t): one radial dimension per circle/
 arc in ENTS, the text toward LEADER (non-circular entities are skipped). Vendor: AutoCAD
@@ -2316,6 +2349,8 @@ position point. cador implements the non-interactive series modes:
   Continuous  a linear dimension between each consecutive station (vendor-confirmed,
               probe-qdim on AutoCAD 2022: stations 0/10/25 -> dims 10 and 15);
   Baseline    a linear dimension from the first station to each later one, stacked;
+  Staggered   nested linear dimensions, the stations paired centre-outward and the
+              dimension lines stepped DIMDLI apart (see %qdim-staggered);
   Ordinate    an ordinate dimension at each station reading its coordinate;
   Radius      a radius dimension for each circle/arc in the selection;
   Diameter    a diameter dimension for each circle/arc in the selection.
@@ -2325,12 +2360,11 @@ extent (X -> horizontal, Y -> vertical), and sorts/de-duplicates them. All five 
 are vendor-confirmed on AutoCAD 2022 (probe-qdim, probe-results/autocad/ms-windows/
 20261222T085431Z): stations 0/10/25 give Continuous 10+15, Baseline 10+25 (stacked
 DIMDLI apart), Ordinate 0/10/25, and two circles r5/r3 give Radius 5+3, Diameter 10+6.
-The Staggered mode is deferred as interactive-only, proven on BOTH references
-(probe-qdim characterisation cases): AutoCAD 2022 truncates it headless (2/3 stations ->
-1 dim, 4/5 stations -> 2 dims, station count ignored past 4), and BricsCAD V26 makes no
-dimension at all for the station-chaining modes via the command-line token flow -- its
-QDIM needs interactive geometry picking. So Staggered belongs to the cadgui pick loop
-with the interactive DIM command.
+Staggered is now implemented too (%qdim-staggered), its centre-outward pairing + DIMDLI
+step characterised on AutoCAD 2022 (QDIM _Staggered over 2/4/6 stations, 2026-12-25):
+BricsCAD V26 cannot drive any chaining mode non-interactively, so AutoCAD is the normative
+reference. The Edit mode (interactive add / remove of series points) stays deferred to the
+cadgui layer.
 
 Two modifier keywords are consumed before the series mode (probed on both vendors,
 20261222T103418Z / 20261222T103610Z): datumPoint <pt> sets the ordinate datum (the
@@ -2338,9 +2372,9 @@ origin an Ordinate series measures from -- AutoCAD-drivable, _datumPoint then _O
 seTtings <priority> is the associative snap priority (Endpoint / Intersection) -- cador
 snaps to endpoints, so the keyword is accepted and consumed, Intersection not yet
 modelled. The Edit mode (interactive add / remove of series points, confirmed on both
-vendors) and the on-screen pick loop stay deferred to the cadgui layer; the :edit /
-:staggered tokens consume a position and build nothing. Only axis-aligned runs are
-exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
+vendors) stays deferred to the cadgui layer; the :edit token consumes a position and
+builds nothing. Only axis-aligned runs are exercised -- a diagonal run would need aligned
+dimensions (SPEC-UNCERTAIN)."
   (let ((ents '()))
     ;; selection set: picks until an empty / absent token
     (loop
@@ -2383,15 +2417,16 @@ exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
             (case mode
               ((:radius :diameter)
                (%qdim-radial host (reverse ents) (%xy pos) (eq mode :diameter)))
-              ((:continuous :baseline :ordinate)
+              ((:continuous :baseline :ordinate :staggered)
                (multiple-value-bind (horiz stations) (%qdim-axis-stations host ents)
                  (when stations
                    (let ((p (%xy pos)))
                      (ecase mode
                        (:continuous (%qdim-continuous host horiz stations p))
                        (:baseline   (%qdim-baseline host horiz stations p))
+                       (:staggered  (%qdim-staggered host horiz stations p))
                        (:ordinate   (%qdim-ordinate host horiz stations p datum)))))))
-              ;; :staggered / :edit / NIL -> interactive / unrecognised -> no-op
+              ;; :edit / NIL -> interactive / unrecognised -> no-op
               (t nil)))))))
   tokens)
 

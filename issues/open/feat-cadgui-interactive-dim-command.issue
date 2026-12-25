@@ -528,3 +528,22 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   GUI QDIM command itself (interactive select-set + mode keyword + placement) that would host
   Staggered and the interactive Edit add/remove loop -- a GUI-build slice, no longer gated on
   vendor access. STATUS stays NEXT.
+- UPDATE (2026-12-25, 2.5.268): the cadgui GUI QDIM command is BUILT, with Staggered. (a) The
+  cador engine now implements the Staggered series (%qdim-staggered in command-dimension.lisp):
+  floor(N/2) linear dims, stations paired centre-outward (central pair innermost, out to the
+  first..last pair), each dimension line stepped one DIMDLI*DIMSCALE further from the geometry
+  (offset = base + i*DIMDLI, i=0 innermost), per the characterised AutoCAD 2022 rule; :staggered
+  is wired into %cmd-qdim's dispatch. Two cador tests assert the centre-out nesting + the DIMDLI
+  stepping for 4- and 6-station cases (command-qdim-staggered-nests-*). (b) A cadgui GUI QDIM
+  command (+cadgui-qdim-command+ in actions.lisp, the :qdim action): the interactive selection
+  loop builds a set, then the dimension-line position is read with the mode keyword list
+  (Continuous/Staggered/Baseline/Ordinate/Radius/Diameter) and delegated to the engine QDIM via
+  apply-command; registered in the command->action map and the driveability sample-args. A shell
+  self-test (CADGUI_MDI_QDIMSTAG, qdimstag golden row) drives the whole GUI path headless -- draw
+  3 lines, :qdim, select ALL, type Staggered, place -- and asserts the nested dimensions were
+  built. Documented in the clautolisp user manual (cadgui QDIM section), the AutoLISP Spec QDIM
+  entry (clautolisp note), and RELEASE_NOTES. Verified on poseidon: cador 116435/116435, cadgui
+  ASDF 774/774; the frozen-lib + offscreen self-test suite + thalassa cross-platform run after
+  the commit, as for 2.5.265..2.5.267. STILL OPEN on slice 5: only the interactive QDIM Edit
+  mode (add / remove series points) remains -- an interactive-pick-loop feature on top of the
+  now-built QDIM command. STATUS stays NEXT (for the QDIM Edit remainder).

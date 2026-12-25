@@ -33,6 +33,7 @@ dimhint        PASS      -    general DIM shows the inferred-type hint (LINEAR/D
 dimtwopoint    PASS      -    general DIM starts a two-point linear dimension from an empty-space pick
 dimoverride    PASS      -    general DIM accepts a per-object type-override keyword (Aligned) and builds the dimension
 dimjogged      PASS      -    general DIM Jogged override reads the two extra points and builds a jogged dimension
+qdimstag       PASS      -    QDIM Staggered selects a set, nests dimensions centre-outward and builds them
 lineopts       PASS      -    LINE Undo/Close options take effect
 circleopts     PASS      -    CIRCLE 2P/3P/Diameter options build the right circle
 dashline       PASS      -    a dash-projected (_-command) line draws

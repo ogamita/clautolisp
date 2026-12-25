@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.50
+#+VERSION: 0.14.51
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.50*.
+The current document version is *0.14.51*.
 
 Any modification of this document must increment its version number.
 
@@ -147919,14 +147919,27 @@ dimension
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented for the non-interactive series and radial modes (Continuous, Staggered, Baseline, Ordinate, Radius, Diameter) plus the datumPoint and seTtings modifiers; the interactive Edit mode is deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+QDIM is implemented over a selection set: it extracts the geometry's endpoints as stations
+along the dominant axis and builds the chosen series. Continuous chains a linear dimension
+between each consecutive station; Baseline stacks a linear dimension from the first station
+to each later one, the dimension lines DIMDLI*DIMSCALE apart; Staggered nests the dimensions,
+pairing the stations symmetrically from the centre outward (the central pair innermost, out
+to the first..last pair) with each dimension line stepped one DIMDLI*DIMSCALE further from the
+geometry; Ordinate marks each station's coordinate; Radius / Diameter make one radial
+dimension per circle or arc. datumPoint sets the Ordinate origin and seTtings is accepted
+(clautolisp snaps to endpoints; the Intersection priority is not yet modelled). The Staggered
+nesting + offset rule was characterised on AutoCAD 2022 (the normative reference; BricsCAD's
+command-line QDIM cannot drive the chaining modes non-interactively). The interactive Edit
+mode (add / remove series points) is deferred. In the cadgui GUI the QDIM command runs the
+interactive selection loop, then a dimension-line position is read with the mode keyword list.
+Support tier: implemented (series + radial modes); Edit deferred.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-1FB628B7-C2AF-4B6D-B83E-20ADDD70614D.htm

@@ -1377,6 +1377,74 @@ default value DEFAULT at the origin). Returns nothing useful."
           (is (< (abs (- (first meas) 10.0d0)) 1d-6))
           (is (< (abs (- (second meas) 25.0d0)) 1d-6)))))))
 
+(defun %ct-qdim-dim-rows (mock)
+  "Per DIMENSION: (MEASUREMENT DIMLINE-Y X13 X14), sorted by measurement ascending.
+DIMLINE-Y is group-10's y (the dimension-line midpoint height = the offset); X13/X14 are
+the extension-line origins' x (the paired stations)."
+  (sort (mapcar (lambda (e)
+                  (list (clautolisp.cador::%entity-group-value e 42)
+                        (second (clautolisp.cador::%entity-group-value e 10))
+                        (first (clautolisp.cador::%entity-group-value e 13))
+                        (first (clautolisp.cador::%entity-group-value e 14))))
+                (%ct-qdim-dims mock))
+        #'< :key #'first))
+
+(test command-qdim-staggered-nests-centre-outward-4-stations
+  ;; QDIM Staggered over three end-to-end lines (stations 0,10,25,40): floor(4/2)=2 nested
+  ;; linear dimensions -- the central pair (10,25) measuring 15 at the base offset y=5, and
+  ;; the outer pair (0,40) measuring 40 one DIMDLI (3.75) further out at y=8.75. Vendor:
+  ;; AutoCAD 2022 (QDIM _Staggered, 2026-12-25), DIMDLI default 3.75.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+      (let ((l2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock '("._line" "25,0" "40,0" ""))
+        (let ((l3 (clautolisp.autolisp-host:host-entlast mock)))
+          (clautolisp.autolisp-host:host-command mock (list "._qdim" l1 l2 l3 "" "_Staggered" "0,5"))
+          ;; the dimension lines step one DIMDLI*DIMSCALE apart from the base (y=5); cador's
+          ;; active template sets DIMDLI (0.38 here) -- the rule is base + i*step, i=0 innermost.
+          (let ((rows (%ct-qdim-dim-rows mock))
+                (step (* (clautolisp.cador::%dim-var mock "DIMDLI" 3.75d0)
+                         (clautolisp.cador::%dim-scale mock))))
+            (is (= (length rows) 2))
+            (destructuring-bind (meas y x13 x14) (first rows)          ; inner pair (central)
+              (is (< (abs (- meas 15.0d0)) 1d-6))
+              (is (< (abs (- y 5.0d0)) 1d-6))                          ; i=0 -> base
+              (is (< (abs (- (min x13 x14) 10.0d0)) 1d-6))
+              (is (< (abs (- (max x13 x14) 25.0d0)) 1d-6)))
+            (destructuring-bind (meas y x13 x14) (second rows)         ; outer pair (full extent)
+              (is (< (abs (- meas 40.0d0)) 1d-6))
+              (is (< (abs (- y (+ 5.0d0 step))) 1d-6))                 ; i=1 -> base + DIMDLI
+              (is (< (abs (- (min x13 x14) 0.0d0)) 1d-6))
+              (is (< (abs (- (max x13 x14) 40.0d0)) 1d-6)))))))))
+
+(test command-qdim-staggered-nests-three-levels-6-stations
+  ;; QDIM Staggered over five end-to-end lines (stations 0,10,25,40,60,85): floor(6/2)=3
+  ;; nested dimensions -- (25,40) meas 15 @y5, (10,60) meas 50 @y8.75, (0,85) meas 85 @y12.5
+  ;; (DIMDLI step 3.75, centre-outward). Vendor: AutoCAD 2022 (QDIM _Staggered, 2026-12-25).
+  (let ((mock (make-cador)) (prev "0,0") (enames '()))
+    (dolist (x '("10,0" "25,0" "40,0" "60,0" "85,0"))
+      (clautolisp.autolisp-host:host-command mock (list "._line" prev x ""))
+      (push (clautolisp.autolisp-host:host-entlast mock) enames)
+      (setq prev x))
+    (progn
+      (clautolisp.autolisp-host:host-command
+       mock (append '("._qdim") (nreverse enames) (list "" "_Staggered" "0,5")))
+      (let ((rows (%ct-qdim-dim-rows mock))
+            (step (* (clautolisp.cador::%dim-var mock "DIMDLI" 3.75d0)
+                     (clautolisp.cador::%dim-scale mock))))
+        (is (= (length rows) 3))
+        (destructuring-bind (meas y x13 x14) (first rows)              ; inner (25,40), i=0
+          (is (< (abs (- meas 15.0d0)) 1d-6)) (is (< (abs (- y 5.0d0)) 1d-6))
+          (is (< (abs (- (min x13 x14) 25.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 40.0d0)) 1d-6)))
+        (destructuring-bind (meas y x13 x14) (second rows)             ; mid (10,60), i=1
+          (is (< (abs (- meas 50.0d0)) 1d-6)) (is (< (abs (- y (+ 5.0d0 step))) 1d-6))
+          (is (< (abs (- (min x13 x14) 10.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 60.0d0)) 1d-6)))
+        (destructuring-bind (meas y x13 x14) (third rows)              ; outer (0,85), i=2
+          (is (< (abs (- meas 85.0d0)) 1d-6)) (is (< (abs (- y (+ 5.0d0 (* 2.0d0 step)))) 1d-6))
+          (is (< (abs (- (min x13 x14) 0.0d0)) 1d-6)) (is (< (abs (- (max x13 x14) 85.0d0)) 1d-6)))))))
+
 (test command-qdim-ordinate-marks-each-station
   ;; QDIM Ordinate over the two lines (stations 0, 10, 25): an ordinate dimension at
   ;; each station reading its X coordinate -> three ordinate dimensions 0, 10, 25.

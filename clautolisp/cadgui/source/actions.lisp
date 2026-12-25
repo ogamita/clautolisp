@@ -122,7 +122,7 @@ structured self-description an AI driver reads to discover what is possible."
     ("DIMLINEAR" . :dim-linear) ("DIMALIGNED" . :dim-aligned)
     ("DIMANGULAR" . :dim-angular) ("DIMRADIUS" . :dim-radius)
     ("DIMDIAMETER" . :dim-diameter) ("DIMCENTER" . :dim-center)
-    ("DIMORDINATE" . :dim-ordinate)
+    ("DIMORDINATE" . :dim-ordinate) ("QDIM" . :qdim)
     ("LEADER" . :leader) ("QLEADER" . :qleader) ("MLEADER" . :mleader))
   "Command name (UPPERCASE) -> the cadgui action id whose interactive AutoLISP form
 starts that command reading its input from the canvas. A bare command name on the
@@ -844,6 +844,21 @@ the source boundary in place. Reuses cador's %cmd-boundary + %enclosing-boundary
 Reuses cador's %cmd-hatchedit + %take-pick + %take-pattern. The pick must land on a
 hatch; _P then the three values restyle it.")
 
+(defparameter +cadgui-qdim-command+
+  (format nil "(progn ~A (progn (setq qdim-lst nil qdim-i 0) (if ss (while (< qdim-i (sslength ss)) (setq qdim-lst (cons (ssname ss qdim-i) qdim-lst) qdim-i (1+ qdim-i)))) (setq qdim-lst (reverse qdim-lst)) (if qdim-lst (progn (initget \"Continuous Staggered Baseline Ordinate Radius Diameter\") (setq qdim-r (getpoint \"Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter] <Continuous>: \")) (if (= (type qdim-r) (quote STR)) (progn (setq qdim-pos (getpoint \"Specify dimension line position: \")) (if qdim-pos (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" qdim-r qdim-pos))))) (if qdim-r (apply (quote command) (append (list \"QDIM\") qdim-lst (list \"\" qdim-r)))))))))"
+          +cadgui-select-body+)
+  "The :qdim action's AutoLISP: the QDIM (Quick Dimension) command. The interactive
+selection loop (+cadgui-select-body+) builds SS, then SS is expanded to its enames and a
+dimension-line position is read with a leading initget keyword list -- Continuous
+(default) / Staggered / Baseline / Ordinate / Radius / Diameter. The enames, a \"\" ending
+selection, the chosen mode keyword (if any) and the position point are delegated to the
+engine QDIM command (apply command), which dimensions the whole set at once: a series
+(Continuous / Staggered / Baseline / Ordinate) from the selection's stations, or one radial
+dimension per circle/arc (Radius / Diameter). Staggered nests the dimensions, pairing the
+stations centre-outward and stepping each dimension line one DIMDLI further out. Picking a
+point rather than a keyword runs the default Continuous mode. The engine's own datumPoint /
+seTtings modifiers and the interactive Edit mode are reachable by typing QDIM directly.")
+
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
   (cadgui-register-action
@@ -1069,6 +1084,12 @@ an unknown command is reported. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-dim-center-command+))
    :gui-command (lambda () +cadgui-dim-center-command+))
+  (cadgui-register-action
+   :qdim :category :annotate
+   :doc "Start the interactive QDIM (Quick Dimension) command on the active drawing: the selection loop builds SS, then a dimension-line position is read with a mode keyword list -- Continuous (default) / Staggered / Baseline / Ordinate / Radius / Diameter. The whole set is dimensioned at once by delegating to the engine QDIM: a series from the selection's stations (Continuous chains consecutive stations; Baseline stacks from the first; Staggered nests them centre-outward stepping one DIMDLI apart; Ordinate reads each station's coordinate) or one radial dimension per circle/arc (Radius / Diameter). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-qdim-command+))
+   :gui-command (lambda () +cadgui-qdim-command+))
   (cadgui-register-action
    :leader :category :annotate
    :doc "Start the interactive LEADER command on the active drawing: two vertex points (getpoint, getpoint), the vertex run then ends, and an annotation string (getstring); draws a LEADER (vertex polyline plus an arrowhead at the first vertex) with an MTEXT annotation at the last vertex. Returns the new scene entity count."

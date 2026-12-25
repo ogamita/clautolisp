@@ -306,6 +306,13 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui QDIM command, with Staggered* (2.5.268). Typing =QDIM= starts the Quick
+  Dimension command in the GUI: the selection loop builds a set, then a dimension-line
+  position is read with a mode keyword list -- Continuous (default) / Staggered / Baseline
+  / Ordinate / Radius / Diameter -- and the whole set is dimensioned at once. The Staggered
+  mode (nested dimensions, paired centre-outward and stepped one DIMDLI apart) is newly
+  implemented in the engine, its nesting + offset rule characterised on AutoCAD 2022. See
+  the clautolisp user manual, cadgui QDIM section, and the AutoLISP Spec QDIM entry.
 - *cadgui DIM Jogged radius override* (2.5.267). The general =DIM= command now offers
   =Jogged= among a circle's or arc's type-override keywords: after the keyword you pick
   the centre-override point, then the dimension-line location and the jog, and =DIM=
