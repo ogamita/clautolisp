@@ -1,0 +1,24 @@
+product "BricsCAD" "26.0 BricsCAD"
+SELECTSIMILAR 130 => ((3 OF 3 ENDED "") IMPLIED ("1" "2" "5") PREVIOUS ("1" "2" "5"))
+SELECTSIMILAR 128 => ((3 OF 3 ENDED "") IMPLIED ("1" "2" "3" "5") PREVIOUS ("1" "2" "3" "5"))
+SELECTSIMILAR 2 => ((3 OF 3 ENDED "") IMPLIED ("1" "2" "5") PREVIOUS ("1" "2" "5"))
+SELECTSIMILAR 131 => ((3 OF 3 ENDED "") IMPLIED ("1" "5") PREVIOUS ("1" "5"))
+? DIMSPACE, angular
+DIMSPACE, angular => ((5 OF 5 ENDED "") (((2.121 93.674 0.0) (3.358 83.988 0.0) (10.0 90.0 0.0) (0.0 100.0 0.0) (0.0 90.0 0.0) (0.0 0.0 0.0)) ((5.406 93.121 0.0) (5.77 95.77 0.0) (10.0 90.0 0.0) (0.0 100.0 0.0) (0.0 90.0 0.0) (0.0 0.0 0.0))))
+? DIMSPACE, elsewhere
+DIMSPACE, elsewhere => ((5 OF 5 ENDED "") (((10.0 73.0 0.0) (5.0 74.901 0.0)) ((30.0 74.0 0.0) (25.0 75.901 0.0))))
+? DIMSPACE, Auto with DIMTXT
+DIMSPACE, Auto with DIMTXT => ((5 OF 5 ENDED "") (((10.0 73.0 0.0) (5.0 74.901 0.0)) ((30.0 78.0 0.0) (25.0 79.901 0.0))))
+? DIMSPACE, negative
+DIMSPACE, negative => ((5 OF 5 OPEN "DIMSPACE") (((10.0 73.0 0.0) (5.0 74.901 0.0)) ((30.0 78.0 0.0) (25.0 79.901 0.0))))
+annotative => DICTIONARY
+? -OBJECTSCALE, Add
+-OBJECTSCALE, Add => ((6 OF 6 ENDED "") (((0.0 130.0 0.0) 1.0)))
+? -OBJECTSCALE, Delete
+-OBJECTSCALE, Delete => ((6 OF 6 ENDED "") (((0.0 130.0 0.0) 1.0)))
+? SAVEALL left out
+? ATTREDEF
+ATTREDEF inputs (4 OF 5 ENDED "")
+ATTREDEF => 0
+block => nil
+end

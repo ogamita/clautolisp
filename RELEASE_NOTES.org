@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.144 / alfe 2.6.144 /
-read-autolisp 2.6.144). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.145 / alfe 2.6.145 /
+read-autolisp 2.6.145). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1096,6 +1096,11 @@ the same until it is measured there, but for TABSURF, whose direction goes from 
 are the same each time, where the products choose at random; for the AutoCAD dialects Arc length takes one length. ENTMAKE of
 a LINE, CIRCLE, ARC, POINT, TEXT or MTEXT with a group given twice keeps the value given last, where the entity had both. The
 height in group 43 of an MTEXT follows its line spacing, and the heights of its texts, as BricsCAD V26 gives it.
+
+*2.6.145*: new commands: DIMSPACE, DIMDISASSOCIATE (no dimension follows an object here, so it changes nothing), SELECTSIMILAR,
+-OBJECTSCALE, ISOPLANE and VIEWRES; CHPROP and CHANGE have the option Annotative. A dimension that DIMEDIT, DIMTEDIT,
+DIMOVERRIDE or DIMSPACE changes is drawn again with the sizes of its style and its own overrides, not with those that system
+variables have been set to since.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
