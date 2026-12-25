@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.151 / alfe 2.6.151 /
-read-autolisp 2.6.151). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.152 / alfe 2.6.152 /
+read-autolisp 2.6.152). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1135,6 +1135,11 @@ answers over several calls of COMMAND.
 missing instead of going on without it: =(command "_.SAVE")= alone asks for the file, and CLOSE of a drawing with changes asks
 whether to save them. =(command "_.SAVEAS" "" file)= saves in that file; it saved in the present one. SAVEAS takes the number of
 decimals of a DXF, and No to replacing a file that is there.
+
+*2.6.152*: under the BricsCAD dialects LEADER and QLEADER of an annotative dimension style, multileaders of an annotative
+multileader style, and the methods AddText and AddMText with an annotative text style give the current annotation scale. The text
+of LEADER and QLEADER has the text style of the dimensions (DIMTXSTY), no longer TEXTSTYLE. A new MTEXT keeps the width that is
+given at every scale.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

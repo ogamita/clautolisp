@@ -175,6 +175,15 @@ then moves the landing to the middle of the first."
   (let ((style (and (stringp handle) (cador-find-entity-by-handle host handle))))
     (or (and style (%com-string (%entity-group-value style 3))) "Standard")))
 
+(defun %leader-style-of (data)
+  "The handle of the style of the MULTILEADER DATA."
+  (%part-group data :entity 340))
+
+(defun %annotative-leader-style-p (host handle)
+  "Whether the MLEADERSTYLE HANDLE is annotative, on BricsCAD."
+  (let ((style (and (%bricscad-p) handle (cador-find-entity-by-handle host handle))))
+    (and style (eql 1 (%entity-group-value style 296)))))
+
 (defun %multileader-groups (host points text &key command)
   "The groups of a MULTILEADER of the current style through POINTS, the arrowhead first and the landing last, with TEXT.
 COMMAND: as MLEADER makes it, not AddMLeader."
@@ -187,13 +196,18 @@ COMMAND: as MLEADER makes it, not AddMLeader."
          (none (list 0.0d0 0.0d0 0.0d0)))
     (labels ((own (code default) (let ((value (%group style code))) (if (null value) default value)))
              (real (code default) (%num (own code default))))
-      (let* ((scale (let ((scale (real 142 1.0d0))) (if (plusp scale) scale 1.0d0)))
+      (let* ((current (and (%annotative-leader-style-p host handle) (%current-annotation-scale host)))
+             (own-scale (let ((scale (real 142 1.0d0))) (if (plusp scale) scale 1.0d0)))
+             ;; BricsCAD V26, probe-annotative-objects-5.lsp: at the annotation scale MLEADER keeps the height of the
+             ;; text, AddMLeader the length of the landing
+             (scale (if current (* 1.0d0 (%scale-units host current)) own-scale))
+             (text-scale (if (and current command) 1 scale)) (landing-scale (if (and current (not command)) 1 scale))
              (arrow (real 44 4.0d0)) (height (real 45 4.0d0)) (gap (real 42 2.0d0)) (dog (real 43 8.0d0))
              (data
                (append
                 (%entity-head host "MULTILEADER" "AcDbMLeader")
                 (list (cons 270 2) (cons 300 "CONTEXT_DATA{") (cons 40 scale) (cons 10 (copy-list none))
-                      (cons 41 (* scale height)) (cons 140 (* scale arrow)) (cons 145 (* scale gap))
+                      (cons 41 (* text-scale height)) (cons 140 (* scale arrow)) (cons 145 (* scale gap))
                       (cons 174 (own 174 1)) (cons 175 (own 178 1)) (cons 176 (if justified 2 0)) (cons 177 0)
                       (cons 290 1) (cons 304 "") (cons 11 (list 0.0d0 0.0d0 1.0d0)) (cons 12 (copy-list none))
                       (cons 13 (list 1.0d0 0.0d0 0.0d0)) (cons 42 0.0d0) (cons 43 0.0d0) (cons 44 0.0d0) (cons 45 1.0d0)
@@ -203,7 +217,7 @@ COMMAND: as MLEADER makes it, not AddMLeader."
                       (cons 142 0.0d0) (cons 143 0.0d0) (cons 294 0) (cons 295 0) (cons 296 0)
                       (cons 110 (copy-list none)) (cons 111 (list 1.0d0 0.0d0 0.0d0)) (cons 112 (list 0.0d0 1.0d0 0.0d0))
                       (cons 297 0) (cons 302 "LEADER{") (cons 290 1) (cons 291 1) (cons 10 (copy-list landing))
-                      (cons 11 (list (if rightward 1.0d0 -1.0d0) 0.0d0 0.0d0)) (cons 90 0) (cons 40 (* scale dog))
+                      (cons 11 (list (if rightward 1.0d0 -1.0d0) 0.0d0 0.0d0)) (cons 90 0) (cons 40 (* landing-scale dog))
                       (cons 304 "LEADER_LINE{"))
                 (loop for point in (butlast points) collect (cons 10 (copy-list point)))
                 (list (cons 91 0) (cons 170 (own 173 1)) (cons 92 (own 91 -1056964608)) (cons 171 (own 92 -2))
@@ -218,7 +232,7 @@ COMMAND: as MLEADER makes it, not AddMLeader."
                 (list (cons 173 (own 174 1)) (cons 95 (own 178 1)) (cons 174 (own 175 1)) (cons 175 0)
                       (cons 92 (own 93 -1056964608)) (cons 292 (own 292 0)) (cons 93 (own 94 -1056964608))
                       (cons 10 (list 1.0d0 1.0d0 1.0d0)) (cons 43 0.0d0) (cons 176 0) (cons 293 0) (cons 294 0)
-                      (cons 178 0) (cons 179 1) (cons 45 scale) (cons 271 (own 271 0)) (cons 272 (own 272 9))
+                      (cons 178 0) (cons 179 1) (cons 45 own-scale) (cons 271 (own 271 0)) (cons 272 (own 272 9))
                       (cons 273 (own 273 9)) (cons 295 0)))))
         (setf data (%with-leader-text data text))
         (if command (%own-value data (getf *own-values* :justified)) data)))))
@@ -467,7 +481,10 @@ through more than two points is straight here."
 
 (define-entity-property "TextString" (:multileader)
   :get (%al-string (%part-group data :context 304 ""))
-  :put (%with-leader-text data (%string-value value name)))
+  :put (let* ((new (%with-leader-text data (%string-value value name)))
+              (shown (%shown-context (%annotation-contexts host data) (%current-annotation-scale host))))
+         (when shown (%put-context host shown new))
+         new))
 
 (define-entity-property "StyleName" (:multileader)
   :get (%al-string (%leader-style-name host (%part-group data :entity 340))))

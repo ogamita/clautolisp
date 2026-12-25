@@ -593,5 +593,10 @@ block or adds a loop to a hatch, or NIL."
                      (when dimension-p
                        (funcall '%annotate-new-entity host
                                 (cador-find-entity-by-handle host (ename->handle made method host))))
+                     ;; AddText keeps the height that is given, though it gets the scale: probe-annotative-objects-4.lsp
+                     (when (member method '("AddText" "AddMText" "AddMLeader") :test #'string=)
+                       (funcall '%annotate-new-entity host
+                                (cador-find-entity-by-handle host (ename->handle made method host))
+                                (string= method "AddText")))
                      (%of-current-material host (host-vlax-ename->vla-object host made)))))))
         (%hatch-method host object name))))
