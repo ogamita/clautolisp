@@ -107,20 +107,22 @@ cascade-from-handles hypothesis was wrong): BricsCAD now reports ONLY
 and the file does not open. (A follow-up investigation 2026-12-25 DISPROVED the
 first guess that this was an encoding mismatch: the vendored AutoCAD 2022 and
 BricsCAD V26 fixtures both emit UTF-8 content with $DWGCODEPAGE = ANSI_1252, just
-like our template, and load fine -- so encoding is not it.) The real remaining
-cause is DEGENERATE paper-space plot settings: the Presentation1/Presentation2
-layouts' AcDbPlotSettings have an empty media name (group 4) and zero margins,
-which a strict ODA reader rejects at the empty group-6 value (line ~2176). It is
-tracked separately as [[template-dxf-degenerate-paperspace-plotsettings]] -- its
-own concern (a template-generation defect for paper-space layouts), not a
-continuation of the handle-seed fix.
+like our template, and load fine -- so encoding is not it.) The remaining
+cause is NOT yet identified (several guesses -- encoding, then degenerate
+paper-space plot settings -- were disproven): BricsCAD's ODA still warns
+"premature EOF" at the first OBJECTS-section AcDbPlotSettings (line ~2176), and
+headless -B cannot establish whether the template truly fails to load. It is
+tracked separately as [[template-dxf-premature-eof-in-strict-readers]] -- its own
+concern, pending interactive-GUI ground truth, not a continuation of the
+handle-seed fix.
 
 * References
 
 - [[deferred-dxf-header-group-codes]] (closed 2026-12-25; this was found during
   its BricsCAD validation).
-- [[template-dxf-degenerate-paperspace-plotsettings]] (the remaining load
-  blocker, split out here; encoding was ruled out).
+- [[template-dxf-premature-eof-in-strict-readers]] (the remaining load
+  blocker, split out here; encoding and plot-settings guesses both ruled out,
+  root cause still open).
 - The handle allocator / seed: =allocate-handle= in
   =clautolisp/drawing/source/= (the writer's DXF-ENSURE-WRITE-HANDLES path).
 - [[cadgui-release-3.0-epic]], [[deferred-dwg-roundtrip-fidelity]] (template

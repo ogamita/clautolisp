@@ -1,0 +1,109 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Bundled template DXF: BricsCAD ODA reports "premature EOF" at the OBJECTS/plot-settings region -- root cause UNIDENTIFIED
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-25
+
+* Symptom
+
+Opening the bundled empty-drawing template (or any drawing derived from it) in
+BricsCAD V26 headless (startup-arg DXF + a -B script), the ODA toolkit prints
+
+  ODA warning: Erreur de syntaxe ou fin de fichier prematuree a la ligne/au
+  decalage NNNN
+
+where NNNN lands in the first AcDbPlotSettings of the OBJECTS section (2176 in
+the shipped template; the line number shifts with any content added earlier --
+2178 after the handle-seed fix's +2 lines, 2198 with a LINE added to
+modelspace -- so it is a stable LOGICAL position, the Presentation1 layout's
+plot settings). The -B script writes NO output in this case.
+
+This is the SECOND, independent blocker left after the handle-seed fix
+([[template-dxf-handseed-below-used-handles]], closed 2.5.298, which really did
+remove the duplicate-handle errors).
+
+* Root cause: UNIDENTIFIED (four hypotheses disproven)
+
+This ticket has had three successive WRONG cause guesses. Recording them so
+nobody re-runs them:
+
+1. CASCADE FROM THE HANDLE SEED -- wrong. The duplicate-handle errors cleared
+   with the seed fix; this warning persisted unchanged.
+2. ENCODING (UTF-8 content vs $DWGCODEPAGE ANSI_1252) -- wrong. The vendored
+   AutoCAD 2022 and BricsCAD V26 fixtures BOTH declare ANSI_1252 and carry raw
+   non-ASCII UTF-8 bytes (valid UTF-8, zero \U+ escapes), exactly like our
+   template, and BricsCAD reads them. UTF-8 + ANSI_1252 is the de facto R2018
+   convention.
+3. DEGENERATE PAPER-SPACE PLOT SETTINGS -- wrong. The paper-space layouts
+   (Presentation1/2) carry empty media name (group 4), zero margins (40..49),
+   zero paper dims (44/45). I populated all of those (group 4 =
+   ISO_A4_(210.00_x_297.00_MM), margins 7.5/20.0, paper 210.0/297.0) in both
+   blocks and re-tested: BricsCAD gives the SAME warning at the same logical
+   line. Also, default-objects.lisp (the live make-cador construction path) has
+   the IDENTICAL pattern -- Model populated (ANSI_A), paper-space Layout1
+   degenerate -- so make-cador output carries the same plot settings as the
+   template; degeneracy cannot single out the template.
+4. EMPTY MODELSPACE (the -B script not running because the drawing has no
+   entities) -- wrong. Adding a LINE to modelspace does not make the script run;
+   the warning just shifts to line 2198.
+
+Also confirmed NOT the cause: duplicate defining handles (a proper pair-walk
+finds none), and handle numbering (a full writer rewrite that regenerates every
+handle fails identically).
+
+* The real blocker: no headless ground truth
+
+Every test above used BricsCAD headless with a startup DXF + -B script, and
+inferred "failed to load" from "the -B script produced no output". That
+inference is UNSOUND:
+
+- An ODA "premature EOF" is a WARNING, not necessarily a fatal load error --
+  BricsCAD may load the drawing (fully or partially) and still warn.
+- When a file fails to open, BricsCAD may fall back to a BLANK new drawing, and
+  a -B script then reports that blank drawing's DEFAULTS -- indistinguishable,
+  from the script's output, from our file having loaded. (This also casts doubt
+  on [[deferred-dxf-header-group-codes]]'s closure, which read header vars back
+  via the same headless -B method; those values -- CLAYER=0, CECOLOR=BYLAYER,
+  DIMSTYLE=ISO-25, ... -- are equally consistent with a blank metric fallback.
+  The code fix there is probably sound; its VALIDATION should be re-confirmed
+  interactively, not treated as settled.)
+- A modal recover/prompt on open can block -B entirely under batch, which also
+  yields "no output" without meaning the geometry is lost.
+
+So the symptom itself -- "the template fails to load" -- is not even CONFIRMED.
+Resolving this needs a method that distinguishes loaded-with-warning from
+aborted from blank-fallback, which headless -B cannot.
+
+* Next step (needs interactive GUI, pjb's domain)
+
+1. Open the bundled template in the BricsCAD V26 GUI on thalassa (interactive,
+   not batch -B) and observe GROUND TRUTH: does the drawing open? Is the
+   premature-EOF a blocking error or a benign warning? Does AUDIT report/repair
+   anything? Does the Presentation1 layout tab exist with its geometry?
+   (See the BricsCAD-GUI-on-thalassa reference note.)
+2. Only once "loads vs does-not" is established interactively: if it genuinely
+   fails, bisect the OBJECTS section (remove objects until it loads) to find the
+   offending record; if it is a benign warning, this ticket closes as
+   not-a-defect and the earlier "template fails to load" statements (here and in
+   the handle-seed ticket) are corrected.
+3. Re-confirm [[deferred-dxf-header-group-codes]] interactively while at the GUI.
+
+* Repro
+
+- Open clautolisp/drawing/template/empty-drawing.dxf in BricsCAD V26.
+- Headless: "$BRX" empty-drawing.dxf -B script.scr -> ODA premature-EOF warning
+  at the Presentation1 AcDbPlotSettings; -B writes nothing.
+
+* References
+
+- [[template-dxf-handseed-below-used-handles]] (closed 2026-12-25; first blocker).
+- [[deferred-dxf-header-group-codes]] (closed 2026-12-25; its headless validation
+  shares the ground-truth weakness noted above -- re-confirm interactively).
+- Vendor fixtures: clautolisp/drawing/tests/fixtures/vendor-dxf/{autocad-2022-windows,bricscad-v26-macos}.dxf.
+- Fresh paper-space layout generator (NOT the cause, but where such layouts are
+  built): %new-paper-layout-body in clautolisp/cador/source/command-layout.lisp;
+  default-objects.lisp ACAD_LAYOUT entries.
+- [[cadgui-release-3.0-epic]], [[deferred-dwg-roundtrip-fidelity]].
