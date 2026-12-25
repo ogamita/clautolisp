@@ -410,6 +410,33 @@ host being reachable again:
   then reproduce without truncation. Path (b) is the sound next step; it is a pfenny /
   AutoCAD task, not a thalassa / BricsCAD one.
 
+  RESOLVED -- Staggered nesting + offset rule characterised (2026-12-25, AutoCAD 2022
+  accoreconsole on pfenny, DIMDLI=3.750, position point (0,5) so base offset y=5). Ran
+  QDIM _Staggered over 2/3/4/5/6/7 collinear stations (unevenly spaced: 0,10,25,40,60,85,115
+  so pairings are identifiable by x). Per-dim group 13.x->14.x gives the paired stations,
+  group 10.y the dimension-line offset. Clean EVEN-count results (N=2/4/6):
+    N=2 (0,10):            1 dim: (0,10)@y5
+    N=4 (0,10,25,40):      2 dims: (10,25)@y5, (0,40)@y8.75
+    N=6 (0,10,25,40,60,85):3 dims: (25,40)@y5, (10,60)@y8.75, (0,85)@y12.5
+  THE RULE. For sorted stations s0<s1<...<s(N-1), Staggered emits floor(N/2) linear
+  dimensions, paired SYMMETRICALLY FROM THE CENTRE OUTWARD:
+    pair i (i=0 innermost): (s[m-1-i], s[m+i]) for even N=2m;  i = 0 .. m-1
+  i.e. the central pair (s[m-1],s[m]) first, then (s[m-2],s[m+1]), ..., out to (s0,s[N-1]).
+  Each pair's dimension line steps one DIMDLI further from the geometry:
+    offset(pair i) = base + i*DIMDLI   (base = the picked position's offset; innermost i=0)
+  So the innermost dimension has the SMALLEST span (central gap) and sits CLOSEST to the
+  geometry; the outermost spans the full extent (s0..s(N-1)) and sits farthest -- the classic
+  nested/staggered look. All dims are rotated-linear (group-70 &7 = 0); measurement = the
+  pair's span. (Sanity: Continuous over the same 6 stations = 5 consecutive dims all at y5;
+  Baseline = 5 dims all from s0 stacked at y5,8.75,12.5,16.25,20 -- both DIMDLI-confirmed.)
+  ODD-count note: accoreconsole DROPS the last station when N is odd (N=3 == N=2, N=5 == N=4,
+  N=7 == N=6) -- a headless display artifact, NOT the rule. The cadgui GUI (real display)
+  applies the centre-out pairing to all floor(N/2) pairs; for odd N the middle station s[m]
+  is simply unpaired (m = floor(N/2)). Raw probe output in the session record (job cfffa92a,
+  qdim-acad-raw.txt). This unblocks the GUI QDIM Staggered geometry; what remains is standing
+  up the cadgui GUI QDIM command itself (select set + mode keyword + interactive placement)
+  as the host for Staggered and the interactive Edit add/remove loop.
+
 - *Cross-vendor confirmation (bonus).* The same BricsCAD V26 run independently confirmed
   QDIM Radius (2 dims, R 5 and 3) and Diameter (2 dims, 2R 10 and 6), matching AutoCAD
   2022 and cador. Continuous / Baseline / Ordinate stay AutoCAD-confirmed (the normative

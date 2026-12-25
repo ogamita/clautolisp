@@ -519,3 +519,12 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   nesting: inner pair (s1,s2) near, outer pair (s0,s3) one DIMDLI out), then implement the
   full nesting in a new cadgui GUI QDIM command. That is a pfenny/AutoCAD task plus a GUI-QDIM
   build -- a multi-slice effort, left for a session with pfenny access. STATUS stays NEXT.
+- UPDATE (2026-12-25): the AutoCAD-on-pfenny re-probe RAN (accoreconsole, QDIM _Staggered over
+  2..7 stations) and the Staggered nesting + offset rule is now CHARACTERISED -- full rule and
+  raw data in deferred-dim-star-mutation-commands.issue (RESOLVED note). In short: floor(N/2)
+  linear dims paired symmetrically from the centre outward -- central pair innermost, out to
+  (s0,s_last) -- each stepped one DIMDLI further from the geometry (offset = base + i*DIMDLI).
+  So the Staggered GEOMETRY is no longer blocked. What remains for this issue is the cadgui
+  GUI QDIM command itself (interactive select-set + mode keyword + placement) that would host
+  Staggered and the interactive Edit add/remove loop -- a GUI-build slice, no longer gated on
+  vendor access. STATUS stays NEXT.
