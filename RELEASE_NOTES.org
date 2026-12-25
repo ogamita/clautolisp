@@ -453,6 +453,12 @@ refactors with no user-visible effect do not require an entry.
   picking an ellipse drew nothing. Ellipse-in-Ttt and ellipse-plus-ellipse Ttr remain
   deferred, as do old-style (VERTEX-run) POLYLINE spans. Part of Phase 3 (2D parity) of
   the cadgui release-3.0 epic (deferred-cadgui-circle-tangent-curved).
+- *CIRCLE Ttr / Ttt tangent to an old-style POLYLINE* (2.5.278). The tangent-circle
+  constructions now accept an old-style (VERTEX-run) POLYLINE as well as an LWPOLYLINE:
+  the span nearest the pick is used (a bulged span tangent along its arc sweep, a straight
+  span along its line), the VERTEX run walked through the host. Previously only LWPOLYLINE
+  was recognised. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  (deferred-cadgui-circle-tangent-curved).
 - *Automatic dimension style-override capture* (2.5.272). A dimension drawn while a DIM*
   variable differs from the value stored in its current (Saved) dimension style now records
   that difference as a per-dimension override automatically -- the ACAD DSTYLE XData AutoCAD

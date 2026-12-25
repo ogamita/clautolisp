@@ -105,13 +105,32 @@ ELLIPSE entity command); cador 116472 pass, 0 fail. RELEASE_NOTES updated; no sp
 CIRCLE Command Entry does not enumerate the tangent objects, as with the 2.5.157/208/250
 increments).
 
+* Progress -- old-style (VERTEX-run) POLYLINE spans (clautolisp 2.5.278, 2026-12-25)
+
+=command-tangent.lisp=: =%tangent-target= now takes the host and accepts an old-style
+POLYLINE as well as an LWPOLYLINE. The span-nearest-the-pick reduction is shared by both
+paths (=%spans-tangent-target=, factored out of =%lwpolyline-tangent-target=): a bulged
+span -> an :ARC target (sweep-constrained), a straight span -> a :LINE target. The new
+=%polyline-tangent-spans host entity= walks the VERTEX run through the host
+(=%entity-subentity-handles= + =cador-find-entity-by-handle=, as =%iw-polyline-curves-of=
+does), reading each on-curve VERTEX's point (group 10) and bulge (group 42) and skipping
+spline-frame control points (VERTEX group-70 bit 16); planar (X Y), since the solver is 2D.
+The single =%tangent-target= call site and the two existing test call sites were threaded
+with the host. Two cador tests: tangent-target-old-polyline-bulged-span-reduces-to-an-arc
+(the host-walk reduction, a quarter-arc span) and
+command-circle-ttr-tangent-to-an-old-style-polyline-span (end to end through
+=CLAL-CIRCLE-TTR=). cador 116496 pass, 0 fail. RELEASE_NOTES updated; no spec change (the
+CIRCLE Command Entry does not enumerate the tangent objects, as with the
+2.5.157/208/250/271 increments).
+
 * Remaining (keeps this issue open)
 
 - ELLIPSE in Ttt, and ellipse+ellipse Ttr -- both return NIL today. Ttt with an ellipse is a
   multi-parameter numerical problem (the Apollonius linearisation does not apply); two ellipses
   in Ttr is a two-parameter solve. Deferred as the harder conic cases.
-- Old-style (VERTEX-run) POLYLINE spans -- =%tangent-target= has no host to walk the VERTEX
-  subentities today, so only LWPOLYLINE is handled.
+- Old-style (VERTEX-run) 3D POLYLINE and spline/curve-fit vertices -- the 2.5.278 increment
+  takes each VERTEX's (X Y) (the solver is 2D) and handles straight + bulge spans; a genuine
+  3D polyline is reduced in the XY plane and fit/spline frame vertices are skipped, not traced.
 - Clipping a straight span's tangent to the FINITE segment (it is treated as an infinite
   line now, as a standalone LINE is); whether the vendors clip is part of the pick-side
   probe below.

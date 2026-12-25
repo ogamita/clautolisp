@@ -83,14 +83,14 @@ for a bulged span. Used to pick the span the user selected."
                        (sqrt (+ (expt (- px bx) 2) (expt (- py by) 2)))))))
           (%point-segment-distance (list px py) (list ax ay) (list bx by))))))
 
-(defun %lwpolyline-tangent-target (entity px py)
-  "The LWPOLYLINE span nearest the pick (PX PY) reduced to a tangency target: an :ARC
-target (sweep-constrained) for a bulged span, else a :LINE target (its infinite line, as
-for a standalone LINE). NIL when the polyline has no span."
-  (let* ((spans (%lwpolyline-tangent-spans entity))
-         (best (when spans
-                 (first (stable-sort (copy-list spans) #'<
-                                     :key (lambda (s) (%span-distance s px py)))))))
+(defun %spans-tangent-target (spans px py)
+  "The span (AX AY BX BY BULGE) nearest the pick (PX PY) reduced to a tangency
+target: an :ARC target (sweep-constrained) for a bulged span, else a :LINE target
+(its infinite line, as for a standalone LINE). NIL when SPANS is empty. Shared by
+the LWPOLYLINE and old-style POLYLINE paths."
+  (let ((best (when spans
+                (first (stable-sort (copy-list spans) #'<
+                                    :key (lambda (s) (%span-distance s px py)))))))
     (when best
       (destructuring-bind (ax ay bx by bulge) best
         (let ((arc (%span-arc ax ay bx by bulge)))
@@ -99,13 +99,47 @@ for a standalone LINE). NIL when the polyline has no span."
                 (list :arc cx cy r sa ea px py))
               (list :line ax ay bx by px py)))))))
 
-(defun %tangent-target (entity pick)
+(defun %lwpolyline-tangent-target (entity px py)
+  "The LWPOLYLINE span nearest the pick (PX PY) reduced to a tangency target."
+  (%spans-tangent-target (%lwpolyline-tangent-spans entity) px py))
+
+(defun %polyline-tangent-spans (host entity)
+  "The spans (AX AY BX BY BULGE) of an old-style POLYLINE from its VERTEX run: each
+on-curve VERTEX contributes its point (group 10) and the bulge (group 42) of the
+span that STARTS at it, plus the closing span when the polyline is closed (group-70
+bit 1). Planar (X Y) -- the tangent solver is 2D -- and spline-frame control points
+(VERTEX group-70 bit 16) are skipped, as %iw-polyline-curves-of does."
+  (let ((flags (truncate (%num (or (%entity-group-value entity 70) 0))))
+        (verts '()))
+    (dolist (handle (%entity-subentity-handles host entity))
+      (let ((vertex (cador-find-entity-by-handle host handle)))
+        (when (and vertex (eq (entity-handle-kind vertex) :vertex)
+                   (not (logtest 16 (truncate
+                                     (%num (or (%entity-group-value vertex 70) 0))))))
+          (let ((p (%entity-group-value vertex 10)))
+            (when p
+              (push (list (%num (first p)) (%num (second p))
+                          (%num (or (%entity-group-value vertex 42) 0)))
+                    verts))))))
+    (setf verts (nreverse verts))
+    (let* ((closed (logtest 1 flags))
+           (seq (if (and closed (cdr verts)) (append verts (list (first verts))) verts)))
+      (loop for (a b) on seq
+            while b
+            collect (list (first a) (second a) (first b) (second b) (third a))))))
+
+(defun %polyline-tangent-target (host entity px py)
+  "The old-style POLYLINE span nearest the pick (PX PY) reduced to a tangency target."
+  (%spans-tangent-target (%polyline-tangent-spans host entity) px py))
+
+(defun %tangent-target (host entity pick)
   "ENTITY reduced to a tangency target carrying the PICK point (x y) that chose
 it: (:LINE AX AY BX BY PX PY) for a line (its infinite line), (:CIRCLE CX CY R PX
 PY) for a circle, or (:ARC CX CY R START END PX PY) for an arc (its underlying
-circle plus the drawn sweep START->END, CCW radians). An LWPOLYLINE reduces to the
-target of its span nearest the pick (a bulged span -> an :ARC, a straight span ->
-a :LINE). NIL for an unsupported kind."
+circle plus the drawn sweep START->END, CCW radians). An LWPOLYLINE or an
+old-style POLYLINE reduces to the target of its span nearest the pick (a bulged
+span -> an :ARC, a straight span -> a :LINE); the POLYLINE's VERTEX run is walked
+through HOST. NIL for an unsupported kind."
   (let ((data (entity-handle-data entity))
         (px (%num (first pick))) (py (%num (second pick))))
     (flet ((g (code) (cdr (assoc code data :test #'group-code-equal-p))))
@@ -136,6 +170,7 @@ a :LINE). NIL for an unsupported kind."
            (list :ellipse (float (first c) 1d0) (float (second c) 1d0)
                  mjx mjy mnx mny (float t0 1d0) (float sweep 1d0) px py)))
         (:lwpolyline (%lwpolyline-tangent-target entity px py))
+        (:polyline (%polyline-tangent-target host entity px py))
         (t nil)))))
 
 (defun %tangent-target-pick (target)
@@ -644,7 +679,7 @@ hits an unsupported object kind, yields NIL."
     (if (null p)
         (values nil tokens)
         (let ((entity (%pick-entity host (%xy p))))
-          (values (and entity (%tangent-target entity (%xy p))) tokens)))))
+          (values (and entity (%tangent-target host entity (%xy p))) tokens)))))
 
 (defun %draw-tangent-circle (host center radius)
   "Add a CIRCLE of RADIUS at CENTER (x y) on the current layer, as the engine's

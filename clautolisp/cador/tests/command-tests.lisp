@@ -4206,7 +4206,7 @@ xref tests to attach."
     (let* ((e (clautolisp.cador::cador-find-entity-by-handle
                mock (clautolisp.autolisp-runtime:autolisp-ename-value
                      (host-entlast mock))))
-           (target (clautolisp.cador::%tangent-target e '(5.0d0 0.1d0))))
+           (target (clautolisp.cador::%tangent-target mock e '(5.0d0 0.1d0))))
       (is (eq :line (first target)))
       (is (< (abs (- (nth 1 target) 0.0d0)) 1d-9))     ; span start (0,0)
       (is (< (abs (- (nth 2 target) 0.0d0)) 1d-9))
@@ -4227,13 +4227,58 @@ xref tests to attach."
                      (host-entlast mock))))
            ;; pick on the arc at 45 degrees
            (target (clautolisp.cador::%tangent-target
-                    e (list (cos (/ pi 4)) (sin (/ pi 4))))))
+                    mock e (list (cos (/ pi 4)) (sin (/ pi 4))))))
       (is (eq :arc (first target)))
       (is (< (abs (- (nth 1 target) 0.0d0)) 1d-6))      ; centre (0,0)
       (is (< (abs (- (nth 2 target) 0.0d0)) 1d-6))
       (is (< (abs (- (nth 3 target) 1.0d0)) 1d-6))      ; radius 1
       (is (< (abs (- (nth 4 target) 0.0d0)) 1d-6))      ; start angle 0
       (is (< (abs (- (nth 5 target) (/ pi 2))) 1d-6))))) ; end angle pi/2
+
+(defun %ct-old-polyline (mock verts &optional (closed 0))
+  "Build a 2D old-style (VERTEX-run) POLYLINE in MOCK from VERTS -- a list of
+(X Y BULGE) -- and return the POLYLINE entity (host-entlast skips the VERTEX /
+SEQEND subentities)."
+  (clautolisp.cador::%command-entity
+   mock (list (cons 0 "POLYLINE") (cons 8 "0") (cons 66 1)
+              (cons 10 (list 0.0d0 0.0d0 0.0d0)) (cons 70 closed)))
+  (dolist (v verts)
+    (clautolisp.cador::%command-entity
+     mock (list (cons 0 "VERTEX") (cons 8 "0")
+                (cons 10 (list (float (first v) 1d0) (float (second v) 1d0) 0.0d0))
+                (cons 42 (float (third v) 1d0)) (cons 70 0))))
+  (clautolisp.cador::%command-entity mock (list (cons 0 "SEQEND") (cons 8 "0")))
+  (clautolisp.cador::cador-find-entity-by-handle
+   mock (clautolisp.autolisp-runtime:autolisp-ename-value (host-entlast mock))))
+
+(test tangent-target-old-polyline-bulged-span-reduces-to-an-arc
+  ;; An old-style (VERTEX-run) POLYLINE whose span (1,0)->(0,1) carries bulge tan(pi/8)
+  ;; reduces to the CCW arc r1 about the origin, 0 -> pi/2 -- the VERTEX run is walked
+  ;; through the host (the LWPOLYLINE path reads the groups inline; this one does not).
+  (let* ((mock (make-cador))
+         (e (%ct-old-polyline mock (list (list 1 0 (tan (/ pi 8))) (list 0 1 0))))
+         (target (clautolisp.cador::%tangent-target
+                  mock e (list (cos (/ pi 4)) (sin (/ pi 4))))))
+    (is (eq :arc (first target)))
+    (is (< (abs (- (nth 1 target) 0.0d0)) 1d-6))      ; centre (0,0)
+    (is (< (abs (- (nth 2 target) 0.0d0)) 1d-6))
+    (is (< (abs (- (nth 3 target) 1.0d0)) 1d-6))      ; radius 1
+    (is (< (abs (- (nth 4 target) 0.0d0)) 1d-6))      ; start angle 0
+    (is (< (abs (- (nth 5 target) (/ pi 2))) 1d-6)))) ; end angle pi/2
+
+(test command-circle-ttr-tangent-to-an-old-style-polyline-span
+  ;; End to end: a radius-2 circle tangent to an old-style POLYLINE's straight span (on
+  ;; the x-axis) and a line (the y-axis) sits at (2,2), the quadrant nearest the picks.
+  (let ((mock (make-cador)))
+    (%ct-old-polyline mock (list (list 0 0 0) (list 10 0 0)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "0,10" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-circle-ttr" "5,0" "0,5" "2"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (- 2.0d0 (first c))) 1d-6))
+        (is (< (abs (- 2.0d0 (second c))) 1d-6)))
+      (is (< (abs (- 2.0d0 (%ct-group data 40))) 1d-6)))))
 
 (test command-circle-ttr-tangent-to-a-polyline-span
   ;; End to end: a radius-2 circle tangent to an LWPOLYLINE's straight span (on the x-axis)
