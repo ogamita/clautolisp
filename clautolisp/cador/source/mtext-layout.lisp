@@ -109,7 +109,8 @@
                             ;; a color, an alignment: the size is the same
                             (#\A (argument))
                             ((#\C #\c) (unless (look-code code) (argument)))
-                            (t (unless (look-code code) (error 'unknown-mtext-code))))))
+                            ;; lines under, over and through the text do not change its size
+                            (t (unless (or (look-code code) (find code "LlOoKk")) (error 'unknown-mtext-code))))))
                    (t (push char characters)))))
       (end-line)
       (nreverse lines))))

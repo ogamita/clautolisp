@@ -268,7 +268,7 @@ ObjectName."
     ("AcDbRegion" . 28) ("AcDbShape" . 29) ("AcDbSolid" . 30) ("AcDbSpline" . 31)
     ("AcDbText" . 32) ("AcDbFcf" . 33) ("AcDbTrace" . 34) ("AcDbViewport" . 35)
     ("AcDbXline" . 36) ("AcDbMInsertBlock" . 38) ("AcDbPolyFaceMesh" . 39) ("AcDbMline" . 40)
-    ("AcDb3PointAngularDimension" . 41))
+    ("AcDb3PointAngularDimension" . 41) ("AcDbMLeader" . 48))
   "ObjectName -> EntityType, the AcEntityName enumeration.")
 
 (define-entity-property "EntityType" (:graphical)

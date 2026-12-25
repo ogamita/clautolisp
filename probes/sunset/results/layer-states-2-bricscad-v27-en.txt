@@ -1,0 +1,349 @@
+product "BricsCAD" "27.0 BricsCAD"
+at first layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+stored S1
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 2047)
+   (301 . "")
+   (290 . 0)
+   (302 . "LB")
+   (330 "0")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 "LB")
+   (90 . 9)
+   (62 . 148)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_148")
+   (92 . -1038994346)
+   (440 . 0)
+   (330 "LA")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 "Continuous")
+   (1 . "Color_1")
+   (440 . 33554559)
+   (330 "LC")
+   (90 . 14)
+   (62 . 5)
+   (370 . 50)
+   (331 "Continuous")
+   (1 . "Color_5")
+   (440 . 0)
+other layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 4 6 "Continuous" 9 0 NIL NIL)
+   ("LC" 0 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+restore S3, mask 0 => T
+S3 layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+0
+restore S2, mask 1 => T
+S2 layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+restore S1 => T
+LB
+restore S1 1 => T
+restore S1 nil => T
+restore S1 nil nil => T
+restore S1 nil nil 1 => T
+after layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 -2 "Continuous" -3 1 NIL NIL)
+restore S1 1 nil => T
+S1 1 nil layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 4 6 "Continuous" 9 0 NIL NIL)
+   ("LC" 0 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+restore S1 2 nil => T
+S1 2 nil layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 4 6 "Continuous" 9 0 NIL NIL)
+   ("LC" 1 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+names => ("S1" "S2" "S3")
+names T T => ("S1" "S2" "S3")
+names nil nil => ("S1" "S2" "S3")
+last => "S1"
+layers => ("0" "LB" "LA" "LC")
+layers NONE => nil
+ls-save A1 21 nil => T
+mask A1 => 21
+stored A1
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 21)
+   (301 . "")
+   (290 . 0)
+   (302 . "LB")
+   (330 "0")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 "LB")
+   (90 . 8)
+   (62 . 148)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_148")
+   (92 . -1038994346)
+   (440 . 0)
+   (330 "LA")
+   (90 . 4)
+   (62 . 6)
+   (370 . 9)
+   (331 "Continuous")
+   (1 . "Color_6")
+   (440 . 33554559)
+   (330 "LC")
+   (90 . 10)
+   (62 . 5)
+   (370 . 50)
+   (331 "Continuous")
+   (1 . "Color_5")
+   (440 . 0)
+   (330 "LD")
+   (90 . 8)
+   (62 . 2)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_2")
+   (440 . 0)
+ls-save A2 nil nil => T
+ls-save A3 => ERROR too few / too many arguments at [LAYERSTATE-SAVE]
+ls-save A4 255 => ERROR too few / too many arguments at [LAYERSTATE-SAVE]
+ls-save A1 again 255 => T
+mask A1 => 255
+ls-has => (T NIL)
+ls-restore S1 nil => T
+ls-restored layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+last => "S1"
+ls-restore S1 nil 1 => T
+ls-restored 1 layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 -2 "Continuous" -3 1 NIL NIL)
+ls-restore S1 nil 2 => T
+ls-restored 2 layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LB" 0 -148 "Continuous" -3 1 1193046 NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 1 2 "Continuous" -3 1 NIL NIL)
+ls-restore NONE => nil
+ls-remove => ERROR too few / too many arguments at [LAYERSTATE-REMOVELAYERS]
+layers => ("0" "LB" "LA" "LC")
+ls-remove none => ERROR bad argument type <\"QQ\"> ; expected <LIST> at [layerstate-removelayers]
+ls-remove list => T
+layers S2 => ("0" "LC")
+ls-rename => T
+ls-rename there => nil
+ls-rename none => nil
+last => "S1"
+rename the last => T
+last => "S9"
+ls-export => T
+file
+   |  0
+   |LAYERSTATEDICTIONARY
+   |  0
+   |LAYERSTATE
+   |  1
+   |S9
+   | 91
+   |    67583
+   |301
+   |one, two
+   |290
+   |     0
+   |302
+   |LB
+   |  8
+   |0
+   | 90
+   |        8
+   | 62
+   |     7
+   |370
+   |    -3
+   |  6
+   |Continuous
+   |  2
+   |Color_7
+   |440
+   |        0
+   |  8
+   |LB
+   | 90
+   |        9
+   | 62
+   |   148
+   |370
+   |    -3
+   |  6
+   |Continuous
+   |  2
+   |Color_148
+   | 92
+   |-1038994346
+   |440
+   |        0
+   |  8
+   |LA
+   | 90
+   |        8
+   | 62
+   |     1
+   |370
+   |    25
+   |  6
+   |Continuous
+   |  2
+   |Color_1
+   |440
+   | 33554559
+   |  8
+   |LC
+   | 90
+   |       14
+   | 62
+   |     5
+   |370
+   |    50
+   |  6
+   |Continuous
+   |  2
+   |Color_5
+   |440
+   |        0
+ls-export NONE => nil
+ls-delete => T
+ls-delete none => nil
+last => nil
+ls-import => T
+names => ("S2" "S3" "B1" "A2" "S9")
+stored S9
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 67583)
+   (301 . "one, two")
+   (290 . 0)
+   (302 . "LB")
+   (330 "0")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 "LB")
+   (90 . 9)
+   (62 . 148)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_148")
+   (92 . -1038994346)
+   (440 . 0)
+   (330 "LA")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 "Continuous")
+   (1 . "Color_1")
+   (440 . 33554559)
+   (330 "LC")
+   (90 . 14)
+   (62 . 5)
+   (370 . 50)
+   (331 "Continuous")
+   (1 . "Color_5")
+   (440 . 0)
+ls-import again => T
+ls-import no file => ERROR bad argument type <\"QQ\"> ; expected <LIST> at [layerstate-removelayers]
+ls-has, a number => ERROR bad argument type <1> ; expected <STRING> at [layerstate-has]
+ls-has, no argument => ERROR too few / too many arguments at [LAYERSTATE-HAS]
+ls-list, an argument => ERROR too few / too many arguments at [VL-LAYERSTATES-LIST]
+(VIEWPORT "<VIEWPORT>")
+save V1 255 vp => T
+stored V1
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 255)
+   (301 . "")
+   (290 . 1)
+   (302 . "LB")
+   (330 "0")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 "LB")
+   (90 . 9)
+   (62 . 148)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_148")
+   (92 . -1038994346)
+   (440 . 0)
+   (330 "LA")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 "Continuous")
+   (1 . "Color_1")
+   (440 . 33554559)
+   (330 "LD")
+   (90 . 8)
+   (62 . 2)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_2")
+   (440 . 0)
+   (330 "LC")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 "Continuous")
+   (1 . "Color_7")
+   (440 . 0)
+restore V1 vp => T
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))
