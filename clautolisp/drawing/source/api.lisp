@@ -315,10 +315,27 @@ is a host-layer concern."
 
 ;;; --- Handle allocation ------------------------------------------
 
-(defun allocate-handle (drawing)
-  "Return the next integer handle for DRAWING and bump its seed."
+(defvar *handle-source* nil
+  "NIL, or a function that gives a handle to what is made, for a command that runs again and makes the
+same things: of the groups of an entity, or NIL for something else, it returns NIL for a new handle,
+or (values INTEGER ENTITY-HANDLE), the second one being the object to use again or NIL.")
+
+(defvar *handle-log* nil
+  "NIL, or a cons whose CDR collects, last one first, (INTEGER . ENTITY-P) for each handle given.")
+
+(defun %note-handle (integer entity-p)
+  (when *handle-log* (push (cons integer entity-p) (cdr *handle-log*)))
+  integer)
+
+(defun %next-handle (drawing)
   (prog1 (drawing-handle-seed drawing)
     (incf (drawing-handle-seed drawing))))
+
+(defun allocate-handle (drawing)
+  "Return the next integer handle for DRAWING and bump its seed."
+  (%note-handle (or (and *handle-source* (values (funcall *handle-source* nil)))
+                    (%next-handle drawing))
+                nil))
 
 ;;; --- Entity mutation --------------------------------------------
 
@@ -368,12 +385,16 @@ carry a (0 . \"TYPE\") marker. Any caller-supplied -1 / 5 pairs are
 stripped; (5 . hex) is injected. The drawing's seed is kept strictly
 greater than every used handle. OBJECT-P marks an object read from an
 OBJECTS section. Returns the new ENTITY-HANDLE."
-  (let* ((kind (%entity-kind-from-data dxf))
-         (int  (if handle (handle->integer handle) (allocate-handle drawing)))
+  (let* ((kind (%entity-kind-from-data dxf)) (again nil)
+         (int  (cond (handle (handle->integer handle))
+                     (t (multiple-value-bind (integer object) (and *handle-source* (funcall *handle-source* dxf))
+                          (setf again object)
+                          (%note-handle (or integer (%next-handle drawing)) t)))))
          (key  (format nil "~X" int))
          (data (cons (cons 5 key) (%strip-codes dxf '(-1 5))))
          (entity (make-entity-handle :id key :kind kind :data data :block block
                                      :object-p object-p)))
+    (when again (%assign-entity again entity) (setf entity again))
     (when (>= int (drawing-handle-seed drawing))
       (setf (drawing-handle-seed drawing) (1+ int)))
     (setf (gethash key (drawing-entities drawing)) entity)

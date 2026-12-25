@@ -1,0 +1,51 @@
+product "BricsCAD" "25.0 BricsCAD"
+? ERASE, the selection open
+ERASE, the selection open => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? ERASE, a set, the selection open
+ERASE, a set, the selection open => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? ERASE, closed later
+ERASE, closed later => (0 ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) NIL)
+? MOVE, the second point left
+MOVE, the second point left => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? COPY Multiple, open
+COPY Multiple, open => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 2) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 2)
+? MIRROR, the answer left
+MIRROR, the answer left => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? CHPROP, a property given
+CHPROP, a property given => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? CHPROP, given and closed
+CHPROP, given and closed => (0 (("LINE" 3 NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" 3 NIL ((0.0 0.0) (10.0 0.0))) 1)
+? CHANGE, a property given
+CHANGE, a property given => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? PEDIT, a width given
+PEDIT, a width given => (1 (("LWPOLYLINE" NIL 2.0 ((0.0 0.0) (5.0 5.0) (10.0 0.0))) 1) ("LWPOLYLINE" NIL 2.0 ((0.0 0.0) (5.0 5.0) (10.0 0.0))) 1)
+? PEDIT, closed
+PEDIT, closed => (1 1)
+? OFFSET, one made
+OFFSET, one made => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 2) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 2)
+? MATCHPROP, one done
+MATCHPROP, one done => (1 (("LINE" 3 NIL ((0.0 0.0) (10.0 0.0))) 2) ("LINE" 3 NIL ((0.0 0.0) (10.0 0.0))) 2)
+? SCALE, the factor left
+SCALE, the factor left => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? BREAK, the second point left
+BREAK, the second point left => (1 (("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1) ("LINE" NIL NIL ((0.0 0.0) (10.0 0.0))) 1)
+? -LAYER, one made
+-LAYER, one made => (1 1 1)
+? -LAYER, one made current
+-LAYER, one made current => (1 "OCC" "OCC" 1)
+? LINE, cancelled
+LINE, cancelled => (1 (("LINE" NIL NIL ((1.0 0.0) (2.0 0.0))) 2) ("LINE" NIL NIL ((1.0 0.0) (2.0 0.0))) 2)
+? PLINE, cancelled
+PLINE, cancelled => (("LWPOLYLINE" NIL ((0.0 0.0) (1.0 0.0) (2.0 0.0))))
+? POINTs of a U after a cancelled ERASE
+POINTs of a U after a cancelled ERASE => ("LINE" 3 NIL ((0.0 0.0) (10.0 0.0)))
+? events of ERASE
+events of ERASE => (((:VLR-COMMANDWILLSTART "ERASE")) ((:VLR-OBJECTERASED 2) (:VLR-COMMANDENDED "ERASE")))
+? events of CHPROP
+events of CHPROP => (((:VLR-COMMANDWILLSTART "CHPROP")) ((:VLR-OBJECTMODIFIED 2) (:VLR-COMMANDENDED "CHPROP")))
+? events of PEDIT
+events of PEDIT => (((:VLR-COMMANDWILLSTART "PEDIT") (:VLR-OBJECTMODIFIED 2)) ((:VLR-OBJECTMODIFIED 2)) ((:VLR-OBJECTMODIFIED 2) (:VLR-COMMANDENDED "PEDIT")))
+? events of MOVE given in four calls
+events of MOVE given in four calls => (((:VLR-COMMANDWILLSTART "MOVE")) ((:VLR-OBJECTMODIFIED 2) (:VLR-COMMANDENDED "MOVE")))
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

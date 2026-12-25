@@ -88,19 +88,26 @@ property group) when absent."
         ((%command-option-p token "a" "annotative") :annotative)))
 
 (defun %take-property-changes (entities tokens)
-  "Consume 'option value' pairs until RETURN, applying each to ENTITIES."
-  (loop
-    (let ((token (first tokens)))
-      (cond ((or (null tokens) (%note-input-end token)) (return))
-            ((equal token "") (pop tokens) (return))
-            ((and (stringp token) (%property-option token) (not (%note-input-end (second tokens))) (stringp (second tokens)))
-             (let ((option (%property-option token)) (value (second tokens)))
-               (when (eq option :layer) (%ensure-layer-exists *current-command-host* value))
-               (dolist (e entities)
-                 (%apply-property e option value)
-                 (%note-entity-modified e))
-               (setf tokens (cddr tokens))))
-            (t (return)))))
+  "Consume 'option value' pairs until RETURN, then apply them to ENTITIES. Nothing changes before the
+RETURN of a command that is open (AutoCAD 2022, BricsCAD V25 and V27)."
+  (let ((changes '()))
+    (loop
+      (let ((token (first tokens)))
+        (cond ((null tokens) (return))
+              ((%note-input-end token) (return-from %take-property-changes tokens))
+              ((equal token "") (pop tokens) (return))
+              ((and (stringp token) (%property-option token))
+               (cond ((%note-input-end (second tokens)) (return-from %take-property-changes tokens))
+                     ((stringp (second tokens))
+                      (push (cons (%property-option token) (second tokens)) changes)
+                      (setf tokens (cddr tokens)))
+                     (t (return))))
+              (t (return)))))
+    (loop for (option . value) in (nreverse changes)
+          do (when (eq option :layer) (%ensure-layer-exists *current-command-host* value))
+             (dolist (entity entities)
+               (%apply-property entity option value)
+               (%note-entity-modified entity))))
   tokens)
 
 (defun %ensure-layer-exists (host name)

@@ -169,6 +169,7 @@
    (:file "drawing/source/model")
    (:file "drawing/source/conditions")
    (:file "drawing/source/api")
+   (:file "drawing/source/changes")
    (:file "drawing/source/entity-families")
    (:file "drawing/source/dictionary")
    (:file "drawing/source/insertion")

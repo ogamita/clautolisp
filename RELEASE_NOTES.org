@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.170 / alfe 2.6.170 /
-read-autolisp 2.6.170). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.171 / alfe 2.6.171 /
+read-autolisp 2.6.171). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1256,6 +1256,14 @@ longer refuse a distance at which the curve would turn back: it is cut where it 
 that there may be several new objects; the offset of a round ellipse is an ellipse. ENTMAKE of a SPLINE repeats the knots at the
 ends, writes the flags that its points have, and refuses knots that do not go with them. The vlax-curve functions work on a
 LEADER.
+
+*2.6.171*: a program can change the drawing while a command given over several calls of COMMAND is open. The command goes on, as on
+both products, after ENTMAKE, ENTMOD, ENTDEL, the ActiveX methods, a new layer or an entry of a dictionary, all of which stay; the
+new layers were lost before. The names of the entities that the open command made stay valid, and U takes back the whole command.
+Each event reaches the reactors once, and :vlr-commandCancelled tells of a command that is cancelled or left open. Under the
+BricsCAD dialects PLINE makes its polyline again when it ends, with the current properties of that moment, as BricsCAD does; the
+new warning =open-command= tells when a program sets one of them in between. ERASE, MIRROR, CHPROP and CHANGE change nothing
+before their last answer: =(command "_.ERASE" e)= without the closing "" leaves =e= in the drawing.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

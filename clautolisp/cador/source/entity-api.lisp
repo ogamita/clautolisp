@@ -1243,6 +1243,8 @@ dimension follows what cuts it."
 
 (defun %signal-entity-appended (entity &optional original)
   "Notify the reactors that ENTITY is new, a copy of ORIGINAL when given."
+  ;; an open command that goes on makes the same again
+  (when (member entity (symbol-value '*made-again*) :test #'eq) (return-from %signal-entity-appended nil))
   (when original
     (let ((ename (ignore-errors
                   (handle->ename (clautolisp.autolisp-runtime:current-evaluation-host)

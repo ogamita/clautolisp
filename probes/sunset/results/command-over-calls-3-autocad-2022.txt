@@ -1,0 +1,51 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? ERASE, the selection open
+ERASE, the selection open => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? ERASE, a set, the selection open
+ERASE, a set, the selection open => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? ERASE, closed later
+ERASE, closed later => (0 ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) nil)
+? MOVE, the second point left
+MOVE, the second point left => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? COPY Multiple, open
+COPY Multiple, open => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 2) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 2)
+? MIRROR, the answer left
+MIRROR, the answer left => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? CHPROP, a property given
+CHPROP, a property given => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? CHPROP, given and closed
+CHPROP, given and closed => (0 (("LINE" 3 nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" 3 nil ((0.0 0.0) (10.0 0.0))) 1)
+? CHANGE, a property given
+CHANGE, a property given => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? PEDIT, a width given
+PEDIT, a width given => (1 (("LWPOLYLINE" nil 2.0 ((0.0 0.0) (5.0 5.0) (10.0 0.0))) 1) ("LWPOLYLINE" nil 2.0 ((0.0 0.0) (5.0 5.0) (10.0 0.0))) 1)
+? PEDIT, closed
+PEDIT, closed => (1 1)
+? OFFSET, one made
+OFFSET, one made => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 2) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 2)
+? MATCHPROP, one done
+MATCHPROP, one done => (1 (("LINE" 3 nil ((0.0 0.0) (10.0 0.0))) 2) ("LINE" 3 nil ((0.0 0.0) (10.0 0.0))) 2)
+? SCALE, the factor left
+SCALE, the factor left => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? BREAK, the second point left
+BREAK, the second point left => (1 (("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1) ("LINE" nil nil ((0.0 0.0) (10.0 0.0))) 1)
+? -LAYER, one made
+-LAYER, one made => (1 1 1)
+? -LAYER, one made current
+-LAYER, one made current => (1 "OCC" "OCC" 1)
+? LINE, cancelled
+LINE, cancelled => (1 (("LINE" nil nil ((1.0 0.0) (2.0 0.0))) 2) ("LINE" nil nil ((1.0 0.0) (2.0 0.0))) 2)
+? PLINE, cancelled
+PLINE, cancelled => (("LWPOLYLINE" nil ((0.0 0.0) (1.0 0.0) (2.0 0.0))))
+? POINTs of a U after a cancelled ERASE
+POINTs of a U after a cancelled ERASE => ("LINE" 3 nil ((0.0 0.0) (10.0 0.0)))
+? events of ERASE
+events of ERASE => (((:VLR-commandWillStart "ERASE")) ((:VLR-objectErased 2) (:VLR-commandEnded "ERASE")))
+? events of CHPROP
+events of CHPROP => (((:VLR-commandWillStart "CHPROP")) ((:VLR-objectModified 2) (:VLR-commandEnded "CHPROP")))
+? events of PEDIT
+events of PEDIT => (((:VLR-commandWillStart "PEDIT") (:VLR-objectModified 2)) ((:VLR-objectModified 2)) ((:VLR-objectModified 2) (:VLR-commandEnded "PEDIT")))
+? events of MOVE given in four calls
+events of MOVE given in four calls => (((:VLR-commandWillStart "MOVE")) ((:VLR-objectModified 2) (:VLR-commandEnded "MOVE")))
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))
