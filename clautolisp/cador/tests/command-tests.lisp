@@ -895,6 +895,25 @@ aliases are ALIASES."
     (is (equal '("LINE") (%ct-aliased '() '("LINE" "0,0" "10,0" ""))))
     (is (equal '("CIRCLE") (%ct-aliased '() '("CIRCLE" "5,5" "2"))))))
 
+(test dimension-styles-of-a-new-metric-drawing
+  ;; AutoCAD 2022 has Standard beside ISO-25, BricsCAD V25 and V27 only ISO-25:
+  ;; probes/sunset/probe-dimension-style-records.lsp
+  (%ct-with-locale ("fr_FR.UTF-8")
+    (let ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                    (clautolisp.autolisp-runtime:current-evaluation-context))))
+      (unwind-protect
+           (loop for (dialect . styles) in '((:autocad-2022 "ISO-25" "Standard") (:bricscad-v27 "ISO-25"))
+                 do (clautolisp.autolisp-runtime:set-runtime-session-dialect
+                     session (clautolisp.autolisp-reader:find-autolisp-dialect dialect))
+                    (is (equal styles
+                               (sort (loop for name being the hash-keys
+                                             of (gethash :dimstyle (clautolisp.cador::cador-tables (make-cador)))
+                                           collect name)
+                                     #'string<))
+                        "~A" dialect))
+        (clautolisp.autolisp-runtime:set-runtime-session-dialect
+         session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))
+
 (test command-takes-no-keyboard-alias-under-autocad
   ;; GUI AutoCAD 2022 fr, its acad.pgp loaded (al-gui / al3 probes,
   ;; 2026-12-21): COMMAND of "L", "_L", "C", "REC" draws nothing, of the local

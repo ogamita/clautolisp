@@ -583,7 +583,7 @@ one of several scales. The COMMAND EXPLODE does, and leaves what is by block so.
                   (%clone-entity-with-run host part :signal nil
                                                     :block (entity-handle-block insert)))))
     (unless squeezed
-      (let ((*pending-modified-entities* '())) (%move-entity host new motion :mirror-text (or (not (and command (%bricscad-p))) (%mirror-text-p host))))
+      (let ((*pending-modified-entities* '())) (%move-entity host new motion :mirror-text (or (not command) (%mirror-text-p host))))
       (unless similar (%squeeze-text new insert)))
     (unless command (%inherit-from-insert new insert))
     (%signal-entity-appended new)

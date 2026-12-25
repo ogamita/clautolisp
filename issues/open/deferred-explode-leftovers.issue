@@ -33,7 +33,19 @@ Left, on BricsCAD:
 - MLINEs have their caps, joints and colours since 2.6.146 (=probe-dimension-variables-and-mlines.lsp=). Not measured:
   caps of several kinds at one end, joints and arcs of more than two lines, an arc at an end that is not square, linetypes in
   the style. An MLINE whose data did not fit (first probe) lost its first piece there.
-- REGION, 3DSOLID, BODY, tables, and arrays: not looked at. Not measured on V25 and V27.
+- REGION, 3DSOLID, BODY, tables, and arrays: not looked at.
+- V25 and V27 (measured on 2026-12-25, results in =probes/sunset/results=) cut a solid hatch into triangles in still another
+  order than V26, and a circle into 30 of them, not 44. After =\f= or =\F= their letters are a little wider than ours (2.58
+  for 2.503) and begin at another place.
+- V25 turns the text of an insert mirrored in y by half a turn; V27 and we do not.
 
-Left, on AutoCAD: nothing was measured; the four probes are to be run there. Until then its dialects take a whole
-selection, keep MIRRTEXT for the texts of a mirrored insert, and do the rest as BricsCAD does.
+Since 2.6.163 the AutoCAD dialects do what AutoCAD 2022 does (the same four probes, run there on 2026-12-25): only the last
+entity of a selection is exploded unless QAFLAGS has the bit 1, solid hatches stay, a leader becomes one LWPOLYLINE or SPLINE,
+the caps of MLINEs, =%%U= and =%%O= in the texts, the lines of a pattern end on the circle itself.
+
+Left, on AutoCAD:
+
+- a font of an MTEXT that is the one of its style, also in bold, gives no new style; here it gives =MtXpl_Arial=.
+- the parts of a stack with a diagonal bar are 0.006 nearer; the height of tabs.
+- one MLINE made by AddMLine kept a piece in another order.
+- =(command "_.EXPLODE" "_W" p1 p2 "")= ends the run of a probe there: not to be probed again.

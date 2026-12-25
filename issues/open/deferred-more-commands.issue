@@ -83,8 +83,8 @@ whether a command is open: =-6= gave some commands too much input for that reaso
 - ENTMAKE keeps one group of those given twice; group 43 of an MTEXT with a line spacing (73, 44) or with texts of several
   heights.
 
-Measured with =probes/sunset/probe-more-commands-8.lsp=, =-9.lsp=, =-10.lsp= and
-=probe-line-spacing-and-groups-twice.lsp= on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022, BricsCAD V25 and V27. The
+Measured with =probes/sunset/probe-more-commands-8.lsp=, =-9.lsp= and =-10.lsp= on BricsCAD V26 (macOS) only; to be run on
+AutoCAD 2022, BricsCAD V25 and V27. =probe-line-spacing-and-groups-twice.lsp= was, and since 2.6.163 all three give what we do. The
 option Name of COPYTOLAYER and the layer name given to -COPYTOLAYER stopped V26: not to be probed again.
 
 * Done in 2.6.145

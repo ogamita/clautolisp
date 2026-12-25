@@ -542,7 +542,11 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
               (when (and record style (not (assoc 340 (symbol-table-record-data record))))
                 (setf (symbol-table-record-data record)
                       (append (symbol-table-record-data record)
-                              (list (cons 340 (symbol-table-record-id style)))))))))
+                              (list (cons 340 (symbol-table-record-id style))))))
+              ;; the only one in a new metric drawing of BricsCAD; AutoCAD's has Standard too
+              ;; (probe-dimension-style-records.lsp)
+              (when (and record (funcall '%bricscad-p) (string-equal "ISO-25" (sysvar-cell-value cell)))
+                (remhash "Standard" (gethash :dimstyle (cador-tables host)))))))
         ;; which the documentation rounds to 0.0394 (V26, and the DXF files of AutoCAD 2022)
         (let ((cell (gethash "DIMALTF" table)))
           (when (and cell (eql measurement 1)) (setf (sysvar-cell-value cell) 0.03937007874016d0))))

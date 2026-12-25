@@ -237,7 +237,9 @@ LAYERSTATE-* and VL-LAYERSTATES-* are real (cador/source/layer-states.lisp),
 measured on BricsCAD V26 for macOS only (probes/sunset/probe-layer-states.lsp,
 -2.lsp, -3.lsp). What is left:
 
-  - run the three probes on AutoCAD 2022, BricsCAD V25 and V27;
+  - V25 and V27 do the same as we (2026-12-25); of AutoCAD 2022 only the first
+    85 lines were got: its LAYERSTATE-* are there, and an input by COMMAND
+    that a prompt refuses ended the run;
   - LAYERSTATE-ADDLAYERS and LAYERSTATE-COMPARE, which V26 does not have, and
     what AutoCAD does otherwise, are from its documentation; it says that
     LAYERSTATE-RESTORE gives a list of layers;

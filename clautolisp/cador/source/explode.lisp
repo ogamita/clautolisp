@@ -42,6 +42,9 @@
         when (and part (not (eq :point (entity-handle-kind part))))
           collect (let ((new (%clone-entity-with-run host part :signal nil :block (entity-handle-block entity))))
                     (%inherit-from-insert new entity)
+                    ;; on AutoCAD they lose the transparency by block
+                    (unless (%bricscad-p)
+                      (setf (entity-handle-data new) (remove '(440 . #x1000000) (entity-handle-data new) :test #'equal)))
                     (%signal-entity-appended new)
                     new)))
 
@@ -65,12 +68,28 @@
     (multiple-value-bind (knots controls)
         (%fit-spline points :start-tangent (way (first points) (second points))
                             :end-tangent (apply #'way (last points 2)))
-      (append (list (cons 0 "SPLINE") (cons 100 "AcDbSpline") (cons 210 (copy-list normal))
-                    ;; plane, and straight
-                    (cons 70 (if (cddr points) 8 24)) (cons 71 3)
-                    (cons 72 (length knots)) (cons 73 (length controls)) (cons 74 0) (cons 42 0.0d0) (cons 43 0.0d0))
-              (map 'list (lambda (knot) (cons 40 knot)) knots)
-              (mapcar (lambda (point) (cons 10 (copy-list point))) controls)))))
+      ;; AutoCAD keeps the points and the tangents
+      (let ((fit (not (%bricscad-p))))
+        (append (list (cons 0 "SPLINE") (cons 100 "AcDbSpline") (cons 210 (copy-list normal))
+                      ;; plane, and straight
+                      (cons 70 (+ (if (cddr points) 8 24) (if fit 1056 0))) (cons 71 3)
+                      (cons 72 (length knots)) (cons 73 (length controls)) (cons 74 (if fit (length points) 0))
+                      (cons 42 0.0d0) (cons 43 0.0d0))
+                (when fit
+                  (list (cons 44 0.0d0) (cons 12 (way (first points) (second points)))
+                        (cons 13 (apply #'way (last points 2)))))
+                (map 'list (lambda (knot) (cons 40 knot)) knots)
+                (mapcar (lambda (point) (cons 10 (copy-list point))) controls)
+                (when fit (mapcar (lambda (point) (cons 11 (copy-list point))) points)))))))
+
+(defun %flat-polyline (points normal)
+  "The groups of the LWPOLYLINE through the points of the world POINTS, all in a plane of NORMAL; NIL when they are not."
+  (let* ((axes (%plane-axes normal)) (places (mapcar (lambda (point) (%world->plane axes point)) points))
+         (z (third (first places))))
+    (when (every (lambda (place) (< (abs (- (third place) z)) 1d-8)) places)
+      (list* (cons 0 "LWPOLYLINE") (cons 100 "AcDbPolyline") (cons 90 (length places)) (cons 70 0) (cons 43 0.0d0) (cons 38 z)
+             (cons 39 0.0d0)
+             (append (loop for (x y) in places collect (list 10 x y)) (list (cons 210 (copy-list normal))))))))
 
 (defun %leader-under-text (host data points)
   "Where the last line of the LEADER DATA through POINTS ends under its text, when the text is over the line; or NIL."
@@ -96,11 +115,14 @@
             (push (%arrowhead-groups arrowhead tip way size normal) parts)
             (unless (member arrowhead *flat-arrowheads* :test #'string-equal)
               (setf points (cons (%v+ tip (%v* size way)) (rest points)))))))
-      (if (eql 1 (%group data 72 0))
-          (push (%spline-through points normal) parts)
-          (loop for (from to) on points while to
-                do (push (list (cons 0 "LINE") (cons 100 "AcDbLine") (cons 10 (copy-list from)) (cons 11 (copy-list to)))
-                         parts)))
+      (let ((whole (cond ((eql 1 (%group data 72 0)) (%spline-through points normal))
+                         ;; AutoCAD: one polyline
+                         ((not (%bricscad-p)) (%flat-polyline points normal)))))
+        (if whole
+            (push whole parts)
+            (loop for (from to) on points while to
+                  do (push (list (cons 0 "LINE") (cons 100 "AcDbLine") (cons 10 (copy-list from)) (cons 11 (copy-list to)))
+                           parts))))
       (mapcar (lambda (part) (cons (first part) (append own (rest part)))) (nreverse parts)))))
 
 (defun %mline-style-looks (host data)
@@ -128,27 +150,58 @@
       (list (cons 0 "ARC") (cons 100 "AcDbCircle") (cons 10 (%tidy (%world->plane axes middle))) (cons 40 radius)
             (cons 210 (%tidy (third axes))) (cons 100 "AcDbArc") (cons 50 (angle outward)) (cons 51 (angle up))))))
 
+(defun %whole-cap (row index outward part continuous)
+  "The two quarters of the cap between the lines INDEX and the one as far from the end, as AutoCAD makes them: both
+counterclockwise, the half on the side of the first line with its look at the start, that of the last at the end."
+  (let* ((other (- (length row) 1 index)) (top (nth index row)) (bottom (nth other row))
+         (middle (%v* 0.5d0 (%v+ top bottom))) (radius (%vlen (%v- top middle))) (up (%vunit (%v- top middle)))
+         (outward (%vunit (%v- outward (%v* (%dot-product outward up) up))))
+         (normal (let ((cross (%cross-product outward up))) (if (minusp (third cross)) (%v* -1.0d0 cross) cross)))
+         (axes (%plane-axes normal)))
+    (flet ((angle (way)
+             (let ((way (%world->plane axes way))) (mod (atan (second way) (first way)) (* 2 pi)))))
+      (let* ((out (angle outward))
+             ;; whether it goes from the first line to the last
+             (down-p (< (abs (- (mod (- out (angle up)) (* 2 pi)) (/ pi 2))) 1d-6)))
+        (loop for (from to look) in (if down-p
+                                        (list (list up outward index) (list outward (%v* -1.0d0 up) other))
+                                        (list (list (%v* -1.0d0 up) outward other) (list outward up other)))
+              collect (funcall continuous
+                               (funcall part look "ARC" (cons 100 "AcDbCircle") (cons 10 (%tidy (%world->plane axes middle)))
+                                        (cons 40 radius) (cons 210 (%tidy (third axes))) (cons 100 "AcDbArc")
+                                        (cons 50 (angle from)) (cons 51 (angle to)))))))))
+
 (defun %mline-parts-lines (host data)
   "The groups of what the MLINE DATA is made of: its caps and joints from the first vertex to the last, then all of the
 first line of its style, those of the next one... Half of a cap or a joint has the look of the line where it ends.
-BricsCAD V26: probes/sunset/probe-dimension-variables-and-mlines.lsp. SPEC-UNCERTAIN: caps of several kinds at one end, and
+BricsCAD and AutoCAD 2022: probes/sunset/probe-dimension-variables-and-mlines.lsp. SPEC-UNCERTAIN: caps of several kinds at one end, and
 joints between more than two lines."
   (multiple-value-bind (flags looks) (%mline-style-looks host data)
     (let* ((closed (logtest 2 (%group data 71 0))) (vertices (nth-value 1 (%mline-parts data)))
            (rows (loop for vertex in vertices
                        collect (loop for distance in (%mline-distances vertex)
                                      collect (%v+ (%3d (%group vertex 11)) (%v* distance (%3d (%group vertex 13)))))))
-           (count (length (first rows))))
+           (count (length (first rows))) (bricscad-p (%bricscad-p)))
       (labels ((part (index kind &rest groups) (list* (cons 0 kind) (append (copy-alist (nth index looks)) groups)))
                (line (index from to)
                  (part index "LINE" (cons 100 "AcDbLine") (cons 10 (copy-list from)) (cons 11 (copy-list to))))
                (middle (row index) (%v* 0.5d0 (%v+ (nth index row) (nth (- count 1 index) row))))
+               ;; AutoCAD: continuous, from the first line to the last
+               (continuous (groups)
+                 (if bricscad-p
+                     groups
+                     (let ((own (member 100 groups :key #'car)))
+                       (append (remove 6 (ldiff groups own) :key #'car) (list (cons 6 "Continuous")) own))))
                (straight (row)
-                 (loop for index in (list 0 (1- count)) collect (line index (nth index row) (middle row 0))))
+                 (loop with middle = (middle row 0) and last = (1- count)
+                       for index in (list 0 last) for end = (nth index row)
+                       collect (continuous (if (or bricscad-p (eql index 0)) (line index end middle) (line index middle end)))))
                (rounded (row index outward)
-                 (loop for index in (list index (- count 1 index))
-                       for arc = (%cap-arc (middle row index) (nth index row) outward)
-                       collect (apply #'part index "ARC" (rest arc))))
+                 (if bricscad-p
+                     (loop for index in (list index (- count 1 index))
+                           for arc = (%cap-arc (middle row index) (nth index row) outward)
+                           collect (apply #'part index "ARC" (rest arc)))
+                     (%whole-cap row index outward #'part #'continuous)))
                (cap (row outward square inner outer)
                  (append (when (logtest square flags) (straight row))
                          (when (logtest outer flags) (rounded row 0 outward))
@@ -168,7 +221,7 @@ joints between more than two lines."
                             while to collect (line index from to))))))))
 
 ;;; --- MTEXT ---------------------------------------------------------------------------------------------------------
-;;; Measured on BricsCAD V26 (macOS): probes/sunset/probe-explode-command.lsp and -2.lsp. A text goes from the ink of its
+;;; Measured on BricsCAD V25, V26, V27 and AutoCAD 2022: probes/sunset/probe-explode-command.lsp and -2.lsp. A text goes from the ink of its
 ;;; first letter; a line of text is a third of the height of the one before and a third of the height of the MTEXT under
 ;;; it; the highest letter of a line counts when it is higher than the text height.
 
@@ -179,7 +232,11 @@ joints between more than two lines."
       (declare (ignore width))
       (let ((lean (if slant (* (tan slant) height) 0.0d0)))
         (values (+ (* wide advance) lean) low (if (getf look :over) (max high (* 1.2d0 height)) high)
-                (if slant 0.0d0 (* wide left)) (+ (* wide right) lean))))))
+                (cond ((not slant) (* wide left))
+                      ((%bricscad-p) 0.0d0)
+                      ;; AutoCAD: where the slanted letter begins
+                      (t (+ (* wide left) (* (tan slant) low))))
+                (+ (* wide right) lean))))))
 
 (defun %stack-pieces (height upper mark lower look pen)
   "The pieces of a stacked fraction from PEN on, on the base line 0."
@@ -202,7 +259,7 @@ joints between more than two lines."
 
 (defun %line-pieces (runs height)
   "(values PIECES LOW HIGH SIZE) of a line of text: its ink begins at 0, and its base line is 0."
-  (let ((pen 0.0d0) (from nil) (to 0.0d0) (low 0.0d0) (high 0.0d0) (pieces '())
+  (let ((pen 0.0d0) (from nil) (to 0.0d0) (low 0.0d0) (high 0.0d0) (pieces '()) (bricscad-p (%bricscad-p))
         (size (reduce #'max runs :key #'first :initial-value (if runs 0.0d0 height))))
     (loop for (tall upper mark lower look) in runs
           do (if mark
@@ -211,11 +268,18 @@ joints between more than two lines."
                          from (or from pen) to (+ pen width) high (max high top))
                    (incf pen advance))
                  (multiple-value-bind (advance y0 y1 left right) (%run-measures tall upper look)
-                   (setf pieces (append pieces (list (list :text pen 0.0d0 tall upper look))
-                                        ;; how far from the base line, for a height of 1
-                                        (loop for (property place) in '((:under -0.202d0) (:over 0.862d0) (:struck 0.5d0))
+                   (setf pieces (append pieces
+                                        ;; AutoCAD writes the codes of a TEXT
+                                        (list (list :text pen 0.0d0 tall
+                                                    (if bricscad-p
+                                                        upper
+                                                        (format nil "~:[~;%%U~]~:[~;%%O~]~:[~;%%K~]~A" (getf look :under)
+                                                                (getf look :over) (getf look :struck) upper))
+                                                    look))
+                                        ;; how far from the base line, for a height of 1 (on Windows)
+                                        (loop for (property place) in '((:under -0.296d0) (:over 1.265d0) (:struck 0.5d0))
                                               for y = (* place tall)
-                                              when (getf look property)
+                                              when (and bricscad-p (getf look property))
                                                 collect (list :line pen y (+ pen advance) y look)))
                          from (or from (+ pen left)) to (+ pen right) low (min low y0) high (max high y1))
                    (incf pen advance))))
@@ -273,7 +337,9 @@ for each: the names of a second Arial, a bold one, are MtXpl_Arial1 and so on."
                                (case (char-downcase (char field 0))
                                  (#\b (if (eql n 1) #x2000000 0)) (#\i (if (eql n 1) #x1000000 0)) (#\p n) (t 0)))))
          (extended (if file '() (list (list -3 (list "ACAD" (cons 1000 font) (cons 1071 number))))))
-         (base (format nil "MtXpl_~A" (substitute-if-not #\_ #'alphanumericp font))))
+         (whole (format nil "MtXpl_~A" (substitute-if-not #\_ #'alphanumericp font)))
+         ;; AutoCAD 2022 keeps twenty letters: MtXpl_Times_New_Roma
+         (base (if (%bricscad-p) whole (subseq whole 0 (min 20 (length whole))))))
     (loop for n from 0
           for name = (if (zerop n) base (format nil "~A~D" base n))
           for record = (cador-find-table-record host :style name)
@@ -309,7 +375,7 @@ for each: the names of a second Arial, a bold one, are MtXpl_Arial1 and so on."
                                                     (%group data 71 1))
             collect (if (eq what :line)
                         (destructuring-bind (x2 y2 look) more
-                          (append (list (cons 0 "LINE") (cons 6 "Continuous")) (%look-groups look)
+                          (append (list* (cons 0 "LINE") (and (%bricscad-p) (list (cons 6 "Continuous")))) (%look-groups look)
                                   (list (cons 100 "AcDbLine") (cons 10 (place x y)) (cons 11 (place x2 y2)))))
                         (destructuring-bind (height string look) more
                           (append (list (cons 0 "TEXT")) (%look-groups look)
@@ -327,15 +393,20 @@ for each: the names of a second Arial, a bold one, are MtXpl_Arial1 and so on."
     (and layer (logtest 4 (%group (%record-table-data host layer) 70 0)))))
 
 (defun %explode-selection (host tokens)
-  "Explode what is selected; the new entities are the previous selection then. BricsCAD V26 takes one step of a
-selection, which can be a selection set or a window, without a RETURN. SPEC-UNCERTAIN: more steps on AutoCAD."
-  (multiple-value-bind (entities rest) (%command-selection host tokens :single (%command-bricscad-p))
+  "Explode what is selected; the new entities are the previous selection then. BricsCAD takes one step of a
+selection, which can be a selection set or a window, without a RETURN; AutoCAD too, but it explodes only the last
+entity of that, unless QAFLAGS has the bit 1: then it takes a selection up to its RETURN (from its documentation)."
+  (multiple-value-bind (entities rest)
+      (%command-selection host tokens :single (or (%command-bricscad-p) (not (logtest 1 (%sysvar-value host "QAFLAGS" 0)))))
+    (when (and (rest entities) (not (logtest 1 (%sysvar-value host "QAFLAGS" 0))))
+      (%report-edit-option "several entities for EXPLODE" "explodes the last one, unless QAFLAGS is 1" "explodes them all")
+      (unless (%command-bricscad-p) (setf entities (last entities))))
     (let ((before (length (cador-creation-order host))))
       (dolist (entity entities) (%explode-entity host entity))
       (let ((new (loop for handle in (reverse (butlast (cador-creation-order host) before))
                        for entity = (cador-find-entity-by-handle host handle)
                        when (and entity (main-space-entity-p entity)) collect entity)))
-        (when (and new (%command-bricscad-p)) (setf (cador-previous-selection host) new))))
+        (when new (setf (cador-previous-selection host) new))))
     rest))
 
 (defun %explode-entity (host entity)
@@ -355,7 +426,9 @@ selection, which can be a selection set or a window, without a RETURN. SPEC-UNCE
         ((:dimension :arc_dimension :large_radial_dimension) (replaced (%explode-dimension host entity)))
         (:leader (let ((parts (%leader-parts host (entity-handle-data entity))))
                    (replaced (and parts (%add-parts host entity parts)))))
-        (:hatch (let ((parts (funcall '%hatch-parts (entity-handle-data entity))))
+        ;; AutoCAD leaves a solid one
+        (:hatch (let ((parts (and (or (%bricscad-p) (not (eql 1 (%entity-group-value entity 70))))
+                                  (funcall '%hatch-parts (entity-handle-data entity)))))
                   (replaced (and parts (%add-parts host entity parts)))))
         (:mline (let ((parts (%mline-parts-lines host (entity-handle-data entity))))
                   (replaced (and parts (%add-parts host entity parts)))))

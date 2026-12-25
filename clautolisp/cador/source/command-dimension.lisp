@@ -362,6 +362,13 @@ out of it, or NIL when it is on it."
           (when (and (consp override) place (consp jog))
             (multiple-value-bind (center radius) (%round-geometry entity)
               (let* ((angle (%angle-of (%v- (%flat place) (%flat center)))) (out (%direction angle))
+                     ;; AutoCAD: the text a quarter of the way from the end of the radius to the center given, and the
+                     ;; arrowhead where the line through the text meets the arc (probe-dimension-text-places.lsp)
+                     (bent (unless (%bricscad-p)
+                             (%spatial (%v+ (%v* 0.75d0 (%along (%flat center) radius out)) (%v* 0.25d0 (%flat override)))
+                                       (third center))))
+                     (angle (if bent (%angle-of (%v- (%flat bent) (%flat center))) angle))
+                     (asked jog)
                      (arm (%v- (%flat override) (%flat center)))
                      (across (%v- arm (%v* (%dot-product arm out) out)))
                      ;; the middle of the jog is as far as the point, between the two lines
@@ -373,7 +380,7 @@ out of it, or NIL when it is on it."
                      (half (/ (%vlen across) 2 (tan jog-angle)))
                      (arrow (%arrowhead-length host (%arrowhead host "DIMBLK2")))
                      ;; the text: half-way between the arrowhead and a jog in the middle, or at the jog
-                     (text (and (%bricscad-p)
+                     (text (or bent
                                 (%spatial (%along (%flat center)
                                                   (max (/ (+ (max 0 (- usual half)) (- radius arrow)) 2) (- at half))
                                                   out)
@@ -383,8 +390,8 @@ out of it, or NIL when it is on it."
                  (lambda ()
                    ;; the text is one that was placed
                    (let ((groups (%add-dim-radial-large
-                                  host nil center (%on-circle center radius angle) override jog
-                                  jog-angle)))
+                                  host nil center (%on-circle center radius angle) override
+                                  (if bent asked jog) jog-angle)))
                      (%put-group groups 70 (logior 128 (%group groups 70 0)))))
                  text))))
           tokens)))))

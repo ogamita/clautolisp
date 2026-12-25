@@ -1,0 +1,4 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? Save, two states
+Save, two states inputs (9 OF 9 ENDED "") => (("P1" 2044 "" 0 "LA"))
+? Save, list

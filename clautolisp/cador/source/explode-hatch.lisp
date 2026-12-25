@@ -1,16 +1,18 @@
 ;;;; explode-hatch.lisp -- what EXPLODE makes of a hatch: the LINEs of its pattern, or the SOLIDs of a solid one.
-;;;; Measured on BricsCAD V26 (macOS): probes/sunset/probe-explode-hatch.lsp.
+;;;; Measured on BricsCAD V25, V26 (macOS), V27 and AutoCAD 2022: probes/sunset/probe-explode-hatch.lsp.
 
 (in-package #:clautolisp.cador)
 
-(defparameter *hatch-chords* 46 "The number of chords in the place of a circle.")
+(defun %hatch-chords ()
+  "The number of chords in the place of a circle: BricsCAD's lines end on 46 chords, those of AutoCAD 2022 on the circle."
+  (if (%bricscad-p) 46 8192))
 
 (defun %arc-chords (from to bulge)
   "FROM and the points of the chords before TO in the place of a span."
   (if (< (abs bulge) 1d-12)
       (list from)
       (let* ((sweep (* 4 (atan bulge))) (chord (%v- to from))
-             (count (max 1 (ceiling (- (* *hatch-chords* (/ (abs sweep) 2 pi)) 1d-6))))
+             (count (max 1 (ceiling (- (* (%hatch-chords) (/ (abs sweep) 2 pi)) 1d-6))))
              ;; the centre is at the left of the chord when the arc turns to the left by less than half a turn
              (rise (/ (tan (/ sweep 2)) 1))
              (centre (if (> (abs rise) 1d12)

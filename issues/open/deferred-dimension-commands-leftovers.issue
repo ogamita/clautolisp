@@ -28,7 +28,6 @@ Left, on every product:
 - DIMTEDIT to a place just past the end of a dimension.
 - LEADER with a tolerance for its annotation makes nothing here (the CADs open a dialog).
 - QDIM Edit and seTtings; QLEADER Settings (a dialog).
-- the metric template has a style Standard here beside ISO-25, as AutoCAD (which has Annotative too), not BricsCAD.
 - since 2.6.146 a dimension that is there reads the record of its style, not the system variables; so does one made by AddDim...
   on AutoCAD, which gets no overrides there (=probe-dimension-commands-2.lsp=; its picture was not looked at).
 - -VIEW: the aspect of the window (4/3 assumed); the UCS that goes with an orthographic view.
@@ -39,8 +38,10 @@ go from the top down; the order of the points 13 and 14 in the block of a DIMCON
 
 Left, on AutoCAD:
 
-- the text of DIMJOGGED (its place is on the line too, but the rule is not known), and of DIMANGULAR and DIMARC when it has
-  little room: =probe-dimension-text-places.lsp= is to be run there.
+- since 2.6.163 the texts of DIMJOGGED, DIMANGULAR and DIMARC are at AutoCAD's places (=probe-dimension-text-places.lsp=, run there
+  on 2026-12-25). Of one angular dimension the group 16 differs.
+- its metric template has a dimension style Annotative too; TBLSEARCH of ISO-25 lists no group 278 there, and a style saved by
+  -DIMSTYLE no group 50 (=probe-dimension-style-records.lsp=).
 - the block of a LEADER had the scale 1000 where 1 was given (probably a conversion of units); it is 1 here.
 - DIMCONTINUE of an aligned dimension, without room: the text goes over the line with a leader.
 - the group 52 of an oblique dimension is listed as 0.0; the overrides are listed by their codes.
