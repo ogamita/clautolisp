@@ -18,11 +18,14 @@
 ;;;;
 ;;;; Method -- fair across engines. Both AutoCAD/BricsCAD (whose default
 ;;;; Standard style carries real stored DIM* values) and clautolisp (whose bare
-;;;; Standard record stores no DIM* values) first SAVE the current variables into
-;;;; a fresh named style "PROBE" via the command-line -DIMSTYLE, so both share the
-;;;; same stored baseline. Only then is a var changed and a dimension drawn, so
-;;;; the measurement is purely "does drawing capture the diff?", not an artifact
-;;;; of a different stored baseline.
+;;;; Standard record stores no DIM* values) first SAVE the current variables ONCE
+;;;; into a fresh named style via the command-line -DIMSTYLE, so both share the
+;;;; same stored baseline. Each scenario then only changes a var and draws, so the
+;;;; measurement is purely "does drawing capture the diff?", not an artifact of a
+;;;; different stored baseline. The save is done ONCE (not per scenario): re-saving
+;;;; an existing name triggers a "Redefine? [Yes/No]" prompt in AutoCAD/BricsCAD
+;;;; -- which clautolisp's DIMSTYLE Save does not -- and an unanswered prompt would
+;;;; swallow the following command tokens.
 ;;;;
 ;;;; A DIMLINEAR between two explicit points needs no object selection, so this
 ;;;; runs under accoreconsole (AutoCAD headless), BricsCAD -B batch and clautolisp
@@ -44,7 +47,9 @@
 
 ;; Save the current DIM* vars into a fresh style NAME via -DIMSTYLE Save (the
 ;; command-line form; the bare DIMSTYLE opens a dialog in AutoCAD/BricsCAD). NAME
-;; is new, so no redefine prompt. Sets NAME current on all three engines.
+;; must be NEW, so no redefine prompt. Sets NAME current on all three engines.
+;; Called ONCE per run (see the header): re-saving an existing name would stall
+;; on a Redefine? prompt in AutoCAD/BricsCAD.
 (defun dimov--save-style (name)
   (vl-catch-all-apply
     (function (lambda () (command "_.-DIMSTYLE" "_S" name)))
@@ -61,12 +66,11 @@
   (setq dim (entlast))
   (if (and dim (= "DIMENSION" (cdr (assoc 0 (entget dim))))) dim nil))
 
-;; One scenario: save style PROBE from the current vars, optionally set CHANGEVAR
-;; to NEWVAL (CHANGEVAR nil = baseline, no change), draw a DIMLINEAR, read its
-;; ACAD XData, erase the dimension and restore CHANGEVAR. Returns the XData groups
-;; (or nil when the product captured nothing).
+;; One scenario (the style is already saved and current -- see the run function):
+;; optionally set CHANGEVAR to NEWVAL (CHANGEVAR nil = baseline, no change), draw a
+;; DIMLINEAR, read its ACAD XData, erase the dimension and restore CHANGEVAR.
+;; Returns the XData groups (or nil when the product captured nothing).
 (defun dimov--scenario (changevar newval / save dim xd)
-  (dimov--save-style "PROBE")
   (if changevar
     (progn
       (setq save (vl-catch-all-apply
@@ -86,6 +90,9 @@
 
 (defun cad-probe-run-dimoverride-capture-probes ()
   (vl-load-com)
+  ;; Save the current DIM* vars ONCE into a fresh style and make it current, so
+  ;; every scenario shares the same stored baseline (and no scenario re-saves).
+  (dimov--save-style "PROBEDOV")
   ;; Baseline: draw under PROBE with NO var change -> the product should capture
   ;; nothing (no DSTYLE XData). A non-nil result here means the product writes
   ;; DSTYLE even with no override, which itself is a finding.
