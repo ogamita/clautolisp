@@ -1,0 +1,115 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Paper-space layout AcDbPlotSettings are degenerate (empty media, zero margins) -- strict (ODA) readers fail to load
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-25
+
+* Symptom
+
+The bundled empty-drawing template does not open in BricsCAD V26 (thalassa).
+After the separate handle-seed defect was fixed
+([[template-dxf-handseed-below-used-handles]], 2.5.298, which removed the
+"duplicate/incorrect handle 95..9E" errors), the ONLY remaining error is
+
+  ODA warning: Erreur de syntaxe ou fin de fichier prematuree a la ligne/au
+  decalage 2176.   (2178 after the handle-seed fix's +2 lines shifted it)
+
+and the drawing does not load (a -B script against it produces no output).
+
+* Where ODA stops
+
+Line 2178 of the writer-rewritten template (= 2176 of the shipped template,
+shifted by the +2 lines the rewrite adds) is the EMPTY VALUE of group code 6
+inside the FIRST AcDbPlotSettings in the OBJECTS section -- the plot settings of
+the "Presentation1" paper-space LAYOUT (handle 1E):
+
+  2170: AcDbPlotSettings
+  2171: 1
+  2172:            <- empty (page setup name)
+  2173: 2
+  2174: none_device
+  2175: 4
+  2176:            <- empty (paper/media name)     <-- degenerate
+  2177: 6
+  2178:            <- empty (plot view name)       <-- ODA stops here
+  2179: 40
+  2180: 0.0        <- margins 40..49 all 0.0       <-- degenerate
+  ... 44/45 (paper width/height) also 0.0          <-- degenerate
+
+* Cause (leading hypothesis, strong evidence; CAD-confirmation of the FIX pending)
+
+The paper-space layouts carry a DEGENERATE plot configuration: group 4 (paper /
+media name) empty, all plot-margin fields (40..49) zero, and paper
+width/height (44/45) zero -- i.e. a plot setup with no paper. A strict ODA
+reader rejects it (BricsCAD, and presumably AutoCAD when importing).
+
+Two pieces of evidence make "degenerate paper-space plot settings" the cause,
+not encoding or handles:
+
+1. INTERNAL INCONSISTENCY in our own template. The *Model layout's*
+   AcDbPlotSettings IS populated (group 4 = ISO_A4_(210.00_x_297.00_MM),
+   margins 7.5/20.0/7.5/20.0, paper 210.0 x 297.0), exactly like a vendor
+   file -- but the two paper-space layouts (Presentation1, Presentation2) are
+   empty/zero. So this is a template-GENERATION bug specific to the extra
+   paper-space layouts, not a global writer problem.
+2. VENDOR COMPARISON. AutoCAD 2022 and BricsCAD V26 fixtures both populate
+   EVERY layout's group 4 with a real media name (e.g.
+   ISO_A4_(210.00_x_297.00_MM)) and real margins. (AutoCAD *does* emit empty
+   group 1 and group 6 -- so empty OPTIONAL strings are fine; the distinguishing
+   degenerate field is group 4 + the zero margins/paper dims.)
+
+* RULED OUT (do not re-investigate -- confirmed)
+
+- ENCODING. The earlier hypothesis (this file's former title: "UTF-8 content vs
+  ANSI_1252 codepage") is WRONG. The vendored AutoCAD 2022 and BricsCAD V26
+  fixtures both declare $DWGCODEPAGE = ANSI_1252 AND contain raw non-ASCII UTF-8
+  bytes (valid UTF-8, zero \U+ escapes) -- exactly like our template -- and
+  BricsCAD loads them. So UTF-8 content with an ANSI_1252 declaration is the de
+  facto R2018 convention and is NOT the cause. (The one \U+00B0 in AutoCAD's
+  example_2018.dxf is a degree sign in MTEXT text content, a separate escaping
+  convention for text, not for names.)
+- DUPLICATE / MISSING HANDLES. A proper code/value pair-walk shows NO duplicate
+  defining handles in the template (92 distinct of 92). A full writer rewrite
+  (all handles regenerated fresh) does NOT heal the failure -- it fails at the
+  same logical line (2178) -- so handle numbering is not the cause.
+- LAYOUT CONTENT STRUCTURE. The first LAYOUT record is byte-identical (modulo
+  handles) between the raw template and a clean writer rewrite; the writer does
+  not drop or reorder any group there.
+
+* Repro
+
+- Open clautolisp/drawing/template/empty-drawing.dxf in BricsCAD V26 (or any
+  strict ODA reader): "syntax error / premature EOF ~line 2176".
+- A clean writer rewrite (read-drawing then write-drawing, no edits) fails
+  identically at line 2178.
+- Compare the Presentation1 vs Model AcDbPlotSettings in the same file: group 4
+  empty + zero margins on Presentation1/2, populated (ISO_A4) on Model.
+
+* Fix sketch
+
+- Populate the paper-space layouts' AcDbPlotSettings with a valid default plot
+  configuration matched to the vendor output (group 4 media name, margins
+  40..49, paper dims 44/45, 140..149), the same shape the Model layout already
+  carries. Fix it at the TEMPLATE-GENERATION / writer level that emits the
+  extra paper-space layouts, not only in the committed file, so freshly created
+  paper-space layouts are valid too.
+- Re-validate on BricsCAD V26 (thalassa): the template loads clean (no
+  premature-EOF) and AUDIT is clean.
+- Confirm the cause first: as a cheap check, surgically populate just the two
+  degenerate AcDbPlotSettings (group 4 + margins + paper dims) in a copy of the
+  template and open it in BricsCAD; if it loads, the degenerate plot settings
+  are confirmed as the sole remaining blocker.
+- Guard: a headless test asserting every layout in the bundled template has a
+  non-empty media name and non-zero paper dimensions.
+
+* References
+
+- [[template-dxf-handseed-below-used-handles]] (closed 2026-12-25; this was the
+  SECOND, independent load blocker, isolated after the handle-seed fix).
+- [[deferred-dxf-header-group-codes]] (closed 2026-12-25; the BricsCAD validation
+  pass that started this chain).
+- Vendor fixtures: clautolisp/drawing/tests/fixtures/vendor-dxf/{autocad-2022-windows,bricscad-v26-macos}.dxf.
+- [[cadgui-release-3.0-epic]], [[deferred-dwg-roundtrip-fidelity]].

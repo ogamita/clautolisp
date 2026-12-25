@@ -104,22 +104,23 @@ cascade-from-handles hypothesis was wrong): BricsCAD now reports ONLY
   ODA warning: Erreur de syntaxe ou fin de fichier prematuree a la ligne/au
   decalage 2176.
 
-and the file does not open. The cause is an ENCODING MISMATCH, not a handle
-problem: the template's content is UTF-8 (the LAYOUT name "Presentation1" is the
-bytes 50 72 C3 A9 ... -- C3 A9 is UTF-8 for e-acute) while the header declares
-$DWGCODEPAGE = ANSI_1252 (cp1252). A strict ODA reader decoding per the declared
-cp1252 miscounts a multi-byte string and desyncs. Our own reader and libredwg
-tolerate it; BricsCAD does not. This is tracked separately as
-[[template-dxf-utf8-content-vs-ansi1252-codepage]] (it likely implicates the DXF
-writer's codepage handling, not just the template file, so it is its own
-concern, not a continuation of the handle-seed fix).
+and the file does not open. (A follow-up investigation 2026-12-25 DISPROVED the
+first guess that this was an encoding mismatch: the vendored AutoCAD 2022 and
+BricsCAD V26 fixtures both emit UTF-8 content with $DWGCODEPAGE = ANSI_1252, just
+like our template, and load fine -- so encoding is not it.) The real remaining
+cause is DEGENERATE paper-space plot settings: the Presentation1/Presentation2
+layouts' AcDbPlotSettings have an empty media name (group 4) and zero margins,
+which a strict ODA reader rejects at the empty group-6 value (line ~2176). It is
+tracked separately as [[template-dxf-degenerate-paperspace-plotsettings]] -- its
+own concern (a template-generation defect for paper-space layouts), not a
+continuation of the handle-seed fix.
 
 * References
 
 - [[deferred-dxf-header-group-codes]] (closed 2026-12-25; this was found during
   its BricsCAD validation).
-- [[template-dxf-utf8-content-vs-ansi1252-codepage]] (the remaining load blocker,
-  an encoding mismatch, split out here).
+- [[template-dxf-degenerate-paperspace-plotsettings]] (the remaining load
+  blocker, split out here; encoding was ruled out).
 - The handle allocator / seed: =allocate-handle= in
   =clautolisp/drawing/source/= (the writer's DXF-ENSURE-WRITE-HANDLES path).
 - [[cadgui-release-3.0-epic]], [[deferred-dwg-roundtrip-fidelity]] (template
