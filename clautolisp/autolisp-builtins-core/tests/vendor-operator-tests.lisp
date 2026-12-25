@@ -6536,6 +6536,119 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (list (= h (vla-get-handle again)) (vla-get-name again) (vla-get-count c) (vla-put-name b \"Ccc\") (names) (try '(vla-put-name b \"aaa\")) (names) (vla-delete b) (names)
     (progn (command \"_.-PLOT\" \"_N\" \"Model\" \"aaa\") (command) (vla-get-count c))))")))))
 
+(defun %plotted-file (source &key (dialect :autocad-2022) (transparent nil))
+  "The PDF file, as characters, of a plot of what SOURCE draws, one millimetre for a unit."
+  (uiop:with-temporary-file (:pathname plot :type "pdf")
+    (%dialect-print dialect (format nil "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"PLOTTRANSPARENCYOVERRIDE\" 1)
+  (defun box (c x y w h l) (entmake (append (list (cons 0 \"SOLID\") (cons 62 c)) l (list (list 10 x y 0.0) (list 11 (+ x w) y 0.0) (list 12 x (+ y h) 0.0) (list 13 (+ x w) (+ y h) 0.0)))))
+  (defun edge (x y u v) (list '(72 . 1) (list 10 x y 0.0) (list 11 u v 0.0)))
+  (defun grad (n w h a s) (entmake (append '((0 . \"HATCH\") (100 . \"AcDbEntity\") (62 . 5) (100 . \"AcDbHatch\") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (2 . \"SOLID\") (70 . 1) (71 . 0) (91 . 1) (92 . 1) (93 . 4))
+     (edge 0.0 0.0 w 0.0) (edge w 0.0 w h) (edge w h 0.0 h) (edge 0.0 h 0.0 0.0)
+     (list '(97 . 0) '(75 . 1) '(76 . 1) '(98 . 1) '(10 1.0 1.0 0.0) '(450 . 1) '(451 . 0) (cons 460 a) (cons 461 s) '(452 . 0) '(462 . 0.0) '(453 . 2) '(463 . 0.0) '(63 . 5) '(421 . 255) '(463 . 1.0) '(63 . 2) '(421 . 16776960) (cons 470 n)))))
+  (setq m (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_LAYOUT\"))) \"Model\"))))
+  (regapp \"PLOTTRANSPARENCY\")
+  ~:[~;(entmod (append (entget m) '((-3 (\"PLOTTRANSPARENCY\" (1071 . 1))))))~]
+  ~A
+  (command \"_.-PLOT\" \"_Y\" \"Model\" \"DWG To PDF.pc3\" \"ISO full bleed A4 (210.00 x 297.00 MM)\" \"_M\" \"_P\" \"_N\"
+           \"_W\" \"0,0\" \"200,280\" \"1:1\" \"0,0\" \"_Y\" \".\" \"_Y\" \"_A\" ~S \"_N\" \"_Y\"))"
+                                    transparent source (substitute #\/ #\\ (uiop:native-namestring plot))))
+    (with-open-file (in plot :element-type '(unsigned-byte 8))
+      (let ((octets (make-array (file-length in) :element-type '(unsigned-byte 8))))
+        (read-sequence octets in)
+        (map 'string #'code-char octets)))))
+
+(defun %objects-found-p (file)
+  "Whether the table of the PDF FILE says where its objects are."
+  (let* ((table (search (format nil "~%xref~%") file)) (count (parse-integer file :start (+ table 8) :junk-allowed t))
+         (at (1+ (position #\Newline file :start (+ table 8)))))
+    (loop for n from 1 below count
+          for offset = (parse-integer file :start (+ at (* 20 n)) :end (+ at (* 20 n) 10))
+          always (eql offset (search (format nil "~D 0 obj" n) file :start2 offset :end2 (+ offset 10))))))
+
+(test plots-show-transparency-when-the-layout-says-so
+  ;; AutoCAD 2022: probes/sunset/plot-gradients-1.scr and -5.scr
+  (let ((half "(box 1 10.0 10.0 20.0 20.0 '((440 . 33554559)))"))
+    (is (not (search "ExtGState" (%plotted-file half))))
+    (let ((file (%plotted-file half :transparent t)))
+      (is (search "/ExtGState << /A127 << /ca 0.498 /CA 0.498 >> >>" file))
+      (is (search "/A127 gs" file))
+      (is (%objects-found-p file)))
+    ;; the variable says no, or yes, whatever the layout says
+    (is (not (search "ExtGState" (%plotted-file (format nil "(setvar \"PLOTTRANSPARENCYOVERRIDE\" 0) ~A" half) :transparent t))))
+    (is (search "/A127 gs" (%plotted-file (format nil "(setvar \"PLOTTRANSPARENCYOVERRIDE\" 2) ~A" half)))))
+  ;; nothing is seen of it
+  (is (not (search "1 0 0 rg" (%plotted-file "(box 1 10.0 10.0 20.0 20.0 '((440 . 33554432)))" :transparent t))))
+  ;; that of the insert for what is by block; that of the layer
+  (let ((file (%plotted-file "(entmake '((0 . \"BLOCK\") (2 . \"BT\") (70 . 0) (10 0.0 0.0 0.0)))
+  (box 1 0.0 0.0 9.0 9.0 '((440 . 16777216))) (box 3 0.0 0.0 9.0 9.0 nil) (entmake '((0 . \"ENDBLK\")))
+  (entmake '((0 . \"INSERT\") (2 . \"BT\") (440 . 33554482) (10 10.0 10.0 0.0)))" :transparent t)))
+    (is (search "/A50 gs" file))
+    (is (< (search "/A50 gs" file) (search "1 0 0 rg" file) (search "/A255 gs" file) (search "0 1 0 rg" file))))
+  (is (search "/A127 gs" (%plotted-file "(command \"_.-LAYER\" \"_N\" \"TL\" \"_TR\" \"50\" \"TL\" \"\") (box 1 10.0 10.0 20.0 20.0 '((8 . \"TL\")))" :transparent t)))
+  ;; an MTEXT and its text
+  (let ((file (%plotted-file "(entmake '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (62 . 1) (440 . 33554559) (100 . \"AcDbMText\") (10 5.0 50.0 0.0) (40 . 5.0) (1 . \"TEXT\")))" :transparent t)))
+    (is (search "/A127 gs" file))
+    (is (search "1 0 0 rg" file))))
+
+(test plots-show-gradients
+  ;; AutoCAD 2022: probes/sunset/plot-gradients-2.scr and -3.scr
+  (flet ((plotted (name w h &optional (angle 0.0) (shift 0.0))
+           (let ((file (%plotted-file (format nil "(grad ~S ~F ~F ~F ~F)" name w h angle shift))))
+             (is (%objects-found-p file))
+             file))
+         (colors (file at)
+           ;; the colour of the sample AT
+           (let ((from (+ (search "0000FF" file) (* 6 at)))) (subseq file from (+ from 6)))))
+    (let ((file (plotted "LINEAR" 40.0 40.0)))
+      (is (search "/ShadingType 2" file))
+      (is (search "113.386 0 0 113.386 0 56.693 cm" file))
+      (is (equal '("0000FF" "808080" "FFFF00") (list (colors file 0) (colors file 32) (colors file 64)))))
+    ;; the shift moves the middle to 5/16
+    (is (equal "808080" (colors (plotted "LINEAR" 40.0 40.0 0.0 1.0) 20)))
+    (is (equal "FFFF00" (colors (plotted "CYLINDER" 40.0 40.0) 32)))
+    (let ((file (plotted "SPHERICAL" 80.0 20.0)))
+      (is (search "/ShadingType 3" file))
+      ;; round, half as large as the longer side
+      (is (search "113.386 0 0 113.386 113.386 28.346 cm" file)))
+    (is (search "113.386 0 0 113.386 56.693 0 cm" (plotted "HEMISPHERICAL" 40.0 40.0)))
+    (is (search "170.079 0 0 113.386 56.693 0 cm" (plotted "CURVED" 40.0 40.0)))))
+
+(test plots-cut-inserts-at-their-boundary
+  ;; AutoCAD 2022: probes/sunset/plot-gradients-4.scr
+  (let ((insert "(entmake '((0 . \"BLOCK\") (2 . \"BX\") (70 . 0) (10 0.0 0.0 0.0))) (box 5 0.0 0.0 50.0 50.0 nil) (entmake '((0 . \"ENDBLK\")))
+  (entmake '((0 . \"INSERT\") (62 . 3) (2 . \"BX\") (10 10.0 10.0 0.0))) (setq a (entlast))"))
+    (flet ((plotted (more) (%plotted-file (format nil "~A ~A" insert more))))
+      (let ((file (plotted "(command \"_.XCLIP\" a \"\" \"_N\" \"_R\" '(20.0 20.0) '(30.0 40.0))")))
+        (is (search (format nil "56.693 56.693 m~%85.039 56.693 l~%85.039 113.386 l~%56.693 113.386 l~%h~%W n") file))
+        (is (not (search "0 1 0 RG" file)) "no frame"))
+      ;; the frame has the colour of the insert
+      (is (search "0 1 0 RG" (plotted "(command \"_.XCLIP\" a \"\" \"_N\" \"_R\" '(20.0 20.0) '(30.0 40.0)) (setvar \"XCLIPFRAME\" 1)")))
+      ;; it moves with the insert
+      (is (search "85.039 56.693 m" (plotted "(command \"_.XCLIP\" a \"\" \"_N\" \"_R\" '(20.0 20.0) '(30.0 40.0)) (command \"_.MOVE\" a \"\" '(0.0 0.0) '(10.0 0.0))")))
+      (is (not (search "56.693 56.693 m" (plotted "(command \"_.XCLIP\" a \"\" \"_N\" \"_R\" '(20.0 20.0) '(30.0 40.0)) (command \"_.XCLIP\" a \"\" \"_OFF\")"))))
+      (is (search "W* n" (plotted "(command \"_.XCLIP\" a \"\" \"_N\" \"_I\" \"_R\" '(20.0 20.0) '(30.0 40.0))"))))))
+
+(test entmod-of-a-layout-keeps-its-block
+  ;; the three products: probes/sunset/probe-ucs-new.lsp
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (equal "T" (%dialect-print dialect "(progn (setq m (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_LAYOUT\"))) \"Model\"))) a (entget m))
+  (entmod a) (equal a (entget m)))")))))
+
+(test entmod-of-a-gradient-keeps-it
+  ;; AutoCAD's ENTGET names it SOLID,_O
+  (is (equal "((2 . \"SOLID,_O\") (70 . 1) (450 . 1) (440 . 33554559))"
+             (%dialect-print :autocad-2022 "(progn (entmake '((0 . \"HATCH\") (100 . \"AcDbEntity\") (62 . 5) (100 . \"AcDbHatch\") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (2 . \"SOLID\") (70 . 1) (71 . 0) (91 . 1) (92 . 1) (93 . 3)
+   (72 . 1) (10 0.0 0.0 0.0) (11 9.0 0.0 0.0) (72 . 1) (10 9.0 0.0 0.0) (11 9.0 9.0 0.0) (72 . 1) (10 9.0 9.0 0.0) (11 0.0 0.0 0.0)
+   (97 . 0) (75 . 1) (76 . 1) (98 . 1) (10 1.0 1.0 0.0) (450 . 1) (451 . 0) (460 . 0.0) (461 . 0.0) (452 . 0) (462 . 0.0) (453 . 2) (463 . 0.0) (63 . 5) (421 . 255) (463 . 1.0) (63 . 2) (421 . 16776960) (470 . \"LINEAR\")))
+  (entmod (append (entget (entlast)) '((440 . 33554559)))) (setq d (entget (entlast)))
+  (mapcar (function (lambda (c) (assoc c d))) '(2 70 450 440)))"))))
+
+(test ucs-has-the-old-option-new
+  ;; probes/sunset/probe-ucs-new.lsp
+  (is (equal "((100.0 170.0 0.0) (1.0 2.0 3.0) (0.0 1.0 0.0))"
+             (%dialect-print :autocad-2022 "(progn (command \"_.UCS\" \"_N\" '(100.0 170.0 0.0)) (setq a (getvar \"UCSORG\")) (command \"_.UCS\" \"_W\")
+  (command \"_.UCS\" \"_N\" \"_3\" '(1.0 2.0 3.0) '(1.0 5.0 3.0) '(-1.0 5.0 3.0)) (list a (getvar \"UCSORG\") (getvar \"UCSXDIR\")))"))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(
