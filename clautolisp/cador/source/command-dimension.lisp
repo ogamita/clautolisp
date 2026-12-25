@@ -188,7 +188,7 @@ text at PLACE; its entity."
                                    (and place (list (cons 11 place)))
                                    (and text (list (cons 1 text)))
                                    (and angle (list (cons 53 angle)))))
-         (groups (handler-case (funcall function)
+         (groups (handler-case (let ((*dimension-is-new* t)) (funcall function))
                    (clautolisp.autolisp-runtime:autolisp-runtime-error ()
                      (%note-refused-input "~A, from which no dimension can be made" "the points")
                      nil))))
@@ -608,11 +608,10 @@ first one for a BASELINE and the second one otherwise. The new entity."
 
 (defun %edit-dimensions (host entities function)
   "Give the dimensions of ENTITIES the groups FUNCTION makes of theirs, and draw them again."
-  (let ((*dimension-is-edited* t))
-    (dolist (entity entities)
-      (when (%dimension-p entity)
-        (setf (entity-handle-data entity)
-              (%drawn-again host (funcall function (entity-handle-data entity))))))))
+  (dolist (entity entities)
+    (when (%dimension-p entity)
+      (setf (entity-handle-data entity)
+            (%drawn-again host (funcall function (entity-handle-data entity)))))))
 
 (defun %text-at-home (data)
   (%put-groups data 53 0.0d0 70 (logandc2 (%group data 70 0) 128)))

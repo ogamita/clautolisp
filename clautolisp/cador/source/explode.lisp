@@ -103,16 +103,69 @@
                          parts)))
       (mapcar (lambda (part) (cons (first part) (append own (rest part)))) (nreverse parts)))))
 
-(defun %mline-parts-lines (data)
-  "The groups of the LINEs of the MLINE DATA: all of the first line of its style, then those of the next one.
-SPEC-UNCERTAIN: without its caps, its joints and the colours of its style."
-  (let ((rows (loop for vertex in (nth-value 1 (%mline-parts data))
-                    collect (loop for distance in (%mline-distances vertex)
-                                  collect (%v+ (%3d (%group vertex 11)) (%v* distance (%3d (%group vertex 13))))))))
-    (loop for line in (and rows (apply #'mapcar #'list rows))
-          append (loop for (from to) on (if (logtest 2 (%group data 71 0)) (append line (list (first line))) line)
-                       while to
-                       collect (list (cons 0 "LINE") (cons 100 "AcDbLine") (cons 10 from) (cons 11 (copy-list to)))))))
+(defun %mline-style-looks (host data)
+  "(values FLAGS LOOKS) of the style of the MLINE DATA: the colour and linetype groups of its lines, the highest first."
+  (let* ((name (or (%com-string (%group data 2)) "Standard"))
+         (handle (or (%mline-style host name :own t) (%group data 340)))
+         (style (and (stringp handle) (safe-find-entity (cador-active-drawing host) handle)))
+         (groups (and style (entity-handle-data style))) (elements '()))
+    (loop for (code . value) in (member 49 groups :key #'car)
+          do (cond ((eql code 49) (push (list (%num value)) elements))
+                   ;; what is by layer is as in the multiline
+                   ((or (and (eql code 62) (integerp value) (< 0 value 256))
+                        (and (eql code 6) (not (string-equal "BYLAYER" (or (%com-string value) "BYLAYER")))))
+                    (push (cons code value) (rest (first elements))))))
+    (values (%group groups 70 0)
+            (mapcar #'rest (stable-sort (nreverse elements) #'> :key #'first)))))
+
+(defun %cap-arc (middle end outward)
+  "The groups of the quarter of a circle around MIDDLE, from its OUTWARD side to END."
+  (let* ((radius (%vlen (%v- end middle))) (up (%vunit (%v- end middle)))
+         (outward (%vunit (%v- outward (%v* (%dot-product outward up) up))))
+         (axes (%plane-axes (%cross-product outward up))))
+    (flet ((angle (way)
+             (let ((way (%world->plane axes way))) (mod (atan (second way) (first way)) (* 2 pi)))))
+      (list (cons 0 "ARC") (cons 100 "AcDbCircle") (cons 10 (%tidy (%world->plane axes middle))) (cons 40 radius)
+            (cons 210 (%tidy (third axes))) (cons 100 "AcDbArc") (cons 50 (angle outward)) (cons 51 (angle up))))))
+
+(defun %mline-parts-lines (host data)
+  "The groups of what the MLINE DATA is made of: its caps and joints from the first vertex to the last, then all of the
+first line of its style, those of the next one... Half of a cap or a joint has the look of the line where it ends.
+BricsCAD V26: probes/sunset/probe-dimension-variables-and-mlines.lsp. SPEC-UNCERTAIN: caps of several kinds at one end, and
+joints between more than two lines."
+  (multiple-value-bind (flags looks) (%mline-style-looks host data)
+    (let* ((closed (logtest 2 (%group data 71 0))) (vertices (nth-value 1 (%mline-parts data)))
+           (rows (loop for vertex in vertices
+                       collect (loop for distance in (%mline-distances vertex)
+                                     collect (%v+ (%3d (%group vertex 11)) (%v* distance (%3d (%group vertex 13)))))))
+           (count (length (first rows))))
+      (labels ((part (index kind &rest groups) (list* (cons 0 kind) (append (copy-alist (nth index looks)) groups)))
+               (line (index from to)
+                 (part index "LINE" (cons 100 "AcDbLine") (cons 10 (copy-list from)) (cons 11 (copy-list to))))
+               (middle (row index) (%v* 0.5d0 (%v+ (nth index row) (nth (- count 1 index) row))))
+               (straight (row)
+                 (loop for index in (list 0 (1- count)) collect (line index (nth index row) (middle row 0))))
+               (rounded (row index outward)
+                 (loop for index in (list index (- count 1 index))
+                       for arc = (%cap-arc (middle row index) (nth index row) outward)
+                       collect (apply #'part index "ARC" (rest arc))))
+               (cap (row outward square inner outer)
+                 (append (when (logtest square flags) (straight row))
+                         (when (logtest outer flags) (rounded row 0 outward))
+                         (when (logtest inner flags)
+                           (loop for index from 1 below (floor count 2) append (rounded row index outward))))))
+        (append
+         (when (and (< 1 count) (rest rows))
+           (loop for (row . more) on rows
+                 for vertex in vertices
+                 for first = t then nil
+                 append (cond ((and first (not closed)) (cap row (%v* -1.0d0 (%3d (%group vertex 12))) 16 32 64))
+                              ((or more closed) (when (logtest 2 flags) (straight row)))
+                              (t (cap row (%3d (%group vertex 12)) 256 512 1024)))))
+         (loop for index from 0
+               for line in (and rows (apply #'mapcar #'list rows))
+               append (loop for (from to) on (if closed (append line (list (first line))) line)
+                            while to collect (line index from to))))))))
 
 ;;; --- MTEXT ---------------------------------------------------------------------------------------------------------
 ;;; Measured on BricsCAD V26 (macOS): probes/sunset/probe-explode-command.lsp and -2.lsp. A text goes from the ink of its
@@ -304,7 +357,7 @@ selection, which can be a selection set or a window, without a RETURN. SPEC-UNCE
                    (replaced (and parts (%add-parts host entity parts)))))
         (:hatch (let ((parts (funcall '%hatch-parts (entity-handle-data entity))))
                   (replaced (and parts (%add-parts host entity parts)))))
-        (:mline (let ((parts (%mline-parts-lines (entity-handle-data entity))))
+        (:mline (let ((parts (%mline-parts-lines host (entity-handle-data entity))))
                   (replaced (and parts (%add-parts host entity parts)))))
         (:mtext (handler-case (let ((parts (%mtext-parts host entity)))
                                 ;; one without a text goes too

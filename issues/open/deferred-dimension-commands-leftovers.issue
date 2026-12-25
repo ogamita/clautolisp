@@ -29,8 +29,8 @@ Left, on every product:
 - LEADER with a tolerance for its annotation makes nothing here (the CADs open a dialog).
 - QDIM Edit and seTtings; QLEADER Settings (a dialog).
 - the metric template has a style Standard here beside ISO-25, as AutoCAD (which has Annotative too), not BricsCAD.
-- the properties of entities of the current style read the dimension variables, not the record of the style; since 2.6.145
-  the commands that edit a dimension take the record.
+- since 2.6.146 a dimension that is there reads the record of its style, not the system variables; so does one made by AddDim...
+  on AutoCAD, which gets no overrides there (=probe-dimension-commands-2.lsp=; its picture was not looked at).
 - -VIEW: the aspect of the window (4/3 assumed); the UCS that goes with an orthographic view.
 
 Left, on BricsCAD: after QDIM made its dimensions, the command of V27 stays open, and its Radius of a polyline

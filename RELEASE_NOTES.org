@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.145 / alfe 2.6.145 /
-read-autolisp 2.6.145). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.146 / alfe 2.6.146 /
+read-autolisp 2.6.146). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1101,6 +1101,12 @@ height in group 43 of an MTEXT follows its line spacing, and the heights of its 
 -OBJECTSCALE, ISOPLANE and VIEWRES; CHPROP and CHANGE have the option Annotative. A dimension that DIMEDIT, DIMTEDIT,
 DIMOVERRIDE or DIMSPACE changes is drawn again with the sizes of its style and its own overrides, not with those that system
 variables have been set to since.
+
+*2.6.146*: the same holds for all other changes to a dimension of the current style, for its properties, and for one that
+ENTMAKE makes: after SETVAR of a dimension variable only the commands, and in the BricsCAD dialects the AddDim... methods,
+use the new value, which the dimension then keeps as its own. Under the AutoCAD dialects a dimension made by AddDim... looks
+as its style says: save the variables in the style first. A new MLINE has the angles its style gives for its ends, and EXPLODE
+of an MLINE gives its caps and joints and the colours and linetypes of its style, as BricsCAD V26 does.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

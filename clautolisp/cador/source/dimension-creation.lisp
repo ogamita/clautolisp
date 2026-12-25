@@ -575,9 +575,12 @@ block or adds a loop to a hatch, or NIL."
                    (unless (<= fewest (length args) most)
                      (%invalid-argument method "number of arguments"))
                    (let* ((owner (%space-owner-name kind))
-                          (made (apply function host owner args))
-                          (dimension-p (eql 0 (search "AddDim" method))))
-                     ;; measured on BricsCAD only
+                          (dimension-p (eql 0 (search "AddDim" method)))
+                          ;; on AutoCAD what the variables say, other than the style, is not in a new dimension
+                          (*dimension-data* (when (and dimension-p (not (%bricscad-p)))
+                                              (list (cons 3 (%current-dimstyle-name host)) (cons 70 0))))
+                          (made (apply function host owner args)))
+                     ;; probe-dimension-commands-2.lsp, for the dimensions; SPEC-UNCERTAIN for AddLeader
                      (when (and (consp made) (%bricscad-p)
                                 (or dimension-p (string= method "AddLeader")))
                        (setf made (funcall '%with-style-differences host made)))

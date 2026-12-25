@@ -26,7 +26,7 @@
 (defun %space-dimensions (host base others step)
   "Put the dimension lines of OTHERS at STEP, twice STEP and so on from that of BASE, in their order on each side of it.
 STEP is NIL for twice the text height."
-  (let* ((*dimension-is-edited* t) (data (entity-handle-data base)) (at (%flat (%3d (%group data 10 '(0 0 0)))))
+  (let* ((data (entity-handle-data base)) (at (%flat (%3d (%group data 10 '(0 0 0)))))
          (step (or step (* 2 (%num (%dimension-value host data "DIMTXT")) (%dimension-factor host data)))))
     (multiple-value-bind (distance place)
         (if (%angular-dimension-p data)

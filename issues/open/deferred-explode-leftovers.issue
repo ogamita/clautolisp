@@ -30,7 +30,9 @@ Left, on BricsCAD:
 - a RETURN after the selection starts the command again there, so that =(command "_.EXPLODE" e "")= leaves CMDACTIVE at 1;
   here it is taken as the end of the selection. The same goes for MLEADER.
 - the widths of the letters of a font given in an MTEXT are those of the style Standard here.
-- MLINEs with caps, joints and colours; an MLINE whose data did not fit (first probe) lost its first piece there.
+- MLINEs have their caps, joints and colours since 2.6.146 (=probe-dimension-variables-and-mlines.lsp=). Not measured:
+  caps of several kinds at one end, joints and arcs of more than two lines, an arc at an end that is not square, linetypes in
+  the style. An MLINE whose data did not fit (first probe) lost its first piece there.
 - REGION, 3DSOLID, BODY, tables, and arrays: not looked at. Not measured on V25 and V27.
 
 Left, on AutoCAD: nothing was measured; the four probes are to be run there. Until then its dialects take a whole

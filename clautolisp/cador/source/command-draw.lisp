@@ -447,10 +447,12 @@ JUSTIFICATION 0 puts the highest line on them, 1 the middle of the style, anothe
     (mapcar (lambda (offset) (* scale (- offset zero))) offsets)))
 
 (defun %mline-style-groups (host name)
-  "(values GROUPS OFFSETS) of a multiline in the style NAME: its groups 2 and 340."
+  "(values GROUPS OFFSETS ANGLES) of a multiline in the style NAME: its groups 2 and 340, and the angles of its ends."
   (multiple-value-bind (handle own-name offsets) (%mline-style host name :own t)
     (if (and handle offsets)
-        (values (list (cons 2 own-name) (cons 340 handle)) offsets)
+        (values (list (cons 2 own-name) (cons 340 handle)) offsets
+                (let ((data (entity-handle-data (safe-find-entity (cador-active-drawing host) handle))))
+                  (list (%group data 51) (%group data 52))))
         (values (list (cons 2 (if (stringp name) name "Standard"))) (list 0.5d0 -0.5d0)))))
 
 (defun %mline-directions (points closed bricscad)
@@ -465,8 +467,9 @@ that of the next one on BricsCAD, up on AutoCAD."
                         (bricscad (list 1.0d0 0.0d0 0.0d0))
                         (t (list 0.0d0 1.0d0 0.0d0))))))
 
-(defun %mline-vertices (points offsets closed bricscad)
-  "The groups of the vertices of a multiline through POINTS, whose lines are at OFFSETS."
+(defun %mline-vertices (points offsets closed bricscad &optional angles)
+  "The groups of the vertices of a multiline through POINTS, whose lines are at OFFSETS; ANGLES are those of its first
+and its last end, from the direction of the lines."
   (let* ((directions (or (%mline-directions points closed bricscad) (list (list 1.0d0 0.0d0 0.0d0))))
          (last (car (last directions))))
     (flet ((left (d) (list (- (second d)) (first d) 0.0d0))
@@ -477,8 +480,15 @@ that of the next one on BricsCAD, up on AutoCAD."
             for sum = (if in (%v+ (left in) (left out)) (left out))
             ;; back on its steps: the lines go to a point far away
             for back = (< (%vlen sum) 1d-9)
-            for miter = (cond ((not back) (%vunit sum)) (bricscad in) (t out))
-            for cosine = (cond ((not back) (%dot-product miter (left out))) (bricscad -1d-3) (t 1d-4))
+            for angle = (and (not closed)
+                             (cond ((eq point (first points)) (first angles))
+                                   ((eq point (car (last points))) (second angles))))
+            ;; a right angle needs nothing
+            for slanted = (and (realp angle) (< 1d-4 (abs (cos angle))) (< 1d-4 (abs (sin angle))))
+            for miter = (cond (slanted (%v+ (%v* (cos angle) out) (%v* (sin angle) (left out))))
+                              ((not back) (%vunit sum)) (bricscad in) (t out))
+            for cosine = (cond (slanted (sin angle))
+                               ((not back) (%dot-product miter (left out))) (bricscad -1d-3) (t 1d-4))
             append (list (cons 11 point) (cons 12 out) (cons 13 (plain miter)))
             append (loop for offset in offsets
                          append (list (cons 74 2)
@@ -516,7 +526,7 @@ that of the next one on BricsCAD, up on AutoCAD."
               (t (return)))))
     (setf points (nreverse points))
     (when (>= (length points) 2)
-      (multiple-value-bind (style offsets)
+      (multiple-value-bind (style offsets angles)
           (%mline-style-groups host (%sysvar-value host "CMLSTYLE" "Standard"))
         (let* ((scale (coerce (%sysvar-value host "CMLSCALE" 1.0d0) 'double-float))
                (just (%sysvar-value host "CMLJUST" 0))
@@ -530,7 +540,7 @@ that of the next one on BricsCAD, up on AutoCAD."
                    (list (cons 40 scale) (cons 70 just) (cons 71 (if closed 3 1))
                          (cons 72 (length points)) (cons 73 (length offsets))
                          (cons 10 (first points)) (cons 210 (list 0.0d0 0.0d0 1.0d0)))
-                   (%mline-vertices points offsets closed (%command-bricscad-p)))))))
+                   (%mline-vertices points offsets closed (%command-bricscad-p) angles))))))
     tokens))
 
 (define-cador-command "MLINE" '%cmd-mline)
