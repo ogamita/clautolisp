@@ -286,7 +286,7 @@ keeps its size: %WITH-PAPER-SIZES."
              (%put-pattern-lines data (%scaled-pattern-lines (%pattern-lines data) ratio))
              data))
         (t
-         (let ((data (%put-group data 2 (%new-dimension-block host))))
+         (let* ((*drawn-dimension-block* (%group data 2)) (data (%put-group data 2 (%new-dimension-block host))))
            (when (member (%dimension-class data) '("AcDbRadialDimension" "AcDbDiametricDimension") :test #'equal)
              (let ((from (%3d (%group data 15))))
                (setf data (%put-group data 11 (%v+ from (%v* ratio (%v- (%3d (%group data 11)) from)))))))

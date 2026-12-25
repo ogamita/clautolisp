@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.138 / alfe 2.6.138 /
-read-autolisp 2.6.138). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.139 / alfe 2.6.139 /
+read-autolisp 2.6.139). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1066,6 +1066,10 @@ ANNOAUTOSCALE from 1 to 4 the objects with scales get each new CANNOSCALE. TEXT,
 InsertBlock and AddDimAligned and the like give the current scale to what they make with an annotative style or block;
 DIMANNO tells whether the dimension style is one. Measured on BricsCAD V26.
 *Correction*: a drawing with a leader could not be saved as DXF.
+
+*2.6.139*: the texts of DIMJOGGED, DIMARC and DIMANGULAR are where BricsCAD puts them: over the line of a jogged
+dimension, between the arrowheads or outside an arc with little room, with the symbol of DIMARC before the text. Measured
+on BricsCAD V26, V25 and V27; nothing changes with the AutoCAD dialects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
