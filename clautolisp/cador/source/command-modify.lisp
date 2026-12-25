@@ -62,7 +62,16 @@ property group) when absent."
     (:thickness (let ((n (%command-token-number value)))
                   (when n (%entity-set-property entity 39 n))))
     (:lweight (let ((n (%command-token-number value)))
-                (when n (%entity-set-property entity 370 (round (* 100 n))))))))
+                (when n (%entity-set-property entity 370 (round (* 100 n))))))
+    ;; Yes gives the current scale; an INSERT is as its block is
+    (:annotative (let ((host *current-command-host*))
+                   (when (and host (funcall '%context-class (entity-handle-data entity)) (not (eq :insert (entity-handle-kind entity))))
+                     (let ((ename (handle->ename host (entity-handle-id entity)))
+                           (contexts (funcall '%annotation-contexts host (entity-handle-data entity))))
+                       (cond ((and (%command-option-p value "y" "yes") (null contexts))
+                              (clautolisp.autolisp-host:host-annotate-object host ename '()))
+                             ((and (%command-option-p value "n" "no") contexts)
+                              (clautolisp.autolisp-host:host-reset-annotations host ename)))))))))
 
 (defun %property-option (token)
   (cond ((%command-option-p token "c" "color" "colour") :color)
@@ -70,7 +79,8 @@ property group) when absent."
         ((%command-option-p token "lt" "ltype" "linetype") :ltype)
         ((%command-option-p token "s" "lts" "ltscale") :ltscale)
         ((%command-option-p token "t" "thickness") :thickness)
-        ((%command-option-p token "lw" "lweight" "lineweight") :lweight)))
+        ((%command-option-p token "lw" "lweight" "lineweight") :lweight)
+        ((%command-option-p token "a" "annotative") :annotative)))
 
 (defun %take-property-changes (entities tokens)
   "Consume 'option value' pairs until RETURN, applying each to ENTITIES."

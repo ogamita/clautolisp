@@ -608,10 +608,11 @@ first one for a BASELINE and the second one otherwise. The new entity."
 
 (defun %edit-dimensions (host entities function)
   "Give the dimensions of ENTITIES the groups FUNCTION makes of theirs, and draw them again."
-  (dolist (entity entities)
-    (when (%dimension-p entity)
-      (setf (entity-handle-data entity)
-            (%drawn-again host (funcall function (entity-handle-data entity)))))))
+  (let ((*dimension-is-edited* t))
+    (dolist (entity entities)
+      (when (%dimension-p entity)
+        (setf (entity-handle-data entity)
+              (%drawn-again host (funcall function (entity-handle-data entity))))))))
 
 (defun %text-at-home (data)
   (%put-groups data 53 0.0d0 70 (logandc2 (%group data 70 0) 128)))

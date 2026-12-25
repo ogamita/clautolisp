@@ -87,7 +87,20 @@ Measured with =probes/sunset/probe-more-commands-8.lsp=, =-9.lsp=, =-10.lsp= and
 =probe-line-spacing-and-groups-twice.lsp= on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022, BricsCAD V25 and V27. The
 option Name of COPYTOLAYER and the layer name given to -COPYTOLAYER stopped V26: not to be probed again.
 
+* Done in 2.6.145
+
+- DIMSPACE, DIMDISASSOCIATE, SELECTSIMILAR, -OBJECTSCALE, ISOPLANE and VIEWRES (=command-spacing-similar.lisp=);
+- the option Annotative of CHPROP and CHANGE;
+- the commands that edit a dimension take the sizes from its style, not from the system variables.
+
+Measured with =probes/sunset/probe-more-commands-11.lsp=, =-15.lsp= and =-16.lsp= on BricsCAD V26 (macOS) only; to be run on
+AutoCAD 2022, BricsCAD V25 and V27. TORIENT, TCOUNT, BURST, NCOPY and MPEDIT stopped V26 when COMMAND ran them: not to be
+probed again, and not done here, as no program can use them in that way.
+
 * What remains
+
+- SELECTSIMILAR: its Settings; what the bits 4 to 64 of SELECTSIMILARMODE compare is from the documentation;
+- whether the properties of a dimension, read by ActiveX, go by the system variables set since: they do here;
 
 - the rest of TXT2MTXT: the codes for TrueType fonts; its settings (COMBINETEXTMODE);
 - group 43 of an MTEXT whose last line is a =g= is 0.09 of the height less on V26 when there are lines before it; contents
