@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.163 / alfe 2.6.163 /
-read-autolisp 2.6.163). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.164 / alfe 2.6.164 /
+read-autolisp 2.6.164). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1205,6 +1205,14 @@ lines of a pattern hatch in a circle are those of AutoCAD. The texts of DIMJOGGE
 the colour before the linetype. Under every dialect the new entities of EXPLODE are the previous selection, and an MTEXT made with
 several groups 1 has all their strings. Under the BricsCAD dialects a new metric drawing has only the dimension style ISO-25, and the
 lines under and over the texts of an exploded MTEXT are at the places of V25 and V27.
+
+*2.6.164*: multileaders do under the AutoCAD dialects what AutoCAD 2022 does, and under those of BricsCAD V25 and V27 what these
+versions do. On AutoCAD the text of AddMLeader is always at the right of the landing. MLEADER reads lines of text until an empty one,
+as in every product: =(command "_.MLEADER" p1 p2 "abc")= leaves the command active, a =""= ends it. New through ActiveX: AddLeader,
+AddLeaderLine, AddLeaderLineEx, RemoveLeader, RemoveLeaderLine, GetLeaderIndex, GetLeaderLineIndexes, GetLeaderLineVertices,
+SetLeaderLineVertices, GetVertexCount, GetDoglegDirection and SetDoglegDirection, and the properties TextLeftAttachmentType,
+TextRightAttachmentType, TextRotation, TextLineSpacingFactor, LeaderLineWeight, LeaderLinetype and others that say how the text and
+the block are attached.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

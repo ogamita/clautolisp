@@ -1,0 +1,318 @@
+product "BricsCAD" "27.0 BricsCAD"
+? one
+one => (1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? one GETVERTEXCOUNT 0
+one GETVERTEXCOUNT 0 => 2
+? one GETLEADERINDEX 0
+one GETLEADERINDEX 0 => 0
+? one GETLEADERLINEVERTICES 0
+one GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 5.0 5.0 0.0)
+? one GETLEADERLINEINDEXES 0
+one GETLEADERLINEINDEXES 0 => (0)
+? one GETDOGLEGDIRECTION 0
+one GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? three points GETVERTEXCOUNT 0
+three points GETVERTEXCOUNT 0 => 3
+? three points GETLEADERINDEX 0
+three points GETLEADERINDEX 0 => 0
+? three points GETLEADERLINEVERTICES 0
+three points GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 3.0 5.0 0.0 5.0 6.0 0.0)
+? three points GETLEADERLINEINDEXES 0
+three points GETLEADERLINEINDEXES 0 => (0)
+? three points GETDOGLEGDIRECTION 0
+three points GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? to the left GETVERTEXCOUNT 0
+to the left GETVERTEXCOUNT 0 => 2
+? to the left GETLEADERINDEX 0
+to the left GETLEADERINDEX 0 => 0
+? to the left GETLEADERLINEVERTICES 0
+to the left GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 -5.0 5.0 0.0)
+? to the left GETLEADERLINEINDEXES 0
+to the left GETLEADERLINEINDEXES 0 => (0)
+? to the left GETDOGLEGDIRECTION 0
+to the left GETDOGLEGDIRECTION 0 => (-1.0 0.0 0.0)
+? AddLeaderLine 0
+? AddLeaderLine 0
+AddLeaderLine 0 => (1 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 9.0 8.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 11.0 10.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 1.0 8.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (304 . "LEADER_LINE{") (91 . 1) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? two lines GETVERTEXCOUNT 0
+two lines GETVERTEXCOUNT 0 => 2
+? two lines GETLEADERINDEX 0
+two lines GETLEADERINDEX 0 => 0
+? two lines GETLEADERLINEVERTICES 0
+two lines GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 1.0 8.0 0.0)
+? two lines GETVERTEXCOUNT 1
+two lines GETVERTEXCOUNT 1 => 1
+? two lines GETLEADERINDEX 1
+two lines GETLEADERINDEX 1 => 0
+? two lines GETLEADERLINEVERTICES 1
+two lines GETLEADERLINEVERTICES 1 => (1.0 8.0 0.0)
+? two lines GETLEADERLINEINDEXES 0
+two lines GETLEADERLINEINDEXES 0 => (0 1)
+? two lines GETDOGLEGDIRECTION 0
+two lines GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? two lines, exploded
+two lines, exploded => (((0 . "MTEXT") (67 . 0) (410 . "Model") (8 . "0") (10 11.0 10.033 0.0) (40 . 4.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 5) (1 . "abc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 8.756) (43 . 4.065) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0)) ((0 . "LINE") (67 . 0) (410 . "Model") (8 . "0") (6 . "ByBlock") (370 . -2) (10 1.0 1.0 0.0) (11 1.0 8.0 0.0) (210 0.0 0.0 1.0)) ((0 . "SOLID") (67 . 0) (410 . "Model") (8 . "0") (10 1.158 3.886 0.0) (11 0.0 0.0 0.0) (12 -0.165 4.052 0.0) (13 -0.165 4.052 0.0) (210 0.0 0.0 1.0)) ((0 . "LINE") (67 . 0) (410 . "Model") (8 . "0") (6 . "ByBlock") (370 . -2) (10 0.496 3.969 0.0) (11 1.0 8.0 0.0) (210 0.0 0.0 1.0)) ((0 . "LINE") (67 . 0) (410 . "Model") (8 . "0") (6 . "ByBlock") (370 . -2) (10 1.0 8.0 0.0) (11 9.0 8.0 0.0) (210 0.0 0.0 1.0)))
+? two lines, box
+two lines, box => ((1.0 1.0 0.0) (21.756 10.033 0.0))
+? AddLeaderLine 0, elsewhere
+? AddLeaderLine 0, elsewhere
+AddLeaderLine 0, elsewhere => (2 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 10.0 -3.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 12.0 -0.967 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 2.0 -3.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (304 . "LEADER_LINE{") (91 . 1) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (304 . "LEADER_LINE{") (91 . 2) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? three lines GETVERTEXCOUNT 0
+three lines GETVERTEXCOUNT 0 => 2
+? three lines GETLEADERINDEX 0
+three lines GETLEADERINDEX 0 => 0
+? three lines GETLEADERLINEVERTICES 0
+three lines GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 2.0 -3.0 0.0)
+? three lines GETVERTEXCOUNT 1
+three lines GETVERTEXCOUNT 1 => 1
+? three lines GETLEADERINDEX 1
+three lines GETLEADERINDEX 1 => 0
+? three lines GETLEADERLINEVERTICES 1
+three lines GETLEADERLINEVERTICES 1 => (2.0 -3.0 0.0)
+? three lines GETVERTEXCOUNT 2
+three lines GETVERTEXCOUNT 2 => 1
+? three lines GETLEADERINDEX 2
+three lines GETLEADERINDEX 2 => 0
+? three lines GETLEADERLINEVERTICES 2
+three lines GETLEADERLINEVERTICES 2 => (2.0 -3.0 0.0)
+? three lines GETLEADERLINEINDEXES 0
+three lines GETLEADERLINEINDEXES 0 => (0 1 2)
+? three lines GETDOGLEGDIRECTION 0
+three lines GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? RemoveLeaderLine 0
+? RemoveLeaderLine 0
+RemoveLeaderLine 0 => (NIL 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 10.0 -3.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 12.0 -0.967 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 2.0 -3.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (91 . 1) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (304 . "LEADER_LINE{") (91 . 2) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? after RemoveLeaderLine GETVERTEXCOUNT 1
+after RemoveLeaderLine GETVERTEXCOUNT 1 => 1
+? after RemoveLeaderLine GETLEADERINDEX 1
+after RemoveLeaderLine GETLEADERINDEX 1 => 0
+? after RemoveLeaderLine GETLEADERLINEVERTICES 1
+after RemoveLeaderLine GETLEADERLINEVERTICES 1 => (2.0 -3.0 0.0)
+? after RemoveLeaderLine GETVERTEXCOUNT 2
+after RemoveLeaderLine GETVERTEXCOUNT 2 => 1
+? after RemoveLeaderLine GETLEADERINDEX 2
+after RemoveLeaderLine GETLEADERINDEX 2 => 0
+? after RemoveLeaderLine GETLEADERLINEVERTICES 2
+after RemoveLeaderLine GETLEADERLINEVERTICES 2 => (2.0 -3.0 0.0)
+? after RemoveLeaderLine GETLEADERLINEINDEXES 0
+after RemoveLeaderLine GETLEADERLINEINDEXES 0 => (1 2)
+? after RemoveLeaderLine GETDOGLEGDIRECTION 0
+after RemoveLeaderLine GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? AddLeader
+? AddLeader
+AddLeader => (1 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? AddLeaderLine 1
+? AddLeaderLine 1
+AddLeaderLine 1 => (24219888 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? two leaders GETVERTEXCOUNT 0
+two leaders GETVERTEXCOUNT 0 => 2
+? two leaders GETLEADERINDEX 0
+two leaders GETLEADERINDEX 0 => 0
+? two leaders GETLEADERLINEVERTICES 0
+two leaders GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 5.0 5.0 0.0)
+? two leaders GETVERTEXCOUNT 1
+two leaders GETVERTEXCOUNT 1 => 24219888
+? two leaders GETLEADERINDEX 1
+two leaders GETLEADERINDEX 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETLEADERINDEX] method. ErrIndex=0;\nInvalid index")
+? two leaders GETLEADERLINEVERTICES 1
+two leaders GETLEADERLINEVERTICES 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETLEADERLINEVERTICES] method. ErrIndex=0;\nInvalid index")
+? two leaders GETLEADERLINEINDEXES 0
+two leaders GETLEADERLINEINDEXES 0 => (0)
+? two leaders GETDOGLEGDIRECTION 0
+two leaders GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? two leaders GETLEADERLINEINDEXES 1
+two leaders GETLEADERLINEINDEXES 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETLEADERLINEINDEXES] method. ErrIndex=0;\nInvalid index")
+? two leaders GETDOGLEGDIRECTION 1
+two leaders GETDOGLEGDIRECTION 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETDOGLEGDIRECTION] method. ErrIndex=0;\nInvalid index")
+? two leaders, exploded
+two leaders, exploded => (((0 . "MTEXT") (67 . 0) (410 . "Model") (8 . "0") (10 15.0 7.033 0.0) (40 . 4.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 5) (1 . "abc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 8.756) (43 . 4.065) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0)) ((0 . "LINE") (67 . 0) (410 . "Model") (8 . "0") (6 . "ByBlock") (370 . -2) (10 1.0 1.0 0.0) (11 5.0 5.0 0.0) (210 0.0 0.0 1.0)) ((0 . "LINE") (67 . 0) (410 . "Model") (8 . "0") (6 . "ByBlock") (370 . -2) (10 5.0 5.0 0.0) (11 13.0 5.0 0.0) (210 0.0 0.0 1.0)))
+? two leaders, box
+two leaders, box => ((1.0 1.0 0.0) (25.756 7.033 0.0))
+? RemoveLeader 0
+? RemoveLeader 0
+RemoveLeader 0 => (NIL 0 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? after RemoveLeader GETVERTEXCOUNT 1
+after RemoveLeader GETVERTEXCOUNT 1 => 24219888
+? after RemoveLeader GETLEADERINDEX 1
+after RemoveLeader GETLEADERINDEX 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETLEADERINDEX] method. ErrIndex=0;\nInvalid index")
+? after RemoveLeader GETLEADERLINEVERTICES 1
+after RemoveLeader GETLEADERLINEVERTICES 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETLEADERLINEVERTICES] method. ErrIndex=0;\nInvalid index")
+? after RemoveLeader GETLEADERLINEINDEXES 1
+after RemoveLeader GETLEADERLINEINDEXES 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETLEADERLINEINDEXES] method. ErrIndex=0;\nInvalid index")
+? after RemoveLeader GETDOGLEGDIRECTION 1
+after RemoveLeader GETDOGLEGDIRECTION 1 => (ERROR "Automation Error 8020001c; [IAcadMLeader] Error accessing [GETDOGLEGDIRECTION] method. ErrIndex=0;\nInvalid index")
+? AddLeaderLineEx, left
+? AddLeaderLineEx, left
+AddLeaderLineEx, left => (1 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (304 . "LEADER_LINE{") (10 1.0 9.0 0.0) (91 . 1) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? AddLeaderLineEx, right
+? AddLeaderLineEx, right
+AddLeaderLineEx, right => (1 2 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (302 . "LEADER{") (290 . 1) (291 . 1) (10 33.756 5.0 0.0) (11 -1.0 0.0 0.0) (90 . 1) (40 . 8.0) (304 . "LEADER_LINE{") (10 20.0 9.0 0.0) (91 . 1) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? SetLeaderLineVertices, first point
+? SetLeaderLineVertices, first point
+SetLeaderLineVertices, first point => (NIL 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 2.0 0.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? first point moved GETVERTEXCOUNT 0
+first point moved GETVERTEXCOUNT 0 => 2
+? first point moved GETLEADERINDEX 0
+first point moved GETLEADERINDEX 0 => 0
+? first point moved GETLEADERLINEVERTICES 0
+first point moved GETLEADERLINEVERTICES 0 => (2.0 0.0 0.0 5.0 5.0 0.0)
+? first point moved GETLEADERLINEINDEXES 0
+first point moved GETLEADERLINEINDEXES 0 => (0)
+? first point moved GETDOGLEGDIRECTION 0
+first point moved GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? SetLeaderLineVertices, last point
+? SetLeaderLineVertices, last point
+SetLeaderLineVertices, last point => (NIL 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 15.0 6.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 17.0 8.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 7.0 6.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? last point moved GETVERTEXCOUNT 0
+last point moved GETVERTEXCOUNT 0 => 2
+? last point moved GETLEADERINDEX 0
+last point moved GETLEADERINDEX 0 => 0
+? last point moved GETLEADERLINEVERTICES 0
+last point moved GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 7.0 6.0 0.0)
+? last point moved GETLEADERLINEINDEXES 0
+last point moved GETLEADERLINEINDEXES 0 => (0)
+? last point moved GETDOGLEGDIRECTION 0
+last point moved GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? SetLeaderLineVertices, three points
+? SetLeaderLineVertices, three points
+SetLeaderLineVertices, three points => (NIL 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (10 2.0 4.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? a point more GETVERTEXCOUNT 0
+a point more GETVERTEXCOUNT 0 => 3
+? a point more GETLEADERINDEX 0
+a point more GETLEADERINDEX 0 => 0
+? a point more GETLEADERLINEVERTICES 0
+a point more GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 2.0 4.0 0.0 5.0 5.0 0.0)
+? a point more GETLEADERLINEINDEXES 0
+a point more GETLEADERLINEINDEXES 0 => (0)
+? a point more GETDOGLEGDIRECTION 0
+a point more GETDOGLEGDIRECTION 0 => (1.0 0.0 0.0)
+? SetDoglegDirection up
+? SetDoglegDirection up
+SetDoglegDirection up => (NIL 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 13.0 -3.0 0.0) (11 0.0 1.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? up GETVERTEXCOUNT 0
+up GETVERTEXCOUNT 0 => 2
+? up GETLEADERINDEX 0
+up GETLEADERINDEX 0 => 0
+? up GETLEADERLINEVERTICES 0
+up GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 13.0 -3.0 0.0)
+? up GETLEADERLINEINDEXES 0
+up GETLEADERLINEINDEXES 0 => (0)
+? up GETDOGLEGDIRECTION 0
+up GETDOGLEGDIRECTION 0 => (0.0 1.0 0.0)
+? SetDoglegDirection left
+? SetDoglegDirection left
+SetDoglegDirection left => (NIL 1 ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 33.756 5.0 0.0) (11 -1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? left GETVERTEXCOUNT 0
+left GETVERTEXCOUNT 0 => 2
+? left GETLEADERINDEX 0
+left GETLEADERINDEX 0 => 0
+? left GETLEADERLINEVERTICES 0
+left GETLEADERLINEVERTICES 0 => (1.0 1.0 0.0 33.756 5.0 0.0)
+? left GETLEADERLINEINDEXES 0
+left GETLEADERLINEINDEXES 0 => (0)
+? left GETDOGLEGDIRECTION 0
+left GETDOGLEGDIRECTION 0 => (-1.0 0.0 0.0)
+? get TEXTROTATION
+get TEXTROTATION => 0.0
+? get TEXTDIRECTION
+get TEXTDIRECTION => 5
+? get TEXTLEFTATTACHMENTTYPE
+get TEXTLEFTATTACHMENTTYPE => 1
+? get TEXTRIGHTATTACHMENTTYPE
+get TEXTRIGHTATTACHMENTTYPE => 1
+? get TEXTTOPATTACHMENTTYPE
+get TEXTTOPATTACHMENTTYPE => 0
+? get TEXTBOTTOMATTACHMENTTYPE
+get TEXTBOTTOMATTACHMENTTYPE => 0
+? get TEXTATTACHMENTDIRECTION
+get TEXTATTACHMENTDIRECTION => 0
+? get TEXTJUSTIFY
+get TEXTJUSTIFY => 1
+? get TEXTWIDTH
+get TEXTWIDTH => 0.0
+? get TEXTLINESPACINGFACTOR
+get TEXTLINESPACINGFACTOR => 1.0
+? get TEXTLINESPACINGSTYLE
+get TEXTLINESPACINGSTYLE => 1
+? get TEXTLINESPACINGDISTANCE
+get TEXTLINESPACINGDISTANCE => (ERROR "Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet\n")
+? get TEXTSTYLENAME
+get TEXTSTYLENAME => "Standard"
+? get TEXTFRAMEDISPLAY
+get TEXTFRAMEDISPLAY => :VLAX-FALSE
+? get LEADERTYPE
+get LEADERTYPE => 1
+? get LEADERLINECOLOR
+get LEADERLINECOLOR => #<VLA-OBJECT IAcadAcCmColor 000000010B5E53F8>
+? get LEADERLINETYPE
+get LEADERLINETYPE => ""
+? get LEADERLINEWEIGHT
+get LEADERLINEWEIGHT => -2
+? get DOGLEGGED
+get DOGLEGGED => :VLAX-TRUE
+? get BLOCKCONNECTIONTYPE
+get BLOCKCONNECTIONTYPE => 0
+? get BLOCKSCALE
+get BLOCKSCALE => 1.0
+? get CONTENTBLOCKNAME
+get CONTENTBLOCKNAME => ""
+? get CONTENTBLOCKTYPE
+get CONTENTBLOCKTYPE => 6
+? get CONTENTTYPE
+get CONTENTTYPE => 2
+? get STYLENAME
+get STYLENAME => "Standard"
+? put (TEXTROTATION 0.5)
+? put (TEXTROTATION 0.5)
+put (TEXTROTATION 0.5) => (NIL 0.5 ((7 (10 13.0 5.0 0.0) (10 12.021 8.835 0.0)) (19 (12 15.0 7.588 0.0) (12 12.535 12.065 0.0)) (20 (13 1.0 0.0 0.0) (13 0.878 0.479 0.0)) (21 (42 . 0.0) (42 . 0.5)) (42 (111 1.0 0.0 0.0) (111 0.878 0.479 0.0)) (43 (112 0.0 1.0 0.0) (112 -0.479 0.878 0.0)) (49 (11 1.0 0.0 0.0) (11 0.878 0.479 0.0))))
+? put (TEXTLEFTATTACHMENTTYPE 0)
+? put (TEXTLEFTATTACHMENTTYPE 0)
+put (TEXTLEFTATTACHMENTTYPE 0) => (NIL 0 ((11 (174 . 1) (174 . 0)) (19 (12 15.0 7.588 0.0) (12 15.0 5.0 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 0))))
+? put (TEXTLEFTATTACHMENTTYPE 2)
+? put (TEXTLEFTATTACHMENTTYPE 2)
+put (TEXTLEFTATTACHMENTTYPE 2) => (NIL 2 ((11 (174 . 1) (174 . 7)) (19 (12 15.0 7.588 0.0) (12 15.0 10.176 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 7))))
+? put (TEXTLEFTATTACHMENTTYPE 3)
+? put (TEXTLEFTATTACHMENTTYPE 3)
+put (TEXTLEFTATTACHMENTTYPE 3) => (NIL 3 ((11 (174 . 1) (174 . 6)) (19 (12 15.0 7.588 0.0) (12 15.0 10.176 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 6))))
+? put (TEXTLEFTATTACHMENTTYPE 4)
+? put (TEXTLEFTATTACHMENTTYPE 4)
+put (TEXTLEFTATTACHMENTTYPE 4) => (NIL 4 ((11 (174 . 1) (174 . 2)) (19 (12 15.0 7.588 0.0) (12 15.0 10.955 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 2))))
+? put (TEXTLEFTATTACHMENTTYPE 5)
+? put (TEXTLEFTATTACHMENTTYPE 5)
+put (TEXTLEFTATTACHMENTTYPE 5) => (NIL 5 ((11 (174 . 1) (174 . 3)) (19 (12 15.0 7.588 0.0) (12 15.0 14.323 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 3))))
+? put (TEXTLEFTATTACHMENTTYPE 6)
+? put (TEXTLEFTATTACHMENTTYPE 6)
+put (TEXTLEFTATTACHMENTTYPE 6) => (NIL 6 ((11 (174 . 1) (174 . 4)) (19 (12 15.0 7.588 0.0) (12 15.0 16.911 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 4))))
+? put (TEXTLEFTATTACHMENTTYPE 7)
+? put (TEXTLEFTATTACHMENTTYPE 7)
+put (TEXTLEFTATTACHMENTTYPE 7) => (NIL 7 ((11 (174 . 1) (174 . 5)) (19 (12 15.0 7.588 0.0) (12 15.0 16.911 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 5))))
+? put (TEXTLEFTATTACHMENTTYPE 8)
+? put (TEXTLEFTATTACHMENTTYPE 8)
+put (TEXTLEFTATTACHMENTTYPE 8) => (NIL 8 ((11 (174 . 1) (174 . 8)) (16 (304 . "abc\\Pdefgh") (304 . "\\Labc\\Pdefgh")) (19 (12 15.0 7.588 0.0) (12 15.0 10.176 0.0)) (67 (90 . 263168) (90 . 267264)) (78 (173 . 1) (173 . 8))))
+? put (TEXTRIGHTATTACHMENTTYPE 0)
+? put (TEXTRIGHTATTACHMENTTYPE 0)
+put (TEXTRIGHTATTACHMENTTYPE 0) => (NIL 0 ((12 (175 . 1) (175 . 0)) (67 (90 . 263168) (90 . 33817600)) (79 (95 . 1) (95 . 0))))
+? put (TEXTRIGHTATTACHMENTTYPE 5)
+? put (TEXTRIGHTATTACHMENTTYPE 5)
+put (TEXTRIGHTATTACHMENTTYPE 5) => (NIL 5 ((12 (175 . 1) (175 . 3)) (67 (90 . 263168) (90 . 33817600)) (79 (95 . 1) (95 . 3))))
+? put (TEXTJUSTIFY 2)
+? put (TEXTJUSTIFY 2)
+put (TEXTJUSTIFY 2) => (NIL 2 ((13 (176 . 0) (176 . 1)) (19 (12 15.0 7.588 0.0) (12 21.707 7.588 0.0)) (27 (171 . 1) (171 . 2)) (67 (90 . 263168) (90 . 279552)) (81 (175 . 0) (175 . 1))))
+? put (TEXTWIDTH 10.0)
+? put (TEXTWIDTH 10.0)
+put (TEXTWIDTH 10.0) => (NIL 10.0 ((22 (43 . 0.0) (43 . 10.0))))
+? put (TEXTLINESPACINGFACTOR 2.0)
+? put (TEXTLINESPACINGFACTOR 2.0)
+put (TEXTLINESPACINGFACTOR 2.0) => (NIL 2.0 ((24 (45 . 1.0) (45 . 2.0))))
+? put (TEXTFRAMEDISPLAY -1)
+? put (TEXTFRAMEDISPLAY -1)
+put (TEXTFRAMEDISPLAY -1) => (NIL :VLAX-TRUE ((67 (90 . 263168) (90 . 394240)) (83 (292 . 0) (292 . 1))))
+? put (DOGLEGGED 0)
+? put (DOGLEGGED 0)
+put (DOGLEGGED 0) => (NIL :VLAX-FALSE ((67 (90 . 263168) (90 . 263232)) (73 (291 . 1) (291 . 0))))
+? to the left, TextRightAttachmentType 0
+to the left, TextRightAttachmentType 0 => (NIL 0 ((7 (10 -25.756 5.0 0.0) (10 -25.756 2.967 0.0)) (12 (175 . 1) (175 . 0)) (19 (12 -15.0 7.033 0.0) (12 -15.0 5.0 0.0)) (67 (90 . 279552) (90 . 33833984)) (79 (95 . 1) (95 . 0))))
+? to the left, TextLeftAttachmentType 0
+to the left, TextLeftAttachmentType 0 => (NIL 0 ((11 (174 . 1) (174 . 0)) (19 (12 -15.0 7.588 0.0) (12 -15.0 5.0 0.0)) (48 (10 -5.0 5.0 0.0) (10 -5.0 2.412 0.0)) (67 (90 . 279552) (90 . 283648)) (78 (173 . 1) (173 . 0))))
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

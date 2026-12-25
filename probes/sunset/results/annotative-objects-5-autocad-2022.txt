@@ -1,0 +1,2 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+OSMODE at the start 0, ATTREQ 0, ANNOAUTOSCALE -4
