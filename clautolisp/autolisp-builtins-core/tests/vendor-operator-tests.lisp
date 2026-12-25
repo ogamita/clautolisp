@@ -5436,7 +5436,7 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
 (test properties-of-fillets-and-chamfers
   ;; AutoCAD 2022, BricsCAD V27: probes/sunset/probe-bare-objects-2.lsp
   (dolist (case '((:autocad-2022 "(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun ln (a b) (entmakex (list '(0 . \"LINE\") (cons 10 a) (cons 11 b)))) (defun kd (e l) (vl-remove-if-not '(lambda (g) (member (car g) l)) (rd (entget e)))) (foreach n '(\"BO1\" \"BO2\") (entmake (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\") '(100 . \"AcDbLayerTableRecord\") (cons 2 n) '(70 . 0) '(62 . 3) '(6 . \"Continuous\")))) (setvar \"FILLETRAD\" 1.0) (setvar \"TRIMMODE\" 1) (defun lp (l a b) (entmakex (append '((0 . \"LINE\") (100 . \"AcDbEntity\")) l '((100 . \"AcDbLine\")) (list (cons 10 a) (cons 11 b))))) (defun fi (c x y / a b) (setq a (lp x '(0.0 0.0 0.0) '(10.0 0.0 0.0)) b (lp y '(0.0 0.0 0.0) '(0.0 10.0 0.0))) (command c (list a '(6.0 0.0 0.0)) (list b '(0.0 6.0 0.0))) (kd (entlast) '(0 8 62 420 6 48 370))) (setvar \"CHAMFERA\" 1.0) (setvar \"CHAMFERB\" 2.0) (setvar \"CECOLOR\" \"4\") (setvar \"CELTSCALE\" 7.0) (list (fi \"_.FILLET\" '((8 . \"BO1\") (48 . 3.0)) '((8 . \"BO1\") (48 . 2.0))) (fi \"_.FILLET\" '((8 . \"BO1\") (62 . 1) (370 . 50)) '((8 . \"BO1\") (62 . 2)))  (fi \"_.CHAMFER\" '((8 . \"BO1\") (62 . 1) (370 . 50)) '((8 . \"BO2\") (62 . 1) (370 . 50))) (fi \"_.CHAMFER\" '((8 . \"BO1\") (62 . 1) (370 . 50)) '((8 . \"BO1\") (62 . 1) (370 . 50)))))"
-                   "(((0 . \"ARC\") (8 . \"BO1\") (62 . 4) (48 . 2.0)) ((0 . \"ARC\") (8 . \"BO1\") (62 . 4) (48 . 7.0)) ((0 . \"LINE\") (8 . \"0\") (62 . 4) (370 . 50) (48 . 7.0)) ((0 . \"LINE\") (8 . \"BO1\") (62 . 1) (370 . 50) (48 . 7.0)))")
+                   "(((0 . \"ARC\") (8 . \"BO1\") (62 . 4) (48 . 2.0)) ((0 . \"ARC\") (8 . \"BO1\") (62 . 4) (48 . 7.0)) ((0 . \"LINE\") (8 . \"0\") (62 . 4) (48 . 7.0) (370 . 50)) ((0 . \"LINE\") (8 . \"BO1\") (62 . 1) (48 . 7.0) (370 . 50)))")
                   (:bricscad-v27 "(progn (vl-load-com) (setvar \"OSMODE\" 0) (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) ((= (type x) 'LIST) (if (listp (cdr x)) (mapcar 'rd x) (cons (rd (car x)) (rd (cdr x))))) (T x))) (defun ln (a b) (entmakex (list '(0 . \"LINE\") (cons 10 a) (cons 11 b)))) (defun kd (e l) (vl-remove-if-not '(lambda (g) (member (car g) l)) (rd (entget e)))) (foreach n '(\"BO1\" \"BO2\") (entmake (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\") '(100 . \"AcDbLayerTableRecord\") (cons 2 n) '(70 . 0) '(62 . 3) '(6 . \"Continuous\")))) (setvar \"FILLETRAD\" 1.0) (setvar \"TRIMMODE\" 1) (defun lp (l a b) (entmakex (append '((0 . \"LINE\") (100 . \"AcDbEntity\")) l '((100 . \"AcDbLine\")) (list (cons 10 a) (cons 11 b))))) (defun fi (c x y / a b) (setq a (lp x '(0.0 0.0 0.0) '(10.0 0.0 0.0)) b (lp y '(0.0 0.0 0.0) '(0.0 10.0 0.0))) (command c (list a '(6.0 0.0 0.0)) (list b '(0.0 6.0 0.0))) (kd (entlast) '(0 8 62 420 6 48 370))) (setvar \"CHAMFERA\" 1.0) (setvar \"CHAMFERB\" 2.0) (setvar \"CECOLOR\" \"4\") (setvar \"CELTSCALE\" 7.0) (list (fi \"_.FILLET\" '((8 . \"BO1\") (48 . 3.0)) '((8 . \"BO1\") (48 . 2.0))) (fi \"_.FILLET\" '((8 . \"BO1\") (62 . 1) (370 . 50)) '((8 . \"BO1\") (62 . 2)))  (fi \"_.CHAMFER\" '((8 . \"BO1\") (62 . 1) (370 . 50)) '((8 . \"BO2\") (62 . 1) (370 . 50))) (fi \"_.CHAMFER\" '((8 . \"BO1\") (62 . 1) (370 . 50)) '((8 . \"BO1\") (62 . 1) (370 . 50)))))"
                    "(((0 . \"ARC\") (8 . \"BO1\") (62 . 4) (48 . 7.0)) ((0 . \"ARC\") (8 . \"BO1\") (62 . 4) (48 . 7.0)) ((0 . \"LINE\") (8 . \"0\") (62 . 1) (370 . 50) (48 . 7.0)) ((0 . \"LINE\") (8 . \"BO1\") (62 . 1) (370 . 50) (48 . 7.0)))")))
     (destructuring-bind (dialect source expected) case
@@ -6286,6 +6286,84 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (mapcar '(lambda (d / e) (setq e (entmakex d)) (command \"_.UCS\" \"_W\") (command \"_.UCS\" \"_OB\" e) (setq r (rd (list (getvar \"UCSORG\") (getvar \"UCSXDIR\") (getvar \"UCSYDIR\")))) (command \"_.UCS\" \"_W\") r)
    '(((0 . \"SOLID\") (10 101.0 2.0 0.0) (11 104.0 6.0 0.0) (12 97.0 5.0 0.0) (13 100.0 9.0 0.0))
      ((0 . \"3DFACE\") (10 101.0 2.0 0.0) (11 104.0 6.0 0.0) (12 100.0 9.0 5.0) (13 97.0 5.0 5.0)))))")))))
+
+(test a-table-is-made-and-filled
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-table-entities.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(4 3 \"Title\" \"Head\" \"\" 90.0 (30.0 30.0 30.0) 12 (4 262176 32 32 32 262176 32 262176 262176 32 32 32 32) \"Standard\" 4.0 2 4 1)")
+                                          (:bricscad-v27 "(4 3 \"Title\" \"Head\" \"\" 90.0 (30.0 30.0 30.0) 12 (4 262176 32 0 32 0 32 0 262176 32 0 262176 262176 32 0 32 0 32 0 32 0) \"Standard\" 4.0 2 4 1)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"CTABLESTYLE\" \"Standard\")
+  (defun rd (x) (cond ((= (type x) 'VARIANT) (rd (vlax-variant-value x))) ((= (type x) 'SAFEARRAY) (rd (vlax-safearray->list x))) ((listp x) (mapcar 'rd x)) ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) (T x)))
+  (defun bl (e) (cdr (assoc 2 (entget e))))
+  (defun parts (b / n e) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" b)))) (while e (setq n (cons (cdr (assoc 0 (entget e))) n) e (entnext e))) n)
+  (defun all (code e / r) (foreach g (entget e) (if (= code (car g)) (setq r (cons (rd (cdr g)) r)))) (reverse r))
+  (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) tb (vla-addtable ms (vlax-3d-point 200 100 0) 4 3 12.0 30.0) te (vlax-vla-object->ename tb))
+  (vla-settextheight tb 7 4.0) (vla-put-horzcellmargin tb 1.5) (vla-put-vertcellmargin tb 1.5)
+  (vla-settext tb 0 0 \"Title\") (vla-settext tb 1 1 \"Head\") (vla-setcellvalue tb 2 0 12.5) (vla-settext tb 2 1 \"a long text in a small cell\")
+  (list (vla-get-rows tb) (vla-get-columns tb) (vla-gettext tb 0 0) (vla-gettext tb 1 1) (vla-gettext tb 3 2) (rd (vla-get-width tb)) (all 142 te) (length (all 301 te)) (all 91 te) (vla-get-stylename tb) (rd (vla-getcelltextheight tb 2 0)) (vla-getrowtype tb 0) (vla-getrowtype tb 1) (vla-getrowtype tb 2)))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "((12.0 12.0 16.33 12.0) 52.33 5 1 (\"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"MTEXT\") T T)")
+                                          (:bricscad-v27 "((12.0 12.0 16.33 12.0) 52.33 5 1 (\"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"MTEXT\") T T)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"CTABLESTYLE\" \"Standard\")
+  (defun rd (x) (cond ((= (type x) 'VARIANT) (rd (vlax-variant-value x))) ((= (type x) 'SAFEARRAY) (rd (vlax-safearray->list x))) ((listp x) (mapcar 'rd x)) ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) (T x)))
+  (defun bl (e) (cdr (assoc 2 (entget e))))
+  (defun parts (b / n e) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" b)))) (while e (setq n (cons (cdr (assoc 0 (entget e))) n) e (entnext e))) n)
+  (defun all (code e / r) (foreach g (entget e) (if (= code (car g)) (setq r (cons (rd (cdr g)) r)))) (reverse r))
+  (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) tb (vla-addtable ms (vlax-3d-point 200 100 0) 4 3 12.0 30.0) te (vlax-vla-object->ename tb))
+  (vla-settextheight tb 7 4.0) (vla-put-horzcellmargin tb 1.5) (vla-put-vertcellmargin tb 1.5)
+  (vla-settext tb 0 0 \"Title\") (vla-setcelltextheight tb 2 0 10.0) (vla-setcellalignment tb 2 1 5) (vla-settextrotation tb 2 1 1)
+  (list (all 141 te) (rd (vla-get-height tb)) (vla-getcellalignment tb 2 1) (vla-gettextrotation tb 2 1) (parts (bl te))
+    (vl-catch-all-error-p (vl-catch-all-apply 'vla-settext (list tb 4 0 \"x\"))) (vl-catch-all-error-p (vl-catch-all-apply 'vla-settext (list tb 0 3 \"x\")))))")))))
+
+(test the-cells-of-a-table-are-merged-and-its-rows-inserted
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-table-entities.lsp and probe-table-entities-2.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((:vlax-true 2 3 1 2 \"21\" \"\" 17) \"\" :vlax-false)")
+                                          (:bricscad-v27 "((:VLAX-TRUE 2 3 1 2 \"21\" \"32\" 16) \"32\" :VLAX-FALSE)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"CTABLESTYLE\" \"Standard\")
+  (defun rd (x) (cond ((= (type x) 'VARIANT) (rd (vlax-variant-value x))) ((= (type x) 'SAFEARRAY) (rd (vlax-safearray->list x))) ((listp x) (mapcar 'rd x)) ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) (T x)))
+  (defun bl (e) (cdr (assoc 2 (entget e))))
+  (defun parts (b / n e) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" b)))) (while e (setq n (cons (cdr (assoc 0 (entget e))) n) e (entnext e))) n)
+  (defun all (code e / r) (foreach g (entget e) (if (= code (car g)) (setq r (cons (rd (cdr g)) r)))) (reverse r))
+  (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) tb (vla-addtable ms (vlax-3d-point 200 100 0) 4 3 12.0 30.0) te (vlax-vla-object->ename tb))
+  (vla-settextheight tb 7 4.0) (vla-put-horzcellmargin tb 1.5) (vla-put-vertcellmargin tb 1.5)
+  (setq r 0) (repeat 4 (setq c 0) (repeat 3 (vla-settext tb r c (strcat (itoa r) (itoa c))) (setq c (1+ c))) (setq r (1+ r)))
+  (vla-mergecells tb 2 3 1 2)
+  (setq a (list (vla-ismergedcell tb 2 2 'r0 'r1 'c0 'c1) r0 r1 c0 c1 (vla-gettext tb 2 1) (vla-gettext tb 3 2) (length (parts (bl te)))))
+  (vla-unmergecells tb 2 3 1 2) (list a (vla-gettext tb 3 2) (vla-ismergedcell tb 2 2 'q0 'q1 'q2 'q3)))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "((6 4 (12.0 12.0 12.0 12.0 12.0 12.0) (30.0 20.0 30.0 30.0) \"three\" \"new\") 4 3 \"three\" 80.0)")
+                                          (:bricscad-v27 "((6 4 (12.0 12.0 12.0 12.0 12.0 12.0) (30.0 20.0 30.0 30.0) \"three\" \"new\") 4 3 \"three\" 80.0)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"CTABLESTYLE\" \"Standard\")
+  (defun rd (x) (cond ((= (type x) 'VARIANT) (rd (vlax-variant-value x))) ((= (type x) 'SAFEARRAY) (rd (vlax-safearray->list x))) ((listp x) (mapcar 'rd x)) ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) (T x)))
+  (defun bl (e) (cdr (assoc 2 (entget e))))
+  (defun parts (b / n e) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" b)))) (while e (setq n (cons (cdr (assoc 0 (entget e))) n) e (entnext e))) n)
+  (defun all (code e / r) (foreach g (entget e) (if (= code (car g)) (setq r (cons (rd (cdr g)) r)))) (reverse r))
+  (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) tb (vla-addtable ms (vlax-3d-point 200 100 0) 4 3 12.0 30.0) te (vlax-vla-object->ename tb))
+  (vla-settextheight tb 7 4.0) (vla-put-horzcellmargin tb 1.5) (vla-put-vertcellmargin tb 1.5)
+  (vla-settext tb 2 0 \"two\") (vla-settext tb 3 2 \"three\") (vla-insertrows tb 3 12.0 2) (vla-insertcolumns tb 1 20.0 1) (vla-settext tb 3 1 \"new\")
+  (setq a (list (vla-get-rows tb) (vla-get-columns tb) (all 141 te) (all 142 te) (vla-gettext tb 5 3) (vla-gettext tb 3 1)))
+  (vla-deleterows tb 2 2) (vla-deletecolumns tb 0 1) (list a (vla-get-rows tb) (vla-get-columns tb) (vla-gettext tb 3 2) (rd (vla-get-width tb))))")))))
+
+(test a-table-is-copied-moved-exploded-and-made-again
+  ;; the sizes of a scaled table: AutoCAD 2022, BricsCAD V25 and V27, probes/sunset/probe-table-entities-2.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(nil \"Title\" \"Other\" 180.0 96.0 (200.0 152.0 0.0) (290.0 200.0 0.0))")
+                                          (:bricscad-v27 "(NIL \"Title\" \"Other\" 180.0 96.0 (200.0 152.0 0.0) (290.0 200.0 0.0))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"CTABLESTYLE\" \"Standard\")
+  (defun rd (x) (cond ((= (type x) 'VARIANT) (rd (vlax-variant-value x))) ((= (type x) 'SAFEARRAY) (rd (vlax-safearray->list x))) ((listp x) (mapcar 'rd x)) ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) (T x)))
+  (defun bl (e) (cdr (assoc 2 (entget e))))
+  (defun parts (b / n e) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" b)))) (while e (setq n (cons (cdr (assoc 0 (entget e))) n) e (entnext e))) n)
+  (defun all (code e / r) (foreach g (entget e) (if (= code (car g)) (setq r (cons (rd (cdr g)) r)))) (reverse r))
+  (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) tb (vla-addtable ms (vlax-3d-point 200 100 0) 4 3 12.0 30.0) te (vlax-vla-object->ename tb))
+  (vla-settextheight tb 7 4.0) (vla-put-horzcellmargin tb 1.5) (vla-put-vertcellmargin tb 1.5)
+  (vla-settext tb 0 0 \"Title\") (command \"_.COPY\" te \"\" '(0.0 0.0) '(0.0 100.0)) (setq c (entlast)) (vla-settext (vlax-ename->vla-object c) 0 0 \"Other\")
+  (command \"_.SCALE\" te \"\" '(200.0 100.0) 2.0) (vla-getboundingbox (vlax-ename->vla-object c) 'p 'q)
+  (list (= (bl te) (bl c)) (vla-gettext tb 0 0) (vla-gettext (vlax-ename->vla-object c) 0 0) (rd (vla-get-width tb)) (rd (vla-get-height tb)) (rd p) (rd q)))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "((nil T T) nil \"LINE\" \"Title\")")
+                                          (:bricscad-v27 "((NIL T T) NIL \"LINE\" \"Title\")")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"CTABLESTYLE\" \"Standard\")
+  (defun rd (x) (cond ((= (type x) 'VARIANT) (rd (vlax-variant-value x))) ((= (type x) 'SAFEARRAY) (rd (vlax-safearray->list x))) ((listp x) (mapcar 'rd x)) ((= (type x) 'REAL) (/ (fix (+ (* 100.0 x) (if (< x 0) -0.5 0.5))) 100.0)) (T x)))
+  (defun bl (e) (cdr (assoc 2 (entget e))))
+  (defun parts (b / n e) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" b)))) (while e (setq n (cons (cdr (assoc 0 (entget e))) n) e (entnext e))) n)
+  (defun all (code e / r) (foreach g (entget e) (if (= code (car g)) (setq r (cons (rd (cdr g)) r)))) (reverse r))
+  (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) tb (vla-addtable ms (vlax-3d-point 200 100 0) 4 3 12.0 30.0) te (vlax-vla-object->ename tb))
+  (vla-settextheight tb 7 4.0) (vla-put-horzcellmargin tb 1.5) (vla-put-vertcellmargin tb 1.5)
+  (vla-settext tb 0 0 \"Title\") (setq l (entget te) n (entmakex (subst '(2 . \"*T99\") (assoc 2 l) l)))
+  (setq a (list (= (bl te) (bl n)) (equal (parts (bl te)) (parts (bl n))) (equal (all 1 te) (all 1 n))))
+  (command \"_.EXPLODE\" te \"\") (list a (entget te) (cdr (assoc 0 (entget (entlast)))) (cdr (assoc 1 (entget (cdr (assoc -2 (tblsearch \"BLOCK\" (bl n)))))))))")))))
 
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25

@@ -179,6 +179,19 @@ text height between its two parts; next to each other with #."
             (setf (first joined) (list* (first run) (concatenate 'string (second last) (second run)) (cddr run)))
             (push run joined))))))
 
+(defvar *mtext-cuts-words* nil "Whether a word wider than the text is cut, as in the cell of a table.")
+
+(defun %cut-word (runs height width)
+  "The lines of the line RUNS, at most WIDTH wide, cut after any character: one at least is in each."
+  (let ((lines '()) (line '()))
+    (dolist (run runs)
+      (dolist (piece (if (cddr run) (list run) (map 'list (lambda (char) (list (first run) (string char))) (second run))))
+        (let ((longer (%joined-runs (append line (list piece)))))
+          (if (or (null line) (<= (values (%mtext-line-box longer height)) width))
+              (setf line longer)
+              (progn (push line lines) (setf line (list piece)))))))
+    (reverse (cons line lines))))
+
 (defun %wrapped-line (runs height width)
   "The lines RUNS makes when it is at most WIDTH wide: it is cut between words."
   (if (<= (values (%mtext-line-box runs height)) width)
@@ -189,7 +202,10 @@ text height between its two parts; next to each other with #."
               do (if (or (null line) (<= (values (%mtext-line-box (%joined-runs longer) height)) width))
                      (setf line longer)
                      (progn (push line lines) (setf line word))))
-        (mapcar #'%joined-runs (reverse (cons line lines))))))
+        (loop for line in (mapcar #'%joined-runs (reverse (cons line lines)))
+              append (if (and *mtext-cuts-words* (> (values (%mtext-line-box line height)) width))
+                         (%cut-word line height width)
+                         (list line))))))
 
 (defun %mtext-extents (text height &optional (width 0.0d0) &key exact (factor 1))
   "(values WIDTH HEIGHT) of the ink of the MTEXT contents TEXT in the Standard style, in a box

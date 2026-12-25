@@ -313,6 +313,7 @@ miter 13."
       ((:ray :xline) '())
       ((:leader :tolerance) (%all-group-points entity '(10)))
       (:multileader (funcall '%multileader-points host data))
+      (:acad_table (funcall '%table-points host data))
       (:insert (%insert-points host entity))
       ;; its place on the sheet, not what it shows
       (:viewport (mapcar (lambda (p) (append p (list 0.0d0))) (%viewport-corners entity)))

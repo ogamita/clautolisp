@@ -1786,6 +1786,40 @@ an erased entity then. Setting them before the command gives the same on both.
 - probe: probes/sunset/probe-command-over-calls-2.lsp
 - probe: probes/sunset/probe-command-over-calls-3.lsp
 
+** =[table]= --- A table (ACAD_TABLE) through ActiveX
+
+*** Message
+
+: [table] in C:DEMO: vlax-invoke-method given MergeCells of cells with texts: the texts of all but the first go on AutoCAD, they stay, not shown on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+AutoCAD 2022 drops the texts of the cells that are merged into another, refuses an
+alignment that is none, gives 0 as the type of a cell that is not there, removes the
+columns there are when asked for more, tells the truth of a hidden line, keeps
+what SetGridColor and the like say without drawing the lines so, and gives the insertion
+point as the place of a text while nothing was put in the table. BricsCAD V25 / V27
+keep the texts, accept the alignment, signal an error for the cell and for the columns,
+call a hidden line visible, draw the lines so, and give the place of the text. A new style
+brings its margins on AutoCAD only. The BricsCAD dialects do as BricsCAD, the others as
+AutoCAD.
+
+*** Why it matters
+
+The table has not the same texts, lines or sizes on the two products.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-table-leftovers.issue
+
 ** =[group-command]= --- A command that makes or copies groups
 
 *** Message

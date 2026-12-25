@@ -1,0 +1,34 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-table-leftovers -- what tables (ACAD_TABLE) still leave out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+Tables were made in 2.6.180 (=clautolisp/cador/source/tables.lisp=), from =probes/sunset/probe-table-entities.lsp= and
+=probe-table-entities-2.lsp= on AutoCAD 2022, BricsCAD V27 and V25.
+
+** Differences that were measured and are not followed
+- AutoCAD writes the width and height of the ink (42, 43) in the MTEXTs of the block only when a text that was there is changed; ours
+  are 0.0 there.
+- A line of digits is 0.02 higher on both products than ours at height 4.5, and the row with it (15.114, ours 15.095).
+- BricsCAD draws with what SetGridColor, SetGridLineWeight and SetGridVisibility of a row type say, but does not show it in ENTGET (93 to
+  96); ours shows it.
+- BricsCAD writes the look of titles and headers in the cells when rows are inserted before the first, and when the title is
+  suppressed or the style changes; an inserted first row then has the type 4 (header). Ours keeps the types of the rows.
+- BricsCAD V27 makes the title row of a scaled table 18.196 high where V25, and ours, have 22.
+- BricsCAD leaves what was in memory in the output arguments of IsMergedCell for a cell that is not merged; ours gives zeros.
+
+** Not measured
+- The layer of hidden lines (taken as Defpoints), tables that were mirrored, what the command EXPLODE makes (the method Explode is an
+  error on both products), which cell owns an inner vertical line, GetCellDataType, setting a row type after its cells had their
+  own look, ENTMAKE of a table whose block is missing (ours draws it in a new one).
+
+** Not there
+- Blocks and fields in cells (SetBlockTableRecordId, SetFieldId...), formats and data types, formulas, true colours, cell styles,
+  breaks, manual heights and positions, sub-selections.
+- The commands TABLE, -TABLE, TABLEDIT, TABLEEXPORT, TABLESTYLE.
+
+Measurements can be made on pfenny with probes as the two above. The commands may open a dialog or the editor of cells: give them only
+in their form with a dash, one answer at a time.

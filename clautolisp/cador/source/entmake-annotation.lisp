@@ -290,4 +290,5 @@ writes them."
           ((equalp type "RAY") (%entmade-half-line data "AcDbRay"))
           ((equalp type "XLINE") (%entmade-half-line data "AcDbXline"))
           ((equalp type "HATCH") (%entmade-hatch host data))
+          ((equalp type "ACAD_TABLE") (funcall '%entmade-table host data))
           (t (%with-object-groups host data)))))

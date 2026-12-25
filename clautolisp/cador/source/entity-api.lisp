@@ -535,11 +535,11 @@ an object a dictionary owns."
 
 (defparameter *entget-common-codes*
   '(67 410 8 6 62 370 48 60 420 430 440 390 284 347 92 310)
-  "The AcDbEntity groups, in the order the vendors list them; AutoCAD lists 62 before 6.")
+  "The AcDbEntity groups, in the order BricsCAD lists them.")
 
 (defun %entget-common-codes ()
-  ;; probe-dimension-variables-and-mlines.lsp
-  (if (%bricscad-p) *entget-common-codes* (list* 67 410 8 62 6 (nthcdr 5 *entget-common-codes*))))
+  ;; AutoCAD: probe-dimension-variables-and-mlines.lsp, probe-table-entities.lsp
+  (if (%bricscad-p) *entget-common-codes* '(67 410 8 62 6 420 430 440 48 60 370 390 284 347 92 310)))
 
 (defparameter *entget-type-layout*
   ;; TYPE -> ((MARKER CODE...) ...), each code in the order listed; DEFAULTS
@@ -675,7 +675,7 @@ an object a dictionary owns."
 
 (defparameter *entget-types-as-stored*
   '("HATCH" "LEADER" "MULTILEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
-    "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME" "MESH" "HELIX" "3DSOLID" "REGION" "BODY" "SURFACE"
+    "ACAD_TABLE" "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME" "MESH" "HELIX" "3DSOLID" "REGION" "BODY" "SURFACE"
     "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
   "Types without an entity family listed with the common groups first, then as they are
 stored: they have several classes, or codes that repeat (2026-12-23, both products,
@@ -1370,6 +1370,7 @@ A dimension gets a block of its own, and each one with an extension dictionary, 
     (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
       (%copy-dimension-block host new)
       (funcall '%own-breaks host new))
+    (when (eq :acad_table (entity-handle-kind new)) (funcall '%own-table-block host new))
     (when (and (eq :viewport (entity-handle-kind new)) (equalp block (entity-handle-block entity)))
       (funcall '%number-copied-viewport host new))
     (when (listp *command-clones*) (push new *command-clones*))
@@ -2336,7 +2337,7 @@ writes nothing, :UNKNOWN when that was not measured (nothing is written).")
     (if family
         (and (clautolisp.drawing:entity-family-graphical-p family)
              (not (clautolisp.drawing:entity-family-subentity-p family)))
-        (and (member type '("DIMENSION" "LEADER" "MULTILEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION"
+        (and (member type '("DIMENSION" "LEADER" "MULTILEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION" "ACAD_TABLE"
                             "LARGE_RADIAL_DIMENSION" "WIPEOUT" "IMAGE" "MPOLYGON" "VIEWPORT" "LIGHT"
                             "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX" "MESH" "3DSOLID" "REGION"
                             "BODY" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE"
@@ -3469,6 +3470,8 @@ XData cell if any (see above)."
                   (%entmod-merged-groups old (%normalise-mtext-direction host pure old))))
         (when (equalp "MULTILEADER" (%data-type-string pure))
           (setf pure (funcall '%with-landing-at-text pure)))
+        (when (equalp "ACAD_TABLE" (%data-type-string pure))
+          (setf pure (funcall '%entmodded-table host pure)))
         ;; the flags of a SPLINE are what its points are
         (when (equalp "SPLINE" (%data-type-string pure))
           (setf pure (or (funcall '%as-made-spline pure) pure)))

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.179 / alfe 2.6.179 /
-read-autolisp 2.6.179). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.180 / alfe 2.6.180 /
+read-autolisp 2.6.180). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1345,6 +1345,13 @@ ranges of about ninety more integer variables and refuses what the products refu
 circle, arc or ellipse in the products' order. =TEXTBOX= measures leaning letters as each product does, and its widths have all
 the products' digits. =(logand)=, =(logior)=, =RTOS= of 1e16 in feet or fractions, =ATOI= of a number too small, =TRANS= from
 the display to the paper and the UCS of a solid, a 3D face or an =MTEXT= as measured.
+
+*2.6.180*: *tables*, measured in AutoCAD 2022, BricsCAD V25 and V27. =(vla-addtable space point rows columns height width)= makes
+an =ACAD_TABLE= of the current table style, with its texts, grounds and lines in a block of its own; 74 methods and
+thirty properties read and change its cells, rows, columns, merged cells and lines, and those of a table style. =ENTGET=, =ENTMOD=,
+=ENTMAKE=, copying, moving, scaling, =EXPLODE=, picks, boxes and DXF files know tables. AutoCAD drops the texts of cells that are
+merged into another, BricsCAD keeps them unseen: each dialect does as its product, and says so (warning =table=). Under the AutoCAD
+dialects =ENTGET= lists the groups 420, 430, 440, 48 and 60 of any entity before 370, as AutoCAD does.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

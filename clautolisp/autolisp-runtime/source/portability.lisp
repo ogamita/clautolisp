@@ -1379,6 +1379,28 @@ an erased entity then. Setting them before the command gives the same on both."
    ("probe" . "probes/sunset/probe-command-over-calls-3.lsp")))
 
 (register-dialect-warning
+ :tag "table"
+ :title "A table (ACAD_TABLE) through ActiveX"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [table] in C:DEMO: vlax-invoke-method given MergeCells of cells with texts: the texts of all but the first go on AutoCAD, they stay, not shown on BricsCAD"
+ :dialects
+ "AutoCAD 2022 drops the texts of the cells that are merged into another, refuses an
+alignment that is none, gives 0 as the type of a cell that is not there, removes the
+columns there are when asked for more, tells the truth of a hidden line, keeps
+what SetGridColor and the like say without drawing the lines so, and gives the insertion
+point as the place of a text while nothing was put in the table. BricsCAD V25 / V27
+keep the texts, accept the alignment, signal an error for the cell and for the columns,
+call a hidden line visible, draw the lines so, and give the place of the text. A new style
+brings its margins on AutoCAD only. The BricsCAD dialects do as BricsCAD, the others as
+AutoCAD."
+ :rationale
+ "The table has not the same texts, lines or sizes on the two products."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-table-leftovers.issue")))
+
+(register-dialect-warning
  :tag "group-command"
  :title "A command that makes or copies groups"
  :kind :vendor-divergence

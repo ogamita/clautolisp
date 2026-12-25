@@ -839,7 +839,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     (:attdef . "AcDbAttributeDefinition") (:attrib . "AcDbAttribute")
     (:insert . "AcDbBlockReference") (:3dface . "AcDbFace")
     (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf") (:image . "AcDbRasterImage")
-    (:group . "AcDbGroup") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
+    (:group . "AcDbGroup") (:acad_table . "AcDbTable") (:tablestyle . "AcDbTableStyle") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
   "Entity kind -> the ActiveX ObjectName class string.")
 
 (defparameter *entity-com-properties*
@@ -1279,7 +1279,9 @@ and ActiveX read back the same value. Returns VALUE."
     "TextOutsideAlign" "MClose" "NClose" "Used" "ViewportDefault" "CenterPlot" "PlotHidden"
     "PlotViewportBorders" "PlotViewportsFirst" "PlotWithPlotStyles" "ScaleLineweights"
     "ShowPlotStyles" "UseStandardScale" "Constant" "Invisible" "Verify" "Preset"
-    "LockPosition" "MTextAttribute" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency")
+    "LockPosition" "MTextAttribute" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency"
+    "TitleSuppressed" "HeaderSuppressed" "RegenerateTableSuppressed" "HasSubSelection" "AllowManualHeights"
+    "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")

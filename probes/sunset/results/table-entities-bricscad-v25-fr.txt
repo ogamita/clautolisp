@@ -1,0 +1,357 @@
+product "BricsCAD" "25.0 BricsCAD"
+AddTable AcDbTable
+new entget
+ (0 . "ACAD_TABLE") (330 . "BLOCK_RECORD") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "*T1") (10 100.0 50.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0)
+ (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbTable") (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 4) (92 . 3) (93 . 0) (94 . 0) (95 . 0) (96 . 0)
+ (141 . 11.0) (141 . 9.0) (141 . 9.0) (141 . 9.0) (142 . 30.0) (142 . 30.0) (142 . 30.0) (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 3) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+new block "*T1"
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 90.0 -11.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -20.0 0.0) (11 90.0 -20.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -29.0 0.0) (11 90.0 -29.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -38.0 0.0) (11 90.0 -38.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -38.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 90.0 0.0 0.0) (11 90.0 -38.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -38.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 60.0 -11.0 0.0) (11 60.0 -38.0 0.0) (210 0.0 0.0 1.0))
+new OBJECTNAME = "AcDbTable"
+new ENTITYNAME = "AcDbTable"
+new ROWS = 4
+new COLUMNS = 3
+new WIDTH = 90.0
+new HEIGHT = 38.0
+new MINIMUMTABLEWIDTH = 24.0
+new MINIMUMTABLEHEIGHT = 38.0
+new HORZCELLMARGIN = 1.5
+new VERTCELLMARGIN = 1.5
+new TITLESUPPRESSED = 0
+new HEADERSUPPRESSED = 0
+new STYLENAME = "Standard"
+new FLOWDIRECTION = 0
+new DIRECTION = (1.0 0.0 0.0)
+new INSERTIONPOINT = (100.0 50.0 0.0)
+new REGENERATETABLESUPPRESSED = 0
+new HASSUBSELECTION = 0
+new ALLOWMANUALHEIGHTS = 0
+new ALLOWMANUALPOSITIONS = 0
+new BREAKSENABLED = 0
+new BREAKSPACING = 0.99
+new ENABLEBREAK = ERR
+new REPEATTOPLABELS = 0
+new REPEATBOTTOMLABELS = 0
+new TABLEBREAKFLOWDIRECTION = 1
+new TABLEBREAKHEIGHT = 0.0
+new TABLESTYLEOVERRIDES = nil
+new LAYER = "0"
+new COLOR = 256
+new GETROWHEIGHT(0) => 11.0
+new GETMINIMUMROWHEIGHT(0) => 11.0
+new GETROWTYPE(0) => 2
+new GETROWHEIGHT(1) => 9.0
+new GETMINIMUMROWHEIGHT(1) => 9.0
+new GETROWTYPE(1) => 4
+new GETROWHEIGHT(2) => 9.0
+new GETMINIMUMROWHEIGHT(2) => 9.0
+new GETROWTYPE(2) => 1
+new GETROWHEIGHT(3) => 9.0
+new GETMINIMUMROWHEIGHT(3) => 9.0
+new GETROWTYPE(3) => 1
+new GETCOLUMNWIDTH(0) => 30.0
+new GETCOLUMNWIDTH(1) => 30.0
+new GETCOLUMNWIDTH(2) => 30.0
+cell GETTEXT(0 0) => ""
+cell GETTEXTSTRING(0 0 0) => ""
+cell GETCELLTYPE(0 0) => 1
+cell GETCELLALIGNMENT(0 0) => 5
+cell GETCELLTEXTHEIGHT(0 0) => 6.0
+cell GETCELLTEXTSTYLE(0 0) => "Standard"
+cell GETCELLSTYLE(0 0) => ""
+cell GETCELLDATATYPE(0 0) => ERR
+cell GETCELLFORMAT(0 0) => ""
+cell GETTEXTROTATION(0 0 0) => ERR
+cell GETCELLVALUE(0 0 0) => ERR
+cell GETCELLSTATE(0 0) => 0
+cell GETAUTOSCALE(0 0 0) => ERR
+cell GETCELLBACKGROUNDCOLORNONE(0 0) => -1
+cell GETCELLEXTENTS(0 0) => ERR
+cell GETATTACHMENTPOINT(0 0) => (145.0 44.5 0.0)
+cell GETTEXT(0 1) => ""
+cell GETTEXTSTRING(0 1 0) => ""
+cell GETCELLTYPE(0 1) => 1
+cell GETCELLALIGNMENT(0 1) => 5
+cell GETCELLTEXTHEIGHT(0 1) => 6.0
+cell GETCELLTEXTSTYLE(0 1) => "Standard"
+cell GETCELLSTYLE(0 1) => ""
+cell GETCELLDATATYPE(0 1) => ERR
+cell GETCELLFORMAT(0 1) => ""
+cell GETTEXTROTATION(0 1 0) => ERR
+cell GETCELLVALUE(0 1 0) => ERR
+cell GETCELLSTATE(0 1) => 0
+cell GETAUTOSCALE(0 1 0) => ERR
+cell GETCELLBACKGROUNDCOLORNONE(0 1) => -1
+cell GETCELLEXTENTS(0 1) => ERR
+cell GETATTACHMENTPOINT(0 1) => (145.0 44.5 0.0)
+cell GETTEXT(1 0) => ""
+cell GETTEXTSTRING(1 0 0) => ""
+cell GETCELLTYPE(1 0) => 1
+cell GETCELLALIGNMENT(1 0) => 5
+cell GETCELLTEXTHEIGHT(1 0) => 4.5
+cell GETCELLTEXTSTYLE(1 0) => "Standard"
+cell GETCELLSTYLE(1 0) => ""
+cell GETCELLDATATYPE(1 0) => ERR
+cell GETCELLFORMAT(1 0) => ""
+cell GETTEXTROTATION(1 0 0) => ERR
+cell GETCELLVALUE(1 0 0) => ERR
+cell GETCELLSTATE(1 0) => 0
+cell GETAUTOSCALE(1 0 0) => ERR
+cell GETCELLBACKGROUNDCOLORNONE(1 0) => -1
+cell GETCELLEXTENTS(1 0) => ERR
+cell GETATTACHMENTPOINT(1 0) => (115.0 34.5 0.0)
+cell GETTEXT(2 1) => ""
+cell GETTEXTSTRING(2 1 0) => ""
+cell GETCELLTYPE(2 1) => 1
+cell GETCELLALIGNMENT(2 1) => 2
+cell GETCELLTEXTHEIGHT(2 1) => 4.5
+cell GETCELLTEXTSTYLE(2 1) => "Standard"
+cell GETCELLSTYLE(2 1) => ""
+cell GETCELLDATATYPE(2 1) => ERR
+cell GETCELLFORMAT(2 1) => ""
+cell GETTEXTROTATION(2 1 0) => ERR
+cell GETCELLVALUE(2 1 0) => ERR
+cell GETCELLSTATE(2 1) => 0
+cell GETAUTOSCALE(2 1 0) => ERR
+cell GETCELLBACKGROUNDCOLORNONE(2 1) => -1
+cell GETCELLEXTENTS(2 1) => ERR
+cell GETATTACHMENTPOINT(2 1) => (145.0 28.5 0.0)
+type GETTEXTHEIGHT(1) => 4.5
+type GETTEXTSTYLE(1) => "Standard"
+type GETALIGNMENT(1) => 2
+type GETBACKGROUNDCOLORNONE(1) => -1
+type GETTEXTHEIGHT(2) => 6.0
+type GETTEXTSTYLE(2) => "Standard"
+type GETALIGNMENT(2) => 5
+type GETBACKGROUNDCOLORNONE(2) => -1
+type GETTEXTHEIGHT(4) => 4.5
+type GETTEXTSTYLE(4) => "Standard"
+type GETALIGNMENT(4) => 5
+type GETBACKGROUNDCOLORNONE(4) => -1
+text SETTEXT(0 0 "Parts") => nil
+text SETTEXT(1 0 "No") => nil
+text SETTEXT(1 1 "Name") => nil
+text SETTEXT(2 0 "1") => nil
+text SETTEXT(2 1 "A long name that needs more than one line") => nil
+text SETTEXT(3 2 "12.5") => nil
+text SETTEXT(9 0 "no such row") => ERR
+text SETTEXT(0 1 "in a merged cell") => nil
+text GETTEXT(0 0) => "Parts"
+text GETCELLTYPE(0 0) => 1
+text GETTEXT(0 1) => "in a merged cell"
+text GETCELLTYPE(0 1) => 1
+text GETTEXT(1 1) => "Name"
+text GETCELLTYPE(1 1) => 1
+text GETTEXT(2 1) => "A long name that needs more than one line"
+text GETCELLTYPE(2 1) => 1
+text GETTEXT(3 2) => "12.5"
+text GETCELLTYPE(3 2) => 1
+text GETTEXT(3 1) => ""
+text GETCELLTYPE(3 1) => 1
+text GETTEXT(9 0) => ""
+text GETCELLTYPE(9 0) => ERR
+text WIDTH = 90.0
+text HEIGHT = 81.57367
+text ROWS = 4
+text COLUMNS = 3
+text GETROWHEIGHT(0) => 11.0
+text GETROWHEIGHT(1) => 9.0
+text GETROWHEIGHT(2) => 52.57367
+text GETROWHEIGHT(3) => 9.0
+text entget
+ (0 . "ACAD_TABLE") (330 . "BLOCK_RECORD") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "*T1") (10 100.0 50.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0)
+ (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbTable") (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 4) (92 . 3) (93 . 0) (94 . 0) (95 . 0) (96 . 0)
+ (141 . 11.0) (141 . 9.0) (141 . 52.57367) (141 . 9.0) (142 . 30.0) (142 . 30.0) (142 . 30.0) (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 3) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 6) (90 . 4) (1 . "Parts") (94 . 0) (300 . "") (302 . "Parts") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 6) (90 . 4) (1 . "in a merged cell") (94 . 0) (300 . "") (302 . "in a merged cell") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "No") (94 . 0) (300 . "") (302 . "No") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "Name") (94 . 0) (300 . "") (302 . "Name") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "1") (94 . 0) (300 . "") (302 . "1") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "A long name that needs more than one line") (94 . 0) (300 . "") (302 . "A long name that needs more than one line") (304 . "ACVALUE_END") (171 . 1)
+ (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1)
+ (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1)
+ (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1)
+ (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "12.5") (94 . 0) (300 . "") (302 . "12.5") (304 . "ACVALUE_END")
+
+text block "*T1"
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 45.0 -5.5 0.0) (40 . 6.0) (41 . 87.0) (46 . 0.0) (71 . 5) (72 . 5) (1 . "Parts") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 18.59345) (43 . 6.09823) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 15.0 -15.5 0.0) (40 . 4.5) (41 . 27.0) (46 . 0.0) (71 . 5) (72 . 5) (1 . "No") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 7.32401) (43 . 4.57367) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 45.0 -15.5 0.0) (40 . 4.5) (41 . 27.0) (46 . 0.0) (71 . 5) (72 . 5) (1 . "Name") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 16.02933) (43 . 4.57367) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 15.0 -21.5 0.0) (40 . 4.5) (41 . 27.0) (46 . 0.0) (71 . 2) (72 . 5) (1 . "1") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.65757) (43 . 4.51842) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 45.0 -21.5 0.0) (40 . 4.5) (41 . 27.0) (46 . 0.0) (71 . 2) (72 . 5) (1 . "A long name that needs more than one line") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 24.09925) (43 . 49.57367) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 75.0 -74.07367 0.0) (40 . 4.5) (41 . 27.0) (46 . 0.0) (71 . 2) (72 . 5) (1 . "12.5") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 11.29911) (43 . 4.59516) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 90.0 -11.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -20.0 0.0) (11 90.0 -20.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -72.57367 0.0) (11 90.0 -72.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -81.57367 0.0) (11 90.0 -81.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -81.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 90.0 0.0 0.0) (11 90.0 -81.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -81.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 60.0 -11.0 0.0) (11 60.0 -81.57367 0.0) (210 0.0 0.0 1.0))
+cells SETCELLALIGNMENT(2 0 5) => nil
+cells GETCELLALIGNMENT(2 0) => 5
+cells SETCELLTEXTHEIGHT(2 0 3.5) => nil
+cells GETCELLTEXTHEIGHT(2 0) => 3.5
+cells SETCOLUMNWIDTH(1 60.0) => nil
+cells GETCOLUMNWIDTH(1) => 60.0
+cells SETROWHEIGHT(3 15.0) => nil
+cells GETROWHEIGHT(3) => 15.0
+cells SETROWHEIGHT(3 1.0) => nil
+cells GETROWHEIGHT(3) => 9.0
+cells GETROWHEIGHT(0) => 11.0
+cells GETROWHEIGHT(1) => 9.0
+cells GETROWHEIGHT(2) => 52.57367
+cells GETROWHEIGHT(3) => 9.0
+cells WIDTH = 120.0
+cells HEIGHT = 81.57367
+cells INSERTROWS(3 8.0 2) => nil
+cells ROWS = 6
+cells HEIGHT = 99.57367
+cells GETTEXT(5 2) => "12.5"
+cells DELETEROWS(3 1) => nil
+cells ROWS = 5
+cells HEIGHT = 90.57367
+cells GETTEXT(4 2) => "12.5"
+cells INSERTCOLUMNS(1 20.0 1) => nil
+cells COLUMNS = 4
+cells WIDTH = 140.0
+cells GETTEXT(1 2) => "Name"
+cells DELETECOLUMNS(1 1) => nil
+cells COLUMNS = 3
+cells WIDTH = 120.0
+cells GETTEXT(1 1) => "Name"
+cells MERGECELLS(2 3 0 1) => nil
+cells GETTEXT(2 0) => "1"
+cells GETTEXT(2 1) => "A long name that needs more than one line"
+merged (0 0) :VLAX-TRUE (0 0 0 2)
+merged (0 2) :VLAX-TRUE (0 0 0 2)
+merged (1 0) :VLAX-FALSE (-228224976 0 0 2)
+merged (2 1) :VLAX-TRUE (2 3 0 1)
+merged (3 0) :VLAX-TRUE (2 3 0 1)
+cells UNMERGECELLS(2 3 0 1) => nil
+merged (2 1) :VLAX-FALSE (-228225008 196157776 0 0)
+cells GETTEXT(2 1) => "A long name that needs more than one line"
+cells entget
+ (0 . "ACAD_TABLE") (330 . "BLOCK_RECORD") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "*T1") (10 100.0 50.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0)
+ (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbTable") (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 1.0 0.0 0.0) (90 . 22) (91 . 5) (92 . 3) (93 . 0) (94 . 0) (95 . 0) (96 . 0)
+ (141 . 11.0) (141 . 9.0) (141 . 52.57367) (141 . 9.0) (141 . 9.0) (142 . 30.0) (142 . 60.0) (142 . 30.0) (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 3) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "Parts") (94 . 0) (300 . "") (302 . "Parts") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0)
+ (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "in a merged cell") (94 . 0) (300 . "") (302 . "in a merged cell") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1)
+ (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1)
+ (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "No") (94 . 0) (300 . "") (302 . "No") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1)
+ (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "Name") (94 . 0) (300 . "") (302 . "Name") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0)
+ (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0)
+ (175 . 1) (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 5) (140 . 3.5) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "1") (94 . 0) (300 . "") (302 . "1") (304 . "ACVALUE_END") (171 . 1) (172 . 0)
+ (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "A long name that needs more than one line") (94 . 0) (300 . "") (302 . "A long name that needs more than one line")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "12.5") (94 . 0) (300 . "") (302 . "12.5")
+ (304 . "ACVALUE_END")
+cells block "*T1"
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 60.0 -5.5 0.0) (40 . 6.0) (41 . 117.0) (46 . 0.0) (71 . 5) (72 . 5) (1 . "Parts") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 18.59345) (43 . 6.09823) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 15.0 -15.5 0.0) (40 . 4.5) (41 . 27.0) (46 . 0.0) (71 . 5) (72 . 5) (1 . "No") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 7.32401) (43 . 4.57367) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 60.0 -15.5 0.0) (40 . 4.5) (41 . 57.0) (46 . 0.0) (71 . 5) (72 . 5) (1 . "Name") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 16.02933) (43 . 4.57367) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 15.0 -46.28683 0.0) (40 . 3.5) (41 . 27.0) (46 . 0.0) (71 . 5) (72 . 5) (1 . "1") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.28922) (43 . 3.51432) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 60.0 -21.5 0.0) (40 . 4.5) (41 . 57.0) (46 . 0.0) (71 . 2) (72 . 5) (1 . "A long name that needs more than one line") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 47.48329) (43 . 19.57367) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "MTEXT") (8 . "0") (62 . 0) (10 105.0 -83.07367 0.0) (40 . 4.5) (41 . 27.0) (46 . 0.0) (71 . 2) (72 . 5) (1 . "12.5") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 11.29911) (43 . 4.59516) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 120.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 120.0 -11.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -20.0 0.0) (11 120.0 -20.0 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -72.57367 0.0) (11 120.0 -72.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -81.57367 0.0) (11 120.0 -81.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -90.57367 0.0) (11 120.0 -90.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -90.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 120.0 0.0 0.0) (11 120.0 -90.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -90.57367 0.0) (210 0.0 0.0 1.0))
+  ((1000 . "LINE") (8 . "0") (6 . "ByBlock") (62 . 0) (370 . -2) (10 90.0 -11.0 0.0) (11 90.0 -90.57367 0.0) (210 0.0 0.0 1.0))
+table put TITLESUPPRESSED -1 => nil, -1
+table put HEADERSUPPRESSED -1 => nil, -1
+table GETTEXT(0 0) => "Parts"
+table put HORZCELLMARGIN 2.0 => nil, 2.0
+table put VERTCELLMARGIN 1.0 => nil, 1.0
+table WIDTH = 120.0
+table HEIGHT = 90.57367
+table put WIDTH 200.0 => nil, 200.0
+table GETCOLUMNWIDTH(0) => 50.0
+table GETCOLUMNWIDTH(1) => 100.0
+table GETCOLUMNWIDTH(2) => 50.0
+table put HEIGHT 100.0 => nil, 100.0
+table GETROWHEIGHT(0) => 12.14481
+table GETROWHEIGHT(1) => 9.93666
+table GETROWHEIGHT(2) => 58.0452
+table GETROWHEIGHT(3) => 9.93666
+table put FLOWDIRECTION 1 => nil, 1
+table put REGENERATETABLESUPPRESSED -1 => nil, -1
+table SETTEXT(3 0 "late") => nil
+table put REGENERATETABLESUPPRESSED 0 => nil, 0
+table GETTEXT(3 0) => "late"
+table SETTEXTHEIGHT(1 4.0) => nil
+table GETTEXTHEIGHT(1) => 4.0
+table GETCELLTEXTHEIGHT(3 0) => 4.0
+table SETALIGNMENT(1 4) => nil
+table GETCELLALIGNMENT(3 0) => 4
+table GETCELLALIGNMENT(2 0) => 5
+table MOVE((0.0 0.0 0.0) (10.0 5.0 0.0)) => nil
+table INSERTIONPOINT = (110.0 -45.0 0.0)
+table ROTATE((110.0 55.0 0.0) 0.5) => nil
+table INSERTIONPOINT = (157.94255 -32.75826 0.0)
+table DIRECTION = (0.87758 0.47943 0.0)
+table box (110.0 -32.75826 0.0) (333.45907 150.88511 0.0)
+table entget
+ (0 . "ACAD_TABLE") (330 . "BLOCK_RECORD") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "*T1") (10 157.94255 -32.75826 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0)
+ (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbTable") (342 . "TABLESTYLE") (343 . "BLOCK_RECORD") (11 0.87758 0.47943 0.0) (90 . 38) (91 . 5) (92 . 3) (93 . 31) (94 . 0)
+ (95 . 0) (96 . 0) (280 . 1) (281 . 1) (70 . 1) (40 . 2.0) (41 . 1.0) (141 . 12.14481) (141 . 9.93666) (141 . 58.0452) (141 . 9.93666) (141 . 9.93666) (142 . 50.0) (142 . 100.0) (142 . 50.0) (171 . 1) (172 . 0)
+ (173 . 0) (174 . 0) (175 . 3) (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "Parts") (94 . 0) (300 . "") (302 . "Parts") (304 . "ACVALUE_END")
+ (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "in a merged cell") (94 . 0) (300 . "")
+ (302 . "in a merged cell") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 1) (174 . 0) (175 . 1) (176 . 1) (91 . 33) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3)
+ (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE")
+ (93 . 6) (90 . 4) (1 . "No") (94 . 0) (300 . "") (302 . "No") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0)
+ (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "Name") (94 . 0) (300 . "") (302 . "Name") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 33) (178 . 0) (145 . 0.0)
+ (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262177)
+ (178 . 0) (145 . 0.0) (170 . 5) (140 . 3.5) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "1") (94 . 0) (300 . "") (302 . "1") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1)
+ (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "A long name that needs more than one line") (94 . 0) (300 . "") (302 . "A long name that needs more than one line")
+ (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 33) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0)
+ (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6)
+ (90 . 4) (1 . "late") (94 . 0) (300 . "") (302 . "late") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 33) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0)
+ (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 33) (178 . 0) (145 . 0.0) (170 . 4)
+ (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 33) (178 . 0)
+ (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1)
+ (91 . 33) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (171 . 1) (172 . 0) (173 . 0) (174 . 0)
+ (175 . 1) (176 . 1) (91 . 262177) (178 . 0) (145 . 0.0) (170 . 4) (140 . 4.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "12.5") (94 . 0) (300 . "") (302 . "12.5") (304 . "ACVALUE_END")
+small ROWS = 1
+small COLUMNS = 1
+small WIDTH = 9.0
+small HEIGHT = 11.0
+small GETTEXT(0 0) => ""
+AddTable (0 3 9.0 30.0) ERR
+AddTable (3 0 9.0 30.0) ERR
+AddTable (3 3 0.0 30.0) ERR
+AddTable (3 3 9.0 0.0) ERR
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

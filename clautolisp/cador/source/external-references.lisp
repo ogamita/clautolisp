@@ -48,7 +48,7 @@ where these are not NIL."
                (3 (and (member type '("DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION" "LEADER" "TOLERANCE")
                                :test #'equalp)
                        :dimstyle))
-               (2 (and (member type '("INSERT" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'equalp)
+               (2 (and (member type '("INSERT" "ACAD_TABLE" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'equalp)
                        :block-record)))))
       (loop for pair in data
             for code = (and (consp pair) (integerp (car pair)) (car pair))

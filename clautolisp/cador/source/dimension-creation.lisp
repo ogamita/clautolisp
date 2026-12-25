@@ -119,14 +119,14 @@ the text, on both of its sides."
 
 ;;; --- The block of a dimension -------------------------------------------------------
 
-(defun %dimension-block-name (host)
+(defun %dimension-block-name (host &optional (prefix "*D"))
   (loop for n from 1
-        for name = (format nil "*D~D" n)
+        for name = (format nil "~A~D" prefix n)
         unless (cador-find-table-record host :block-record name) return name))
 
-(defun %new-dimension-block (host &optional name)
-  "An empty block, NAME or an anonymous one; its name."
-  (let* ((flags (if name 0 1)) (name (or name (%dimension-block-name host))))
+(defun %new-dimension-block (host &optional name (prefix "*D"))
+  "An empty block, NAME or an anonymous one, PREFIX and a number; its name."
+  (let* ((flags (if name 0 1)) (name (or name (%dimension-block-name host prefix))))
     (cador-add-table-record
      host (make-symbol-table-record
            :kind :block-record :name name
@@ -565,6 +565,7 @@ error when they do not meet."
     ("AddTolerance" 3 3 %add-tolerance)
     ("AddRaster" 4 4 %add-raster)
     ("AddMLeader" 2 2 %add-mleader)
+    ("AddTable" 5 5 %add-table)
     ("AddPViewport" 3 3 %add-paper-viewport))
   "(METHOD FEWEST MOST FUNCTION): FUNCTION takes the host, the block that owns the entity, and
 the arguments, and returns the groups of the entity, or its ename when it made it.")

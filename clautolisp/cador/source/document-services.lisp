@@ -323,7 +323,7 @@ view on BricsCAD like 1 and 2."
            (use :ltype (%entity-group-value entity 6))
            (when (member kind '(:text :mtext :attrib :attdef))
              (use :style (or (%entity-group-value entity 7) "Standard")))
-           (when (eq kind :insert) (use :block (%entity-group-value entity 2)))
+           (when (member kind '(:insert :acad_table)) (use :block (%entity-group-value entity 2)))
            (when (member kind '(:dimension :leader :tolerance))
              (use :dimstyle (%entity-group-value entity 3))
              (use :block (%entity-group-value entity 2)))
