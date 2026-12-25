@@ -635,6 +635,48 @@ stored defpoint untouched (the non-associative fallback). No-op when ENTITY carr
           (when p (%entity-set-group entity group (list (first p) (second p) 0.0d0))))))
     entity))
 
+;;; Automatic recompute: when a defining object is modified in place (MOVE / ROTATE /
+;;; SCALE / STRETCH / ALIGN, or an entmod / property / grip edit), the dimensions that
+;;; depend on it recompute without an explicit DIMREGEN. The mutation sites call
+;;; cador-notify-objects-modified (model.lisp), which runs the hook below.
+
+(defvar *dim-regen-in-progress* nil
+  "Guards %dim-regen-dependents against re-entering through the dimension's own block /
+defpoint mutations while it is regenerating.")
+
+(defun %dim-dependents-of-handles (host handles)
+  "The live point-picking DIMENSION entities whose :point-refs reference any handle in
+HANDLES. Only the point families (linear / aligned / ordinate / angular) are returned: their
+regen mutates the dimension in place and is safe to drive from an object-modified hook. The
+radius / diameter / arc families (associated whole-object via :defining) are deliberately
+EXCLUDED here -- their regen rebuilds the *D block by erasing and re-adding its members, which
+corrupts the dimension when driven mid-transform; those recompute on an explicit DIMREGEN.
+See deferred-cadgui-dimension-associativity (auto-recompute scope)."
+  (let ((wanted handles) (result '()))
+    (maphash (lambda (dh assoc)
+               (let ((refs (mapcar #'second (getf assoc :point-refs))))
+                 (when (intersection wanted refs :test #'equal)
+                   (let ((e (cador-find-entity-by-handle host dh)))
+                     (when (and e (not (entity-handle-deleted-p e)))
+                       (push e result))))))
+             (cador-dimension-associations host))
+    result))
+
+(defun %dim-regen-dependents (host handles)
+  "Regenerate every dimension associated with any object in HANDLES (a list of handle-ids),
+so a moved / modified object updates its dimensions without an explicit DIMREGEN. Honours
+DIMASSOC (>= 2) and is guarded against re-entrancy from the regen's own entity mutations."
+  (unless *dim-regen-in-progress*
+    (let ((assoc (let ((v (%sysvar-value host "DIMASSOC" 2))) (if (realp v) v 2))))
+      (when (>= assoc 2)
+        (let ((*dim-regen-in-progress* t))
+          (dolist (dim (%dim-dependents-of-handles host handles))
+            (ignore-errors (%regen-dimension host dim)))))))
+  (values))
+
+;; Wire the mutation sites to this module's recompute without a forward reference.
+(setf *cador-object-modified-hook* '%dim-regen-dependents)
+
 (defun %radial-dimension-members (host center radius leader diameter-p text)
   "The block members + entity defining data of a radius (DIAMETER-P nil) / diameter (t)
 dimension on a circle of 2D CENTER and RADIUS, text at 2D LEADER, measurement string

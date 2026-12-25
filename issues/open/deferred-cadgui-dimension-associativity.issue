@@ -86,7 +86,21 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
    =%dim-associate-points=. Tests: command-dimregen-recomputes-a-linear-dimension-from-live-
    endpoints, -an-ordinate-dimension-from-a-live-feature, -an-angular-dimension-from-live-rays.
    LIMITATION: a point picked in free space, or an angular vertex snapped to an intersection
-   (no definition-point role yet), stays on its stored defpoint. (OLD (b), superseded: extend
+   (no definition-point role yet), stays on its stored defpoint. (c) DONE in 2.5.287 for the
+   point families: a transform command (MOVE / ROTATE / SCALE / STRETCH / ALIGN / CHANGE /
+   LENGTHEN) calls =cador-notify-entities-modified= (model.lisp) after mutating its selection,
+   which runs =*cador-object-modified-hook*= -> =%dim-regen-dependents=, regenerating every
+   associated point-picking dimension in place (re-entrancy-guarded by
+   =*dim-regen-in-progress*=). STILL OPEN under (c): the radius / diameter / arc families and
+   the =entmod= / grip path are deliberately EXCLUDED -- =%dim-dependents-of-handles= returns
+   only :point-refs dimensions, and the =host-entmod= hook was removed -- because their regen
+   rebuilds the *D block destructively (erase + re-add members), which corrupts the dimension
+   when driven mid-transform / mid-entmod (the dimension is lost). They recompute on the next
+   explicit DIMREGEN. Upgrade path: a POST-commit deferred-regen queue (collect dirty handles
+   during the command / entmod, regen once the mutation has fully committed) rather than a
+   synchronous in-callback regen. Tests: command-scale-auto-recomputes-an-associated-dimension
+   (linear, auto), command-scale-does-not-auto-recompute-a-radius-dimension-but-dimregen-does
+   (the radial boundary). (OLD (b)/(c), superseded: extend
    association to the point-picking linear / aligned / ordinate / angular families (each picks or
    could pick its defining objects); (c) automatic recompute on object move (a reactor /
    modified-notification hook) so the dimension updates without an explicit DIMREGEN.

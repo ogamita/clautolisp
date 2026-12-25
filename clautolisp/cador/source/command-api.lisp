@@ -859,7 +859,8 @@ SEQEND) deleted."
                 (%entity-translate entity dx dy dz)
                 (dolist (handle (%entity-subentity-handles host entity))
                   (let ((sub (cador-find-entity-by-handle host handle)))
-                    (when sub (%entity-translate sub dx dy dz))))))))))
+                    (when sub (%entity-translate sub dx dy dz)))))
+              (cador-notify-entities-modified host entities))))))
     tokens))
 
 (defun %cmd-copy (host tokens)
@@ -902,7 +903,8 @@ AUNITS applies) and applied in radians."
                 (dolist (handle (%entity-subentity-handles host entity))
                   (let ((sub (cador-find-entity-by-handle host handle)))
                     (when sub
-                      (%entity-rotate-one sub bx by radians))))))))))
+                      (%entity-rotate-one sub bx by radians)))))
+              (cador-notify-entities-modified host entities))))))
     tokens))
 
 (defun %cmd-block (host tokens)

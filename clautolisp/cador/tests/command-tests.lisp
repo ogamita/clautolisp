@@ -1906,6 +1906,40 @@ the extension-line origins' x (the paired stations)."
         (clautolisp.cador::%cmd-dimregen mock nil)
         (is (< (abs (- 45.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-3))))))
 
+(test command-scale-auto-recomputes-an-associated-dimension
+  ;; Automatic recompute on object transform (deferred-cadgui-dimension-associativity): a
+  ;; transform command (here SCALE) runs the object-modified hook, so an associated dimension
+  ;; recomputes WITHOUT an explicit DIMREGEN. DIMLINEAR on a 10-long line, then scale only the
+  ;; line x2 about the origin -> the dimension reads 20 on its own.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock)))
+          (ss (host-ssget mock '((0 . "LINE")) :mode "X")))   ; the line only, not the dimension
+      (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+      (clautolisp.autolisp-host:host-command mock (list "._scale" ss "" "0,0" "2"))
+      ;; no %cmd-dimregen here: the SCALE command's object-modified hook recomputed it
+      (is (< (abs (- 20.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
+
+(test command-scale-does-not-auto-recompute-a-radius-dimension-but-dimregen-does
+  ;; Auto-recompute scope boundary (deferred-cadgui-dimension-associativity): the radius /
+  ;; diameter / arc families (associated whole-object) are deliberately NOT auto-recomputed
+  ;; from a transform hook -- their regen rebuilds the *D block destructively, which corrupts
+  ;; the dimension mid-transform. So scaling the circle leaves the DIMRADIUS at its old value,
+  ;; and an explicit DIMREGEN then recomputes it (the circle scaled x2: radius 5 -> 10).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))   ; pick on circle
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock)))
+          (ss (host-ssget mock '((0 . "CIRCLE")) :mode "X")))   ; the circle only
+      (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+      (clautolisp.autolisp-host:host-command mock (list "._scale" ss "" "0,0" "2"))
+      ;; radius dimension NOT auto-recomputed by the transform hook (still 5)
+      (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+      ;; explicit DIMREGEN recomputes it from the live (scaled) circle -> 10
+      (clautolisp.cador::%cmd-dimregen mock nil)
+      (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
+
 (test command-dimregen-does-nothing-with-dimassoc-zero
   ;; DIMREGEN honours DIMASSOC: with DIMASSOC 0 (dimensions non-associative) it leaves
   ;; the stored measurement alone even after a defining point moves.

@@ -519,6 +519,13 @@ refactors with no user-visible effect do not require an entry.
   = 0), where before both were accepted but only consumed -- so =vlax= LineWeight and
   IsPlottable now reflect them. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
   (deferred-cadgui-app-shell-palettes).
+- *Dimensions recompute automatically when you edit their geometry* (2.5.287). A point-
+  picking associative dimension (linear / aligned / ordinate / angular) now updates on its
+  own when the object it measures is edited by a transform command -- =MOVE=, =ROTATE=,
+  =SCALE=, =STRETCH=, =ALIGN=, =CHANGE=, =LENGTHEN= -- with no explicit =DIMREGEN=. (The
+  radius / diameter / arc families, and =entmod= / grip edits, still recompute on the next
+  =DIMREGEN=; extending auto-recompute to them is tracked for later.) Part of Phase 3 (2D
+  parity) of the cadgui release-3.0 epic (deferred-cadgui-dimension-associativity).
 - *Associative linear / aligned / ordinate / angular dimensions* (2.5.286). The
   point-picking dimension commands now associate too, by osnap back-resolution: an
   extension origin, feature point or angular ray picked ON a model object (a line

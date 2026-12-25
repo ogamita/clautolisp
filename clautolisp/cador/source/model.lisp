@@ -369,6 +369,29 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor cador-ldata-store doc-session-ldata-store)
 (%define-document-session-accessor cador-layer-states doc-session-layer-states)
 (%define-document-session-accessor cador-dimension-associations doc-session-dimension-associations)
+
+(defvar *cador-object-modified-hook* nil
+  "A function (HOST HANDLES) run after one or more objects are modified in place -- moved,
+rotated, scaled, stretched, or entmod'd -- so associative dimensions can recompute without
+an explicit DIMREGEN. HANDLES is a list of entity handle-ids. Bound by the dimension module
+(command-dimension.lisp) at load; NIL when that module is absent, so the mutation sites stay
+decoupled from it.")
+
+(defun cador-notify-objects-modified (host handles)
+  "Run *cador-object-modified-hook* (if bound) for HANDLES -- a handle-id or list of them --
+after an in-place object edit, so associative dimensions recompute. No-op when no hook is
+bound or no handles are given."
+  (let ((list (remove nil (if (listp handles) handles (list handles)))))
+    (when (and *cador-object-modified-hook* list)
+      (funcall *cador-object-modified-hook* host list))))
+
+(defun cador-notify-entities-modified (host entities)
+  "cador-notify-objects-modified for a list of ENTITY objects just modified in place (the
+transform commands MOVE / ROTATE / SCALE / STRETCH / ALIGN / CHANGE / LENGTHEN), so
+associative dimensions recompute."
+  (cador-notify-objects-modified
+   host (mapcar (lambda (e) (ignore-errors (clautolisp.drawing:entity-handle-id e))) entities)))
+
 (%define-document-session-accessor cador-open-complex-handle doc-session-open-complex-handle)
 (%define-document-session-accessor cador-open-block-definition doc-session-open-block-definition)
 (%define-document-session-accessor cador-block-edit-session doc-session-block-edit-session)

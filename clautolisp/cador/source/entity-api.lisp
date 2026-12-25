@@ -1904,6 +1904,11 @@ RECORD."
            document :acdb :vlr-objectmodified (list ename))
           (clautolisp.autolisp-runtime:signal-document-event
            document :object :vlr-modified (list ename)))
+        ;; Associative dimensions are NOT recomputed from here: rebuilding a dimension's
+        ;; *D block while host-entmod is still mid-modification corrupts the drawing
+        ;; (the dimension is lost). entmod / grip edits are picked up by the next
+        ;; DIMREGEN or transform command; deferring this to a post-commit reactor is
+        ;; tracked in deferred-cadgui-dimension-associativity (entmod auto-recompute).
         (entity->al-view host entity)))))
 
 ;;; --- Entity property protocol: GETPROPERTYVALUE / SETPROPERTYVALUE / ... ----

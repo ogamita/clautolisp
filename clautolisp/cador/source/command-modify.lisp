@@ -115,6 +115,7 @@ property group) when absent."
                           (%entity-set-group e 11 pt))))
              (:circle (%entity-set-group e 40 (%vlen (%v- (%xy pt)
                                                           (%xy (%entity-group-value e 10))))))))
+         (cador-notify-entities-modified host entities)
          rest))
       (t rest))))
 
@@ -149,7 +150,8 @@ property group) when absent."
           (%entity-scale e base k)
           (dolist (handle (%entity-subentity-handles host e))
             (let ((sub (cador-find-entity-by-handle host handle)))
-              (when sub (%entity-scale sub base k))))))
+              (when sub (%entity-scale sub base k)))))
+        (cador-notify-entities-modified host entities))
       rest)))
 
 ;;; --- ALIGN: selection, source/destination pairs, RETURN, scale? -------
@@ -173,7 +175,8 @@ property group) when absent."
                                      for sub = (cador-find-entity-by-handle host h)
                                      when sub collect sub)))
               (%entity-rotate-one x (first s1) (second s1) angle)
-              (%entity-translate x dx dy 0.0d0)))))
+              (%entity-translate x dx dy 0.0d0)))
+          (cador-notify-entities-modified host entities)))
       rest)))
 
 ;;; --- EXPLODE: polylines into their LINE / ARC spans -------------------
@@ -278,7 +281,8 @@ layer and property groups."
                          (setf (cdr pair) (moved (cdr pair))))))
                     (t (when (inside-p (%entity-group-value e 10))
                          (%entity-translate e (first d) (second d)
-                                            (or (third d) 0.0d0))))))))))
+                                            (or (third d) 0.0d0)))))))
+            (cador-notify-entities-modified host entities))))
       tokens)))
 
 ;;; --- LENGTHEN: _DElta / _Total / _Percent, then picks until RETURN ----
@@ -316,7 +320,8 @@ layer and property groups."
                                        (:total amount)
                                        (:percent (* len (/ amount 100.0d0)))))
                             (end (%v+ from (%v* new-len (%vunit (%v- to from))))))
-                       (%entity-set-group e (if at-b 11 10) end))))))))
+                       (%entity-set-group e (if at-b 11 10) end)
+                       (cador-notify-entities-modified host (list e)))))))))
     tokens))
 
 ;;; --- MATCHPROP: source object, destination objects until RETURN -------
