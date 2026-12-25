@@ -39,6 +39,7 @@ GITLAB-ONLY; keep that banner and this table in step.
 | `test:alfe:ccl` | `ccl-test` → alfe FiveAM (CCL) |
 | `build:alfe:sbcl` | `alfe-binary` → build + version + smoke + artifact |
 | `test:cadgui:driveability` | `cadgui-driveability` → driveability guard (ECL, apt) |
+| `test:cadgui:selftests` | `cadgui-selftests` → build frozen shell + offscreen self-test suite (ECL + Qt6, apt) |
 
 ## GitLab-only (NOT mirrored, and why)
 

@@ -7,3 +7,4 @@ cadgui-shell
 *.fasc
 *.image
 cadgui-lib-init.h
+selftest-grabs/

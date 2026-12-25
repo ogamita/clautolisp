@@ -10,6 +10,7 @@
 #   test:clautolisp:sbcl        test:clautolisp:ccl
 #   test:clautolisp:file-compat:sbcl   test:clautolisp:file-compat:ccl
 #   test:autolisp-test:sbcl      test:cadgui:driveability
+#   test:cadgui:selftests
 #   test:alfe:sbcl   test:alfe:ccl   test:alfe:conformance
 #   test:alfe:spec-coverage      build:alfe:sbcl
 #
@@ -640,6 +641,34 @@ test:cadgui:driveability:
     - apt-get update && apt-get install -y --no-install-recommends ecl
   script:
     - bash clautolisp/cadgui/shell/run-cadgui-driveability.sh
+
+# ---------------------------------------------------------------------
+# cadgui headless self-test suite -- the GUI non-regression gate
+# (deferred-cadgui-selftest-ci). Builds the frozen cadgui shell (the ONE
+# cold ECL compile of the monolithic library + the C++ link against Qt6)
+# and runs run-cadgui-selftests.py --all under QT_QPA_PLATFORM=offscreen,
+# gating on the aggregate golden match and uploading the grab PNGs.
+# Needs ECL + Qt6 + a C++ toolchain from apt (none are in the CI image).
+# Like the driveability guard it cold-loads/cold-compiles ECL and wipes its
+# own fasl cache every run, so .fasl-cache is deliberately NOT inherited.
+# Headless (offscreen -- no Qt display, GUI or CAD runner), so it is a
+# COMMON Linux lane and is mirrored into .github/workflows/ci.yml.
+test:cadgui:selftests:
+  rules: *rules-code-change
+  stage: test
+  timeout: 40m
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    CADGUI_SELFTEST_OUT: clautolisp/cadgui/shell/selftest-grabs
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends ecl qt6-base-dev libffi-dev pkg-config g++ python3
+  script:
+    - bash clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
+  artifacts:
+    when: always
+    paths:
+      - clautolisp/cadgui/shell/selftest-grabs/
+    expire_in: 14 days
 
 # ---------------------------------------------------------------------
 # autolisp-test + alfe lanes — parity with the GitHub Actions workflow

@@ -38,8 +38,9 @@ explicitly "may land after the script" and is this follow-up.
 
 * Acceptance criteria
 
-- [ ] A Linux CI lane builds the shell and runs the headless suite offscreen,
-      gating on the aggregate exit, PNGs uploaded as artifacts.
+- [X] A Linux CI lane builds the shell and runs the headless suite offscreen,
+      gating on the aggregate exit, PNGs uploaded as artifacts. (2.5.270: GitLab
+      test:cadgui:selftests + GitHub cadgui-selftests, via run-cadgui-selftest-suite.sh.)
 - [ ] macOS and Windows lanes do the same on their native runners.
 - [ ] A real-display (Xvfb) experiment captures the live rows (G/N/O) as
       screenshots, or they stay on the manual checklist with that noted.
@@ -51,3 +52,32 @@ explicitly "may land after the script" and is this follow-up.
 - CI patterns: AGENTS.md "CI" sections; the cadgui build scripts under
   =clautolisp/cadgui/shell/=; [[bocl-ci-cross-env]].
 - [[deferred-cadgui-gui-nonregression-harness]] (the parent that built the suite).
+
+* Update 2026-12-25 (clautolisp 2.5.270) -- Linux lane landed (acceptance criterion 1)
+
+The Linux CI lane is in and validated. New single orchestration entry point
+=clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh= chains the three steps a human
+runs by hand -- build-cadgui-lib.sh (the ONE cold ECL compile of the frozen monolithic
+library) -> CADGUI_USE_LIB=1 build.sh (link the frozen shell) -> run-cadgui-selftests.py
+--all offscreen -- and exits on the runner's aggregate golden gate, writing the grab PNGs
+to $CADGUI_SELFTEST_OUT.
+
+- GitLab lane =test:cadgui:selftests= ([linux, amd64, docker], rules-code-change): apt
+  installs ecl + qt6-base-dev + libffi-dev + pkg-config + g++, runs the script, uploads
+  the grab PNGs as artifacts (14-day expiry), timeout 40m. Like the driveability guard it
+  cold-compiles ECL and wipes its own fasl cache, so .fasl-cache is NOT inherited.
+- Mirrored (common Linux, offscreen -- no display) into .github/workflows/ci.yml as
+  =cadgui-selftests= (apt the same toolchain, upload-artifact for the PNGs), per the
+  CI-parity rule; the COMMON-lane banner + the .github/workflows/README.md mapping updated.
+- =glab ci lint= passes; the orchestration script validated end to end on poseidon
+  (cold build + 23/23 self-tests matched golden, 0 regressions).
+
+STILL OPEN (acceptance criteria 2 and 3):
+- macOS ([macos, arm64, shell], thalassa) and Windows ([windows, amd64, shell], pfenny)
+  lanes running the same script on their native shell runners (GitLab-only; the toolchain
+  is present on both -- the frozen-lib + shell build already run there by hand).
+- A real-display (Xvfb) experiment capturing the live rows (G/N/O) as screenshots, or
+  keeping them on the manual checklist with that noted (the live-screenshot harness
+  run-cadgui-live-screenshot.sh already exists for Linux/Xvfb+Window Maker).
+
+STATUS stays TODO (for the macOS/Windows lanes + the Xvfb-live experiment).
