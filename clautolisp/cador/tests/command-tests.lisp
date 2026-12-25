@@ -1903,10 +1903,13 @@ the extension-line origins' x (the paired stations)."
       (is (< (abs (- 9.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
 
 (test command-dimregen-recomputes-a-radius-dimension
-  ;; DIMREGEN regenerates a radius dimension: a circle r5 at the origin with a radius
-  ;; dimension measures 5; move the stored arc point (group 15) to 8,0 and DIMREGEN
-  ;; recomputes the radius to 8.
+  ;; DIMREGEN regenerates a NON-associative radius dimension from its own stored defpoints:
+  ;; a circle r5 at the origin with a radius dimension measures 5; move the stored arc point
+  ;; (group 15) to 8,0 and DIMREGEN recomputes the radius to 8. DIMASSOC 1 keeps the
+  ;; dimension non-associative, so regen reads the stored defpoints, not the live circle
+  ;; (the associative DIMASSOC 2 path is command-dimregen-recomputes-a-radius-from-live-circle).
   (let ((mock (make-cador)))
+    (clautolisp.cador::cador-set-sysvar mock "DIMASSOC" 1)
     (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
     (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))
     (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
@@ -1915,11 +1918,36 @@ the extension-line origins' x (the paired stations)."
       (clautolisp.cador::%cmd-dimregen mock nil)
       (is (< (abs (- 8.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
 
-(test command-dimregen-recomputes-a-diameter-dimension
-  ;; DIMREGEN regenerates a diameter dimension: a circle r5 measures diameter 10; move
-  ;; the two stored diameter end points (groups 10 and 15) to +/-8,0 and DIMREGEN
-  ;; recomputes the diameter to 16.
+(test command-dimregen-recomputes-a-radius-from-live-circle
+  ;; True associativity (deferred-cadgui-dimension-associativity): a radius dimension
+  ;; created with DIMASSOC 2 (the default) tracks the circle it was dimensioned on. Resize
+  ;; the LIVE circle (not the dimension's own stored defpoints) and DIMREGEN recomputes the
+  ;; measurement from the live circle -- r5 -> r8.
   (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (let ((circle (clautolisp.cador::cador-find-entity-by-handle
+                   mock (clautolisp.cador::ename->handle
+                         (clautolisp.autolisp-host:host-entlast mock) 'entmod mock))))
+      (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))
+      (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+        (is (< (abs (- 5.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        ;; grow the circle itself; the dimension's own group 10 / 15 are untouched
+        (clautolisp.cador::%entity-set-group circle 40 8.0d0)
+        (clautolisp.cador::%cmd-dimregen mock nil)
+        (is (< (abs (- 8.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        ;; and if the defining circle is gone, regen falls back to the stored defpoints
+        ;; (which the previous associative regen kept in step -> still 8)
+        (clautolisp.cador::%erase-entity-and-run mock circle)
+        (clautolisp.cador::%cmd-dimregen mock nil)
+        (is (< (abs (- 8.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))))))
+
+(test command-dimregen-recomputes-a-diameter-dimension
+  ;; DIMREGEN regenerates a NON-associative diameter dimension from its stored defpoints: a
+  ;; circle r5 measures diameter 10; move the two stored diameter end points (groups 10 and
+  ;; 15) to +/-8,0 and DIMREGEN recomputes the diameter to 16. DIMASSOC 1 keeps it
+  ;; non-associative so regen reads the stored defpoints, not the live circle.
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-set-sysvar mock "DIMASSOC" 1)
     (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
     (clautolisp.autolisp-host:host-command mock '("._dimdiameter" "5,0" "10,0"))
     (let ((dim (first (clautolisp.cador::%all-dimensions mock))))

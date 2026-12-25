@@ -515,6 +515,41 @@ dimension-line location -> a DIMENSION parallel to the two origins."
     (let ((c (%entity-group-value entity 10)) (r (%entity-group-value entity 40)))
       (when (and c (realp r)) (values (%xy c) (%num r))))))
 
+;;; --- dimension associativity (deferred-cadgui-dimension-associativity) --------
+;;; A dimension created from a picked object records that object's handle, so DIMREGEN
+;;; recomputes the dimension from the object's LIVE geometry (true associativity) rather
+;;; than only from the dimension's own stored defpoints. Session-scoped for now; the
+;;; AcDbDimAssoc DXF object and automatic recompute-on-move are later slices.
+
+(defun %dim-entity-handle (entity)
+  "The stable handle of a cador ENTITY object, or NIL."
+  (and entity (clautolisp.drawing:entity-handle-id entity)))
+
+(defun %dim-associate (host dim-entity defining-entities kind)
+  "Record that DIM-ENTITY is an associative dimension of association KIND defined by
+DEFINING-ENTITIES (a list of entity objects), so DIMREGEN recomputes it from their live
+geometry. Recorded only when DIMASSOC = 2 (the associative level); DIMASSOC 0 / 1 record
+nothing. Returns DIM-ENTITY."
+  (let ((assoc (let ((v (%sysvar-value host "DIMASSOC" 2))) (if (realp v) v 2))))
+    (when (and dim-entity (>= assoc 2))
+      (let ((dh (%dim-entity-handle dim-entity))
+            (defs (remove nil (mapcar #'%dim-entity-handle defining-entities))))
+        (when (and dh defs)
+          (setf (gethash dh (cador-dimension-associations host))
+                (list :kind kind :defining defs))))))
+  dim-entity)
+
+(defun %dim-associated-defining-entity (host dim-entity)
+  "The first live defining entity recorded for DIM-ENTITY, or NIL when there is no
+association or the entity is gone / deleted. The hook true associativity uses to recompute
+a dimension from its live defining geometry."
+  (let* ((dh (%dim-entity-handle dim-entity))
+         (assoc (and dh (gethash dh (cador-dimension-associations host)))))
+    (when assoc
+      (let* ((h (first (getf assoc :defining)))
+             (e (and h (cador-find-entity-by-handle host h))))
+        (and e (not (entity-handle-deleted-p e)) e)))))
+
 (defun %radial-dimension-members (host center radius leader diameter-p text)
   "The block members + entity defining data of a radius (DIAMETER-P nil) / diameter (t)
 dimension on a circle of 2D CENTER and RADIUS, text at 2D LEADER, measurement string
@@ -560,12 +595,16 @@ ename, or NIL when ENTITY is not a circle/arc."
         (multiple-value-bind (members defpoint tpos p1 extra)
             (%radial-dimension-members host center radius leader diameter-p text)
           (declare (ignore p1))
-          (let ((block (%make-dimension-block host members)))
-            (%make-dimension-entity host block defpoint tpos (if diameter-p 3 4)
-                                    (if diameter-p "AcDbDiametricDimension"
-                                        "AcDbRadialDimension")
-                                    (if diameter-p (* 2.0d0 radius) radius) ""
-                                    extra)))))))
+          (let* ((block (%make-dimension-block host members))
+                 (dim (%make-dimension-entity host block defpoint tpos (if diameter-p 3 4)
+                                              (if diameter-p "AcDbDiametricDimension"
+                                                  "AcDbRadialDimension")
+                                              (if diameter-p (* 2.0d0 radius) radius) ""
+                                              extra)))
+            ;; associate the dimension with the circle / arc it measures, so DIMREGEN
+            ;; recomputes from the live object (true associativity, DIMASSOC = 2)
+            (%dim-associate host dim (list entity) :radial)
+            dim))))))
 
 (defun %cmd-dimradius (host tokens)
   "DIMRADIUS: pick a CIRCLE / ARC, then the text location -> a radius DIMENSION."
@@ -2642,10 +2681,13 @@ group-70 bit 64. A user text override (group 1) is re-applied. Returns ENTITY or
         entity))))
 
 (defun %regen-radial-dimension (host entity)
-  "Regenerate a radius (group-70 type 4) or diameter (type 3) DIMENSION in place from its
-stored circle geometry (centre + arc point in groups 10 / 15) and text position (group
-11), recomputing the measurement with the current dimension style. A user text override
-(group 1) is re-applied. Returns ENTITY or NIL."
+  "Regenerate a radius (group-70 type 4) or diameter (type 3) DIMENSION in place,
+recomputing the measurement with the current dimension style. When the dimension is
+associated with a live circle / arc (DIMASSOC = 2, recorded at creation), the centre and
+radius are taken from that LIVE object -- true associativity: a moved circle drags the
+dimension with it, a resized circle moves the arc point to the new radius. Otherwise they
+are recovered from the dimension's own stored defpoints (centre + arc point in groups 10 /
+15). A user text override (group 1) is re-applied. Returns ENTITY or NIL."
   (let* ((g70 (or (%entity-group-value entity 70) 0))
          (type (logand g70 7))
          (diameter-p (= type 3))
@@ -2654,8 +2696,9 @@ stored circle geometry (centre + arc point in groups 10 / 15) and text position 
          (tpos (%dimension-defpoint entity 11))
          (block (%entity-group-value entity 2)))
     (when (and (member type '(3 4)) p15 g10 tpos (stringp block))
-      ;; Recover centre + radius. Radius: group 10 is the centre. Diameter: group 10 is
-      ;; the point opposite group 15, so the centre is their midpoint.
+      ;; Recover centre + radius from the stored defpoints. Radius: group 10 is the
+      ;; centre. Diameter: group 10 is the point opposite group 15, so the centre is their
+      ;; midpoint.
       (multiple-value-bind (center radius)
           (if diameter-p
               (values (list (* 0.5d0 (+ (first g10) (first p15)))
@@ -2668,22 +2711,33 @@ stored circle geometry (centre + arc point in groups 10 / 15) and text position 
                  (gap (%dim-text-gap host))
                  ;; text position = leader + gap*nrm (see %build-radial-dimension), so
                  ;; recover the leader (text/dim-line location) by inverting that.
-                 (leader (%v- tpos (%v* gap nrm)))
-                 (override (let ((s (%entity-group-value entity 1)))
-                             (and (stringp s) (plusp (length s)) s)))
-                 (measurement (if diameter-p (* 2.0d0 radius) radius))
-                 (text (let ((m (%dim-radial-text host measurement (if diameter-p "%%c" "R"))))
-                         (if override (%substitute-substring "<>" m override) m))))
-            (multiple-value-bind (members defpoint newtpos p1 extra)
-                (%radial-dimension-members host center radius leader diameter-p text)
-              (declare (ignore p1 extra))
-              (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
-                (%erase-entity-and-run host m))
-              (dolist (data members) (%host-add-entity host data 'command block))
-              (%entity-set-group entity 42 (coerce measurement 'double-float))
-              (%entity-set-group entity 10 (list (first defpoint) (second defpoint) 0.0d0))
-              (%entity-set-group entity 11 (list (first newtpos) (second newtpos) 0.0d0))
-              entity)))))))
+                 (leader (%v- tpos (%v* gap nrm))))
+            ;; true associativity: recompute centre + radius from the live defining object
+            (let ((live (%dim-associated-defining-entity host entity)))
+              (when live
+                (multiple-value-bind (lc lr) (%dim-circle-center-radius live)
+                  (when (and lc (> lr 1d-9))
+                    (setf leader (%v+ leader (%v- lc center)))  ; follow a moved circle
+                    (setf center lc radius lr)))))
+            (let* ((override (let ((s (%entity-group-value entity 1)))
+                               (and (stringp s) (plusp (length s)) s)))
+                   (measurement (if diameter-p (* 2.0d0 radius) radius))
+                   (text (let ((m (%dim-radial-text host measurement
+                                                    (if diameter-p "%%c" "R"))))
+                           (if override (%substitute-substring "<>" m override) m))))
+              (multiple-value-bind (members defpoint newtpos p1 extra)
+                  (%radial-dimension-members host center radius leader diameter-p text)
+                (declare (ignore extra))
+                (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+                  (%erase-entity-and-run host m))
+                (dolist (data members) (%host-add-entity host data 'command block))
+                (%entity-set-group entity 42 (coerce measurement 'double-float))
+                (%entity-set-group entity 10 (list (first defpoint) (second defpoint) 0.0d0))
+                (%entity-set-group entity 11 (list (first newtpos) (second newtpos) 0.0d0))
+                ;; keep the stored arc point (group 15) in step with the recomputed
+                ;; geometry, so the non-associative fallback stays consistent
+                (%entity-set-group entity 15 (list (first p1) (second p1) 0.0d0))
+                entity))))))))
 
 (defun %regen-angular-dimension (host entity)
   "Regenerate a 3-point angular DIMENSION (group-70 type 5) in place from its stored

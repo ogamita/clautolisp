@@ -60,12 +60,22 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
 
 * Remaining (what keeps this issue open)
 
-1. *Defining-object tracking (true associativity).* Today regen recomputes from the
-   dimension's OWN stored defpoints; nothing links those defpoints to the source
-   entities, and recompute is explicit (DIMREGEN / Update), not automatic on object
-   move. Model =AcDbDimAssoc= (defining object handles + which defpoint each supplies +
-   the osnap reference), and recompute on geometry change so moving the measured object
-   updates the dimension by itself.
+1. *Defining-object tracking (true associativity).* -- FIRST SLICE DONE for the radius /
+   diameter family (clautolisp 2.5.284). A =DIMRADIUS= / =DIMDIAMETER= created with
+   =DIMASSOC= 2 records the picked circle / arc's handle in a per-document map
+   (=cador-dimension-associations=, model.lisp), via =%dim-associate= in
+   =%build-radial-dimension=. =%regen-radial-dimension= now resolves the live defining
+   object (=%dim-associated-defining-entity=) and recomputes the centre + radius from it
+   (a moved circle drags the leader, a resized circle moves the arc point), keeping the
+   stored defpoints in step for the fallback; with no association (DIMASSOC 1, or the
+   object deleted) it recomputes from the stored defpoints as before. Tests
+   command-dimregen-recomputes-a-radius-from-live-circle (resize + delete-fallback), and
+   the two stored-defpoint tests pin DIMASSOC 1. STILL OPEN on this item: (a) persist the
+   association as a DWG =AcDbDimAssoc= object in the dimension's extension dictionary
+   (today's map is session-scoped) with the osnap reference / defpoint role; (b) extend
+   association to the linear / aligned / ordinate / angular / arc families (each picks or
+   could pick its defining objects); (c) automatic recompute on object move (a reactor /
+   modified-notification hook) so the dimension updates without an explicit DIMREGEN.
 2. *Regen for the remaining types.* Linear / aligned / rotated (2.5.201), ordinate and
    radius / diameter (2.5.202), and 3-point angular (2.5.231) regenerate. The 3-point
    angular dimension stores its full defining geometry (group 15 = vertex, 13 / 14 = the

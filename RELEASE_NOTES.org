@@ -519,6 +519,18 @@ refactors with no user-visible effect do not require an entry.
   = 0), where before both were accepted but only consumed -- so =vlax= LineWeight and
   IsPlottable now reflect them. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
   (deferred-cadgui-app-shell-palettes).
+- *Associative radius / diameter dimensions* (2.5.284). A =DIMRADIUS= / =DIMDIAMETER=
+  dimension created with =DIMASSOC= 2 (the default) now remembers the circle or arc it was
+  dimensioned on, and =DIMREGEN= (and the DIM =Update= option) recompute it from that LIVE
+  object: resize the circle and the dimension's measurement and block follow, and a moved
+  circle drags the dimension with it -- true associativity, not just a rebuild from the
+  dimension's own stored points. With =DIMASSOC= 1 the dimension stays non-associative and
+  regenerates from its stored defpoints as before. The association is session-scoped so far
+  (not yet written to the drawing as an =AcDbDimAssoc= object), covers the radius / diameter
+  family, and recomputes on explicit DIMREGEN / Update (automatic recompute when the object
+  moves, and the other dimension families, are the next slices). First slice of true
+  associativity on top of the regeneration engine; part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-dimension-associativity).
 - *Dimension regeneration covers arc-length* (2.5.247). =DIMREGEN= and the DIM command's
   =Update= option now regenerate arc-length (DIMARC) dimensions from their stored geometry
   (centre, arc endpoints, dimension-arc point), completing the type set: linear / aligned /

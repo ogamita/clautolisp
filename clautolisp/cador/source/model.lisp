@@ -286,6 +286,12 @@ that is not part of a drawing."))
   ;; (LAYER-NAME . ((GROUP . VALUE) ...)) of each layer record's restorable groups
   ;; captured at Save time; -LAYER stAte Restore applies them back.
   (layer-states (make-hash-table :test #'equalp))
+  ;; command-dimension.lisp: dimension associativity (deferred-cadgui-dimension-
+  ;; associativity). DIMENSION-HANDLE -> (:kind KIND :defining (DEFINING-HANDLE ...)),
+  ;; recorded at creation when DIMASSOC = 2, so DIMREGEN recomputes a dimension from its
+  ;; live defining geometry rather than its own stored defpoints. Session-scoped (not yet
+  ;; persisted to DWG as an AcDbDimAssoc object).
+  (dimension-associations (make-hash-table :test #'equalp))
   ;; command-layout.lisp: the drawing's layouts, an ordered list of plists
   ;; (:name NAME :tab-order N :block BLOCK-NAME). NIL until a LAYOUT command
   ;; populates it, so a drawing that never touches LAYOUT keeps the historical
@@ -362,6 +368,7 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor cador-entity-vla-map doc-session-entity-vla-map)
 (%define-document-session-accessor cador-ldata-store doc-session-ldata-store)
 (%define-document-session-accessor cador-layer-states doc-session-layer-states)
+(%define-document-session-accessor cador-dimension-associations doc-session-dimension-associations)
 (%define-document-session-accessor cador-open-complex-handle doc-session-open-complex-handle)
 (%define-document-session-accessor cador-open-block-definition doc-session-open-block-definition)
 (%define-document-session-accessor cador-block-edit-session doc-session-block-edit-session)
