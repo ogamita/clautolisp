@@ -3,7 +3,8 @@
 ;;;; probes/sunset/probe-dimension-points.lsp and -points-2.lsp.
 ;;;;
 ;;;; A line of text is a list of runs: (HEIGHT STRING) or, for a stacked fraction,
-;;;; (HEIGHT UPPER MARK LOWER), MARK being one of ^ / #.
+;;;; (HEIGHT UPPER MARK LOWER), MARK being one of ^ / #. With *MTEXT-LOOKS* a run has a fifth element, its look: a
+;;;; property list with :COLOR, :TRUE-COLOR, :FONT, :WIDTH, :SLANT, :UNDER, :OVER and :STRUCK.
 
 (in-package #:clautolisp.cador)
 
@@ -11,6 +12,9 @@
 
 (defparameter *percent-codes* '((#\c . 8709) (#\d . 176) (#\p . 177))
   "The letter after %% -> the code of the character it stands for.")
+
+(defvar *mtext-looks* nil
+  "Whether the runs of a text have their look; without it, what changes the size in a way we do not know is an error.")
 
 (define-condition unknown-mtext-code (error) ()
   (:documentation "A formatting code that changes the size of the text in a way we do not know."))
@@ -38,13 +42,15 @@
 
 (defun %mtext-runs (text height)
   "The lines of the MTEXT contents TEXT, as runs. Signals UNKNOWN-MTEXT-CODE."
-  (let ((text (%without-percent-codes text)) (i 0) (heights (list height))
+  (let ((text (%without-percent-codes text)) (i 0) (heights (list height)) (looks (list '()))
         (lines '()) (line '()) (characters '()))
     (labels ((next () (prog1 (if (< i (length text)) (char text i) (error 'unknown-mtext-code))
                         (incf i)))
              (end-run ()
                (when characters
-                 (push (list (first heights) (coerce (reverse characters) 'string)) line)
+                 (push (list* (first heights) (coerce (reverse characters) 'string)
+                              (and *mtext-looks* (list nil nil (first looks))))
+                       line)
                  (setf characters '())))
              (end-line ()
                ;; spaces at the end of a line have no width
@@ -58,19 +64,37 @@
                (let ((at (or (position-if (lambda (c) (find c "^/#")) code)
                              (error 'unknown-mtext-code))))
                  (end-run)
-                 (push (list (first heights) (subseq code 0 at) (char code at)
-                             (subseq code (1+ at)))
-                       line))))
+                 (push (list* (first heights) (subseq code 0 at) (char code at) (subseq code (1+ at))
+                              (and *mtext-looks* (list (first looks))))
+                       line)))
+             (look (property value)
+               (end-run)
+               (setf (first looks) (list* property value (first looks))))
+             (number-of (code)
+               (or (parse-integer code :junk-allowed t) (error 'unknown-mtext-code)))
+             (look-code (code)
+               ;; true when CODE only says how the text looks
+               (when *mtext-looks*
+                 (case code
+                   (#\C (look :color (number-of (argument))) (setf (getf (first looks) :true-color) nil) t)
+                   (#\c (look :true-color (number-of (argument))) t)
+                   ((#\f #\F) (look :font (argument)) t)
+                   (#\W (look :width (%mtext-height-code (string-right-trim "xX" (argument)) 1.0d0)) t)
+                   (#\Q (look :slant (* (/ pi 180) (number-of (argument)))) t)
+                   ((#\T #\p) (argument) t)
+                   (#\L (look :under t) t) (#\l (look :under nil) t)
+                   (#\O (look :over t) t) (#\o (look :over nil) t)
+                   (#\K (look :struck t) t) (#\k (look :struck nil) t)))))
       (loop while (< i (length text))
             do (let ((char (next)))
                  (case char
-                   (#\{ (end-run) (push (first heights) heights))
-                   (#\} (end-run) (when (rest heights) (pop heights)))
+                   (#\{ (end-run) (push (first heights) heights) (push (first looks) looks))
+                   (#\} (end-run) (when (rest heights) (pop heights) (pop looks)))
                    (#\\ (let ((code (next)))
                           (case code
                             (#\P (end-line))
                             ((#\\ #\{ #\}) (push code characters))
-                            (#\~ (push #\Space characters))
+                            (#\~ (push (if *mtext-looks* (code-char 160) #\Space) characters))
                             (#\H (end-run)
                              (setf (first heights) (%mtext-height-code (argument) (first heights))))
                             (#\S (stack (argument)))
@@ -81,8 +105,9 @@
                                    (unless digits (error 'unknown-mtext-code))
                                    (push (code-char digits) characters) (incf i 5)))
                             ;; a color, an alignment: the size is the same
-                            ((#\C #\c #\A) (argument))
-                            (t (error 'unknown-mtext-code)))))
+                            (#\A (argument))
+                            ((#\C #\c) (unless (look-code code) (argument)))
+                            (t (unless (look-code code) (error 'unknown-mtext-code))))))
                    (t (push char characters)))))
       (end-line)
       (nreverse lines))))
@@ -132,7 +157,7 @@ text height between its two parts; next to each other with #."
 UNKNOWN-MTEXT-CODE for a long line of several runs."
   (if (<= (values (%mtext-line-box runs height)) width)
       (list runs)
-      (destructuring-bind ((run-height string &optional mark lower) &rest others) runs
+      (destructuring-bind ((run-height string &optional mark lower &rest look) &rest others) runs
         (declare (ignore lower))
         (when (or mark others) (error 'unknown-mtext-code))
         (let ((lines '()) (line nil))
@@ -144,7 +169,7 @@ UNKNOWN-MTEXT-CODE for a long line of several runs."
                        (setf line longer)
                        (progn (push line lines) (setf line word)))
                 while to)
-          (loop for part in (reverse (cons line lines)) collect (list (list run-height part)))))))
+          (loop for part in (reverse (cons line lines)) collect (list (list* run-height part (and look (list* nil nil look)))))))))
 
 (defun %mtext-extents (text height &optional (width 0.0d0))
   "(values WIDTH HEIGHT) of the ink of the MTEXT contents TEXT in the Standard style, in a box

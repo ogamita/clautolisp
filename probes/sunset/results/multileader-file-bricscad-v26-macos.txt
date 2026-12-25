@@ -1,0 +1,11 @@
+26.0 BricsCAD
+scales => (T ("1:2" "1:1"))
+scales => (T ("1:2" "1:1"))
+dxf => nil
+open the file of clautolisp => T
+AcDbMLeader => ("abc" "Standard" ("1:2" "1:1") (1.0 1.0 0.0) (27.6666666666667 7.03274215757847 0.0))
+AcDbMLeader => ("abc\\Pdefx" "Standard" NIL (-31.6666666666667 -3.67222222222222 0.0) (1.0 7.0 0.0))
+AcDbMLeader => ("abc" "Standard" ("1:2" "1:1") (1.0 11.0 0.0) (31.6666666666667 16.0327421575785 0.0))
+save => nil
+close => nil
+end

@@ -787,14 +787,14 @@ a corner of a 3DFACE, is for the edge that starts there. (BricsCAD V26, probe-ev
            host (clautolisp.autolisp-runtime:autolisp-ename-value (first token)))
           (second token)))
 
-(defun %command-selection (host tokens &key (groups t))
+(defun %command-selection (host tokens &key (groups t) single)
   "Consume object-selection input: live selection sets, entity-handle tokens, points and the
 options, up to the closing RETURN. With GROUPS, what selects an entity selects its groups
-\(command-group.lisp). It is the previous selection for the next one, when there is something in it.
+\(command-group.lisp). With SINGLE, one step ends it, as after the option SIngle. It is the previous selection for the next one, when there is something in it.
 Returns \(values ENTITY-HANDLES REMAINING-TOKENS).
 What each option takes: probes/sunset/probe-more-commands-2.lsp, the same on the three products but
 for what is reported."
-  (let ((entities '()) (kept '()) (removing nil) (single nil) (multiple nil)
+  (let ((entities '()) (kept '()) (removing nil) (multiple nil)
         ;; KEPT before each step, for Undo
         (history '())
         ;; whether a point on nothing starts a window

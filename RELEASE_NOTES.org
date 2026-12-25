@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.140 / alfe 2.6.140 /
-read-autolisp 2.6.140). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.141 / alfe 2.6.141 /
+read-autolisp 2.6.141). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1075,6 +1075,11 @@ on BricsCAD V26, V25 and V27; nothing changes with the AutoCAD dialects.
 ArrowheadType, ArrowheadSize, TextHeight, LandingGap, DoglegLength and others. The place of the text follows its sizes,
 also after ENTMOD; they can be moved, selected, exploded and given annotation scales. Measured on BricsCAD V26; the AutoCAD
 dialects do the same until it is measured there.
+
+*2.6.141*: EXPLODE and XPLODE take apart inserts, old and 3D polylines, meshes, MLINEs, MTEXTs, dimensions and leaders; they
+did nothing with them before. An MTEXT becomes a TEXT for each part of its own look, with the lines under and over it. With
+the BricsCAD dialects EXPLODE takes one entity or one selection set, as BricsCAD does: =(command "_.EXPLODE" a b "")=
+explodes only =a=. Entities on a locked layer stay. Hatches are not exploded yet. Measured on BricsCAD V26.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
