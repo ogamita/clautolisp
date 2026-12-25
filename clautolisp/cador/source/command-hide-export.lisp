@@ -71,13 +71,15 @@
 (defun %cmd-dxfout (host tokens)
   "DXFOUT: a file; Version and a release, Binary, or the number of decimals, which has no effect here. The drawing keeps
 its name, and is no less modified than before."
-  (unless (%file-answer-p (first tokens)) (return-from %cmd-dxfout tokens))
+  (when (or (%note-input-end (first tokens)) (not (%file-answer-p (first tokens)))) (return-from %cmd-dxfout tokens))
   (let* ((drawing (cador-active-drawing host)) (path (pop tokens)) (version nil)
          (name (clautolisp.drawing:drawing-name drawing)) (own-path (clautolisp.drawing:drawing-path drawing))
          (modified (clautolisp.drawing:drawing-dbmod drawing)))
     (loop
       (let ((token (first tokens)))
-        (cond ((and (%command-option-p token "v" "version") (stringp (second tokens)))
+        (cond ((%note-input-end token) (return))
+              ((and (%command-option-p token "v" "version") (%note-input-end (second tokens))) (return))
+              ((and (%command-option-p token "v" "version") (stringp (second tokens)))
                (let ((row (assoc (string-left-trim "_" (second tokens)) (rest *saveas-format-answers*) :test #'string-equal)))
                  (if row (setf version (third row)) (%note-refused-input "the release ~A, for DXFOUT" (second tokens)))
                  (setf tokens (cddr tokens))))

@@ -120,10 +120,17 @@ Measured with =probes/sunset/probe-more-commands-19.lsp=, =-20.lsp= and =-21.lsp
 Measured with =probes/sunset/probe-more-commands-22.lsp= to =-26.lsp= on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022,
 BricsCAD V25 and V27.
 
+* Done in 2.6.150
+
+- -PURGE of materials, table styles, multileader styles, visual styles and shape files (=probe-more-commands-26.lsp=);
+- DIMBREAK: other dimensions and the lines in an insert cut a dimension, but not a line that lies along its own
+  (=probe-more-commands-27.lsp=).
+
+Measured on BricsCAD V26 (macOS) only; to be run on AutoCAD 2022, BricsCAD V25 and V27. That All takes the table,
+multileader and visual styles too is assumed for AutoCAD.
+
 * What remains
 
-- DIMBREAK: on V26 other dimensions cut a dimension too, with Auto as well, and so do the lines in an insert; not here
-  (=probe-more-commands-26.lsp=);
 - -ATTEXT: BL:XSCALE gave 0 on V26 for an insert whose scale is 2; here it gives the scale;
 - MLEADERALIGN run by COMMAND changes nothing on V26;
 - SCRIPT: V26 stops the script at a =;= in the middle of a line; here it is taken as a word. What it does with a file that is

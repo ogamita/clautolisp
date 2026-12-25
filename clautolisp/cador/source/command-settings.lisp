@@ -246,19 +246,75 @@ handle, does not."
       (unless (or (member name used :test #'equalp) (not (funcall wanted-p name)))
         (remhash name (cador-table host :appid))))))
 
+;;; The dictionaries of styles: the option, what is always there and the variable that names the current one. Measured on
+;;; BricsCAD V26: probes/sunset/probe-more-commands-26.lsp.
+
+(defparameter *purged-dictionaries*
+  '((:materials "ACAD_MATERIAL" ("ByBlock" "ByLayer" "Global") "CMATERIAL")
+    (:tablestyles "ACAD_TABLESTYLE" ("Standard") "CTABLESTYLE")
+    (:mleaderstyles "ACAD_MLEADERSTYLE" ("Standard") "CMLEADERSTYLE")
+    (:visualstyles "ACAD_VISUALSTYLE"
+     ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat"
+      "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "Modeling" "OverhangOff"
+      "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+     nil)))
+
+(defun %objects-in-use (host)
+  "The handles that entities, objects and records name in the groups 340 to 349, in a table."
+  (let ((used (make-hash-table :test #'equalp)))
+    (flet ((note (data)
+             (dolist (pair data)
+               (when (and (consp pair) (integerp (car pair)) (<= 340 (car pair) 349) (atom (cdr pair)))
+                 (setf (gethash (princ-to-string (cdr pair)) used) t)))))
+      (clautolisp.drawing:map-entities
+       (lambda (entity) (unless (entity-handle-deleted-p entity) (note (entity-handle-data entity))))
+       (cador-active-drawing host))
+      (dolist (kind '(:layer :ltype :dimstyle :view :vport))
+        (dolist (name (%table-names-sorted host kind))
+          (note (symbol-table-record-data (cador-find-table-record host kind name))))))
+    used))
+
+(defun %purge-styles (host kind wanted-p)
+  "Drop from the dictionary of the styles KIND those that nothing uses."
+  (destructuring-bind (key always variable) (rest (assoc kind *purged-dictionaries*))
+    (let ((used (%objects-in-use host))
+          (current (and variable (%com-string (%sysvar-value host variable "")))))
+      (%purge-dictionary host key wanted-p
+                         (lambda (name handle)
+                           (or (member name always :test #'string-equal)
+                               (equalp name current)
+                               (gethash (princ-to-string handle) used)))))))
+
+(defun %purge-shapes (host)
+  "Drop the files of shapes that no linetype uses, when there is no SHAPE."
+  (let ((used (%objects-in-use host)) (shape-p nil))
+    (clautolisp.drawing:do-entities (entity (cador-active-drawing host))
+      (when (eq :shape (entity-handle-kind entity)) (setf shape-p t)))
+    (unless shape-p
+      (let ((table (cador-table host :style)))
+        (loop for key in (loop for key being the hash-keys of table collect key)
+              for record = (gethash key table)
+              when (and (logtest 1 (or (cdr (assoc 70 (symbol-table-record-data record))) 0))
+                        (not (gethash (princ-to-string (symbol-table-record-id record)) used)))
+                do (remhash key table))))))
+
 (defun %cmd-purge (host tokens)
   "-PURGE: a kind or All, the names, and whether to ask for each: what is not used goes."
   (with-answers (tokens)
     (let* ((what (answer (lambda (token)
                            (cond ((%command-option-p token "a" "all") :all)
+                                 ((%command-option-p token "ma" "materials") :materials)
+                                 ((%command-option-p token "ta" "tablestyles") :tablestyles)
+                                 ((%command-option-p token "mu" "multileaderstyles") :mleaderstyles)
+                                 ((%command-option-p token "v" "visualstyles") :visualstyles)
+                                 ((%command-option-p token "sh" "shapes") :shapes)
+                                 ((%command-option-p token "t" "textstyles") :style)
                                  ((%table-of-option token))
                                  ((%command-option-p token "g" "groups") :groups)
                                  ((%command-option-p token "m" "mlinestyles") :mlinestyles)
                                  ((%command-option-p token "r" "regapps") :regapps)
-                                 ((%command-option-p token "ma" "materials" "mu" "multileader" "p" "plotstyles"
-                                                     "sh" "shapes" "t" "textstyles"
-                                                     "ta" "tablestyles" "de"
-                                                     "detailviewstyles" "se" "sectionviewstyles")
+                                 ((%command-option-p token "p" "plotstyles" "de" "detailviewstyles"
+                                                     "se" "sectionviewstyles")
                                   :other)
                                  ;; these ask nothing more
                                  ((%command-option-p token "z" "zero") :zero)
@@ -294,10 +350,13 @@ handle, does not."
                                    (member name used :test #'string-equal)))))
           ;; All leaves the applications
           (when (eq what :regapps) (%purge-applications host #'wanted-p))
-          (unless (member what '(:groups :mlinestyles :regapps))
+          (unless (or (member what '(:groups :mlinestyles :regapps :shapes)) (assoc what *purged-dictionaries*))
             (%purge-tables host
                            (if (eq what :all) '(:block-record :layer :style :ltype :dimstyle) (list what))
-                           #'wanted-p))))))
+                           #'wanted-p))
+          (when (member what '(:all :shapes)) (when (or (eq what :all) (wanted-p "")) (%purge-shapes host)))
+          (loop for (kind) in *purged-dictionaries*
+                when (member what (list :all kind)) do (%purge-styles host kind #'wanted-p))))))
   tokens)
 
 ;;; --- -STYLE -----------------------------------------------------------------------------

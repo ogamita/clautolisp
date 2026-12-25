@@ -14770,7 +14770,6 @@ on AutoCAD 2022; for any box on BricsCAD V25 / V27; else nil."
 ;;;   VLA-* (2)
 ;;;   VLR-* (4)
 ;;;   DOS_* (22)
-;;;   LAYERSTATE-* / VL-LAYERSTATES-* (24)
 ;;;   ARX* (5)
 ;;;   ACAD* (7)
 ;;;   Entity / selection-set / table / dictionary database (14)
@@ -15066,18 +15065,7 @@ AutoCAD 2025."
  "DOS_HLSTORGB" "DOS_MKDIR" "DOS_POPUPMENU" "DOS_RGBTOACI"
  "DOS_RGBTOHLS" "DOS_STRTOKENS" "DOS_STRTRIM" "DOS_STRTRIMLEFT"
  "DOS_STRTRIMRIGHT"
-    ;; LAYERSTATE-* / VL-LAYERSTATES-* (24)
- "LAYERSTATE-ADDLAYERS" "LAYERSTATE-COMPARE" "LAYERSTATE-DELETE"
- "LAYERSTATE-EXPORT" "LAYERSTATE-GETLASTRESTORED"
- "LAYERSTATE-GETLAYERS" "LAYERSTATE-GETNAMES" "LAYERSTATE-HAS"
- "LAYERSTATE-IMPORT" "LAYERSTATE-IMPORTFROMDB"
- "LAYERSTATE-REMOVELAYERS" "LAYERSTATE-RENAME"
- "LAYERSTATE-RESTORE" "LAYERSTATE-SAVE"
- "VL-LAYERSTATES-DELETE" "VL-LAYERSTATES-GETDESCRIPTION"
- "VL-LAYERSTATES-GETPROPERTYMASK" "VL-LAYERSTATES-HAS"
- "VL-LAYERSTATES-LIST" "VL-LAYERSTATES-RENAME"
- "VL-LAYERSTATES-RESTORE" "VL-LAYERSTATES-SAVE"
- "VL-LAYERSTATES-SETDESCRIPTION" "VL-LAYERSTATES-SETPROPERTYMASK"
+    ;; LAYERSTATE-* / VL-LAYERSTATES-* are real (layer-states.lisp).
     ;; ARX* (5)
     ;; ARXLOAD / ARXUNLOAD are real (they fail, as the products do for a
     ;; missing module: BUILTIN-ARXLOAD).
@@ -16103,6 +16091,31 @@ current. Returns T."
    (make-core-builtin-subr "VL-SUBENT-SSADD"         #'builtin-vl-subent-ssadd)
    (make-core-builtin-subr "VL-SUBENT-SSDEL"         #'builtin-vl-subent-ssdel)
    (make-core-builtin-subr "VL-SUBENT-SSMEMB"        #'builtin-vl-subent-ssmemb)
+   ;; LAYERSTATE-* and VL-LAYERSTATES-* (24)
+   (make-core-builtin-subr "LAYERSTATE-ADDLAYERS" #'builtin-layerstate-addlayers)
+   (make-core-builtin-subr "LAYERSTATE-COMPARE" #'builtin-layerstate-compare)
+   (make-core-builtin-subr "LAYERSTATE-DELETE" #'builtin-layerstate-delete)
+   (make-core-builtin-subr "LAYERSTATE-EXPORT" #'builtin-layerstate-export)
+   (make-core-builtin-subr "LAYERSTATE-GETLASTRESTORED" #'builtin-layerstate-getlastrestored)
+   (make-core-builtin-subr "LAYERSTATE-GETLAYERS" #'builtin-layerstate-getlayers)
+   (make-core-builtin-subr "LAYERSTATE-GETNAMES" #'builtin-layerstate-getnames)
+   (make-core-builtin-subr "LAYERSTATE-HAS" #'builtin-layerstate-has)
+   (make-core-builtin-subr "LAYERSTATE-IMPORT" #'builtin-layerstate-import)
+   (make-core-builtin-subr "LAYERSTATE-IMPORTFROMDB" #'builtin-layerstate-importfromdb)
+   (make-core-builtin-subr "LAYERSTATE-REMOVELAYERS" #'builtin-layerstate-removelayers)
+   (make-core-builtin-subr "LAYERSTATE-RENAME" #'builtin-layerstate-rename)
+   (make-core-builtin-subr "LAYERSTATE-RESTORE" #'builtin-layerstate-restore)
+   (make-core-builtin-subr "LAYERSTATE-SAVE" #'builtin-layerstate-save)
+   (make-core-builtin-subr "VL-LAYERSTATES-DELETE" #'builtin-vl-layerstates-delete)
+   (make-core-builtin-subr "VL-LAYERSTATES-GETDESCRIPTION" #'builtin-vl-layerstates-getdescription)
+   (make-core-builtin-subr "VL-LAYERSTATES-GETPROPERTYMASK" #'builtin-vl-layerstates-getpropertymask)
+   (make-core-builtin-subr "VL-LAYERSTATES-HAS" #'builtin-vl-layerstates-has)
+   (make-core-builtin-subr "VL-LAYERSTATES-LIST" #'builtin-vl-layerstates-list)
+   (make-core-builtin-subr "VL-LAYERSTATES-RENAME" #'builtin-vl-layerstates-rename)
+   (make-core-builtin-subr "VL-LAYERSTATES-RESTORE" #'builtin-vl-layerstates-restore)
+   (make-core-builtin-subr "VL-LAYERSTATES-SAVE" #'builtin-vl-layerstates-save)
+   (make-core-builtin-subr "VL-LAYERSTATES-SETDESCRIPTION" #'builtin-vl-layerstates-setdescription)
+   (make-core-builtin-subr "VL-LAYERSTATES-SETPROPERTYMASK" #'builtin-vl-layerstates-setpropertymask)
    ;; VL-VPLAYER-* (9)
    (make-core-builtin-subr "VL-VPLAYER-GET-COLOR"        #'builtin-vl-vplayer-get-color)
    (make-core-builtin-subr "VL-VPLAYER-GET-LINETYPE"     #'builtin-vl-vplayer-get-linetype)
