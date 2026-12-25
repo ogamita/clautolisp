@@ -120,8 +120,19 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    STILL DEFERRED: MVIEW Fit -- measured as a viewport covering the layout's PRINTABLE AREA
    (AutoCAD 256.997 x 194.998 centred 128.5,97.5; BricsCAD 257 x 195; both 2026-12-23), which
    needs the plot-settings / printable-area model (item 6) before it can be faithful, so it is
-   deferred to land with item 6. Also still deferred: the Object / Polygonal / Restore /
-   Shadeplot / LAyer options, non-rectangular viewports, the viewport's 340 -> model view
+   deferred to land with item 6. MVIEW Object is DONE (clautolisp 2.5.289): it converts a
+   closed paper-space object (circle / ellipse / closed polyline) into a NON-RECTANGULAR
+   viewport clipped to it -- the viewport spans the boundary's bounding box and hard-points it
+   through group 340 with the group-90 non-rectangular-clip bit #x10000 set. Measured on
+   BricsCAD V26 (thalassa, 2026-12-25): flag 819296 -> 884832 (delta #x10000), 340 -> the kept
+   boundary; #x10000 being the standard DXF clip flag, the AutoCAD-normative path is
+   819808 | #x10000 = 885344 (direct AutoCAD confirmation of the clip bit pending a runner
+   slot). %mview-create-viewport gained an optional boundary-handle;
+   %mview-object-boundary-eligible-p / %mview-create-object-viewport + the Object branch in
+   %cmd-mview; test command-mview-object-makes-a-non-rectangular-viewport. Also still
+   deferred: the Polygonal (draw an arbitrary boundary; needs the boundary-entity measurement)
+   / Restore / Shadeplot (group 170 did not change under the probed MVIEW Shadeplot flow --
+   re-probe the flow before implementing) / LAyer options, the viewport's 340 -> model view
    wiring, and modelling the sheet (1) and auto floating viewport (2) as real entities rather
    than the measured hard-coded pair.
 

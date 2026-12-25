@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.58
+#+VERSION: 0.14.59
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.58*.
+The current document version is *0.14.59*.
 
 Any modification of this document must increment its version number.
 
@@ -141855,7 +141855,7 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: partially implemented. Two corner points create one rectangular AcDbViewport entity in the current layout's paper space; the 2 / 3 / 4 options tile a region into that many viewports (with the arrangement keyword for 2 and 3); and ON / OFF / Lock turn the selected viewports' display on / off and set / clear their display lock. The remaining option keywords (Fit / Object / Polygonal / Restore / Shadeplot / Layer) are deferred.
+- clautolisp: partially implemented. Two corner points create one rectangular AcDbViewport entity in the current layout's paper space; the 2 / 3 / 4 options tile a region into that many viewports (with the arrangement keyword for 2 and 3); ON / OFF / Lock turn the selected viewports' display on / off and set / clear their display lock; and Object converts a closed object into a non-rectangular viewport. The remaining option keywords (Fit / Polygonal / Restore / Shadeplot / Layer) are deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
@@ -141885,11 +141885,21 @@ IDENTICAL on both vendors (measured on AutoCAD 2022 and BricsCAD V26, 2026-12-23
 bit #x20000 and group 68 = 0, and the off viewport drops out of (vports); ON clears #x20000
 and restores the active status; Lock sets / clears bit #x4000 (no (vports) effect).
 
+MVIEW Object <closed entity> converts a picked closed paper-space object -- a circle,
+ellipse, or closed polyline -- into a NON-RECTANGULAR floating viewport clipped to that
+boundary. The viewport spans the boundary's bounding box (group 10 = box centre, 40 / 41 =
+box width / height) and hard-points the boundary through group 340 with the
+non-rectangular-clipping flag set (group-90 bit #x10000). Measured on BricsCAD V26
+(thalassa, 2026-12-25): the rectangular flag 819296 becomes 884832 (delta #x10000) and 340
+points at the boundary, which is kept. #x10000 is the standard DXF non-rectangular-clip
+flag, so the AutoCAD-normative path is 819808 | #x10000 = 885344 (direct AutoCAD
+confirmation of the clip bit pending a runner slot).
+
 Deferred (deferred-cadgui-layouts-plotting item 4): the remaining option keywords (Fit --
-which needs the layout's printable-area / plot-settings model, deferred to item 6 -- Object,
-Polygonal, Restore, Shadeplot, Layer), non-rectangular (Polygonal / Object) viewports, and
-the viewport's 340 -> model-view wiring. See the PSPACE / MSPACE entries for the active-space
-behaviour.
+which needs the layout's printable-area / plot-settings model, deferred to item 6 --
+Polygonal, Restore, Shadeplot, Layer), the Polygonal non-rectangular viewport (draw an
+arbitrary boundary), and the viewport's 340 -> model-view wiring. See the PSPACE / MSPACE
+entries for the active-space behaviour.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-731B2752-B9E2-443E-816A-9B4851296455.htm

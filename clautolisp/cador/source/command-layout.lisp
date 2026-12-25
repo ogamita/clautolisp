@@ -330,10 +330,16 @@ paper-space block). A no-op on the Model tab, as in the vendors."
 ;;;; diverges for 3 Left/Above/Below and for 4 -- AutoCAD is normative, BricsCAD reproduced
 ;;;; under its dialect.
 
-(defun %mview-create-viewport (host paper-block p1 p2)
-  "Create one rectangular AcDbViewport entity spanning corner points P1 and P2 (paper-space
-XY) in PAPER-BLOCK, numbered with the drawing's next floating-viewport id (group 69).
-Returns the viewport's ename."
+(defun %mview-create-viewport (host paper-block p1 p2 &optional boundary-handle)
+  "Create one AcDbViewport entity spanning corner points P1 and P2 (paper-space XY) in
+PAPER-BLOCK, numbered with the drawing's next floating-viewport id (group 69). Returns the
+viewport's ename. When BOUNDARY-HANDLE is given (a hex handle string), the viewport is
+NON-RECTANGULAR: the group-90 flag gains the non-rectangular-clip bit #x10000 (65536) and a
+group 340 hard-pointer to the clip-boundary entity is emitted -- measured on BricsCAD V26
+(thalassa, 2026-12-25): a rectangular viewport's flag 819296 becomes 884832 for an Object /
+Polygonal viewport (delta exactly 65536), and 340 points at the boundary; #x10000 is the
+standard DXF VIEWPORT non-rectangular-clipping flag, so the AutoCAD-normative path is the
+AutoCAD base flag 819808 with the same bit set."
   (let* ((x1 (float (first p1) 1.0d0)) (y1 (float (second p1) 1.0d0))
          (x2 (float (first p2) 1.0d0)) (y2 (float (second p2) 1.0d0))
          (cx (/ (+ x1 x2) 2.0d0)) (cy (/ (+ y1 y2) 2.0d0))
@@ -348,27 +354,58 @@ Returns the viewport's ename."
          (bricscad-p (eq (%viewport-product) :bricscad))
          (id (cador-next-floating-viewport-id host))
          (status (if bricscad-p id 2))
-         (flags (if bricscad-p 819296 819808)))
+         (flags (logior (if bricscad-p 819296 819808)
+                        (if boundary-handle #x10000 0))))
     (setf (cador-next-floating-viewport-id host) (1+ id))
     (nth-value 1
       (%host-add-entity
        host
-       (list (cons 0 "VIEWPORT") (cons 8 (%current-layer-name host))
-             (list 10 cx cy 0.0d0)
-             (cons 40 w) (cons 41 h)
-             (cons 68 status) (cons 69 id)
-             (list 12 0.0d0 0.0d0)            ; view center (DCS)
-             (list 13 0.0d0 0.0d0)            ; snap base
-             (list 14 1.0d0 1.0d0)            ; snap spacing
-             (list 15 1.0d0 1.0d0)            ; grid spacing
-             (list 16 0.0d0 0.0d0 1.0d0)      ; view direction
-             (list 17 0.0d0 0.0d0 0.0d0)      ; view target
-             (cons 42 50.0d0)                 ; lens length
-             (cons 43 0.0d0) (cons 44 0.0d0)  ; front / back clip
-             (cons 45 h)                      ; view height
-             (cons 50 0.0d0) (cons 51 0.0d0)  ; snap / twist angle
-             (cons 72 100) (cons 90 flags))
+       (append
+        (list (cons 0 "VIEWPORT") (cons 8 (%current-layer-name host))
+              (list 10 cx cy 0.0d0)
+              (cons 40 w) (cons 41 h)
+              (cons 68 status) (cons 69 id)
+              (list 12 0.0d0 0.0d0)            ; view center (DCS)
+              (list 13 0.0d0 0.0d0)            ; snap base
+              (list 14 1.0d0 1.0d0)            ; snap spacing
+              (list 15 1.0d0 1.0d0)            ; grid spacing
+              (list 16 0.0d0 0.0d0 1.0d0)      ; view direction
+              (list 17 0.0d0 0.0d0 0.0d0)      ; view target
+              (cons 42 50.0d0)                 ; lens length
+              (cons 43 0.0d0) (cons 44 0.0d0)  ; front / back clip
+              (cons 45 h)                      ; view height
+              (cons 50 0.0d0) (cons 51 0.0d0)  ; snap / twist angle
+              (cons 72 100) (cons 90 flags))
+        (when boundary-handle (list (cons 340 boundary-handle))))
        'command paper-block))))
+
+(defun %mview-object-boundary-eligible-p (entity)
+  "True when ENTITY may serve as a non-rectangular viewport clip boundary: a closed planar
+object. The vendors accept circle / ellipse / closed polyline / region / spline; cador's
+first increment covers the kinds whose extents %entity-bounding-box measures exactly --
+CIRCLE, ELLIPSE and a closed LWPOLYLINE / POLYLINE (group-70 bit 1)."
+  (and entity
+       (case (entity-handle-kind entity)
+         ((:circle :ellipse) t)
+         ((:lwpolyline :polyline)
+          (let ((flag (%entity-group-value entity 70)))
+            (and (integerp flag) (logtest flag 1))))
+         (t nil))))
+
+(defun %mview-create-object-viewport (host paper-block boundary)
+  "Create a non-rectangular floating viewport clipped to the closed BOUNDARY entity (MVIEW
+Object). The viewport spans BOUNDARY's bounding box (group 10 = box centre, 40/41 = box
+width / height) and hard-points BOUNDARY through group 340 with the non-rectangular-clip
+flag set. Returns the viewport's ename, or NIL when BOUNDARY is ineligible. Measured on
+BricsCAD V26 (thalassa, 2026-12-25): MVIEW Object on a circle r3 at (14,8) gave a viewport
+10=(14,8) 40=41=6 (centre +/- radius), flag 884832, 340 -> the circle (which is kept)."
+  (when (%mview-object-boundary-eligible-p boundary)
+    (destructuring-bind ((minx miny &rest r1) (maxx maxy &rest r2))
+        (%entity-bounding-box host boundary)
+      (declare (ignore r1 r2))
+      (%mview-create-viewport host paper-block
+                              (list minx miny) (list maxx maxy)
+                              (entity-handle-id boundary)))))
 
 (defun %viewport-set-on (host entity on-p)
   "Turn AcDbViewport ENTITY on (ON-P true) or off. MVIEW ON / OFF toggles the group-90 OFF
@@ -471,10 +508,11 @@ and 3, by an arrangement keyword (2: Horizontal/Vertical; 3: Horizontal/Vertical
 Left/Right) -- and then two corner points defining a region, tiles that region into that many
 viewports (%mview-create-tiled). ON / OFF <selection> turn the selected viewports' model-space
 display on / off (group-90 OFF bit + group 68; an off viewport drops out of (vports)); Lock
-ON / OFF <selection> set / clear their display lock (group-90 lock bit). Meaningful only in a
-layout (TILEMODE 0); a no-op on the Model tab. The remaining options (Fit, Object, Polygonal,
-Restore, Shadeplot, LAyer) are accepted but deferred (consumed). Returns the unconsumed
-tokens."
+ON / OFF <selection> set / clear their display lock (group-90 lock bit). Object <closed
+entity> converts a picked closed object (circle / ellipse / closed polyline) into a
+non-rectangular viewport clipped to it. Meaningful only in a layout (TILEMODE 0); a no-op on
+the Model tab. The remaining options (Fit, Polygonal, Restore, Shadeplot, LAyer) are accepted
+but deferred (consumed). Returns the unconsumed tokens."
   (when (zerop (cador-tilemode host))
     (let ((paper (%current-paper-space-block host))
           (count nil) (arr nil) (p1 nil) (p2 nil))
@@ -520,8 +558,18 @@ tokens."
                    (when (eq (entity-handle-kind e) :viewport)
                      (%viewport-set-lock e lock-p)))))
              (return))
+            ;; Object <closed entity>: convert the picked closed object into a
+            ;; non-rectangular viewport clipped to it (first eligible entity wins).
+            ((and (null count) (%command-option-p token "o" "object"))
+             (pop tokens)
+             (multiple-value-bind (ents rest) (%command-selection host tokens)
+               (setf tokens rest)
+               (when paper
+                 (let ((bnd (find-if #'%mview-object-boundary-eligible-p ents)))
+                   (when bnd (%mview-create-object-viewport host paper bnd)))))
+             (return))
             ((%command-option-p token "f" "fit" "s" "shadeplot"
-                                      "o" "object" "p" "polygonal" "r" "restore"
+                                      "p" "polygonal" "r" "restore"
                                       "la" "layer")
              (pop tokens) (return))
             (t (return)))))

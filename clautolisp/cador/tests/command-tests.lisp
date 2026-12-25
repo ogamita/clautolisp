@@ -4290,6 +4290,62 @@ on the default layer 0, for the dependent-symbol namespacing test."
         (clautolisp.autolisp-host:host-command mock (list "._mview" "_l" "_off" en ""))
         (is (not (logtest (g90 vp) #x4000)))))))
 
+(test command-mview-object-makes-a-non-rectangular-viewport
+  ;; deferred-cadgui-layouts-plotting item 4: MVIEW Object converts a closed paper-space
+  ;; object into a NON-RECTANGULAR floating viewport clipped to it. Measured BricsCAD V26
+  ;; (thalassa, 2026-12-25): MVIEW Object on a circle r3 at (14,8) gave a viewport 10=(14,8)
+  ;; 40=41=6 (centre +/- radius, i.e. the circle's bounding box), group-90 flag 884832 (the
+  ;; rectangular flag 819296 with the delta 65536 = #x10000 set), group 340 -> the circle,
+  ;; and the circle kept. #x10000 is the standard DXF VIEWPORT non-rectangular-clipping flag,
+  ;; so the normative AutoCAD path is the measured AutoCAD base flag 819808 | #x10000 =
+  ;; 885344 (direct AutoCAD confirmation of the clip bit pending a pfenny slot).
+  (labels ((paper-of (mock kind)
+             (let ((blk (clautolisp.cador::%current-paper-space-block mock)))
+               (loop for h in (clautolisp.cador::%block-entity-handles mock blk)
+                     for e = (clautolisp.cador::cador-find-entity-by-handle mock h)
+                     when (and e (eq (clautolisp.cador::entity-handle-kind e) kind))
+                       return (values h e))))
+           (g (vp code) (clautolisp.cador::%entity-group-value vp code))
+           (build (mock)
+             (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "P"))
+             (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "P"))
+             (clautolisp.autolisp-host:host-command mock '("._pspace"))
+             (clautolisp.autolisp-host:host-command mock '("._circle" "14,8" "3"))
+             (multiple-value-bind (ch ce) (paper-of mock :circle)
+               (declare (ignore ce))
+               (clautolisp.autolisp-host:host-command
+                mock (list "._mview" "_object" (clautolisp.cador::handle->ename mock ch)))
+               ch)))
+    ;; Default (strict -> AutoCAD normative).
+    (let ((mock (make-cador)))
+      (let ((ch (build mock)))
+        (multiple-value-bind (vh vp) (paper-of mock :viewport)
+          (declare (ignore vh))
+          (is (not (null vp)))
+          (is (logtest (g vp 90) #x10000))          ; non-rectangular clip bit
+          (is (eql 885344 (g vp 90)))               ; 819808 | #x10000 (AutoCAD normative)
+          (is (equal ch (g vp 340)))                ; 340 hard-pointer -> the boundary
+          (let ((c (g vp 10)))                      ; viewport spans the circle's bbox
+            (is (< (abs (- 14.0d0 (first c))) 1d-6))
+            (is (< (abs (- 8.0d0 (second c))) 1d-6)))
+          (is (< (abs (- 6.0d0 (g vp 40))) 1d-6))   ; width  = diameter
+          (is (< (abs (- 6.0d0 (g vp 41))) 1d-6))   ; height = diameter
+          (is (not (null (clautolisp.cador::cador-find-entity-by-handle mock ch)))))))  ; kept
+    ;; Under a BricsCAD dialect the measured BricsCAD base flag applies: 819296 | #x10000.
+    (let* ((mock (make-cador))
+           (session (clautolisp.autolisp-runtime:evaluation-context-session
+                     (clautolisp.autolisp-runtime:current-evaluation-context))))
+      (unwind-protect
+           (progn
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad))
+             (build mock)
+             (multiple-value-bind (vh vp) (paper-of mock :viewport)
+               (declare (ignore vh))
+               (is (eql 884832 (g vp 90)))))        ; 819296 | #x10000 (BricsCAD V26 measured)
+        (clautolisp.autolisp-runtime:set-runtime-session-dialect
+         session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears
