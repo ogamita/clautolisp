@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.54
+#+VERSION: 0.14.55
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.54*.
+The current document version is *0.14.55*.
 
 Any modification of this document must increment its version number.
 
@@ -104163,14 +104163,26 @@ file
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented for Layer, Linetype, text Style, Dimension style, Block, UCS, View and Viewport; the AutoCAD-only type keywords and the zero-length / empty-text / orphaned-data passes deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+Implemented in the simplified form =(command "-PURGE" type)=: it removes every
+unreferenced record of TYPE in one pass, with no per-name selection and no
+verify prompt. TYPE is Layer / LType / Style / Dimstyle / Block / UCS / View /
+Viewport. It never removes the undeletable defaults (layer "0"; linetype
+"Continuous" / "ByLayer" / "ByBlock"; style / dimstyle "Standard"), the current
+record of that kind (CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE / UCSNAME), the
+layout space blocks or the block being edited, nor the live =*Active= viewport
+configuration (a block is unreferenced when no INSERT and no dimension block
+names it). The AutoCAD-only type keywords (Materials, MLine / Multileader / Plot
+/ Visual / table / view styles, Regapps, Shapes, Groups) and the zero-length
+geometry / empty text / orphaned-data passes are deferred.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-C3876E92-3478-449C-8FAB-DA760B2EDD09.htm
@@ -104282,7 +104294,7 @@ edit
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: implemented for Layer, Linetype, text Style, Dimension style, Block, UCS and View; Viewport and the AutoCAD-only material / style keywords deferred.
+- clautolisp: implemented for Layer, Linetype, text Style, Dimension style, Block, UCS, View and Viewport; the AutoCAD-only material / style keywords deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
@@ -104298,10 +104310,12 @@ rewritten on every entity that referenced the old name (8 layer, 6 linetype, 7
 text style, 3 dimstyle), plus a layer's linetype reference and the
 current-record system variable (CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE). Block
 also rewrites the block registry, the owned geometry and every INSERT (group 2);
-UCS and View are a table-only re-key (UCS follows UCSNAME). Viewport, and the
-AutoCAD-only Material / Multileader style / Plot style / Detail view style /
-Section view style keywords, are deferred. An unrecognised type, or a missing or
-already-used name, leaves the drawing unchanged.
+UCS and View are a table-only re-key (UCS follows UCSNAME); Viewport re-keys a
+saved viewport configuration in both the :vport table and the configuration
+store (the live =*Active= configuration is not renamed). The AutoCAD-only
+Material / Multileader style / Plot style / Detail view style / Section view
+style keywords are deferred. An unrecognised type, or a missing or already-used
+name, leaves the drawing unchanged.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-3C68B0FF-A56F-401E-A58B-6174259252A6.htm
@@ -147759,14 +147773,24 @@ file
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented. With no modal dialog, PURGE behaves like -PURGE (Layer, Linetype, text Style, Dimension style, Block, UCS, View and Viewport).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative
+specification above.
+
+Implemented. clautolisp has no modal dialog, so =PURGE= runs the same
+command-line logic as =-PURGE= (see that entry): it removes each unreferenced
+record of the given TYPE -- Layer / Linetype / text Style / Dimension style /
+Block / UCS / View / Viewport -- never the undeletable defaults (layer "0";
+linetype "Continuous" / "ByLayer" / "ByBlock"; style / dimstyle "Standard"), the
+current record of that kind (CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE / UCSNAME),
+the layout space blocks or the block being edited, nor the live =*Active=
+viewport configuration. Zero-length geometry, empty text and orphaned DGN
+linestyle data are not purged.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-7385C843-BA65-4E9D-9FF6-61753E539416.htm
@@ -149899,7 +149923,7 @@ edit
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: implemented. With no modal dialog, RENAME behaves like -RENAME (renames Layer, Linetype, text Style, Dimension style, Block, UCS and View; Viewport deferred).
+- clautolisp: implemented. With no modal dialog, RENAME behaves like -RENAME (renames Layer, Linetype, text Style, Dimension style, Block, UCS, View and Viewport).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
@@ -149910,9 +149934,9 @@ specification above.
 
 Implemented. clautolisp has no modal dialog, so =RENAME= runs the same
 command-line rename logic as =-RENAME= (see that entry): it renames Layer,
-Linetype, text Style, Dimension style, Block, UCS and View records and updates
-every reference. Viewport renaming is deferred. An unrecognised type, or a
-missing or already-used name, leaves the drawing unchanged.
+Linetype, text Style, Dimension style, Block, UCS, View and Viewport records and
+updates every reference. An unrecognised type, or a missing or already-used
+name, leaves the drawing unchanged.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-99C5072C-C71E-4BF7-9B3B-69B3BEA07940.htm

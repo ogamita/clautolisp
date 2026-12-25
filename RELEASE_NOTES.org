@@ -299,6 +299,13 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *RENAME / PURGE Viewport* (2.5.277). =RENAME= and =PURGE= (and their =-= command-line
+  forms) gain the =Viewport= type: RENAME re-keys a saved viewport configuration (in both
+  the vport table and the configuration store), PURGE drops every saved configuration; the
+  live =*Active= configuration is protected from both. This completes the RENAME / PURGE
+  symbol-table coverage (Layer, Linetype, text Style, Dimension style, Block, UCS, View,
+  Viewport); the PURGE and -PURGE AutoLISP Spec entries, whose clautolisp notes still said
+  "not yet implemented", are also brought up to the shipped behaviour.
 - *Entity property protocol: GETPROPERTYVALUE / SETPROPERTYVALUE / LISTALLPROPERTIES
   / DUMPALLPROPERTIES* (2.5.276). These were no-op stubs; they now read and write the
   common entity properties every graphical entity carries -- =Layer=, =Linetype=,

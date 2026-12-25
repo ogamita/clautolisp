@@ -557,20 +557,53 @@ named by CURRENT-SYSVAR. Returns the removed names."
     (dolist (name victims) (cador-remove-table-record host kind name))
     victims))
 
+(defun %rename-vport (host old new)
+  "Rename a saved viewport configuration OLD to NEW. The live =*Active= record is
+the current unsaved configuration, not a saved one: it is never renamed, and is
+not a valid target. Re-keys both the :vport table and the saved-configuration
+store (%cador-viewport-configurations) so they stay in step. Returns T on
+success, NIL when OLD is =*Active= or absent, or NEW is =*Active= or already a
+configuration name."
+  (when (or (string-equal old "*Active") (string-equal new "*Active"))
+    (return-from %rename-vport nil))
+  (when (cador-rename-table-record host :vport old new)
+    (let* ((configs (%cador-viewport-configurations host))
+           (saved (gethash old configs)))
+      (when saved
+        (remhash old configs)
+        (setf (gethash new configs) saved)))
+    t))
+
+(defun %purge-vports (host)
+  "Purge saved viewport configurations: drop every :vport record except the live
+=*Active= one, from both the table and the saved-configuration store (via
+%vports-delete). Returns the removed names."
+  (let ((victims '()))
+    (maphash (lambda (name record)
+               (declare (ignore record))
+               (unless (string-equal name "*Active")
+                 (push name victims)))
+             (cador-table host :vport))
+    (dolist (name victims) (%vports-delete host name))
+    victims))
+
 (defun %cmd-rename (host tokens)
   "RENAME TYPE OLD NEW: rename a symbol-table record and update every reference
 to it. TYPE is Layer / LType (Linetype) / Style (Textstyle) / Dimstyle / Block /
-UCS / View. OLD must exist and NEW must be free (names compare
+UCS / View / Viewport. OLD must exist and NEW must be free (names compare
 case-insensitively). For the entity-group kinds the per-kind table is re-keyed,
 the record's own name rewritten, and the naming group rewritten on every entity
 that referenced OLD (8 layer, 6 linetype, 7 text style, 3 dimstyle), plus a
 layer's linetype reference and the current-record sysvar. Block also rewrites the
 drawing block registry, the owned run and every INSERT (group 2); UCS / View are
-a table-only re-key (UCS follows UCSNAME). Viewport is still deferred."
+a table-only re-key (UCS follows UCSNAME); Viewport re-keys a saved viewport
+configuration in both the :vport table and the configuration store (the live
+*Active configuration is not renamed)."
   (let* ((type (and (stringp (first tokens))
                     (string-upcase (string-left-trim "_" (first tokens)))))
          (spec (and type (assoc type *rename-kinds* :test #'string=))))
-    (unless (or spec (member type '("BLOCK" "UCS" "VIEW") :test #'string=))
+    (unless (or spec (member type '("BLOCK" "UCS" "VIEW" "VIEWPORT" "VPORT")
+                             :test #'string=))
       (return-from %cmd-rename tokens))
     (pop tokens)
     (let ((old (and (stringp (first tokens)) (pop tokens))))
@@ -582,7 +615,9 @@ a table-only re-key (UCS follows UCSNAME). Viewport is still deferred."
                   (%rename-update-references host (third spec) (fourth spec) old new)))
           ((string= type "BLOCK") (%rename-block host old new))
           ((string= type "UCS") (%rename-table-only host :ucs old new "UCSNAME"))
-          ((string= type "VIEW") (%rename-table-only host :view old new nil))))))
+          ((string= type "VIEW") (%rename-table-only host :view old new nil))
+          ((member type '("VIEWPORT" "VPORT") :test #'string=)
+           (%rename-vport host old new))))))
   tokens)
 
 (defparameter *purge-protected*
@@ -618,21 +653,25 @@ as a reference too."
 except the undeletable defaults (layer \"0\"; linetype \"Continuous\" /
 \"ByLayer\" / \"ByBlock\"; style / dimstyle \"Standard\") and the current record
 of that kind (the CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE sysvar). TYPE is Layer
-/ LType (Linetype) / Style (Textstyle) / Dimstyle / Block / UCS / View. Block
-removes a block no INSERT names (dropping its owned geometry), keeping the layout
-space blocks and the block being edited; UCS / View drop every record except the
-current (UCSNAME). Viewport is still deferred. The entity-group reference pass is
+/ LType (Linetype) / Style (Textstyle) / Dimstyle / Block / UCS / View /
+Viewport. Block removes a block no INSERT names (dropping its owned geometry),
+keeping the layout space blocks and the block being edited; UCS / View drop every
+record except the current (UCSNAME); Viewport drops every saved viewport
+configuration except the live *Active one. The entity-group reference pass is
 the inverse of RENAME's and shares its kind map."
   (let* ((type (and (stringp (first tokens))
                     (string-upcase (string-left-trim "_" (first tokens)))))
          (spec (and type (assoc type *rename-kinds* :test #'string=))))
-    (unless (or spec (member type '("BLOCK" "UCS" "VIEW") :test #'string=))
+    (unless (or spec (member type '("BLOCK" "UCS" "VIEW" "VIEWPORT" "VPORT")
+                             :test #'string=))
       (return-from %cmd-purge tokens))
-    (when (member type '("BLOCK" "UCS" "VIEW") :test #'string=)
+    (when (member type '("BLOCK" "UCS" "VIEW" "VIEWPORT" "VPORT") :test #'string=)
       (pop tokens)
       (cond ((string= type "BLOCK") (%purge-blocks host))
             ((string= type "UCS") (%purge-table-only host :ucs "UCSNAME"))
-            ((string= type "VIEW") (%purge-table-only host :view nil)))
+            ((string= type "VIEW") (%purge-table-only host :view nil))
+            ((member type '("VIEWPORT" "VPORT") :test #'string=)
+             (%purge-vports host)))
       (return-from %cmd-purge tokens))
     (pop tokens)
     (let* ((kind (second spec))

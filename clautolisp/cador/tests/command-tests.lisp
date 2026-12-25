@@ -4112,6 +4112,43 @@ xref tests to attach."
     (clautolisp.autolisp-host:host-command mock '("._purge" "_View"))
     (is (null (clautolisp.cador::cador-find-table-record mock :view "TOP")))))
 
+(test command-rename-viewport-rekeys-config-and-protects-active
+  ;; A saved viewport configuration lives in both the :vport table and the
+  ;; configuration store; RENAME Viewport re-keys both. The live *Active
+  ;; configuration is never renamed.
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-add-table-record
+     mock (clautolisp.cador::make-symbol-table-record
+           :kind :vport :name "TWO" :data (list (cons 0 "VPORT") (cons 2 "TWO"))))
+    (setf (gethash "TWO" (clautolisp.cador::%cador-viewport-configurations mock))
+          '(dummy))
+    (clautolisp.autolisp-host:host-command mock '("._rename" "_Viewport" "TWO" "SPLIT"))
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :vport "SPLIT"))))
+    (is (null (clautolisp.cador::cador-find-table-record mock :vport "TWO")))
+    (is (not (null (gethash "SPLIT"
+                            (clautolisp.cador::%cador-viewport-configurations mock)))))
+    (is (null (gethash "TWO"
+                       (clautolisp.cador::%cador-viewport-configurations mock))))
+    ;; *Active is the live configuration, not a saved one: refuse to rename it.
+    (clautolisp.autolisp-host:host-command mock '("._rename" "_Viewport" "*Active" "NOPE"))
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :vport "*Active"))))
+    (is (null (clautolisp.cador::cador-find-table-record mock :vport "NOPE")))))
+
+(test command-purge-viewport-drops-saved-keeps-active
+  ;; PURGE Viewport drops every saved configuration (from both stores) but keeps
+  ;; the live *Active record.
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-add-table-record
+     mock (clautolisp.cador::make-symbol-table-record
+           :kind :vport :name "TWO" :data (list (cons 0 "VPORT") (cons 2 "TWO"))))
+    (setf (gethash "TWO" (clautolisp.cador::%cador-viewport-configurations mock))
+          '(dummy))
+    (clautolisp.autolisp-host:host-command mock '("._purge" "_Viewport"))
+    (is (null (clautolisp.cador::cador-find-table-record mock :vport "TWO")))
+    (is (null (gethash "TWO"
+                       (clautolisp.cador::%cador-viewport-configurations mock))))
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :vport "*Active"))))))
+
 ;;; --- CIRCLE tangent: curved cases (Apollonius + arc sweeps) ----------------
 
 (defun %ct-tangent-to-circle-p (center r cx cy cr)

@@ -1,5 +1,5 @@
 #+TITLE: RENAME / PURGE for blocks and the rarer symbol tables
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: deferred-cadgui-blocks-dynamic-xref
@@ -96,9 +96,27 @@ command-purge-block-drops-unreferenced-keeps-referenced,
 command-rename-ucs-rekeys-and-follows-ucsname, command-purge-view-drops-saved-views.
 cador 116027 checks green. RELEASE_NOTES entry.
 
-* Remaining (keeps this issue open)
+* Resolved -- Viewport RENAME / PURGE + spec note (clautolisp 2.5.277, 2026-12-25)
 
-- *Viewport (VPORT) RENAME / PURGE* -- the =:vport= table carries the =*Active=
-  record and the layout / viewport-configuration machinery (=viewports.lisp=), so
-  it is more entangled than UCS / View and is left for a focused pass.
-- A spec / user-manual note for the new RENAME / PURGE TYPE options.
+The two remaining items are done; the issue is closed.
+
+- *Viewport (VPORT) RENAME / PURGE* -- =%rename-vport= / =%purge-vports=
+  (=command-api.lisp=), dispatched from =%cmd-rename= / =%cmd-purge= on the Viewport /
+  VPort keyword. RENAME re-keys a saved viewport configuration in BOTH the =:vport= table
+  (=cador-rename-table-record=) and the configuration store
+  (=%cador-viewport-configurations=); PURGE drops every saved configuration from both
+  (via =%vports-delete=). The live =*Active= configuration is protected from both (it is
+  the current unsaved state, not a saved config). The =:vport= table's layout /
+  viewport-configuration machinery is left untouched -- rename/purge is a pure
+  configuration-store operation. Tests:
+  command-rename-viewport-rekeys-config-and-protects-active,
+  command-purge-viewport-drops-saved-keeps-active (=cador/tests/command-tests.lisp=);
+  cador 116486 checks green.
+- *Spec / user-manual note for the new RENAME / PURGE TYPE options* -- the RENAME and
+  -RENAME Spec entries (corrected in 2.5.276) now also list Viewport; the PURGE and -PURGE
+  entries, whose clautolisp notes still said "not yet implemented" though PURGE has shipped
+  Block / UCS / View since 2.5.207, are brought up to the shipped behaviour (Layer /
+  Linetype / Style / Dimstyle / Block / UCS / View / Viewport, with the undeletable
+  defaults and current records protected). RENAME / PURGE are AutoLISP commands, so the
+  home is the AutoLISP Spec, not a program user manual (the "Which book" rule). autolisp-spec
+  0.14.55. RELEASE_NOTES entry under clautolisp.
