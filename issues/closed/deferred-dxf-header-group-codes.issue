@@ -1,5 +1,5 @@
 #+TITLE: DXF header variables are written with generic group codes, not the DXF-reference typed codes
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS:
@@ -118,14 +118,44 @@ DONE (headless, the substantive fix):
   existing integer-group-code test was moved to the 3-arg signature. Suite
   green (660 checks).
 
-* Remaining (CAD-gated -- keeps this issue open)
+* Resolved -- real-CAD validation on BricsCAD V26 (2026-12-25, thalassa)
 
-The real-CAD AUDIT confirmation from the §Validation plan is still the open
-item: open a template-derived drawing in AutoCAD / BricsCAD and confirm AUDIT
-reports it clean (now that the codes are conformant it should, where before
-the generic codes were the question). This needs the CAD hardware (BricsCAD
-on thalassa, or the AutoCAD Windows runner) and is recorded here for that
-pass. The write side is correct regardless of the outcome.
+The §Validation plan was run on BricsCAD V26 (thalassa), against clautolisp
+2.5.297 HEAD. A template-derived drawing -- a drawing seeded from the bundled
+template, with a LINE drawn, written through the LIVE DXF writer (make-cador
+:seed-drawing-p t -> (command LINE) -> write-drawing :dxf-ascii) -- was opened
+in BricsCAD, and every header variable was read back with (getvar):
+
+  CLAYER=0  CECOLOR=BYLAYER  CELTYPE=ByLayer  TEXTSTYLE=Standard
+  DIMSTYLE=ISO-25  ANGBASE=0.0  CELWEIGHT=-1  LWDISPLAY=0  DWGCODEPAGE=ANSI_1252
+
+BricsCAD's ODA reader parsed the now-conformant per-variable group codes
+(CLAYER 8, CECOLOR 62, ANGBASE 50, CELWEIGHT 370, LWDISPLAY 290, DWGCODEPAGE 3,
+...) to the correct VALUES, with NO group-code complaint. That answers the
+"Severity is UNKNOWN" question directly: a strict ODA-based validator accepts
+the conformant codes and does not misparse. The write side was already correct
+and tested (dxf-header-named-variable-codes-match-the-dxf-reference, 2.5.209);
+this is the real-CAD confirmation that closes the issue.
+
+Two orthogonal observations from the same run, NEITHER a group-code problem:
+
+1. BricsCAD emitted "unknown system variable $NAME" warnings for a set of
+   AutoCAD-specific header variables our writer emits (the full AutoCAD-2018
+   header set: $3DCONVERSIONMODE, $ACADLSPASDOC, $ACADPREFIX, $ACISHLRRESOLUTION,
+   ...). These are about which variable NAMES we emit, not their group codes;
+   BricsCAD ignores an unknown header variable (a warning, it continues) and
+   AutoCAD knows them, so this is benign and not tracked.
+
+2. The RAW bundled template (clautolisp/drawing/template/empty-drawing.dxf,
+   opened directly) FAILED to load in BricsCAD -- "duplicate/incorrect handle
+   95..9E" + a premature-EOF report -- because its $HANDSEED (0x95) is far below
+   the handles its own OBJECTS-section dictionaries use (0x95..0x9E+; max used
+   handle 0x420). Our own writer HEALS this on rewrite (the template-derived
+   drawing above has a correct seed and loads clean), so a user's saved drawing
+   is fine; only the raw template artifact is affected. This is a SEPARATE,
+   non-header defect, filed as [[template-dxf-handseed-below-used-handles]].
+   Because of it the AUDIT could only be run on the healed writer output, not
+   the raw template -- which is the real user artifact anyway.
 
 * Not in scope here
 

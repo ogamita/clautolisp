@@ -1,0 +1,90 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Bundled template DXF $HANDSEED is below its own used handles -- strict (ODA) readers reject it
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-25
+
+* Symptom
+
+Opening the bundled empty-drawing template directly in BricsCAD V26 (thalassa,
+2026-12-25) fails to load it: BricsCAD's ODA reader reports a run of
+
+  ODA warning: Descripteur en double ou incorrect 95
+  ODA warning: Descripteur en double ou incorrect 96
+  ... (95..9E)
+  ODA warning: Erreur de syntaxe ou fin de fichier prematuree a la ligne/au decalage 2176.
+
+and the drawing does not open (a -B script run in it produced no output at all,
+where the same script run against a writer-produced DXF ran fine).
+
+File: =clautolisp/drawing/template/empty-drawing.dxf=.
+
+* Repro
+
+- Open =clautolisp/drawing/template/empty-drawing.dxf= in BricsCAD V26 (or any
+  strict ODA-based reader). It errors as above.
+- Contrast: a drawing SEEDED from the template and written fresh through our DXF
+  writer loads clean and reads every header variable back correctly (the
+  validation in [[deferred-dxf-header-group-codes]], 2026-12-25).
+
+* Cause
+
+The template's =$HANDSEED= is =0x95= (line 10-12: =$HANDSEED= / group 5 / =95=),
+but the OBJECTS-section dictionaries already occupy handles =0x95, 0x96, ... 0x9E=
+and beyond (the root DICTIONARY at line ~1706 has handle 5 = 95, ACAD_GROUP 96,
+ACAD_LAYOUT 97, ...). The maximum DEFINING handle (group 5) in the file is =0x420=
+(1056 decimal). $HANDSEED is meant to be the next-FREE handle -- strictly greater
+than every used handle -- so at =0x95= it points INTO the live handle range. A
+strict reader that allocates from $HANDSEED then collides with existing objects
+(the "duplicate/incorrect handle 95..9E"); the premature-EOF line is almost
+certainly a cascade from the corrupted handle table, to be re-checked once the
+seed is fixed.
+
+Our own reader tolerates the low seed, and our writer REGENERATES $HANDSEED above
+all used handles on every write-drawing (allocate-handle), which is why a
+user-saved drawing is fine and only the raw committed template artifact is
+affected. The template was surgically hand-patched for group codes in clautolisp
+2.5.209 (deliberately NOT a writer round-trip, to avoid handle drift); that patch
+did not touch $HANDSEED, so this latent defect was carried in from whenever the
+template file was first produced.
+
+* Severity
+
+Low in practice: the products never hand the raw template to a CAD -- they seed a
+new document FROM it and write fresh on save (which heals the seed), so what a
+user opens / saves is well-formed. But the shipped template artifact itself is
+malformed for strict readers, and anything that consumed it directly (a direct
+DXF open in a vendor CAD, or a one-shot conversion that trusts $HANDSEED) would
+hit this. Non-cosmetic because the file genuinely fails to load in BricsCAD.
+
+* Fix sketch
+
+- Surgical: set =$HANDSEED= (line 12 of the template) to a value strictly above
+  the maximum used handle (max group-5 = 0x420, so e.g. =0x421=), byte-for-byte
+  identical otherwise -- mirroring the 2.5.209 surgical-patch discipline (no
+  handle drift). Confirm no group-105 (dimstyle) or other defining handle exceeds
+  the chosen seed (the group-105 max here is small, 0x42).
+- Then RE-VALIDATE: open the patched template in BricsCAD V26 (thalassa) and
+  confirm it loads clean (no duplicate-handle errors, no premature-EOF) and AUDIT
+  reports it clean. If the premature-EOF at ~line 2176 persists after the seed
+  fix, investigate that region (a VPORT record, =none_device=) as a second,
+  independent cause.
+- Add a headless regression guard: a test asserting the bundled template's
+  $HANDSEED exceeds the maximum defining handle in the file (so a future
+  regenerated / patched template can never ship a stale seed again).
+- The template is an OUTPUT of our writer; the robust long-term alternative is to
+  regenerate it through write-drawing (which fixes the seed and any other
+  structural staleness), accepting the handle renumbering -- weigh that against
+  the surgical patch when this is taken up.
+
+* References
+
+- [[deferred-dxf-header-group-codes]] (closed 2026-12-25; this was found during
+  its BricsCAD validation).
+- The handle allocator / seed: =allocate-handle= in
+  =clautolisp/drawing/source/= (the writer's DXF-ENSURE-WRITE-HANDLES path).
+- [[cadgui-release-3.0-epic]], [[deferred-dwg-roundtrip-fidelity]] (template
+  skeleton / round-trip discussion).
