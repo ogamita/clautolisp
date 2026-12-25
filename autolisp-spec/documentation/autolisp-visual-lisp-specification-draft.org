@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.63
+#+VERSION: 0.14.64
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.63*.
+The current document version is *0.14.64*.
 
 Any modification of this document must increment its version number.
 
@@ -101949,14 +101949,17 @@ dimension
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (Save / Restore / ? / STatus / Variables), shared with DIMSTYLE. See the clautolisp note.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+-DIMSTYLE and DIMSTYLE share one command-line implementation in clautolisp (there is no
+dialog). See the clautolisp note under =** Command Entry: DIMSTYLE= for the Save / Restore /
+? / STatus / Variables behaviour and the listing-output deviation.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-61AD7FCE-E7C5-401E-BAA4-3059F914FAD9.htm
@@ -126671,14 +126674,28 @@ dimension
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (Save / Restore / ? / STatus / Variables). See the clautolisp note.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+DIMSTYLE and -DIMSTYLE are implemented as a command-line operation (clautolisp has no
+dialog): =Save NAME= writes the current DIM* system variables into the named dimension-style
+record, each under its real DXF group code, and sets the DIMSTYLE system variable; =Restore
+NAME= copies a saved style's values back into the DIM* variables (missing style = no-op);
+=?= lists the saved style names; =STatus= names the current style and lists its scalar DIM*
+values; =Variables [NAME]= lists a named (or the current) style's stored values. The
+name-valued vars (DIMTXSTY / DIMLDRBLK / DIMBLK* / DIMLTYPE / DIMLTEX1 / DIMLTEX2) round-trip
+as handle references, so a saved style remembers its text style, arrowheads and linetypes.
+
+The ?, STatus and Variables listings are written to the command prompt output in clautolisp's
+own one-line-per-item text form (=VAR VALUE= lines, a header line for the style); the exact
+vendor listing text is not reproduced -- only the content (style names and variable values)
+is faithful. This matches clautolisp's TUI command-prose convention (compare the interactive
+get* family).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-39D6E54F-E12F-46A4-9DD1-68D9357289E4.htm

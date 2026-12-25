@@ -1,9 +1,9 @@
 #+TITLE: A real DIMSTYLE command -- Save / Restore / overrides
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: deferred-cadgui-dimensioning-depth
-#+BRANCH: (unscheduled)
+#+BRANCH: qt6-gui
 
 * Context
 
@@ -174,11 +174,32 @@ agree with clautolisp -> *Case 0 (Common)*, no portability warning. The 2.5.272 
 holds and needs no code change. A future divergence, if any appeared, would feed back
 into %capture-dimension-overrides (command-dimension.lisp).
 
-** Still open (parked on dependencies)
+** ? / STatus / Variables listings DONE (clautolisp 2.5.294)
 
-- =?= / =STatus= / =Variables= listings: cador commands have no text-output
-  channel yet (no command writes prose), so a headless listing has nowhere to
-  go. Needs that channel first.
+The former blocker ("cador commands have no text-output channel yet") is moot:
+=host-prompt= -> =cador-write-prompt= -> =cador-prompt-output= is that channel
+(the interactive get* family and =command-tangent.lisp= already emit through it).
+=%cmd-dimstyle= gains three branches: =?= (=%dimstyle-emit-list=) lists the saved
+style names; =STatus= (=%dimstyle-emit-status=) names the current style and lists
+every scalar DIM* value; =Variables [NAME]= (=%dimstyle-emit-variables=) lists a
+named (or the current) style's stored values, reverse-mapped from =*dimstyle-var-codes*=.
+Each writes one item per line through =host-prompt=; the listing text is clautolisp's
+own TUI form (a documented deviation -- value fidelity is covered by Save / Restore),
+not a byte-for-byte copy of the vendor listing. Test
+=command-dimstyle-listings-emit-to-prompt-output= (?, STatus, Variables NAME, and the
+unknown-style message). cador suite 116594 green. The DIMSTYLE / -DIMSTYLE autolisp-spec
+command entries -- stale at "Not yet implemented" since Save / Restore shipped in 2.5.170
+-- are brought up to the implemented state with a clautolisp deviation note (document
+version 0.14.64). RELEASE_NOTES entry.
+
+* Resolved (clautolisp 2.5.294)
+
+DONE. Save / Restore (2.5.170), handle-reference vars (2.5.173), DIMOVERRIDE per-style
+overrides (2.5.206), automatic draw-time override capture (2.5.272), the three-way vendor
+parity probe (2.5.274, Case 0 Common), and now the ? / STatus / Variables listings (2.5.294)
+are all shipped. The only item that had been parked -- the listings -- is done now that the
+command prompt-output channel exists. No remaining work; GUI dialog forms are out of scope
+for the headless/TUI engine.
 ** Documentation (DONE)
 
 - DIMOVERRIDE and the automatic draw-time capture are documented in autolisp-spec

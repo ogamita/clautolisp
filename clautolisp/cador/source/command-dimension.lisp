@@ -1545,14 +1545,60 @@ returning NIL."
       (%set-current-dimstyle host name)
       name)))
 
+(defun %current-dimstyle-name (host)
+  "The current dimension style name (the DIMSTYLE sysvar), or NIL."
+  (let ((cell (cador-sysvar host "DIMSTYLE")))
+    (and cell (let ((v (sysvar-cell-value cell))) (and (stringp v) v)))))
+
+(defun %dimstyle-saved-names (host)
+  "The names of the saved :dimstyle table records, sorted."
+  (let ((names '()))
+    (maphash (lambda (name record) (declare (ignore record)) (push name names))
+             (cador-table host :dimstyle))
+    (sort names #'string-lessp)))
+
+(defun %dimstyle-emit-list (host)
+  "DIMSTYLE ? : list the saved dimension style names on the prompt output."
+  (let ((names (%dimstyle-saved-names host)))
+    (host-prompt host (if names
+                          (format nil "Dimension styles:~{ ~A~}~%" names)
+                          (format nil "No saved dimension styles.~%")))))
+
+(defun %dimstyle-emit-status (host)
+  "DIMSTYLE STatus : list the current style name and every scalar DIM* variable's
+current value (one VAR VALUE per line) on the prompt output."
+  (host-prompt host (format nil "Current dimension style: ~A~%"
+                            (or (%current-dimstyle-name host) "")))
+  (loop for (var . code) in *dimstyle-var-codes*
+        for cell = (cador-sysvar host var)
+        when cell
+          do (host-prompt host (format nil "~A ~A~%" var (sysvar-cell-value cell)))))
+
+(defun %dimstyle-emit-variables (host name)
+  "DIMSTYLE Variables [NAME] : list the scalar DIM* values STORED in style NAME
+(reverse-mapped from their DXF codes), one VAR VALUE per line, on the prompt
+output. NAME defaults to the current style; an unknown style reports so."
+  (let* ((nm (or name (%current-dimstyle-name host)))
+         (record (and nm (cador-find-table-record host :dimstyle nm))))
+    (cond
+      ((null nm) (host-prompt host (format nil "No current dimension style.~%")))
+      ((null record) (host-prompt host (format nil "No dimension style ~A.~%" nm)))
+      (t (host-prompt host (format nil "Dimension style ~A:~%" nm))
+         (loop for pair in (symbol-table-record-data record)
+               when (consp pair)
+                 do (let ((var (car (rassoc (car pair) *dimstyle-var-codes*))))
+                      (when var
+                        (host-prompt host (format nil "~A ~A~%" var (cdr pair))))))))))
+
 (defun %cmd-dimstyle (host tokens)
-  "DIMSTYLE Save NAME / Restore NAME. Save writes the current DIM* system
-variables into the :dimstyle table record NAME (creating or replacing it), each
-under its DXF group code, and sets the DIMSTYLE sysvar to NAME. Restore copies a
-saved record's values back into the DIM* sysvars and sets DIMSTYLE to NAME. An
-unknown option, or a Save/Restore with no name, is a no-op. STatus / Variables /
-? (listing) await a command text-output channel and are deferred (see
-deferred-dimstyle-command)."
+  "DIMSTYLE Save NAME / Restore NAME / ? / STatus / Variables [NAME]. Save writes
+the current DIM* system variables into the :dimstyle table record NAME (creating
+or replacing it), each under its DXF group code, and sets the DIMSTYLE sysvar to
+NAME. Restore copies a saved record's values back into the DIM* sysvars and sets
+DIMSTYLE to NAME. ? lists the saved style names; STatus lists the current style's
+scalar DIM* values; Variables [NAME] lists the values stored in a named (or the
+current) style -- each written to the prompt output (host-prompt). An unknown
+option, or a Save/Restore with no name, is a no-op."
   (let ((opt (first tokens)))
     (cond
       ((%command-option-p opt "s" "save")
@@ -1562,7 +1608,17 @@ deferred-dimstyle-command)."
       ((%command-option-p opt "r" "restore")
        (pop tokens)
        (let ((name (and (stringp (first tokens)) (pop tokens))))
-         (when (and name (plusp (length name))) (%dimstyle-restore host name))))))
+         (when (and name (plusp (length name))) (%dimstyle-restore host name))))
+      ((%command-option-p opt "?")
+       (pop tokens) (%dimstyle-emit-list host))
+      ((%command-option-p opt "st" "status")
+       (pop tokens) (%dimstyle-emit-status host))
+      ((%command-option-p opt "v" "variables")
+       (pop tokens)
+       (let ((name (and (stringp (first tokens))
+                        (plusp (length (first tokens)))
+                        (pop tokens))))
+         (%dimstyle-emit-variables host name)))))
   tokens)
 
 ;;; --- Per-style overrides: DIMOVERRIDE --------------------------------------

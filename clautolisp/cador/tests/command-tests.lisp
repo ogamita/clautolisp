@@ -2372,6 +2372,33 @@ the extension-line origins' x (the paired stations)."
     (is (equal before (clautolisp.cador::%sysvar-value mock "DIMSTYLE" nil)))
     (is (null (clautolisp.cador::cador-find-table-record mock :dimstyle "NOPE")))))
 
+(test command-dimstyle-listings-emit-to-prompt-output
+  ;; deferred-dimstyle-command: DIMSTYLE ? / STatus / Variables write human-readable
+  ;; listings to the prompt output (host-prompt -> cador-prompt-output). ? lists the
+  ;; saved style names; STatus names the current style and lists its scalar DIM*
+  ;; values; Variables [NAME] lists a named (or the current) style's stored values;
+  ;; an unknown style reports so. (The listing text is clautolisp's own TUI form, a
+  ;; documented deviation; value fidelity is covered by the Save/Restore tests.)
+  (let ((mock (make-cador)))
+    (flet ((drain () (get-output-stream-string (clautolisp.cador::cador-prompt-output mock))))
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMTXT")) 0.25d0)
+      (clautolisp.autolisp-host:host-command mock '("._dimstyle" "save" "MY"))
+      (drain)                                          ; discard the Save command echo
+      (clautolisp.autolisp-host:host-command mock '("._dimstyle" "?"))
+      (let ((out (drain)))
+        (is (search "Dimension styles" out))
+        (is (search "MY" out)))
+      (clautolisp.autolisp-host:host-command mock '("._dimstyle" "_st"))
+      (let ((out (drain)))
+        (is (search "Current dimension style: MY" out))
+        (is (search "DIMTXT" out)))
+      (clautolisp.autolisp-host:host-command mock '("._dimstyle" "_v" "MY"))
+      (let ((out (drain)))
+        (is (search "Dimension style MY" out))
+        (is (search "DIMTXT" out)))
+      (clautolisp.autolisp-host:host-command mock '("._dimstyle" "_v" "NOPE"))
+      (is (search "No dimension style NOPE" (drain))))))
+
 (test command-dimstyle-save-and-restore-handle-reference-vars
   ;; The handle-reference DIM* vars (DIMTXSTY 340 text style, DIMLTYPE 345
   ;; linetype, ...) name OTHER symbol-table records. Save resolves the name to

@@ -632,6 +632,12 @@ refactors with no user-visible effect do not require an entry.
   grid / snap display state. The Object / Polygonal non-rectangular flags are now exactly the
   measured vendor values (AutoCAD 884800, BricsCAD 884832). Observable via =entget= on a
   layout viewport (deferred-cadgui-viewport-flag-grid-artifact).
+- *Dimensioning: DIMSTYLE ? / STatus / Variables listings* (2.5.294). =(command "DIMSTYLE"
+  "?")= lists the saved dimension style names; =STatus= names the current style and lists its
+  DIM* variable values; =Variables [NAME]= lists a named (or the current) style's stored
+  values. Each is written to the command prompt output. This completes the DIMSTYLE command
+  (Save / Restore shipped in 2.5.170); the listing text is clautolisp's own one-line-per-item
+  TUI form (deferred-dimstyle-command, now closed).
 - *Layouts: MVIEW ON / OFF / Lock* (2.5.248). =MVIEW ON= / =OFF= <selection> turn the
   selected floating viewports' model-space display on or off (an off viewport drops out of
   =(vports)=), and =MVIEW Lock ON= / =OFF= <selection> set or clear their display lock. The
