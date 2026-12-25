@@ -4184,6 +4184,93 @@ xref tests to attach."
         (is (< (abs (- 2.0d0 (second c))) 1d-6)))
       (is (< (abs (- 2.0d0 (%ct-group data 40))) 1d-6)))))
 
+;;; --- ellipse tangents (deferred-cadgui-circle-tangent-curved) ----------------
+
+(defun %ct-ellipse-point (ex ey mjx mjy mnx mny th)
+  (list (+ ex (* mjx (cos th)) (* mnx (sin th)))
+        (+ ey (* mjy (cos th)) (* mny (sin th)))))
+
+(defun %ct-tangent-to-ellipse-p (center r ex ey mjx mjy mnx mny)
+  "True iff a circle (CENTER, R) is tangent to the full ellipse (centre (EX EY),
+major vector (MJX MJY), minor vector (MNX MNY)): the minimum distance from CENTER
+to the ellipse equals R (dense sampling)."
+  (let ((best nil) (n 4000))
+    (dotimes (i n)
+      (let* ((th (* 2d0 pi (/ i (float n 1d0))))
+             (p (%ct-ellipse-point ex ey mjx mjy mnx mny th))
+             (d (sqrt (+ (expt (- (first p) (first center)) 2)
+                         (expt (- (second p) (second center)) 2)))))
+        (when (or (null best) (< d best)) (setf best d))))
+    (< (abs (- best r)) 1d-3)))
+
+(test circle-ttr-ellipse-and-line-is-tangent-to-both
+  ;; Ellipse centre (0,0), major (20,0), minor (0,10) [ratio 0.5], full. Its top is
+  ;; (0,10) with a vertical normal; a radius-5 circle tangent there from outside is
+  ;; centred (0,15), which is also tangent to the line y=20. Picks near the top choose it.
+  (let* ((ell (list :ellipse 0d0 0d0 20d0 0d0 0d0 10d0 0d0 (* 2d0 pi) 0d0 10d0))
+         (line (list :line -10d0 20d0 10d0 20d0 0d0 20d0))
+         (c (clautolisp.cador::circle-ttr ell line 5d0)))
+    (is (not (null c)))
+    (when c
+      (is (< (abs (first c)) 1d-3))
+      (is (< (abs (- (second c) 15d0)) 1d-3))
+      (is (%ct-tangent-to-ellipse-p c 5d0 0d0 0d0 20d0 0d0 0d0 10d0))
+      (is (< (abs (- (abs (- (second c) 20d0)) 5d0)) 1d-3)))))  ; dist to line y=20 = 5
+
+(test circle-ttr-ellipse-and-circle-is-tangent-to-both
+  ;; Same ellipse; a radius-5 circle tangent at the top (0,15) is externally tangent
+  ;; to the circle centred (0,25) r5 (centres 10 apart = 5+5).
+  (let* ((ell (list :ellipse 0d0 0d0 20d0 0d0 0d0 10d0 0d0 (* 2d0 pi) 0d0 10d0))
+         (circ (list :circle 0d0 25d0 5d0 0d0 25d0))
+         (c (clautolisp.cador::circle-ttr ell circ 5d0)))
+    (is (not (null c)))
+    (when c
+      (is (< (abs (first c)) 1d-3))
+      (is (< (abs (- (second c) 15d0)) 1d-3))
+      (is (%ct-tangent-to-ellipse-p c 5d0 0d0 0d0 20d0 0d0 0d0 10d0))
+      (is (%ct-tangent-to-circle-p c 5d0 0d0 25d0 5d0)))))
+
+(test circle-ttr-ellipse-sweep-rejects-an-off-sweep-touch
+  ;; A half ellipse drawn over the TOP (params 0..pi: the +y half). The top solution
+  ;; (0,15) touches at param pi/2, on the drawn sweep -> found. The same ellipse drawn
+  ;; only over the BOTTOM half (params pi..2pi) has no on-sweep touch for a circle
+  ;; tangent to the line y=20 above -> NIL.
+  (let ((line (list :line -10d0 20d0 10d0 20d0 0d0 20d0)))
+    (let ((c (clautolisp.cador::circle-ttr
+              (list :ellipse 0d0 0d0 20d0 0d0 0d0 10d0 0d0 pi 0d0 10d0) line 5d0)))
+      (is (not (null c)))
+      (when c (is (< (abs (- (second c) 15d0)) 1d-3))))
+    (let ((c2 (clautolisp.cador::circle-ttr
+               (list :ellipse 0d0 0d0 20d0 0d0 0d0 10d0 pi pi 0d0 -10d0) line 5d0)))
+      (is (null c2)))))
+
+(test circle-ttt-with-an-ellipse-is-not-yet-supported
+  ;; Ellipse-in-Ttt and ellipse+ellipse Ttr are deferred: both return NIL (the
+  ;; command then reports "no tangent circle" rather than erroring).
+  (let ((ell (list :ellipse 0d0 0d0 20d0 0d0 0d0 10d0 0d0 (* 2d0 pi) 0d0 10d0))
+        (l1 (list :line 0d0 0d0 10d0 0d0 5d0 -1d0))
+        (l2 (list :line 0d0 0d0 0d0 10d0 -1d0 5d0)))
+    (is (null (clautolisp.cador::circle-ttt ell l1 l2)))
+    (is (null (clautolisp.cador::circle-ttr ell ell 5d0)))))
+
+(test command-circle-ttr-tangent-to-an-ellipse
+  ;; End to end: an ELLIPSE entity (centre origin, major (20,0), ratio 0.5) and the
+  ;; line y=20; a radius-5 circle tangent to both, chosen near the ellipse top, at (0,15).
+  (let ((mock (make-cador)))
+    (clautolisp.cador::%command-entity
+     mock (list (cons 0 "ELLIPSE") (cons 100 "AcDbEntity") (cons 100 "AcDbEllipse")
+                (cons 8 "0") (cons 10 (list 0.0d0 0.0d0 0.0d0))
+                (cons 11 (list 20.0d0 0.0d0 0.0d0)) (cons 40 0.5d0)
+                (cons 41 0.0d0) (cons 42 (* 2d0 pi))))
+    (clautolisp.autolisp-host:host-command mock '("._line" "-10,20" "10,20" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-circle-ttr" "0,10" "0,20" "5"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (first c)) 1d-3))
+        (is (< (abs (- (second c) 15.0d0)) 1d-3)))
+      (is (< (abs (- 5.0d0 (%ct-group data 40))) 1d-3)))))
+
 ;;; --- ACAD_TABLE entities (deferred-acad-table-and-field) --------------------
 
 (defun %find-table-entity (host)

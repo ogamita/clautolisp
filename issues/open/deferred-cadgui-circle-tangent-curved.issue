@@ -83,10 +83,33 @@ command-circle-ttr-tangent-to-a-polyline-span. cador 116305 pass, 0 fail. RELEAS
 updated; no spec change (the CIRCLE Command Entry does not enumerate the Ttr/Ttt tangent
 objects, as with the 2.5.157 / 2.5.208 increments).
 
+* Progress -- ELLIPSE Ttr (clautolisp 2.5.271, 2026-12-25)
+
+=command-tangent.lisp=: Ttr now accepts an ELLIPSE as one of the two tangent objects.
+An ellipse's parallel offset is not a conic, so it fits neither the offset-locus Ttr path
+nor the linear/quadratic Apollonius Ttt path; one-ellipse Ttr is solved numerically over
+the ellipse parameter t. =%tangent-target= reduces an ELLIPSE entity to
+=(:ellipse cx cy mjx mjy mnx mny start sweep px py)= (major vector from group 11, minor =
+ratio*sign*perp(major), as =%iw-ellipse-curve= builds it). =%ellipse-point= / =%ellipse-normal=
+evaluate P(t) and the unit normal; =circle-ttr-ellipse= / =%ellipse-tangent-centers= scan t
+across the drawn sweep for both normal sides (and, for a circle/arc other target, external
+and internal tangency), bracketing residual sign changes and refining by bisection
+(=%ellipse-bisect=). Each centre's touch on the other target (and its arc sweep) is validated
+by the existing =%candidate-valid-p=; the ellipse touch is on the drawn sweep by construction
+(the root parameter lies in the scanned range). =%tangent-point-on= gains an :ellipse case
+(=%ellipse-closest-point=, dense sampling) so the pick-nearest selection works. =circle-ttt=
+is guarded to return NIL on any ellipse target (the Apollonius solver has no ellipse case), so
+ellipse-in-Ttt reports "no tangent circle" rather than erroring. Five cador tests
+(ellipse+line, ellipse+circle, half-ellipse sweep accept/reject, Ttt/two-ellipse NIL, end-to-end
+ELLIPSE entity command); cador 116472 pass, 0 fail. RELEASE_NOTES updated; no spec change (the
+CIRCLE Command Entry does not enumerate the tangent objects, as with the 2.5.157/208/250
+increments).
+
 * Remaining (keeps this issue open)
 
-- ELLIPSE tangents (a conic, not a circle offset -- needs general conic tangency; the
-  ellipse conic code in =intersect.lisp= is the starting point).
+- ELLIPSE in Ttt, and ellipse+ellipse Ttr -- both return NIL today. Ttt with an ellipse is a
+  multi-parameter numerical problem (the Apollonius linearisation does not apply); two ellipses
+  in Ttr is a two-parameter solve. Deferred as the harder conic cases.
 - Old-style (VERTEX-run) POLYLINE spans -- =%tangent-target= has no host to walk the VERTEX
   subentities today, so only LWPOLYLINE is handled.
 - Clipping a straight span's tangent to the FINITE segment (it is treated as an infinite

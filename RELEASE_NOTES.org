@@ -426,9 +426,15 @@ refactors with no user-visible effect do not require an entry.
   (=CLAL-CIRCLE-TTR= / =CLAL-CIRCLE-TTT=, the cadgui CIRCLE =Ttr= / =Ttt= keywords) now
   accept an LWPOLYLINE as a tangent object: the span nearest the pick is used -- a bulged
   span is tangent along its arc (constrained to the drawn sweep), a straight span along its
-  line. Previously picking a polyline drew nothing. ELLIPSE tangents and old-style POLYLINE
-  spans remain deferred. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
-  (deferred-cadgui-circle-tangent-curved).
+  line. Previously picking a polyline drew nothing. Part of Phase 3 (2D parity) of the
+  cadgui release-3.0 epic (deferred-cadgui-circle-tangent-curved).
+- *CIRCLE Ttr tangent to an ellipse* (2.5.271). =CLAL-CIRCLE-TTR= (the cadgui CIRCLE
+  =Ttr= keyword) now accepts an ELLIPSE as one of the two tangent objects. An ellipse's
+  parallel offset is not a conic, so the solution is found numerically over the ellipse
+  parameter, with the touch point constrained to the ellipse's drawn sweep; previously
+  picking an ellipse drew nothing. Ellipse-in-Ttt and ellipse-plus-ellipse Ttr remain
+  deferred, as do old-style (VERTEX-run) POLYLINE spans. Part of Phase 3 (2D parity) of
+  the cadgui release-3.0 epic (deferred-cadgui-circle-tangent-curved).
 - *External-reference lifecycle: XREF Reload / Unload / Path / Bind* (2.5.228,
   2.5.229). The =-XREF= command gains the rest of the common xref lifecycle on
   top of Attach / Overlay / Detach: =Unload= drops an xref's geometry while

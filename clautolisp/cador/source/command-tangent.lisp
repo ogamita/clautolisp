@@ -19,10 +19,13 @@
 ;;;; vendors do. Geometry is planar (the z of the result is 0). An LWPOLYLINE is
 ;;;; tangent along the span nearest the pick: a bulged span reduces to an :ARC
 ;;;; (sweep-constrained like a standalone ARC), a straight span to a :LINE (its
-;;;; infinite line, as a standalone LINE). Still deferred
-;;;; (deferred-cadgui-circle-tangent-curved): ELLIPSE tangents, old-style (VERTEX-run)
-;;;; POLYLINE spans, clipping a straight span's tangent to the finite segment, and
-;;;; pick-side refinement for near-symmetric configurations (needs a vendor probe).
+;;;; infinite line, as a standalone LINE). An ELLIPSE is tangent in Ttr: its
+;;;; parallel offset is not a conic, so one-ellipse Ttr is solved numerically over
+;;;; the ellipse parameter (circle-ttr-ellipse), the touch constrained to the drawn
+;;;; sweep. Still deferred (deferred-cadgui-circle-tangent-curved): ELLIPSE in Ttt
+;;;; and ellipse+ellipse Ttr (both -> NIL today), old-style (VERTEX-run) POLYLINE
+;;;; spans, clipping a straight span's tangent to the finite segment, and pick-side
+;;;; refinement for near-symmetric configurations (needs a vendor probe).
 
 ;;; --- tangent targets: the selected object reduced to its tangency geometry ---
 
@@ -114,6 +117,24 @@ a :LINE). NIL for an unsupported kind."
         (:arc (let ((c (%xy (g 10))))
                 (list :arc (first c) (second c) (%num (g 40))
                       (%num (g 50)) (%num (g 51)) px py)))
+        (:ellipse
+         ;; group 10 centre, 11 major-axis vector, 40 ratio, 41/42 params,
+         ;; 210 extrusion normal (its Z sign flips the minor axis). Minor =
+         ;; ratio * sign * perp(major), as %iw-ellipse-curve builds it.
+         (let* ((c (%xy (g 10)))
+                (u (%xy (g 11)))
+                (ratio (%num (or (g 40) 1)))
+                (nrm (g 210))
+                (sign (if (and (consp nrm) (minusp (%num (third nrm)))) -1d0 1d0))
+                (two-pi (* 2d0 pi))
+                (t0 (%num (or (g 41) 0)))
+                (t1 (%num (or (g 42) two-pi)))
+                (sweep (let ((w (mod (- t1 t0) two-pi)))
+                         (if (< w 1d-12) two-pi w)))
+                (mjx (float (first u) 1d0)) (mjy (float (second u) 1d0))
+                (mnx (* ratio sign (- mjy))) (mny (* ratio sign mjx)))
+           (list :ellipse (float (first c) 1d0) (float (second c) 1d0)
+                 mjx mjy mnx mny (float t0 1d0) (float sweep 1d0) px py)))
         (:lwpolyline (%lwpolyline-tangent-target entity px py))
         (t nil)))))
 
@@ -122,7 +143,8 @@ a :LINE). NIL for an unsupported kind."
   (ecase (first target)
     (:line (list (nth 5 target) (nth 6 target)))
     (:circle (list (nth 4 target) (nth 5 target)))
-    (:arc (list (nth 6 target) (nth 7 target)))))
+    (:arc (list (nth 6 target) (nth 7 target)))
+    (:ellipse (list (nth 9 target) (nth 10 target)))))
 
 (defun %tangent-point-on (target center)
   "The point where a circle centred at CENTER (x y) touches TARGET: the foot of
@@ -149,7 +171,10 @@ direction. Used to pick the solution nearest the pick points."
             (let* ((vx (- (first center) cx)) (vy (- (second center) cy))
                    (len (sqrt (+ (* vx vx) (* vy vy)))))
               (if (zerop len) (list (+ cx r) cy)
-                  (list (+ cx (* r (/ vx len))) (+ cy (* r (/ vy len))))))))))
+                  (list (+ cx (* r (/ vx len))) (+ cy (* r (/ vy len))))))))
+    ;; an ellipse's touch point is its closest point to CENTER along the normal
+    ;; (found by dense sampling, as its offset is not a conic).
+    (:ellipse (%ellipse-closest-point target center))))
 
 ;;; --- planar intersection primitives (standalone, 2D) -----------------------
 
@@ -305,19 +330,152 @@ drawn sweep. Non-arc targets impose no sweep constraint."
                                (%arc-touch-angle target center radius))))
          targets))
 
+;;; --- ellipse tangents (numerical; deferred-cadgui-circle-tangent-curved) ----
+;;;
+;;; An ellipse's parallel offset is not a conic, so it does not fit the
+;;; offset-locus Ttr path or the linear/quadratic Apollonius Ttt path. Ttr with
+;;; one ellipse target is solved numerically over the ellipse parameter t:
+;;; P(t) = C + M cos t + N sin t (M the major-axis vector, N = ratio*perp(M)).
+;;; A circle of RADIUS tangent to the ellipse at P(t) has its centre on the
+;;; ellipse normal there, at C(t) = P(t) +/- RADIUS * n(t); we scan t over the
+;;; drawn sweep for the centres that are also tangent to the other target.
+
+(defparameter *ellipse-tangent-samples* 1440
+  "Parameter samples across an ellipse's drawn sweep for the numerical tangent
+solver (root brackets are refined by bisection).")
+
+(defun %ellipse-point (target th)
+  "The point (x y) at parameter TH on an :ELLIPSE TARGET: P = C + M cos TH + N sin TH."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) target
+    (declare (ignore k s sw px py))
+    (let ((ct (cos th)) (st (sin th)))
+      (list (+ cx (* mjx ct) (* mnx st))
+            (+ cy (* mjy ct) (* mny st))))))
+
+(defun %ellipse-normal (target th)
+  "A unit normal (nx ny) to an :ELLIPSE TARGET at parameter TH. The outward sense
+is arbitrary; the solver tries both signs."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) target
+    (declare (ignore k cx cy s sw px py))
+    (let* ((ct (cos th)) (st (sin th))
+           (tx (+ (* (- mjx) st) (* mnx ct)))   ; tangent dP/dTH
+           (ty (+ (* (- mjy) st) (* mny ct)))
+           (nx ty) (ny (- tx))                   ; normal = perp(tangent)
+           (len (sqrt (+ (* nx nx) (* ny ny)))))
+      (if (< len *tangent-eps*)
+          (list 1d0 0d0)
+          (list (/ nx len) (/ ny len))))))
+
+(defun %ellipse-closest-point (target center)
+  "The point on an :ELLIPSE TARGET's drawn sweep nearest CENTER (x y), by dense
+sampling -- the tangent/touch point used for pick-nearest selection."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) target
+    (declare (ignore k cx cy mjx mjy mnx mny px py))
+    (let ((best nil) (best-d2 nil) (n *ellipse-tangent-samples*))
+      (dotimes (i (1+ n) best)
+        (let* ((th (+ s (* sw (/ i (float n 1d0)))))
+               (p (%ellipse-point target th))
+               (ex (- (first p) (first center)))
+               (ey (- (second p) (second center)))
+               (d2 (+ (* ex ex) (* ey ey))))
+          (when (or (null best-d2) (< d2 best-d2))
+            (setf best-d2 d2 best p)))))))
+
+(defun %ellipse-tangent-residual (target th other radius sgn branch)
+  "Residual whose zero in TH places a circle of RADIUS tangent to the :ELLIPSE
+TARGET at parameter TH (on side SGN = +/-1) and tangent to OTHER. BRANCH is :EXT
+or :INT for a circle/arc OTHER (external or internal tangency); ignored for a
+line. Returns (values RESIDUAL CENTRE-X CENTRE-Y)."
+  (destructuring-bind (p n) (list (%ellipse-point target th) (%ellipse-normal target th))
+    (let ((ccx (+ (first p) (* sgn radius (first n))))
+          (ccy (+ (second p) (* sgn radius (second n)))))
+      (ecase (first other)
+        (:line (destructuring-bind (k ax ay bx by opx opy) other
+                 (declare (ignore k opx opy))
+                 (let* ((dx (- bx ax)) (dy (- by ay))
+                        (len (sqrt (+ (* dx dx) (* dy dy))))
+                        (nx (/ (- dy) len)) (ny (/ dx len))
+                        (dist (abs (+ (* (- ccx ax) nx) (* (- ccy ay) ny)))))
+                   (values (- dist radius) ccx ccy))))
+        ((:circle :arc)
+         (destructuring-bind (ocx ocy orr) (%target-center-radius other)
+           (let* ((dd (sqrt (+ (expt (- ccx ocx) 2) (expt (- ccy ocy) 2))))
+                  (want (ecase branch
+                          (:ext (+ orr radius))
+                          (:int (abs (- orr radius))))))
+             (values (- dd want) ccx ccy))))))))
+
+(defun %ellipse-bisect (fn a b)
+  "A root of FN in [A B] (FN(A), FN(B) straddle zero), by bisection. FN may return
+several values; only the first is used."
+  (let ((fa (nth-value 0 (funcall fn a))))
+    (loop repeat 60
+          for m = (* 0.5d0 (+ a b))
+          for fm = (nth-value 0 (funcall fn m))
+          do (cond ((<= (abs fm) 1d-13) (return m))
+                   ((minusp (* fa fm)) (setf b m))
+                   (t (setf a m fa fm)))
+          finally (return (* 0.5d0 (+ a b))))))
+
+(defun %ellipse-tangent-centers (te other radius)
+  "Centres of circles of RADIUS tangent to the :ELLIPSE TE and to OTHER (:LINE /
+:CIRCLE / :ARC), found numerically over TE's drawn sweep. Each centre's touch on
+OTHER (and OTHER's arc sweep) is validated; the ellipse touch is on TE's sweep by
+construction (the root parameter lies in the scanned range)."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) te
+    (declare (ignore k cx cy mjx mjy mnx mny px py))
+    (let ((centers '())
+          (n *ellipse-tangent-samples*)
+          (branches (if (eq (first other) :line) '(:ext) '(:ext :int))))
+      (dolist (sgn '(1d0 -1d0))
+        (dolist (branch branches)
+          (flet ((resid (th) (%ellipse-tangent-residual te th other radius sgn branch)))
+            (let ((prev-th s) (prev-f (nth-value 0 (resid s))))
+              (loop for i from 1 to n
+                    for th = (+ s (* sw (/ i (float n 1d0))))
+                    for f = (nth-value 0 (resid th))
+                    do (when (or (<= (abs f) 1d-12) (minusp (* prev-f f)))
+                         (let ((root (if (<= (abs f) 1d-12) th
+                                         (%ellipse-bisect #'resid prev-th th))))
+                           (multiple-value-bind (rf ccx ccy) (resid root)
+                             (declare (ignore rf))
+                             (let ((c (list ccx ccy)))
+                               (when (%candidate-valid-p c radius (list other))
+                                 (push c centers))))))
+                       (setf prev-th th prev-f f))))))
+      centers)))
+
+(defun circle-ttr-ellipse (te other radius)
+  "The centre (x y) of a circle of RADIUS tangent to the :ELLIPSE TE and to OTHER
+(:LINE / :CIRCLE / :ARC), chosen by the pick points, or NIL. Solved numerically
+over TE's parameter (deferred-cadgui-circle-tangent-curved). OTHER must not itself
+be an ellipse (ellipse+ellipse Ttr is not yet handled)."
+  (when (and te other (plusp radius)
+             (eq (first te) :ellipse)
+             (not (eq (first other) :ellipse)))
+    (%tangent-choose (%ellipse-tangent-centers te other radius)
+                     (list te other))))
+
 (defun circle-ttr (t1 t2 radius)
   "The centre (x y) of the circle of RADIUS tangent to targets T1 and T2, chosen
 by their pick points, or NIL when none exists (e.g. parallel lines farther apart
 than 2*RADIUS, or no solution whose touch lies on an arc's sweep). T1/T2 are
-%TANGENT-TARGETs (:LINE / :CIRCLE / :ARC); RADIUS > 0."
+%TANGENT-TARGETs (:LINE / :CIRCLE / :ARC / :ELLIPSE); RADIUS > 0. A single
+:ELLIPSE target routes to the numerical ellipse solver; two ellipses are not yet
+handled (NIL)."
   (when (and t1 t2 (plusp radius))
-    (let ((cands '()))
-      (dolist (l1 (%target-loci t1 radius))
-        (dolist (l2 (%target-loci t2 radius))
-          (dolist (p (%locus-intersections l1 l2))
-            (when (%candidate-valid-p p radius (list t1 t2))
-              (push p cands)))))
-      (%tangent-choose cands (list t1 t2)))))
+    (cond
+      ((and (eq (first t1) :ellipse) (eq (first t2) :ellipse)) nil)
+      ((eq (first t1) :ellipse) (circle-ttr-ellipse t1 t2 radius))
+      ((eq (first t2) :ellipse) (circle-ttr-ellipse t2 t1 radius))
+      (t
+       (let ((cands '()))
+         (dolist (l1 (%target-loci t1 radius))
+           (dolist (l2 (%target-loci t2 radius))
+             (dolist (p (%locus-intersections l1 l2))
+               (when (%candidate-valid-p p radius (list t1 t2))
+                 (push p cands)))))
+         (%tangent-choose cands (list t1 t2)))))))
 
 (defun %tg-solve-2x2 (a11 a12 b1 a21 a22 b2)
   "Solve the 2x2 system [a11 a12; a21 a22][x y]=[b1 b2]; NIL if singular."
@@ -462,7 +620,11 @@ combinations and filtered to touch every arc on its sweep, or NIL."
   "The centre+radius (cons (x y) . r) of a circle tangent to three targets, chosen
 by the pick points: three LINEs via circle-ttt-lines, any curved mix via the
 general Apollonius solver. NIL when no (on-sweep) solution exists."
-  (when (and t1 t2 t3)
+  (when (and t1 t2 t3
+             ;; the Apollonius solver has no ellipse case; ellipse-in-Ttt is not
+             ;; yet handled (deferred-cadgui-circle-tangent-curved) -> NIL, so the
+             ;; command reports "no tangent circle" rather than erroring.
+             (notany (lambda (tt) (eq (first tt) :ellipse)) (list t1 t2 t3)))
     (if (and (eq (first t1) :line) (eq (first t2) :line) (eq (first t3) :line))
         (circle-ttt-lines t1 t2 t3)
         (circle-ttt-general t1 t2 t3))))
@@ -495,10 +657,12 @@ centre+radius CIRCLE does. Nothing when CENTER is NIL or RADIUS is not positive.
                            (cons 40 radius)))))
 
 (defun %cmd-circle-ttr (host tokens)
-  "CLAL-CIRCLE-TTR: select two tangent objects (lines/circles), read a radius,
-and draw the circle of that radius tangent to both, the solution nearest the
-pick points (deferred-cadgui-circle-tangent-geometry). The cadgui CIRCLE action
-form reaches this through the Ttr keyword."
+  "CLAL-CIRCLE-TTR: select two tangent objects (lines, circles, arcs, ellipses or
+polyline spans), read a radius, and draw the circle of that radius tangent to
+both, the solution nearest the pick points (deferred-cadgui-circle-tangent-geometry,
+-curved). One ellipse target is solved numerically over its parameter; two
+ellipses are not yet handled. The cadgui CIRCLE action form reaches this through
+the Ttr keyword."
   (multiple-value-bind (t1 tokens) (%cmd-select-tangent host tokens "Select first tangent object: ")
     (multiple-value-bind (t2 tokens) (%cmd-select-tangent host tokens "Select second tangent object: ")
       (when (and t1 t2)
