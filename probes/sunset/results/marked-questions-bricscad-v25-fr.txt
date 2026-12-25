@@ -1,0 +1,158 @@
+product "BricsCAD" "25.0 BricsCAD"
+(REM) => 0
+(REM 5) => 5
+(REM 5.5) => 5.5
+(REM -7) => -7
+(REM 5 0) => ERR divide by zero at [rem]
+(GCD) => ERR too few / too many arguments at [GCD]
+(GCD 6) => ERR too few / too many arguments at [GCD]
+(LCM 6) => ERR no function definition <LCM> ; expected FUNCTION at [eval]
+(MAX) => 0
+(MIN) => 0
+(MAX 3) => 3
+(+) => 0
+(-) => 0
+(*) => 0
+(/) => 0
+(- 3) => -3
+(/ 3) => 3
+(/ 3.0) => 3.0
+(* 3) => 3
+(LOGAND) => -1
+(LOGIOR) => 0
+(LSH 1 31) => -2147483648
+(LSH 1 32) => 1
+(LSH -1 -1) => 2147483647
+(ATOI "2147483647") => 2147483647
+(ATOI "2147483648") => 2147483648
+(ATOI "4294967296") => 4294967296
+(ATOI "99999999999999999999") => 9223372036854775807
+(ATOI "-99999999999999999999") => -9223372036854775808
+(ATOI "-2147483649") => -2147483649
+(ATOI " 12x") => 12
+(ATOI "+5") => 5
+(ATOI "") => 0
+(ATOI "0x10") => 0
+(RTOS 1.2e+15 2 2) => "1200000000000000"
+(RTOS 1e+15 2 6) => "1000000000000000"
+(RTOS 2e+15 2 2) => "2000000000000000"
+(RTOS 5e+15 2 2) => "5000000000000000"
+(RTOS 9e+15 2 2) => "9000000000000000"
+(RTOS 1e+16 2 2) => "9999999999999998"
+(RTOS 1e+16 2 2) => "1.00E+16"
+(RTOS 1.2e+16 2 0) => "1E+16"
+(RTOS 5e+16 2 2) => "5.00E+16"
+(RTOS 1e+17 2 2) => "1.00E+17"
+(RTOS 9e+17 2 2) => "9.00E+17"
+(RTOS 1e+18 2 2) => "1.00E+18"
+(RTOS 1e+19 2 2) => "1.00E+19"
+(RTOS 1e+20 2 2) => "1.00E+20"
+(RTOS 1e+16 3 2) => "1.00E+16"
+(RTOS 1e+16 4 2) => "1.00E+16"
+(RTOS 1e+16 5 2) => "1.00E+16"
+(RTOS -1e+16 2 2) => "-1.00E+16"
+(ACAD_STRLSORT '("a" "B" "A" "b" "_" "-" "1" "10" "2" "~" "[" "Z" "z" "!" "," ";" "(" "$" "%" "&" "+" "=" "<" "@" "#" "*" "'" "`" "{" "|" "}" "\\" "/" ":" "?" "." " " "]" "^" ")" ">" "\"")) => ("'" "-" " " "!" "\"" "#" "$" "%" "&" "(" ")" "*" "," "." "/" ":" ";" "?" "@" "[" "\\" "]" "^" "_" "`" "{" "|" "}" "~" "+" "<" "=" ">" "1" "10" "2" "a" "A" "b" "B" "z" "Z")
+(ACAD_STRLSORT '("co-op" "coop" "co_op" "co op" "CO-OP" "Coop" "co.op" "co-ops" "cop")) => ("co-op" "CO-OP" "co-ops" "co op" "co.op" "co_op" "coop" "Coop" "cop")
+(ACAD_STRLSORT '("e" "é" "E" "É" "è" "ê" "ë" "f" "ea" "éa" "eb" "z")) => ("e" "E" "é" "É" "è" "ê" "ë" "ea" "éa" "eb" "f" "z")
+(ACAD_STRLSORT '("a" "à" "á" "â" "ã" "ä" "å" "æ" "ae" "af" "b")) => ("a" "á" "à" "â" "ä" "ã" "å" "ae" "æ" "af" "b")
+(ACAD_STRLSORT '("n" "ñ" "o" "ø" "œ" "oe" "of" "p" "s" "ß" "ss" "st" "u" "ü" "v" "y" "ÿ" "z" "c" "ç" "d")) => ("c" "ç" "d" "n" "ñ" "o" "ø" "oe" "œ" "of" "p" "s" "ß" "ss" "st" "u" "ü" "v" "y" "ÿ" "z")
+(ACAD_STRLSORT '("a1" "a10" "a2" "A1" "a-1" "a 1" "a_1" "a.1")) => ("a-1" "a 1" "a.1" "a_1" "a1" "A1" "a10" "a2")
+(TEXTBOX '((1 . "ABC") (40 . 1.0) (51 . 0.0))) => ((-0.00204638472032742 -0.0170532060027285 0.0) (2.81718963165075 1.01705320600273 0.0))
+(TEXTBOX '((1 . "ABC") (40 . 1.0) (51 . 0.5))) => ((-0.00204638472032742 -0.0170532060027285 0.0) (3.37280833039365 1.01705320600273 0.0))
+(TEXTBOX '((1 . "ABC") (40 . 1.0) (51 . -0.5))) => ((-0.00204638472032742 -0.0170532060027285 0.0) (2.26157093290785 1.01705320600273 0.0))
+(TEXTBOX '((1 . "ABC") (40 . 1.0) (51 . 0.25))) => ((-0.00204638472032742 -0.0170532060027285 0.0) (3.0768859512555 1.01705320600273 0.0))
+(TEXTBOX '((1 . "gjg") (40 . 1.0))) => ((0.0450204638472033 -0.29399727148704 0.0) (1.77080491132333 1.0 0.0))
+(TEXTBOX '((1 . "gjg") (40 . 1.0) (51 . 0.5))) => ((-0.115590977573447 -0.29399727148704 0.0) (2.17550102590065 1.0 0.0))
+(TEXTBOX '((1 . "gjg") (40 . 1.0) (51 . -0.5))) => ((0.205631905267854 -0.29399727148704 0.0) (1.36610879674601 1.0 0.0))
+(TEXTBOX '((1 . "ABC") (40 . 1.0) (50 . 1.0) (72 . 1) (73 . 2) (11 5.0 5.0 0.0))) => ((-0.00204638472032742 -0.0170532060027285 0.0) (2.81718963165075 1.01705320600273 0.0))
+(TEXTBOX '((1 . "ABC"))) => ((-0.00511596180081855 -0.0426330150068213 0.0) (7.04297407912688 2.54263301500682 0.0))
+(TEXTBOX '((40 . 1.0))) => ((0.0 0.0 0.0) (0.0 0.0 0.0))
+(GETVAR "QNEWTEMPLATE") => nil
+(TYPE (GETVAR "TEMPLATEPATH")) => STR
+(VL-ENABLE-USER-CANCEL T) => T
+(VL-ENABLE-USER-CANCEL NIL) => nil
+(LAST (VL-FILE-SYSTIME OKW-RESULT-FILE)) => 0
+(LENGTH (VL-FILE-SYSTIME OKW-RESULT-FILE)) => 8
+errno after (CAR 5) 0
+errno after (STRCAT 1) 0
+errno after (/ 1 0) 0
+errno after (NTH -1 '(1)) 0
+errno after (MQ-NO-SUCH-FUNCTION) 0
+errno after (ENTGET 5) 0
+errno after (SQRT -1.0) 0
+errno after (OPEN "/no/such/dir/x" "r") 0
+errno after (FINDFILE "nosuchfile.xyz") 0
+errno after (TBLSEARCH "NOTABLE" "x") 0
+errno after (GETVAR "NOSUCHVAR") 0
+errno after (SETVAR "OSMODE" "x") 0
+errno after (SSNAME NIL 0) 0
+errno after (ATOI NIL) 0
+errno after (ENTDEL NIL) 0
+errno after (HANDENT "FFFFFF") 0
+errno after (ENTMOD '((0 . "LINE"))) 0
+errno after (ENTMAKE '((0 . "NOSUCH"))) 0
+errno after (SSGET "_X" '((0 . 5))) 0
+setvar AUPREC 32767 ERR reads 2
+setvar AUPREC 32768 ERR reads 2
+setvar AUPREC 65536 65536 reads 0
+setvar AUPREC 70000 ERR reads 2
+setvar LUPREC 32767 ERR reads 4
+setvar LUPREC 32768 ERR reads 4
+setvar LUPREC 65536 65536 reads 0
+setvar LUPREC 70000 ERR reads 4
+setvar SPLINESEGS 32767 32767 reads 32767
+setvar SPLINESEGS 32768 32768 reads -32768
+setvar SPLINESEGS 65536 ERR reads 8
+setvar SPLINESEGS 70000 70000 reads 4464
+setvar MAXACTVP 32767 ERR reads 64
+setvar MAXACTVP 32768 ERR reads 64
+setvar MAXACTVP 65536 ERR reads 64
+setvar MAXACTVP 70000 ERR reads 64
+setvar TREEDEPTH 32767 32767 reads 32767
+setvar TREEDEPTH 32768 32768 reads -32768
+setvar TREEDEPTH 65536 65536 reads 0
+setvar TREEDEPTH 70000 70000 reads 4464
+setvar SURFTAB1 32767 ERR reads 6
+setvar SURFTAB1 32768 ERR reads 6
+setvar SURFTAB1 65536 ERR reads 6
+setvar SURFTAB1 70000 70000 reads 4464
+setvar PDMODE 32767 ERR reads 0
+setvar PDMODE 32768 ERR reads 0
+setvar PDMODE 65536 65536 reads 0
+setvar PDMODE 70000 ERR reads 0
+setvar DIMADEC 32767 ERR reads 0
+setvar DIMADEC 32768 ERR reads 0
+setvar DIMADEC 65536 65536 reads 0
+setvar DIMADEC 70000 ERR reads 0
+setvar SKPOLY 32767 ERR reads 0
+setvar SKPOLY 32768 ERR reads 0
+setvar SKPOLY 65536 65536 reads 0
+setvar SKPOLY 70000 ERR reads 0
+setvar ISOLINES 32767 ERR reads 4
+setvar ISOLINES 32768 ERR reads 4
+setvar ISOLINES 65536 65536 reads 0
+setvar ISOLINES 70000 ERR reads 4
+setvar FACETRATIO 32767 ERR reads 0
+setvar FACETRATIO 32768 ERR reads 0
+setvar FACETRATIO 65536 65536 reads 0
+setvar FACETRATIO 70000 ERR reads 0
+(VLE-SUBST-NTH 'X 5 '(A B)) => ERR bad argument type <X> ; expected <LIST> at [vle-subst-nth]
+(VLE-SUBST-NTH 'X -1 '(A B)) => ERR bad argument type <X> ; expected <LIST> at [vle-subst-nth]
+(VLE-SUBST-NTH 'X 2 '(A B)) => ERR bad argument type <X> ; expected <LIST> at [vle-subst-nth]
+(VLE-SUBST-NTH 5 'X '(A B)) => ERR bad argument type <5> ; expected <LIST> at [vle-subst-nth]
+(VLE-PUT-NTH 'X 5 '(A B)) => ERR bad argument type <X> ; expected <LIST> at [vle-put-nth]
+(VLE-REMOVE-NTH 5 '(A B)) => (A B)
+(VLE-STRING-REPLACE "x" "a" "abcabca") => "xbcxbcx"
+(VLE-STRING-REPLACE "" "a" "abcabca") => "bcbc"
+(VLE-STRING-REPLACE "x" "" "abc") => "abc"
+(VLE-STRING-REPLACE "aa" "a" "aaa") => "aaaaaa"
+(VLE-STRING-SPLIT "," "a,,b,") => ("a" "" "b" "")
+(VLE-STRING-SPLIT "," ",") => ("" "")
+(VLE-STRING-SPLIT "," "") => ("")
+(VLE-STRING-SPLIT ",;" "a,;b") => ("a" "" "b")
+(VLE-STRING-SPLIT "" "abc") => ("abc")
+(VLE-STRING-SPLIT "ab" "xaby") => ("x" "" "y")
+(ACAD_STRLSORT '("a" NIL)) => nil
+(ACAD_STRLSORT '("a" "b" "a")) => ("a" "a" "b")
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

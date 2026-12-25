@@ -18,17 +18,18 @@
 ;;;; that survive, keep their identity, so enames, selection sets and COM
 ;;;; wrappers stay valid; an entity created since reads as erased.
 ;;;;
-;;;; Groups -- Document.StartUndoMark / EndUndoMark, UNDO BEgin / End -- nest
-;;;; by count: only the outermost pair makes an entry, and UNDOCTL bit 8 is
-;;;; set while one is open. Inside a group no :COMMAND entry is made.
+;;;; Groups -- Document.StartUndoMark / EndUndoMark, UNDO BEgin / End -- do not
+;;;; nest: a second Begin ends the open group and opens another, and one End is
+;;;; enough (AutoCAD 2022, BricsCAD V25 and V27, both ways:
+;;;; probes/sunset/probe-marked-questions-2.lsp and -3.lsp, 2026-12-25). Until
+;;;; 2.6.178 they nested here by count. UNDOCTL bit 8 is set while one is open.
+;;;; Inside a group no :COMMAND entry is made.
 ;;;;
-;;;; SPEC-UNCERTAIN (not probed on the vendors): a nested UNDO BEgin
-;;;; counts (AutoCAD documents it as ending the open group and starting a
-;;;; new one; the issue and SCHMS+ rely on StartUndoMark nesting); the marks
-;;;; inside a group disappear when it closes; U skips over marks; the handle
-;;;; seed is not rolled back; the application's (non-drawing) system
-;;;; variables are not restored; a LISP expression's changes outside any
-;;;; command or group belong to the step of the command before them.
+;;;; The marks inside a group disappear when it closes, U skips over marks, and
+;;;; a LISP expression's changes outside any command or group belong to the step
+;;;; before them, as measured there. Not looked at: the handle seed is not
+;;;; rolled back, the application's (non-drawing) system variables are not
+;;;; restored.
 
 (defparameter *cador-undo-step-limit* 50
   "How many :COMMAND / :GROUP steps a document keeps (each holds a copy of
@@ -40,7 +41,7 @@ are always kept.")
   (entries '())            ; newest first, (KIND . SNAPSHOT)
   (redos '())              ; what REDO brings back, the next one first: see %NOTE-REDO
   (redo-mark nil)          ; the drawing after the last of them: %REDO-MARK
-  (depth 0)                ; open group nesting
+  (depth 0)                ; 1 while a group is open
   (enabled t)              ; UNDO Control All/One (UNDOCTL bit 1)
   (one nil)                ; UNDO Control One (UNDOCTL bit 2)
   (auto t)                 ; UNDO Auto (UNDOCTL bit 4)
@@ -120,17 +121,17 @@ disabled."
       (%undo-push host state :command))))
 
 (defun cador-undo-begin (host)
-  "Open an undo group (Document.StartUndoMark, UNDO BEgin)."
+  "Open an undo group (Document.StartUndoMark, UNDO BEgin); one that is open ends there."
   (let ((state (%undo-state host)))
     (when (undo-state-enabled state)
-      (when (zerop (undo-state-depth state))
-        (%undo-push host state :begin))
-      (incf (undo-state-depth state)))
+      (cador-undo-end host)
+      (%undo-push host state :begin)
+      (setf (undo-state-depth state) 1))
     nil))
 
 (defun cador-undo-end (host)
-  "Close an undo group (Document.EndUndoMark, UNDO End); the outermost close
-turns the group into one step. Without an open group, nothing happens."
+  "Close the undo group (Document.EndUndoMark, UNDO End), which becomes one step. Without an
+open group, nothing happens."
   (let ((state (%undo-state host)))
     (when (plusp (undo-state-depth state))
       (when (zerop (decf (undo-state-depth state)))

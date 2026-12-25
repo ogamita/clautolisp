@@ -182,7 +182,7 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ("command-refused"     "(command-s \"_NOSUCHCMD\")")
     ("entity-group"        "(entmake '((0 . \"POINT\") (62 . 999) (10 0.0 0.0 0.0)))")
     ("vl-exit-message"     "(vl-catch-all-apply 'vl-exit-with-error '(\"x\"))")
-    ("result-order"        "(acad_strlsort '(\"b\" \"A\" \"a\" \"B\"))")
+    ("result-order"        "(progn (vl-load-com) (vla-add (vla-get-layouts (vla-get-activedocument (vlax-get-acad-object))) \"AA\") (layoutlist) 1)")
     ("host-answer"         "(setcfg \"NoSuchSection/x\" \"v\")")
     ("host-answer"         "(cvunit 0 \"celsius\" \"kelvin\")")
     ("host-answer"         "(vl-registry-read \"NoRoot\\\\x\")")

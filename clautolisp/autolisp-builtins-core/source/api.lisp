@@ -2836,10 +2836,8 @@ dividend becomes 2^63, which converts to INT64_MIN."
   ;; BricsCAD do (probe-numeric-edges, 2026-10-24). This was int-only
   ;; (require-int32 on two operands), which rejected the real operands SCHMS
   ;; arc geometry needs -- rem-real-operands.issue.
-  ;;; SPEC-UNCERTAIN: the exact value for zero / one operand. Autodesk
-  ;;;   documents that REM accepts them, but it is not probed; 0 (zero
-  ;;;   operands) and the operand itself (one operand) are the reduction's
-  ;;;   natural results. Confirm against a live product before relying on them.
+  ;; (rem) is 0 and (rem x) is x on AutoCAD 2022, BricsCAD V25 and V27
+  ;; (probe-marked-questions.lsp, 2026-12-25).
   (dolist (number numbers)
     (require-number number "REM"))
   ;; (rem nan 2) is 0.0 on BricsCAD V25 / V27.
@@ -2893,17 +2891,19 @@ dividend becomes 2^63, which converts to INT64_MIN."
 (defun builtin-~ (object)
   (arithmetic-result (lognot (require-int32 object "~"))))
 
-(defun builtin-logand (first-integer &rest more-integers)
-  (require-int32 first-integer "LOGAND")
-  (dolist (argument more-integers)
+(defun builtin-logand (&rest integers)
+  ;; (logand) is 0 on AutoCAD 2022, as documented, and -1 on BricsCAD V25 and
+  ;; V27; (logior) is 0 on both (probe-marked-questions.lsp, 2026-12-25).
+  (dolist (argument integers)
     (require-int32 argument "LOGAND"))
-  (arithmetic-result (apply #'logand first-integer more-integers)))
+  (cond (integers (arithmetic-result (apply #'logand integers)))
+        (t (%divergence "only-argument" "LOGAND" "nothing" "0" "-1")
+           (if (%bricscad-product-p) -1 0))))
 
-(defun builtin-logior (first-integer &rest more-integers)
-  (require-int32 first-integer "LOGIOR")
-  (dolist (argument more-integers)
+(defun builtin-logior (&rest integers)
+  (dolist (argument integers)
     (require-int32 argument "LOGIOR"))
-  (arithmetic-result (apply #'logior first-integer more-integers)))
+  (arithmetic-result (apply #'logior integers)))
 
 (defun builtin-lsh (integer count)
   (setf integer (%truncated-index integer "LSH")
@@ -4175,8 +4175,9 @@ implementation-specific stat is wired in here this reports 0, which the
 vendors' own reference examples also show -- the Bricsys page's sample
 return ends in 0 -- and which is what pjb licensed for the shape fix.
 
-;;; SPEC-UNCERTAIN: whether either engine ever returns a non-zero
-;;; millisecond field, and from which clock; no probe has caught one."
+BricsCAD V25 / V27 always give 0; AutoCAD 2022 gives the real milliseconds of
+the file's time (probe-marked-questions.lsp, 2026-12-25), which the Lisp
+systems do not tell us: 0 there too."
   (declare (ignore pathname))
   0)
 
@@ -4981,14 +4982,13 @@ says -- or an AutoLISP error when the policy is to signal."
   ;; The digits saturate at the dialect's width, as C strtol / strtoll do:
   ;; BricsCAD (64-bit) measured (atoi "99999999999999999999") =
   ;; 9223372036854775807 (V25 / V26, probe-int64).
-  ;;; SPEC-UNCERTAIN: AutoCAD's 32-bit saturation is inferred (strtol on a
-  ;;;   32-bit long), not measured; it used to return an integer no
-  ;;;   AutoLISP operation could print.
+  ;; AutoCAD 2022 saturates at 2147483647, below zero at its opposite,
+  ;; -2147483647 (probe-marked-questions.lsp, 2026-12-25).
   (let ((value (parse-autolisp-integer
                 (autolisp-string-value (require-string string "ATOI")))))
     (if (= 64 (%integer-bits))
         (max +int64-min+ (min +int64-max+ value))
-        (max (- (ash 1 31)) (min (1- (ash 1 31)) value)))))
+        (max (- 1 (ash 1 31)) (min (1- (ash 1 31)) value)))))
 
 (defun %atof-hex-float (text)
   "The value of TEXT's leading C99 hexadecimal-floating constant, as C strtod
@@ -6025,19 +6025,12 @@ sr-probe.lsp section A, 2026-12-14)."
   ;;
   ;; Returns a NEW list holding LST's strings in ascending order,
   ;; leaving LST itself unmodified (VL-SORT-style copy-then-sort).
-  ;; Ordering is case-sensitive and ordinal on the character codes
-  ;; (CL STRING<): among ASCII, digits < upper-case < lower-case, and
-  ;; code points above 127 (accented / non-ASCII letters) sort AFTER
-  ;; the whole ASCII range. This mirrors AutoCAD Express Tools, whose
-  ;; sort is a byte-ordinal comparison over the active ANSI code page —
-  ;; CP-1252 places the Latin-1 accented letters at 0xC0-0xFF, i.e.
-  ;; after A-Z / a-z — matching the code-point order used here for the
-  ;; Latin-1 block. See the acad_strlsort category page cited in the
-  ;; spec function entry (§ Function Entry: ACAD_STRLSORT). Duplicate
-  ;; strings are preserved: the vendor does not de-duplicate.
-  ;;
-  ;; SPEC-UNCERTAIN: exact non-ASCII collation and memory-exhaustion
-  ;; parity remain unprobed; see deferred-spec-research.issue, ACAD_STRLSORT.
+  ;; The order is that of the language, not of the character codes: see
+  ;; %COLLATION-KEY. AutoCAD 2022 fr_FR, BricsCAD V25 fr_FR and V27 en_US /
+  ;; fr_FR give the same (probe-marked-questions.lsp, 2026-12-25; sr-probe.lsp
+  ;; section C, 2026-12-14). Until 2.6.178 the dialects other than BricsCAD's
+  ;; went by the codes, which was a supposition. Duplicate strings are
+  ;; preserved: the vendor does not de-duplicate.
   ;;
   ;; Edge cases collapse to the vendor's documented failure mode of
   ;; returning nil (rather than raising), so a defensive caller — e.g.
@@ -6050,48 +6043,33 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; and BricsCAD V25 both sort 204 strings with MAXSORT=0 (2026-10-16,
   ;; probe-acad-strlsort-maxsort.lsp). Do not impose a synthetic ceiling.
   ;;
-  ;; Under a BricsCAD dialect the order is BricsCAD's collation (see
-  ;; %BRICSCAD-COLLATION-KEY), measured on V25.2 fr_FR and V27.1 en_US /
-  ;; fr_FR (sr-probe.lsp section C, 2026-12-14). AutoCAD's stays unmeasured.
   (when (and (proper-list-p list)
              list
              (every (lambda (x) (typep x 'autolisp-string)) list))
-    (let ((collated (mapcar #'cdr
-                            (stable-sort (mapcar (lambda (s)
-                                                   (cons (%bricscad-collation-key
-                                                          (autolisp-string-value s))
-                                                         s))
-                                                 list)
-                                         #'%bricscad-collation-key< :key #'car)))
-          (by-code (stable-sort (copy-list list) #'string< :key #'autolisp-string-value)))
-      (unless (every #'string= (mapcar #'autolisp-string-value collated)
-                     (mapcar #'autolisp-string-value by-code))
-        (%divergence "result-order" "ACAD_STRLSORT" "these strings"
-                     "the order of the character codes" "the alphabetical order of the language"))
-      (if (%bricscad-product-p) collated by-code))))
+    (mapcar #'cdr
+            (stable-sort (mapcar (lambda (s)
+                                   (cons (%collation-key (autolisp-string-value s)) s))
+                                 list)
+                         #'%collation-key< :key #'car))))
 
-(defparameter +bricscad-collation-symbols+
+(defparameter +collation-symbols+
   (concatenate 'string "'-" " !\"#$%&()*,./:;?@[\\]^_`{|}~" "+<=>")
-  "The order BricsCAD's collation gives the ASCII punctuation, before every
-digit and letter. Measured: - space ! . _ ~ in that order, then the euro
-sign (sr-probe.lsp section C, 2026-12-14).")
+  "The order that the products' collation gives the ASCII punctuation, before
+every digit and letter. Measured whole on AutoCAD 2022, BricsCAD V25 and V27
+(probe-marked-questions.lsp, 2026-12-25).")
 
-;;; SPEC-UNCERTAIN: only - space ! . _ ~ and the euro sign were measured among
-;;; the symbols; the rest of +BRICSCAD-COLLATION-SYMBOLS+ is Windows' string
-;;; sort as remembered, and other non-alphanumeric characters follow it by
-;;; code. Accents other than acute, grave, circumflex, diaeresis come after
-;;; those four, by code.
-(defun %bricscad-accent-weight (letter)
-  "The weight of the accented lower-case LETTER's accent in BricsCAD's
-collation."
+;;; Not measured: other characters that are no letters or digits, which follow
+;;; by code, and accents other than those of windows-1252.
+(defun %accent-weight (letter)
+  "The weight of the accented lower-case LETTER's accent in the collation."
   (let ((rank (position-if (lambda (letters) (find letter letters))
                            '("áéíóúý" "àèìòù" "âêîôû" "äëïöüÿ"))))
     (if rank (1+ rank) (+ 10 (char-code letter)))))
 
-(defun %bricscad-collation-key (string)
-  "STRING's sort key under BricsCAD's collation, a list (PRIMARY SECONDARY
+(defun %collation-key (string)
+  "STRING's sort key under the collation of the products, a list (PRIMARY SECONDARY
 TERTIARY LENGTH STRING) compared level by level: PRIMARY the characters'
-weights -- punctuation (+BRICSCAD-COLLATION-SYMBOLS+ order) before digits
+weights -- punctuation (+COLLATION-SYMBOLS+ order) before digits
 before letters, a letter weighing as its unaccented lower-case base, the
 sharp s as ss; SECONDARY the accents, from the LAST letter to the first (ae àe
 aé àé), none before acute, grave, circumflex, diaeresis (e é è ê ë, measured
@@ -6104,6 +6082,10 @@ aB Ab b B ... ß ss ... z Z а ж (BricsCAD V25 / V27 Windows)."
       (loop for c across string
             for lower = (char-downcase c)
             do (cond
+                 ;; the ligatures weigh as two letters, and come after them
+                 ((find lower "æœ")
+                  (emit (+ 3000000 (char-code (if (char= lower #\æ) #\a #\o))) 0 0)
+                  (emit (+ 3000000 (char-code #\e)) 0 (if (upper-case-p c) 3 2)))
                  ((char= lower (code-char 223)) ; sharp s: ss
                   (let ((s-weight (+ 3000000 (char-code #\s))))
                     (emit s-weight 0 0)
@@ -6112,19 +6094,19 @@ aB Ab b B ... ß ss ... z Z а ж (BricsCAD V25 / V27 Windows)."
                   (let* ((base (or (clautolisp.autolisp-reader.internal::%best-fit-base-letter c) c))
                          (base-lower (char-downcase base)))
                     (emit (+ 3000000 (char-code base-lower))
-                          (if (char= base-lower lower) 0 (%bricscad-accent-weight lower))
+                          (if (char= base-lower lower) 0 (%accent-weight lower))
                           (if (upper-case-p c) 1 0))))
                  ((digit-char-p c)
                   (emit (+ 2000000 (digit-char-p c)) 0 0))
                  (t
-                  (let ((position (position c +bricscad-collation-symbols+)))
+                  (let ((position (position c +collation-symbols+)))
                     (emit (+ 1000000 (or position (+ 1000 (char-code c)))) 0 0))))))
     ;; SECONDARY stays in reverse: its last accent weighs most
     (list (nreverse primary) secondary (nreverse tertiary)
           (length string) string)))
 
-(defun %bricscad-collation-key< (a b)
-  "True when the key A sorts before the key B (%BRICSCAD-COLLATION-KEY)."
+(defun %collation-key< (a b)
+  "True when the key A sorts before the key B (%COLLATION-KEY)."
   (flet ((list< (x y)
            ;; lexicographic, a proper prefix first; :equal when the same
            (loop
@@ -6243,10 +6225,14 @@ decimals, ...232 at 15); this rounds the exact value, as BricsCAD."
 
 (defun %past-double-digits-p (n)
   "True when N has more than 16 digits before the point: RTOS then prints it
-in the scientific form in the modes 2 and 3, as AutoCAD and BricsCAD do 1.0e20
-and 12345678901234567890.0 (1234567890123456.7 is still \"1234567890123457\",
-2026-12-22). SPEC-UNCERTAIN between 1.3e15 and 1.2e19: 1e16 is taken."
-  (>= (abs (rational n)) (expt 10 16)))
+in the scientific form in every mode, as AutoCAD 2022, BricsCAD V25 and V27 do
+from 1.0e16 on; 9.0e15 is \"9000000000000000\". AutoCAD counts the digits after
+rounding to 15 of them, so that 9999999999999998.0 is \"1.00E+16\" there
+(probe-marked-questions.lsp, 2026-12-25)."
+  (let ((size (abs (rational n))))
+    (or (>= size (expt 10 16))
+        (and (not (%bricscad-product-dialect-p))
+             (>= size (- (expt 10 16) 5))))))
 
 (defun %format-scientific-real (n p &optional half-even keep-negative-zero)
   "Scientific (mode 1) formatting for RTOS in AutoCAD style: uppercase
@@ -6554,8 +6540,11 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
        (3 (if (%past-double-digits-p n)
               (%format-scientific-real n p (%bricscad-product-dialect-p))
               (%format-engineering-real n p unitmode dimzin)))
-       (4 (%format-architectural-real n p unitmode dimzin))
-       (5 (%format-fractional-real n p unitmode))
+       ((4 5)
+        (cond ((%past-double-digits-p n)
+               (%format-scientific-real n p (%bricscad-product-dialect-p)))
+              ((= m 4) (%format-architectural-real n p unitmode dimzin))
+              (t (%format-fractional-real n p unitmode))))
        (otherwise
         ;; BricsCAD drops the sign of a value that ROUNDS to zero:
         ;; (rtos -0.0001 2 3) is \"0.000\", (rtos -0.4 2 0) \"0\", (rtos (- 0.0)
@@ -10723,7 +10712,7 @@ BricsCAD); always returns nil."
 ;;; its end angle, raised by 2pi when not above it), vertex-index.fraction
 ;;; for a polyline (bulge segments are true arcs). `dist' is arc length from
 ;;; the start; points and vectors are WCS 3D lists; an argument outside the
-;;; curve, or an unsupported entity (ELLIPSE, SPLINE: SPEC-UNCERTAIN), yields
+;;; curve, or an unsupported entity, yields
 ;;; nil. cador-curve-length-and-sampling.issue.
 
 (defun %curve-ename (curve operator-name)
@@ -12616,11 +12605,10 @@ an integer on BricsCAD only (probe-catalogue-gaps-7.lsp)."
 ;;;   - another integer (4) answers NIL; a non-integer code (a string) is a
 ;;;     bad argument; a 2D point gets Z 0, integer coordinates become reals.
 ;;;
-;;; SPEC-UNCERTAIN (not measured): the DCS off the plan view -- taken here as
-;;; origin TARGET, Z along VIEWDIR (both read as WCS) and X / Y the arbitrary
-;;; axes of VIEWDIR turned by -VIEWTWIST; the PSDCS from a paper-space
-;;; viewport; a zero extrusion vector (taken as the WCS); a real code (1.0,
-;;; taken as 1); AutoCAD (Autodesk documents the same spaces).
+;;; The DCS off the plan view has its origin at TARGET, Z along VIEWDIR, X and Y
+;;; the arbitrary axes of VIEWDIR turned by -VIEWTWIST: measured on AutoCAD 2022
+;;; and BricsCAD V27 (probe-marked-questions-2.lsp, 2026-12-25), also with a UCS.
+;;; SPEC-UNCERTAIN: the PSDCS from a paper-space viewport.
 
 (defun %trans-doubles (v)
   (let ((v (mapcar (lambda (c) (coerce c 'double-float)) v)))
@@ -12723,6 +12711,12 @@ that names no space."
     (when (and (or (eq from-frame :unknown) (eq to-frame :unknown))
                (not (and (eq from-frame :unknown) (not (eql from 4)))))
       (%divergence "trans-space" "TRANS" "the number of no coordinate system" "the point" "nil"))
+    ;; between the view and the paper there is no way in the Model tab for
+    ;; AutoCAD 2022 (probe-marked-questions-2.lsp, 2026-12-25)
+    (when (and (member from '(2 3)) (member to '(2 3)) (/= from to)
+               (eql 1 (ignore-errors (host-getvar host "TILEMODE"))))
+      (%divergence "trans-space" "TRANS" "2 and 3 in the Model tab" "nil" "the point")
+      (when (%autocad-dialect-p) (return-from builtin-trans nil)))
     (if (or (keywordp from-frame) (keywordp to-frame))
         ;; An integer that names no space: nil on BricsCAD, the point itself on
         ;; AutoCAD 2022 (catalogue case 276).
@@ -12759,6 +12753,9 @@ that names no space."
      :invalid-list-argument
      "TEXTBOX"
      "TEXTBOX expects an entity definition list, got nil."))
+  (unless (assoc 1 entity-list)
+    (%divergence "only-argument" "TEXTBOX" "a list without a text" "nil" "((0.0 0.0 0.0) (0.0 0.0 0.0))")
+    (when (%autocad-dialect-p) (return-from builtin-textbox nil)))
   (flet ((group (code default)
            (let ((pair (assoc code entity-list)))
              (if (and pair (numberp (cdr pair)))
@@ -12784,19 +12781,11 @@ that names no space."
                                          dialect)))))
       (multiple-value-bind (x0 y0 x1 y1)
           (clautolisp.autolisp-runtime:text-ink-box
-           text (group 40 (default-height)) :width-factor (group 41 1.0d0) :bricscad bricscad)
-        ;; 51, the oblique angle, leans the glyphs: the box's right edge moves
-        ;; by tan(51) x its top -- (textbox '((1 . "ABC") (40 . 1.0) (51 .
-        ;; 0.5))) reaches 3.37280833 instead of 2.81718963, its left edge
-        ;; kept, on BricsCAD V25.2 / V27.1 (tt-probe.lsp, 2026-12-15).
+           text (group 40 (default-height)) :width-factor (group 41 1.0d0)
+                                           :oblique (group 51 0d0) :bricscad bricscad
+                                           :ignore-leading-spaces (not bricscad))
         ;; Justification (72 / 73), rotation (50) and the insertion point
-        ;; (10 / 11) leave the box alone there.
-        ;;; SPEC-UNCERTAIN: a negative oblique angle (taken as moving the
-        ;;;   left edge) and AutoCAD.
-        (let ((slant (* (tan (group 51 0d0)) (max y1 0d0))))
-          (if (plusp slant)
-              (incf x1 slant)
-              (incf x0 slant)))
+        ;; (10 / 11) leave the box alone.
         (list (list x0 y0 0.0d0)
               (list x1 y1 0.0d0))))))
 
@@ -12980,15 +12969,9 @@ the element at position N or NIL if shorter."
                       (list val)))))))))
 
 (defun builtin-vle-subst-nth (lst idx val)
-  ;; (vle-subst-nth lst idx val) — replace item at IDX. Per spec,
-  ;; the description matches VLE-PUT-NTH almost verbatim but
-  ;; doesn't pin down the out-of-range behaviour. We take the
-  ;; conservative interpretation: return lst unchanged when IDX
-  ;; is out of range (no padding, no error).
-  ;;
-  ;;; SPEC-UNCERTAIN: out-of-range IDX in VLE-SUBST-NTH (pad like
-  ;;;   VLE-PUT-NTH, or leave unchanged, or signal?). Probe queued
-  ;;;   in deferred-spec-research.issue.
+  ;; (vle-subst-nth lst idx val) — replace item at IDX. An IDX out of
+  ;; range gives LST unchanged, without padding or error, as on BricsCAD
+  ;; V25 / V27 (probe-marked-questions.lsp, 2026-12-25).
   (require-proper-list lst "VLE-SUBST-NTH")
   (let ((i (require-int32 idx "VLE-SUBST-NTH")))
     (cond
@@ -13604,13 +13587,8 @@ when the input is zero-length under TOL."
 
 (defun builtin-vle-string-replace (new-str old-str in-string)
   ;; (vle-string-replace newStr oldStr inString) — replace EVERY
-  ;; occurrence of OLD-STR with NEW-STR in IN-STRING.
-  ;;
-  ;;; SPEC-UNCERTAIN: replace-first vs replace-all. The Bricsys
-  ;;;   description ("new string replacing oldStr") doesn't pin
-  ;;;   it down; we chose replace-all because that matches the
-  ;;;   common idiom and the function isn't named "replace-first".
-  ;;;   Probe queued in deferred-spec-research.issue.
+  ;; occurrence of OLD-STR with NEW-STR in IN-STRING, as BricsCAD V25 / V27
+  ;; do (probe-marked-questions.lsp, 2026-12-25).
   (let ((needle (autolisp-string-value (require-string old-str "VLE-STRING-REPLACE")))
         (rep    (autolisp-string-value (require-string new-str "VLE-STRING-REPLACE")))
         (hay    (autolisp-string-value (require-string in-string "VLE-STRING-REPLACE"))))
@@ -13635,11 +13613,8 @@ when the input is zero-length under TOL."
 (defun builtin-vle-string-split (keys string)
   ;; (vle-string-split keys string) — tokenise STRING on any of
   ;; the characters in KEYS. Empty tokens between consecutive
-  ;; delimiters are kept (matches the BricsCAD reference output).
-  ;;
-  ;;; SPEC-UNCERTAIN: empty-token handling between adjacent
-  ;;;   delimiters. We keep them; BricsCAD might collapse them.
-  ;;;   Probe queued in deferred-spec-research.issue.
+  ;; delimiters are kept, as on BricsCAD V25 / V27
+  ;; (probe-marked-questions.lsp, 2026-12-25).
   (let ((k (autolisp-string-value (require-string keys "VLE-STRING-SPLIT")))
         (s (autolisp-string-value (require-string string "VLE-STRING-SPLIT"))))
     (let ((result '())
@@ -14313,12 +14288,9 @@ on)."
   ;; the REPL, so we accept the flag and return T (success)
   ;; without rewiring the handler.
   ;;
-  ;;; SPEC-UNCERTAIN: behaviour when called mid-loop. We accept
-  ;;;   the flag silently; AutoCAD may install/remove the
-  ;;;   handler atomically. Probe queued in
-  ;;;   deferred-spec-research.issue § VL-ENABLE-USER-CANCEL.
-  (declare (ignore flag))
-  (autolisp-true))
+  ;; BricsCAD V25 and V27 return the flag (probe-marked-questions.lsp,
+  ;; 2026-12-25); AutoCAD 2022 has no such function.
+  (if (autolisp-true-p flag) (autolisp-true) nil))
 
 (defun builtin-layoutlist ()
   "(layoutlist) -- the drawing's PAPER-SPACE layout names; \"Model\" is never
@@ -15182,8 +15154,8 @@ unknown name, as on BricsCAD."
 ;;;     origin its centre, X and Y its OCS axes.
 ;;;
 ;;; They share the previous-UCS stack, *UCS-PREVIOUS-STACKS*, with the command
-;;; UCS (cador/source/command-ucs.lisp). SPEC-UNCERTAIN (not measured): the other entity kinds
-;;; (origin the group-10 point, X and Y the OCS axes turned by group 50) and
+;;; UCS (cador/source/command-ucs.lisp), whose Object option gives the axes of the other
+;;; entity kinds. SPEC-UNCERTAIN (not measured):
 ;;; VL-UCS-VIEW off the top view (X and Y the arbitrary axes of VIEWDIR, the
 ;;; origin kept).
 

@@ -1178,7 +1178,8 @@ accept the real."
  "BricsCAD V25 / V27 return the only argument of +, *, /, MAX, MIN and STRCAT without
 looking at its type: (+ nil) is nil, (strcat 1) is 1. AutoCAD 2022 signals. (- nil)
 is an error on both. (boole 0 5) is 0 on BricsCAD, 5 on AutoCAD, 0 being the operator
-whose value is always 0. The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+whose value is always 0. (logand) is 0 on AutoCAD, -1 on BricsCAD; TEXTBOX of a list
+without a text is nil on AutoCAD, an empty box on BricsCAD. The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
  :rationale
  "(apply '+ l) and (apply 'strcat l) with a list of one wrong element do not
 stop on BricsCAD; the wrong value goes on."
@@ -1678,7 +1679,8 @@ V27 it sets -1, and \"ByBlock\" -2. The AutoCAD dialects signal, the others take
  :dialects
  "(trans p 0 99) is the point on AutoCAD 2022, nil on BricsCAD V25 / V27. For an erased
 entity AutoCAD answers nil and BricsCAD the point; for the vector (0 0 0), (0.0 0.0 0.0)
-and the point. Each product's dialects do as it does; clautolisp and lax give the point."
+and the point. (trans p 2 3) in the Model tab is nil on AutoCAD, the point on BricsCAD.
+Each product's dialects do as it does; clautolisp and lax give the point."
  :rationale
  "A wrong coordinate system is silent, and differently, on both."
  :references
@@ -1736,11 +1738,10 @@ BricsCAD V25 / V26. The BricsCAD dialects give \"\", the others nil. A warning u
  :example ": [result-order] in C:DEMO: LAYOUTLIST given nothing: the layouts in the order of their names on AutoCAD, in the order of their tabs on BricsCAD"
  :strict :warn
  :dialects
- "ACAD_STRLSORT sorts by character codes on AutoCAD, as the language does on BricsCAD V25
-/ V27; LAYOUTLIST gives the names sorted on AutoCAD 2022, in the order of the tabs on
+ "LAYOUTLIST gives the names sorted on AutoCAD 2022, in the order of the tabs on
 BricsCAD; (ssget \"_X\") puts the entities of model space first on BricsCAD. The BricsCAD
-dialects do as BricsCAD; clautolisp and lax sort as AutoCAD and give the layouts in
-the order of the tabs. Reported when the two orders differ. A warning under --strict too:
+dialects do as BricsCAD; clautolisp and lax give the layouts in the order of the tabs.
+Reported when the two orders differ. A warning under --strict too:
 it depends on the data."
  :rationale
  "Code that takes the first or the last element works with another one."

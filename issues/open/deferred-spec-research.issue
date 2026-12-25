@@ -107,10 +107,13 @@ en_US Windows (identical results); clautolisp 2.4.105 follows them:
     210 is (1 0 0) gives (2.0 3.0 1.0) to it and (3.0 1.0 2.0) from it.
     An integer naming no space (4) answers NIL; a string is a bad argument.
 
-  STILL OPEN: the DCS off the plan view (VIEWDIR / TARGET / VIEWTWIST in
-  WCS or UCS? the twist's sign), the PSDCS from a paper-space viewport, a
-  zero extrusion vector, a real designator (1.0), and AutoCAD. The UCS
-  command itself: deferred-ucs-command (done in 2.6.99).
+  ANSWERED 2026-12-23 and 2026-12-25 (probe-marked-questions.lsp and -2.lsp,
+  AutoCAD 2022, V25, V27): the DCS off the plan view is read in the WCS, as
+  in clautolisp; a zero vector and a real designator are in the spec; there is
+  no PSDCS in AutoCAD's Model tab, (trans p 2 3) is nil (clautolisp 2.6.179).
+
+  STILL OPEN: the PSDCS from a paper-space viewport; where BricsCAD V27's PLAN
+  puts TARGET (it depends on the view on the screen, not followed).
 
 == TEXTBOX (M2) ==
 
@@ -127,8 +130,12 @@ tt-probe.lsp on BricsCAD V25.2 / V27.1.07):
   * No 1 group: a zero box; no 40 group: TEXTSIZE (error catalogue case
     282); (textbox nil) is an error.
 
-  STILL OPEN: a negative oblique angle, AutoCAD's oblique rule, other
-  styles / fonts (BricsCAD's metric template's Standard style is
+  ANSWERED 2026-12-25 (probe-marked-questions-3.lsp; clautolisp 2.6.179): a
+  negative oblique angle and AutoCAD's rule; spaces before the first letter
+  count for nothing on AutoCAD. The widths of the table are whole 1466ths of
+  the height: the digits are the products' own now.
+
+  STILL OPEN: other styles / fonts (BricsCAD's metric template's Standard style is
   arial.ttf, clautolisp measures txt's metrics).
 
 == Entity COM properties and the block walk (vla-entity-property-bridge) ==
@@ -171,6 +178,10 @@ showed clautolisp WRONG; fixed in clautolisp 2.2.154 (MR !376).
     (clautolisp measures them as "n").
 
 == QNEWTEMPLATE — does AutoCAD document it? (pjb to confirm) ==
+
+ANSWERED 2026-12-25: (getvar "QNEWTEMPLATE") is nil on AutoCAD 2022, BricsCAD
+V25 and V27: there is no such variable (it is a setting of the profile).
+TEMPLATEPATH is nil on AutoCAD. Nothing to add; kept for the record.
 
 Opened 2026-09-26 while giving clautolisp a template for new drawings
 (dwg-round-trip-loses-entities). pjb: "il doit y avoir une sysvar pour
@@ -217,8 +228,12 @@ mechanism. The question is the vendor NAME.
   parameter along the line, not "farther from the start first" (they
   differ when the line starts inside or beyond the circle).
 
-  Still extrapolated: the same cases on AutoCAD (the probe ran on BricsCAD
-  only); AutoCAD keeps "farther from the start first".
+  ANSWERED 2026-12-25 (probe-marked-questions-3.lsp, AutoCAD 2022, V25 and
+  V27; clautolisp 2.6.179): one rule for both products, for lines, rays,
+  xlines and straight pieces with circles, arcs and ellipses: the point farther
+  along the line first when the centre is on the line or on its left, else the
+  nearer one; a clockwise arc gives them the other way round. Of two circles,
+  an arc whose normal is -Z as the first one turns the order too.
 
 == Future entries ==
 
@@ -227,7 +242,30 @@ section here and list the specific questions. Group questions per
 function; keep the same wording style (one paragraph per
 uncertainty).
 
+== Undo steps (clautolisp 2.6.179) ==
+
+  Groups do not nest: a second Begin ends the open one, on AutoCAD 2022, V25
+  and V27 (probe-marked-questions-2.lsp and -3.lsp). Implemented. Not followed:
+  AutoCAD keeps empty steps, so a U may change nothing after two Begins; and
+  its first step keeps what a program made before it.
+
+== UCS Object (clautolisp 2.6.179) ==
+
+  SOLID, TRACE, 3DFACE and MTEXT follow the products. Not followed: on AutoCAD
+  a LWPOLYLINE given by its bare name has its X axis toward the last vertex
+  (no pick point there); clautolisp takes the first piece, as BricsCAD does.
+
 == Resolved ==
+
+  * The numbers and variables of probe-marked-questions.lsp (2026-12-25,
+    AutoCAD 2022, V25, V27), in clautolisp 2.6.179: (rem) is 0 and (rem x) x;
+    (logand) is 0, -1 on BricsCAD; ATOI stops at -2147483647 on AutoCAD; RTOS
+    in modes 4 and 5 gives an exponent from 1e16 on; the VLE functions
+    SUBST-NTH, STRING-REPLACE and STRING-SPLIT as they were; ERRNO after a
+    caught error as it was; VL-ENABLE-USER-CANCEL returns its argument;
+    VL-FILE-SYSTIME ends in 0 on BricsCAD, in real milliseconds on AutoCAD
+    (0 in clautolisp). The ranges of the integer variables saved in the
+    drawing: probe-integer-variables.lsp.
 
   * MEM: resolved 2026-12-14. Autodesk documents that (mem) returns nil,
     the statistics going to the command line, and BricsCAD V25.2 / V27.1
@@ -261,9 +299,10 @@ MAXSORT independence is resolved on AutoCAD 2022 and BricsCAD V25 Windows
 BricsCAD's ordering MEASURED 2026-12-14 (sr-probe.lsp section C, V25.2
 fr_FR and V27.1 en_US / fr_FR Windows, locale-independent): a three-level
 collation, implemented under the BricsCAD dialects in clautolisp 2.4.96.
-Still probe AutoCAD's ordering of punctuation, case, accented and
-non-Latin strings under each LISPSYS/encoding combination, the rest of
-BricsCAD's punctuation order, and whether vendor memory failures return
+AutoCAD 2022 MEASURED 2026-12-25 (probe-marked-questions.lsp): the full program
+gives the same order, its core console sorts by character code (both at LISPSYS
+0). clautolisp sorts by the collation under every dialect since 2.6.179.
+Still probe non-Latin strings, the rest of the punctuation order, and whether vendor memory failures return
 nil or signal. No deliberate native OOM
 experiment is needed for the MAXSORT regression.
 
