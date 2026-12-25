@@ -47,18 +47,22 @@
 (defmethod clautolisp.autolisp-host:host-annotation-scales ((host cador))
   (mapcar #'car (%annotation-scales host)))
 
-(defmethod clautolisp.autolisp-host:host-add-annotation-scale ((host cador) name paper drawing)
+(defun %add-annotation-scale (host name paper drawing key)
+  "Add the scale NAME unless it is there; the function KEY makes its key from those of ACAD_SCALELIST. True."
   (let ((dictionary (%named-object-handle host "ACAD_SCALELIST")))
     (when dictionary
       (unless (assoc name (%annotation-scales host) :test #'string-equal)
-        (let ((keys (mapcar #'car (%dictionary-entries host dictionary))))
-          (%add-dictionary-object host dictionary
-                                  (loop for number from 1 for key = (format nil "*A~D" number)
-                                        unless (member key keys :test #'string-equal) return key)
-                                  (list (cons 0 "SCALE") (cons 330 dictionary) (cons 100 "AcDbScale") (cons 70 0)
-                                        (cons 300 name) (cons 140 (float paper 1d0)) (cons 141 (float drawing 1d0))
-                                        (cons 290 0)))))
+        (%add-dictionary-object host dictionary (funcall key (mapcar #'car (%dictionary-entries host dictionary)))
+                                (list (cons 0 "SCALE") (cons 330 dictionary) (cons 100 "AcDbScale") (cons 70 0)
+                                      (cons 300 name) (cons 140 (float paper 1d0)) (cons 141 (float drawing 1d0))
+                                      (cons 290 0))))
       t)))
+
+(defmethod clautolisp.autolisp-host:host-add-annotation-scale ((host cador) name paper drawing)
+  (%add-annotation-scale host name paper drawing
+                         (lambda (keys)
+                           (loop for number from 1 for key = (format nil "*A~D" number)
+                                 unless (member key keys :test #'string-equal) return key))))
 
 (defmethod clautolisp.autolisp-host:host-remove-annotation-scale ((host cador) name)
   (let ((handle (cdr (assoc name (%annotation-scales host) :test #'string-equal))))

@@ -330,6 +330,7 @@
    (:file "cador/source/command-hide-export")
    (:file "cador/source/command-text-cloud")
    (:file "cador/source/command-spacing-similar")
+   (:file "cador/source/command-names-scales")
    (:file "cador/source/area-around")
    (:file "cador/source/subentities")
    (:file "cador/source/selection-methods")

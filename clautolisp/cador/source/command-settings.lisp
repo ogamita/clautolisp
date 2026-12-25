@@ -347,7 +347,7 @@ upside down and, for a font of shapes, vertical. RETURN keeps what an existing s
 (define-cador-command "GRID" '%cmd-grid)
 (define-cador-command "ORTHO" '%cmd-ortho)
 (define-cador-command '("OSNAP" "-OSNAP") '%cmd-osnap)
-(define-cador-command '("REGEN" "REGENALL" "REDRAW" "REDRAWALL" "GRAPHSCR" "TEXTSCR" "DIMREGEN") '%cmd-nothing)
+(define-cador-command '("REGEN" "REGENALL" "REDRAW" "REDRAWALL" "GRAPHSCR" "TEXTSCR") '%cmd-nothing)
 (define-cador-command '("RENAME" "-RENAME") '%cmd-rename)
 (define-cador-command '("PURGE" "-PURGE") '%cmd-purge)
 (define-cador-command '("STYLE" "-STYLE") '%cmd-style)

@@ -253,6 +253,8 @@ references among them, in which it does not look."
   (%forget-reference-database host name)
   (let ((drawing (cador-active-drawing host)) (prefix (concatenate 'string name "|")))
     (multiple-value-bind (blocks references) (%blocks-in-reference host name)
+      ;; one that -XBIND gave to the drawing stays
+      (setf blocks (remove-if-not (lambda (block) (find #\| block)) blocks))
       (clautolisp.drawing:do-entities (entity drawing)
         (when (member (entity-handle-block entity) (cons name blocks) :test #'equalp)
           (setf (entity-handle-deleted-p entity) t)))

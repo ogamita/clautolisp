@@ -54,6 +54,11 @@ tables so tblsearch / tblnext have a sensible baseline."
     ((:style "Standard") (70 . 0) (40 . 0.0d0) (41 . 1.0d0) (50 . 0.0d0) (71 . 0)
      (42 . 0.2d0) (3 . "txt") (4 . ""))
     ((:dimstyle "Standard") (70 . 0))
+    ;; what differs from the defaults of a DXF file, as AutoCAD 2022 and BricsCAD V26 write it
+    ;; (drawing/tests/fixtures/vendor-dxf); the entry 340, its text style, is not here
+    ((:dimstyle "ISO-25") (70 . 0) (41 . 2.5d0) (42 . 0.625d0) (43 . 3.75d0) (44 . 1.25d0) (73 . 0) (74 . 0) (77 . 1)
+     (78 . 8) (140 . 2.5d0) (141 . 2.5d0) (143 . 0.03937007874016d0) (147 . 0.625d0) (171 . 3) (172 . 1) (271 . 2)
+     (272 . 2) (274 . 3) (278 . 44) (283 . 0) (284 . 8))
     ((:vport "*Active") (70 . 0))
     ((:appid "ACAD") (70 . 0)))
   "The groups of the default symbol-table records, beyond their type and name.")
