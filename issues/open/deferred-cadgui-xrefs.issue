@@ -109,15 +109,30 @@ group-70 resolved-bit and the exact reserved set are a =;;; SPEC-UNCERTAIN:= fol
 deferred-spec-research. No autolisp-spec change (the namespacing matches the vendor -- it is
 conformance, not a deviation).
 
+* Progress -- per-symbol XBIND (clautolisp 2.5.280, 2026-12-25)
+
+=command-xref.lisp=: the =-XBIND= / =XBIND= command (=%cmd-xbind=) binds a named dependent
+Layer / Linetype / Style of a loaded xref. =%xref-bind-symbol= renames the dependent record
+=xrefname|symbol= to its bound spelling =xrefname$N$symbol= (=%xref-bound-name=, the lowest
+free =N=), clears the externally-dependent bit (group-70 bit 16), and =%xref-rewrite-symbol-
+references= rewrites every entity reference (groups 8 / 6 / 7) across the active drawing. The
+command reads (symbol-type keyword, name) pairs until RETURN. One cador test
+(command-xbind-binds-a-dependent-layer): after =-XBIND LAyer xrefname|WALLS= the bound record
+exists with bit 16 cleared, the dependent name is gone, and the member reference is rewritten.
+cador 116507 pass, 0 fail. RELEASE_NOTES + autolisp-spec (-XBIND Command Entry Availability /
+*** clautolisp, and the -XREF *** clautolisp note; spec 0.14.56) updated.
+
 * Remaining (keeps this issue open)
 
-- The =-XBIND= / =XBIND= command: binding individual named dependent symbols
-  (=xrefname|symbolname= -> =xrefname$0$symbolname=). Now UNBLOCKED by the namespacing
-  above; =-XREF Bind= already binds the whole xref.
+- =XBIND= Block (nested block names, group 2), Dimstyle (group 3), and the =*= bind-all
+  option -- the 2.5.280 command binds Layer / Linetype / Style only.
+- Whole-xref =-XREF Bind= does not yet rename its dependent symbols (=xrefname|symbol= ->
+  =xrefname$N$symbol=) the way per-symbol XBIND does; it leaves them under the dependent
+  name.
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
 - Dimstyle (group 3, dimensions only) and nested-block (group 2) dependent-symbol
-  namespacing -- the 2.5.279 increment namespaces layers / linetypes / text styles
+  namespacing at XATTACH -- the 2.5.279 splice namespaces layers / linetypes / text styles
   (the symbols an ordinary entity references); dimstyles and nested block names are
   still spliced straight.
 - Overlay-vs-attach nesting semantics (an overlay is not carried when its host is itself

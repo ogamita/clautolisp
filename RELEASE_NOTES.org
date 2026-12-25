@@ -482,6 +482,14 @@ refactors with no user-visible effect do not require an entry.
   =Continuous= linetypes, the =Standard= style) stay shared. This matches
   AutoCAD / BricsCAD and is the groundwork for per-symbol =XBIND=. Part of
   Phase 3 (2D parity) of the cadgui release-3.0 epic.
+- *XBIND / -XBIND: bind individual dependent xref symbols* (2.5.280). The new
+  =-XBIND= command binds a named dependent Layer / Linetype / Style of a loaded
+  xref into the drawing: =xrefname|symbol= is renamed =xrefname$N$symbol= (the
+  lowest free =N=), its externally-dependent flag cleared, and every reference
+  rewritten -- so the symbol becomes an ordinary, permanent host symbol. Block,
+  Dimstyle and the =*= bind-all option are not yet implemented. See autolisp-spec
+  -XBIND Command Entry. Part of Phase 3 (2D parity) of the cadgui release-3.0
+  epic.
 - *CLAL-DEFINE-COMMAND-ALIAS: define one keyboard alias at run time* (2.5.234). The new
   =(clal-define-command-alias alias command)= extension adds (or case-insensitively
   replaces) a single keyboard command alias in the session, completing the PGP story

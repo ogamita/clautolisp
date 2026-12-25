@@ -3348,6 +3348,35 @@ on the default layer 0, for the dependent-symbol namespacing test."
         (is (null (clautolisp.cador::cador-find-table-record
                    mock :layer (clautolisp.cador::%xref-dependent-name name "0"))))))))
 
+(test command-xbind-binds-a-dependent-layer
+  ;; -XBIND LAyer xrefname|WALLS binds the dependent layer into the drawing: the record is
+  ;; renamed xrefname$0$WALLS with the externally-dependent bit (70 bit 16) cleared, the old
+  ;; dependent name is gone, and the member that referenced it is rewritten.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-layer p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep (clautolisp.cador::%xref-dependent-name name "WALLS"))
+             (bound (format nil "~A$0$WALLS" name))
+             (drawing (clautolisp.cador::cador-active-drawing mock)))
+        ;; precondition: the dependent record exists before the bind
+        (is (not (null (clautolisp.cador::cador-find-table-record mock :layer dep))))
+        (clautolisp.autolisp-host:host-command mock (list "._-xbind" "_LAyer" dep ""))
+        ;; the bound record exists, the dependent one is gone
+        (let ((rec (clautolisp.cador::cador-find-table-record mock :layer bound)))
+          (is (not (null rec)))
+          (is (null (clautolisp.cador::cador-find-table-record mock :layer dep)))
+          ;; the externally-dependent bit (70 bit 16) is cleared on the bound record
+          (let ((flags (cdr (assoc 70 (clautolisp.drawing:table-record-dxf rec) :test #'eql))))
+            (is (or (null flags) (not (logtest (truncate flags) 16))))))
+        ;; the member that was on xrefname|WALLS now references the bound name
+        (let ((layers (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 8))
+                              (clautolisp.drawing:block-entities drawing name))))
+          (is (member bound layers :test #'string-equal))
+          (is (not (member dep layers :test #'string-equal))))))))
+
 (defun %ct-xref-member-count (mock name)
   "The number of (non-deleted) member entities of xref block NAME in MOCK."
   (length (clautolisp.drawing:block-entities

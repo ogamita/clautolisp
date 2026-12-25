@@ -14,10 +14,12 @@
 ;;;; block. Done (clautolisp 2.5.279): dependent-symbol namespacing -- a splice carries the
 ;;;; xref's layers / linetypes / text styles into the host tables as xrefname|symbol
 ;;;; (%xref-namespace-entity-data) rather than merging them, with the reserved symbols
-;;;; (layer 0, BYLAYER / BYBLOCK / Continuous, Standard) shared. Deferred (see the issue):
-;;;; XCLIP, XOPEN, the -XBIND / XBIND per-symbol binding (now unblocked by the namespacing),
-;;;; dimstyle (group 3) and nested-block (group 2) namespacing, and overlay-vs-attach
-;;;; nesting semantics. cador has no UCS, so the splice is in world coordinates.
+;;;; (layer 0, BYLAYER / BYBLOCK / Continuous, Standard) shared. Done (clautolisp 2.5.280):
+;;;; -XBIND / XBIND -- bind an individual dependent layer / linetype / text style
+;;;; (xrefname|symbol -> xrefname$N$symbol, clear bit 16, rewrite references). Deferred (see
+;;;; the issue): XCLIP, XOPEN, binding Block (group 2) and Dimstyle (group 3), the whole-xref
+;;;; -XREF Bind renaming its dependent symbols too, and overlay-vs-attach nesting semantics.
+;;;; cador has no UCS, so the splice is in world coordinates.
 
 (defun %xref-block-name (path)
   "The xref block name for external drawing PATH: its file name without directory or
@@ -224,6 +226,89 @@ already live in the host tables.)"
           (clautolisp.drawing:add-block drawing name (unbind header)))))
     t))
 
+;;; --- per-symbol binding (-XBIND / XBIND) ------------------------------------
+;;;
+;;; XBIND makes an individual dependent symbol of a loaded xref a permanent local
+;;; symbol: xrefname|symbol becomes xrefname$N$symbol (the lowest free N), the
+;;; externally-dependent bit is cleared, and every entity reference is rewritten.
+;;; -XREF Bind binds the WHOLE xref; this binds one named symbol at a time.
+
+(defparameter *xbind-symbol-kinds*
+  ;; -XBIND symbol-type keyword (two spellings) -> table kind + the entity group
+  ;; codes that reference it. Block (nested block names, group 2) and Dimstyle
+  ;; (group 3) are not supported yet -- only the kinds the splice namespaces.
+  '(("la" "layer" :layer (8))
+    ("lt" "ltype" :ltype (6))
+    ("s"  "style" :style (7))))
+
+(defun %xref-bound-name (host kind dep-name)
+  "The bound spelling of a dependent symbol DEP-NAME (xrefname|symbol): xrefname$N$symbol
+with the lowest N>=0 for which no KIND record already exists in HOST. NIL when DEP-NAME
+carries no '|' (so is not a dependent name)."
+  (let ((bar (position #\| dep-name)))
+    (when bar
+      (let ((xref (subseq dep-name 0 bar))
+            (sym (subseq dep-name (1+ bar))))
+        (loop for n from 0
+              for cand = (format nil "~A$~D$~A" xref n sym)
+              unless (cador-find-table-record host kind cand)
+                return cand)))))
+
+(defun %xref-rewrite-symbol-references (host codes old new)
+  "Rewrite every entity in HOST's active drawing whose group in CODES equals OLD
+(case-insensitively) to NEW. Returns the number of references rewritten."
+  (let ((count 0))
+    (clautolisp.drawing:map-entities
+     (lambda (e)
+       (dolist (code codes)
+         (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) code)))
+                              (clautolisp.drawing:entity-handle-data e))))
+           (when (and pair (stringp (cdr pair)) (string-equal (cdr pair) old))
+             (setf (cdr pair) new)
+             (incf count)))))
+     (cador-active-drawing host))
+    count))
+
+(defun %xref-bind-symbol (host kind codes name)
+  "Bind the dependent symbol NAME (xrefname|symbol) of table KIND: rename its record to the
+bound spelling (%xref-bound-name), clear the externally-dependent bit (group-70 bit 16),
+and rewrite every entity reference (groups CODES) to the bound name. Returns the bound
+name, or NIL when NAME is not a loaded dependent record of KIND."
+  (let ((rec (cador-find-table-record host kind name)))
+    (when (and rec (find #\| name))
+      (let ((bound (%xref-bound-name host kind name)))
+        (when bound
+          (let* ((data (symbol-table-record-data rec))
+                 (flags (truncate (%num (or (cdr (assoc 70 data :test #'eql)) 0)))))
+            (setf (symbol-table-record-data rec)
+                  (%xref-set-data-group data 70 (logandc2 flags 16))))
+          (cador-rename-table-record host kind name bound)
+          (%xref-rewrite-symbol-references host codes name bound)
+          bound)))))
+
+(defun %cmd-xbind (host tokens)
+  "-XBIND / XBIND: bind individual dependent symbols of a loaded xref into the drawing.
+Reads (symbol-type keyword, dependent-symbol name) pairs -- type one of LAyer / LType /
+Style, name an xrefname|symbol -- until RETURN, binding each (%xref-bind-symbol). Block and
+Dimstyle binding are not yet supported (see command-xref.lisp header)."
+  (loop
+    (let ((opt (first tokens)))
+      (when (or (null opt) (equal opt ""))
+        (when opt (pop tokens))
+        (return))
+      (let ((spec (find-if (lambda (s) (%command-option-p opt (first s) (second s)))
+                           *xbind-symbol-kinds*)))
+        (if (null spec)
+            (return)                     ; an unrecognised type keyword stops the loop
+            (destructuring-bind (short long kind codes) spec
+              (declare (ignore short long))
+              (pop tokens)
+              (let ((name (%plain-string-token (first tokens))))
+                (when (and name (plusp (length name)))
+                  (pop tokens)
+                  (%xref-bind-symbol host kind codes name))))))))
+  nil)
+
 (defun %xref-attach (host path point xscale yscale rotation overlay-p)
   "Read the external drawing PATH, splice its model space as an xref block and INSERT it
 at 2D POINT with XSCALE / YSCALE and ROTATION (degrees). Returns the block name, or NIL
@@ -349,3 +434,4 @@ implemented (see command-xref.lisp header)."
 
 (define-cador-command "XATTACH" '%cmd-xattach)
 (define-cador-command '("XREF" "-XREF") '%cmd-xref)
+(define-cador-command '("XBIND" "-XBIND") '%cmd-xbind)
