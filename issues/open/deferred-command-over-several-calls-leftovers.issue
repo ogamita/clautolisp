@@ -13,14 +13,15 @@ BricsCAD V25 and V27 were measured on 2026-12-24 (=probes/sunset/probe-command-o
 When the next call goes on with an open command, cador puts the drawing back as it was before the command
 and runs it again with all the input (=command-api.lisp=, "A command over several calls of COMMAND").
 
+Done in 2.6.171 (=probes/sunset/probe-command-over-calls-2.lsp= and =-3.lsp=, equal on the three): what the program changes in the
+drawing between the calls stays, and the command goes on (=drawing/source/changes.lisp=); the entities keep their handles and
+their names; the reactors hear each event once; ERASE, MIRROR, CHPROP and CHANGE wait for their last answer.
+
 Left:
 
-- a program that changes the drawing between the calls (=entmake=, =entmod=, ActiveX): the open command ends
-  here with what it has; the products go on with it. A setvar does not end it.
 - =(command "_.CIRCLE" ...)= while LINE is open: the products give these to LINE, which refuses the name and
   takes the points. Here a name after a dot always starts a new command, on purpose: programs that forget
   the last "" draw what they mean to.
-- each run fires the reactors again, and handles are skipped.
 - TEXT with a point for its height: BricsCAD goes on, cador ends the command.
 - NEW and CLOSEALL do not wait for their answers (SAVE, SAVEAS, QSAVE, OPEN and CLOSE do since 2.6.151, as BricsCAD V26 does:
   =probes/sunset/probe-save-commands.lsp=, to be run on AutoCAD 2022, BricsCAD V25 and V27);

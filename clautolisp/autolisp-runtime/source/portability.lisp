@@ -1361,6 +1361,23 @@ reported in another way, by the notice of cador."
  '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-command.issue")))
 
 (register-dialect-warning
+ :tag "open-command"
+ :title "What a program does while a command is open"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [open-command] in C:DEMO: COMMAND given a current property that is set while PLINE is open: the polyline keeps the former one on AutoCAD, the polyline gets the new one on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "AutoCAD makes the polyline at the first point of PLINE and changes it with each other point. BricsCAD V25 and V27 make another
+one when the command ends, with the current layer, color and so on of that moment; the name that ENTLAST gave before is that of
+an erased entity then. Setting them before the command gives the same on both."
+ :references
+ '(("probe" . "probes/sunset/probe-command-over-calls.lsp") ("probe" . "probes/sunset/probe-command-over-calls-2.lsp")
+   ("probe" . "probes/sunset/probe-command-over-calls-3.lsp")))
+
+(register-dialect-warning
  :tag "group-command"
  :title "A command that makes or copies groups"
  :kind :vendor-divergence

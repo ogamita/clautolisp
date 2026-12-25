@@ -100,6 +100,20 @@ from the cador package before the Phase-17a extraction.")
    ;; Construction.
    #:copy-drawing
    #:restore-drawing
+   ;; What changed between two moments, to be made again.
+   #:mark-drawing
+   #:marked-entity-data
+   #:drawing-changes
+   #:drawing-change
+   #:change-what
+   #:change-key
+   #:change-value
+   #:change-gone
+   #:change-object
+   #:make-change-again
+   #:order-new-entities
+   #:*handle-source*
+   #:*handle-log*
    ;; Handle normalisation.
    #:handle->integer
    #:handle->string

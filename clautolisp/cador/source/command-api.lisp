@@ -88,12 +88,20 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
 ;;; it can with the input so far, as it always did for a call that ends early. When the next call
 ;;; goes on, the drawing is put back as it was before the command, which runs again with the input
 ;;; of all the calls. (COMMAND) and a command name after a dot end it.
+;;;
+;;; For the program it is one command: what is made again has the handles and the names it had,
+;;; what the program changed between the calls (DRAWING-CHANGES) is made again too, the reactors
+;;; hear of each thing once, and U takes everything back since the command began
+;;; (probes/sunset/probe-command-over-calls-2.lsp).
 
 (defconstant +input-end+ :input-end)
 
 (defvar *command-run* nil "The COMMAND-RUN of the running top-level command.")
 (defvar *options-taken* '() "The tokens the running command took as an option, a name or a text.")
 (defvar *continued-tokens* nil "The tokens that go on with an open command, while it runs again.")
+(defvar *run-again* nil "The COMMAND-RUN of the open command that is about to run again.")
+(defvar *settle-own* '() "What %NOTE-PROGRAM-CHANGES gave, for the command that runs again.")
+(defvar *made-again* '() "The entities that a command made again: the reactors know them.")
 
 (defstruct (command-run (:conc-name run-))
   name
@@ -101,7 +109,13 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   drawing
   (snapshot nil)        ; the drawing before it: a COPY-DRAWING
   (undo-entry nil)      ; or the entry of the undo history that holds it
-  (count 0)             ; *DRAWING-MODIFICATION-COUNT* when it started, then when it ended
+  (count 0)             ; *DRAWING-MODIFICATION-COUNT* when it started
+  (mark nil)            ; the drawing when it ended: a DRAWING-MARK
+  (handles '())         ; the handles it gave, in order: (INTEGER . ENTITY-P)
+  (objects '())         ; the entities it made: (INTEGER . ENTITY-HANDLE)
+  (changes '())         ; the changes of the program since it started
+  (variables '())       ; the names of the variables that the program set since
+  (again-p nil)         ; whether it ran before
   (header nil)          ; the variables of the drawing when it ended
   (last-point nil)      ; LASTPOINT, LASTANGLE and CADOR-LAST-POINTS before it, then what it left
   (left-point nil)
@@ -153,36 +167,66 @@ that name; NIL otherwise."
              (clautolisp.drawing:drawing-header-variables drawing))
     values))
 
+(defun %run-stays-open-p (host run)
+  "Whether RUN, which just ended, wants more and can be run again."
+  (and run (run-wants-more run) (run-base run) (eq (run-drawing run) (cador-active-drawing host))))
+
 (defun %close-run (host run)
   "Keep the RUN that just ended as the open command, when it wants more and can be run again."
-  (when (and (run-wants-more run)
-             (or (run-snapshot run) (run-undo-entry run))
-             (eq (run-drawing run) (cador-active-drawing host)))
-    (setf (run-count run) clautolisp.drawing:*drawing-modification-count*
+  (when (%run-stays-open-p host run)
+    (setf (run-mark run) (clautolisp.drawing:mark-drawing (run-drawing run))
           (run-header run) (%header-values (run-drawing run))
           (run-left-point run) (%last-point-state host)
           (cador-open-command host) run)))
 
+(defun run-base (run)
+  "The drawing before RUN."
+  (or (run-snapshot run) (cdr (run-undo-entry run))))
+
 (defun %run-can-go-on-p (host run)
-  "Whether nothing but the open command changed the drawing since it started."
+  "Whether the open command can run again: not after an undo, or in another drawing."
   (and (eq (run-drawing run) (cador-active-drawing host))
-       (eql (run-count run) clautolisp.drawing:*drawing-modification-count*)
        (or (run-snapshot run)
            (eq (run-undo-entry run) (first (funcall 'undo-state-entries (funcall '%undo-state host)))))))
 
+(defun %note-program-changes (run)
+  "Add to RUN, the open command, what the program changed since its last call. (KEY DATA DELETED-P) of each of the
+entities that the command itself made, as they are now."
+  (let* ((drawing (run-drawing run)) (mark (run-mark run)) (before (clautolisp.drawing:drawing-entities (run-base run)))
+         (own '()))
+    (maphash (lambda (name cell)
+               (when (and (run-header run) (drawing-saved-sysvar-p name)
+                          (not (equalp (sysvar-cell-value cell) (gethash name (run-header run)))))
+                 (pushnew name (run-variables run) :test #'string-equal)))
+             (clautolisp.drawing:drawing-header-variables drawing))
+    (when mark
+      (flet ((own-p (key)
+               (and (nth-value 2 (clautolisp.drawing:marked-entity-data mark key))
+                    (not (nth-value 1 (gethash key before)))
+                    (notany (lambda (change) (and (eq :entity (clautolisp.drawing:change-what change))
+                                                  (equal key (clautolisp.drawing:change-key change))))
+                            (run-changes run)))))
+        (loop for (integer . entity-p) in (run-handles run)
+              for key = (and entity-p (clautolisp.drawing:handle->string integer))
+              for entity = (and key (own-p key) (gethash key (clautolisp.drawing:drawing-entities drawing)))
+              when entity
+                do (push (list key (entity-handle-data entity) (entity-handle-deleted-p entity)) own))
+        (setf (run-changes run)
+              (append (run-changes run)
+                      (remove-if (lambda (change) (and (eq :entity (clautolisp.drawing:change-what change))
+                                                       (own-p (clautolisp.drawing:change-key change))))
+                                 (clautolisp.drawing:drawing-changes drawing mark))))))
+    (nreverse own)))
+
 (defun %take-run-back (host run)
-  "Put the drawing back as it was before RUN; what the program set since stays."
+  "Put the drawing back as it was before RUN; what the program changed and set since stays."
   (flet ((restored-p (name)
            (and (drawing-saved-sysvar-p name)
-                (or (null (run-header run))
-                    (let ((cell (gethash name (clautolisp.drawing:drawing-header-variables
-                                               (run-drawing run)))))
-                      (or (null cell)
-                          (equalp (sysvar-cell-value cell) (gethash name (run-header run)))))))))
-    (let ((snapshot (or (run-snapshot run) (cdr (run-undo-entry run)))))
-      (when (run-undo-entry run) (funcall '%undo-forget-newest host))
-      (clautolisp.drawing:restore-drawing (run-drawing run) snapshot
-                                          :header-variable-p #'restored-p)))
+                (not (member name (run-variables run) :test #'string-equal)))))
+    (clautolisp.drawing:restore-drawing (run-drawing run) (clautolisp.drawing:copy-drawing (run-base run))
+                                        :header-variable-p #'restored-p)
+    (dolist (change (run-changes run))
+      (clautolisp.drawing:make-change-again (run-drawing run) change)))
   (%put-last-point-state host (run-last-point run))
   (setf (gethash host *ucs-previous-stacks*) (run-previous-ucss run)
         (cador-previous-selection host) (run-previous-selection run)
@@ -198,9 +242,114 @@ that name; NIL otherwise."
   (list (copy-list (%sysvar-value host "LASTPOINT" '(0 0 0))) (%sysvar-value host "LASTANGLE" 0)
         (copy-list (cador-last-points host))))
 
+(defun %same-thing-again-p (mark key dxf)
+  "Whether the entity of the groups DXF is the one that had the handle KEY when MARK was made. A curve can be longer."
+  (let ((data (clautolisp.drawing:marked-entity-data mark key)))
+    (flet ((places (data) (loop for pair in data when (member (car pair) '(10 11)) collect (cdr pair))))
+      (and data
+           (equalp (%data-type-string data) (%data-type-string dxf))
+           (or (member (%data-type-string dxf) '("LINE" "POINT" "INSERT" "TEXT" "CIRCLE") :test-not #'equalp)
+               (equalp (places data) (places dxf)))))))
+
+(defun %handles-again (run)
+  "The *HANDLE-SOURCE* for RUN, which runs again: the handles it gave before, as long as it makes the same things.
+An entity it made keeps its ENTITY-HANDLE."
+  (let ((handles (run-handles run)) (mark (run-mark run)) (objects (run-objects run)))
+    (lambda (dxf)
+      (loop while (and handles (if dxf (not (cdr (first handles))) nil)) do (pop handles))
+      (let ((next (first handles)))
+        (cond ((null next) nil)
+              ((eq :reserved (cdr next)) (car (pop handles)))
+              ((not (eq (and dxf t) (and (cdr next) t))) nil)
+              ((null dxf) (car (pop handles)))
+              ((and mark (%same-thing-again-p mark (clautolisp.drawing:handle->string (car next)) dxf))
+               (pop handles)
+               (let ((object (cdr (assoc (car next) objects))))
+                 (when object (push object *made-again*))
+                 (values (car next) object)))
+              (t (setf handles '()) nil))))))
+
+(defun %settle-own-entities (run own)
+  "Give the entities that RUN made again the properties, and what the program changed of them: OWN, of
+%NOTE-PROGRAM-CHANGES."
+  (let ((drawing (run-drawing run)) (codes (cons 8 (symbol-value '*property-codes*))))
+    (flet ((plain (data) (remove-if (lambda (pair) (member (car pair) codes)) data))
+           (properties (data) (remove-if-not (lambda (pair) (member (car pair) codes)) data)))
+      (loop for (key data deleted-p) in own
+            for entity = (gethash key (clautolisp.drawing:drawing-entities drawing))
+            for before = (clautolisp.drawing:marked-entity-data (run-mark run) key)
+            when (and entity (member entity *made-again*))
+              do (let ((now (entity-handle-data entity)))
+                   (setf (entity-handle-data entity)
+                         (if (equalp (plain now) (plain before))
+                             data
+                             (let ((at (or (position-if (lambda (pair) (member (car pair) codes)) now) 1)))
+                               (append (plain (subseq now 0 at)) (properties data) (plain (nthcdr at now))))))
+                   (when (and deleted-p (not (nth-value 1 (clautolisp.drawing:marked-entity-data (run-mark run) key))))
+                     (setf (entity-handle-deleted-p entity) t)))))
+    (when (loop for change in (run-changes run)
+                thereis (and (eq :entity (clautolisp.drawing:change-what change))
+                             (not (nth-value 1 (gethash (clautolisp.drawing:change-key change)
+                                                        (clautolisp.drawing:drawing-entities (run-base run)))))))
+      (clautolisp.drawing:order-new-entities drawing (run-base run)))))
+
+(defun %note-made (run log)
+  "Keep in RUN the handles of LOG, a *HANDLE-LOG*, and the entities that have them."
+  (let ((entities (clautolisp.drawing:drawing-entities (run-drawing run))))
+    (setf (run-handles run) (reverse (cdr log))
+          (run-objects run)
+          (loop for (integer . entity-p) in (run-handles run)
+                for entity = (and entity-p (gethash (clautolisp.drawing:handle->string integer) entities))
+                when entity collect (cons integer entity)))))
+
+(defun %settle-polyline (host run)
+  "What the products do with the polyline of PLINE while the command is open. On AutoCAD it is there from its first
+point on; on BricsCAD the last call makes another one in its place."
+  (when (string-equal "PLINE" (run-name run))
+    (let* ((drawing (run-drawing run)) (stays (%run-stays-open-p host run))
+           ;; the command can make other objects after it, for a variable that the drawing keeps
+           (key (loop for (integer . entity-p) in (cdr clautolisp.drawing:*handle-log*)
+                      for name = (and entity-p (clautolisp.drawing:handle->string integer))
+                      for entity = (and name (gethash name (clautolisp.drawing:drawing-entities drawing)))
+                      when (and entity (member (%data-type-string (entity-handle-data entity))
+                                               '("LWPOLYLINE" "POLYLINE") :test #'equal))
+                        return name))
+           (old (and key (gethash key (clautolisp.drawing:drawing-entities drawing)))))
+      (cond ((and stays (null key) (not (%bricscad-p)))
+             (push (cons (clautolisp.drawing:allocate-handle drawing) :reserved)
+                   (cdr clautolisp.drawing:*handle-log*)))
+            ((and old (run-again-p run) (not stays) (member old *made-again*))
+             (when (intersection '("CLAYER" "CECOLOR" "CELTYPE" "CELTSCALE" "CELWEIGHT" "CETRANSPARENCY" "THICKNESS")
+                                 (run-variables run) :test #'string-equal)
+               (clautolisp.autolisp-runtime:report-vendor-divergence
+                "open-command" "COMMAND" "a current property that is set while PLINE is open"
+                "the polyline keeps the former one" "the polyline gets the new one"))
+             (when (%bricscad-p)
+               ;; The reactors can still read the old one, as on V25 and V27.
+               (%signal-entity-changed old :erased)
+               (setf (entity-handle-deleted-p old) t)
+               (let ((new (let ((clautolisp.drawing:*handle-source* nil))
+                            (clautolisp.drawing:add-entity drawing (entity-handle-data old)
+                                                           :block (entity-handle-block old)))))
+                 (remhash key (clautolisp.drawing:drawing-entities drawing))
+                 (setf (clautolisp.drawing:drawing-creation-order drawing)
+                       (remove key (clautolisp.drawing:drawing-creation-order drawing) :test #'equal))
+                 (%signal-entity-appended new))))))))
+
+(defun %leave-open-command (host event)
+  "The open command, if there is one, ends, and the reactors hear of the EVENT."
+  (let ((run (shiftf (cador-open-command host) nil)))
+    (when run (%signal-command-event event (run-name run)))
+    run))
+
 (defun %start-run (host name tokens lisp)
   "Record the undo step of the top-level command NAME (undo.lisp). Its COMMAND-RUN, or NIL when it
 cannot stay open."
+  (when *run-again*
+    (let ((run (copy-command-run (shiftf *run-again* nil))))
+      (setf (run-tokens run) tokens (run-wants-more run) nil (run-wants-line run) nil (run-again-p run) t
+            (run-count run) clautolisp.drawing:*drawing-modification-count*)
+      (return-from %start-run run)))
   (let ((before (first (funcall 'undo-state-entries (funcall '%undo-state host)))))
     (funcall 'cador-undo-record-command host name)
     (unless (or lisp (member name *commands-of-one-call* :test #'string-equal)
@@ -231,21 +380,22 @@ cannot stay open."
   "Run the open command RUN again with the tokens NEW after its own. When it takes none of them,
 they are a command of their own when they start with one, and so when it only has no such option;
 otherwise the first of them is refused, and it stays open."
-  (let ((old (run-tokens run))
+  (let ((old (run-tokens run)) (own (%note-program-changes run))
         ;; LASTPOINT when the program set it since: for the next command
         (given (let ((state (%last-point-state host)))
                  (and (not (equal state (run-left-point run))) state))))
-    (%take-run-back host run)
-    (let ((again (catch 'not-continued
-                   (let ((*continued-tokens* new))
-                     (%execute-token-list host (append old new)))
-                   nil)))
-      (when again
-        (%take-run-back host again)
-        (%execute-token-list host old)
+    (labels ((run-again (tokens)
+               (%take-run-back host run)
+               (let ((*run-again* run) (*made-again* '()) (*settle-own* own)
+                     (clautolisp.drawing:*handle-source* (%handles-again run)))
+                 (%execute-token-list host tokens))))
+      (when (catch 'not-continued
+              (let ((*continued-tokens* new)) (run-again (append old new)))
+              nil)
+        (run-again old)
         (when given (%put-last-point-state host given))
         (cond ((or (equal (first new) "") (%known-command-token-p host (first new)))
-               (setf (cador-open-command host) nil)
+               (%leave-open-command host (if (equal (first new) "") :vlr-commandended :vlr-commandcancelled))
                (%execute-token-list host new))
               ;; what it refuses changes nothing
               ((rest new) (%execute-command-tokens host (rest new))))))))
@@ -972,11 +1122,12 @@ SEQEND) deleted."
   (%set-entity-erased entity t))
 
 (defun %cmd-erase (host tokens)
-  "ERASE: object selection, then RETURN."
+  "ERASE: object selection, then RETURN, before which nothing is erased."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (%note-erased-entities host entities)
-    (dolist (entity entities)
-      (%erase-entity-and-run host entity))
+    (unless (funcall '%input-ended-early-p)
+      (%note-erased-entities host entities)
+      (dolist (entity entities)
+        (%erase-entity-and-run host entity)))
     tokens))
 
 (defun %take-displacement (tokens)
@@ -1373,7 +1524,7 @@ to erase it. The Frames form is consumed."
 
 (defun %cmd-mirror (host tokens)
   "MIRROR: object selection, RETURN, two mirror-line points, then the
-Delete-source answer (Yes/No; default No). Clones the selection reflected
+Delete-source answer (Yes/No; RETURN is No). Clones the selection reflected
 across the line, or moves it there when the source is deleted."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (let ((p1 (%command-token-point (first tokens))))
@@ -1382,10 +1533,14 @@ across the line, or moves it there when the source is deleted."
         (let ((p2 (%command-token-point (first tokens))))
           (when p2
             (pop tokens)
+            ;; nothing is made before the answer
+            (when (%note-input-end (first tokens)) (return-from %cmd-mirror tokens))
             (let* ((delete-source
                      (and (%command-option-p (first tokens) "y" "yes")
                           (progn (pop tokens) t))))
-              (when (and (not delete-source) (%command-option-p (first tokens) "n" "no")) (pop tokens))
+              (when (and (not delete-source)
+                         (or (equal (first tokens) "") (%command-option-p (first tokens) "n" "no")))
+                (pop tokens))
               (let ((motion (%reflection p1 (%cross-product (%command-direction '(0 0 1)) (%v- p2 p1)))))
                 (dolist (entity (if delete-source entities (funcall '%hatches-first entities)))
                   (if delete-source
@@ -1804,7 +1959,9 @@ that AutoCAD has and cador has not is no error: the notice says it."
                            (%explicit-command-token-p (string-left-trim "_" (first tokens)))))
                  (%run-can-go-on-p host open))
             (%go-on-with-command host open tokens)
-            (%execute-token-list host tokens))))
+            (progn
+              (when open (%signal-command-event :vlr-commandcancelled (run-name open)))
+              (%execute-token-list host tokens)))))
   nil)
 
 (defun %execute-token-list (host tokens)
@@ -1832,11 +1989,11 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                             (%start-run host name tokens lisp)))
                   (layers (and handler (zerop *cador-command-nesting*) (funcall '%layer-state host))))
              (cond (handler
-                    (%signal-command-event :vlr-commandwillstart name)
+                    (unless (and run (run-again-p run)) (%signal-command-event :vlr-commandwillstart name))
                     (multiple-value-bind (rest ok modified refused-input)
                         (let ((*pending-modified-entities* '())
                               (*command-run* run)
-                              
+                              (clautolisp.drawing:*handle-log* (if run (list :log) clautolisp.drawing:*handle-log*))
                               (*command-copies* '())
                               (*command-erased* '())
                               (*command-clones* '())
@@ -1861,20 +2018,15 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                                 (error (condition)
                                   (%command-notice host "~A failed: ~A" name condition)
                                   (values nil nil)))
+                            (when run
+                              (when (run-again-p run)
+                                (%settle-own-entities run (unless (and (%bricscad-p) (string-equal "PLINE" name))
+                                                            *settle-own*)))
+                              (%settle-polyline host run)
+                              (%note-made run clautolisp.drawing:*handle-log*))
                             (values rest ok *pending-modified-entities*
                                     *command-input-refused*)))
-                      ;; each entity the command changed, once, before it ends
-                      (dolist (entity (reverse modified))
-                        (%signal-entity-modified entity))
-                      (when layers (funcall '%note-layer-state host name layers))
-                      (%signal-command-event (if ok :vlr-commandended :vlr-commandfailed) name)
-                      ;; Cases 392, 397, 399: BricsCAD goes on and returns nil.
-                      (when (and refused-input
-                                 clautolisp.autolisp-runtime:*command-synchronous-p*)
-                        (clautolisp.autolisp-runtime:report-vendor-crash
-                         "COMMAND-S" refused-input :autocad "AutoCAD crashes"))
-                      (unless ok (return))
-                      (when continued
+                      (when (and ok continued)
                         ;; the first command alone goes on
                         (let ((new (shiftf continued nil)))
                           (when (or (and (<= (length new) (length rest))
@@ -1882,6 +2034,18 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                                     (and (%known-command-token-p host (first new))
                                          (not (member (first new) *options-taken*))))
                             (throw 'not-continued run))))
+                      ;; each entity the command changed, once, before it ends
+                      (dolist (entity (reverse modified))
+                        (%signal-entity-modified entity))
+                      (when layers (funcall '%note-layer-state host name layers))
+                      (unless (and ok (%run-stays-open-p host run))
+                        (%signal-command-event (if ok :vlr-commandended :vlr-commandfailed) name))
+                      ;; Cases 392, 397, 399: BricsCAD goes on and returns nil.
+                      (when (and refused-input
+                                 clautolisp.autolisp-runtime:*command-synchronous-p*)
+                        (clautolisp.autolisp-runtime:report-vendor-crash
+                         "COMMAND-S" refused-input :autocad "AutoCAD crashes"))
+                      (unless ok (return))
                       ;; it left what it took unread: it wants more after that
                       (when (and run (run-wants-more run)) (setf rest '()))
                       (when (and run (null rest)) (%close-run host run))

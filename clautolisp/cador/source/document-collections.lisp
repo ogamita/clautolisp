@@ -1154,7 +1154,7 @@ those with a table of properties."
              (unless owner (%automation-error "Automation Error. The object has no name."))
              (%rename-dictionary-entry host owner key (%string-argument value))))
           ((string-equal name "TranslateIDs")
-           (setf (cdr (assoc 280 (entity-handle-data entity))) (if (%com-true-p value) 1 0)))
+           (setf (entity-handle-data entity) (%put-group (entity-handle-data entity) 280 (if (%com-true-p value) 1 0))))
           (t (dolist (handle (%group-handles host (entity-handle-id entity)))
                (host-vlax-put-property host (%handle->vla host handle) name value))))
     nil))

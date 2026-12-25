@@ -215,6 +215,48 @@
         (is (string= "0" (drawing-variable d "CLAYER")))
         (is (eql 3 (drawing-variable d "OSMODE")))))))
 
+;;; --- what changed since a mark ----------------------------------
+
+(test the-changes-since-a-mark-can-be-made-again
+  (let* ((d (make-drawing))
+         (line (add-entity d '((0 . "LINE") (8 . "0"))))
+         (point (add-entity d '((0 . "POINT") (8 . "0"))))
+         (base (copy-drawing d))
+         (mark (mark-drawing d)))
+    (is (null (drawing-changes d mark)))
+    (modify-entity d (entity-handle-id line) '((0 . "LINE") (8 . "CHANGED")))
+    (set-entity-deleted-status d (entity-handle-id point) t)
+    (let* ((circle (add-entity d '((0 . "CIRCLE") (8 . "0"))))
+           (key (entity-handle-id circle))
+           (changes (drawing-changes d mark)))
+      (is (= 3 (length changes)))
+      (is (every (lambda (change) (eq :entity (change-what change))) changes))
+      (restore-drawing d (copy-drawing base))
+      (is (null (find-entity d key :include-deleted t)))
+      (is (equal '(8 . "0") (assoc 8 (entity-dxf line))))
+      (dolist (change changes) (make-change-again d change))
+      (is (eq circle (find-entity d key)))
+      (is (not (entity-handle-deleted-p circle)))
+      (is (equal '(8 . "CHANGED") (assoc 8 (entity-dxf line))))
+      (is (entity-handle-deleted-p point)))))
+
+(test an-entity-made-again-keeps-its-handle
+  (let* ((d (make-drawing))
+         (base (copy-drawing d))
+         (*handle-log* (list :log))
+         (line (add-entity d '((0 . "LINE") (8 . "0"))))
+         (key (entity-handle-id line))
+         (integer (car (first (rest *handle-log*)))))
+    (is (string= key (handle->string integer)))
+    (restore-drawing d (copy-drawing base))
+    (is (entity-handle-deleted-p line))
+    (let ((*handle-source* (lambda (dxf) (when dxf (values integer line)))))
+      (is (eq line (add-entity d '((0 . "LINE") (8 . "1"))))))
+    (is (string= key (entity-handle-id line)))
+    (is (not (entity-handle-deleted-p line)))
+    ;; another one gets a new handle
+    (is (string/= key (entity-handle-id (add-entity d '((0 . "LINE") (8 . "0"))))))))
+
 ;;; --- condition slots ---------------------------------------------
 
 (test drawing-error-carries-context
