@@ -1483,3 +1483,86 @@
 (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))
 (*error* \"stop\")
 (list (if (setq s (ssget \"_X\" '((0 . \"LINE\")))) (sslength s) 0) (list (getvar \"CMDECHO\") (getvar \"OSMODE\")) (equal old *error*) hits)"))))
+
+;;;; The registry, programs and questions, from the descriptions (express-system.lisp)
+
+(defun %express-answers (source &optional (input ""))
+  "What the last form of SOURCE prints, the user typing INPUT, with a registry of its own."
+  (uiop:with-temporary-file (:pathname path :type "sexp")
+    (let ((clautolisp.cador:*cador-registry-path* path)
+          (clautolisp.cador::*cador-registry* nil)
+          (clautolisp.cador::*vl-registry-backend* :unix)
+          (host (clautolisp.cador:make-cador)))
+      (reset-autolisp-symbol-table)
+      (setf (clautolisp.cador:cador-prompt-stream host) (make-string-input-stream input))
+      (let ((value nil))
+        (let ((*standard-output* (make-broadcast-stream)))
+          (setf value (run-autolisp-string
+                       (format nil "(vl-prin1-to-string (progn ~A))" source)
+                       :setup-fn (lambda (context)
+                                   (install-core-into context)
+                                   (setf (clautolisp.autolisp-runtime.internal::runtime-session-host
+                                          (clautolisp.autolisp-runtime:evaluation-context-session context))
+                                         host)))))
+        (autolisp-string-value value)))))
+
+(test acet-reg-functions-read-write-and-delete
+  (is (equal "(T \"v1\" nil T \"dflt\" nil T \"v1\" T nil T nil)"
+             (%express-answers "(setq k \"HKEY_CURRENT_USER\\\\Software\\\\ExTest\" k2 (strcat k \"\\\\Sub\"))
+(list (acet-reg-put k \"n\" \"v1\") (acet-reg-get k \"n\") (acet-reg-get k \"none\")
+ (acet-reg-put k2 nil \"dflt\") (acet-reg-get k2)
+ (acet-reg-del k)
+ (acet-reg-del k2) (acet-reg-get k \"n\")
+ (acet-reg-del k \"n\") (acet-reg-get k \"n\")
+ (progn (acet-reg-put k \"m\" \"w\") (acet-reg-del k)) (acet-reg-get k \"m\"))")))
+  (is (equal "nil" (%express-answers "(acet-reg-del \"HKEY_CURRENT_USER\")")))
+  (is (equal "(T T T)"
+             (%express-answers "(list (= (acet-reg-user-prodkey) (vlax-user-product-key)) (= (acet-reg-machine-prodkey) (vlax-machine-product-key))
+ (= (acet-reg-prodkey) (vlax-product-key)))"))))
+
+(test acet-sys-functions-run-programs
+  (is (equal "(nil 0 nil nil nil)"
+             (%express-answers "(list (acet-sys-sleep 1) (acet-sys-keystate 20) (acet-sys-shift-down) (acet-sys-foreground) (acet-sys-beep 0))")))
+  (is (equal "(-1 -1 nil)" (%express-answers "(list (acet-sys-spawn 1 \"no-such-program-xyz\") (acet-sys-wait 1 0) (acet-sys-term 1))")))
+  (unless (uiop:os-windows-p)
+    (is (equal "(0 3 0 1)"
+               (%express-answers "(list (acet-sys-command \"exit 0\") (acet-sys-command \"exit 3\") (acet-sys-spawn 1 \"true\") (acet-sys-spawn 3 \"false\"))")))
+    (is (equal "(INT 4 4)"
+               (%express-answers "(setq p (acet-sys-spawn 0 \"sh\" \"-c\" \"exit 4\")) (list (type p) (acet-sys-wait p) (acet-sys-wait p 10))")))
+    (is (equal "(-1 T nil)"
+               (%express-answers "(setq p (acet-sys-spawn 0 \"sleep\" \"60\")) (list (acet-sys-wait p 20) (acet-sys-term p) (acet-sys-term p))")))))
+
+(test acet-ui-message-answers-its-default-button
+  (is (equal "(1 1 2 3 6 7 7 2 4)"
+             (%express-answers "(mapcar '(lambda (n) (acet-ui-message \"text\" \"Title\" n)) '(0 1 257 2 3 259 292 515 5))")))
+  (is (equal "(1 nil nil nil nil)"
+             (%express-answers "(list (acet-ui-message \"text\") (acet-ui-status \"a\" \"b\") (acet-ui-status) (acet-alert \"x\") (acet-help))"))))
+
+(test acet-ui-functions-ask-the-user
+  (is (equal "\"two words\"" (%express-answers "(acet-ui-get-long-name \"Name: \")" (format nil "two words~%"))))
+  (is (equal "(3.0 4.0 0.0)" (%express-answers "(acet-ui-getcorner '(0.0 0.0 0.0))" (format nil "3,4~%"))))
+  (loop for (input value) in '(("a*" "(\"AAA\")") ("*" "(\"AAA\" \"BBB\" \"CCC\")") ("a*,bbb" "(\"AAA\" \"BBB\")") ("" "nil")
+                               ("zz
+ccc" "(\"CCC\")"))
+        do (is (equal value (%express-answers "(acet-ui-m-get-names '(nil \"Names: \" (\"aaa\" \"bbb\" \"ccc\")))"
+                                              (format nil "~A~%~%" input)))))
+  (is (equal "((0.0 0.0 0.0) (1.0 2.0 0.0) (5.0 5.0 0.0))"
+             (%express-answers "(acet-ui-fence-select)" (format nil "0,0~%1,2~%5,5~%~%"))))
+  (is (equal "((0.0 0.0 0.0) (1.0 2.0 0.0))" (%express-answers "(acet-ui-polygon-select 1)" (format nil "0,0~%1,2~%~%")))))
+
+(defparameter +objects-to-pick+
+  "(entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"LK\") (70 . 4) (62 . 7) (6 . \"Continuous\")))
+(entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))
+(entmake '((0 . \"CIRCLE\") (10 50.0 50.0 0.0) (40 . 5.0)))
+(entmake '((0 . \"LINE\") (8 . \"LK\") (10 0.0 90.0 0.0) (11 10.0 90.0 0.0)))
+(defun kind (x) (if (listp x) (cdr (assoc 0 (entget (car x)))) x))
+")
+
+(test acet-ui-picks-pass-the-filter
+  (flet ((pick (form &rest points) (%express-answers (format nil "~A~A" +objects-to-pick+ form) (format nil "~{~A~%~}~%" points))))
+    (is (equal "\"LINE\"" (pick "(kind (acet-ui-single-select nil nil))" "5,0")))
+    (is (equal "\"CIRCLE\"" (pick "(kind (acet-ui-single-select '((0 . \"CIRCLE\")) nil))" "5,0" "55,50")))
+    (is (equal "\"LINE\"" (pick "(kind (acet-ui-single-select nil nil))" "5,90" "5,0")))
+    (is (equal "\"LK\"" (pick "(cdr (assoc 8 (entget (car (acet-ui-single-select nil T)))))" "5,90")))
+    (is (equal "\"All\"" (pick "(kind (acet-ui-entsel '(\"Pick: \" 0 \"All None\" nil nil nil)))" "a")))
+    (is (equal "\"CIRCLE\"" (pick "(kind (acet-ui-entsel '(\"Pick: \" nil nil nil ((0 . \"CIRCLE\")) nil)))" "5,0" "55,50")))))

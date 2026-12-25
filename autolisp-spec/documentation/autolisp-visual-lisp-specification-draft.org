@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.57
+#+VERSION: 0.14.58
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -78693,7 +78693,7 @@ Express Tools Function
 Displays a help page in the Express Tools help system.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. nil (Autodesk).
 
 *** Side Effects
 Vendor-defined.
@@ -79053,7 +79053,7 @@ Express Tools Function
 Deletes a key or value from the Windows registry.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. T if successful; a key that has subkeys is not deleted (Autodesk). clautolisp: nil otherwise, and for a root key.
 
 *** Side Effects
 Vendor-defined.
@@ -79088,7 +79088,7 @@ Express Tools Function
 Returns a value from the Windows registry.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. The value, or nil when there is none (Autodesk). Without name, the default value of the key.
 
 *** Side Effects
 Vendor-defined.
@@ -79123,7 +79123,7 @@ Express Tools Function
 Returns the AutoCAD registry path under HKEY_LOCAL_MACHINE.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. clautolisp: as VLAX-MACHINE-PRODUCT-KEY.
 
 *** Side Effects
 Vendor-defined.
@@ -79158,7 +79158,7 @@ Express Tools Function
 Returns the current product key (obsolete; use the machine/user variants).
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. clautolisp: as VLAX-PRODUCT-KEY.
 
 *** Side Effects
 Vendor-defined.
@@ -79193,7 +79193,7 @@ Express Tools Function
 Writes a Windows registry key or value.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. T if successful (Autodesk).
 
 *** Side Effects
 Vendor-defined.
@@ -79228,7 +79228,7 @@ Express Tools Function
 Returns the AutoCAD registry path under HKEY_CURRENT_USER.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. clautolisp: as VLAX-USER-PRODUCT-KEY.
 
 *** Side Effects
 Vendor-defined.
@@ -79578,7 +79578,7 @@ Express Tools Function
 Produces a system beep.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. nil (Autodesk).
 
 *** Side Effects
 Vendor-defined.
@@ -79613,7 +79613,7 @@ Express Tools Function
 Runs a shell command and waits for completion before returning.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. The exit code, or -1 on error (Autodesk).
 
 *** Side Effects
 Vendor-defined.
@@ -79648,7 +79648,7 @@ Express Tools Function
 Forces the AutoCAD window to be topmost and receive focus.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. nil (Autodesk).
 
 *** Side Effects
 Vendor-defined.
@@ -79683,7 +79683,7 @@ Express Tools Function
 Checks the state of a virtual key.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. An integer: the high-order bit is 1 when the key is down, the low-order bit when it is toggled (Autodesk). clautolisp: 0.
 
 *** Side Effects
 Vendor-defined.
@@ -79788,7 +79788,7 @@ Express Tools Function
 Delays execution for the given number of milliseconds.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. nil (Autodesk).
 
 *** Side Effects
 Vendor-defined.
@@ -79823,7 +79823,7 @@ Express Tools Function
 Executes an external program asynchronously.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. flags: 1 waits for the end of the program, 2 runs it minimized. The exit code when it waits, else the process ID (Autodesk). clautolisp: -1 when there is no such program; 2 has no effect.
 
 *** Side Effects
 Vendor-defined.
@@ -79858,7 +79858,7 @@ Express Tools Function
 Terminates the given process.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. T if successful (Autodesk). clautolisp: nil for a process that ACET-SYS-SPAWN did not start, or that is over.
 
 *** Side Effects
 Vendor-defined.
@@ -79893,7 +79893,7 @@ Express Tools Function
 Waits for a spawned process to complete.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. The exit code, or -1 on error or when the time (in milliseconds) is over (Autodesk). clautolisp: -1 for a process that ACET-SYS-SPAWN did not start.
 
 *** Side Effects
 Vendor-defined.
@@ -79928,7 +79928,7 @@ Express Tools Function
 Displays a message box.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. The number of the button: 1 OK, 2 Cancel, 3 Abort, 4 Retry, 5 Ignore, 6 Yes, 7 No. type is the sum of the buttons (0 OK, 1 OK and Cancel, 2 Abort, Retry and Ignore, 3 Yes, No and Cancel, 4 Yes and No, 5 Retry and Cancel), an icon (16, 32, 48, 64) and the default button (0, 256, 512); the caption is "Error" by default (Autodesk). clautolisp: the message is printed, and the answer is the default button.
 
 *** Side Effects
 Vendor-defined.
@@ -80033,7 +80033,7 @@ Express Tools Function
 Displays a modeless status dialog.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Not measured. nil (Autodesk). clautolisp: the message is printed.
 
 *** Side Effects
 Vendor-defined.
@@ -92543,7 +92543,7 @@ Arguments are described in the vendor page; see Source Notes.
 Shows a message box displaying the msg information.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: nil, as ALERT.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98039,7 +98039,7 @@ BricsCAD ExpressTools API Function
 Returns T if the "Ctrl" key is just pressed, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98068,7 +98068,7 @@ BricsCAD ExpressTools API Function
 Returns T if the left mouse button key is just pressed, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98097,7 +98097,7 @@ BricsCAD ExpressTools API Function
 Returns T if the middle mouse button key is just pressed, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98126,7 +98126,7 @@ BricsCAD ExpressTools API Function
 Returns T if the right mouse button key is just pressed, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98155,7 +98155,7 @@ BricsCAD ExpressTools API Function
 Returns T if the shift key is just pressed, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98663,7 +98663,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function provides entity selection, like (entsel), with much more comfort. The sellst argument controls the behaviour of entity selection, and must have this format : (msg flags keys useWindow filter allowLocked) msg : user prompt flags : bit values as used by (initget) function (integer) keys : keyword string as used by (initget) function (string) useWindow : allow to switch to "crossing window" selection, if no entity is selected filter : filter condition, as used by (ssget "C" ... filter) when switching to "crossing window" selection allowLocked : if T, selection of entity/entities on locked layers is allowed; NIL to disallow Each argument can be set as NIL, which uses default values (or none) in that case.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: as ENTSEL, (ENAME POINT), a keyword, or nil; an object that does not pass is refused and the question asked again. useWindow has no effect.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98692,7 +98692,7 @@ BricsCAD ExpressTools API Function
 This functions allows to specify a fence polygon (suitable for later fence selection). Returns a list of fence points.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. A list of points.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98724,7 +98724,7 @@ Arguments are described in the vendor page; see Source Notes.
 Wrapper for (getstring T msg); returns the string as entered by user.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. A string.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98756,7 +98756,7 @@ Arguments are described in the vendor page; see Source Notes.
 Uses (getcorner refPoint "Other corner: ") to query the corner point and returns the point specified by user.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. A point.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98857,7 +98857,7 @@ Examples:
 #+end_example
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. A list of strings in upper case, or nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98889,7 +98889,7 @@ Arguments are described in the vendor page; see Source Notes.
 This functions allows to specify a selection polygon (suitable for later polygon selection). If mode is T or 1, the polygon is highlighted, otherwise it is displayed normally. Returns a list of fence points.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. A list of points.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99014,7 +99014,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function provides single entity selection, like (entsel), with some customisation. filter : filter condition, as used by (ssget ... filter) to filter entity as required allowLocked : if T, selection of entity on a locked layers is allowed; NIL to disallow Each argument can be set as NIL, which uses default values (or none) in that case.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Not measured. clautolisp: as ENTSEL, (ENAME POINT) or nil; an object that does not pass is refused and the question asked again.
 
 *** Availability
 - AutoCAD 2026: not documented.

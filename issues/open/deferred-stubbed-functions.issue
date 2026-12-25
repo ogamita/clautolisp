@@ -275,7 +275,8 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 
 BricsCAD V26 (macOS) has nearly all of them (probes/sunset/probe-express-functions.lsp). Those that only compute are done
 (see Resolved), and 77 on the objects of the drawing. Files, INI settings and DOS_* are done too, 33.
-What is around a program (errors, loading) and polylines taken apart are done too, 32.
+What is around a program (errors, loading) and polylines taken apart are done too, 32,
+and the registry, programs and the questions without a dialog, 30.
 Still nil here, on the objects:
 - ACET-APPID-DELETE (an error on V26, and the application stays); ACET-BLK-MATCH and ACET-BLKTBL-MATCH (the number of arguments was not
   found); ACET-GEOM-OBJECT-FUZ (0 to five decimals for every object tried);
@@ -286,12 +287,21 @@ V26 also takes an erased entity in SSADD, not clautolisp, and ENTMAKE of a BLOCK
 loses the flag there. That ENTMAKE and ENTMOD keep the last of a colour number and a true colour was measured on BricsCAD only: under the
 AutoCAD dialects both stay as given.
 Of DOS_*, DOS_COMMAND, DOS_ENCRYPT, DOS_ENCRYPT_V25, DOS_GETDIR, DOS_GETFILEM and DOS_POPUPMENU stay nil.
+Of ACET-*, those that need a dialog or a screen stay nil: ACET-UI-PICKDIR, ACET-UI-GETFILE, ACET-UI-TXTED, ACET-UI-PROGRESS,
+ACET-UI-TABLE-NAME-GET (-CMD could be done; what it gives is not described), ACET-FILE-READDIALOG, ACET-SS-DRAG-*...
 Those that open a dialog, wait
 for a pick or touch the registry are not to be probed. ACET-GEOM-CALC-ARC-ERROR stays nil: for internal use by its
 documentation (|x| * 1.27273e-4 on V26, 3.65552 for 0). V26 has some more that nobody documents (ACET-RTOS, ACET-STR-BS-STRIP,
 ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...); they are not defined here.
 
 == Resolved ==
+
+  * The Express Tools on the registry, programs, and questions, 30
+    (clautolisp 2.6.158): autolisp-builtins-core/source/express-system.lisp,
+    from the pages of Autodesk and Bricsys, not measured. ACET-SYS-WAIT
+    and ACET-SYS-TERM know only the programs ACET-SYS-SPAWN started.
+    ACET-UI-MESSAGE answers its default button. No key is ever down for
+    ACET-SYS-KEYSTATE, also in the graphical program.
 
   * Errors, commands, loading, polylines taken apart, DBMOD and the names
     of reactions, 32 (clautolisp 2.6.157):
