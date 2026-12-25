@@ -1793,9 +1793,10 @@ signals its own error: BricsCAD V26 (macOS) then crashes when a document is open
 VL-REGISTRY- functions with a key without a root or a binary value, ARXLOAD and ARXUNLOAD
 that fail with a value for that case, VL-VBALOAD, VL-VBARUN, GRTEXT, VL-GET-RESOURCE,
 VL-BT, ALLOC of less than 1, (ssget \"_L\") when the newest entity does not show, and SSNAMEX
-of a set taken by a window, a polygon or a fence or as the implied one. Each
-product's dialects do as it does; clautolisp and lax do as AutoCAD, but for the registry
-and (ssget \"_L\"), where they do as BricsCAD. A warning under --strict too."
+of a set taken by a window, a polygon or a fence or as the implied one, and the methods
+GetBlockAttributeValue and SetBlockAttributeValue of a multileader, which work here in
+every dialect. For the others each product's dialects do as it does; clautolisp and lax
+do as AutoCAD, but for the registry and (ssget \"_L\"), where they do as BricsCAD. A warning under --strict too."
  :rationale
  "The program must accept both answers."
  :references

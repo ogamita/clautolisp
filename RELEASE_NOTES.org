@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.171 / alfe 2.6.171 /
-read-autolisp 2.6.171). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.172 / alfe 2.6.172 /
+read-autolisp 2.6.172). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1264,6 +1264,13 @@ Each event reaches the reactors once, and :vlr-commandCancelled tells of a comma
 BricsCAD dialects PLINE makes its polyline again when it ends, with the current properties of that moment, as BricsCAD does; the
 new warning =open-command= tells when a program sets one of them in between. ERASE, MIRROR, CHPROP and CHANGE change nothing
 before their last answer: =(command "_.ERASE" e)= without the closing "" leaves =e= in the drawing.
+
+*2.6.172*: multileaders with a block, or nothing, for their content. ContentType, ContentBlockName, ContentBlockType, BlockScale
+and BlockConnectionType can be set, and the block is laid out at the end of the landing as the product of the dialect does, with
+the attributes of its definition; GetBlockAttributeValue and SetBlockAttributeValue read and change them. Under the AutoCAD
+dialects ContentBlockType makes the blocks of AutoCAD (circle, box, slot...). EXPLODE gives the insert with its attributes. A
+text may be attached above or below the leader (TextAttachmentDirection, TextTopAttachmentType, TextBottomAttachmentType), and
+LeaderLineColor can be read and set. The box of a multileader now counts its arrowhead.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
