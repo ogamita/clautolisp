@@ -7,8 +7,8 @@
 #+BRANCH: -
 
 Since 2.6.141 EXPLODE takes apart inserts, all polylines and meshes, MLINEs, MTEXTs, dimensions, leaders and multileaders
-(=cador/source/explode.lisp=). Measured on BricsCAD V26 for macOS on 2026-12-25
-(=probes/sunset/probe-explode-command.lsp=, =-2.lsp= and =-3.lsp=).
+(=cador/source/explode.lisp=), and since 2.6.142 hatches (=explode-hatch.lisp=). Measured on BricsCAD V26 for macOS on
+2026-12-25 (=probes/sunset/probe-explode-command.lsp=, =-2.lsp=, =-3.lsp= and =probe-explode-hatch.lsp=).
 
 What BricsCAD V26 does, and we too:
 
@@ -19,17 +19,19 @@ What BricsCAD V26 does, and we too:
 - what is by block in an insert stays so; the points of a dimension are not among its parts;
 - an MTEXT gives a TEXT for each run. The base lines are apart by a third of the height of the line before, a third of the
   height of the MTEXT and the height of the highest letter. A font gives a style, =MtXpl_Arial=, =MtXpl_Arial1=...;
+- a circle bounding a hatch counts as 46 chords; each line of a pattern gives its LINEs, the farthest line first;
 - a leader with splines gives one spline that begins and ends along its first and last pieces.
 
 Left, on BricsCAD:
 
-- hatches stay as they are here. V26 makes LINEs (linetype Continuous) of a pattern, and SOLIDs of three corners, with the
-  normal (0 0 -1), of a solid one; which triangles, and in which order for a pattern of several lines, is to be measured.
+- a solid hatch gives as many SOLIDs as there, but V26 cuts the area into other triangles, in another order.
+- a hatch with points in its pattern (DOTS) stays as it is here; the probe did not get one made on V26. So does a hatch
+  whose pattern has more than 100000 lines, and one with a piece of an ellipse or spline in a loop.
 - a RETURN after the selection starts the command again there, so that =(command "_.EXPLODE" e "")= leaves CMDACTIVE at 1;
   here it is taken as the end of the selection. The same goes for MLEADER.
 - the widths of the letters of a font given in an MTEXT are those of the style Standard here.
 - MLINEs with caps, joints and colours; an MLINE whose data did not fit (first probe) lost its first piece there.
 - REGION, 3DSOLID, BODY, tables, and arrays: not looked at. Not measured on V25 and V27.
 
-Left, on AutoCAD: nothing was measured; the three probes are to be run there. Until then its dialects take a whole
+Left, on AutoCAD: nothing was measured; the four probes are to be run there. Until then its dialects take a whole
 selection, keep MIRRTEXT for the texts of a mirrored insert, and do the rest as BricsCAD does.

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.141 / alfe 2.6.141 /
-read-autolisp 2.6.141). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.142 / alfe 2.6.142 /
+read-autolisp 2.6.142). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1080,6 +1080,12 @@ dialects do the same until it is measured there.
 did nothing with them before. An MTEXT becomes a TEXT for each part of its own look, with the lines under and over it. With
 the BricsCAD dialects EXPLODE takes one entity or one selection set, as BricsCAD does: =(command "_.EXPLODE" a b "")=
 explodes only =a=. Entities on a locked layer stay. Hatches are not exploded yet. Measured on BricsCAD V26.
+
+*2.6.142*: EXPLODE of hatches: LINEs for the lines and dashes of a pattern, SOLIDs of three corners for a solid one (as many
+as BricsCAD makes, but cut in another way). Measured on BricsCAD V26.
+*Correction*: ENTGET of a hatch made by -HATCH from an object gave that object as the owner of the hatch, and ENTMOD then
+refused the list; such a hatch was also saved in DXF files without its owner. A layer or colour added at the end of the
+list of ENTMOD now replaces the one before it for hatches and polylines too.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

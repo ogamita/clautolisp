@@ -325,6 +325,7 @@
    (:file "cador/source/command-trim")
    (:file "cador/source/command-trim-curves")
    (:file "cador/source/command-trim-hatch")
+   (:file "cador/source/explode-hatch")
    (:file "cador/source/area-around")
    (:file "cador/source/subentities")
    (:file "cador/source/selection-methods")
