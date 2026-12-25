@@ -13,11 +13,16 @@ Left:
 
 - Since 2.6.127 old polylines, splines and MLINEs are cut (=command-trim-curves.lisp=), and blocks, MLINEs, splines and,
   under BricsCAD, SOLIDs are edges: =probes/sunset/probe-trim-extend-4.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
+  Since 2.6.174 closed splines, splines with weights, MLINEs line by line and old polylines with a curve are cut and
+  extended as on the products (=probes/sunset/probe-trim-extend-5.lsp= to =-7=; -7 on AutoCAD only).
   Left of them:
-  - the last control point of a spline that is extended is 0.006 off for one that is 5 longer; a spline with weights
-    or a closed one is not extended, nor is an MLINE (not measured);
-  - not measured: a closed spline or MLINE, an MLINE cut by an edge that is not square to it (its points are cut where
-    the line through them meets the edge), old polylines with a curve (they lose the vertices of the frame);
+  - the last control point of a spline that is extended is 0.006 off for one that is 5 longer: both products give the
+    end a parameter that is not quite that of the meeting point, and put the point itself there;
+  - AutoCAD writes a closed MLINE with another first vertex, and TRIM and BREAK leave it as it is; on BricsCAD TRIM ends
+    there. Here a closed MLINE is not cut;
+  - an edge that ends between the lines of an MLINE: BricsCAD V25 and V27 leave the line it does not meet without a
+    length; here it is cut as if the edge went on. AutoCAD ended the script of the probe there, so it is not known;
+  - an MLINE cut at both ends was not measured (the probe gave the picks badly);
   - BREAK in V25 has the second point of a 3D polyline and of a spline elsewhere (it looks for it otherwise).
 - Since 2.6.129 hatches are cut (=command-trim-hatch.lisp=), and the frames of TEXT, MTEXT and, under BricsCAD, ATTDEF
   are edges: =probes/sunset/probe-hatches-frames-overrides.lsp= and =-2.lsp=. Left of them:

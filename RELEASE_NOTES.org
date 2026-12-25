@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.173 / alfe 2.6.173 /
-read-autolisp 2.6.173). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.174 / alfe 2.6.174 /
+read-autolisp 2.6.174). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1279,6 +1279,16 @@ empty one, was wrong, and a program that still gives the empty string afterwards
 MLEADER follow the whole style: a block or nothing for the content, a default text, a curve or no line, no landing. Curved
 leaders go through any number of points. New commands: AIMLEADEREDITADD, AIMLEADEREDITREMOVE and MLEADEREDIT add and remove
 leaders, MLEADERALIGN aligns multileaders, and MLEADERCOLLECT puts the blocks of several in a row, in a column or in rows.
+
+*2.6.174*: -MTEXT keeps to its options: the point of a text with a Justify and two corners is the corner, the middle of a side or
+the middle of the area (*it was always the first corner*), the corners may be given in any order, the line spacing works and is
+kept for the next texts, like the height and the style, and so do Columns and the rotation by a point. A text whose input is
+cancelled is not made. TRIM, EXTEND and BREAK: each line of an MLINE is cut where the edge meets it, and MLINEs are extended;
+splines with weights are extended; a closed spline that is cut stays one object under the AutoCAD dialects; an old polyline with
+a curve becomes a plain one when it is cut, and one with a spline curve is extended by its frame under the AutoCAD dialects.
+ENTGET lists each weight of a SPLINE after its point; under the AutoCAD dialects ENTMAKE drops them unless the flags have 4.
+The second part of an object cut in two had the handle of the first in its groups and in DXF files, fixed.
+ENTNEXT no longer finds the vertices and the attributes of an erased entity. ~(command nil)~ cancels in every dialect.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

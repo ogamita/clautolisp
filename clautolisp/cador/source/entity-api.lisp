@@ -337,6 +337,15 @@ only those whose APPNAME is requested by NAMES (a list of CL strings);
   "Whether HIDEOBJECTS or ISOLATEOBJECTS hid ENTITY."
   (and (cador-hidden-objects host) (member (entity-handle-id entity) (cador-hidden-objects host) :test #'equal)))
 
+(defun %with-weights-after-points (entity groups)
+  "The GROUPS of a SPLINE as both products list them: the weight (41) of each control point after the point."
+  (let ((weights (and (eq :spline (entity-handle-kind entity)) (remove 41 groups :key #'car :test-not #'eql))))
+    (if (and weights (= (length weights) (count 10 groups :key #'car)))
+        (loop for pair in groups
+              unless (eql 41 (car pair)) collect pair
+              when (eql 10 (car pair)) collect (pop weights))
+        groups)))
+
 (defun entity->al-view (host entity &optional applist)
   "The AutoLISP entget / entmake view of a stored ENTITY-HANDLE: the
 (-1 . ename) head, the wrapped ordinary group codes, and — only when
@@ -363,6 +372,7 @@ supplies the ename intern cache for the (-1 . ename) head."
                                    (eq :autocad (%current-product))))
                        (remove-if (lambda (pair) (and (consp pair) (eql 60 (car pair)))) ordinary)
                        ordinary))
+         (ordinary (%with-weights-after-points entity ordinary))
          (xdata-cell (find-if #'xdata-cell-p data))
          (names (%applist-names applist))
          (kept (and xdata-cell names
@@ -3548,9 +3558,16 @@ value from tblobjname), or NIL."
   ;;                    owned entity (deferred-spec-research.issue).
   (let* ((drawing (cador-active-drawing host))
          (order (reverse (clautolisp.drawing:drawing-creation-order drawing))))
-    (flet ((first-live-in (handles container)
-             (loop for handle in handles
-                   for entity = (clautolisp.drawing:find-entity drawing handle)
+    (flet ((first-live-in (handles container &optional before)
+             ;; BEFORE is the entity they come after. The vertices of an erased POLYLINE and the attributes of an erased
+             ;; INSERT are passed (probe-trim-extend-5.lsp, on the three products)
+             (loop with erased = (and before (entity-handle-deleted-p before)
+                                      (not (member (entity-handle-kind before) '(:attrib :vertex :seqend))))
+                   for handle in handles
+                   for any = (clautolisp.drawing:find-entity drawing handle :include-deleted t)
+                   for part = (and any (member (entity-handle-kind any) '(:attrib :vertex :seqend)))
+                   for entity = (and any (not (entity-handle-deleted-p any)) (not (and part erased)) any)
+                   when (and any (not part)) do (setf erased (entity-handle-deleted-p any))
                    when (and entity
                              ;; no dictionary, xrecord or other object: the
                              ;; vendors walk the drawable entities only
@@ -3569,7 +3586,7 @@ value from tblobjname), or NIL."
                                                 :include-deleted t))))
             (if entity
                 (first-live-in (rest (member needle order :test #'string=))
-                               (%entity-container-key entity))
+                               (%entity-container-key entity) entity)
                 (let ((record (or (%find-block-record-by-id host needle)
                                   ;; the BLOCK entity tblobjname gives
                                   (%find-block-record-by-entity-handle host needle))))

@@ -80,6 +80,13 @@
   "The distances of the lines of an MLINE along the miter of VERTEX."
   (loop for (pair next) on vertex when (and (eql 74 (car pair)) (eql 41 (car next))) collect (%num (cdr next))))
 
+(defun %mline-gaps (vertex)
+  "Where each line of an MLINE begins and ends after VERTEX, ((START END) ...) along it from the miter; END may be NIL."
+  (loop for tail on vertex
+        when (eql 74 (car (first tail)))
+          collect (let ((numbers (loop for (code . value) in (rest tail) while (eql 41 code) collect (%num value))))
+                    (list (or (second numbers) 0.0d0) (third numbers)))))
+
 (defun %mline-twin (entity)
   "The twin of an MLINE, through its points; NIL for a closed one."
   (let* ((data (entity-handle-data entity)) (vertices (nth-value 1 (%mline-parts data))))
@@ -100,49 +107,96 @@
 (defun %made-line (entity from to)
   (%made-entity entity :line (list (cons 0 "LINE") (cons 10 from) (cons 11 to))))
 
-(defun %mline-part (entity from to)
-  "The data of the MLINE ENTITY between two places. AutoCAD keeps the group 10; BricsCAD says of each line that is
-cut at its start how long it is."
-  (%report-edit-option "TRIM of an MLINE" "the group 10 stays, and a line that is cut at its start has two parameters"
-                       "the group 10 is the new start, and a line that is cut has its length as a third parameter")
+(defun %mline-line-place (host entity from way distance near)
+  "How far from the point FROM, along the unit vector WAY, the line of an MLINE at DISTANCE to the left meets the cutting curve
+that is nearest to NEAR, also a distance along it; NEAR itself when there is none."
+  (let* ((base (%v+ from (%v* distance (list (- (second way)) (first way) 0.0d0))))
+         (line (%flat-copy (%made-line entity base (%v+ base (%v* (if (< (abs near) 1d-6) 1 near) way))))) (best near) (least nil))
+    (dolist (curve *cutting-curves* best)
+      (dolist (point (%points-in-common host line curve 1))
+        (let* ((place (%dot-product (%v- (%3d point) base) way)) (gap (abs (- place near))))
+          (when (or (null least) (< gap least)) (setf least gap best place)))))))
+
+(defun %mline-part (host entity from to)
+  "The data of the MLINE ENTITY between two places, which may be past its ends. Each line begins and ends where the edge meets
+it. AutoCAD puts the vertex where the longest line ends, and leaves the group 10; BricsCAD puts it in the middle."
+  (%report-edit-option "TRIM or EXTEND of an MLINE" "the vertex is at the end of the longest line, and the group 10 stays"
+                       "the vertex is on the edge, and the group 10 is the new start")
   (multiple-value-bind (head vertices) (%mline-parts (entity-handle-data entity))
-    (let* ((vertices (coerce vertices 'vector)) (last-place (1- (length vertices)))
-           (places (append (list from) (loop for k from (1+ (floor from)) below to collect k) (list to))))
+    (let* ((vertices (coerce vertices 'vector)) (last-place (1- (length vertices))) (bricscad (%command-bricscad-p))
+           (places (append (list from) (loop for k from (max 1 (1+ (floor from))) below (min to last-place) collect k) (list to)))
+           (longer (or (< from 0) (< last-place to))))
       (labels ((point (i) (%3d (%group (aref vertices i) 11)))
-               (segment (place) (min (1- last-place) (floor place)))
-               (at (place)
-                 (let ((i (segment place))) (%v+ (point i) (%v* (- place i) (%v- (point (1+ i)) (point i))))))
-               (lines (distances count length)
-                 (loop for distance in distances
+               (segment (place) (max 0 (min (1- last-place) (floor place))))
+               (way (i) (%vunit (%v- (point (1+ i)) (point i))))
+               (distances (i)
+                 (let* ((way (way i)) (vertex (aref vertices i))
+                        (part (%dot-product (%3d (%group vertex 13)) (list (- (second way)) (first way) 0.0d0))))
+                   (mapcar (lambda (distance) (* distance part)) (%mline-distances vertex))))
+               (along (i place) (* (- place i) (%vlen (%v- (point (1+ i)) (point i)))))
+               (offsets (i)
+                 ;; how far along the way the miter of the vertex I is, for each line
+                 (let ((part (%dot-product (%3d (%group (aref vertices i) 13)) (way i))))
+                   (mapcar (lambda (distance) (* distance part)) (%mline-distances (aref vertices i)))))
+               (old-ends (i)
+                 ;; where the lines ended, that were cut before
+                 (loop for (start end) in (%mline-gaps (aref vertices i)) for offset in (offsets i)
+                       collect (if end (+ offset end (if bricscad (min 0 start) 0)) (along i (1+ i)))))
+               (ends (i place)
+                 ;; how far from the vertex I each line is cut near PLACE, and where the vertex goes
+                 (let* ((near (along i place))
+                        (cuts (mapcar (lambda (distance) (%mline-line-place host entity (point i) (way i) distance near)) (distances i))))
+                   (values cuts near)))
+               (lines (distances starts lengths counts)
+                 (loop for distance in distances for start in starts for length in lengths for count in counts
                        append (append (list (cons 74 count) (cons 41 (%num distance)))
-                                      (when (< 1 count) (list (cons 41 0.0d0)))
+                                      (when (< 1 count) (list (cons 41 (%num start))))
                                       (when (< 2 count) (list (cons 41 (%num length))))
                                       (list (cons 75 0)))))
-               (square (place i)
-                 ;; the vertex at PLACE inside the segment I: (values GROUPS DISTANCES)
-                 (let* ((way (%vunit (%v- (point (1+ i)) (point i)))) (left (list (- (second way)) (first way) 0.0d0))
-                        (vertex (aref vertices i)) (part (%dot-product (%3d (%group vertex 13)) left)))
-                   (values (list (cons 11 (mapcar #'%num (at place))) (cons 12 way)
-                                 (cons 13 (mapcar (lambda (x) (if (zerop x) 0.0d0 x)) left)))
-                           (mapcar (lambda (distance) (* distance part)) (%mline-distances vertex))))))
-        (let ((new (loop for (place next) on places
-                         for cut-after = (and next (= next to) (< to last-place))
-                         for length = (if next (%vlen (%v- (at next) (at place))) 0)
-                         collect (cond
-                                   ;; the end that is cut
-                                   ((and (null next) (< to last-place))
-                                    (multiple-value-bind (groups distances) (square place (1- (ceiling place)))
-                                      (append groups (lines distances 1 0))))
-                                   ((and (= place from) (< 0 from))
-                                    (multiple-value-bind (groups distances) (square place (segment place))
-                                      (append groups (lines distances (if (or cut-after (%command-bricscad-p)) 3 2) length))))
-                                   (cut-after
-                                    (let ((vertex (aref vertices place)))
-                                      (append (ldiff vertex (member 74 vertex :key #'car))
-                                              (lines (%mline-distances vertex) 3 length))))
-                                   (t (aref vertices place))))))
-          (setf head (%put-group (copy-tree head) 72 (length new)))
-          (when (%command-bricscad-p) (setf head (%put-group head 10 (mapcar #'%num (at from)))))
+               (vertex-groups (place-point way next-way)
+                 (list (cons 11 (mapcar #'%num place-point)) (cons 12 next-way)
+                       (cons 13 (mapcar (lambda (x) (if (zerop x) 0.0d0 (%num x))) (list (- (second way)) (first way) 0.0d0))))))
+        (let ((new '()) (start-point nil))
+          (loop for (place next) on places
+                for i = (segment place)
+                for start-cut = (and (= place from) (/= 0 from))
+                for end-cut = (and next (= next to) (/= to last-place))
+                do (cond
+                     ((null next)
+                      (if (= to last-place)
+                          (push (aref vertices last-place) new)
+                          (let ((i (max 0 (min (1- last-place) (1- (ceiling to))))))
+                            (multiple-value-bind (cuts near) (ends i to)
+                              (let* ((far (reduce #'max cuts)) (at (if bricscad near far)))
+                                (push (append (vertex-groups (%v+ (point i) (%v* at (way i))) (way i)
+                                                             (if bricscad (way i) (%3d (%group (aref vertices (1+ i)) 12))))
+                                              (lines (distances i) (mapcar (constantly 0.0d0) cuts) cuts
+                                                     (mapcar (lambda (cut) (if (and longer (not bricscad) (< (- far cut) 1d-9)) 2 1))
+                                                             cuts)))
+                                      new))))))
+                     ((not (or start-cut end-cut)) (push (aref vertices place) new))
+                     (t
+                      (let* ((distances (if start-cut (distances i) (%mline-distances (aref vertices i))))
+                             (begins (if start-cut (ends i place) (mapcar #'+ (offsets i) (mapcar #'first (%mline-gaps (aref vertices i))))))
+                             ;; the lines are measured from the vertex, or from their point on its miter
+                             (origins (if start-cut
+                                          (mapcar (constantly (if bricscad (along i place) (reduce #'min begins))) begins)
+                                          (offsets i)))
+                             (starts (mapcar #'- begins origins))
+                             (finishes (if end-cut (ends i to) (old-ends i)))
+                             (far (reduce #'max finishes))
+                             (counts (mapcar (lambda (finish)
+                                               (cond (bricscad 3) ((not end-cut) 2) ((and longer (< (- far finish) 1d-9)) 2) (t 3)))
+                                             finishes))
+                             (lengths (mapcar (lambda (finish start origin) (- finish origin (if bricscad (min 0 start) 0)))
+                                              finishes starts origins))
+                             (groups (if start-cut
+                                         (vertex-groups (%v+ (point i) (%v* (first origins) (way i))) (way i) (way i))
+                                         (ldiff (aref vertices i) (member 74 (aref vertices i) :key #'car)))))
+                        (when start-cut (setf start-point (cdr (first groups))))
+                        (push (append groups (lines distances starts lengths counts)) new)))))
+          (setf new (nreverse new) head (%put-group (copy-tree head) 72 (length new)))
+          (when (and bricscad start-point) (setf head (%put-group head 10 (copy-list start-point))))
           (append head (apply #'append new)))))))
 
 ;;; --- Splines -------------------------------------------------------------------------------------------------
@@ -194,17 +248,28 @@ cut at its start how long it is."
     (mapcar (lambda (x) (/ x (fourth point))) (subseq point 0 3))))
 
 (defun %spline-end-derivatives (form at-end)
-  "(values POINT FIRST SECOND) at an end of a spline without weights."
+  "(values POINT FIRST SECOND) at an end of a spline: the derivatives of the curve, with its weights."
   (multiple-value-bind (from to) (%spline-ends form)
     (let* ((u (if at-end to from)) (span (%spline-span form u)) (degree (sf-degree form))
            (a (aref (sf-knots form) span)) (b (aref (sf-knots form) (1+ span))) (h (- b a)))
       (flet ((at (&rest others)
-               (subseq (%blossom form span (append others (make-list (- degree (length others)) :initial-element u))) 0 3)))
-        (values (at)
-                (%v* (/ degree h) (%v- (at b) (at a)))
-                (if (< degree 2)
-                    (list 0.0d0 0.0d0 0.0d0)
-                    (%v* (/ (* degree (1- degree)) (* h h)) (%v+ (%v- (at b b) (%v* 2 (at a b))) (at a a)))))))))
+               (%blossom form span (append others (make-list (- degree (length others)) :initial-element u))))
+             (mix (scale &rest terms)
+               ;; the sum of TERMS, each a factor and (X Y Z W)
+               (mapcar (lambda (x) (* scale x))
+                       (reduce (lambda (a b) (mapcar #'+ a b))
+                               (loop for (factor point) on terms by #'cddr
+                                     collect (mapcar (lambda (x) (* factor x)) point))))))
+        (let* ((point (at)) (weight (fourth point))
+               (first (mix (/ degree h) 1 (at b) -1 (at a)))
+               (second (if (< degree 2)
+                           (list 0.0d0 0.0d0 0.0d0 0.0d0)
+                           (mix (/ (* degree (1- degree)) (* h h)) 1 (at b b) -2 (at a b) 1 (at a a))))
+               (place (%v* (/ weight) (subseq point 0 3)))
+               (speed (%v* (/ weight) (%v- (subseq first 0 3) (%v* (fourth first) place)))))
+          (values place speed
+                  (%v* (/ weight) (%v- (subseq second 0 3)
+                                       (%v+ (%v* (* 2 (fourth first)) speed) (%v* (fourth second) place))))))))))
 
 (defun %spline-past-end (form at-end)
   "The function of the parameter past an end of the spline: both products go on with the first two derivatives."
@@ -234,7 +299,12 @@ cut at its start how long it is."
 (defun %as-made-spline (data)
   "The groups DATA of a SPLINE given to ENTMAKE as the products keep them: the knots are repeated at the ends, and
 the flags say what the points are, not what was given. NIL when the points and the knots do not go together."
-  (let ((points (%group-values data 10)))
+  (let ((points (%group-values data 10)) (weights (%group-values data 41)))
+    (when (and points weights (not (logtest 4 (let ((flags (%group data 70 0))) (if (integerp flags) flags 0)))))
+      (when (notevery (lambda (weight) (= weight (first weights))) weights)
+        (%report-entity-group "SPLINE" "weights, and flags (70) without 4" "the weights are dropped" "the weights are kept"))
+      (unless (%bricscad-p)
+        (setf data (remove 41 data :key #'car))))
     (if (null points)
         data
         (let ((form (%data-spline-form data)))
@@ -288,16 +358,36 @@ the flags say what the points are, not what was given. NIL when the points and t
               (nthcdr at rest)))))
 
 (defun %spline-tail (form at-end place)
-  "The control points after the end of the spline, up to PLACE, going away from it."
+  "The control points after the end of the spline, up to PLACE, going away from it. They have the weight of the end."
   (multiple-value-bind (point first second) (%spline-end-derivatives form at-end)
     (multiple-value-bind (from to) (%spline-ends form)
-      (let ((h (- place (if at-end to from))) (degree (sf-degree form)))
+      (let* ((h (- place (if at-end to from))) (degree (sf-degree form)) (controls (sf-controls form))
+             (weight (fourth (aref controls (if at-end (1- (length controls)) 0)))))
         (loop for k from 1 to degree
-              collect (append (%v+ point (%v+ (%v* (/ (* k h) degree) first)
-                                              (if (= 1 degree)
-                                                  (list 0 0 0)
-                                                  (%v* (/ (* k (1- k) h h 0.5d0) (* degree (1- degree))) second))))
-                              (list 1.0d0)))))))
+              collect (append (%v* weight
+                                   (%v+ point (%v+ (%v* (/ (* k h) degree) first)
+                                                   (if (= 1 degree)
+                                                       (list 0 0 0)
+                                                       (%v* (/ (* k (1- k) h h 0.5d0) (* degree (1- degree))) second)))))
+                              (list weight)))))))
+
+(defun %fitted-spline-flags (entity)
+  "The flags 256 and 1024 that a SPLINE made through points has after EXTEND, and on AutoCAD after BREAK."
+  (if (logtest 1024 (%group (entity-handle-data entity) 70 0)) 1280 0))
+
+(defun %with-spline-parts-joined (entity before after)
+  "The data of a closed SPLINE that begins at the place AFTER, goes over its start, and ends at the place BEFORE."
+  (multiple-value-bind (low high) (%spline-ends (%spline-form entity))
+    (let* ((degree (sf-degree (%spline-form entity)))
+           (one (%data-spline-form (%spline-part entity after high))) (two (%data-spline-form (%spline-part entity low before)))
+           (ratio (/ (fourth (aref (sf-controls one) (1- (length (sf-controls one))))) (fourth (aref (sf-controls two) 0))))
+           (controls (append (coerce (sf-controls one) 'list)
+                             (mapcar (lambda (point) (mapcar (lambda (x) (* ratio x)) point)) (rest (coerce (sf-controls two) 'list)))))
+           (knots (append (butlast (coerce (sf-knots one) 'list))
+                          (loop for knot in (nthcdr (1+ degree) (coerce (sf-knots two) 'list)) collect (+ knot (- high low))))))
+      (%with-spline-lists (%spline-part entity after high) (mapcar #'%num knots)
+                          (mapcar (lambda (point) (mapcar (lambda (x) (%num (/ x (fourth point)))) (subseq point 0 3))) controls)
+                          (and (sf-rational (%spline-form entity)) (mapcar (lambda (point) (%num (fourth point))) controls))))))
 
 (defun %spline-part (entity from to)
   "The data of the SPLINE ENTITY between two parameters, which can be past its ends. It has no fit points any more."
@@ -309,12 +399,17 @@ the flags say what the points are, not what was given. NIL when the points and t
           (setf controls (append controls (%spline-tail form t to))
                 knots (append (butlast knots) (make-list (1+ degree) :initial-element to))))
         (when (< from low)
-          (setf controls (append (reverse (%spline-tail form nil from)) controls)
-                knots (append (make-list (1+ degree) :initial-element from) (rest knots))))
+          (setf controls (append (reverse (%spline-tail form nil from)) controls))
+          ;; AutoCAD makes the weight of the start 1 then
+          (unless (%command-bricscad-p)
+            (let ((weight (fourth (first controls))))
+              (setf controls (mapcar (lambda (point) (mapcar (lambda (x) (/ x weight)) point)) controls))))
+          (setf
+           knots (append (make-list (1+ degree) :initial-element from) (rest knots))))
         (append (loop for (code . value) in data
                       unless (member code '(12 13 40 41 10 11 44))
                         collect (cons code (case code
-                                             (70 (logandc2 value 3)) (72 (length knots)) (73 (length controls)) (74 0)
+                                             (70 (logior (logand value 28) (if (or (< high to) (< from low)) (%fitted-spline-flags entity) 0))) (72 (length knots)) (73 (length controls)) (74 0)
                                              (t value))))
                 (loop for knot in knots collect (cons 40 (%num knot)))
                 (when (sf-rational form) (loop for control in controls collect (cons 41 (%num (fourth control)))))

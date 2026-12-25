@@ -8,6 +8,9 @@
 ;;; start on an arc, a circle or an ellipse; on a polyline the index of the segment and the part of it; the
 ;;; parameter on a spline.
 
+(defvar *cutting-curves* '()
+  "While TRIM or EXTEND changes an MLINE: the curves that cut it, where each of its lines is cut for itself.")
+
 (defun %mirrored-p (entity)
   "Whether the points of ENTITY are those of a plane seen from below."
   (let ((normal (%entity-group-value entity 210)))
@@ -198,7 +201,7 @@ an open one the places can be past the ends."
   "Make the entity TARGET the part of SOURCE between two places."
   (case (entity-handle-kind source)
     (:polyline (%put-polyline-part host target source (%cut-form host source) from to))
-    (:mline (%become target :mline (%mline-part source from to)))
+    (:mline (%become target :mline (%mline-part host source from to)))
     (t (multiple-value-call #'%become target (%part-data source from to)))))
 
 (defun %take-out (host entity from to &optional opened)
@@ -206,19 +209,35 @@ an open one the places can be past the ends."
 curve that is from FROM on to TO. The value is :ALL, with nothing done, when nothing would stay; else the entity
 made of the second part, or NIL. OPENED says to take a closed curve as an open one."
   (multiple-value-bind (low high closed) (%path-range (%cut-form host entity))
-    (if (and closed (not opened))
-        (progn (%put-part host entity entity to (if (< to from) from (+ from high))) nil)
+    (cond
+      ((and closed (not opened))
+       (%put-part host entity entity to (if (< to from) from (+ from high)))
+       nil)
+      ((and (%closed-spline-p entity) (< (+ low 1d-9) from) (< to (- high 1d-9)) (%spline-goes-over-start-p))
+       (%become entity :spline (%with-spline-parts-joined entity from to))
+       nil)
+      (t
         (let ((before (and from (or (null low) (< (+ low 1d-9) from)))) (after (and to (or (null high) (< to (- high 1d-9))))))
           (cond
             ((not (or before after)) :all)
             ((and before after)
              (let ((second (%clone-entity-with-run host entity)))
-               ;; the clone has a name of its own
-               (%put-part host second entity to high)
+               ;; made of the clone, whose groups 5 and 360 are its own
+               (%put-part host second second to high)
                (%put-part host entity entity low from)
                second))
             (t (if before (%put-part host entity entity low from) (%put-part host entity entity to high))
-               nil))))))
+               nil)))))))
+
+(defun %closed-spline-p (entity)
+  (and (eq :spline (entity-handle-kind entity)) (%spline-closed-p (%spline-form entity))))
+
+(defun %spline-goes-over-start-p ()
+  "Whether what stays of a closed SPLINE is one object, over its start: on AutoCAD."
+  (%report-edit-option "TRIM or BREAK of a closed SPLINE"
+                       "one spline stays, over its start; a part that holds the start, or is cut once, stays as it is"
+                       "it is cut at its start too")
+  (not (%command-bricscad-p)))
 
 ;;; --- where the entity meets the edges ---------------------------------------------------------------------
 
@@ -262,6 +281,13 @@ made of the second part, or NIL. OPENED says to take a closed curve as an open o
                                                    collect (%xy (at u)))))))
                                       (t (%points-in-common host own other option))))))))
 
+(defun %curves-that-cut (host entity edges)
+  "The curves of EDGES when ENTITY is an MLINE, whose lines are cut one by one."
+  (when (eq :mline (entity-handle-kind entity))
+    (loop for edge in edges
+          unless (equal (entity-handle-id edge) (entity-handle-id entity))
+            append (mapcar #'%flat-copy (%edge-curves host edge)))))
+
 ;;; --- TRIM -------------------------------------------------------------------------------------------------
 
 (defun %trim-at (host entity pick edges)
@@ -269,7 +295,7 @@ made of the second part, or NIL. OPENED says to take a closed curve as an open o
 else as %TAKE-OUT."
   (when (eq :hatch (entity-handle-kind entity))
     (return-from %trim-at (%trim-hatch-at host entity pick edges)))
-  (let ((form (%cut-form host entity)))
+  (let ((form (%cut-form host entity)) (*cutting-curves* (%curves-that-cut host entity edges)))
     (multiple-value-bind (low high closed) (%path-range form)
       (if (eq :none closed)
           :none
@@ -285,6 +311,8 @@ else as %TAKE-OUT."
                  (before (find-if (lambda (place) (<= place at)) cuts :from-end t))
                  (after (find-if (lambda (place) (< at place)) cuts)))
             (cond ((null cuts) :none)
+                  ;; the part with the start of a closed spline stays on AutoCAD
+                  ((and (not (and before after)) (%closed-spline-p entity) (%spline-goes-over-start-p)) :none)
                   ((and closed (null (rest cuts)))
                    (cond ((not (eq :lwpolyline (entity-handle-kind form))) :none)
                          (t (%report-edit-option "TRIM of a closed polyline that meets the edges once" "nothing"
@@ -331,7 +359,7 @@ else as %TAKE-OUT."
 
 (defun %extend-to (host entity pick edges)
   "Make ENTITY longer at the end nearest to PICK, to the first of EDGES; :NONE when none is there."
-  (let ((form (%cut-form host entity)))
+  (let ((form (%cut-form host entity)) (*cutting-curves* (%curves-that-cut host entity edges)))
     (multiple-value-bind (low high closed) (%path-range form)
       (if (or closed (null low) (%no-ends-p entity))
           :none
@@ -343,15 +371,37 @@ else as %TAKE-OUT."
                                    for place = (%place-past form point at-end)
                                    when place collect place))))
             (cond ((null places) :none)
+                  ((and (eq :polyline (entity-handle-kind entity)) (logtest 4 (%group (entity-handle-data entity) 70 0)))
+                   (%report-edit-option "EXTEND of a splined old polyline" "its frame gets a vertex on the edge" "nothing")
+                   (if (%command-bricscad-p)
+                       :none
+                       (%extend-frame host entity edges at-end)))
                   (at-end (%put-part host entity entity low (reduce #'min places)) nil)
                   (t (%put-part host entity entity (reduce #'max places) high) nil)))))))
 
+(defun %extend-frame (host entity edges at-end)
+  "Give the frame of the splined POLYLINE ENTITY a vertex where its last side, longer, meets EDGES; its curve follows."
+  (let* ((own (%own-vertices host entity)) (row (if at-end (reverse own) own)) (end (first row))
+         (from (%3d (%entity-group-value (second row) 10))) (to (%3d (%entity-group-value end 10)))
+         (side (%made-line entity from to))
+         (places (loop for point in (%meeting-points host side edges t)
+                       for place = (%place-past side point t)
+                       when place collect place)))
+    (if (null places)
+        :none
+        (let ((new (%drop-groups (%put-group (copy-tree (entity-handle-data end)) 10
+                                             (mapcar #'%num (%v+ from (%v* (reduce #'min places) (%v- to from)))))
+                                 -1 5)))
+          (%set-polyline-run host entity (if at-end (append own (list new)) (cons new (mapcar #'entity-handle-data own))))
+          (%become entity :polyline (%fitted-again host entity))
+          nil))))
+
 (defun %no-ends-p (entity)
-  "Whether ENTITY has no ends to extend: a closed old polyline or spline, one with weights, and an MLINE."
+  "Whether ENTITY has no ends to extend: a closed old polyline, spline or MLINE."
   (case (entity-handle-kind entity)
-    (:mline t)
+    (:mline (null (%mline-twin entity)))
     (:polyline (logtest 1 (%group (entity-handle-data entity) 70 0)))
-    (:spline (let ((form (%spline-form entity))) (or (sf-rational form) (%spline-closed-p form))))))
+    (:spline (let ((form (%spline-form entity))) (%spline-closed-p form)))))
 
 (defun %spline-places-past (host entity at-end edges)
   "The nearest place past an end of the SPLINE ENTITY that is on one of EDGES, in a list."
@@ -572,8 +622,22 @@ Edge, eRase and Undo."
                   (rotatef from to))
                 ;; one point opens a closed polyline, and leaves a circle and an ellipse
                 (let ((opened (and closed (= from to))))
+                  (when (and (%closed-spline-p entity) (%spline-goes-over-start-p))
+                    ;; its start as the second point is its end
+                    (multiple-value-bind (low high) (%path-range form)
+                      (when (and (= from low) (< from to)) (setf from to to high)))
+                    (setf opened (= from to)))
                   (unless (and opened (not (eq :lwpolyline (entity-handle-kind form))))
-                    (when (eq :all (%take-out host entity from to opened)) (%erase-entity-and-run host entity)))))))))
+                    (let ((flags (if (or (not (eq :spline (entity-handle-kind entity))) (%command-bricscad-p))
+                                     0
+                                     (%fitted-spline-flags entity)))
+                          (second (%take-out host entity from to opened)))
+                      (when (eq :all second) (%erase-entity-and-run host entity))
+                      (unless (zerop flags)
+                        (dolist (part (list entity second))
+                          (when (entity-handle-p part)
+                            (let ((data (entity-handle-data part)))
+                              (%become part :spline (%put-group (copy-alist data) 70 (logior flags (%group data 70))))))))))))))))
       tokens)))
 
 (defun %cmd-break-again (host tokens)

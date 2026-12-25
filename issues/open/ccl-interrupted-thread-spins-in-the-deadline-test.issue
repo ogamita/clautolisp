@@ -1,0 +1,23 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: ccl-interrupted-thread-spins-in-the-deadline-test -- a test of alfe on Clozure CL ran for an hour, using the whole time
+#+STATUS: TODO
+#+PRIORITY: P4
+#+TYPE: test
+#+DEPENDS: -
+#+BRANCH: -
+
+On 2026-12-25 the CI job =test:alfe:ccl= of merge request 777 (job 19311501252, clautolisp 2.6.172, linux amd64) wrote nothing
+any more after
+
+: Running test CLAUTOLISP-ACTION-DEADLINE-SURVIVES-A-LOST-INTERRUPTION .....
+
+(=autolisp-front-end/tests/backend-clautolisp-tests.lisp=), three minutes after its start. 45 minutes later its =lx86cl64=
+had used 44 min 51 s of processor time: it did not wait, it turned. The checks printed are those of this test (four or five
+points), so the action had been unwound, or was being unwound. The alarm of 3600 s ends such a job.
+
+The test interrupts a thread that does =(loop (sleep 0.01))= every 0.1 s until it has unwound. The known weakness of CCL is
+an interruption that comes while another one is handled, or while the thread sleeps or unwinds.
+
+Seen once. If it comes again: attach to the process (=gdb -p=, or =kill -INT= for the CCL debugger) to see which thread
+turns, before the alarm; then either no new interruption after the unwinding has begun, or a wait on a condition in place of
+the interruptions on CCL.

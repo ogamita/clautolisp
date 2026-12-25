@@ -197,7 +197,8 @@ WIDTH wide, or 0 for any width; NIL when we do not know. The lines are FACTOR ti
 the group 73 being 2, as far as for the text HEIGHT whatever theirs, and what they have above and below does not
 count (BricsCAD V26, 2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp)."
   (if (string= text "")
-      (values 0.0d0 0.0d0)
+      ;; AutoCAD counts the line that is not there; BricsCAD what is below it, when EXACT
+      (values 0.0d0 (* height (- (if exact 4/3 1) (if (%bricscad-p) 1 0))))
       (handler-case
           (let* ((lines (loop for runs in (%mtext-runs text height)
                               append (if (plusp width) (%wrapped-line runs height width) (list runs))))
