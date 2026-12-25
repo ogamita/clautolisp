@@ -285,6 +285,7 @@ otherwise the first of them is refused, and it stays open."
 (defvar *command-keeps-point* nil "@ goes from the first point (:FIRST), or when no option came before it (:START).")
 (defvar *command-first-options* '() "*OPTIONS-TAKEN* when the command started.")
 (defvar *command-drawn* nil "The last entity the command made, in the UCS.")
+(defvar *command-takes-current-properties* nil)
 (defvar *command-angles* '(0 . 1) "ANGBASE, and 1 or -1 by ANGDIR: the angle of distance<angle.")
 (defvar *command-polyline* nil "The groups of the POLYLINE whose VERTEXes come next.")
 
@@ -403,10 +404,13 @@ than the shortest spelling: _CO for Color; without it that could be a handle."
 
 (defun %command-entity (host data)
   (setf *command-drawn* data)
-  (%host-add-entity host (if (and *command-ucs* *command-draws*)
-                             (funcall '%entity-in-ucs host data)
-                             data)
-                    'command))
+  (multiple-value-bind (entity ename)
+      (%host-add-entity host (if (and *command-ucs* *command-draws*)
+                                 (funcall '%entity-in-ucs host data)
+                                 data)
+                        'command)
+    (when (and entity *command-takes-current-properties*) (funcall '%annotate-new-entity host entity))
+    (values entity ename)))
 
 (defvar *command-input-refused* nil
   "What the running command refused of its input -- a string, the first refusal

@@ -647,7 +647,7 @@ an object a dictionary owns."
   (and (consp pair) (%group-code-integer (car pair))))
 
 (defparameter *entget-types-as-stored*
-  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
+  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
     "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME" "MESH" "HELIX" "3DSOLID" "REGION" "BODY" "SURFACE"
     "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
   "Types without an entity family listed with the common groups first, then as they are

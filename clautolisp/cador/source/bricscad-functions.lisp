@@ -77,8 +77,10 @@
 (defmethod clautolisp.autolisp-host:host-object-annotation-scales ((host cador) ename)
   (let* ((entity (%object-of-ename host ename)) (kind (and (typep entity 'entity-handle) (entity-handle-kind entity))))
     (values (and kind (funcall '%annotation-scale-names host (entity-handle-data entity)))
-            ;; SPEC-UNCERTAIN: LEADER and MULTILEADER were not measured
-            (and (member kind '(:text :mtext :insert :attdef :hatch :dimension :tolerance :leader :multileader)) t))))
+            ;; MULTILEADER gets none here yet
+            (and (member kind '(:text :mtext :insert :attdef :hatch :dimension :arc_dimension :large_radial_dimension
+                                :tolerance :leader :multileader))
+                 t))))
 
 ;;; --- projection ---------------------------------------------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 (in-package #:clautolisp.cador)
 
 ;;;; annotative-objects.lisp -- the annotation scales of objects, as BricsCAD V25 and V27 keep them
-;;;; (probe-undo-annotative.lsp, probe-annotative-objects.lsp).
+;;;; (probe-undo-annotative.lsp, probe-annotative-objects.lsp), and V26 (probe-annotative-objects-2.lsp and -3.lsp).
 ;;;;
 ;;;; An object with scales has, in its extension dictionary, AcDbContextDataManager, there ACDB_ANNOTATIONSCALES,
 ;;;; and there one context for each scale: what the object is at that scale, where that differs. The object shows the
@@ -20,13 +20,37 @@
     ("TOLERANCE" . "ACDB_FCFOBJECTCONTEXTDATA_CLASS") ("HATCH" . "ACDB_HATCHSCALECONTEXTDATA_CLASS")
     ("AcDbAlignedDimension" . "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS")
     ("AcDbRotatedDimension" . "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS")
-    ("AcDbRadialDimension" . "ACDB_RADIMOBJECTCONTEXTDATA_CLASS"))
-  "The type of the entity, or the class of the dimension, and the class of its contexts. The other dimensions, LEADER
-and MULTILEADER were not measured.")
+    ("AcDbRadialDimension" . "ACDB_RADIMOBJECTCONTEXTDATA_CLASS")
+    ("AcDbRadialDimensionLarge" . "ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS")
+    ("AcDbDiametricDimension" . "ACDB_DMDIMOBJECTCONTEXTDATA_CLASS")
+    ("AcDbOrdinateDimension" . "ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS")
+    ("AcDb2LineAngularDimension" . "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS")
+    ("AcDb3PointAngularDimension" . "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS")
+    ("AcDbArcDimension" . "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS")
+    ("LEADER" . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS"))
+  "The type of the entity, or the class of the dimension, and the class of its contexts. MULTILEADER is not done.")
+
+(defparameter *dimension-contexts*
+  '(("AcDbAlignedDimension" ("AcDbAlignedDimensionObjectContextData") 10)
+    ("AcDbRotatedDimension" ("AcDbAlignedDimensionObjectContextData") 10)
+    ("AcDbRadialDimension" ("AcDbRadialDimensionObjectContextData") 15)
+    ("AcDbRadialDimensionLarge" ("AcDbRadialDimensionObjectContextData" "AcDbRadialDimensionLargeObjectContextData")
+     15 13 14)
+    ("AcDbDiametricDimension" ("AcDbDiametricDimensionObjectContextData") 15 10)
+    ("AcDbOrdinateDimension" ("AcDbOrdinateDimensionObjectContextData") 10 14)
+    ("AcDb2LineAngularDimension" ("AcDbAngularDimensionObjectContextData") 16)
+    ("AcDb3PointAngularDimension" ("AcDbAngularDimensionObjectContextData") 10)
+    ("AcDbArcDimension" ("AcDbAngularDimensionObjectContextData") 10))
+  "(CLASS MARKERS . CODES): the subclasses of the context of a dimension of CLASS, and the groups of the dimension
+whose points are the 11, 12 and 13 of the context. When it shows a context, BricsCAD V26 also gives an angular or a
+diametric dimension its 11 as the 10, and a jogged one (0 0 0): we don't.")
+
+(defun %dimension-type-p (type)
+  (member type '("DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'string=))
 
 (defun %context-class (data)
   (let ((type (string-upcase (or (%data-type-string data) ""))))
-    (cdr (assoc (if (string= type "DIMENSION") (%dimension-class data) type) *context-classes* :test #'equal))))
+    (cdr (assoc (if (%dimension-type-p type) (%dimension-class data) type) *context-classes* :test #'equal))))
 
 ;;; --- The objects of the drawing ----------------------------------------------------------------------------------
 
@@ -87,8 +111,8 @@ and MULTILEADER were not measured.")
   "The units of the scale at which a dimension is drawn, or NIL for the one that it shows.")
 
 (defun %dimension-annotation-units (host data)
-  "What the sizes of the dimension DATA are multiplied by for its annotation scale.
-SPEC-UNCERTAIN: measured for dimensions that got their scales while 1:1 was the current one."
+  "What the sizes of the dimension DATA are multiplied by for its annotation scale. One that gets its first scale
+keeps its size: %WITH-PAPER-SIZES."
   (cond (*dimension-annotation-units*)
         ((and data (%data-extension-dictionary host data))
          (let ((contexts (%annotation-contexts host data)))
@@ -101,6 +125,21 @@ SPEC-UNCERTAIN: measured for dimensions that got their scales while 1:1 was the 
   "The groups of the dimension DATA with the sizes for UNITS, drawn in its block."
   (let ((*dimension-annotation-units* units) (*dimension-data* data))
     (or (%redrawn-dimension host data (%dimension-class data)) data)))
+
+;; the groups in the order of BricsCAD V26
+(defparameter *sizes-with-a-scale* '("DIMGAP" "DIMCEN" "DIMEXO" "DIMEXE" "DIMASZ" "DIMTXT"))
+
+(defun %with-paper-sizes (host data units)
+  "The dimension DATA, drawn as it is while the current scale has UNITS, with its sizes on the paper."
+  (if (= 1 units)
+      data
+      (let* ((*dimension-data* data) (*dimension-annotation-units* 1.0d0)
+             (sizes (loop for name in *sizes-with-a-scale*
+                          for size = (%dimension-variable host name nil)
+                          when (realp size) append (list name (/ (%num size) units)))))
+        ;; each new one is put first
+        (apply #'%put-dimension-variables host data "DIMSCALE" 0.0d0
+               (loop for (value name) on (reverse sizes) by #'cddr append (list name value))))))
 
 ;;; --- The two views ------------------------------------------------------------------------------------------------
 
@@ -165,15 +204,22 @@ SPEC-UNCERTAIN: measured for dimensions that got their scales while 1:1 was the 
            (append (list (cons 100 "AcDbHatchObjectContextData") (cons 78 (count 53 lines :key #'car)))
                    lines
                    (list (cons 40 1.0d0) (cons 10 (list 1.0d0 0.0d0 0.0d0)) (cons 90 0)))))
+        ((string= type "LEADER")
+         (let ((points (mapcar #'%3d (%leader-points data))))
+           (append (list (cons 70 (length points))) (loop for point in points collect (cons 10 (copy-list point)))
+                   (list (cons 11 (at 211 '(1 0 0))) (cons 290 0) (cons 12 (at 212)) (cons 13 (at 213))))))
         (t
-         (let ((radial (string= "AcDbRadialDimension" (%dimension-class data))))
+         (destructuring-bind (markers . codes) (rest (assoc (%dimension-class data) *dimension-contexts* :test #'equal))
            (append (list (cons 100 "AcDbDimensionObjectContextData") (cons 2 (%group data 2)) (cons 293 0)
                          (cons 10 (at 11)) (cons 294 (if (logtest 128 (%group data 70 0)) 0 1)) (cons 140 (number 53))
                          (cons 298 0) (cons 291 0) (cons 70 0) (cons 292 0) (cons 71 0) (cons 280 0) (cons 295 0)
-                         (cons 296 0) (cons 297 0)
-                         (cons 100 (if radial "AcDbRadialDimensionObjectContextData"
-                                       "AcDbAlignedDimensionObjectContextData"))
-                         (cons 11 (at (if radial 15 10)))))))))))
+                         (cons 296 0) (cons 297 0))
+                   (loop for marker in markers
+                         for (code . more) = codes then more
+                         for own from 11
+                         collect (cons 100 marker) collect (cons own (at code)))
+                   (loop for code in (nthcdr (length markers) codes)
+                         for own from (+ 11 (length markers)) collect (cons own (at code))))))))))
 
 (defun %groups-in-context (data context ratio)
   "The groups DATA of an entity as CONTEXT has it, RATIO times as large as DATA."
@@ -201,8 +247,21 @@ SPEC-UNCERTAIN: measured for dimensions that got their scales while 1:1 was the 
          (if (%pattern-lines data)
              (%put-pattern-lines data (copy-tree (%pattern-lines own)))
              data))
-        (t (put data 2 (own 2) 11 (own 10)
-                (if (string= "AcDbRadialDimension" (%dimension-class data)) 15 10) (own 11)))))))
+        ((string= type "LEADER")
+         (let* ((points (loop for (code . value) in own when (eql 10 code) collect (%3d value)))
+                (old (mapcar #'%3d (%group-points data 10))) (end (car (last points))))
+           (when (and (eql 1 (%group data 75)) (cddr old))
+             (setf points (append (butlast points)
+                                  (list (%v+ end (%v- (first (last old 2)) (car (last old)))) end))))
+           (put (if (= (length points) (length old))
+                    (%map-groups (lambda (code value) (declare (ignore value)) (and (eql 10 code) (pop points))) data)
+                    data)
+                211 (own 11) 212 (own 12) 213 (own 13))))
+        (t (setf data (put data 2 (own 2) 11 (own 10)))
+           (loop for code in (cddr (assoc (%dimension-class data) *dimension-contexts* :test #'equal))
+                 for from from 11
+                 do (setf data (put data code (own from))))
+           data)))))
 
 (defun %enlarged-groups (host data ratio units)
   "The groups DATA of an entity that is RATIO times as large, in its place, at UNITS. A dimension gets a new block."
@@ -220,7 +279,7 @@ SPEC-UNCERTAIN: measured for dimensions that got their scales while 1:1 was the 
          (let ((data (copy-list data)))
            (dolist (code '(41 42 43) data)
              (setf data (%put-group data code (* ratio (%num (%group data code 1))))))))
-        ((string= type "TOLERANCE") data)
+        ((member type '("TOLERANCE" "LEADER") :test #'string=) data)
         ((string= type "MTEXT") (times data 40 41 42 43 46))
         ((string= type "HATCH")           ; its 41 stays
          (if (%pattern-lines data)
@@ -228,7 +287,7 @@ SPEC-UNCERTAIN: measured for dimensions that got their scales while 1:1 was the 
              data))
         (t
          (let ((data (%put-group data 2 (%new-dimension-block host))))
-           (when (string= "AcDbRadialDimension" (%dimension-class data))
+           (when (member (%dimension-class data) '("AcDbRadialDimension" "AcDbDiametricDimension") :test #'equal)
              (let ((from (%3d (%group data 15))))
                (setf data (%put-group data 11 (%v+ from (%v* ratio (%v- (%3d (%group data 11)) from)))))))
            (%dimension-at-units host data units)))))))
@@ -292,15 +351,17 @@ that is annotative, and stays so."
 
 (defun %show-context (host entity from to)
   "ENTITY showed the context FROM, or was as large as at the scale FROM, a handle; show the context TO."
-  (let* ((from (if (annotation-context-p from) (context-scale from) from))
+  (let* ((first-p (not (annotation-context-p from))) (from (if first-p from (context-scale from)))
          (ratio (/ (%scale-units host (context-scale to)) (%scale-units host from)))
          (parts (and (/= 1 ratio) (%entity-parts host entity))))
     (setf (entity-handle-data entity) (%groups-in-context (entity-handle-data entity) to ratio))
-    ;; SPEC-UNCERTAIN: the attributes of an INSERT were not measured
-    (when parts
-      (let ((motion (%scaling (%group (entity-handle-data entity) 10) ratio)))
-        (dolist (part parts)
-          (setf (entity-handle-data part) (%moved-groups host (entity-handle-data part) motion)))))
+    ;; the attributes of an INSERT get their size, and their place but for the first scale
+    (dolist (part parts)
+      (let ((data (entity-handle-data part)))
+        (setf (entity-handle-data part)
+              (%moved-groups host data
+                             (%scaling (or (%group (if first-p data (entity-handle-data entity)) 10) '(0 0 0))
+                                       ratio)))))
     (%note-entity-modified entity)))
 
 (defun %keep-shown-context (host entity contexts current)
@@ -308,6 +369,27 @@ that is annotative, and stays so."
   (let ((shown (%shown-context contexts current)))
     (when shown (%put-context host shown (entity-handle-data entity)))
     shown))
+
+(defun %add-scales (host entity contexts scales from)
+  "Give ENTITY, that is as at the scale FROM, those of the SCALES that CONTEXTS do not have. All its contexts."
+  (dolist (scale (remove-duplicates (remove nil scales) :test #'equalp :from-end t) contexts)
+    (unless (find scale contexts :key #'context-scale :test #'equalp)
+      (let* ((data (entity-handle-data entity)) (units (%scale-units host scale))
+             (ratio (/ units (%scale-units host from))))
+        (%add-context host entity scale
+                      (if (equalp scale from) data (%enlarged-groups host data ratio units))
+                      (null contexts))
+        (setf contexts (%annotation-contexts host (entity-handle-data entity)))))))
+
+(defun %takes-each-scale-p (host entity)
+  "Whether ENTITY gets a scale that becomes the current one: ANNOAUTOSCALE. Measured for objects on a layer that is
+seen; what the values say of the other layers is from the documentation."
+  (let ((mode (%sysvar-value host "ANNOAUTOSCALE" -4)))
+    (and (integerp mode) (plusp mode)
+         (or (not (member mode '(1 2))) (%layer-seen-p host entity))
+         (or (not (member mode '(1 3)))
+             (not (logtest 4 (or (%layer-record-group host (%com-string (or (%entity-group-value entity 8) "0")) 70)
+                                 0)))))))
 
 (defun %show-annotation-scale (host old new)
   "The current scale was OLD, a handle or NIL, and is NEW: the objects show their contexts of it."
@@ -322,9 +404,15 @@ that is annotative, and stays so."
       (dolist (entity (nreverse entities))
         (let* ((contexts (and (%context-class (entity-handle-data entity))
                               (%annotation-contexts host (entity-handle-data entity))))
-               (to (%shown-context contexts new)))
-          (when (and contexts (not (eq to (%shown-context contexts old))))
-            (%show-context host entity (%keep-shown-context host entity contexts old) to)))))))
+               (shown (%shown-context contexts old)))
+          (when (and contexts new (%takes-each-scale-p host entity)
+                     (notany (lambda (context) (equalp new (context-scale context))) contexts))
+            (%keep-shown-context host entity contexts old)
+            (setf contexts (%add-scales host entity contexts (list new) (context-scale shown))
+                  shown (find (context-key shown) contexts :key #'context-key :test #'equal)))
+          (let ((to (%shown-context contexts new)))
+            (when (and contexts (not (eq to shown)))
+              (%show-context host entity (%keep-shown-context host entity contexts old) to))))))))
 
 (defun %note-current-scale (host old)
   "CANNOSCALE was set; OLD is the scale that was current."
@@ -359,6 +447,37 @@ that is annotative, and stays so."
                                (%copied-dimension-block host block))
                               (t block)))))))
 
+;;; --- New objects of annotative styles and blocks ------------------------------------------------------------------
+
+(defun %annotative-record-p (host kind name)
+  "Whether the extended data of the record NAME of the table KIND say that what is made with it is annotative."
+  (let* ((record (and name (cador-find-table-record host kind name)))
+         (groups (and record (%application-xdata (symbol-table-record-data record) "AcadAnnotative"))))
+    (equal '((1070 . 1) (1070 . 1))
+           (remove 1070 groups :key (lambda (pair) (and (consp pair) (car pair))) :test-not #'eql))))
+
+(defun %annotate-new-entity (host entity)
+  "Give ENTITY, that a command or a method just made, the current scale when its style or its block is annotative.
+SPEC-UNCERTAIN: for MTEXT it was not measured."
+  (let* ((data (entity-handle-data entity)) (type (string-upcase (or (%data-type-string data) "")))
+         (current (and (%bricscad-p) (%current-annotation-scale host))) (units (%scale-units host current)))
+    (when (and current
+               (cond ((member type '("TEXT" "MTEXT") :test #'string=)
+                      (%annotative-record-p host :style (%com-string (%group data 7 "Standard"))))
+                     ((string= type "INSERT") (%annotative-record-p host :block-record (%com-string (%group data 2))))
+                     ((%dimension-type-p type)
+                      (%annotative-record-p host :dimstyle (%com-string (%group data 3 "Standard")))))
+               (%context-class data)
+               (null (%annotation-contexts host data)))
+      (cond ((= 1 units))
+            ((%dimension-type-p type) (setf (entity-handle-data entity) (%dimension-at-units host data units)))
+            (t (setf (entity-handle-data entity) (%enlarged-groups host data units units))
+               (let ((motion (%scaling (%group data 10) units)))
+                 (dolist (part (%entity-parts host entity))
+                   (setf (entity-handle-data part) (%moved-groups host (entity-handle-data part) motion))))))
+      (%add-scales host entity '() (list current) current)
+      (%put-annotative-mark host entity t))))
+
 ;;; --- What programs ask --------------------------------------------------------------------------------------------
 
 (defun %annotative-entity (host ename)
@@ -377,14 +496,11 @@ that is annotative, and stays so."
              (from (if shown (context-scale shown) current))
              ;; an INSERT gets the scales given only
              (wanted (if (or (null names) (and (null contexts) (not (%insert-p entity)))) (cons current given) given)))
-        (dolist (scale (remove-duplicates (remove nil wanted) :test #'equalp :from-end t))
-          (unless (find scale contexts :key #'context-scale :test #'equalp)
-            (let* ((data (entity-handle-data entity)) (units (%scale-units host scale))
-                   (ratio (/ units (%scale-units host from))))
-              (%add-context host entity scale
-                            (if (equalp scale from) data (%enlarged-groups host data ratio units))
-                            (null contexts))
-              (setf contexts (%annotation-contexts host (entity-handle-data entity))))))
+        (when (and (null contexts)
+                   (%dimension-type-p (string-upcase (%data-type-string (entity-handle-data entity)))))
+          (setf (entity-handle-data entity)
+                (%with-paper-sizes host (entity-handle-data entity) (%scale-units host current))))
+        (setf contexts (%add-scales host entity contexts wanted from))
         (when contexts
           (%put-annotative-mark host entity t)
           (let ((to (%shown-context contexts current)))

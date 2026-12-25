@@ -1305,6 +1305,15 @@ back, and the file."
     (let ((from (member "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" (rest (member "OBJECTS" lines :test #'string=)) :test #'string=)))
       (is (not (member "30" (subseq from 0 (min 24 (length from))) :test #'string=))))))
 
+(test points-of-a-leader-in-a-dxf-file
+  ;; the 211, 212 and 213 are points too: a drawing with a leader could not be written
+  (let ((leader '((0 . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS") (70 . 2) (10 1.0d0 1.0d0 0.0d0) (10 3.0d0 4.0d0 0.0d0)
+                  (211 1.0d0 0.0d0 0.0d0) (212 0.0d0 2.0d0 0.0d0) (213 0.0d0 0.0d0 3.0d0))))
+    (multiple-value-bind (objects lines) (%written-and-read leader)
+      (is (= 1 (count "AcDbLeaderObjectContextData" lines :test #'string=)))
+      (dolist (code '(211 212 213))
+        (is (equalp (cdr (assoc code leader)) (cdr (assoc code (first objects)))))))))
+
 (test usual-groups-stay-out-of-a-dxf-file
   ;; BricsCAD V26 does not open a drawing whose materials have all that its own ENTGET shows of them; libredwg writes
   ;; no DWG with a dimension or a tolerance that says the usual things.
