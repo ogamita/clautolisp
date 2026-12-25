@@ -657,7 +657,9 @@ in the polygon, 7 what is in it or crosses it."
   (multiple-value-bind (points closed) (%selection-outline host entity)
     (and points
          (let ((crosses (loop with edges = (%segments polygon (/= mode 2))
-                              for segment in (%segments points closed)
+                              for segment in (if (eq :multileader (entity-handle-kind entity))
+                                                 (funcall '%multileader-outline host (entity-handle-data entity))
+                                                 (%segments points closed))
                               thereis (some (lambda (edge) (%segments-meet-p segment edge)) edges))))
            (ecase mode
              (2 crosses)

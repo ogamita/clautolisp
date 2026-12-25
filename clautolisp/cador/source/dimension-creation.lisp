@@ -557,6 +557,7 @@ error when they do not meet."
     ("AddPolyfaceMesh" 2 2 %add-polyface-mesh)
     ("AddTolerance" 3 3 %add-tolerance)
     ("AddRaster" 4 4 %add-raster)
+    ("AddMLeader" 2 2 %add-mleader)
     ("AddPViewport" 3 3 %add-paper-viewport))
   "(METHOD FEWEST MOST FUNCTION): FUNCTION takes the host, the block that owns the entity, and
 the arguments, and returns the groups of the entity, or its ename when it made it.")

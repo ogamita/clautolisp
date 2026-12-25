@@ -1746,13 +1746,17 @@ provides that surface through the host backend:
 - *Meshes, tolerances and copies.* ~Add3DMesh~, ~AddPolyfaceMesh~ and ~AddTolerance~ make these
   entities. ~(vla-copyobjects doc objects block)~ copies an array of objects to a block, or beside
   the originals without ~block~. A last argument, a quoted symbol, gets the ID pairs (~Key~, ~Value~).
+- *Multileaders.* ~(vlax-invoke space 'AddMLeader points 0)~ gives a multileader without a text;
+  ~vla-put-TextString~ gives it one, placed at the end of the landing. ~ScaleFactor~, ~TextHeight~,
+  ~ArrowheadSize~, ~LandingGap~ and ~DoglegLength~ place it again. The command ~MLEADER~ takes the point
+  of the arrowhead, that of the landing and the text.
 - *Materials.* ~vla-get-materials~ has ~Add~, ~Item~ and ~Count~; ~ActiveMaterial~ is ~CMATERIAL~, the
   material of the new entities made through ActiveX.
 - *Layers, linetypes, blocks and layouts.* A layer has ~Description~, ~Lineweight~, ~Material~,
   ~Used~ and ~ViewportDefault~; a linetype ~Description~; a block ~Origin~, ~Units~, ~BlockScaling~,
   ~Explodable~ and ~Comments~; a layout its plot settings (~CanonicalMediaName~, ~PlotRotation~,
   ~CenterPlot~, ~StyleSheet~...), which are kept but do not plot.
-- Not there: solids, regions, tables, multileaders, plot configurations and menus.
+- Not there: solids, regions, tables, plot configurations and menus.
   ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
   and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.
 - *Helper servers.* ~vlax-create-object~ makes the three objects of Windows scripting, on Linux and

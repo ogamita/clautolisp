@@ -969,6 +969,7 @@ ATTRIB / ATTDEF."
              (cdr marker))))
     (case (entity-handle-kind entity)
       ((:dimension :arc_dimension :large_radial_dimension) (last-marker))
+      (:multileader "AcDbMLeader")
       (:insert (and (equal (last-marker) "AcDbMInsertBlock") "AcDbMInsertBlock"))
       (:polyline (let ((flags (or (%entity-group-value entity 70) 0)))
                    (cond ((logtest 8 flags) "AcDb3dPolyline")
@@ -1259,6 +1260,7 @@ and ActiveX read back the same value. Returns VALUE."
 
 (defparameter *com-boolean-properties*
   '("Visible" "TranslateIDs" "SnapOn" "GridOn" "OrthoOn" "UCSIconOn" "Saved" "ReadOnly" "IsQuiescent" "MSpace" "ObjectSnapMode" "IsLayout" "IsXRef" "IsDynamicBlock"
+    "Doglegged" "TextFrameDisplay" "TextBackgroundFill"
     "Explodable" "HasAttributes" "LayerOn" "Freeze" "Lock" "Plottable"
     "Active" "ModelType" "Closed" "IsPrimary" "IsCloned" "IsOwnerXlated"
     "Backward" "UpsideDown" "BackgroundFill" "LinetypeGeneration" "IsPeriodic" "IsPlanar"

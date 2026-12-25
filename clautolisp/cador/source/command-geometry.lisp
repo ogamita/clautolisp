@@ -118,6 +118,7 @@ ON the object -- what a driven command supplies -- is within this.")
         ((:ellipse :spline :helix :polyline)
          (or (%chain->segments (mapcar #'%xy (%curve-points host entity)))
              (%box-outline host entity)))
+        (:multileader (or (funcall '%multileader-outline host data) (%box-outline host entity)))
         (t (%box-outline host entity))))))
 
 (defun %box-outline (host entity)

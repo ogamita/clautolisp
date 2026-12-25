@@ -27,8 +27,8 @@
     ("AcDb2LineAngularDimension" . "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS")
     ("AcDb3PointAngularDimension" . "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS")
     ("AcDbArcDimension" . "ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS")
-    ("LEADER" . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS"))
-  "The type of the entity, or the class of the dimension, and the class of its contexts. MULTILEADER is not done.")
+    ("LEADER" . "ACDB_LEADEROBJECTCONTEXTDATA_CLASS") ("MULTILEADER" . "ACDB_MLEADEROBJECTCONTEXTDATA_CLASS"))
+  "The type of the entity, or the class of the dimension, and the class of its contexts.")
 
 (defparameter *dimension-contexts*
   '(("AcDbAlignedDimension" ("AcDbAlignedDimensionObjectContextData") 10)
@@ -192,6 +192,7 @@ keeps its size: %WITH-PAPER-SIZES."
         ((string= type "INSERT")
          (list (cons 50 (number 50)) (cons 10 (at 10))
                (cons 41 (number 41 1)) (cons 42 (number 42 1)) (cons 43 (number 43 1))))
+        ((string= type "MULTILEADER") (funcall '%leader-context data))
         ((string= type "TOLERANCE") (list (cons 10 (at 10)) (cons 11 (at 11 '(1 0 0)))))
         ((string= type "MTEXT")
          (let ((size (%mtext-data-extents data)))
@@ -238,6 +239,7 @@ keeps its size: %WITH-PAPER-SIZES."
         ((member type '("TEXT" "ATTDEF") :test #'string=)
          (put (times data 40) 50 (own 50) 10 (own 10) 11 (and (%group data 11) (own 11))))
         ((string= type "INSERT") (put data 50 (own 50) 10 (own 10) 41 (own 41) 42 (own 42) 43 (own 43)))
+        ((string= type "MULTILEADER") (funcall '%with-leader-context data own))
         ((string= type "TOLERANCE") (put data 10 (own 10) 11 (own 11)))
         ((string= type "MTEXT")
          (put (times data 40 42 43) 71 (own 70) 10 (own 11) 41 (own 40)
@@ -281,6 +283,7 @@ keeps its size: %WITH-PAPER-SIZES."
              (setf data (%put-group data code (* ratio (%num (%group data code 1))))))))
         ((member type '("TOLERANCE" "LEADER") :test #'string=) data)
         ((string= type "MTEXT") (times data 40 41 42 43 46))
+        ((string= type "MULTILEADER") (funcall '%times-in-size data ratio))
         ((string= type "HATCH")           ; its 41 stays
          (if (%pattern-lines data)
              (%put-pattern-lines data (%scaled-pattern-lines (%pattern-lines data) ratio))
@@ -338,6 +341,10 @@ keeps its size: %WITH-PAPER-SIZES."
 (defun %put-annotative-mark (host entity scales-p)
   "Say in the extended data of ENTITY that it is annotative, and whether it has scales. For an INSERT it is the block
 that is annotative, and stays so."
+  (when (eq :multileader (entity-handle-kind entity))
+    (setf (entity-handle-data entity)
+          (funcall '%mark-annotative-leader (entity-handle-data entity) scales-p))
+    (return-from %put-annotative-mark))
   (if (%insert-p entity)
       (let* ((name (%com-string (%entity-group-value entity 2)))
              (record (and name (cador-find-table-record host :block-record name))))

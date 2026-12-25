@@ -1,0 +1,40 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the multileaders
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.140 AddMLeader and the command MLEADER make multileaders with a text (=cador/source/multileaders.lisp=), with
+their properties, moves, selection, box, EXPLODE and annotation scales. Measured on BricsCAD V26 for macOS on 2026-12-25
+(=probes/sunset/probe-multileader.lsp= and =-2.lsp=).
+
+What BricsCAD V26 does, and we too:
+
+- the last point given is the landing (10 of the leader); the landing has the length 43 of the style and the text begins
+  at its end plus the gap 42. Attachment 1: to the right the text is 171 = 1, to the left 3. An upright line has the
+  attachment 3, but goes to the right;
+- the top of the text is half the height of its last line over the landing. With several lines, to the right the landing
+  moves to half the nominal height under the top; to the left the top is at half the nominal height;
+- the bits of 90 say what was set on the entity itself: 0x40400 with a text, 0x4000 justified, 0x100 arrowhead,
+  0x1000000 scale, 0x102A0 annotative;
+- MLEADER gives 172 = 1, 91 = -939524096, 92 = 0, 90 = 279552 and 175 = 0;
+- the arrowhead is left out when the first piece of the line is shorter than twice its size.
+
+Where we do not follow V26 for macOS: the depth of letters such as g, =1,5= and =%%c= (its fonts are not those of
+Windows); ArrowheadSize and TextBackgroundFill, which it refuses to change; EXPLODE of an annotative multileader, which gives
+nothing there.
+
+Left:
+
+- AutoCAD 2022, BricsCAD V25 and V27: not measured; the two probes are to be run there. Under the AutoCAD dialects the
+  results are those of BricsCAD V26.
+- Methods: AddLeader, AddLeaderLine, AddLeaderLineEx, GetLeaderIndex, GetLeaderLineIndexes, GetLeaderLineVertices,
+  SetLeaderLineVertices, GetVertexCount, GetDoglegDirection, SetDoglegDirection, RemoveLeader, RemoveLeaderLine and those for
+  block attributes; the properties TextRotation, TextDirection, TextLeftAttachmentType, TextRightAttachmentType and the like,
+  and the Block ones.
+- Attachments other than 1, blocks for the content, curved leaders through more than two points.
+- A multileader whose text is put on the other side by a mirror.
+- MLEADER: Content first and Options; MLEADERALIGN, MLEADERCOLLECT, MLEADEREDIT, MLEADERSTYLE and AIMLEADEREDITADD, -REMOVE.
+- Whether BricsCAD opens a DXF file of ours with multileaders: =probe-multileader-file.lsp= is to be run on V26.

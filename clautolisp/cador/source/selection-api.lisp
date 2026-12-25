@@ -427,15 +427,15 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
         (and c (realp r)
              (%ss-circle-meets-rect-p (%ss-num (first c)) (%ss-num (second c)) (%ss-num r) rect)))
       (multiple-value-bind (points closed) (%ss-entity-outline entity)
-        (if points
-            (if (rest points)
-                (%ss-polyline-meets-rect-p points closed rect)
-                (%ss-in-rect-p (first (first points)) (second (first points)) rect))
-            (let ((box (%ss-entity-box host entity)))
-              (and box
-                   (destructuring-bind (x0 y0 x1 y1) rect
-                     (destructuring-bind (bx0 by0 bx1 by1) box
-                       (and (<= bx0 x1) (<= x0 bx1) (<= by0 y1) (<= y0 by1))))))))))
+        (cond ((rest points) (%ss-polyline-meets-rect-p points closed rect))
+              (points (%ss-in-rect-p (first (first points)) (second (first points)) rect))
+              ((eq :multileader (entity-handle-kind entity))
+               (funcall '%multileader-meets-rect-p host entity rect))
+              (t (let ((box (%ss-entity-box host entity)))
+                   (and box
+                        (destructuring-bind (x0 y0 x1 y1) rect
+                          (destructuring-bind (bx0 by0 bx1 by1) box
+                            (and (<= bx0 x1) (<= x0 bx1) (<= by0 y1) (<= y0 by1)))))))))))
 
 (defun %ss-whole-entity-p (entity)
   "Whether ENTITY is graphical and no part of another one: a selection never has a VERTEX, an ATTRIB or a SEQEND."

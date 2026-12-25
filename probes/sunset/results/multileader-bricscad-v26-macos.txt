@@ -1,0 +1,208 @@
+product "BricsCAD" "26.0 BricsCAD"
+? CMLEADERSTYLE
+CMLEADERSTYLE => ("Standard" 1.0 1.0 1)
+? made to the right
+made to the right => (VLA-OBJECT ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 15.0 7.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "") (11 0.0 0.0 1.0) (12 15.0 7.0 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 0.0) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 0) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0)))
+? the type of the result
+the type of the result => VLA-OBJECT
+? subclass marks
+subclass marks => ((100 . "AcDbEntity") (100 . "AcDbMLeader"))
+? empty, parts
+empty, parts => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [EXPLODE] method.\n")
+? empty, box
+empty, box => ((1.0 1.0 0.0) (17.0 7.0 0.0))
+? TextString abc
+TextString abc => (NIL "abc" ((7 (10 15.0 7.0 0.0) (10 13.0 5.0 0.0)) (16 (304 . "") (304 . "abc")) (18 (12 15.0 7.0 0.0) (340 . "<STYLE>")) (19 (13 1.0 0.0 0.0) (12 15.0 7.033 0.0)) (20 (42 . 0.0) (13 1.0 0.0 0.0)) (21 (43 . 0.0) (42 . 0.0)) (22 (44 . 0.0) (43 . 0.0)) (23 (45 . 1.0) (44 . 0.0)) (24 (170 . 1) (45 . 1.0)) (25 (90 . -1056964608) (170 . 1)) (26 (171 . 1) (90 . -1056964608)) (27 (172 . 5) (171 . 1)) (28 (91 . -1073741824) (172 . 5)) (29 (141 . 0.0) (91 . -1073741824)) (30 (92 . 16777216) (141 . 1.5)) (31 (291 . 0) (92 . 16777216)) (32 (292 . 0) (291 . 0)) (33 (173 . 0) (292 . 0)) (34 (293 . 0) (173 . 0)) (35 (142 . 0.0) (293 . 0)) (36 (143 . 0.0) (142 . 0.0)) (37 (294 . 0) (143 . 0.0)) (38 (295 . 0) (294 . 0)) (39 (296 . 0) (295 . 0)) (40 (110 0.0 0.0 0.0) (296 . 0)) (41 (111 1.0 0.0 0.0) (110 0.0 0.0 0.0)) (42 (112 0.0 1.0 0.0) (111 1.0 0.0 0.0)) (43 (297 . 0) (112 0.0 1.0 0.0)) (44 (302 . "LEADER{") (297 . 0)) (45 (290 . 1) (302 . "LEADER{")) (46 (291 . 1) (290 . 1)) (47 (10 5.0 5.0 0.0) (291 . 1)) (48 (11 1.0 0.0 0.0) (10 5.0 5.0 0.0)) (49 (90 . 0) (11 1.0 0.0 0.0)) (50 (40 . 8.0) (90 . 0)) (51 (304 . "LEADER_LINE{") (40 . 8.0)) (52 (10 1.0 1.0 0.0) (304 . "LEADER_LINE{")) (53 (91 . 0) (10 1.0 1.0 0.0)) (54 (170 . 1) (91 . 0)) (55 (92 . -1056964608) (170 . 1)) (56 (171 . -2) (92 . -1056964608)) (57 (40 . 0.0) (171 . -2)) (58 (93 . 0) (40 . 0.0)) (59 (305 . "}") (93 . 0)) (60 (271 . 0) (305 . "}")) (61 (303 . "}") (271 . 0)) (62 (272 . 9) (303 . "}")) (63 (273 . 9) (272 . 9)) (64 (301 . "}") (273 . 9)) (65 (340 . "<MLEADERSTYLE>") (301 . "}")) (66 (90 . 0) (340 . "<MLEADERSTYLE>")) (67 (170 . 1) (90 . 263168)) (68 (91 . -1056964608) (170 . 1)) (69 (341 . "<LTYPE>") (91 . -1056964608)) (70 (171 . -2) (341 . "<LTYPE>")) (71 (290 . 1) (171 . -2)) (72 (291 . 1) (290 . 1)) (73 (41 . 8.0) (291 . 1)) (74 (42 . 4.0) (41 . 8.0)) (75 (172 . 2) (42 . 4.0)) (76 (343 . "<STYLE>") (172 . 2)) (77 (173 . 1) (343 . "<STYLE>")) (78 (95 . 1) (173 . 1)) (79 (174 . 1) (95 . 1)) (80 (175 . 0) (174 . 1)) (81 (92 . -1056964608) (175 . 0)) (82 (292 . 0) (92 . -1056964608)) (83 (93 . -1056964608) (292 . 0)) (84 (10 1.0 1.0 1.0) (93 . -1056964608)) (85 (43 . 0.0) (10 1.0 1.0 1.0)) (86 (176 . 0) (43 . 0.0)) (87 (293 . 0) (176 . 0)) (88 (294 . 0) (293 . 0)) (89 (178 . 0) (294 . 0)) (90 (179 . 1) (178 . 0)) (91 (45 . 1.0) (179 . 1)) (92 (271 . 0) (45 . 1.0)) (93 (272 . 9) (271 . 0)) (94 (273 . 9) (272 . 9)) (95 (295 . 0) (273 . 9)) (96 NIL (295 . 0))))
+? abc, parts
+abc, parts => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [EXPLODE] method.\n")
+? abc, box
+abc, box => ((1.0 1.0 0.0) (25.756 7.033 0.0))
+? get OBJECTNAME
+get OBJECTNAME => "AcDbMLeader"
+? get ENTITYNAME
+get ENTITYNAME => "AcDbMLeader"
+? get ENTITYTYPE
+get ENTITYTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [ENTITYTYPE] property.\n")
+? get ARROWHEADBLOCK
+get ARROWHEADBLOCK => ""
+? get ARROWHEADSIZE
+get ARROWHEADSIZE => 4.0
+? get ARROWHEADTYPE
+get ARROWHEADTYPE => 0
+? get BLOCKCONNECTIONTYPE
+get BLOCKCONNECTIONTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [BLOCKCONNECTIONTYPE] property.\n")
+? get BLOCKSCALE
+get BLOCKSCALE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [BLOCKSCALE] property.\n")
+? get CONTENTBLOCKNAME
+get CONTENTBLOCKNAME => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [CONTENTBLOCKNAME] property.\n")
+? get CONTENTBLOCKTYPE
+get CONTENTBLOCKTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [CONTENTBLOCKTYPE] property.\n")
+? get CONTENTTYPE
+get CONTENTTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [CONTENTTYPE] property.\n")
+? get DOGLEGGED
+get DOGLEGGED => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGGED] property.\n")
+? get DOGLEGLENGTH
+get DOGLEGLENGTH => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGLENGTH] property.\n")
+? get LANDINGGAP
+get LANDINGGAP => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LANDINGGAP] property.\n")
+? get LEADERCOUNT
+get LEADERCOUNT => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERCOUNT] property.\n")
+? get LEADERLINEWEIGHT
+get LEADERLINEWEIGHT => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERLINEWEIGHT] property.\n")
+? get LEADERLINETYPE
+get LEADERLINETYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERLINETYPE] property.\n")
+? get LEADERTYPE
+get LEADERTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERTYPE] property.\n")
+? get SCALEFACTOR
+get SCALEFACTOR => 1.0
+? get STYLENAME
+get STYLENAME => "Standard"
+? get TEXTATTACHMENTDIRECTION
+get TEXTATTACHMENTDIRECTION => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTATTACHMENTDIRECTION] property.\n")
+? get TEXTBACKGROUNDFILL
+get TEXTBACKGROUNDFILL => :VLAX-FALSE
+? get TEXTBOTTOMATTACHMENTTYPE
+get TEXTBOTTOMATTACHMENTTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTBOTTOMATTACHMENTTYPE] property.\n")
+? get TEXTDIRECTION
+get TEXTDIRECTION => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTDIRECTION] property.\n")
+? get TEXTFRAMEDISPLAY
+get TEXTFRAMEDISPLAY => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTFRAMEDISPLAY] property.\n")
+? get TEXTHEIGHT
+get TEXTHEIGHT => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTHEIGHT] property.\n")
+? get TEXTJUSTIFY
+get TEXTJUSTIFY => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTJUSTIFY] property.\n")
+? get TEXTLEFTATTACHMENTTYPE
+get TEXTLEFTATTACHMENTTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTLEFTATTACHMENTTYPE] property.\n")
+? get TEXTLINESPACINGDISTANCE
+get TEXTLINESPACINGDISTANCE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTLINESPACINGDISTANCE] property.\n")
+? get TEXTLINESPACINGFACTOR
+get TEXTLINESPACINGFACTOR => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTLINESPACINGFACTOR] property.\n")
+? get TEXTLINESPACINGSTYLE
+get TEXTLINESPACINGSTYLE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTLINESPACINGSTYLE] property.\n")
+? get TEXTRIGHTATTACHMENTTYPE
+get TEXTRIGHTATTACHMENTTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTRIGHTATTACHMENTTYPE] property.\n")
+? get TEXTROTATION
+get TEXTROTATION => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTROTATION] property.\n")
+? get TEXTSTRING
+get TEXTSTRING => "abc"
+? get TEXTSTYLENAME
+get TEXTSTYLENAME => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTSTYLENAME] property.\n")
+? get TEXTTOPATTACHMENTTYPE
+get TEXTTOPATTACHMENTTYPE => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTTOPATTACHMENTTYPE] property.\n")
+? get TEXTWIDTH
+get TEXTWIDTH => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTWIDTH] property.\n")
+? get NORMAL
+get NORMAL => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [NORMAL] property.\n")
+? get LAYER
+get LAYER => "0"
+? GetLeaderIndex 0
+GetLeaderIndex 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETLEADERINDEX] method.\n") NIL)
+? GetLeaderLineIndexes 0
+GetLeaderLineIndexes 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETLEADERLINEINDEXES] method.\n") NIL)
+? GetLeaderLineVertices 0
+GetLeaderLineVertices 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETLEADERLINEVERTICES] method.\n") NIL)
+? GetVertexCount 0
+GetVertexCount 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETVERTEXCOUNT] method.\n") NIL)
+? GetDoglegDirection 0
+GetDoglegDirection 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETDOGLEGDIRECTION] method.\n") NIL)
+? GetLeaderLineVertices 5
+GetLeaderLineVertices 5 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETLEADERLINEVERTICES] method.\n") NIL)
+? made to the left
+made to the left => ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 -15.0 9.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 2) (177 . 0) (290 . 1) (304 . "") (11 0.0 0.0 1.0) (12 -15.0 9.0 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 3) (172 . 5) (91 . -1073741824) (141 . 0.0) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 -5.0 5.0 0.0) (11 -1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 0) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0))
+? to the left, TextString abc
+to the left, TextString abc => (NIL "abc" ((7 (10 -15.0 9.0 0.0) (10 -25.756 5.0 0.0)) (16 (304 . "") (304 . "abc")) (18 (12 -15.0 9.0 0.0) (340 . "<STYLE>")) (19 (13 1.0 0.0 0.0) (12 -15.0 7.033 0.0)) (20 (42 . 0.0) (13 1.0 0.0 0.0)) (21 (43 . 0.0) (42 . 0.0)) (22 (44 . 0.0) (43 . 0.0)) (23 (45 . 1.0) (44 . 0.0)) (24 (170 . 1) (45 . 1.0)) (25 (90 . -1056964608) (170 . 1)) (26 (171 . 3) (90 . -1056964608)) (27 (172 . 5) (171 . 3)) (28 (91 . -1073741824) (172 . 5)) (29 (141 . 0.0) (91 . -1073741824)) (30 (92 . 16777216) (141 . 1.5)) (31 (291 . 0) (92 . 16777216)) (32 (292 . 0) (291 . 0)) (33 (173 . 0) (292 . 0)) (34 (293 . 0) (173 . 0)) (35 (142 . 0.0) (293 . 0)) (36 (143 . 0.0) (142 . 0.0)) (37 (294 . 0) (143 . 0.0)) (38 (295 . 0) (294 . 0)) (39 (296 . 0) (295 . 0)) (40 (110 0.0 0.0 0.0) (296 . 0)) (41 (111 1.0 0.0 0.0) (110 0.0 0.0 0.0)) (42 (112 0.0 1.0 0.0) (111 1.0 0.0 0.0)) (43 (297 . 0) (112 0.0 1.0 0.0)) (44 (302 . "LEADER{") (297 . 0)) (45 (290 . 1) (302 . "LEADER{")) (46 (291 . 1) (290 . 1)) (47 (10 -5.0 5.0 0.0) (291 . 1)) (48 (11 -1.0 0.0 0.0) (10 -5.0 5.0 0.0)) (49 (90 . 0) (11 -1.0 0.0 0.0)) (50 (40 . 8.0) (90 . 0)) (51 (304 . "LEADER_LINE{") (40 . 8.0)) (52 (10 1.0 1.0 0.0) (304 . "LEADER_LINE{")) (53 (91 . 0) (10 1.0 1.0 0.0)) (54 (170 . 1) (91 . 0)) (55 (92 . -1056964608) (170 . 1)) (56 (171 . -2) (92 . -1056964608)) (57 (40 . 0.0) (171 . -2)) (58 (93 . 0) (40 . 0.0)) (59 (305 . "}") (93 . 0)) (60 (271 . 0) (305 . "}")) (61 (303 . "}") (271 . 0)) (62 (272 . 9) (303 . "}")) (63 (273 . 9) (272 . 9)) (64 (301 . "}") (273 . 9)) (65 (340 . "<MLEADERSTYLE>") (301 . "}")) (66 (90 . 0) (340 . "<MLEADERSTYLE>")) (67 (170 . 1) (90 . 279552)) (68 (91 . -1056964608) (170 . 1)) (69 (341 . "<LTYPE>") (91 . -1056964608)) (70 (171 . -2) (341 . "<LTYPE>")) (71 (290 . 1) (171 . -2)) (72 (291 . 1) (290 . 1)) (73 (41 . 8.0) (291 . 1)) (74 (42 . 4.0) (41 . 8.0)) (75 (172 . 2) (42 . 4.0)) (76 (343 . "<STYLE>") (172 . 2)) (77 (173 . 1) (343 . "<STYLE>")) (78 (95 . 1) (173 . 1)) (79 (174 . 1) (95 . 1)) (80 (175 . 0) (174 . 1)) (81 (92 . -1056964608) (175 . 2)) (82 (292 . 0) (92 . -1056964608)) (83 (93 . -1056964608) (292 . 0)) (84 (10 1.0 1.0 1.0) (93 . -1056964608)) (85 (43 . 0.0) (10 1.0 1.0 1.0)) (86 (176 . 0) (43 . 0.0)) (87 (293 . 0) (176 . 0)) (88 (294 . 0) (293 . 0)) (89 (178 . 0) (294 . 0)) (90 (179 . 1) (178 . 0)) (91 (45 . 1.0) (179 . 1)) (92 (271 . 0) (45 . 1.0)) (93 (272 . 9) (271 . 0)) (94 (273 . 9) (272 . 9)) (95 (295 . 0) (273 . 9)) (96 NIL (295 . 0))))
+? to the left, parts
+to the left, parts => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [EXPLODE] method.\n")
+? three points
+three points => ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 17.0 4.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 19.0 6.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 9.0 4.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (10 5.0 5.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0))
+? three points, parts
+three points, parts => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [EXPLODE] method.\n")
+? upright
+upright => ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 9.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 2) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 19.756 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 3) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 1.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 279552) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 2) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0))
+? TextHeight 2
+TextHeight 2 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTHEIGHT] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTHEIGHT] property.\n") NIL)
+? ScaleFactor 3
+ScaleFactor 3 => (NIL 3.0 ((6 (40 . 1.0) (40 . 3.0)) (7 (10 13.0 5.0 0.0) (10 29.0 5.0 0.0)) (8 (41 . 4.0) (41 . 12.0)) (9 (140 . 4.0) (140 . 12.0)) (10 (145 . 2.0) (145 . 6.0)) (19 (12 15.0 7.033 0.0) (12 35.0 11.098 0.0)) (51 (40 . 8.0) (40 . 24.0)) (67 (90 . 263168) (90 . 17040384)) (92 (45 . 1.0) (45 . 3.0))))
+? ScaleFactor 1
+ScaleFactor 1 => (NIL 1.0 ((6 (40 . 3.0) (40 . 1.0)) (7 (10 29.0 5.0 0.0) (10 13.0 5.0 0.0)) (8 (41 . 12.0) (41 . 4.0)) (9 (140 . 12.0) (140 . 4.0)) (10 (145 . 6.0) (145 . 2.0)) (19 (12 35.0 11.098 0.0) (12 15.0 7.033 0.0)) (51 (40 . 24.0) (40 . 8.0)) (92 (45 . 3.0) (45 . 1.0))))
+? ArrowheadSize 1
+ArrowheadSize 1 => ((ERROR "Automation Error DISP_E_TYPEMISMATCH; [IAcadMLeader] Argument #0 cannot be coerced to parameter in [ARROWHEADSIZE] property.\n") 4.0 NIL)
+? DoglegLength 3
+DoglegLength 3 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGLENGTH] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGLENGTH] property.\n") NIL)
+? LandingGap 1
+LandingGap 1 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LANDINGGAP] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LANDINGGAP] property.\n") NIL)
+? Doglegged off
+Doglegged off => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGGED] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGGED] property.\n") NIL)
+? Doglegged on
+Doglegged on => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGGED] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [DOGLEGGED] property.\n") NIL)
+? TextWidth 10
+TextWidth 10 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTWIDTH] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTWIDTH] property.\n") NIL)
+? TextJustify 2
+TextJustify 2 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTJUSTIFY] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTJUSTIFY] property.\n") NIL)
+? TextFrameDisplay
+TextFrameDisplay => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTFRAMEDISPLAY] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTFRAMEDISPLAY] property.\n") NIL)
+? frame, parts
+frame, parts => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [EXPLODE] method.\n")
+? TextFrameDisplay off
+TextFrameDisplay off => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTFRAMEDISPLAY] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTFRAMEDISPLAY] property.\n") NIL)
+? TextRotation 0.5
+TextRotation 0.5 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTROTATION] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTROTATION] property.\n") NIL)
+? TextRotation 0
+TextRotation 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTROTATION] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTROTATION] property.\n") NIL)
+? TextLeftAttachmentType 3
+TextLeftAttachmentType 3 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTLEFTATTACHMENTTYPE] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTLEFTATTACHMENTTYPE] property.\n") NIL)
+? TextRightAttachmentType 5
+TextRightAttachmentType 5 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTRIGHTATTACHMENTTYPE] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [TEXTRIGHTATTACHMENTTYPE] property.\n") NIL)
+? LeaderType 2
+LeaderType 2 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERTYPE] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERTYPE] property.\n") NIL)
+? LeaderType 0
+LeaderType 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERTYPE] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERTYPE] property.\n") NIL)
+? LeaderType 1
+LeaderType 1 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERTYPE] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERTYPE] property.\n") NIL)
+? ArrowheadType 1
+ArrowheadType 1 => (NIL 1 ((67 (90 . 17040384) (90 . 17040640)) (75 (42 . 4.0) (342 . "<BLOCK_RECORD>")) (76 (172 . 2) (42 . 4.0)) (77 (343 . "<STYLE>") (172 . 2)) (78 (173 . 1) (343 . "<STYLE>")) (79 (95 . 1) (173 . 1)) (80 (174 . 1) (95 . 1)) (81 (175 . 0) (174 . 1)) (82 (92 . -1056964608) (175 . 0)) (83 (292 . 0) (92 . -1056964608)) (84 (93 . -1056964608) (292 . 0)) (85 (10 1.0 1.0 1.0) (93 . -1056964608)) (86 (43 . 0.0) (10 1.0 1.0 1.0)) (87 (176 . 0) (43 . 0.0)) (88 (293 . 0) (176 . 0)) (89 (294 . 0) (293 . 0)) (90 (178 . 0) (294 . 0)) (91 (179 . 1) (178 . 0)) (92 (45 . 1.0) (179 . 1)) (93 (271 . 0) (45 . 1.0)) (94 (272 . 9) (271 . 0)) (95 (273 . 9) (272 . 9)) (96 (295 . 0) (273 . 9)) (97 NIL (295 . 0))))
+? TextString of two lines
+TextString of two lines => (NIL "abc\\Pdefgh" ((16 (304 . "abc") (304 . "abc\\Pdefgh")) (19 (12 15.0 7.033 0.0) (12 15.0 7.404 0.0)) (48 (10 5.0 5.0 0.0) (10 5.0 5.404 0.0))))
+? LeaderLineWeight 30
+LeaderLineWeight 30 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERLINEWEIGHT] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERLINEWEIGHT] property.\n") NIL)
+? TextBackgroundFill
+TextBackgroundFill => ((ERROR "Automation Error E_INVALIDARG; [IAcadMLeader] invalid argument for [TEXTBACKGROUNDFILL] property.\n") :VLAX-FALSE NIL)
+? Layer 0
+Layer 0 => (NIL "0" NIL)
+? AddLeaderLine 0
+AddLeaderLine 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [ADDLEADERLINE] method.\n") NIL)
+? AddLeader
+AddLeader => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [ADDLEADER] method.\n") NIL)
+? after AddLeader
+after AddLeader => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [LEADERCOUNT] property.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETLEADERLINEINDEXES] method.\n") (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [GETLEADERLINEINDEXES] method.\n"))
+? AddLeaderLine 1
+AddLeaderLine 1 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [ADDLEADERLINE] method.\n") NIL)
+? its groups
+its groups => ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 13.0 5.0 0.0) (41 . 4.0) (140 . 4.0) (145 . 2.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 15.0 7.033 0.0) (13 1.0 0.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 5.0 5.0 0.0) (11 1.0 0.0 0.0) (90 . 0) (40 . 8.0) (304 . "LEADER_LINE{") (10 1.0 1.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 263168) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0))
+? its parts
+its parts => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [EXPLODE] method.\n")
+? SetLeaderLineVertices 0
+SetLeaderLineVertices 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [SETLEADERLINEVERTICES] method.\n") NIL)
+? SetDoglegDirection
+SetDoglegDirection => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [SETDOGLEGDIRECTION] method.\n") NIL)
+? RemoveLeaderLine 0
+RemoveLeaderLine 0 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [REMOVELEADERLINE] method.\n") NIL)
+? RemoveLeader 1
+RemoveLeader 1 => ((ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [REMOVELEADER] method.\n") NIL)
+? Move
+Move => (NIL ((7 (10 13.0 5.0 0.0) (10 23.0 25.0 0.0)) (19 (12 15.0 7.033 0.0) (12 25.0 27.033 0.0)) (41 (110 0.0 0.0 0.0) (110 10.0 20.0 0.0)) (48 (10 5.0 5.0 0.0) (10 15.0 25.0 0.0)) (53 (10 1.0 1.0 0.0) (10 11.0 21.0 0.0))))
+? ScaleEntity 2
+ScaleEntity 2 => (NIL ((7 (10 23.0 25.0 0.0) (10 46.0 50.0 0.0)) (8 (41 . 4.0) (41 . 8.0)) (9 (140 . 4.0) (140 . 8.0)) (10 (145 . 2.0) (145 . 4.0)) (19 (12 25.0 27.033 0.0) (12 50.0 54.065 0.0)) (41 (110 10.0 20.0 0.0) (110 20.0 40.0 0.0)) (48 (10 15.0 25.0 0.0) (10 30.0 50.0 0.0)) (51 (40 . 8.0) (40 . 16.0)) (53 (10 11.0 21.0 0.0) (10 22.0 42.0 0.0)) (67 (90 . 263168) (90 . 17040384))))
+? Rotate 90
+Rotate 90 => (NIL ((7 (10 46.0 50.0 0.0) (10 -50.0 46.0 0.0)) (19 (12 50.0 54.065 0.0) (12 -54.065 50.0 0.0)) (20 (13 1.0 0.0 0.0) (13 0.0 1.0 0.0)) (41 (110 20.0 40.0 0.0) (110 -40.0 20.0 0.0)) (42 (111 1.0 0.0 0.0) (111 0.0 1.0 0.0)) (43 (112 0.0 1.0 0.0) (112 -1.0 0.0 0.0)) (48 (10 30.0 50.0 0.0) (10 -50.0 30.0 0.0)) (49 (11 1.0 0.0 0.0) (11 0.0 1.0 0.0)) (53 (10 22.0 42.0 0.0) (10 -42.0 22.0 0.0))))
+? after Rotate, parts
+after Rotate, parts => (ERROR "Automation Error DISP_E_UNKNOWNNAME; [IAcadMLeader] identifier name not recognised in [EXPLODE] method.\n")
+? Mirror
+Mirror => ((0 . "MULTILEADER") (67 . 0) (410 . "Model") (8 . "0") (270 . 2) (300 . "CONTEXT_DATA{") (40 . 1.0) (10 50.0 46.0 0.0) (41 . 8.0) (140 . 8.0) (145 . 4.0) (174 . 1) (175 . 1) (176 . 0) (177 . 0) (290 . 1) (304 . "abc") (11 0.0 0.0 1.0) (340 . "<STYLE>") (12 45.935 50.0 0.0) (13 0.0 1.0 0.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 1.0) (170 . 1) (90 . -1056964608) (171 . 1) (172 . 5) (91 . -1073741824) (141 . 1.5) (92 . 16777216) (291 . 0) (292 . 0) (173 . 0) (293 . 0) (142 . 0.0) (143 . 0.0) (294 . 0) (295 . 0) (296 . 0) (110 40.0 20.0 0.0) (111 0.0 1.0 0.0) (112 -1.0 0.0 0.0) (297 . 0) (302 . "LEADER{") (290 . 1) (291 . 1) (10 50.0 30.0 0.0) (11 0.0 1.0 0.0) (90 . 0) (40 . 16.0) (304 . "LEADER_LINE{") (10 42.0 22.0 0.0) (91 . 0) (170 . 1) (92 . -1056964608) (171 . -2) (40 . 0.0) (93 . 0) (305 . "}") (271 . 0) (303 . "}") (272 . 9) (273 . 9) (301 . "}") (340 . "<MLEADERSTYLE>") (90 . 17040384) (170 . 1) (91 . -1056964608) (341 . "<LTYPE>") (171 . -2) (290 . 1) (291 . 1) (41 . 8.0) (42 . 4.0) (172 . 2) (343 . "<STYLE>") (173 . 1) (95 . 1) (174 . 1) (175 . 0) (92 . -1056964608) (292 . 0) (93 . -1056964608) (10 1.0 1.0 1.0) (43 . 0.0) (176 . 0) (293 . 0) (294 . 0) (178 . 0) (179 . 1) (45 . 1.0) (271 . 0) (272 . 9) (273 . 9) (295 . 0))
+? ENTMOD of the text
+ENTMOD of the text => (T "xyz" ((16 (304 . "abc") (304 . "xyz")) (48 (10 5.0 5.0 0.0) (10 5.0 4.629 0.0))))
+? ENTMAKE of the list
+ENTMAKE of the list => (ENAME NIL)
+? the style
+the style => ((0 . "MLEADERSTYLE") (179 . 2) (170 . 2) (171 . 1) (172 . 0) (90 . 2) (40 . 0.0) (41 . 0.0) (173 . 1) (91 . -1056964608) (340 . "<LTYPE>") (92 . -2) (290 . 1) (42 . 2.0) (291 . 1) (43 . 8.0) (3 . "Standard") (44 . 4.0) (300 . "") (342 . "<STYLE>") (174 . 1) (178 . 1) (175 . 1) (176 . 0) (93 . -1056964608) (45 . 4.0) (292 . 0) (297 . 0) (46 . 4.0) (94 . -1056964608) (47 . 1.0) (49 . 1.0) (140 . 1.0) (293 . 1) (141 . 0.0) (294 . 1) (177 . 0) (142 . 1.0) (295 . 0) (296 . 0) (143 . 3.75) (271 . 0) (272 . 9) (273 . 9) (298 . 0))
+end

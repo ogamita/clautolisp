@@ -48,4 +48,4 @@ Left, on AutoCAD:
 - =prin1= of a string with =\\U+2205= writes one backslash.
 - =DIMCENTER= while =DIMCEN= is 0 hangs AutoCAD 2022: not to be probed again.
 
-Not made: TOLERANCE, MLEADER.
+Not made: TOLERANCE. MLEADER: [[file:deferred-multileader-leftovers.issue][deferred-multileader-leftovers]].
