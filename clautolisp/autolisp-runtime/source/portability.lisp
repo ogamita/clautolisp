@@ -1543,18 +1543,37 @@ _Object works on both."
 
 (register-dialect-warning
  :tag "special-form-function"
- :title "APPLY or MAPCAR of IF or PROGN"
+ :title "A special form given to APPLY, MAPCAR or a VL- function"
  :kind :vendor-divergence
  :message +catalogue-divergence-message+
  :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
  :example ": [special-form-function] in C:DEMO: APPLY given the special form IF: it is called on AutoCAD, an error on BricsCAD"
  :dialects
  "(apply 'if '(nil 2 3)) is 3 and (mapcar 'progn '(1 2)) is (1 2) on AutoCAD 2022,
-errors on BricsCAD V25 / V26 / V27. The BricsCAD dialects signal, the others answer."
+errors on BricsCAD V25 / V26 / V27; so are 'QUOTE, 'REPEAT, 'WHILE and 'COND. The other way round,
+\(vl-every 'or l) and the like of 'AND and 'OR are errors on AutoCAD only. The dialects of a product do
+as it does, the others answer. VL-CATCH-ALL-APPLY of 'AND, 'OR or 'COMMAND is an error everywhere."
  :rationale
- "The program stops on BricsCAD. A lambda works on both."
+ "The program stops on one of the products. A lambda works on both."
  :references
- '(("clautolisp: the ticket" . "issues/open/deferred-special-forms-as-functions.issue")))
+ '(("clautolisp: the ticket" . "issues/closed/deferred-special-forms-as-functions.issue")))
+
+(register-dialect-warning
+ :tag "catch-all-function"
+ :title "VL-CATCH-ALL-APPLY of something that cannot be called"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [catch-all-function] in C:DEMO: VL-CATCH-ALL-APPLY given VLAX-SLEEP, which it cannot call: the error is not caught on AutoCAD, the error is caught on BricsCAD"
+ :dialects
+ "The function does not exist, or is a special form such as COMMAND or AND. AutoCAD 2022 looks for it
+before it guards the call, so that the error ends the program; BricsCAD V25 / V26 / V27 return the error
+object. The AutoCAD dialects do as AutoCAD, the others catch it."
+ :rationale
+ "The program that tests whether a function is there in this way stops on AutoCAD. Ask ATOMS-FAMILY, or
+give a lambda that calls the function."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/autocad-runtime-vlax-sleep-and-rest.issue")))
 
 (register-dialect-warning
  :tag "sysvar-word"

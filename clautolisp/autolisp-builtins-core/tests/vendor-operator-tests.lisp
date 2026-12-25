@@ -119,8 +119,9 @@ STDERR)."
 ;;;; operator is missing -- AutoCAD, and strict, the portable subset.
 
 (defparameter +error-call+
-  "(if (vl-catch-all-error-p (vl-catch-all-apply 'error (list \"x\"))) 1 0)"
-  "A trapped call of ERROR: the call happens, the error does not escape.")
+  "(if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () (error \"x\")) nil)) 1 0)"
+  "A trapped call of ERROR: the call happens, the error does not escape. Not by its name: strict has no ERROR,
+and the error for a function that is not there is not caught.")
 
 (test vendor-operator-error-is-bricscad-and-adopted-by-clautolisp
   (is (eq :bricscad (clautolisp.autolisp-runtime:vendor-only-operator-owner "ERROR"))
@@ -132,7 +133,12 @@ STDERR)."
     (multiple-value-bind (result stderr) (%vendor-run dialect +error-call+)
       (is (eql 1 result) "~A: ~S" dialect result)
       (is (eql 1 (%occurrences "ERROR is a BricsCAD-only operator" stderr))
-          "~A: ~S" dialect stderr))))
+          "~A: ~S" dialect stderr)))
+  ;; AutoCAD finds the function before it sets the guard
+  (let ((call "(vl-catch-all-error-p (vl-catch-all-apply 'no-such-function (list \"x\")))"))
+    (is (eq :escaped (handler-case (%vendor-run :autocad-2022 call)
+                       (clautolisp.autolisp-runtime:autolisp-runtime-error () :escaped))))
+    (is (not (null (%vendor-run :bricscad-v27 call))))))
 
 (test vendor-operator-error-is-silent-where-it-exists
   (dolist (dialect '(:bricscad :bricscad-mac :bricscad-v25 :clautolisp :lax))
@@ -4680,3 +4686,64 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (destructuring-bind (source expected) case
       (let ((got (%activex-print :bricscad-v27 source)))
         (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test special-forms-given-to-functions
+  ;; probes/sunset/probe-special-forms-as-functions.lsp and -2.lsp: AutoCAD 2022, BricsCAD V25 to V27
+  (dolist (case '(
+                  ;; APPLY and MAPCAR
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (list (er '(lambda () (apply 'while '(nil 1)))) (er '(lambda () (apply 'quote '(3)))) (er '(lambda () (apply 'cond nil))) (er '(lambda () (apply 'cond '((1 2))))) (er '(lambda () (apply 'and '(1 2)))) (er '(lambda () (apply (function and) '(1 2)))))"
+                   "(nil (QUOTE 3) nil ERR T T)"
+                   "(ERR ERR ERR ERR T T)")
+                  ;; VL-CATCH-ALL-APPLY and the other VL- functions
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (list (er '(lambda () (vl-catch-all-error-p (vl-catch-all-apply 'and '(1 2))))) (er '(lambda () (vl-catch-all-error-p (vl-catch-all-apply 'or nil)))) (er '(lambda () (vl-every 'or '(1 nil)))) (er '(lambda () (vl-some 'and '(1 nil)))) (er '(lambda () (vl-remove-if-not 'and '(1 nil 2)))) (er '(lambda () (vl-member-if 'or '(nil 2 3)))) (vl-sort '(3 1 2) '<))"
+                   "(ERR ERR ERR ERR ERR ERR (1 2 3))"
+                   "(T T NIL T (1 2) (2 3) (1 2 3))")
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (list (er '(lambda () (vl-catch-all-error-p (vl-catch-all-apply 'command (list \"_.POINT\" '(1.0 1.0)))))) (vl-catch-all-apply 'vl-cmdf (list \"_.POINT\" '(2.0 1.0))) (sslength (ssget \"_X\")) (er '(lambda () (vl-catch-all-error-p (vl-catch-all-apply 'no-such-function nil)))) (vl-catch-all-error-p (vl-catch-all-apply '/ '(1 0))))"
+                   "(ERR T 1 ERR T)"
+                   "(T T 1 T T)")
+                  ;; their values called
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (list (er '(lambda () (apply and '(1 nil)))) (er '(lambda () ((eval 'and) 1 nil))) (er '(lambda () (setq f or) (f nil 1))) (er '(lambda () (setq f or) (apply 'f '(nil 1)))) (type and) (progn (setq f set) (f 'a 4) a))"
+                   "(ERR ERR ERR ERR SUBR 4)"
+                   "(ERR ERR ERR ERR SUBR 4)")))
+    (destructuring-bind (source autocad bricscad) case
+      (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+            for got = (%activex-print dialect source)
+            do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))
+
+(test objects-with-some-of-their-groups
+  ;; probes/sunset/probe-bare-objects.lsp, probe-entmake-raster.lsp, probe-entmake-objects.lsp
+  (dolist (case '(
+                  ;; without any, or with one
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (mapcar 'mk '(((0 . \"FIELDLIST\")) ((0 . \"FIELD\") (100 . \"AcDbField\") (1 . \"AcVar\") (2 . \"code\")) ((0 . \"MLINESTYLE\")) ((0 . \"ACDBDICTIONARYWDFLT\")) ((0 . \"SPATIAL_FILTER\"))))"
+                   "(nil ((0 . \"FIELD\") (100 . \"AcDbField\") (1 . \"AcVar\") (2 . \"code\")) nil nil nil)"
+                   "(((0 . \"FIELDLIST\") (100 . \"AcDbIdSet\") (90 . 0) (100 . \"AcDbFieldList\")) ((0 . \"FIELD\") (100 . \"AcDbField\") (1 . \"AcVar\") (2 . \"code\") (90 . 0) (97 . 0) (91 . 0) (92 . 0) (94 . 4) (95 . 1) (96 . 0) (300 . \"\") (93 . 0) (7 . \"ACFD_FIELD_VALUE\") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . \"\") (302 . \"\") (304 . \"ACVALUE_END\") (301 . \"\") (98 . 0)) ((0 . \"MLINESTYLE\") (100 . \"AcDbMlineStyle\") (2 . \"\") (70 . 0) (3 . \"\") (62 . 256) (51 . 1.5707963267949) (52 . 1.5707963267949) (71 . 0)) ((0 . \"ACDBDICTIONARYWDFLT\") (100 . \"AcDbDictionary\") (281 . 1) (100 . \"AcDbDictionaryWithDefault\")) ((0 . \"SPATIAL_FILTER\") (100 . \"AcDbFilter\") (100 . \"AcDbSpatialFilter\") (70 . 0) (210 0.0 0.0 0.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0)))")
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (mapcar '(lambda (x) (length (mk (list (cons 0 x))))) '(\"LAYOUT\" \"PLOTSETTINGS\" \"MATERIAL\" \"VISUALSTYLE\" \"MLEADERSTYLE\" \"TABLESTYLE\" \"SUN\" \"DATATABLE\" \"VBA_PROJECT\" \"CAMERA\" \"SECTIONOBJECT\"))"
+                   "(0 0 0 0 0 0 0 0 0 0 0)"
+                   "(46 32 72 126 44 87 14 8 3 2 13)")
+                  ;; copies
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (list (vl-remove-if-not '(lambda (g) (= 273 (car g))) (mk '((0 . \"MATERIAL\") (100 . \"AcDbMaterial\") (1 . \"M\") (273 . 0)))) (vl-remove-if-not '(lambda (g) (member (car g) '(2 67))) (mk '((0 . \"TABLESTYLE\") (100 . \"AcDbTableStyle\") (3 . \"T\") (67 . 0)))) (mk '((0 . \"LAYER_INDEX\") (100 . \"AcDbIndex\") (40 . 2450000.5) (100 . \"AcDbLayerIndex\") (8 . \"0\") (90 . 0))))"
+                   "(((273 . 1)) nil nil)"
+                   "(((273 . 1) (273 . 3)) NIL ((0 . \"LAYER_INDEX\") (100 . \"AcDbIndex\") (40 . 2450000.5) (100 . \"AcDbLayerIndex\") (8 . \"0\") (90 . 0)))")
+                  ;; an image and its reactor; the dictionaries
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (progn (setq d (entmakex '((0 . \"IMAGEDEF\") (100 . \"AcDbRasterImageDef\") (1 . \"none.png\") (10 100.0 50.0 0.0)))) (setq i (entmakex (list '(0 . \"IMAGE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbRasterImage\") (cons 340 d) '(71 . 1) '(14 -0.5 -0.5) '(14 99.5 49.5)))) (setq r (cdr (assoc 360 (entget i)))) (list (if (and r (entget r)) (mapcar 'cdr (vl-remove-if-not '(lambda (g) (member (car g) '(0 90))) (entget r)))) (if (assoc 330 (entget d)) t)))"
+                   "(nil nil)"
+                   "((\"IMAGEDEF_REACTOR\" 2) T)")
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (progn (mk '((0 . \"WIPEOUT\") (100 . \"AcDbEntity\") (100 . \"AcDbWipeout\") (71 . 2) (14 -0.5 -0.5) (14 0.5 -0.5) (14 0.5 0.5) (14 -0.5 -0.5))) (setq a (dictsearch (namedobjdict) \"ACAD_WIPEOUT_VARS\")) (command \"_.WIPEOUT\" '(1.0 1.0) '(7.0 1.0) '(7.0 4.0) \"\") (list a (cdr (assoc 70 (dictsearch (namedobjdict) \"ACAD_WIPEOUT_VARS\")))))"
+                   "(nil 1)"
+                   "(NIL 1)")))
+    (destructuring-bind (source autocad bricscad) case
+      (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+            for got = (%activex-print dialect source)
+            do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))
+
+(test the-layer-of-a-fillet-between-two-layers
+  ;; probes/sunset/probe-bare-objects.lsp, probe-entmake-raster.lsp, probe-entmake-objects.lsp; AutoCAD: its documentation
+  (dolist (case '(
+                  ;; FILLET and CHAMFER
+                  ("(vl-load-com) (defun sh (e) (if e (vl-remove-if '(lambda (g) (or (= (type (cdr g)) 'ENAME) (member (car g) '(-1 5 102 67 410)))) (entget e)))) (defun mk (l) (sh (entmakex l))) (defun er (f / r) (setq r (vl-catch-all-apply f)) (if (vl-catch-all-error-p r) 'err r)) (progn (setvar \"OSMODE\" 0) (setvar \"FILLETRAD\" 1.0) (setvar \"CHAMFERA\" 1.0) (setvar \"CHAMFERB\" 2.0) (defun li (l c p) (entmakex (list '(0 . \"LINE\") (cons 8 l) (cons 62 c) '(10 0.0 0.0 0.0) (cons 11 p)))) (defun co (cmd l1 l2 / a b) (setq a (li l1 1 '(10.0 0.0 0.0)) b (li l2 1 '(0.0 10.0 0.0))) (command cmd (list a '(6.0 0.0 0.0)) (list b '(0.0 6.0 0.0))) (mapcar '(lambda (k) (cdr (assoc k (entget (entlast))))) '(0 8 62))) (list (co \"_.FILLET\" \"L1\" \"L1\") (co \"_.FILLET\" \"L1\" \"L2\") (co \"_.CHAMFER\" \"L1\" \"L1\") (co \"_.CHAMFER\" \"L1\" \"L2\")))"
+                   "((\"ARC\" \"L1\" 1) (\"ARC\" \"0\" 1) (\"LINE\" \"L1\" 1) (\"LINE\" \"0\" 1))"
+                   "((\"ARC\" \"L1\" 1) (\"ARC\" \"0\" 1) (\"LINE\" \"L1\" 1) (\"LINE\" \"0\" 1))")))
+    (destructuring-bind (source autocad bricscad) case
+      (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+            for got = (%activex-print dialect source)
+            do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))

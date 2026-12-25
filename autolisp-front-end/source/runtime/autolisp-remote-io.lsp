@@ -255,8 +255,9 @@
   (setq alfe--ms (autolisp-protocol-yield-ms))
   (cond
     ((= alfe--mode "SLEEP")
-      (setq alfe--r (vl-catch-all-apply 'sleep (list alfe--ms)))
-      (if (vl-catch-all-error-p alfe--r)
+      (if (or (not (autolisp-host-has-fn "SLEEP"))
+              (vl-catch-all-error-p
+                (vl-catch-all-apply 'sleep (list alfe--ms))))
         (autolisp-protocol-sleep-ms alfe--ms)))
     ((= alfe--mode "GRREAD")
       ;; Experimental: grread may let BricsCAD process UI messages,
@@ -265,7 +266,8 @@
       (if (vl-catch-all-error-p alfe--r)
         (autolisp-protocol-sleep-ms alfe--ms)))
     ((= alfe--mode "DELAY")
-      (setq alfe--r (vl-catch-all-apply 'command (list "_DELAY" alfe--ms)))
+      ;; 'command itself cannot be given to vl-catch-all-apply
+      (setq alfe--r (vl-catch-all-apply '(lambda () (command "_.DELAY" alfe--ms)) nil))
       (if (vl-catch-all-error-p alfe--r)
         (autolisp-protocol-sleep-ms alfe--ms)))
     (T

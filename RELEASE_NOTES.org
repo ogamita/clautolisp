@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.136 / alfe 2.6.136 /
-read-autolisp 2.6.136). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.137 / alfe 2.6.137 /
+read-autolisp 2.6.137). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1049,6 +1049,16 @@ their work for each scale. DXF files keep the scales: BricsCAD V26 reads those o
 do not belong in a file); a drawing with dimensions or tolerances could not be written as DWG (BricsCAD
 still refuses the DWG files that libredwg writes: use DXF for a CAD); ENTMOD lost the extension
 dictionary of the entity, and with it what VLAX-LDATA-PUT had stored there. Measured on BricsCAD V25, V26 and V27.
+
+*2.6.137*: ENTMAKEX of a LAYOUT, PLOTSETTINGS, MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE, FIELD, SPATIAL_FILTER and
+the like fills in the groups that are not given, as BricsCAD does; AutoCAD makes nothing of the type alone, nor do its
+dialects. An IMAGE of ENTMAKE gets its IMAGEDEF_REACTOR (BricsCAD), and the command WIPEOUT makes ACAD_WIPEOUT_VARS.
+FILLET and CHAMFER between two layers draw on the current layer, no longer on that of the first object. A special form
+given to APPLY, MAPCAR, VL-EVERY and the like does as on each product: =(vl-every 'or l)= is an error on AutoCAD.
+VL-CATCH-ALL-APPLY refuses 'AND, 'OR and 'COMMAND, as everywhere: use a lambda, or 'VL-CMDF. With the AutoCAD dialects
+that error, and the one for a function that does not exist, is not caught, as on AutoCAD 2022. The warnings
+[special-form-function] and [catch-all-function] tell. Measured on AutoCAD 2022, BricsCAD V25, V26 and V27.
+*alfe*: for this very reason the QUIT after a failed start did not reach the CAD; it is given from a lambda now.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

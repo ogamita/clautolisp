@@ -2232,7 +2232,9 @@ writes nothing, :UNKNOWN when that was not measured (nothing is written).")
   (let* ((type (%data-type-string data)) (family (and type (clautolisp.drawing:find-entity-family type))))
     (if family
         (not (clautolisp.drawing:entity-family-graphical-p family))
-        (and (assoc type *object-groups* :test #'equalp) t))))
+        (and (or (assoc type *object-groups* :test #'equalp)
+                 (member type clautolisp.drawing::*object-type-names* :test #'equalp))
+             t))))
 
 (defun %layered-type-p (type)
   "Whether ENTMAKE puts an entity of the TYPE on the current layer when the data have no group 8."
@@ -2356,6 +2358,9 @@ and bricscad additionally warn."
                              (%current-product) (not (%object-data-p normalised)))
                     (%ensure-entity-layer host normalised))
                   (%update-open-complex host entity normalised)
+                  (when (and (member operator-name '(entmake entmakex)) (%bricscad-p)
+                             (equalp "IMAGE" (%data-type-string normalised)))
+                    (funcall '%note-copied-image host entity))
                   (%signal-entity-appended entity)
                   (values entity ename))))))))
 

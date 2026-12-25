@@ -413,6 +413,8 @@
    #:close-autolisp-file
    #:call-autolisp-function
    #:resolve-autolisp-function-designator
+   #:logical-form-subr-p
+   #:signal-special-form-applied
    #:resolve-call-operator-function
    #:check-function-argument-value
    #:check-direct-call-value
