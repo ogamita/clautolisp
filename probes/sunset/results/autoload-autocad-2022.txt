@@ -1,0 +1,44 @@
+? (PUT "aq.lsp" "(setq aqhit (cons 'loaded aqhit))\n(defun c:aqa () (setq aqhit (cons 'aqa aqhit)) \"a\")\n(defun c:aqb () \"b\")\n(defun aqd (x) (* 2 x))\n")
+= "aq.lsp"
+? (AUTOLOAD (STRCAT XD "aq.lsp") (QUOTE ("aqa" "AQB" "c:aqc")))
+= nil
+? (LIST (TYPE C:AQA) (TYPE C:AQB) (TYPE C:AQC) (TYPE AQA) (TYPE AQB) (TYPE C:C:AQC))
+= (SUBR SUBR nil nil nil SUBR)
+? AQHIT
+= nil
+? (C:AQA)
+= nil
+? AQHIT
+= nil
+? (C:AQA)
+= nil
+? (C:AQB)
+= nil
+? (PROGN (SETQ AQHIT nil) (AUTOLOAD (STRCAT XD "aq") (QUOTE ("aqa"))))
+= nil
+? (C:AQA)
+= nil
+? AQHIT
+= nil
+? (AUTOLOAD (STRCAT XD "nofile") (QUOTE ("aqe")))
+= nil
+? (TYPE C:AQE)
+= SUBR
+? (C:AQE)
+= nil
+? (AUTOLOAD (STRCAT XD "aq") (QUOTE ("aqf")))
+= nil
+? (C:AQF)
+= nil
+? (TYPE C:AQF)
+= SUBR
+? (AUTOLOAD (STRCAT XD "aq") nil)
+= nil
+? (AUTOLOAD (STRCAT XD "aq") "aqa")
+= ERROR type d'argument incorrect: listp "aqa"
+? (AUTOLOAD (STRCAT XD "aq") (QUOTE (AQG)))
+= ERROR type d'argument incorrect: stringp AQG
+? (AUTOLOAD nil (QUOTE ("aqa")))
+= ERROR type d'argument incorrect: stringp nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

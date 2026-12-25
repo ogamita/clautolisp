@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.59
+#+VERSION: 0.14.60
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -92514,9 +92514,9 @@ Causes a refresh of the drawing window.
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-acad-refresh (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetacadrefresh.htm)
@@ -92546,9 +92546,9 @@ Shows a message box displaying the msg information.
 Not measured. clautolisp: nil, as ALERT.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-alert (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetalert.htm)
@@ -92577,10 +92577,26 @@ Compares two angle a and b values based on tolerance fuz; both angles are normal
 *** Return Values
 Every call is an error on BricsCAD V26 (macOS, 2026-12-25), for a fault in the function; clautolisp does what the description says.
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-angle-equal 0.0 6.28319 1.0e-06) => T
+(acet-angle-equal 0.0 6.2831 1.0e-06) => nil
+(acet-angle-equal 0.0 6.2831 0.01) => nil
+(acet-angle-equal 1.0 1.05 0.05) => nil
+(acet-angle-equal -1.0 5.28319 1.0e-06) => T
+(acet-angle-equal 1.0 1.0 1.0e-06) => T
+(acet-angle-equal 0.0 6.2831 0.0001) => nil
+(acet-angle-equal 0.0 6.2831 0.1) => nil
+(acet-angle-equal 0.0 0.005 0.01) => T
+(acet-angle-equal 1.0 7.28319 1.0e-08) => T
+(acet-angle-equal 0.0 6.28319 0.0) => T
+(acet-angle-equal 1.0 1.05 0.1) => T
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-angle-equal (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetangleequal.htm)
@@ -92614,10 +92630,19 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-angle-format 6.283185307179586) => 6.28319
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-angle-format 6.28319) => 0.0
+(acet-angle-format 20) => 1.15044
+(acet-angle-format -20) => 5.13274
+(acet-angle-format 12.5664) => 0.0
+(acet-angle-format 100.0) => 5.75222
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-angle-format (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetangleformat.htm)
@@ -92679,9 +92704,9 @@ This function removes XData from all entities using such APPID based XData, and 
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-appid-delete (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetappiddelete.htm)
@@ -92711,9 +92736,9 @@ Identical to (arxload filename).
 Measured on BricsCAD V26 (macOS), 2026-12-25. The error of ARXLOAD when the module is not there.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-arxload-or-bust (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetarxloadorbust.htm)
@@ -92775,9 +92800,9 @@ Defines AutoLoader commands and functions, based on definitions in ; loadlist ha
 Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument). The name is given as a call, "(myTool arg1 arg2)"; the function is defined only when the file is found.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-autoload (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetautoload.htm)
@@ -92807,9 +92832,9 @@ Similar to (acet-autoload), loadlist can have 1 or more arguments; the second ar
 Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument). The file is loaded at once.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-autoload2 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetautoload2.htm)
@@ -92871,9 +92896,9 @@ This function draws a rectangle around the entity specified in inplist, using sp
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-blink-and-show-object (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetblinkandshowobject.htm)
@@ -92967,9 +92992,9 @@ Create a new anonymous block from selectionset ss, using specified block name bl
 Measured on BricsCAD V26 (macOS), 2026-12-25. The name of the block, *U with a number; the objects stay. A name given is an error there.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-block-make-anon (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetblockmakeanon.htm)
@@ -93002,9 +93027,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-block-purge (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetblockpurge.htm)
@@ -93038,10 +93063,19 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-bs-strip "") => ""
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-bs-strip "ab\010c") => "ab\010c"
+(acet-bs-strip nil) => nil
+(acet-bs-strip "a\\\\b\\c") => "a\\\\b\\c"
+(acet-bs-strip "ab\010\010c") => "ab\010\010c"
+(acet-bs-strip 5) => 5
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-bs-strip (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetbsstrip.htm)
@@ -93075,10 +93109,19 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-calc-bitlist 40) => (8 32)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-calc-bitlist -1) => nil
+(acet-calc-bitlist 65536) => (65536)
+(acet-calc-bitlist 70001) => (1 16 32 64 256 4096 65536)
+(acet-calc-bitlist -2) => nil
+(acet-calc-bitlist 1073741824) => 
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-calc-bitlist (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetcalcbitlist.htm)
@@ -93112,10 +93155,18 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-calc-round 1.2345 0.001) => 1.234
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-calc-round 1.2345 0.001) => 1.235
+(acet-calc-round -1.2345 0.001) => -1.235
+(acet-calc-round 2.675 0.01) => 2.68
+(acet-calc-round 5.0e+09 1.0) => 1.0e+10
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-calc-round (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetcalcround.htm)
@@ -93148,10 +93199,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-calc-tan 1) => 1.55741
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-calc-tan 1.5708) => 3.26625e+16
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-calc-tan (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetcalctan.htm)
@@ -93207,9 +93263,9 @@ Cancels all running commands (by using (command) calls).
 Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument).
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-cmd-exit (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetcmdexit.htm)
@@ -93300,9 +93356,9 @@ Returns the entity name of the active viewport, when actually in a PaperSpace la
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-currentviewport-ename (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetcurrentviewportename.htm)
@@ -93332,9 +93388,9 @@ Fills a DCL list box dcltile with the values from valuelist.
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-dcl-list-make (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetdcllistmake.htm)
@@ -93368,9 +93424,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-dict-ename (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetdictename.htm)
@@ -93404,9 +93460,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-dict-name-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetdictnamelist.htm)
@@ -93440,9 +93496,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-dtor (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetdtor.htm)
@@ -93477,9 +93533,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-dxf (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetdxf.htm)
@@ -93514,9 +93570,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The groups 6, 62 and 370 that are 
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-elist-add-defaults (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetelistadddefaults.htm)
@@ -93546,9 +93602,9 @@ Returns a list of points along the curve entity ename (line, arc, circle, polyli
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ent-curvepoints (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetentcurvepoints.htm)
@@ -93578,9 +93634,9 @@ Initialises an error handler due to arguments contained in initdata list; initda
 Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing of use. *ERROR* becomes a function that ends the UNDO group, undoes it when item 2 is 1, evaluates item 3 (also when item 2 is 0, against the description), and puts the variables and the former *ERROR* back. Calls can be nested; ACET-ERROR-RESTORE ends the last one. In clautolisp an error ends all of them.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-error-init (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/aceterrorinit.htm)
@@ -93607,9 +93663,9 @@ Resets the error handler to original error handler which was active at preceding
 Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument). Harmless without ACET-ERROR-INIT.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-error-restore (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/aceterrorrestore.htm)
@@ -93639,9 +93695,9 @@ Returns a selectionset, containing all the entities created by exploding EnameOr
 Measured on BricsCAD V26 (macOS), 2026-12-25. The set of what was made; an empty set, and the entity stays, when it cannot be exploded.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-explode (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetexplode.htm)
@@ -93674,9 +93730,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. nil. The copy of a.txt is a_bak.tx
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-backup (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilebackup.htm)
@@ -93703,9 +93759,9 @@ This functions deletes all backup files created by (acet-file-backup). Return : 
 Measured on BricsCAD V26 (macOS), 2026-12-25. T.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-backup-delete (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilebackupdelete.htm)
@@ -93739,9 +93795,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-find (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilefind.htm)
@@ -93768,9 +93824,9 @@ BricsCAD ExpressTools API Function
 Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-find-font (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilefindfont.htm)
@@ -93804,9 +93860,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil; a name with
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-find-image (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilefindimage.htm)
@@ -93840,9 +93896,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil. The path is
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-find-on-path (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilefindonpath.htm)
@@ -93875,9 +93931,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. A file, as OPEN; a b in the mode i
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-open (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfileopen.htm)
@@ -93907,9 +93963,9 @@ Opens the file selection dialog with specified arguments to select an existing f
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-readdialog (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acet-file-readdialog.htm)
@@ -93939,9 +93995,9 @@ Opens the file selection dialog with specified arguments to create a new file (o
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-file-writedialog (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilewritedialog.htm)
@@ -93971,9 +94027,9 @@ Returns the name of the application, associated with given file filename; based 
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-filename-associated-app (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilenameassociatedapp.htm)
@@ -94007,10 +94063,23 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-filename-directory "/a/b/") => "/a/b/"
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-filename-directory "/a/b/c.dwg") => "/a/b\\"
+(acet-filename-directory "c.dwg") => ""
+(acet-filename-directory "/a/b/") => "/a/b\\"
+(acet-filename-directory "a/b.c/d") => "a/b.c\\"
+(acet-filename-directory "/c.dwg") => "/"
+(acet-filename-directory "") => ""
+(acet-filename-directory "a/b\\c.dwg") => "a/b\\"
+(acet-filename-directory "C:c.dwg") => "C:"
+(acet-filename-directory "/a") => "/"
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-filename-directory (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acet-filename-directory.htm)
@@ -94044,10 +94113,16 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-filename-ext-remove "c") => "c"
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-filename-ext-remove "/a.b/c") => "/a"
+(acet-filename-ext-remove "C:\\a.b\\c") => "C:\\a"
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-filename-ext-remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilenameextremove.htm)
@@ -94081,10 +94156,18 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-filename-extension "c") => nil
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-filename-extension "c") => ""
+(acet-filename-extension "/a.b/c") => ""
+(acet-filename-extension "C:\\a.b\\c") => ""
+(acet-filename-extension ".dwg") => ""
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-filename-extension (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilenameextension.htm)
@@ -94119,9 +94202,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-filename-path-remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilenamepathremove.htm)
@@ -94154,10 +94237,16 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-filename-supportpath-remove "zz-none.dwg") => "zz-none.dwg"
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-filename-supportpath-remove (FINDFILE "default.lin")) => nil
+(acet-filename-supportpath-remove (FINDFILE "iso.lin")) => nil
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-filename-supportpath-remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilenamesupportpathremove.htm)
@@ -94191,10 +94280,21 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-filename-valid "a?b") => nil
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-filename-valid "a:b") => nil
+(acet-filename-valid "/nowhere/abc.dwg") => nil
+(acet-filename-valid "") => T
+(acet-filename-valid "a\"b") => T
+(acet-filename-valid "a\\b") => nil
+(acet-filename-valid " ") => T
+(acet-filename-valid "a/b") => nil
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-filename-valid (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetfilenamevalid.htm)
@@ -94258,9 +94358,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. What the entity lists stays as it 
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-general-props-get (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeneralpropsget.htm)
@@ -94292,9 +94392,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-general-props-get-pairs (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeneralpropsgetpairs.htm)
@@ -94324,9 +94424,9 @@ Sets all entities in selectionset ss to the properties as given by properties; t
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-general-props-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeneralpropsset.htm)
@@ -94356,9 +94456,9 @@ Sets the entity object to the properties as given by properties; the properties 
 Measured on BricsCAD V26 (macOS), 2026-12-25. The list with the properties; the entity itself does not change, against the description.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-general-props-set-pairs (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeneralpropssetpairs.htm)
@@ -94393,9 +94493,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-angle-trans (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomangletrans.htm)
@@ -94430,9 +94530,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. As long as =zvec= makes it: it is 
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-arbitrary-x (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomarbitraryx.htm)
@@ -94466,10 +94566,20 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. Never negative, against the descri
 (acet-geom-arc-3p-d-angle '(1.0 0.0 0.0) '(-1.0 0.0 0.0) '(0.0 -1.0 0.0)) => 1.5708
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-arc-3p-d-angle '(1.0 0.0) '(0.0 -1.0) '(-1.0 0.0)) => -3.14159
+(acet-geom-arc-3p-d-angle '(1.0 0.0 0.0) '(-1.0 0.0 0.0) '(0.0 -1.0 0.0)) => 4.71239
+(acet-geom-arc-3p-d-angle '(0.0 0.0) '(1.0 0.0) '(2.0 0.0)) => 0.0
+(acet-geom-arc-3p-d-angle '(1.0 0.0) '(0.0 1.0) '(0.0 -1.0)) => 4.71239
+(acet-geom-arc-3p-d-angle '(1.0 0.0) '(0.0 -1.0) '(0.0 1.0)) => -4.71239
+(acet-geom-arc-3p-d-angle '(0.0 1.0) '(0.707107 0.707107) '(1.0 0.0)) => -1.5708
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-arc-3p-d-angle (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomarc3pdangle.htm)
@@ -94503,10 +94613,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-arc-bulge nil nil 0) => 0.0
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-arc-bulge nil nil 0) => error
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-arc-bulge (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomarcbulge.htm)
@@ -94540,10 +94655,19 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-arc-center '(1.0 0.0 2.0) '(0.0 1.0 3.0) '(-1.0 0.0 2.0)) => (0.0 0.25 2.25)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-arc-center '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0)) => (0.0 0.0)
+(acet-geom-arc-center '(1.0 0.0 2.0) '(0.0 1.0 3.0) '(-1.0 0.0 2.0)) => (0.0 0.0 2.5)
+(acet-geom-arc-center '(1 0) '(0 1) '(-1 0)) => (0.0 0.0)
+(acet-geom-arc-center '(1.0 0.0 1.0) '(0.0 1.0 2.0) '(-1.0 0.0 5.0)) => nil
+(acet-geom-arc-center '(5.0 0.0) '(0.0 2.0 1.0) '(-1.0 0.0)) => (2.0 -0.25)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-arc-center (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomarccenter.htm)
@@ -94577,10 +94701,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-arc-d-angle '(0.0 0.0) '(1.0 0.0) '(1.0 0.0)) => 0.0
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-arc-d-angle '(0.0 0.0) '(0.0 1.0) '(1.0 0.0)) => 4.71239
+(acet-geom-arc-d-angle '(0.0 0.0) '(1.0 0.0) '(0.707107 -0.707107)) => 5.49779
+(acet-geom-arc-d-angle '(0.0 0.0 5.0) '(1.0 0.0) '(-1.0 -1.0 2.0)) => 3.92699
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-arc-d-angle (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomarcdangle.htm)
@@ -94609,10 +94740,15 @@ Calculates an error factor based on input parameter param; for internal calculat
 *** Return Values
 Vendor-defined; see Source Notes.
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-calc-arc-error 0.0) => 2.44939
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-calc-arc-error (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomcalcarcerror.htm)
@@ -94646,10 +94782,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-cross-product '(1.0 2.0) '(3.0 4.0)) => (0.0 0.0 -2.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-cross-product '(2 0 0) '(0 3 0)) => (0 0 6)
+(acet-geom-cross-product '(1.0 2.0) '(3.0 4.0)) => error
+(acet-geom-cross-product '(1 0 0) '(0 1)) => error
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-cross-product (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomcrossproduct.htm)
@@ -94683,10 +94826,16 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-delta-vector '(1.0 2.0) '(4.0 6.0 8.0)) => (3.0 4.0 8.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-delta-vector '(1 2) '(4 6)) => (3 4)
+(acet-geom-delta-vector '(1.0 2.0) '(4.0 6.0 8.0)) => (3.0 4.0)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-delta-vector (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomdeltavector.htm)
@@ -94716,9 +94865,9 @@ Returns the boundary points of an image entity, as list (pLL pLR pUR pUL pLL).
 Not measured; what clautolisp gives, from the description: the corners in the order of the description, nil for what is no image.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-image-bounds (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomimagebounds.htm)
@@ -94753,9 +94902,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-intersectwith (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomintersectwith.htm)
@@ -94784,10 +94933,18 @@ Verifies, whether given 4 points p1 p2 p3 p4 define a valid arc/circle; fuz is a
 *** Return Values
 Every call is an error on BricsCAD V26 (macOS, 2026-12-25), for a fault in the function; clautolisp does what the description says.
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-is-arc '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0) '(0.0 -1.0) 1.0e-06) => T
+(acet-geom-is-arc '(1.0 0.0) '(0.0 1.0) '(-1.0 0.0) '(0.0 -1.5) 1.0e-06) => nil
+(acet-geom-is-arc '(0.0 0.0) '(1.0 0.0) '(2.0 0.0) '(3.0 0.0) 1.0e-06) => nil
+(acet-geom-is-arc '(1.0 0.0 0.0) '(0.0 1.0 0.0) '(-1.0 0.0 0.0) '(0.0 -1.0 0.0) 1.0e-06) => T
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-is-arc (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomisarc.htm)
@@ -94821,10 +94978,18 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-list-extents '((1.0 5.0) (3.0 2.0 7.0))) => ((1.0 2.0) (3.0 5.0))
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-list-extents nil) => ((0 0 0) (0 0 0))
+(acet-geom-list-extents '((1 5) (2.5 3))) => ((1.0 3) (2.5 5))
+(acet-geom-list-extents '((1 5 2) (2.5 3 1))) => ((1.0 3 1) (2.5 5 2))
+(acet-geom-list-extents '((1 5 2) (2.5 3))) => ((1.0 3) (2.5 5))
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-list-extents (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomlistextents.htm)
@@ -94858,10 +95023,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-m-trans '((1.0 2.0) (3.0 4.0 5.0)) 0 1) => ((-16.79423 -11.08846 0.0) (-14.06218 -10.35641 5.0))
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-m-trans '((1.0 2.0) (3.0 4.0 5.0)) 0 1) => ((-16.7942 -11.0885 0.0) (-14.0622 -10.3564 5.0))
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-m-trans (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeommtrans.htm)
@@ -94930,10 +95100,18 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-midpoint '(0.0 0.0) '(2.0 4.0)) => (1.0 2.0 0.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-midpoint '(0.0 0.0) '(2.0 4.0)) => (1.0 2.0)
+(acet-geom-midpoint '(0 0) '(1 1)) => (0.5 0.5)
+(acet-geom-midpoint '(0 0) '(1 1 1)) => (0.5 0.5)
+(acet-geom-midpoint '(0.0 0.0 0.0) '(1.0 2.0)) => (0.5 1.0)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-midpoint (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeommidpoint1.htm)
@@ -94968,9 +95146,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-object-end-points (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomobjectendpoints.htm)
@@ -95000,9 +95178,9 @@ Returns a tolerance value for the given entity (depending on object dimension + 
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-object-fuz (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomobjectfuz.htm)
@@ -95032,9 +95210,9 @@ Returns the normal vector for entity ename, if ename is a planar entity; otherwi
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-object-normal-vector (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomobjectnormalvector.htm)
@@ -95064,9 +95242,9 @@ Returns a list of defining points for entity ename, using format (pt1 pt2 ... pt
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-object-point-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomobjectpointlist.htm)
@@ -95096,9 +95274,9 @@ Returns the normal vector for entity given by its entity data elist, if entity i
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-object-z-axis (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomobjectzaxis.htm)
@@ -95125,9 +95303,9 @@ Returns the pixel size in dwg units.
 Measured on BricsCAD V26 (macOS), 2026-12-25. VIEWSIZE divided by the height of SCREENSIZE.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-pixel-unit (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeompixelunit.htm)
@@ -95162,9 +95340,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The centre, the radius, the angle 
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-pline-arc-info (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomplinearcinfo.htm)
@@ -95198,10 +95376,19 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. T when a ray of the length =halfwi
 (acet-geom-point-inside '(1.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0)) 1.0) => nil
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-point-inside '(1.0 0.5) '((0.0 0.0) (4.0 0.0)) 1.0) => T
+(acet-geom-point-inside '(1.0 0.5 0.0) '((0.0 0.0 0.0) (4.0 0.0 0.0)) 1.0) => T
+(acet-geom-point-inside '(1.0 0.5 0.0) '((0.0 0.0 0.0) (4.0 0.0 0.0) (4.0 4.0 0.0)) 1) => T
+(acet-geom-point-inside '(-1.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.5) => T
+(acet-geom-point-inside '(0.0 5.0) '((-4.0 4.0) (0.0 0.0) (4.0 4.0)) 50.0) => T
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-point-inside (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeompointinside.htm)
@@ -95235,10 +95422,16 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. With points in space: at their dis
 (acet-geom-point-rotate '(2.0 1.0) '(1.0 1.0 3.0) 1.5707963267948966) => (1.0 2.0 3.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-point-rotate '(2.0 1.0 5.0) '(1.0 1.0 3.0) 1.5708) => (1.0 2.0 5.0)
+(acet-geom-point-rotate '(2.0 1.0 3.0) '(1.0 1.0) 1.5708) => (1.0 2.0 3.0)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-point-rotate (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeompointrotate.htm)
@@ -95272,10 +95465,18 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-point-scale '(2.0 4.0 6.0) '(1.0 1.0 1.0) nil) => (2.0 4.0 6.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-point-scale '(2.0 4.0) '(0.0 0.0) 0.5) => (1.0 2.0)
+(acet-geom-point-scale '(2.0 4.0 6.0) '(1.0 1.0 1.0) 2.0) => (4.74166 12.225 1.0)
+(acet-geom-point-scale '(2.0 4.0 6.0) '(1.0 1.0 1.0) nil) => error
+(acet-geom-point-scale '(2.0 4.0 5.0) '(0.0 0.0) 0.5) => (1.0 2.0)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-point-scale (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeompointscale.htm)
@@ -95307,10 +95508,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-rect-points '(1 2) '(3 4)) => ((1 2 0.0) (3 2 0.0) (3 4 0.0) (1 4 0.0) (1 2 0.0))
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-rect-points '(3.0 4.0) '(1.0 2.0)) => ((1.0 2.0 0.0) (3.0 2.0 0.0) (3.0 4.0 0.0) (1.0 4.0 0.0) (1.0 2.0 0.0))
+(acet-geom-rect-points '(3 4) '(1 2)) => ((1 2 0.0) (3 2 0.0) (3 4 0.0) (1 4 0.0) (1 2 0.0))
+(acet-geom-rect-points '(3.0 4.0 5.0) '(1.0 2.0 6.0)) => ((1.0 2.0 0.0) (3.0 2.0 0.0) (3.0 4.0 0.0) (1.0 4.0 0.0) (1.0 2.0 0.0))
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-rect-points (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomrectpoints.htm)
@@ -95344,10 +95552,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-self-intersect '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 0.0)) nil) => nil
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-self-intersect '((0.0 0.0) (4.0 0.0) (2.0 0.0) (2.0 3.0)) nil) => (2.0 0.0)
+(acet-geom-self-intersect '((0.0 0.0) (4.0 0.0) (4.0 4.0) (2.0 4.0) (2.0 0.0)) nil) => (2.0 0.0)
+(acet-geom-self-intersect '((0.0 0.0) (4.0 0.0) (4.0 4.0) (4.0 0.0) (8.0 0.0)) nil) => (4.0 0.0)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-self-intersect (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomselfintersect.htm)
@@ -95377,9 +95592,9 @@ Returns the geometrical extents of selectionset ss as list of 2 points (argument
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-ss-extents (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomssextents.htm)
@@ -95409,9 +95624,9 @@ Returns a list of 4 boundary rectangle points for a Text or AttributeDefinition 
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-textbox (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomtextbox.htm)
@@ -95445,10 +95660,18 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-unit-vector '(1.0 1.0) '(1.0 1.0)) => (0.0 0.0 0.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-unit-vector '(1.0 1.0) '(4.0 5.0)) => error
+(acet-geom-unit-vector '(1.0 1.0) '(1.0 1.0)) => error
+(acet-geom-unit-vector '(1.0 1.0 1.0) '(1.0 1.0 1.0)) => error
+(acet-geom-unit-vector '(0.0 0.0) '(3.0 4.0 0.0)) => error
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-unit-vector (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomunitvector.htm)
@@ -95482,10 +95705,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-vector-add '(1.0 2.0 3.0) '(3.0 4.0)) => (4.0 6.0 3.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-vector-add '(1.0 2.0) '(3.0 4.0)) => (4.0 6.0)
+(acet-geom-vector-add '(1.0 2.0 3.0) '(3.0 4.0)) => (4.0 6.0)
+(acet-geom-vector-add '(1 2) '(1 2 3)) => (2 4)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-vector-add (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomvectoradd.htm)
@@ -95519,10 +95749,16 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-vector-d-angle '(1.0 0.0 0.0) '(1.0 -1.0 0.0)) => 0.7854
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-vector-d-angle '(1.0 0.0 0.0) '(-1.0 0.0 0.0)) => 0.0
+(acet-geom-vector-d-angle '(0.0 0.0 0.0) '(1.0 0.0 0.0)) => 0.0
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-vector-d-angle (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomvectordangle.htm)
@@ -95556,10 +95792,20 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-vector-parallel '(1.0 0.0 0.0) '(1.0 1.0 0.0)) => nil
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-vector-parallel '(1.0 0.0) '(1.0 0.0)) => error
+(acet-geom-vector-parallel '(1.0 0.0 0.0) '(1.0 1.0e-07 0.0)) => T
+(acet-geom-vector-parallel '(1.0 0.0 0.0) '(1.0 1.0e-09 0.0)) => T
+(acet-geom-vector-parallel '(0.0 0.0 0.0) '(1.0 0.0 0.0)) => T
+(acet-geom-vector-parallel '(1000.0 0.0 0.0) '(1000.0 1.0e-06 0.0)) => T
+(acet-geom-vector-parallel '(100.0 0.0 0.0) '(100.0 1.0e-05 0.0)) => T
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-vector-parallel (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomvectorparallel.htm)
@@ -95592,10 +95838,16 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-vector-scale '(1.0 2.0 3.0) 2) => (2.0 4.0 6.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-vector-scale '(1.0 2.0) 3.0) => (3.0 6.0)
+(acet-geom-vector-scale '(1 2) 2.0) => (2.0 4.0)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-vector-scale (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomvectorscale.htm)
@@ -95629,10 +95881,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-geom-vector-side '(1.0 0.0) '(0.0 0.0) '(2.0 0.0)) => 0.0
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-geom-vector-side '(1 1) '(0 0) '(0 0)) => 0.0
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-vector-side (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomvectorside.htm)
@@ -95662,9 +95919,9 @@ Returns the list of definition points for a POLYLINE or LWPOLYLINE entity given 
 Measured on BricsCAD V26 (macOS), 2026-12-25. In space; a closed polyline gives its first point again at the end.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-vertex-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomvertexlist.htm)
@@ -95691,9 +95948,9 @@ Returns a list of the 2 extent points for current screen area, transformed into 
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-view-points (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomviewpoints.htm)
@@ -95720,9 +95977,9 @@ Returns the Z vector of the current UCS (cross-product of (getvar "UCSXDIR") and
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-z-axis (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomzaxis.htm)
@@ -95756,9 +96013,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The corners of the box around the 
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-geom-zoom-for-select (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgeomzoomforselect.htm)
@@ -95854,9 +96111,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The first value found.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-getvar (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgetvar.htm)
@@ -95889,9 +96146,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. T.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-group-make-anon (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetgroupmakeanon.htm)
@@ -95985,9 +96242,9 @@ Provided for backward compatibility, implementation does nothing (no operation);
 Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument).
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-init-fas-lib (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetinitfaslib.htm)
@@ -96017,9 +96274,9 @@ Returns a list of attributes (tags and/or values) for the block reference as spe
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-insert-attrib-get (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetinsertattribget.htm)
@@ -96049,9 +96306,9 @@ Modifies the attributes values for a BlockReference entity ename, based on the i
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-insert-attrib-mod (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetinsertattribmod.htm)
@@ -96081,9 +96338,9 @@ This function behaves identical as (acet-insert-attrib-mod).
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-insert-attrib-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetinsertattribset.htm)
@@ -96117,9 +96374,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. A layer that is not there is an er
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-layer-locked (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlayerlocked.htm)
@@ -96182,9 +96439,9 @@ This function unlocks all layers in the drawing. Returns a list of those layers 
 Measured on BricsCAD V26 (macOS), 2026-12-25. One string, the names with commas between them, against the description; nil when no layer was locked.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-layer-unlock-all (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlayerunlockall.htm)
@@ -96218,10 +96475,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-list-assoc-append nil '((1 . 2))) => (NIL (1 . 2))
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-assoc-append nil '((1 . 2))) => (nil (1 . 2))
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-assoc-append (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistassocappend.htm)
@@ -96255,10 +96517,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-list-assoc-put '(1 . 5) nil) => ((1 . 5))
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-assoc-put '(9 . 5) '((1 . 2) (3 . 4))) => ((9 . 5) (1 . 2) (3 . 4))
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-assoc-put (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistassocput.htm)
@@ -96293,9 +96560,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-assoc-remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistassocremove.htm)
@@ -96329,10 +96596,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The key met last comes first; the 
 (acet-list-group-by-assoc '((3 "x") (1 "y") (3 "z") (2))) => ((2) (1 "y") (3 "x" "z"))
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-group-by-assoc '((8 1) (nil 2) (8 3))) => ((nil 2) (8 1 3))
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-group-by-assoc (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistgroupbyassoc.htm)
@@ -96367,9 +96639,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-is-dotted-pair (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistisdottedpair.htm)
@@ -96403,10 +96675,21 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-list-isort '((3 1) (1 1) (2 1)) 1) => ((3 1) (1 1) (2 1))
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-isort '((3 1) (1 1) (2 1)) 1) => ((2 1) (1 1) (3 1))
+(acet-list-isort nil 0) => nil
+(acet-list-isort '((1 "b") (2 "B") (3 "a") (4 "A")) 1) => ((4 "A") (2 "B") (3 "a") (1 "b"))
+(acet-list-isort '((1 1) (2 1) (3 1) (4 1) (5 1)) 1) => ((5 1) (4 1) (3 1) (2 1) (1 1))
+(acet-list-isort '((5 1) (4 1) (3 0) (2 1) (1 0)) 1) => ((1 0) (3 0) (2 1) (4 1) (5 1))
+(acet-list-isort '((1 2) (2 1) (3 2) (4 1) (5 2) (6 1) (7 3)) 1) => ((6 1) (4 1) (2 1) (5 2) (3 2) (1 2) (7 3))
+(acet-list-isort '((1 1.0) (2 1) (3 1.0)) 1) => ((3 1.0) (2 1) (1 1.0))
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-isort (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistisort.htm)
@@ -96441,9 +96724,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-m-assoc (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistmassoc.htm)
@@ -96477,10 +96760,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-list-put-nth 'x '(a b c) 3) => (A B C X)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-put-nth 'x '(a b c) 5) => (A B C nil nil X)
+(acet-list-put-nth 'x '(a b c) -1) => (X B C nil)
+(acet-list-put-nth 'x nil 0) => (X)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-put-nth (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistputnth.htm)
@@ -96515,9 +96805,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-remove-adjacent-dups (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistremoveadjacentdups.htm)
@@ -96583,10 +96873,19 @@ Returns a list by removing all duplicate entries from datalist, using optional t
 *** Return Values
 Vendor-defined; see Source Notes.
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-remove-duplicates '(1.0 1.05 2.0 1.02) 0.1) => (1.0 1.05 2.0)
+(acet-list-remove-duplicates '(1.0 1.04 1.06 1.1 1.14 1.16) 0.1) => (1.0 1.06 1.16)
+(acet-list-remove-duplicates '(1.02 1.0 1.05 1.04) 0.1) => (1.02 1.05)
+(acet-list-remove-duplicates '((1.0 2.0) (1.04 2.0) (1.06 2.0) (1.0 2.04)) 0.1) => ((1.0 2.0) (1.06 2.0))
+(acet-list-remove-duplicates '("a" 1.0 1.01 nil nil) 0.1) => error
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-remove-duplicates (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistremoveduplicates.htm)
@@ -96620,10 +96919,15 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-list-remove-nth 3 '(a b c)) => (A B C)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-remove-nth -1 '(a b c)) => (B C nil)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-remove-nth (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistremoventh.htm)
@@ -96657,10 +96961,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-list-split '(a b c d) 'z) => ((A B C D) NIL)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-list-split '(a b c d) 'a) => (nil (A B C D))
+(acet-list-split '(a b c d) 'z) => ((A B C D) nil)
+(acet-list-split nil 'a) => (nil nil)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-split (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlistsplit.htm)
@@ -96694,9 +97005,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-list-to-ss (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlisttoss.htm)
@@ -96726,9 +97037,9 @@ Creates a LWPOYLINE entity based in inplist data; inplist must be a list of form
 Measured on BricsCAD V26 (macOS), 2026-12-25. The entity name of the polyline, against the description.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-lwpline-make (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetlwplinemake.htm)
@@ -96790,9 +97101,9 @@ Verifies whether the entity specified by entdata is a 2d polyline (POLYLINE, LWP
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-pline-is-2d (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetplineis2d.htm)
@@ -96822,9 +97133,9 @@ Returns the definition data of polyline specified by entdata as a list of type (
 Measured on BricsCAD V26 (macOS), 2026-12-25. The first point comes again at the end for a closed polyline. An entity name is an error: the entity list is wanted. There a polyline with arcs is given as many short lines without bulge; clautolisp gives its vertices with their bulges.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-pline-segment-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetplinesegmentlist.htm)
@@ -96854,9 +97165,9 @@ Applies polyline definition data plinedata to the polyline specified by entity; 
 Measured on BricsCAD V26 (macOS), 2026-12-25. T; given an entity name, the polyline did not change there. clautolisp changes it.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-pline-segment-list-apply (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetplinesegmentlistapply.htm)
@@ -96886,9 +97197,9 @@ Explodes all polylines contained in selectionset ss, and returns a a list of def
 Measured on BricsCAD V26 (macOS), 2026-12-25. Two elements, against the description: the set of the new entities, and the list of definition data. ltypegen is "_on" or "_off"; the entity names come from the last segment to the first; widths that follow each other and are equal come once.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-plines-explode (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetplinesexplode.htm)
@@ -96918,9 +97229,9 @@ Recreates new polylines based on plinedata definition data. plinedata : is a lis
 Measured on BricsCAD V26 (macOS), 2026-12-25. The set of the new polylines, nil for nil. It takes the second element of what ACET-PLINES-EXPLODE gives. The widths are lost.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-plines-rebuild (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetplinesrebuild.htm)
@@ -96951,10 +97262,18 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The coordinate systems do not coun
 (acet-point-flat '(1.0 2.0 3.0) 0 1) => (1.0 2.0 0.0)
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-point-flat '(1.0 2.0 3.0) 0 1) => (-16.7942 -11.0885 0.0)
+(acet-point-flat '(1.0 2.0 3.0) 1 0) => (9.86603 22.2321 0.0)
+(acet-point-flat '(1.0 2.0 3.0) 0 1) => (-16.7942 3.0 0.0)
+(acet-point-flat '(1.0 2.0 3.0) 1 0) => (10.866 20.5 2.0)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-point-flat (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetpointflat.htm)
@@ -96981,9 +97300,9 @@ Returns the list of support pathes defined.
 Measured on BricsCAD V26 (macOS), 2026-12-25. A list of strings.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-pref-supportpath-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetprefsupportpathlist.htm)
@@ -97045,10 +97364,16 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-rtod 3) => 171.88734
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-rtod 1.0) => 57.2958
+(acet-rtod 3) => 171.887
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-rtod (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetrtod.htm)
@@ -97075,9 +97400,9 @@ BricsCAD ExpressTools API Function
 Measured on BricsCAD V26 (macOS), 2026-12-25. T. Without bAutoEnd a command that wants more stays open, and a call with bStart nil goes on with it.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-safe-command (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsafecommand.htm)
@@ -97108,9 +97433,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The value set.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-set-cmdecho (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsetcmdecho.htm)
@@ -97144,9 +97469,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. T.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-setvar (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsetvar.htm)
@@ -97231,9 +97556,9 @@ Shows a "spinning wheel" on the commandline; each call of (acet-spinner) turns t
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-spinner (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetspinner.htm)
@@ -97263,9 +97588,9 @@ This function takes a selectionset ss, and removes all INSERT entities from it; 
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-annotation-filter (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssannotationfilter.htm)
@@ -97292,9 +97617,9 @@ This function clears the "previous selectionset" in the current drawing document
 Measured on BricsCAD V26 (macOS), 2026-12-25. nil; then (ssget "_P") is nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-clear-prev (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssclearprev.htm)
@@ -97324,9 +97649,9 @@ Erases all entities contained in selectionset ss; already erased entities are un
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-entdel (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssentdel.htm)
@@ -97356,9 +97681,9 @@ Creates a new selectionset based on filter input. ss selectionset to be filtered
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-filter (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssfilter.htm)
@@ -97388,9 +97713,9 @@ Creates a new selectionset with all entities not being in current UCS removed fr
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-filter-current-ucs (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssfiltercurrentucs.htm)
@@ -97417,9 +97742,9 @@ Creates a filter list, specifying the actual "space", containing the model/paper
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-flt-cspace (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssfltcspace.htm)
@@ -97449,9 +97774,9 @@ Creates and returns a new selectionset, as "intersection" of selectionset ss wit
 Measured on BricsCAD V26 (macOS), 2026-12-25. nil when nothing is in both.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-intersection (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssintersection.htm)
@@ -97513,9 +97838,9 @@ Returns a new selectionset with all entities following the entity ename; can be 
 Measured on BricsCAD V26 (macOS), 2026-12-25. nil gives the whole drawing, not what follows the last entity, against the description; the attributes of an insert count.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-new (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssnew.htm)
@@ -97545,9 +97870,9 @@ Redraws all entities contained in selectionset ss, using mode; mode argument is 
 Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing (as PRINC without argument).
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-redraw (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssredraw.htm)
@@ -97577,9 +97902,9 @@ Removes any entity contained in selectionset ss from 'master' selectionset ssmas
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssremove.htm)
@@ -97609,9 +97934,9 @@ Filters the input selectionset ss and removes any geometrically duplicate entity
 Measured on BricsCAD V26 (macOS), 2026-12-25. (SET REMOVED). An entity goes out of the set when the same one comes again further on; nothing is erased. A line drawn the other way is not the same.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-remove-dups (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssremovedups.htm)
@@ -97641,9 +97966,9 @@ Returns a list (ptRefPoint effectiveScale).
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-scale-to-fit (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssscaletofit.htm)
@@ -97673,9 +97998,9 @@ Creates a new, sorted selectionset from input selectionset ss, based on filter i
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-sort (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsssort.htm)
@@ -97705,9 +98030,9 @@ Creates a new selectionset by filtering the input selectionset ss with filterdat
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-ssget-filter (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssssgetfilter.htm)
@@ -97737,9 +98062,9 @@ Returns a list of entities contained in selectionset ss; can be NIL.
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-to-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsstolist1.htm)
@@ -97769,9 +98094,9 @@ Creates and returns a new selectionset, as "union" of all selectionsets containe
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-union (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssunion.htm)
@@ -97801,9 +98126,9 @@ Sets all entities contained in selectionset ss to visible (flag=0) or invisible 
 Measured on BricsCAD V26 (macOS), 2026-12-25. The number of the entities.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-visible (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetssvisible.htm)
@@ -97833,9 +98158,9 @@ This function zooms the display to the extents of given selectionset ss (scaled 
 Measured on BricsCAD V26 (macOS), 2026-12-25. The corners of the box, in the world.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ss-zoom-extents (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsszoomextents.htm)
@@ -97870,9 +98195,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-str-esc-wildcards (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetstrescwildcards.htm)
@@ -97907,9 +98232,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-str-lr-trim (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetstrlrtrim.htm)
@@ -97943,10 +98268,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-str-m-find "A" "banana") => nil
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-str-m-find "ana" "banana") => (2)
+(acet-str-m-find "" "ab") => nil
+(acet-str-m-find "aa" "aaaaa") => (1 3)
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-str-m-find (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetstrmfind.htm)
@@ -97980,10 +98312,17 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 (acet-str-space-trim "   ") => ""
 #+end_example
 
+Measured on AutoCAD 2022, where it gives something else than BricsCAD V27, 2026-12-25.
+#+begin_example
+(acet-str-space-trim "\t a \n") => "a \n"
+(acet-str-space-trim "a\t") => "a"
+(acet-str-space-trim "\n a \t ") => "\n a"
+#+end_example
+
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-str-space-trim (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetstrspacetrim.htm)
@@ -98013,9 +98352,9 @@ Returns a list of string tokens from splitting line at delimiter deli.
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-str-to-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetstrtolist.htm)
@@ -98042,9 +98381,9 @@ Returns T if the "Ctrl" key is just pressed, NIL otherwise.
 Not measured. clautolisp: nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-sys-control-down (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsyscontroldown.htm)
@@ -98071,9 +98410,9 @@ Returns T if the left mouse button key is just pressed, NIL otherwise.
 Not measured. clautolisp: nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-sys-lmouse-down (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsyslmousedown.htm)
@@ -98158,9 +98497,9 @@ Returns T if the shift key is just pressed, NIL otherwise.
 Not measured. clautolisp: nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-sys-shift-down (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsysshiftdown.htm)
@@ -98187,9 +98526,9 @@ Restores the system variables as saved by a preceding call to (acet-sysvar-set) 
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-sysvar-restore (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsysvarrestore.htm)
@@ -98223,9 +98562,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. Pairs (NAME . VALUE), the last one
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-sysvar-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetsysvarset.htm)
@@ -98260,9 +98599,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-table-name-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acettablenamelist.htm)
@@ -98297,9 +98636,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. T always; nothing was purged there
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-table-purge (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acettablepurge.htm)
@@ -98364,9 +98703,9 @@ Draws temporary line segments [p1,p2] and [p2,p3] on actual viewport; if highlig
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-temp-segment (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acettempsegment.htm)
@@ -98428,9 +98767,9 @@ This functions sets each text, mtext, attribute and derived entity in ss to the 
 Measured on BricsCAD V26 (macOS), 2026-12-25. The number of the texts, which stay where they are; what is no text is an error, after the texts before it have changed. ALIGNED and FIT leave the second point at 0,0,0 there, which spoils the text; clautolisp puts it at the end of the line.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-tjust (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acettjust.htm)
@@ -98460,9 +98799,9 @@ Returns the text justification of the entity as one of the strings below; the en
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-tjust-keyword (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acettjustkeyword.htm)
@@ -98495,9 +98834,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ucs-cmd (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetucscmd.htm)
@@ -98532,9 +98871,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. What it gives for an entity could 
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ucs-get (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetucsget.htm)
@@ -98567,9 +98906,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ucs-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetucsset.htm)
@@ -98602,9 +98941,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The origin becomes that of the wor
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ucs-set-z (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetucssetz.htm)
@@ -98634,9 +98973,9 @@ Sets the current UCS to the entity coordinate system.
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ucs-to-object (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetucstoobject.htm)
@@ -98666,9 +99005,9 @@ This function provides entity selection, like (entsel), with much more comfort. 
 Not measured. clautolisp: as ENTSEL, (ENAME POINT), a keyword, or nil; an object that does not pass is refused and the question asked again. useWindow has no effect.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-entsel (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuientsel.htm)
@@ -98695,9 +99034,9 @@ This functions allows to specify a fence polygon (suitable for later fence selec
 Not measured. A list of points.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-fence-select (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuifenceselect.htm)
@@ -98727,9 +99066,9 @@ Wrapper for (getstring T msg); returns the string as entered by user.
 Not measured. A string.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-get-long-name (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuigetlongname.htm)
@@ -98759,9 +99098,9 @@ Uses (getcorner refPoint "Other corner: ") to query the corner point and returns
 Not measured. A point.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-getcorner (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuigetcorner.htm)
@@ -98791,9 +99130,9 @@ Opens the file selection dialog, similar to standard (getfiled) function. dlgnam
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-getfile (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuigetfile.htm)
@@ -98860,9 +99199,9 @@ Examples:
 Not measured. A list of strings in upper case, or nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-m-get-names (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuimgetnames.htm)
@@ -98892,9 +99231,9 @@ This functions allows to specify a selection polygon (suitable for later polygon
 Not measured. A list of points.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-polygon-select (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuipolygonselect.htm)
@@ -98921,9 +99260,9 @@ Closes the statusbar progress meter. Always returns NIL.
 Not measured; what clautolisp gives, from the description: nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-progress-done (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuiprogressdone.htm)
@@ -98953,9 +99292,9 @@ Initialises the statusbar progress meter. message the text to be displayed for t
 Not measured; what clautolisp gives, from the description: T.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-progress-init (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuiprogressinit.htm)
@@ -98985,9 +99324,9 @@ If messageOrPosition is a string, the new message text is displayed for the prog
 Not measured; what clautolisp gives, from the description: T for a text, the position for a number. No meter is shown.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-progress-safe (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuiprogresssafe.htm)
@@ -99017,9 +99356,9 @@ This function provides single entity selection, like (entsel), with some customi
 Not measured. clautolisp: as ENTSEL, (ENAME POINT) or nil; an object that does not pass is refused and the question asked again.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-single-select (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetuisingleselect.htm)
@@ -99049,9 +99388,9 @@ This function allows to select one or more Table or Dictionary entries, using a 
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-table-name-get (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acet-ui-table-name-get.htm)
@@ -99081,9 +99420,9 @@ This function allows to select one or more Table or Dictionary entries using the
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-table-name-get-cmd (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acet-ui-table-name-get-cmd.htm)
@@ -99113,9 +99452,9 @@ This function allows to select one or more Table or Dictionary entries, using a 
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-ui-table-name-get-dlg (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acet-ui-table-name-get-dlg.htm)
@@ -99142,9 +99481,9 @@ Runs (command "_undo" "_begin").
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-undo-begin (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetundobegin.htm)
@@ -99171,9 +99510,9 @@ Runs (command "_undo" "_end").
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-undo-end (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetundoend.htm)
@@ -99200,9 +99539,9 @@ Returns the version of ExpressTools API as double value (1.38 currently).
 Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-util-ver (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetutilver.htm)
@@ -99237,9 +99576,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. Only the mode 1 was measured.
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-var-getvar (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetvargetvar.htm)
@@ -99274,9 +99613,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. T, or nil for what is no string or
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-var-setvar (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetvarsetvar.htm)
@@ -99309,9 +99648,9 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. nil there for a viewport with froz
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-viewport-frozen-layer-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetviewportfrozenlayerlist.htm)
@@ -99341,9 +99680,9 @@ Locks or Unlocks the viewport specified by vpename; setlocked is NIL to unlock, 
 Measured on BricsCAD V26 (macOS), 2026-12-25. There the viewport is not locked; clautolisp does what is described.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-viewport-lock-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetviewportlockset.htm)
@@ -99370,9 +99709,9 @@ Returns the pickable modelspace viewport as list (id msg); if there is no pickab
 Measured on BricsCAD V26 (macOS), 2026-12-25. (2 nil) in the model too.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-viewport-next-pickable (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetviewportnextpickable.htm)
@@ -99402,9 +99741,9 @@ Inserts a WMF/EMF file as BlockDefinition and BlockReference into the current dr
 Vendor-defined; see Source Notes.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-wmfin (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetwmfin.htm)
@@ -99434,9 +99773,9 @@ Returns a list of XData attached to an entity. The xkeylist argument list must h
 Measured on BricsCAD V26 (macOS), 2026-12-25. The value of the key, or nil.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-xdata-get (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetxdataget.htm)
@@ -99466,9 +99805,9 @@ Assigns XData to an entity; The xkeylist argument list must have the format : (e
 Measured on BricsCAD V26 (macOS), 2026-12-25. The extended data of the application: { KEY VALUE } for each key, in the order they came.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present, undocumented (AutoCAD 2022 with the Express Tools, 2026-12-25).
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
 
 *** Source Notes
 - [acet-xdata-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/acetxdataset.htm)

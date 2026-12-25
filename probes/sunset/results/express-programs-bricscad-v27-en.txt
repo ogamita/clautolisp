@@ -1,0 +1,178 @@
+? (PROGN (SETVAR "CMDECHO" 0) (SETVAR "OSMODE" 0) (VARS))
+= (0 0 0)
+? (TYPE *ERROR*)
+= SUBR
+? (NULL (ACET-ERROR-INIT (LIST '("cmdecho" 1 "osmode" 3) NIL)))
+= nil
+? (VARS)
+= (1 3 0)
+? (= ERR0 *ERROR*)
+= nil
+? (TYPE *ERROR*)
+= SUBR
+? (NULL (ACET-ERROR-RESTORE))
+= nil
+? (VARS)
+= (0 0 0)
+? (EQUAL ERR0 *ERROR*)
+= T
+? (PROGN (SETQ N0 (CNT)) (ACET-ERROR-INIT (LIST '("cmdecho" 1 "osmode" 3) 0)) (LI '(0 0 0) '(1 1 0)) (- (CNT) N0))
+= 1
+? (NULL (*ERROR* "test 1"))
+= nil
+? (LIST (VARS) (- (CNT) N0) (EQUAL ERR0 *ERROR*))
+= ((0 0 0) 1 T)
+? (PROGN (SETQ N0 (CNT) HIT NIL) (ACET-ERROR-INIT (LIST '("cmdecho" 1 "osmode" 3) 1 '(SETQ HIT (CONS "expr" HIT)))) (LI '(0 0 0) '(2 1 0)) (- (CNT) N0))
+= 1
+? (NULL (*ERROR* "test 2"))
+= nil
+? (LIST HIT (VARS) (- (CNT) N0) (EQUAL ERR0 *ERROR*))
+= (("expr") (0 0 0) 0 T)
+? (PROGN (SETQ N0 (CNT) HIT NIL) (ACET-ERROR-INIT (LIST '("cmdecho" 1) 0 '(SETQ HIT (CONS "expr" HIT)))) (NULL (*ERROR* "test 3")))
+= nil
+? (LIST HIT (VARS) (EQUAL ERR0 *ERROR*))
+= (("expr") (0 0 0) T)
+? (PROGN (ACET-ERROR-INIT (LIST '("osmode" 5) NIL)) (ACET-ERROR-INIT (LIST '("osmode" 7) NIL)) (GETVAR "OSMODE"))
+= 7
+? (PROGN (ACET-ERROR-RESTORE) (LIST (GETVAR "OSMODE") (EQUAL ERR0 *ERROR*)))
+= (5 NIL)
+? (PROGN (ACET-ERROR-RESTORE) (LIST (GETVAR "OSMODE") (EQUAL ERR0 *ERROR*)))
+= (0 T)
+? (PROGN (ACET-ERROR-INIT NIL) (LIST (VARS) (EQUAL ERR0 *ERROR*)))
+= ((0 0 0) NIL)
+? (PROGN (ACET-ERROR-RESTORE) (LIST (VARS) (EQUAL ERR0 *ERROR*)))
+= ((0 0 0) T)
+? (NULL (ACET-ERROR-RESTORE))
+= nil
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T T (LIST "_.LINE" '(0 0 0) '(5 0 0) "")))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 0)
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T T (LIST "_.LINE" '(0 0 0) '(5 1 0))))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 0)
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T NIL (LIST "_.LINE" '(0 0 0) '(5 2 0))))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 1)
+? (IF (/= 0 (LOGAND 3 (GETVAR "CMDACTIVE"))) (ACET-SAFE-COMMAND NIL T (LIST '(9 9 0) "")))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (2 0)
+? (ACET-CMD-EXIT)
+= #<UNBOUND-VALUE>
+? (ACET-INIT-FAS-LIB 1 2)
+= #<UNBOUND-VALUE>
+? (ACET-LOAD-EXPRESSTOOLS)
+= T
+? (PUT "xal.lsp" "(defun c:xal () (setq xalhit (cons 1 xalhit)) \"ran\")\n(defun xalf (a b) (setq xalhit (cons (list a b) xalhit)) (+ a b))\n")
+= "xal.lsp"
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "xalf a b"))
+= #<UNBOUND-VALUE>
+? (TYPE XALF)
+= SUBR
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(xalf a b)"))
+= #<UNBOUND-VALUE>
+? (TYPE XALF)
+= SUBR
+? (XALF 2 3)
+= ERROR too few / too many arguments at [IF]
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(c:xal)"))
+= #<UNBOUND-VALUE>
+? (C:XAL)
+= #<UNBOUND-VALUE>
+? XALHIT
+= (1)
+? (PUT "xal2.lsp" "(defun xalg (a) (* a 2))\n(setq xalloaded T)\n")
+= "xal2.lsp"
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "xal2.lsp") "(xalg a)"))
+= #<UNBOUND-VALUE>
+? (LIST (TYPE XALG) XALLOADED)
+= (SUBR T)
+? (XALG 4)
+= 8
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "none.lsp") "(xalh a)"))
+= #<UNBOUND-VALUE>
+? (ACET-ARXLOAD-OR-BUST "nosuchmodule")
+= ERROR ARXLOAD failed
+? (SETQ PL1 (MK '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 1.0) (42 . 0.0) (10 10.0 0.0) (40 . 1.0) (41 . 1.0) (42 . 1.0) (10 10.0 10.0) (40 . 1.0) (41 . 0.0) (42 . 0.0) (10 0.0 10.0))))
+= <Entity name: 109a346c0>
+? (SETQ PL2 (MK '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (62 . 3) (100 . "AcDbPolyline") (90 . 3) (70 . 129) (38 . 2.0) (10 20.0 0.0) (10 30.0 0.0) (10 30.0 10.0))))
+= <Entity name: 109a342c0>
+? (ACET-PLINE-SEGMENT-LIST PL2)
+= ERROR bad argument type <<Entity name: 109a342c0>> ; expected <LIST> at [assoc]
+? (ACET-PLINE-SEGMENT-LIST (ENTGET PL2))
+= (((20.0 0.0 2.0) (30.0 0.0 2.0) (30.0 10.0 2.0) (20.0 0.0 2.0)) (0.0 0.0 0.0 0.0) (0.0 0.0 0.0 0.0) (0.0 0.0 0.0 0.0))
+? (ACET-PLINE-SEGMENT-LIST PL1)
+= ERROR bad argument type <<Entity name: 109a346c0>> ; expected <LIST> at [assoc]
+? (SETQ PE (ACET-PLINES-EXPLODE (SS-OF (LIST PL1 PL2))))
+= (<Selection set: 0000000109B9D040> (("_off" (<Entity name: 109a36100> <Entity name: 109a35c80> <Entity name: 109a35700>) ((0.0 1.0) (1.0 1.0) (1.0 0.0) (0.0 0.0)) (0.0 0.0 1.0) (0.0 0.0 0.0) NIL NIL) ("_on" (<Entity name: 109a35f40> <Entity name: 109a35b00> <Entity name: 109a36140>) ((0.0 0.0)) (0.0 0.0 1.0) (20.0 0.0 2.0) NIL NIL)))
+? (LENGTH PE)
+= 2
+? (LIST (ENTGET PL1) (ENTGET PL2))
+= (NIL NIL)
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR 'PROPS (CADR X)))) PE)
+= ERROR bad argument type <<Selection set: 0000000109B9D040>> ; expected <CONS> at [cdr]
+? (SETQ SR (ACET-PLINES-REBUILD PE))
+= ERROR bad argument type <<Selection set: 0000000109B9D040>> ; expected <CONS> at [nth]
+? (LIST (SSLENGTH SR) (PROPS (SSNAME SR 0)) (PROPS (SSNAME SR 1)))
+= ERROR bad argument type <NIL> ; expected SELECTIONSET at [sslength]
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR 'ENTGET (CADR X)))) PE)
+= ERROR bad argument type <<Selection set: 0000000109B9D040>> ; expected <CONS> at [cdr]
+? (ACET-PLINES-EXPLODE (SSADD))
+= (NIL NIL)
+? (ACET-PLINES-REBUILD NIL)
+= nil
+? (SETQ TX (MK '((0 . "TEXT") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "Text") (50 . 0.5))))
+= <Entity name: 109a34940>
+? (ACET-ROTATE-TEXT TX 0.25)
+= <Entity name: 109a34940>
+? (ASSOC 50 (ENTGET TX))
+= (50 . 0.75)
+? (ASSOC 10 (ENTGET TX))
+= (10 1.74638 1.49821 0.0)
+? (SETQ MT (MK '((0 . "MTEXT") (100 . "AcDbEntity") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 10.0) (71 . 5) (1 . "Text"))))
+= <Entity name: 109a35f00>
+? (ACET-ROTATE-TEXT MT 0.25)
+= <Entity name: 109a35f00>
+? (LIST (ASSOC 50 (ENTGET MT)) (ASSOC 11 (ENTGET MT)) (ASSOC 10 (ENTGET MT)))
+= ((50 . 0.25) (11 0.96891 0.2474 0.0) (10 1.0 2.0 0.0))
+? (ACET-ROTATE-TEXT (LI '(0 0 0) '(1 0 0)) 0.25)
+= ERROR bad argument type <NIL> ; expected <INTEGER> at [trans]
+? (ACET-EXPLODE (LI '(0 0 0) '(1 0 0)))
+= <Selection set: 0000000109B9FF20>
+? (PROGN (SETQ PL3 (MK '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (10 20.0 0.0) (10 30.0 0.0) (10 30.0 10.0)))) (SETQ SX (ACET-EXPLODE PL3)))
+= <Selection set: 0000000109BA1050>
+? (LIST (SSLENGTH SX) (NULL (ENTGET PL3)))
+= (2 T)
+? (ACET-SS-CLEAR-PREV)
+= nil
+? (SSGET "_P")
+= nil
+? (= 'LIST (TYPE (ACET-PREF-SUPPORTPATH-LIST)))
+= T
+? (= 'STR (TYPE (CAR (ACET-PREF-SUPPORTPATH-LIST))))
+= T
+? (ACET-SHX-LOADED "txt.shx")
+= nil
+? (ACET-SHX-LOADED "nosuch.shx")
+= nil
+? (ACET-SHX-RELOAD "nosuch.shx")
+= ERROR no function definition <ACET-EDITOR-REACTOR-ADD> ; expected FUNCTION at [eval]
+? (PROGN (SETVAR "TILEMODE" 0) (SETQ VP (MK '((0 . "VIEWPORT") (100 . "AcDbEntity") (67 . 1) (100 . "AcDbViewport") (10 100.0 100.0 0.0) (40 . 100.0) (41 . 50.0) (68 . 2) (69 . 2) (12 0.0 0.0) (45 . 200.0)))))
+= <Entity name: 109a36e00>
+? (MAPCAR (FUNCTION (LAMBDA (C) (ASSOC C (ENTGET VP)))) '(40 41 45 69 90))
+= ((40 . 100.0) (41 . 50.0) (45 . 200.0) (69 . 3) (90 . 557152))
+? (ACET-MS-TO-PS 10.0 VP)
+= nil
+? (ACET-PS-TO-MS 10.0 VP)
+= nil
+? (ACET-MS-TO-PS 10.0 2)
+= nil
+? (ACET-PS-TO-MS 10.0 2)
+= nil
+? (SETVAR "TILEMODE" 1)
+= 1
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

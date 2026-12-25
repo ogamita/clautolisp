@@ -1,0 +1,200 @@
+? (ACET-XDATA-SET (LIST LI "XAPP" '(("KEY" 5 1070))))
+= ("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}"))
+? (ACET-XDATA-GET (LIST LI "XAPP" "KEY"))
+= 5
+? (CDR (ASSOC -3 (ENTGET LI '("*"))))
+= (("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}")))
+? (ACET-XDATA-SET (LIST LI "XAPP" '(("K2" "text" 1000) ("K3" (1.0 2.0 3.0) 1010))))
+= ("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}"))
+? (CDR (ASSOC -3 (ENTGET LI '("*"))))
+= (("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 5) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}")))
+? (ACET-XDATA-SET (LIST LI "XAPP" '(("KEY" 6 1070))))
+= ("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 6) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}"))
+? (CDR (ASSOC -3 (ENTGET LI '("*"))))
+= (("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 6) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}")))
+? (ACET-XDATA-GET (LIST LI "XAPP" "K2"))
+= "text"
+? (ACET-XDATA-GET (LIST LI "XAPP" "K3"))
+= (1.0 2.0 3.0)
+? (ACET-XDATA-GET (LIST LI "XAPP" "KZ"))
+= nil
+? (ACET-XDATA-GET (LIST LI "XAPP" NIL))
+= nil
+? (ACET-XDATA-GET (LIST LI "XAPP"))
+= nil
+? (ACET-XDATA-GET (LIST LI "NOAPP" "K3"))
+= nil
+? (ACET-APPID-DELETE "XAPP")
+= ERROR bad argument type <NIL> ; expected SELECTIONSET at [sslength]
+? (LIST (TBLSEARCH "APPID" "XAPP") (ASSOC -3 (ENTGET LI '("*"))))
+= (((0 . "APPID") (2 . "XAPP") (70 . 0)) (-3 ("XAPP" (1002 . "{") (1000 . "KEY") (1070 . 6) (1002 . "}") (1002 . "{") (1000 . "K2") (1000 . "text") (1002 . "}") (1002 . "{") (1000 . "K3") (1010 1.0 2.0 3.0) (1002 . "}"))))
+? (ACET-BLK-MATCH '((0 . "CIRCLE")) NIL)
+= ERROR too few / too many arguments at [ACET-BLK-MATCH]
+? (ACET-BLK-MATCH "XB" '((0 . "CIRCLE")))
+= ERROR too few / too many arguments at [ACET-BLK-MATCH]
+? (ACET-BLKTBL-MATCH "XB" '((0 . "LINE")) NIL)
+= ERROR too few / too many arguments at [ACET-BLKTBL-MATCH]
+? (ACET-BLKTBL-MATCH "XB" '((0 . "LINE")))
+= ERROR too few / too many arguments at [ACET-BLKTBL-MATCH]
+? (PROGN (ENTMAKE '((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "XM") (70 . 4) (62 . 1) (6 . "Continuous"))) (ENTMAKE '((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "XN") (70 . 5) (62 . 1) (6 . "Continuous"))) (ACET-LAYER-UNLOCK-ALL))
+= "XL,XM,XN"
+? (ACET-GROUP-MAKE-ANON (LIST LI CI) NIL)
+= T
+? (ACET-GROUP-MAKE-ANON (LIST AR) "d2")
+= T
+? (ACET-GROUPS-UNSEL)
+= ("<GROUP>" "<GROUP>")
+? (MAPCAR '(LAMBDA (N) (CDR (ASSOC 71 (ENTGET (ACET-DICT-ENAME "ACAD_GROUP" N))))) (ACET-DICT-NAME-LIST "ACAD_GROUP"))
+= (0 0)
+? (ACET-GROUPS-SEL (LIST (ACET-DICT-ENAME "ACAD_GROUP" "*A1")))
+= T
+? (MAPCAR '(LAMBDA (N) (CDR (ASSOC 71 (ENTGET (ACET-DICT-ENAME "ACAD_GROUP" N))))) (ACET-DICT-NAME-LIST "ACAD_GROUP"))
+= (1 0)
+? (ACET-GROUPS-SEL (LIST "*A2"))
+= ERROR bad argument type <\"*A2\"> ; expected ENTITYNAME at [entget]
+? (MAPCAR '(LAMBDA (N) (CDR (ASSOC 71 (ENTGET (ACET-DICT-ENAME "ACAD_GROUP" N))))) (ACET-DICT-NAME-LIST "ACAD_GROUP"))
+= (1 0)
+? (ACET-DICT-NAME-LIST (NAMEDOBJDICT))
+= ("ACAD_DETAILVIEWSTYLE" "ACAD_GROUP" "ACAD_LAYOUT" "ACAD_MATERIAL" "ACAD_MLEADERSTYLE" "ACAD_MLINESTYLE" "ACAD_PLOTSETTINGS" "ACAD_PLOTSTYLENAME" "ACAD_SCALELIST" "ACAD_SECTIONVIEWSTYLE" "ACAD_TABLESTYLE" "ACAD_VISUALSTYLE" "AcDbVariableDictionary" "ACAD_RENDER_ACTIVE_SETTINGS" "ACAD_IMAGE_DICT" "ACAD_IMAGE_VARS")
+? (ACET-TJUST (SST (LIST TX)) "MC")
+= 1
+? (MAPCAR '(LAMBDA (C) (ASSOC C (ENTGET TX))) '(10 11 72 73))
+= ((10 1.0 2.0 0.0) (11 4.39615 3.25 0.0) (72 . 1) (73 . 2))
+? (ACET-TJUST (SST (LIST TX TM MT LI)) "TR")
+= ERROR bad argument type <NIL> ; expected <INTEGER> at [trans]
+? (MAPCAR '(LAMBDA (C) (ASSOC C (ENTGET TX))) '(10 11 72 73))
+= ((10 1.0 2.0 0.0) (11 7.79229 4.5 0.0) (72 . 2) (73 . 3))
+? (MAPCAR '(LAMBDA (C) (ASSOC C (ENTGET MT))) '(10 71))
+= ((10 4.70839 21.27046 0.0) (71 . 3))
+? (ACET-TJUST (SST (LIST TX)) "START")
+= 1
+? (MAPCAR '(LAMBDA (C) (ASSOC C (ENTGET TX))) '(10 11 72 73))
+= ((10 1.0 2.0 0.0) (11 0.0 0.0 0.0) (72 . 0) (73 . 0))
+? (ACET-UCS-GET LI)
+= ((0.0 0.0 0.0) (-1.0 0.0 0.0) (0.0 0.0 1.0))
+? (ACET-UCS-GET AR)
+= ((0.0 0.0 0.0) (-1.0 0.0 0.0) (0.0 0.0 1.0))
+? (ACET-UCS-GET I0)
+= ((0.0 0.0 0.0) (-1.0 0.0 0.0) (0.0 0.0 1.0))
+? (ACET-UCS-GET PL)
+= ((0.0 0.0 0.0) (-1.0 0.0 0.0) (0.0 0.0 1.0))
+? (ACET-ELIST-ADD-DEFAULTS '((8 . "XA")))
+= ((8 . "XA") (6 . "ByLayer") (62 . 256) (370 . -1))
+? (ACET-ELIST-ADD-DEFAULTS '((0 . "LINE") (8 . "XA")))
+= ((0 . "LINE") (8 . "XA") (6 . "ByLayer") (62 . 256) (370 . -1))
+? (ACET-ELIST-ADD-DEFAULTS '((0 . "LINE") (62 . 3)))
+= ((0 . "LINE") (62 . 3) (370 . -1))
+? (ACET-ELIST-ADD-DEFAULTS (ENTGET LI))
+= ((-1 . LI) (0 . "LINE") (5 . "9D") (102 . "{ACAD_REACTORS") (330 . "<GROUP>") (102 . "}") (330 . "<BLOCK_RECORD>") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "XA") (6 . "ByLayer") (62 . 1) (370 . -1) (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+? (ACET-GENERAL-PROPS-SET (SST (LIST AR CI)) '("_layer" "XO" "_color" 6))
+= nil
+? (ACET-GENERAL-PROPS-GET AR)
+= ("_layer" "XO" "_color" 6 "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+? (ACET-GENERAL-PROPS-SET AR '("_color" 2))
+= ERROR bad argument type <<Entity name: d15036e0>> ; expected SELECTIONSET at [sslength]
+? (ACET-GENERAL-PROPS-SET-PAIRS (ENTGET AR) '((62 . 4) (8 . "XA")))
+= ((-1 . AR) (0 . "ARC") (5 . "A0") (102 . "{ACAD_REACTORS") (330 . "<GROUP>") (102 . "}") (330 . "<BLOCK_RECORD>") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "XA") (62 . 4) (100 . "AcDbCircle") (10 20.0 0.0 0.0) (40 . 4.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5708))
+? (ACET-GENERAL-PROPS-GET (PROGN (ENTMOD (APPEND (ENTGET CI) '((420 . 65535) (370 . 30) (6 . "Continuous") (48 . 2.0)))) CI))
+= ("_layer" "XO" "_color" 4 "_ltype" "Continuous" "_ltscale" 2.0 "_lweight" 30)
+? (ACET-GENERAL-PROPS-GET-PAIRS CI)
+= ((8 . "XO") (62 . 4) (6 . "Continuous") (48 . 2.0) (370 . 30))
+? (ACET-GENERAL-PROPS-GET (PROGN (ENTMOD (APPEND (ENTGET CI) '((370 . -2) (62 . 0) (6 . "ByBlock")))) CI))
+= ("_layer" "XO" "_color" 0 "_ltype" "ByBlock" "_ltscale" 2.0 "_lweight" -2)
+? (ACET-GEOM-OBJECT-END-POINTS I0)
+= (NIL NIL)
+? (ACET-GEOM-OBJECT-END-POINTS MT)
+= ((-5.20839 18.22954 0.0) (-5.20839 18.22954 0.0))
+? (ACET-GEOM-OBJECT-END-POINTS RC)
+= ((2.0 3.0 2.0) (2.0 3.0 2.0))
+? (PROGN (MK 'XEL '((0 . "ELLIPSE") (100 . "AcDbEntity") (100 . "AcDbEllipse") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (40 . 0.5) (41 . 0.0) (42 . 3.14159265358979))) (ACET-GEOM-OBJECT-END-POINTS XEL))
+= ((4.0 0.0 0.0) (-4.0 0.0 0.0))
+? (ACET-GEOM-OBJECT-NORMAL-VECTOR MT)
+= (0.0 0.0 1.0)
+? (ACET-GEOM-OBJECT-NORMAL-VECTOR PT)
+= (0.0 0.0 1.0)
+? (ACET-GEOM-VERTEX-LIST RC)
+= ERROR bad argument type <NIL> ; expected <INTEGER> at [logand]
+? (ACET-GEOM-VERTEX-LIST (ENTGET PL))
+= ERROR bad argument type <(-1 . <Entity name: d1503560>)> ; expected ENTITYNAME at [entget]
+? (ACET-GEOM-VERTEX-LIST (LIST PL '(0.0 0.0 0.0)))
+= ((0.0 0.0 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0))
+? (ACET::PL-POINT-LIST LI 4)
+= nil
+? (ACET::PL-POINT-LIST PC 4)
+= ((10.0 10.0 0.0) (14.0 10.0 0.0) (14.0 13.0 0.0))
+? (ACET::PL-POINT-LIST (VLAX-ENAME->VLA-OBJECT PL) 2)
+= ((0.0 0.0 0.0) (2.0 -2.0 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0))
+? (ACET-GEOM-INTERSECTWITH LI PL 0)
+= ((0.0 0.0 0.0) (4.0 2.0 0.0))
+? (ACET-GEOM-INTERSECTWITH LI L2 3)
+= ((5.0 2.5 0.0))
+? (ACET-GEOM-INTERSECTWITH AR L2 1)
+= nil
+? (ACET-GEOM-INTERSECTWITH AR L2 2)
+= nil
+? (ACET-GEOM-INTERSECTWITH CI PC 0)
+= nil
+? (ACET-ENT-GEOMEXTENTS NIL)
+= ((2e+80 2e+80 2e+80) (-2e+80 -2e+80 -2e+80))
+? (ACET-ENT-GEOMEXTENTS PT)
+= ((7.0 8.0 9.0) (7.0 8.0 9.0))
+? (ACET-INSERT-ATTRIB-GET (LIST IA 5))
+= (("TAGA" "one") ("TAGB" "two"))
+? (ACET-INSERT-ATTRIB-GET (LIST IA))
+= (("TAGA" "one") ("TAGB" "two"))
+? (ACET-INSERT-ATTRIB-GET NIL)
+= ERROR bad argument type <NIL> ; expected ENTITYNAME at [entget]
+? (ACET-INSERT-ATTRIB-MOD IA NIL T)
+= nil
+? (ACET-INSERT-ATTRIB-MOD IA '(("TAGA" "x") ("ZZ" "y")) T)
+= T
+? (ACET-SS-SORT (SST (LIST LI CI AR)) '(LAMBDA (D) 1))
+= ("SET" LI CI AR)
+? (ACET-SS-SORT NIL '(LAMBDA (D) 1))
+= ERROR bad argument type <NIL> ; expected SELECTIONSET at [ssnamex]
+? (ACET-SS-SORT (SST (LIST LI CI AR PL)) 'CDADR)
+= ("SET" AR CI LI PL)
+? (ACET-SS-VISIBLE (SST (LIST L2)) 1)
+= 1
+? (ACET-SS-REDRAW (SST (LIST LI)) 1)
+= #<UNBOUND-VALUE>
+? (ACET-SS-REDRAW (SST (LIST LI)) NIL)
+= #<UNBOUND-VALUE>
+? (ACET-SS-ZOOM-EXTENTS (SST (LIST LI)))
+= ((0.0 0.0 0.0) (10.0 5.0 0.0))
+? (ACET-GEOM-VIEW-POINTS)
+= ((-0.25 -1.84677 0.0) (10.25 6.84677 0.0))
+? (ACET-GEOM-PIXEL-UNIT)
+= 0.01129
+? (ACET-TABLE-NAME-LIST '("ltype"))
+= nil
+? (ACET-TABLE-NAME-LIST "DIMSTYLE")
+= ("ISO-25")
+? (ACET-TABLE-NAME-LIST "vport")
+= nil
+? (ACET-TABLE-NAME-LIST '("layer" 1))
+= ("0" "XA" "XL" "XO" "XM")
+? (PROGN (SETQ OLDCT (GETVAR "TILEMODE")) (SETVAR "TILEMODE" 0) (ACET-CURRENTVIEWPORT-ENAME))
+= "<VIEWPORT>"
+? (ACET-VIEWPORT-NEXT-PICKABLE)
+= (2 NIL)
+? (PROGN (SETVAR "TILEMODE" 1) (ACET-TABLE-PURGE "layer" "NOSUCH" NIL))
+= T
+? (ACET-TABLE-PURGE "layer" "0" NIL)
+= T
+? (ACET-TABLE-PURGE "block" "XB" NIL)
+= T
+? (ACET-UCS-SET NIL)
+= #<UNBOUND-VALUE>
+? (ACET-UCS-GET NIL)
+= ((0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+? (ACET-UCS-TO-OBJECT LI)
+= #<UNBOUND-VALUE>
+? (ACET-UCS-GET NIL)
+= ((0.0 0.0 0.0) (0.89443 0.44721 0.0) (-0.44721 0.89443 0.0))
+? (ACET-UCS-TO-OBJECT NIL)
+= #<UNBOUND-VALUE>
+? (PROGN (COMMAND "_.UCS" "_W") (ACET-UCS-GET NIL))
+= ((0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

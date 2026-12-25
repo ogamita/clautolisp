@@ -1,0 +1,565 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? (ACET-ANGLE-EQUAL 0.0 6.28319 1.0e-06)
+= T
+? (ACET-ANGLE-EQUAL 0.0 6.2831 1.0e-06)
+= nil
+? (ACET-ANGLE-EQUAL 0.0 6.2831 0.01)
+= nil
+? (ACET-ANGLE-EQUAL 1.0 1.05 0.05)
+= nil
+? (ACET-ANGLE-EQUAL -1.0 5.28319 1.0e-06)
+= T
+? (ACET-ANGLE-EQUAL 1 1 nil)
+= ERROR
+? (ACET-ANGLE-FORMAT 7.0)
+= 0.71681
+? (ACET-ANGLE-FORMAT -1.0)
+= 5.28319
+? (ACET-ANGLE-FORMAT 6.28319)
+= 0.0
+? (ACET-ANGLE-FORMAT 0)
+= 0
+? (ACET-ANGLE-FORMAT 20)
+= 1.15044
+? (ACET-ANGLE-FORMAT nil)
+= ERROR
+? (ACET-BS-STRIP "ab\010c")
+= "ab\010c"
+? (ACET-BS-STRIP "abc")
+= "abc"
+? (ACET-BS-STRIP "")
+= ""
+? (ACET-BS-STRIP nil)
+= nil
+? (ACET-STR-BS-STRIP "a\010b")
+= ERROR
+? (ACET-CALC-BITLIST 7)
+= (1 2 4)
+? (ACET-CALC-BITLIST 0)
+= nil
+? (ACET-CALC-BITLIST 40)
+= (8 32)
+? (ACET-CALC-BITLIST -1)
+= nil
+? (ACET-CALC-BITLIST 5.0)
+= ERROR
+? (ACET-CALC-ROUND 1.2345 0.1)
+= 1.2
+? (ACET-CALC-ROUND 1.2345 0.01)
+= 1.23
+? (ACET-CALC-ROUND 1.2345 0.001)
+= 1.235
+? (ACET-CALC-ROUND -1.25 0.1)
+= -1.3
+? (ACET-CALC-ROUND 1.25 0.5)
+= 1.5
+? (ACET-CALC-ROUND 7 5)
+= 5.0
+? (ACET-CALC-ROUND 7 5.0)
+= 5.0
+? (ACET-CALC-ROUND 8.0 5)
+= 10.0
+? (ACET-CALC-ROUND 2.5 1.0)
+= 3.0
+? (ACET-CALC-ROUND -2.5 1.0)
+= -3.0
+? (ACET-CALC-ROUND 1.2 0.0)
+= 1.2
+? (ACET-CALC-ROUND 3 2)
+= 4.0
+? (ACET-CALC-TAN 0.5)
+= 0.5463
+? (ACET-CALC-TAN 1)
+= 1.55741
+? (ACET-CALC-TAN 1.5708)
+= 3.26625e+16
+? (ACET-DTOR 180.0)
+= 3.14159
+? (ACET-DTOR 90)
+= 1.5708
+? (ACET-RTOD 1.0)
+= 57.2958
+? (ACET-RTOD 3)
+= 171.887
+? (ACET-DTOR nil)
+= ERROR
+? (ACET-DXF 8 (QUOTE ((0 . "LINE") (8 . "A"))))
+= "A"
+? (ACET-DXF 9 (QUOTE ((0 . "LINE") (8 . "A"))))
+= nil
+? (ACET-DXF 10 (QUOTE ((10 1.0 2.0 3.0))))
+= (1.0 2.0 3.0)
+? (ACET-DXF 10 nil)
+= nil
+? (ACET-LIST-ASSOC-APPEND (QUOTE ((1 . 2) (3 . 4))) (QUOTE ((1 . 9) (5 . 6))))
+= (((1 . 2) (3 . 4)) (1 . 9) (5 . 6))
+? (ACET-LIST-ASSOC-APPEND (QUOTE ((1 . 2))) nil)
+= (((1 . 2)))
+? (ACET-LIST-ASSOC-APPEND nil (QUOTE ((1 . 2))))
+= (nil (1 . 2))
+? (ACET-LIST-ASSOC-APPEND (QUOTE ((7 . 1) (8 . 2) (7 . 3))) (QUOTE ((1 . 9) (7 . 0) (7 . 5))))
+= (((7 . 1) (8 . 2) (7 . 3)) (1 . 9) (7 . 0) (7 . 5))
+? (ACET-LIST-ASSOC-PUT (QUOTE (1 . 5)) (QUOTE ((1 . 2) (3 . 4))))
+= ((1 . 5) (3 . 4))
+? (ACET-LIST-ASSOC-PUT (QUOTE (9 . 5)) (QUOTE ((1 . 2) (3 . 4))))
+= ((9 . 5) (1 . 2) (3 . 4))
+? (ACET-LIST-ASSOC-PUT (QUOTE (1 . 5)) nil)
+= ((1 . 5))
+? (ACET-LIST-ASSOC-PUT (QUOTE (1 . 5)) (QUOTE ((1 . 2) (1 . 4))))
+= ((1 . 5) (1 . 4))
+? (ACET-LIST-ASSOC-PUT (QUOTE (1 5 6)) (QUOTE ((3 . 2) (1 . 4))))
+= ((3 . 2) (1 5 6))
+? (ACET-LIST-ASSOC-REMOVE 1 (QUOTE ((1 . 2) (3 . 4))))
+= ((3 . 4))
+? (ACET-LIST-ASSOC-REMOVE 1 (QUOTE ((1 . 2) (3 . 4) (1 . 5))))
+= ((3 . 4))
+? (ACET-LIST-ASSOC-REMOVE 9 (QUOTE ((1 . 2) (3 . 4))))
+= ((1 . 2) (3 . 4))
+? (ACET-LIST-ASSOC-REMOVE 1 nil)
+= nil
+? (ACET-LIST-GROUP-BY-ASSOC (QUOTE ((1 . 2) (3 . 4) (1 . 5))))
+= ERROR
+? (ACET-LIST-GROUP-BY-ASSOC (QUOTE ((3 . 2) (1 . 4) (3 . 5) (2 . 1))))
+= ERROR
+? (ACET-LIST-GROUP-BY-ASSOC (QUOTE (("b" 1 2) ("a" 3) ("b" 4))))
+= (("a" 3) ("b" 1 2 4))
+? (ACET-LIST-GROUP-BY-ASSOC nil)
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR (QUOTE (1 . 2)))
+= T
+? (ACET-LIST-IS-DOTTED-PAIR (QUOTE (1 2)))
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR (QUOTE (1 2 . 3)))
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR (QUOTE (1)))
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR nil)
+= nil
+? (ACET-LIST-IS-DOTTED-PAIR 5)
+= nil
+? (ACET-LIST-ISORT (QUOTE ((1 2 5) (2 1 4) (3 4 3) (4 3 2) (5 5 1))) 1)
+= ((2 1 4) (1 2 5) (4 3 2) (3 4 3) (5 5 1))
+? (ACET-LIST-ISORT (QUOTE ((3 "c") (1 "a") (2 "b"))) 1)
+= ((1 "a") (2 "b") (3 "c"))
+? (ACET-LIST-ISORT (QUOTE ((3 1) (1 1) (2 1))) 1)
+= ((2 1) (1 1) (3 1))
+? (ACET-LIST-ISORT (QUOTE ((3 1) (3 1) (2 1))) 0)
+= ((2 1) (3 1) (3 1))
+? (ACET-LIST-ISORT (QUOTE ((3.5 1) (1 1))) 0)
+= ((1 1) (3.5 1))
+? (ACET-LIST-ISORT nil 0)
+= nil
+? (ACET-LIST-ISORT (QUOTE ((1 2) (3))) 1)
+= ((3) (1 2))
+? (ACET::ISORT (QUOTE ((1 2 5) (2 1 4))) 1)
+= ERROR
+? (ACET-LIST-M-ASSOC 1 (QUOTE ((1 . 2) (3 . 4) (1 . 5))))
+= ((1 . 2) (1 . 5))
+? (ACET-LIST-M-ASSOC 9 (QUOTE ((1 . 2) (3 . 4) (1 . 5))))
+= nil
+? (ACET-LIST-M-ASSOC 1 nil)
+= nil
+? (ACET-LIST-PUT-NTH (QUOTE X) (QUOTE (A B C)) 0)
+= (X B C)
+? (ACET-LIST-PUT-NTH (QUOTE X) (QUOTE (A B C)) 2)
+= (A B X)
+? (ACET-LIST-PUT-NTH (QUOTE X) (QUOTE (A B C)) 3)
+= (A B C X)
+? (ACET-LIST-PUT-NTH (QUOTE X) (QUOTE (A B C)) 5)
+= (A B C nil nil X)
+? (ACET-LIST-PUT-NTH (QUOTE X) (QUOTE (A B C)) -1)
+= (X B C nil)
+? (ACET-LIST-PUT-NTH (QUOTE X) nil 0)
+= (X)
+? (ACET-LIST-REMOVE-ADJACENT-DUPS (QUOTE (1 1 2 2 1 3 3)))
+= (1 2 1 3)
+? (ACET-LIST-REMOVE-ADJACENT-DUPS (QUOTE ("a" "a" "A" (1 2) (1 2))))
+= ("a" "A" (1 2))
+? (ACET-LIST-REMOVE-ADJACENT-DUPS (QUOTE (1 1.0 2)))
+= (1 2)
+? (ACET-LIST-REMOVE-ADJACENT-DUPS nil)
+= nil
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS (QUOTE ((1.0 2.0) (3.0 4.0) (1.0 2.0))) nil)
+= ERROR
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS (QUOTE ((1.0 2.0) (3.0 4.0) (1.05 2.0))) 0.1)
+= ERROR
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS (QUOTE ((1.0 2.0) (1.0 2.0 0.0) (1.0 2.0 5.0))) 0.1)
+= ERROR
+? (ACET-LIST-REMOVE-DUPLICATE-POINTS nil 0.1)
+= ERROR
+? (ACET-LIST-REMOVE-DUPLICATES (QUOTE (1 2 1 3 2)) nil)
+= (1 2 3)
+? (ACET-LIST-REMOVE-DUPLICATES (QUOTE (1.0 1.05 2.0 1.02)) 0.1)
+= (1.0 1.05 2.0)
+? (ACET-LIST-REMOVE-DUPLICATES (QUOTE ("a" "A" "a")) nil)
+= ("a" "A")
+? (ACET-LIST-REMOVE-DUPLICATES (QUOTE ((1 2) (3) (1 2))) nil)
+= ((1 2) (3))
+? (ACET-LIST-REMOVE-DUPLICATES (QUOTE (1 1.0 2)) nil)
+= (1 2)
+? (ACET-LIST-REMOVE-DUPLICATES nil nil)
+= nil
+? (ACET-LIST-REMOVE-NTH 0 (QUOTE (A B C)))
+= (B C)
+? (ACET-LIST-REMOVE-NTH 2 (QUOTE (A B C)))
+= (A B)
+? (ACET-LIST-REMOVE-NTH 3 (QUOTE (A B C)))
+= (A B C)
+? (ACET-LIST-REMOVE-NTH -1 (QUOTE (A B C)))
+= (B C nil)
+? (ACET-LIST-REMOVE-NTH 0 nil)
+= nil
+? (ACET-LIST-SPLIT (QUOTE (A B C D)) (QUOTE C))
+= ((A B) (C D))
+? (ACET-LIST-SPLIT (QUOTE (A B C D)) (QUOTE A))
+= (nil (A B C D))
+? (ACET-LIST-SPLIT (QUOTE (A B C D)) (QUOTE Z))
+= ((A B C D) nil)
+? (ACET-LIST-SPLIT (QUOTE (A B C B D)) (QUOTE B))
+= ((A) (B C B D))
+? (ACET-LIST-SPLIT nil (QUOTE A))
+= (nil nil)
+? (ACET-LIST-SPLIT (QUOTE ("a" (1 2) "c")) (QUOTE (1 2)))
+= (("a") ((1 2) "c"))
+? (ACET-STR-ESC-WILDCARDS "a*b?c#d@e.f~g[h]i-j,k`l")
+= "a`*b`?c`#d`@e`.f`~g`[h`]i-j`,k`l"
+? (ACET-STR-ESC-WILDCARDS "")
+= ""
+? (ACET-STR-ESC-WILDCARDS "abc")
+= "abc"
+? (ACET-STR-LR-TRIM " " "  a b  ")
+= "a b"
+? (ACET-STR-LR-TRIM "xy" "xyaxbyx")
+= "axb"
+? (ACET-STR-LR-TRIM "" " a ")
+= " a "
+? (ACET-STR-LR-TRIM "ab" "abab")
+= ""
+? (ACET-STR-M-FIND "a" "banana")
+= (2 4 6)
+? (ACET-STR-M-FIND "ana" "banana")
+= (2)
+? (ACET-STR-M-FIND "A" "banana")
+= nil
+? (ACET-STR-M-FIND "z" "banana")
+= nil
+? (ACET-STR-M-FIND "a" "")
+= nil
+? (ACET-STR-SPACE-TRIM "  a b  ")
+= "a b"
+? (ACET-STR-SPACE-TRIM "\t a \n")
+= "a \n"
+? (ACET-STR-SPACE-TRIM "   ")
+= ""
+? (ACET-STR-SPACE-TRIM "")
+= ""
+? (ACET-FILENAME-DIRECTORY "/a/b/c.dwg")
+= "/a/b\\"
+? (ACET-FILENAME-DIRECTORY "c.dwg")
+= ""
+? (ACET-FILENAME-DIRECTORY "/a/b/")
+= "/a/b\\"
+? (ACET-FILENAME-DIRECTORY "C:\\a\\b.dwg")
+= "C:\\a\\"
+? (ACET-FILENAME-DIRECTORY "a/b.c/d")
+= "a/b.c\\"
+? (ACET-FILENAME-DIRECTORY "/c.dwg")
+= "/"
+? (ACET-FILENAME-DIRECTORY "")
+= ""
+? (ACET-FILENAME-EXT-REMOVE "/a/b/c.dwg")
+= "/a/b/c"
+? (ACET-FILENAME-EXT-REMOVE "c.d.dwg")
+= "c.d"
+? (ACET-FILENAME-EXT-REMOVE "c")
+= "c"
+? (ACET-FILENAME-EXT-REMOVE "/a.b/c")
+= "/a"
+? (ACET-FILENAME-EXT-REMOVE "")
+= ""
+? (ACET-FILENAME-EXTENSION "/a/b/c.dwg")
+= ".dwg"
+? (ACET-FILENAME-EXTENSION "c.d.DWG")
+= ".DWG"
+? (ACET-FILENAME-EXTENSION "c")
+= ""
+? (ACET-FILENAME-EXTENSION "/a.b/c")
+= ""
+? (ACET-FILENAME-EXTENSION "c.")
+= "."
+? (ACET-FILENAME-PATH-REMOVE "/a/b/c.dwg")
+= "c.dwg"
+? (ACET-FILENAME-PATH-REMOVE "c.dwg")
+= "c.dwg"
+? (ACET-FILENAME-PATH-REMOVE "/a/b/")
+= ""
+? (ACET-FILENAME-PATH-REMOVE "C:\\a\\b.dwg")
+= "b.dwg"
+? (ACET-FILENAME-PATH-REMOVE "")
+= ""
+? (ACET-FILENAME-SUPPORTPATH-REMOVE "/nowhere/zz-none.dwg")
+= "/nowhere/zz-none.dwg"
+? (ACET-FILENAME-SUPPORTPATH-REMOVE "zz-none.dwg")
+= "zz-none.dwg"
+? (ACET-FILENAME-VALID "abc.dwg")
+= T
+? (ACET-FILENAME-VALID "a*b.dwg")
+= nil
+? (ACET-FILENAME-VALID "a?b")
+= nil
+? (ACET-FILENAME-VALID "a:b")
+= nil
+? (ACET-FILENAME-VALID "/nowhere/abc.dwg")
+= nil
+? (ACET-FILENAME-VALID "")
+= T
+? (ACET-FILENAME-VALID "a|b")
+= nil
+? (ACET-FILENAME-VALID "a<b")
+= nil
+? (ACET::ACOS 0.5)
+= ERROR
+? (ACET::ACOS 1)
+= ERROR
+? (ACET::ACOS -1.0)
+= ERROR
+? (ACET::ACOS 2.0)
+= ERROR
+? (ACET::FILETYPE "/a/b/c.dwg")
+= ERROR
+? (ACET::FILETYPE "c")
+= ERROR
+? (ACET::NAMEONLY "/a/b/c.dwg")
+= ERROR
+? (ACET::NAMEONLY "c")
+= ERROR
+? (ACET::PATHONLY "/a/b/c.dwg")
+= ERROR
+? (ACET::PATHONLY "c.dwg")
+= ERROR
+? (ACET::NORMALIZE-FILENAME "a\\b/c")
+= ERROR
+? (ACET::NORMALIZE-FILENAME "")
+= ERROR
+? (ACET::EXPANDFN "/a/b/../c.dwg" nil)
+= ERROR
+? (ACET::EXPANDFN "/nowhere/c.dwg" T)
+= ERROR
+? (ACET-GEOM-ARBITRARY-X (QUOTE (0.0 0.0 1.0)))
+= (1.0 0.0 0.0)
+? (ACET-GEOM-ARBITRARY-X (QUOTE (1.0 0.0 0.0)))
+= (0.0 1.0 0.0)
+? (ACET-GEOM-ARBITRARY-X (QUOTE (0.0 1.0 1.0)))
+= (-1.0 0.0 0.0)
+? (ACET-GEOM-ARBITRARY-X (QUOTE (0.01 0.0 1.0)))
+= (1.0 0.0 -0.01)
+? (ACET-GEOM-ARBITRARY-X (QUOTE (0.0 0.0 -1.0)))
+= (-1.0 0.0 0.0)
+? (ACET-GEOM-ARC-3P-D-ANGLE (QUOTE (1.0 0.0)) (QUOTE (0.0 1.0)) (QUOTE (-1.0 0.0)))
+= 3.14159
+? (ACET-GEOM-ARC-3P-D-ANGLE (QUOTE (1.0 0.0)) (QUOTE (0.0 -1.0)) (QUOTE (-1.0 0.0)))
+= -3.14159
+? (ACET-GEOM-ARC-3P-D-ANGLE (QUOTE (1.0 0.0 0.0)) (QUOTE (-1.0 0.0 0.0)) (QUOTE (0.0 -1.0 0.0)))
+= 4.71239
+? (ACET-GEOM-ARC-3P-D-ANGLE (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) (QUOTE (2.0 0.0)))
+= 0.0
+? (ACET-GEOM-ARC-BULGE (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) 3.14159)
+= 1.0
+? (ACET-GEOM-ARC-BULGE (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) -1.0)
+= -0.25534
+? (ACET-GEOM-ARC-BULGE nil nil 0)
+= ERROR
+? (ACET-GEOM-ARC-CENTER (QUOTE (1.0 0.0)) (QUOTE (0.0 1.0)) (QUOTE (-1.0 0.0)))
+= (0.0 0.0)
+? (ACET-GEOM-ARC-CENTER (QUOTE (1.0 0.0 2.0)) (QUOTE (0.0 1.0 2.0)) (QUOTE (-1.0 0.0 2.0)))
+= (0.0 0.0 2.0)
+? (ACET-GEOM-ARC-CENTER (QUOTE (1.0 0.0 2.0)) (QUOTE (0.0 1.0 3.0)) (QUOTE (-1.0 0.0 2.0)))
+= (0.0 0.0 2.5)
+? (ACET-GEOM-ARC-CENTER (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) (QUOTE (2.0 0.0)))
+= nil
+? (ACET-GEOM-ARC-D-ANGLE (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) (QUOTE (0.0 1.0)))
+= 1.5708
+? (ACET-GEOM-ARC-D-ANGLE (QUOTE (0.0 0.0)) (QUOTE (0.0 1.0)) (QUOTE (1.0 0.0)))
+= 4.71239
+? (ACET-GEOM-ARC-D-ANGLE (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) (QUOTE (1.0 0.0)))
+= 0.0
+? (ACET-GEOM-CROSS-PRODUCT (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-CROSS-PRODUCT (QUOTE (2 0 0)) (QUOTE (0 3 0)))
+= (0 0 6)
+? (ACET-GEOM-CROSS-PRODUCT (QUOTE (1.0 2.0)) (QUOTE (3.0 4.0)))
+= ERROR
+? (ACET-GEOM-CROSS-PRODUCT (QUOTE (1.0 2.0 3.0)) (QUOTE (4.0 5.0 6.0)))
+= (-3.0 6.0 -3.0)
+? (ACET-GEOM-DELTA-VECTOR (QUOTE (1.0 2.0 3.0)) (QUOTE (4.0 6.0 8.0)))
+= (3.0 4.0 5.0)
+? (ACET-GEOM-DELTA-VECTOR (QUOTE (1 2)) (QUOTE (4 6)))
+= (3 4)
+? (ACET-GEOM-DELTA-VECTOR (QUOTE (1.0 2.0)) (QUOTE (4.0 6.0 8.0)))
+= (3.0 4.0)
+? (ACET-GEOM-IS-ARC (QUOTE (1.0 0.0)) (QUOTE (0.0 1.0)) (QUOTE (-1.0 0.0)) (QUOTE (0.0 -1.0)) 1.0e-06)
+= T
+? (ACET-GEOM-IS-ARC (QUOTE (1.0 0.0)) (QUOTE (0.0 1.0)) (QUOTE (-1.0 0.0)) (QUOTE (0.0 -1.5)) 1.0e-06)
+= nil
+? (ACET-GEOM-IS-ARC (QUOTE (1.0 0.0)) (QUOTE (0.0 1.0)) (QUOTE (-1.0 0.0)) (QUOTE (0.0 -1.0)) nil)
+= ERROR
+? (ACET-GEOM-IS-ARC (QUOTE (0.0 0.0)) (QUOTE (1.0 0.0)) (QUOTE (2.0 0.0)) (QUOTE (3.0 0.0)) 1.0e-06)
+= nil
+? (ACET-GEOM-LIST-EXTENTS (QUOTE ((1.0 5.0) (3.0 2.0) (2.0 8.0))))
+= ((1.0 2.0) (3.0 8.0))
+? (ACET-GEOM-LIST-EXTENTS (QUOTE ((1.0 5.0 1.0) (3.0 2.0 7.0) (2.0 8.0 0.0))))
+= ((1.0 2.0 0.0) (3.0 8.0 7.0))
+? (ACET-GEOM-LIST-EXTENTS (QUOTE ((1.0 5.0) (3.0 2.0 7.0))))
+= ((1.0 2.0) (3.0 5.0))
+? (ACET-GEOM-LIST-EXTENTS (QUOTE ((1 5))))
+= ((1 5) (1 5))
+? (ACET-GEOM-LIST-EXTENTS nil)
+= ((0 0 0) (0 0 0))
+? (ACET-GEOM-M-TRANS (QUOTE ((1.0 2.0) (3.0 4.0 5.0))) 0 1)
+= ((1.0 2.0 0.0) (3.0 4.0 5.0))
+? (ACET-GEOM-M-TRANS nil 0 1)
+= nil
+? (ACET-GEOM-MID-POINT (QUOTE (0.0 0.0)) (QUOTE (2.0 4.0)))
+= ERROR
+? (ACET-GEOM-MID-POINT (QUOTE (0.0 0.0 0.0)) (QUOTE (2.0 4.0 6.0)))
+= ERROR
+? (ACET-GEOM-MID-POINT (QUOTE (0.0 0.0)) (QUOTE (2.0 4.0 6.0)))
+= ERROR
+? (ACET-GEOM-MID-POINT (QUOTE (0 0)) (QUOTE (1 1)))
+= ERROR
+? (ACET-GEOM-MIDPOINT (QUOTE (0.0 0.0)) (QUOTE (2.0 4.0)))
+= (1.0 2.0)
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)) 1.0)
+= ((1.0 0.0) 1.0 3.14159 3.14159 1.0)
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)) -1.0)
+= ((1.0 0.0) 1.0 -3.14159 3.14159 1.0)
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)) 0.5)
+= ((1.0 0.75) 1.25 1.85459 2.31824 0.5)
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (0.0 0.0 1.0)) (QUOTE (2.0 0.0 1.0)) -0.5)
+= ((1.0 -0.75 1.0) 1.25 -1.85459 2.31824 0.5)
+? (ACET-GEOM-PLINE-ARC-INFO (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)) 0.0)
+= ERROR
+? (ACET-GEOM-POINT-INSIDE (QUOTE (1.0 0.5)) (QUOTE ((0.0 0.0) (4.0 0.0))) 1.0)
+= T
+? (ACET-GEOM-POINT-INSIDE (QUOTE (1.0 1.5)) (QUOTE ((0.0 0.0) (4.0 0.0))) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE (QUOTE (1.0 1.0)) (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0))) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE (QUOTE (2.0 2.0)) (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0))) 0.1)
+= nil
+? (ACET-GEOM-POINT-INSIDE (QUOTE (-0.5 0.0)) (QUOTE ((0.0 0.0) (4.0 0.0))) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE (QUOTE (4.7 0.5)) (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0))) 1.0)
+= nil
+? (ACET-GEOM-POINT-ROTATE (QUOTE (1.0 0.0)) (QUOTE (0.0 0.0)) 1.5708)
+= (0.0 1.0)
+? (ACET-GEOM-POINT-ROTATE (QUOTE (2.0 1.0 5.0)) (QUOTE (1.0 1.0 3.0)) 1.5708)
+= (1.0 2.0 5.0)
+? (ACET-GEOM-POINT-SCALE (QUOTE (2.0 4.0)) (QUOTE (0.0 0.0)) 0.5)
+= (1.0 2.0)
+? (ACET-GEOM-POINT-SCALE (QUOTE (2.0 4.0 6.0)) (QUOTE (1.0 1.0 1.0)) 2.0)
+= (4.74166 12.225 1.0)
+? (ACET-GEOM-POINT-SCALE (QUOTE (2.0 4.0 6.0)) (QUOTE (1.0 1.0 1.0)) nil)
+= ERROR
+? (ACET-GEOM-RECT-POINTS (QUOTE (3.0 4.0)) (QUOTE (1.0 2.0)))
+= ((1.0 2.0 0.0) (3.0 2.0 0.0) (3.0 4.0 0.0) (1.0 4.0 0.0) (1.0 2.0 0.0))
+? (ACET-GEOM-RECT-POINTS (QUOTE (1.0 2.0 5.0)) (QUOTE (3.0 4.0 6.0)))
+= ((1.0 2.0 0.0) (3.0 2.0 0.0) (3.0 4.0 0.0) (1.0 4.0 0.0) (1.0 2.0 0.0))
+? (ACET-GEOM-RECT-POINTS (QUOTE (1 2)) (QUOTE (3 4)))
+= ((1 2 0.0) (3 2 0.0) (3 4 0.0) (1 4 0.0) (1 2 0.0))
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0) (4.0 4.0) (4.0 0.0) (0.0 4.0))) nil)
+= (2.0 2.0)
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0))) nil)
+= nil
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 0.0))) nil)
+= nil
+? (ACET-GEOM-SELF-INTERSECT (QUOTE ((0.0 0.0 1.0) (4.0 4.0 1.0) (4.0 0.0 1.0) (0.0 4.0 1.0))) T)
+= (2.0 2.0 1.0)
+? (ACET-GEOM-SELF-INTERSECT nil nil)
+= nil
+? (ACET-GEOM-UNIT-VECTOR (QUOTE (1.0 1.0)) (QUOTE (4.0 5.0)))
+= ERROR
+? (ACET-GEOM-UNIT-VECTOR (QUOTE (1.0 1.0 1.0)) (QUOTE (1.0 1.0 3.0)))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-UNIT-VECTOR (QUOTE (1.0 1.0)) (QUOTE (1.0 1.0)))
+= ERROR
+? (ACET-GEOM-VECTOR-ADD (QUOTE (1.0 2.0)) (QUOTE (3.0 4.0)))
+= (4.0 6.0)
+? (ACET-GEOM-VECTOR-ADD (QUOTE (1.0 2.0 3.0)) (QUOTE (3.0 4.0 5.0)))
+= (4.0 6.0 8.0)
+? (ACET-GEOM-VECTOR-ADD (QUOTE (1.0 2.0 3.0)) (QUOTE (3.0 4.0)))
+= (4.0 6.0)
+? (ACET-GEOM-VECTOR-ADD (QUOTE (1 2 3)) (QUOTE (3 4 5)))
+= (4 6 8)
+? (ACET-GEOM-VECTOR-D-ANGLE (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 2.0 0.0)))
+= 1.5708
+? (ACET-GEOM-VECTOR-D-ANGLE (QUOTE (0.0 2.0)) (QUOTE (1.0 0.0)))
+= ERROR
+? (ACET-GEOM-VECTOR-D-ANGLE (QUOTE (1.0 0.0 0.0)) (QUOTE (-1.0 0.0 0.0)))
+= 0.0
+? (ACET-GEOM-VECTOR-D-ANGLE (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 -1.0 0.0)))
+= 0.7854
+? (ACET-GEOM-VECTOR-D-ANGLE (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)))
+= 0.0
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1.0 0.0 0.0)) (QUOTE (2.0 0.0 0.0)))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1.0 0.0 0.0)) (QUOTE (-2.0 0.0 0.0)))
+= T
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 1.0 0.0)))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1.0 0.0)) (QUOTE (1.0 0.0)))
+= ERROR
+? (ACET-GEOM-VECTOR-PARALLEL (QUOTE (1.0 0.0 0.0)) (QUOTE (1.0 1.0e-07 0.0)))
+= T
+? (ACET-GEOM-VECTOR-SCALE (QUOTE (1.0 2.0)) 3.0)
+= (3.0 6.0)
+? (ACET-GEOM-VECTOR-SCALE (QUOTE (1.0 2.0 3.0)) 2)
+= (2.0 4.0 6.0)
+? (ACET-GEOM-VECTOR-SCALE (QUOTE (3.0 4.0 0.0)) nil)
+= ERROR
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (1.0 1.0)) (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)))
+= 1.0
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (1.0 -1.0)) (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)))
+= -1.0
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (1.0 0.0)) (QUOTE (0.0 0.0)) (QUOTE (2.0 0.0)))
+= 0.0
+? (ACET-GEOM-VECTOR-SIDE (QUOTE (5.0 0.0 0.0)) (QUOTE (0.0 0.0 0.0)) (QUOTE (2.0 0.0 0.0)))
+= 0.0
+? (ACET-GEOM-Z-AXIS)
+= (0.0 0.0 1.0)
+? (ACET-GEOM-ANGLE-TRANS 1.0 0 1)
+= 1.0
+? (ACET-GEOM-CALC-ARC-ERROR 1.0)
+= 0.00013
+? (ACET-GEOM-CALC-ARC-ERROR 10.0)
+= 0.00127
+? (ACET-POINT-FLAT (QUOTE (1.0 2.0 3.0)) 0 1)
+= (1.0 2.0 0.0)
+? (ACET-POINT-FLAT (QUOTE (1.0 2.0)) 1 0)
+= (1.0 2.0 0.0)
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (0.0 1.0 0.0)) 1.5708 nil)
+= ERROR
+? (ACET::ARC-POINT-LIST (QUOTE (0.0 0.0 0.0)) (QUOTE (1.0 0.0 0.0)) (QUOTE (-1.0 0.0 0.0)) 3.14159 nil)
+= ERROR
+? (ACET::DELTA-ANG 1.0 2.0)
+= ERROR
+? (ACET::DELTA-ANG 2.0 1.0)
+= ERROR
+? (ACET-TCASE-CHANGE-STRING "hello World" "upper")
+= ERROR
+? (ACET-IS-SYMBOL-TABLE "layer")
+= T
+? (acet-util-ver)
+= 1.38
+? (ACET-RTOS 1.5)
+= ERROR
+? (ACET-RTOS2 1.5)
+= ERROR
+? (ACET-SS-FLT-CSPACE)
+= ((410 . "Model") (67 . 0))
+? (ACET-GET-WINFONT-PATH)
+= ERROR
+? (ACET-STR-M-FIND "" "ab")
+= nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

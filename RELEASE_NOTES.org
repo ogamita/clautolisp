@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.160 / alfe 2.6.160 /
-read-autolisp 2.6.160). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.161 / alfe 2.6.161 /
+read-autolisp 2.6.161). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1179,6 +1179,16 @@ message and answers with its default button.
 *2.6.159*: the clipboard: COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP, PASTEORIG and PASTEBLOCK, within a drawing or from one open
 drawing to another, with the layers, styles and blocks that the objects need. The clipboard is one of clautolisp; that of the
 system is neither read nor written.
+
+*2.6.161*: the functions of the Express Tools give under the AutoCAD dialects what AutoCAD 2022 gives, where it differs from
+BricsCAD, with the warning =express-function=: ACET-GEOM-MIDPOINT, ACET-GEOM-VECTOR-ADD, ACET-ANGLE-FORMAT, ACET-LIST-SPLIT,
+ACET-STR-SPACE-TRIM, ACET-FILENAME-DIRECTORY, ACET-SS-NEW, ACET-PLINE-SEGMENT-LIST, ACET-INI-SET, ACET-FILE-REMOVE, and some forty
+more. Until now they answered as BricsCAD V26 in every dialect. Under the dialects of BricsCAD V25 and V27, the answers on file
+names and on the moving of files are those of these versions. ACET-FILE-ATTR gives the attributes of Windows there. SSADD takes an
+erased entity, as in both products. ACET-SS-REMOVE-DUPS compares all but the handles and the owner. Of a true colour and an index
+given together to ENTMOD or ENTMAKE, the last one wins in every dialect, as it did under those of BricsCAD.
+The constants of the Express Tools (ACET:YESNO, ACET:IDYES, ACET:READONLY...) have their values. Corrected under every dialect:
+ACET-GEOM-POINT-INSIDE with a short reach, ACET-CALC-ROUND at halves; ACET-GEOM-CALC-ARC-ERROR is new.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

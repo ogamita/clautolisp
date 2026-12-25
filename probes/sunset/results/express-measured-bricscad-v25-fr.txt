@@ -1,0 +1,460 @@
+product "BricsCAD" "25.0 BricsCAD"
+? ACET:ABORTRETRYIGNORE
+= 2
+? ACET:ACETAUTO
+= nil
+? ACET:ARCHIVE
+= 32
+? ACET:DEFBUTTON1
+= 0
+? ACET:DEFBUTTON2
+= 256
+? ACET:DEFBUTTON3
+= 512
+? ACET:DEFBUTTON4
+= 768
+? ACET:DIRECTORY
+= 16
+? ACET:HIDDEN
+= 2
+? ACET:ICONINFORMATION
+= 64
+? ACET:ICONQUESTION
+= 32
+? ACET:ICONSTOP
+= 16
+? ACET:ICONWARNING
+= 48
+? ACET:IDABORT
+= 3
+? ACET:IDCANCEL
+= 2
+? ACET:IDCLOSE
+= 8
+? ACET:IDHELP
+= 9
+? ACET:IDIGNORE
+= 5
+? ACET:IDNO
+= 7
+? ACET:IDOK
+= 1
+? ACET:IDRETRY
+= 4
+? ACET:IDYES
+= 6
+? ACET:OK
+= 0
+? ACET:OKCANCEL
+= 1
+? ACET:READONLY
+= 1
+? ACET:RETRYCANCEL
+= 5
+? ACET:SYSTEM
+= 4
+? ACET:VARALL
+= 7
+? ACET:VARDWG
+= 1
+? ACET:VARFIX
+= 4
+? ACET:VARPRO
+= 2
+? ACET:YESNO
+= 4
+? ACET:YESNOCANCEL
+= 3
+? (ACET-GEOM-POINT-INSIDE '(2.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 0.9)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.1)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 2.5)
+= T
+? (ACET-GEOM-POINT-INSIDE '(2.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 3.5)
+= T
+? (ACET-GEOM-POINT-INSIDE '(2.0 3.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.1)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(1.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.1)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(3.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.1)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(3.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.5)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 5.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.5)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 5.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 7.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 -1.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.5)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(-1.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.5)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(5.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.5)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(5.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 20.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 0.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(2.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0) (0.0 0.0)) 100.0)
+= T
+? (ACET-GEOM-POINT-INSIDE '(2.0 2.0) '((0.0 0.0) (4.0 0.0) (4.0 4.0) (0.0 4.0)) 100.0)
+= T
+? (ACET-GEOM-POINT-INSIDE '(1.0 1.0) '((0.0 0.0) (4.0 0.0) (2.0 4.0) (0.0 0.0)) 50.0)
+= T
+? (ACET-GEOM-POINT-INSIDE '(0.0 5.0) '((-4.0 4.0) (0.0 0.0) (4.0 4.0)) 50.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(0.0 0.5) '((-0.1 0.0) (0.1 0.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(0.0 -0.5) '((-0.1 0.0) (0.1 0.0)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(0.5 0.0) '((0.0 -0.1) (0.0 0.1)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(-0.5 0.0) '((0.0 -0.1) (0.0 0.1)) 1.0)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(1.0 0.5) '((0.0 0.0) (4.0 0.0)) 0.5)
+= nil
+? (ACET-GEOM-POINT-INSIDE '(1.0 0.5) '((0.0 0.0) (4.0 0.0)) 0.45)
+= nil
+? (ACET-LIST-REMOVE-DUPLICATES '(1.0 1.05 2.0 1.02) 0.2)
+= (1.0 2.0)
+? (ACET-LIST-REMOVE-DUPLICATES '(1.0 1.05 2.0 1.02) 0.05)
+= (1.0 1.05 2.0)
+? (ACET-LIST-REMOVE-DUPLICATES '(1.0 1.04 1.06 1.1 1.14 1.16) 0.1)
+= (1.0 1.1)
+? (ACET-LIST-REMOVE-DUPLICATES '(1.02 1.0 1.05 1.04) 0.1)
+= (1.02)
+? (ACET-LIST-REMOVE-DUPLICATES '((1.0 2.0) (1.04 2.0) (1.06 2.0) (1.0 2.04)) 0.1)
+= ((1.0 2.0))
+? (ACET-LIST-REMOVE-DUPLICATES '(1 1.04 2) 0.1)
+= (1 2)
+? (ACET-LIST-REMOVE-DUPLICATES '("a" 1.0 1.01 NIL NIL) 0.1)
+= ("a" 1.0 NIL)
+? (ACET-GEOM-POINT-FUZ '(1.04 2.06 3.0) 0.1)
+= ERROR no function definition <ACET-GEOM-POINT-FUZ> ; expected FUNCTION at [eval]
+? (ACET-GEOM-POINT-FUZ '(1 2) 5)
+= ERROR no function definition <ACET-GEOM-POINT-FUZ> ; expected FUNCTION at [eval]
+? (ACET-GEOM-LIST-FUZ '((1.04 2.06) (3.0 4.44)) 0.1)
+= ERROR no function definition <ACET-GEOM-LIST-FUZ> ; expected FUNCTION at [eval]
+? (ACET-LIST-ISORT '((1 1) (2 1) (3 1) (4 1) (5 1)) 1)
+= ((1 1) (2 1) (3 1) (4 1) (5 1))
+? (ACET-LIST-ISORT '((5 1) (4 1) (3 0) (2 1) (1 0)) 1)
+= ((3 0) (1 0) (5 1) (4 1) (2 1))
+? (ACET-LIST-ISORT '((1 2) (2 1) (3 2) (4 1) (5 2) (6 1) (7 3)) 1)
+= ((2 1) (4 1) (6 1) (1 2) (3 2) (5 2) (7 3))
+? (ACET-LIST-ISORT '((1 1.0) (2 1) (3 1.0)) 1)
+= ((1 1.0) (2 1) (3 1.0))
+? (ACET-ANGLE-FORMAT 3)
+= 3
+? (ACET-ANGLE-FORMAT 6)
+= 6
+? (ACET-ANGLE-FORMAT 3.0)
+= 3.0
+? (ACET-ANGLE-FORMAT -3)
+= 3.28319
+? (ACET-ANGLE-FORMAT 100.0)
+= 0.38348
+? (ACET-ANGLE-EQUAL 0.0 6.2831 0.0001)
+= ERROR bad argument type <NIL> ; expected <NUMBER> at [abs]
+? (ACET-ANGLE-EQUAL 0.0 6.2831 0.1)
+= ERROR bad argument type <NIL> ; expected <NUMBER> at [abs]
+? (ACET-ANGLE-EQUAL 0.0 0.005 0.01)
+= ERROR bad argument type <NIL> ; expected <NUMBER> at [abs]
+? (ACET-ANGLE-EQUAL 1.0 7.28318530717959 1e-08)
+= ERROR bad argument type <NIL> ; expected <NUMBER> at [abs]
+? (ACET-ANGLE-EQUAL 0.0 6.28318530717959 0.0)
+= ERROR bad argument type <NIL> ; expected <NUMBER> at [abs]
+? (ACET-ANGLE-EQUAL 1.0 1.05 0.1)
+= ERROR bad argument type <NIL> ; expected <NUMBER> at [abs]
+? (ACET-BS-STRIP "a\\b")
+= "a\\b"
+? (ACET-BS-STRIP "a\\\\b\\c")
+= "a\\\\b\\c"
+? (ACET-BS-STRIP "\\pi2,l4;a")
+= "\\pi2,l4;a"
+? (ACET-BS-STRIP "abc")
+= "abc"
+? (ACET-BS-STRIP 5)
+= ERROR bad argument type <5> ; expected <STRING> at [strlen]
+? (ACET-STR-BS-STRIP "a\\b")
+= "a\\b"
+? (ACET-STR-BS-STRIP "abc")
+= "abc"
+? (ACET-STR-BS-STRIP NIL)
+= ERROR bad argument type <NIL> ; expected <STRING> at [strlen]
+? (ACET-GEOM-MIDPOINT '(0 0) '(1 1))
+= (0.5 0.5 0.0)
+? (ACET-GEOM-MIDPOINT '(0 0) '(1 1 1))
+= (0.5 0.5 0.5)
+? (ACET-GEOM-MIDPOINT '(0.0 0.0 0.0) '(1.0 2.0))
+= (0.5 1.0 0.0)
+? (ACET-GEOM-MIDPOINT '(0.0 0.0 2.0) '(1.0 2.0 4.0))
+= (0.5 1.0 3.0)
+? (ACET-GEOM-DELTA-VECTOR '(1 2 3) '(4.0 6 9))
+= (3.0 4 6)
+? (ACET-GEOM-VECTOR-SCALE '(1 2 3) 2)
+= (2 4 6)
+? (ACET-GEOM-VECTOR-SCALE '(1 2) 2.0)
+= (2.0 4.0 0.0)
+? (ACET-GEOM-VECTOR-ADD '(1 2) '(1 2 3))
+= (2 4 3.0)
+? (ACET-GEOM-CROSS-PRODUCT '(1 0 0) '(0 1))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-CROSS-PRODUCT '(1.0 2.0 3.0) '(4 5 6))
+= (-3.0 6.0 -3.0)
+? (ACET-GEOM-UNIT-VECTOR '(0 0 0) '(3 4 0))
+= (0.6 0.8 0.0)
+? (ACET-GEOM-UNIT-VECTOR '(1.0 1.0 1.0) '(1.0 1.0 1.0))
+= (0.0 0.0 0.0)
+? (ACET-GEOM-UNIT-VECTOR '(0.0 0.0) '(3.0 4.0 0.0))
+= (0.6 0.8 0.0)
+? (ACET-GEOM-VECTOR-D-ANGLE '(1.0 0.0 0.0) '(-1.0 1.0 0.0))
+= 2.35619
+? (ACET-GEOM-VECTOR-D-ANGLE '(1.0 0.0 0.0) '(-1.0 0.1 0.0))
+= 3.04192
+? (ACET-GEOM-VECTOR-D-ANGLE '(1.0 0.0 0.0) '(-1.0 0.0001 0.0))
+= 3.14149
+? (ACET-GEOM-VECTOR-D-ANGLE '(3.0 0.0 0.0) '(0.0 0.0 2.0))
+= 1.5708
+? (ACET-GEOM-VECTOR-D-ANGLE '(3.0 0.0 0.0) '(5.0 0.0 0.0))
+= 0.0
+? (ACET-GEOM-VECTOR-D-ANGLE '(1 0 0) '(-1 1 0))
+= 2.35619
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(1.0 1e-06 0.0))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(1.0 1e-05 0.0))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(1.0 0.0001 0.0))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(1.0 0.001 0.0))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL '(1.0 0.0 0.0) '(1.0 0.01 0.0))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL '(100.0 0.0 0.0) '(100.0 1e-05 0.0))
+= nil
+? (ACET-GEOM-VECTOR-PARALLEL '(100.0 0.0 0.0) '(100.0 0.001 0.0))
+= nil
+? (ACET-GEOM-ARC-CENTER '(1.0 0.0 1.0) '(0.0 1.0 1.0) '(-1.0 0.0 1.0))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-ARC-CENTER '(1.0 0.0 1.0) '(0.0 1.0 2.0) '(-1.0 0.0 5.0))
+= (0.5 -1.25 3.25)
+? (ACET-GEOM-ARC-CENTER '(0.0 0.0) '(1.0 0.0) '(2.0 0.0))
+= nil
+? (ACET-GEOM-ARC-CENTER '(5.0 0.0) '(0.0 2.0 1.0) '(-1.0 0.0))
+= (2.0 0.0 0.0)
+? (ACET-GEOM-ARC-BULGE '(0.0 0.0) '(1.0 0.0) 1.0)
+= 0.25534
+? (ACET-GEOM-ARC-BULGE '(0.0 0.0) '(1.0 0.0) 5)
+= 3.00957
+? (ACET-GEOM-ARC-BULGE '(0.0 0.0) '(1.0 0.0) -1.0)
+= -0.25534
+? (ACET-GEOM-RECT-POINTS '(3 4) '(1 2))
+= ((3 4 0.0) (1 4 0.0) (1 2 0.0) (3 2 0.0) (3 4 0.0))
+? (ACET-GEOM-RECT-POINTS '(3.0 4.0 5.0) '(1.0 2.0 6.0))
+= ((3.0 4.0 0.0) (1.0 4.0 0.0) (1.0 2.0 0.0) (3.0 2.0 0.0) (3.0 4.0 0.0))
+? (ACET-GEOM-LIST-EXTENTS '((1 5 2) (2.5 3 1)))
+= ((1 3 1) (2.5 5 2))
+? (ACET-GEOM-LIST-EXTENTS '((1 5 2) (2.5 3)))
+= ((1 3) (2.5 5))
+? (ACET-GEOM-LIST-EXTENTS '((1.0 5.0)))
+= ((1.0 5.0) (1.0 5.0))
+? (ACET-POINT-FLAT '(1.0 2.0 3.0) 0 0)
+= (1.0 2.0 0.0)
+? (ACET-FILENAME-DIRECTORY "a\\b/c.dwg")
+= "a\\b/"
+? (ACET-FILENAME-DIRECTORY "a/b\\c.dwg")
+= "a/b\\"
+? (ACET-FILENAME-DIRECTORY "C:\\c.dwg")
+= "C:\\"
+? (ACET-FILENAME-DIRECTORY "C:c.dwg")
+= ""
+? (ACET-FILENAME-DIRECTORY "/a")
+= "/"
+? (ACET-FILENAME-DIRECTORY "a/")
+= "a/"
+? (ACET-FILENAME-PATH-REMOVE "a\\b/c.dwg")
+= "c.dwg"
+? (ACET-FILENAME-PATH-REMOVE "C:c.dwg")
+= "C:c.dwg"
+? (ACET-FILENAME-PATH-REMOVE "a/")
+= ""
+? (ACET-FILENAME-EXT-REMOVE "C:\\a.b\\c")
+= "C:\\a.b\\c"
+? (ACET-FILENAME-EXT-REMOVE "C:\\a.b\\c.dwg")
+= "C:\\a.b\\c"
+? (ACET-FILENAME-EXT-REMOVE ".dwg")
+= ""
+? (ACET-FILENAME-EXTENSION "C:\\a.b\\c")
+= ""
+? (ACET-FILENAME-EXTENSION ".dwg")
+= ".dwg"
+? (ACET-FILENAME-VALID "C:\\abc.dwg")
+= T
+? (ACET-FILENAME-VALID "a/b")
+= T
+? (ACET-FILENAME-VALID "abc.")
+= T
+? (ACET::EXPANDFN "a.lsp" T)
+= nil
+? (ACET::POS-FILETYPE "/a/b.dwg")
+= 5
+? (ACET::POS-FILETYPE "ab")
+= -1
+? (ACET-STR-M-FIND "aa" "aaaaa")
+= (1 2 3 4)
+? (ACET-STR-M-FIND "a" "banana")
+= (2 4 6)
+? (ACET-STR-M-FIND "A" "banana")
+= nil
+? (ACET-STR-M-FIND "abc" "ab")
+= nil
+? (ACET-STR-SPACE-TRIM "a\t")
+= "a\t"
+? (ACET-STR-SPACE-TRIM "\n a \t ")
+= "\n a \t"
+? (ACET-CALC-ROUND 0.15 0.1)
+= 0.2
+? (ACET-CALC-ROUND 1.005 0.01)
+= 1.0
+? (ACET-CALC-ROUND -1.2345 0.001)
+= -1.234
+? (ACET-CALC-ROUND 2.675 0.01)
+= 2.67
+? (ACET-CALC-ROUND 5000000000.0 1.0)
+= 10000000000.0
+? (ACET-CALC-BITLIST -2)
+= (2 4 8 16 32 64 128 256 512 1024 2048 4096 8192 16384 32768)
+? (ACET-CALC-BITLIST 1073741824)
+= nil
+? (ACET-LIST-SPLIT '(A B C) 'Z)
+= ((A B C) NIL)
+? (ACET-LIST-SPLIT '(A B C) 'A)
+= (NIL (A B C))
+? (ACET-LIST-ASSOC-PUT '(1 . 2) NIL)
+= ((1 . 2))
+? (ACET-LIST-ASSOC-PUT '(1 . 9) '((1 . 2) (3 . 4) (1 . 5)))
+= ((1 . 9) (3 . 4) (1 . 5))
+? (ACET-LIST-PUT-NTH 'X '(A B C) -2)
+= (A B C)
+? (ACET-LIST-REMOVE-NTH -2 '(A B C))
+= (A B C)
+? (ACET-LIST-INSERT-NTH 'X '(A B C) 0)
+= ERROR no function definition <ACET-LIST-INSERT-NTH> ; expected FUNCTION at [eval]
+? (ACET-LIST-INSERT-NTH 'X '(A B C) 1)
+= ERROR no function definition <ACET-LIST-INSERT-NTH> ; expected FUNCTION at [eval]
+? (ACET-LIST-INSERT-NTH 'X '(A B C) 3)
+= ERROR no function definition <ACET-LIST-INSERT-NTH> ; expected FUNCTION at [eval]
+? (ACET-LIST-INSERT-NTH 'X '(A B C) 5)
+= ERROR no function definition <ACET-LIST-INSERT-NTH> ; expected FUNCTION at [eval]
+? (ACET-GEOM-CALC-ARC-ERROR 1e-09)
+= 0.0
+? (LIST (GETVAR "VIEWSIZE") (GETVAR "SCREENSIZE") (ACET-GEOM-CALC-ARC-ERROR 0.0))
+= (481.37995 (930.0 764.0) 3.65552)
+? (PROGN (COMMAND "_.ZOOM" "_C" '(0.0 0.0) 10.0) (LIST (GETVAR "VIEWSIZE") (ACET-GEOM-CALC-ARC-ERROR 0.0) (ACET-GEOM-CALC-ARC-ERROR 1.0)))
+= (10.0 3.65552 0.00013)
+? (PROGN (COMMAND "_.ZOOM" "_C" '(0.0 0.0) 1000.0) (LIST (GETVAR "VIEWSIZE") (ACET-GEOM-CALC-ARC-ERROR 0.0) (ACET-GEOM-CALC-ARC-ERROR 1.0)))
+= (1000.0 3.65552 0.00013)
+? (ACET-IS-SYMBOL-TABLE "LAYER")
+= T
+? (ACET-IS-SYMBOL-TABLE "LTYPE")
+= T
+? (ACET-IS-SYMBOL-TABLE "BLOCK_RECORD")
+= nil
+? (ACET-IS-SYMBOL-TABLE "GROUP")
+= nil
+? (ACET-IS-SYMBOL-TABLE "MLINESTYLE")
+= nil
+? (ACET-IS-SYMBOL-TABLE "nothing")
+= nil
+? (ACET-IS-SYMBOL-TABLE "")
+= nil
+? (ACET-IS-SYMBOL-TABLE NIL)
+= ERROR bad argument type <NIL> ; expected <STRING> at [strcase]
+? (ACET-STR-IS-PRINTABLE "abc")
+= ERROR no function definition <ACET-STR-IS-PRINTABLE> ; expected FUNCTION at [eval]
+? (ACET-STR-IS-PRINTABLE "a")
+= ERROR no function definition <ACET-STR-IS-PRINTABLE> ; expected FUNCTION at [eval]
+? (ACET-STR-IS-PRINTABLE "")
+= ERROR no function definition <ACET-STR-IS-PRINTABLE> ; expected FUNCTION at [eval]
+? (ACET-PATH-TO-LIST "C:\\a;C:\\b;;c")
+= ERROR no function definition <ACET-PATH-TO-LIST> ; expected FUNCTION at [eval]
+? (ACET-PATH-TO-LIST "")
+= ERROR no function definition <ACET-PATH-TO-LIST> ; expected FUNCTION at [eval]
+? (ACET-STR-ENV-EXPAND "%NOTHINGOFTHENAME%\\a")
+= ERROR no function definition <ACET-STR-ENV-EXPAND> ; expected FUNCTION at [eval]
+? (ACET-STR-ENV-EXPAND "abc")
+= ERROR no function definition <ACET-STR-ENV-EXPAND> ; expected FUNCTION at [eval]
+? (ACET-GEOM-ARC-DELTA-ANGLE 1.0 2.0)
+= ERROR no function definition <ACET-GEOM-ARC-DELTA-ANGLE> ; expected FUNCTION at [eval]
+? (ACET-GEOM-ARC-DELTA-ANGLE 2.0 1.0)
+= ERROR no function definition <ACET-GEOM-ARC-DELTA-ANGLE> ; expected FUNCTION at [eval]
+? (ACET-GEOM-ARC-DELTA-ANGLE '(0.0 0.0) '(1.0 0.0) '(0.0 1.0))
+= ERROR no function definition <ACET-GEOM-ARC-DELTA-ANGLE> ; expected FUNCTION at [eval]
+? (ACET-GEOM-ARC-POINT-LIST '(0.0 0.0 0.0) '(1.0 0.0 0.0) '(0.0 1.0 0.0) 1.5707963 NIL)
+= ERROR no function definition <ACET-GEOM-ARC-POINT-LIST> ; expected FUNCTION at [eval]
+? (ACET-GEOM-ARC-POINT-LIST '(0.0 0.0 0.0) 1.0 0.0 1.5707963 NIL)
+= ERROR no function definition <ACET-GEOM-ARC-POINT-LIST> ; expected FUNCTION at [eval]
+? (ACET-GEOM-MATRIX-TRANS '((1.0 0.0 0.0 5.0) (0.0 1.0 0.0 6.0) (0.0 0.0 1.0 7.0) (0.0 0.0 0.0 1.0)) '(1.0 2.0 3.0))
+= ERROR no function definition <ACET-GEOM-MATRIX-TRANS> ; expected FUNCTION at [eval]
+? (ACET-GEOM-MATRIX-TRANS '(1.0 2.0 3.0) '((1.0 0.0 0.0) (0.0 1.0 0.0) (0.0 0.0 1.0)))
+= ERROR no function definition <ACET-GEOM-MATRIX-TRANS> ; expected FUNCTION at [eval]
+? (ACET::DELTA-ANG 0.0 1.0)
+= 4.71239
+? (ACET::DELTA-ANG 1.0 0.0)
+= 0.0
+? (ACET::DELTA-ANG 0.5 0.5)
+= 3.14159
+? (ACET::DELTA-ANG 3.0 4.0)
+= 3.82127
+? (ACET::DELTA-ANG 4.0 3.0)
+= 2.63623
+? (ACET::DELTA-ANG 0.0 6.0)
+= 4.71239
+? (ACET::DELTA-ANG 6.0 0.0)
+= 0.0
+? (ACET::ISORT '((1 1) (2 1) (3 0)) 1)
+= ((3 0) (1 1) (2 1))
+? (ACET::ISORT '((1 "b") (2 "B") (3 "a")) 1)
+= ((3 "a") (1 "b") (2 "B"))
+? (ACET::ISORT NIL 0)
+= ERROR bad argument type <NIL> ; expected <CONS> at [nth]
+? (ACET:ISORT '((1 1) (2 1) (3 0)) 1)
+= ((3 0) (1 1) (2 1))
+? (ACET-RTOS 1.5)
+= "1.5000"
+? (ACET-RTOS -0.25)
+= "-0.2500"
+? (ACET-RTOS 3)
+= "3.0000"
+? (ACET-RTOS 1.23456789)
+= "1.23456789"
+? (ACET-RTOS2 1.5)
+= "1.5000"
+? (ACET-RTOS2 1.23456789)
+= "1.23456789"
+? (ACET-RTOS2 0.0)
+= "0.0000"
+? (ACET-TCASE-CHANGE-STRING "hello World. another one" "lower")
+= "hello world. another one"
+? (ACET-TCASE-CHANGE-STRING "hello World. another one" "title")
+= "Hello World. Another One"
+? (ACET-TCASE-CHANGE-STRING "hello World. another one" "sentence")
+= "Hello world. Another one"
+? (ACET-TCASE-CHANGE-STRING "hello World. another one" "toggle")
+= "HELLO wORLD. ANOTHER ONE"
+? (ACET-TCASE-CHANGE-STRING "hello World" "Upper")
+= "HELLO WORLD"
+? (ACET-TCASE-CHANGE-STRING "hello World" "nothing")
+= "hello World"
+? (ACET-TJUST-GROUP-CODES "Center")
+= ERROR no function definition <ACET-TJUST-GROUP-CODES> ; expected FUNCTION at [eval]
+? (ACET-TJUST-GROUP-CODES "Start")
+= ERROR no function definition <ACET-TJUST-GROUP-CODES> ; expected FUNCTION at [eval]
+? (ACET-TJUST-GROUP-CODES "Middle")
+= ERROR no function definition <ACET-TJUST-GROUP-CODES> ; expected FUNCTION at [eval]
+? (ACET-TJUST-GROUP-CODES "TL")
+= ERROR no function definition <ACET-TJUST-GROUP-CODES> ; expected FUNCTION at [eval]
+? (ACET::CHECK-IDENTIC-POINTS '((0.0 0.0) (0.0 0.0) (1.0 0.0)))
+= ERROR too few / too many arguments at [ACET::CHECK-IDENTIC-POINTS]
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

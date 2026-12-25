@@ -1,0 +1,97 @@
+? (PROGN (SETVAR "CMDECHO" 0) (SETVAR "OSMODE" 0) (VARS))
+= (0 0 0)
+? (TYPE *ERROR*)
+= SUBR
+? (NULL (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1 "osmode" 3)) nil)))
+= T
+? (VARS)
+= (1 3 0)
+? (= ERR0 *ERROR*)
+= nil
+? (TYPE *ERROR*)
+= LIST
+? (NULL (ACET-ERROR-RESTORE))
+= nil
+? (VARS)
+= (0 0 0)
+? (EQUAL ERR0 *ERROR*)
+= T
+? (PROGN (SETQ N0 (CNT)) (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1 "osmode" 3)) 0)) (LI (QUOTE (0 0 0)) (QUOTE (1 1 0))) (- (CNT) N0))
+= 1
+? (NULL (*ERROR* "test 1"))
+= nil
+? (LIST (VARS) (- (CNT) N0) (EQUAL ERR0 *ERROR*))
+= ((0 0 0) 1 T)
+? (PROGN (SETQ N0 (CNT) HIT nil) (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1 "osmode" 3)) 1 (QUOTE (SETQ HIT (CONS "expr" HIT))))) (LI (QUOTE (0 0 0)) (QUOTE (2 1 0))) (- (CNT) N0))
+= 1
+? (NULL (*ERROR* "test 2"))
+= nil
+? (LIST HIT (VARS) (- (CNT) N0) (EQUAL ERR0 *ERROR*))
+= (("expr") (0 0 0) 0 T)
+? (PROGN (SETQ N0 (CNT) HIT nil) (ACET-ERROR-INIT (LIST (QUOTE ("cmdecho" 1)) 0 (QUOTE (SETQ HIT (CONS "expr" HIT))))) (NULL (*ERROR* "test 3")))
+= nil
+? (LIST HIT (VARS) (EQUAL ERR0 *ERROR*))
+= (("expr") (0 0 0) T)
+? (PROGN (ACET-ERROR-INIT (LIST (QUOTE ("osmode" 5)) nil)) (ACET-ERROR-INIT (LIST (QUOTE ("osmode" 7)) nil)) (GETVAR "OSMODE"))
+= 7
+? (PROGN (ACET-ERROR-RESTORE) (LIST (GETVAR "OSMODE") (EQUAL ERR0 *ERROR*)))
+= (5 nil)
+? (PROGN (ACET-ERROR-RESTORE) (LIST (GETVAR "OSMODE") (EQUAL ERR0 *ERROR*)))
+= (0 T)
+? (PROGN (ACET-ERROR-INIT nil) (LIST (VARS) (EQUAL ERR0 *ERROR*)))
+= ((0 0 0) nil)
+? (PROGN (ACET-ERROR-RESTORE) (LIST (VARS) (EQUAL ERR0 *ERROR*)))
+= ((0 0 0) T)
+? (NULL (ACET-ERROR-RESTORE))
+= nil
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T T (LIST "_.LINE" (QUOTE (0 0 0)) (QUOTE (5 0 0)) "")))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 0)
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T T (LIST "_.LINE" (QUOTE (0 0 0)) (QUOTE (5 1 0)))))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 0)
+? (PROGN (SETQ N0 (CNT)) (ACET-SAFE-COMMAND T nil (LIST "_.LINE" (QUOTE (0 0 0)) (QUOTE (5 2 0)))))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (1 1)
+? (IF (/= 0 (LOGAND 3 (GETVAR "CMDACTIVE"))) (ACET-SAFE-COMMAND nil T (LIST (QUOTE (9 9 0)) "")))
+= T
+? (LIST (- (CNT) N0) (LOGAND 3 (GETVAR "CMDACTIVE")))
+= (2 0)
+? (ACET-CMD-EXIT)
+= nil
+? (ACET-INIT-FAS-LIB 1 2)
+= T
+? (ACET-LOAD-EXPRESSTOOLS)
+= ERROR no function definition: ACET-LOAD-EXPRESSTOOLS
+? (PUT "xal.lsp" "(defun c:xal () (setq xalhit (cons 1 xalhit)) \"ran\")\n(defun xalf (a b) (setq xalhit (cons (list a b) xalhit)) (+ a b))\n")
+= "xal.lsp"
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "xalf a b"))
+= ERROR type d'argument incorrect: consp XALF
+? (TYPE XALF)
+= nil
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(xalf a b)"))
+= nil
+? (TYPE XALF)
+= SUBR
+? (XALF 2 3)
+= 5
+? (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(c:xal)"))
+= nil
+? (C:XAL)
+= "ran"
+? XALHIT
+= (1 (2 3))
+? (PUT "xal2.lsp" "(defun xalg (a) (* a 2))\n(setq xalloaded T)\n")
+= "xal2.lsp"
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "xal2.lsp") "(xalg a)"))
+= ERROR type d'argument incorrect: consp "(xalg a)"
+? (LIST (TYPE XALG) XALLOADED)
+= (nil nil)
+? (XALG 4)
+= ERROR no function definition: XALG
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "none.lsp") "(xalh a)"))
+= ERROR type d'argument incorrect: consp "(xalh a)"
+? (ACET-ARXLOAD-OR-BUST "nosuchmodule")

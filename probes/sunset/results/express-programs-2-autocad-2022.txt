@@ -1,0 +1,92 @@
+? (PROGN (SETVAR "CMDECHO" 0) (SETVAR "OSMODE" 0) (VARS))
+= (0 0 0)
+? (SETQ PL1 (LW 0.0 0 (QUOTE (((10 0.0 0.0) (40 . 0.0) (41 . 1.0) (42 . 0.0)) ((10 10.0 0.0) (40 . 1.0) (41 . 1.0) (42 . 1.0)) ((10 10.0 10.0) (40 . 1.0) (41 . 0.0) (42 . 0.0)) ((10 0.0 10.0))))))
+= <Nom d'entité: 199afd17c50>
+? (SETQ PL2 (LW 2.0 129 (QUOTE (((10 20.0 0.0)) ((10 30.0 0.0)) ((10 30.0 10.0))))))
+= <Nom d'entité: 199afd17c60>
+? (SETQ PL3 (LW 0.0 0 (QUOTE (((10 0.0 50.0) (40 . 0.5) (41 . 0.5)) ((10 5.0 50.0) (40 . 0.5) (41 . 0.5)) ((10 5.0 55.0))))))
+= <Nom d'entité: 199afd17c70>
+? (ACET-PLINE-SEGMENT-LIST (ENTGET PL1))
+= (((0.0 0.0 0.0) (10.0 0.0 0.0) (10.0 10.0 0.0) (0.0 10.0 0.0)) (0.0 1.0 1.0 0.0) (1.0 1.0 0.0 0.0) (0.0 1.0 0.0 0.0))
+? (SETQ PE (ACET-PLINES-EXPLODE (SS-OF (LIST PL1 PL2 PL3))))
+= (<Selection set: 7> (("_off" (<Nom d'entité: 199afd17cf0> <Nom d'entité: 199afd17d00>) ((0.5 0.5) (0.5 0.5) (0.0 0.0)) (0.0 0.0 1.0) (0.0 50.0 0.0) nil nil) ("_on" (<Nom d'entité: 199afd17cc0> <Nom d'entité: 199afd17cd0> <Nom d'entité: 199afd17ce0>) ((0.0 0.0)) (0.0 0.0 1.0) (20.0 0.0 2.0) nil nil) ("_off" (<Nom d'entité: 199afd17c80> <Nom d'entité: 199afd17c90> <Nom d'entité: 199afd17ca0>) ((0.0 1.0) (1.0 1.0) (1.0 0.0) (0.0 0.0)) (0.0 0.0 1.0) (0.0 0.0 0.0) nil nil)))
+? (SSLENGTH (CAR PE))
+= 8
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR (QUOTE PROPS) (CADR X)))) (CADR PE))
+= ((((0 . "LINE") (8 . "0") (10 0.0 50.0 0.0) (11 5.0 50.0 0.0)) ((0 . "LINE") (8 . "0") (10 5.0 50.0 0.0) (11 5.0 55.0 0.0))) (((0 . "LINE") (8 . "0") (10 20.0 0.0 2.0) (11 30.0 0.0 2.0)) ((0 . "LINE") (8 . "0") (10 30.0 0.0 2.0) (11 30.0 10.0 2.0)) ((0 . "LINE") (8 . "0") (10 30.0 10.0 2.0) (11 20.0 0.0 2.0))) (((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ((0 . "ARC") (8 . "0") (10 10.0 5.0 0.0) (40 . 5.0) (50 . 4.71239) (51 . 1.5708)) ((0 . "LINE") (8 . "0") (10 10.0 10.0 0.0) (11 0.0 10.0 0.0))))
+? (MAPCAR (QUOTE CADDR) (CADR PE))
+= (((0.5 0.5) (0.5 0.5) (0.0 0.0)) ((0.0 0.0)) ((0.0 1.0) (1.0 1.0) (1.0 0.0) (0.0 0.0)))
+? (SETQ N0 (CNT) SR (ACET-PLINES-REBUILD (CADR PE)))
+= <Selection set: 45>
+? (LIST (SSLENGTH SR) (- (CNT) N0))
+= (3 -5)
+? (PROPS (SSNAME SR 0))
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (38 . 0.0) (39 . 0.0) (10 0.0 50.0) (40 . 0.5) (41 . 0.5) (42 . 0.0) (91 . 0) (10 5.0 50.0) (40 . 0.5) (41 . 0.5) (42 . 0.0) (91 . 0) (10 5.0 55.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (PROPS (SSNAME SR 1))
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 129) (43 . 0.0) (38 . 2.0) (39 . 0.0) (10 20.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 30.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 30.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (PROPS (SSNAME SR 2))
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 4) (70 . 0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 1.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 1.0) (41 . 1.0) (42 . 1.0) (91 . 0) (10 10.0 10.0) (40 . 1.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR (FUNCTION (LAMBDA (E) (NULL (ENTGET E)))) (CADR X)))) (CADR PE))
+= ((T T) (T T T) (T T T))
+? (SETQ PE (ACET-PLINES-EXPLODE (SS-OF (LIST (LI (QUOTE (0 0 0)) (QUOTE (1 1 0)))))))
+= (<Selection set: 4d> nil)
+? (SETQ PL4 (LW 0.0 0 (QUOTE (((10 0.0 0.0)) ((10 10.0 0.0)) ((10 10.0 10.0))))))
+= <Nom d'entité: 199afd17d80>
+? (ACET-PLINE-SEGMENT-LIST-APPLY PL4 (LIST (QUOTE ((0.0 0.0) (5.0 0.0) (5.0 5.0) (0.0 5.0))) (QUOTE (1.0 1.0 1.0 1.0)) (QUOTE (2.0 2.0 2.0 2.0)) (QUOTE (0.0 1.0 0.0 0.0))))
+= ERROR groupe DXF incorrect: (38)
+? (PROPS PL4)
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (PUT "xal.lsp" "(defun xalf (a b) (setq xalhit (cons (list a b) xalhit)) (+ a b))\n(defun xalk () 7)\n(defun c:xam () (setq xalhit (cons 2 xalhit)) \"ran\")\n")
+= "xal.lsp"
+? (PROGN (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(xalk)")) (XALK))
+= 7
+? (XALK)
+= 7
+? (PROGN (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(xalf a b)")) (VL-CATCH-ALL-APPLY (QUOTE XALF) (LIST 2 3)) (XALF 2 3))
+= 5
+? (PROGN (SETQ XALF nil) (ACET-AUTOLOAD (LIST (STRCAT XD "none.lsp") "(xaln)")) (TYPE XALN))
+= SUBR
+? (XALN)
+= ERROR type d'argument incorrect: stringp nil
+? (PROGN (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "c:xam")) (TYPE C:XAM))
+= ERROR type d'argument incorrect: consp C:XAM
+? (C:XAM)
+= "ran"
+? XALHIT
+= (2 (2 3) (2 3))
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "xal.lsp") "(xalk)" nil "x" 2))
+= T
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "xal")))
+= ERROR erreur de syntaxe
+? (ACET-AUTOLOADARX (LIST (STRCAT XD "none.brx") "(c:xaz)"))
+= ERROR no function definition: ACET-AUTOLOADARX
+? (TYPE C:XAZ)
+= nil
+? (SETVAR "TILEMODE" 1)
+= 1
+? (PROGN (SETQ L1 (LI (QUOTE (0 0 0)) (QUOTE (3 0 0))) L2 (LI (QUOTE (0 0 0)) (QUOTE (3 0 0))) L3 (LI (QUOTE (3 0 0)) (QUOTE (0 0 0))) L4 (LI (QUOTE (0 0 0)) (QUOTE (4 0 0))) SD (SS-OF (LIST L1 L2 L3 L4))) (SSLENGTH SD))
+= 4
+? (SETQ RD (ACET-SS-REMOVE-DUPS SD 1.0e-08 nil))
+= (<Selection set: 58> <Selection set: 5a>)
+? (MAPCAR (FUNCTION (LAMBDA (E) (NULL (ENTGET E)))) (LIST L1 L2 L3 L4))
+= (nil nil nil nil)
+? (SSLENGTH SD)
+= 4
+? (ACET-SS-FILTER SD (QUOTE (((0 . "LINE")))))
+= ERROR nombre d'arguments trop important
+? (ACET-SS-FILTER SD (QUOTE ((0 . "LINE"))))
+= ERROR nombre d'arguments trop important
+? (ACET-SS-SCALE-TO-FIT SD (QUOTE (0 0 0)) (QUOTE (8 8 0)) 1.0)
+= ((-4.0 -12.0 0.0) 1.33333)
+? (acad-push-dbmod)
+= T
+? (acad-pop-dbmod)
+= T
+? (acad-pop-dbmod)
+= nil
+? (VLR-Reaction-Names :VLR-Command-Reactor)
+= (:VLR-unknownCommand :VLR-commandWillStart :VLR-commandEnded :VLR-commandCancelled :VLR-commandFailed)
+? (VLR-Reaction-Names :VLR-Object-Reactor)
+= (:VLR-cancelled :VLR-copied :VLR-erased :VLR-unerased :VLR-goodbye :VLR-openedForModify :VLR-modified :VLR-subObjModified :VLR-modifyUndone :VLR-modifiedXData :VLR-unappended :VLR-reappended :VLR-objectClosed)
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

@@ -1,0 +1,506 @@
+? (ACET-SS-TO-LIST (SST (LIST LI CI AR)))
+= (LI CI AR)
+? (ACET-SS-TO-LIST nil)
+= nil
+? (ACET-SS-TO-LIST (SSADD))
+= nil
+? (ACET-LIST-TO-SS (LIST LI CI LI))
+= ("SET" LI CI)
+? (ACET-LIST-TO-SS nil)
+= nil
+? (ACET-LIST-TO-SS (LIST LI nil))
+= ERROR type d'argument incorrect: lentityp nil
+? (ACET-SS-NEW MT)
+= ("SET" PT EL I0 IA RC)
+? (ACET-SS-NEW IA)
+= ("SET" RC)
+? (ACET-SS-NEW I0)
+= ("SET" IA RC)
+? (ACET-SS-NEW RC)
+= ("SET")
+? (ACET-SS-NEW nil)
+= ("SET" LI L2 CI AR PL PC P3 P2 TX TM MT PT EL I0 IA RC)
+? (ACET-SS-UNION (LIST (SST (LIST LI CI)) (SST (LIST AR CI))))
+= ("SET" LI CI AR)
+? (ACET-SS-UNION (LIST (SST (LIST LI CI)) nil))
+= ("SET" LI CI)
+? (ACET-SS-UNION nil)
+= nil
+? (ACET-SS-UNION (LIST nil nil))
+= nil
+? (ACET-SS-INTERSECTION (SST (LIST CI LI AR)) (SST (LIST AR PL CI)))
+= ("SET" CI AR)
+? (ACET-SS-INTERSECTION (SST (LIST LI)) (SST (LIST AR)))
+= nil
+? (ACET-SS-INTERSECTION (SST (LIST LI)) nil)
+= nil
+? (ACET-SS-REMOVE (SST (LIST LI CI)) (SST (LIST AR CI PL)))
+= ("SET" AR PL)
+? (ACET-SS-REMOVE nil (SST (LIST AR)))
+= ("SET" AR)
+? (ACET-SS-REMOVE (SST (LIST AR)) (SST (LIST AR)))
+= nil
+? (ACET-SS-REMOVE (SST (LIST AR)) nil)
+= nil
+? (PROGN (SETQ S1 (SST (LIST AR CI PL))) (ACET-SS-REMOVE (SST (LIST CI)) S1) S1)
+= ("SET" AR CI PL)
+? (ACET-SS-SSGET-FILTER (SST (LIST LI CI AR TX)) (QUOTE ((0 . "LINE,ARC"))))
+= ("SET" LI AR)
+? (ACET-SS-SSGET-FILTER (SST (LIST LI CI AR TX)) (QUOTE ((8 . "XA"))))
+= ("SET" LI CI)
+? (ACET-SS-SSGET-FILTER (SST (LIST LI CI AR TX)) (QUOTE ((0 . "SPLINE"))))
+= nil
+? (ACET-SS-SSGET-FILTER (SST (LIST LI CI AR TX)) (QUOTE ((-4 . "<OR") (0 . "LINE") (0 . "TEXT") (-4 . "OR>"))))
+= ("SET" LI TX)
+? (ACET-SS-SSGET-FILTER nil (QUOTE ((0 . "LINE"))))
+= nil
+? (ACET-SS-SSGET-FILTER (SST (LIST LI)) nil)
+= ("SET" LI)
+? (ACET-SS-FILTER (LIST (SST (LIST LI CI L2)) (QUOTE (("CURRENTUCS" 1) ("LAYERUNLOCKED" 1))) T))
+= nil
+? (ACET-SS-FILTER (SST (LIST LI CI)) (QUOTE ((0 . "LINE"))))
+= ERROR nombre d'arguments trop important
+? (ACET-SS-FILTER-CURRENT-UCS (SST (LIST LI RC)) nil)
+= ("SET" LI)
+? (ACET-SS-FILTER-CURRENT-UCS (SST (LIST RC)) nil)
+= nil
+? (ACET-SS-ANNOTATION-FILTER (SST (LIST LI IA I0 TX)))
+= ("SET" LI "<ATTRIB>" "<ATTRIB>" TX)
+? (ACET-SS-ANNOTATION-FILTER (SST (LIST LI)))
+= ("SET" LI)
+? (ACET-SS-ANNOTATION-FILTER nil)
+= ERROR type d'argument incorrect: lselsetp nil
+? (ACET-ANNOTATION-SS (SST (LIST IA)))
+= ERROR no function definition: ACET-ANNOTATION-SS
+? (ACET-SS-MOD (SST (LIST LI L2 CI)) 1 nil)
+= ERROR no function definition: ACET-SS-MOD
+? (ACET-SS-MOD (SST (LIST LI L2 CI)) 7 nil)
+= ERROR no function definition: ACET-SS-MOD
+? (ACET-SS-MOD (SST (LIST LI L2 CI)) 0 nil)
+= ERROR no function definition: ACET-SS-MOD
+? (ACET-SS-MOD (SST (LIST L2)) 1 nil)
+= ERROR no function definition: ACET-SS-MOD
+? (ACET-SS-SORT (SST (LIST LI CI AR)) (QUOTE (LAMBDA (D) (CDR (ASSOC 0 D)))))
+= ("SET" AR CI LI)
+? (ACET-SS-SORT (SST (LIST CI AR RC)) (QUOTE (LAMBDA (D) (CDR (ASSOC 40 D)))))
+= ("SET" RC CI AR)
+? (ACET-SS-REMOVE-DUPS (SST (LIST LI CI AR)) 1.0e-08 nil)
+= (("SET" LI CI AR) nil)
+? (PROGN (MK (QUOTE C2) (QUOTE ((0 . "CIRCLE") (8 . "0") (62 . 2) (10 5.0 5.0 0.0) (40 . 3.0)))) (ACET-SS-REMOVE-DUPS (SST (LIST LI CI C2 AR)) 1.0e-08 nil))
+= (("SET" LI CI C2 AR) nil)
+? (ACET-SS-VISIBLE (SST (LIST LI CI)) 1)
+= 2
+? (ASSOC 60 (ENTGET LI))
+= (60 . 1)
+? (ACET-SS-VISIBLE (SST (LIST LI CI)) 0)
+= 2
+? (ASSOC 60 (ENTGET LI))
+= nil
+? (ACET-SS-VISIBLE nil 0)
+= nil
+? (ACET-SS-ENTDEL (SST (LIST C2 RC)))
+= 2
+? (LIST (ENTGET C2) (ENTGET RC))
+= (nil nil)
+? (ACET-SS-ENTDEL (SST (LIST RC)))
+= 1
+? (CDR (ASSOC 0 (ENTGET RC)))
+= "CIRCLE"
+? (ACET-SS-ENTDEL nil)
+= ERROR type d'argument incorrect: lselsetp nil
+? (acet-ss-clear-prev)
+= nil
+? (ACET-SS-SCALE-TO-FIT (SST (LIST LI)) (QUOTE (0.0 0.0 0.0)) (QUOTE (100.0 100.0 0.0)) 1.0)
+= ((-2.94118 -5.88235 0.0) 6.66667)
+? (ACET-SS-SCALE-TO-FIT (SST (LIST CI)) (QUOTE (0.0 0.0)) (QUOTE (10.0 20.0)) 0.5)
+= ((5.0 -10.0 0.0) 1.33333)
+? (ACET-GEOM-SS-EXTENTS (SST (LIST LI CI)) nil)
+= ((1.0 6.0 0.0) (83.3333 66.6667 0.0))
+? (ACET-GEOM-SS-EXTENTS (SST (LIST PT)) nil)
+= ((7.0 8.0 9.0) (7.0 8.0 9.0))
+? (ACET-GEOM-SS-EXTENTS nil nil)
+= ERROR type d'argument incorrect: lselsetp nil
+? (acet-ent-geomextents CI)
+= ((1.0 6.0 0.0) (9.0 14.0 0.0))
+? (ACET-TABLE-NAME-LIST "layer")
+= ("0" "XA" "XL" "XO")
+? (ACET-TABLE-NAME-LIST "BLOCK")
+= ("XB")
+? (ACET-TABLE-NAME-LIST (LIST "block" 1 4 8 16))
+= ("XB")
+? (ACET-TABLE-NAME-LIST (LIST "layer" 4))
+= ("0" "XA" "XO")
+? (ACET-TABLE-NAME-LIST (LIST "block" 2))
+= nil
+? (ACET-TABLE-NAME-LIST "nosuch")
+= ERROR fonction rejetée par AutoCAD: argument(s) incorrects de la fonction de table: "nosuch" T
+? (ACET-TBL-MATCH "layer" (QUOTE ((62 . 3))))
+= ERROR no function definition: ACET-TBL-MATCH
+? (ACET-TBL-MATCH "layer" (QUOTE ((2 . "X*"))))
+= ERROR no function definition: ACET-TBL-MATCH
+? (ACET-TBL-MATCH "layer" (QUOTE ((2 . "ZZ"))))
+= ERROR no function definition: ACET-TBL-MATCH
+? (ACET-BLK-MATCH (QUOTE ((0 . "CIRCLE"))))
+= ERROR no function definition: ACET-BLK-MATCH
+? (ACET-BLK-MATCH (QUOTE ((0 . "TEXT"))))
+= ERROR no function definition: ACET-BLK-MATCH
+? (ACET-BLKTBL-MATCH "XB" (QUOTE ((0 . "LINE"))) nil nil)
+= ERROR no function definition: ACET-BLKTBL-MATCH
+? (ACET-LAYER-LOCKED "XL")
+= "XL"
+? (ACET-LAYER-LOCKED "xa")
+= nil
+? (ACET-LAYER-LOCKED "nosuch")
+= ERROR type d'argument incorrect: lentityp nil
+? (ACET-LAYER-OFF "XO")
+= ERROR no function definition: ACET-LAYER-OFF
+? (ACET-LAYER-OFF "XA")
+= ERROR no function definition: ACET-LAYER-OFF
+? (ACET-LAYER-OFF "nosuch")
+= ERROR no function definition: ACET-LAYER-OFF
+? (ACET-LAYER-UNLOCK-ALL)
+= "XL"
+? (ACET-LAYER-UNLOCK-ALL)
+= nil
+? (ACET-LAYER-LOCKED "XL")
+= nil
+? (ACET-DICT-NAME-LIST "ACAD_GROUP")
+= nil
+? (VL-POSITION "ACAD_LAYOUT" (ACET-DICT-NAME-LIST (NAMEDOBJDICT)))
+= 4
+? (ACET-DICT-NAME-LIST "ACAD_LAYOUT")
+= ("Model" "Présentation1" "Présentation2")
+? (ACET-DICT-NAME-LIST "NOSUCH")
+= nil
+? (TYPE (ACET-DICT-ENAME "ACAD_LAYOUT" "Model"))
+= ENAME
+? (CDR (ASSOC 0 (ENTGET (ACET-DICT-ENAME "ACAD_LAYOUT" "Model"))))
+= "LAYOUT"
+? (ACET-DICT-ENAME "ACAD_LAYOUT" "zz")
+= nil
+? (ACET-DICT-ENAME "NOSUCH" "zz")
+= nil
+? (ACET-GENERAL-PROPS-GET LI)
+= ("_layer" "XA" "_color" "1" "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+? (ACET-GENERAL-PROPS-GET AR)
+= ("_layer" "0" "_color" "_bylayer" "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+? (ACET-GENERAL-PROPS-GET (ENTGET LI))
+= ("_layer" "XA" "_color" "1" "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+? (ACET-GENERAL-PROPS-GET nil)
+= ("_layer" nil "_color" "_bylayer" "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+? (ACET-GENERAL-PROPS-GET-PAIRS LI)
+= ((8 . "XA") (62 . 1) (6 . "BYLAYER") (48 . 1.0) (370 . -1))
+? (ACET-GENERAL-PROPS-GET-PAIRS AR)
+= ((8 . "0") (62 . 256) (6 . "BYLAYER") (48 . 1.0) (370 . -1))
+? (ACET-GENERAL-PROPS-SET-PAIRS AR (QUOTE ((8 . "XA") (62 . 4))))
+= ((-1 . AR) (0 . "ARC") (330 . "<BLOCK_RECORD>") (5 . "2B8") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "XA") (100 . "AcDbCircle") (10 20.0 0.0 0.0) (40 . 4.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5708) (62 . 4))
+? (ACET-GENERAL-PROPS-GET-PAIRS AR)
+= ((8 . "0") (62 . 256) (6 . "BYLAYER") (48 . 1.0) (370 . -1))
+? (ACET-GENERAL-PROPS-SET (SST (LIST TX)) (ACET-GENERAL-PROPS-GET LI))
+= T
+? (ACET-GENERAL-PROPS-GET-PAIRS TX)
+= ((8 . "XA") (62 . 1) (6 . "BYLAYER") (48 . 1.0) (370 . -1))
+? (ACET-ELIST-ADD-DEFAULTS (QUOTE ((0 . "LINE"))))
+= ERROR type d'argument incorrect: numberp: nil
+? (ACET-ELIST-ADD-DEFAULTS (QUOTE ((0 . "LINE") (62 . 3) (8 . "XA"))))
+= ((0 . "LINE") (62 . 3) (8 . "XA") (6 . "BYLAYER") (39 . 0.0) (48 . 1.0) (370 . -1))
+? (ACET-INSERT-ATTRIB-GET IA)
+= (("TAGA" "one") ("TAGB" "two"))
+? (ACET-INSERT-ATTRIB-GET (LIST IA 1))
+= (("TAGA" "one") ("TAGB" "two"))
+? (ACET-INSERT-ATTRIB-GET (LIST IA 2))
+= ("TAGA" "TAGB")
+? (ACET-INSERT-ATTRIB-GET (LIST IA 3))
+= ("one" "two")
+? (ACET-INSERT-ATTRIB-GET (LIST IA 4))
+= (("TAGA" "<ATTRIB>") ("TAGB" "<ATTRIB>"))
+? (ACET-INSERT-ATTRIB-GET I0)
+= nil
+? (ACET-INSERT-ATTRIB-GET LI)
+= nil
+? (ACET-GET-ATT IA)
+= ERROR no function definition: ACET-GET-ATT
+? (ACET-INSERT-ATTRIB-MOD IA (QUOTE (("taga" "new") ("TAGB" "2"))) T)
+= T
+? (ACET-INSERT-ATTRIB-GET IA)
+= (("TAGA" "new") ("TAGB" "2"))
+? (ACET-INSERT-ATTRIB-MOD IA (QUOTE (("ZZ" "new"))) T)
+= nil
+? (ACET-INSERT-ATTRIB-SET IA (QUOTE (("TAGB" "3"))) T)
+= T
+? (ACET-MOD-ATT IA (QUOTE (("TAGA" "4"))))
+= ERROR no function definition: ACET-MOD-ATT
+? (ACET-INSERT-ATTRIB-GET IA)
+= (("TAGA" "new") ("TAGB" "3"))
+? (ACET-INSERT-ATTRIB-MOD I0 (QUOTE (("ZZ" "new"))) T)
+= nil
+? (ACET-ATT-SUBSCRIPT-DUPLICATES (QUOTE (("A" "1") ("a" "2") ("B" "3") ("A" "4"))))
+= ERROR no function definition: ACET-ATT-SUBSCRIPT-DUPLICATES
+? (ACET-XDATA-SET (LIST LI "XAPP" (QUOTE ("KEY" 5 1070))))
+= ERROR type d'argument incorrect: listp "KEY"
+? (ACET-XDATA-GET (LIST LI "XAPP" "KEY"))
+= nil
+? (CDR (ASSOC -3 (ENTGET LI (QUOTE ("XAPP")))))
+= nil
+? (ACET-XDATA-SET (LIST LI "XAPP" (QUOTE ("K2" "text" 1000))))
+= ERROR type d'argument incorrect: listp "K2"
+? (ACET-XDATA-SET (LIST LI "XAPP" (QUOTE ("KEY" 6 1070))))
+= ERROR type d'argument incorrect: listp "KEY"
+? (CDR (ASSOC -3 (ENTGET LI (QUOTE ("XAPP")))))
+= nil
+? (ACET-XDATA-GET (LIST LI "XAPP" "K2"))
+= nil
+? (ACET-XDATA-GET (LIST LI "XAPP" "K3"))
+= nil
+? (ACET-XDATA-GET (LIST LI "XAPP" nil))
+= ERROR type d'argument incorrect: stringp nil
+? (ACET-XDATA-GET (LIST LI "NOAPP" "K3"))
+= nil
+? (ACET-XDATA-GET (LIST CI "XAPP" "KEY"))
+= nil
+? (ACET-XDATA-SET (LIST LI "XAPP" (QUOTE ("K4" (1.0 2.0 3.0) 1010))))
+= ERROR type d'argument incorrect: listp "K4"
+? (ACET-XDATA-GET (LIST LI "XAPP" "K4"))
+= nil
+? (ACET-APPID-DELETE "XAPP")
+= nil
+? (LIST (TBLSEARCH "APPID" "XAPP") (ASSOC -3 (ENTGET LI (QUOTE ("*")))))
+= (nil nil)
+? (ACET-PLINE-IS-2D PL)
+= T
+? (ACET-PLINE-IS-2D (ENTGET PL))
+= T
+? (ACET-PLINE-IS-2D (ENTGET P2))
+= T
+? (ACET-PLINE-IS-2D (ENTGET P3))
+= nil
+? (ACET-PLINE-IS-2D (ENTGET LI))
+= nil
+? (ACET-PLINE-SEGMENT-LIST (ENTGET PL))
+= (((0.0 0.0 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0)) (0.1 0.0 0.0) (0.2 0.0 0.0) (1.0 0.0 0.0))
+? (ACET-PLINE-SEGMENT-LIST (ENTGET PC))
+= (((10.0 10.0 0.0) (14.0 10.0 0.0) (14.0 13.0 0.0) (10.0 10.0 0.0)) (0.5 0.5 0.5) (0.5 0.5 0.5) (0.0 0.0 0.0))
+? (ACET-PLINE-SEGMENT-LIST (ENTGET P2))
+= (((0.0 0.0 0.0) (6.0 0.0 0.0)) (0.0 0.0) (0.0 0.0) (0.5 0.0))
+? (ACET-PLINE-SEGMENT-LIST PL)
+= (((0.0 0.0 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0)) (0.1 0.0 0.0) (0.2 0.0 0.0) (1.0 0.0 0.0))
+? (ACET-PLINE-SEGMENT-LIST-APPLY PC (QUOTE (((0.0 0.0) (5.0 0.0) (5.0 5.0) (0.0 5.0)) (0.0 0.0 0.0 0.0) (0.0 0.0 0.0 0.0) (0.0 0.5 0.0 0.0))))
+= ERROR groupe DXF incorrect: (38)
+? (ACET-PLINE-SEGMENT-LIST (ENTGET PC))
+= (((10.0 10.0 0.0) (14.0 10.0 0.0) (14.0 13.0 0.0) (10.0 10.0 0.0)) (0.5 0.5 0.5) (0.5 0.5 0.5) (0.0 0.0 0.0))
+? (ACET-LWPLINE-MAKE (LIST (QUOTE ((62 . 4))) (QUOTE ((0.0 0.0) (3.0 0.0) (3.0 3.0 1.0)))))
+= 
+? (ENTGET (ENTLAST))
+= ((-1 . "<LWPOLYLINE>") (0 . "LWPOLYLINE") (330 . "<BLOCK_RECORD>") (5 . "2D1") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (62 . 4) (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+? (ACET-LWPLINE-MAKE (QUOTE (((62 . 4) (70 . 1) (43 . 2.0)) ((0.0 0.0) (3.0 0.0) (3.0 3.0)))))
+= 
+? (ENTGET (ENTLAST))
+= ((-1 . "<LWPOLYLINE>") (0 . "LWPOLYLINE") (330 . "<BLOCK_RECORD>") (5 . "2D2") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (62 . 4) (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 2.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 2.0) (41 . 2.0) (42 . 0.0) (91 . 0) (10 3.0 0.0) (40 . 2.0) (41 . 2.0) (42 . 0.0) (91 . 0) (10 3.0 3.0) (40 . 2.0) (41 . 2.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+? (ACET-GEOM-VERTEX-LIST PL)
+= ((0.0 0.0 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0))
+? (ACET-GEOM-VERTEX-LIST PC)
+= ((10.0 10.0 0.0) (14.0 10.0 0.0) (14.0 13.0 0.0) (10.0 10.0 0.0))
+? (ACET-GEOM-VERTEX-LIST P2)
+= ((0.0 0.0 0.0) (6.0 0.0 0.0))
+? (ACET-GEOM-VERTEX-LIST P3)
+= ((0.0 0.0 0.0) (1.0 2.0 3.0))
+? (ACET-GEOM-VERTEX-LIST (LIST PL 0))
+= ((0.0 0.0 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0))
+? (ACET-GEOM-VERTEX-LIST LI)
+= ERROR type d'argument incorrect: fixnump: nil
+? (ACET::PL-POINT-LIST PL 4)
+= ERROR no function definition: ACET::PL-POINT-LIST
+? (ACET::PL-POINT-LIST PL 0)
+= ERROR no function definition: ACET::PL-POINT-LIST
+? (ACET::PL-POINT-LIST P3 4)
+= ERROR no function definition: ACET::PL-POINT-LIST
+? (ACET::PL-POINT-LIST P2 2)
+= ERROR no function definition: ACET::PL-POINT-LIST
+? (ACET-GEOM-OBJECT-END-POINTS LI)
+= ((16.6667 33.3333 0.0) (83.3333 66.6667 0.0))
+? (ACET-GEOM-OBJECT-END-POINTS AR)
+= ((24.0 0.0 0.0) (20.0 4.0 0.0))
+? (ACET-GEOM-OBJECT-END-POINTS CI)
+= ((9.0 10.0 0.0) (9.0 10.0 0.0))
+? (ACET-GEOM-OBJECT-END-POINTS PL)
+= ((0.0 0.0 0.0) (4.0 3.0 0.0))
+? (ACET-GEOM-OBJECT-END-POINTS PC)
+= ((10.0 10.0 0.0) (10.0 10.0 0.0))
+? (ACET-GEOM-OBJECT-END-POINTS P3)
+= ((0.0 0.0 0.0) (1.0 2.0 3.0))
+? (ACET-GEOM-OBJECT-END-POINTS TX)
+= nil
+? (ACET-GEOM-OBJECT-END-POINTS PT)
+= nil
+? (ACET-GEOM-OBJECT-END-POINTS I0)
+= nil
+? (ACET-GEOM-OBJECT-END-POINTS EL)
+= ((4.0 0.0 0.0) (4.0 0.0 0.0))
+? (ACET-GEOM-OBJECT-FUZ LI)
+= 0.0
+? (ACET-GEOM-OBJECT-FUZ CI)
+= 0.0
+? (* 1.0e+06 (ACET-GEOM-OBJECT-FUZ CI))
+= 0.0
+? (ACET-GEOM-OBJECT-NORMAL-VECTOR LI)
+= (0.0 0.0 1.0)
+? (ACET-GEOM-OBJECT-NORMAL-VECTOR RC)
+= (1.0 0.0 0.0)
+? (ACET-GEOM-OBJECT-NORMAL-VECTOR P3)
+= (0.0 0.0 1.0)
+? (ACET-GEOM-OBJECT-Z-AXIS (ENTGET RC))
+= (1.0 0.0 0.0)
+? (ACET-GEOM-OBJECT-Z-AXIS (ENTGET LI))
+= (0.0 0.0 1.0)
+? (ACET-GEOM-OBJECT-POINT-LIST LI nil)
+= ((16.6667 33.3333 0.0) (83.3333 66.6667 0.0))
+? (ACET-GEOM-OBJECT-POINT-LIST AR nil)
+= ((24.0 0.0 0.0) (23.6955 1.53073 0.0) (22.8284 2.82843 0.0) (21.5307 3.69552 0.0) (20.0 4.0 0.0))
+? (ACET-GEOM-OBJECT-POINT-LIST AR 0.1)
+= ((24.0 0.0 0.0) (23.6955 1.53073 0.0) (22.8284 2.82843 0.0) (21.5307 3.69552 0.0) (20.0 4.0 0.0))
+? (ACET-GEOM-OBJECT-POINT-LIST CI nil)
+= ((9.0 10.0 0.0) (8.06418 12.5711 0.0) (5.69459 13.9392 0.0) (3.0 13.4641 0.0) (1.24123 11.3681 0.0) (1.24123 8.63192 0.0) (3.0 6.5359 0.0) (5.69459 6.06077 0.0) (8.06418 7.42885 0.0) (9.0 10.0 0.0))
+? (ACET-GEOM-OBJECT-POINT-LIST CI 0.1)
+= ((9.0 10.0 0.0) (8.605 11.7332 0.0) (7.49801 13.1241 0.0) (5.89767 13.898 0.0) (4.12003 13.902 0.0) (2.51619 13.1354 0.0) (1.4029 11.7495 0.0) (1.00004 10.0182 0.0) (1.38717 8.28318 0.0) (2.48783 6.88728 0.0) (4.08465 6.10614 0.0) (5.86225 6.09404 0.0) (7.46955 6.85336 0.0) (8.58912 8.23415 0.0) (8.99984 9.96369 0.0) (9.0 10.0 0.0))
+? (ACET-GEOM-OBJECT-POINT-LIST PL nil)
+= ((0.0 0.0 0.0) (0.0 0.0 0.0) (0.46791 -1.28558 0.0) (1.6527 -1.96962 0.0) (3.0 -1.73205 0.0) (3.87939 -0.68404 0.0) (4.0 0.0 0.0) (4.0 3.0 0.0))
+? (ACET-GEOM-OBJECT-POINT-LIST TX nil)
+= ((0.58186 1.45907 0.0) (8.26671 1.45907 0.0) (8.26671 5.0 0.0) (0.58186 5.0 0.0) (0.58186 1.45907 0.0))
+? (ACET-GEOM-OBJECT-POINT-LIST PT nil)
+= ((7.0 8.0 9.0))
+? (ACET-GEOM-OBJECT-POINT-LIST I0 nil)
+= ((30.0 0.0 0.0) (32.0 0.0 0.0) (32.0 1.5 0.0) (30.0 1.5 0.0) (30.0 0.0 0.0))
+? (acet-ent-curvepoints LI 0.5)
+= ((16.6667 33.3333 0.0) (83.3333 66.6667 0.0))
+? (acet-ent-curvepoints AR 0.5)
+= ((24.0 0.0 0.0) (22.8284 2.82843 0.0) (20.0 4.0 0.0))
+? (acet-ent-curvepoints CI 0.25)
+= ((9.0 10.0 0.0) (8.69552 11.5307 0.0) (7.82843 12.8284 0.0) (6.53073 13.6955 0.0) (5.0 14.0 0.0) (3.46927 13.6955 0.0) (2.17157 12.8284 0.0) (1.30448 11.5307 0.0) (1.0 10.0 0.0) (1.30448 8.46927 0.0) (2.17157 7.17157 0.0) (3.46927 6.30448 0.0) (5.0 6.0 0.0) (6.53073 6.30448 0.0) (7.82843 7.17157 0.0) (8.69552 8.46927 0.0) (9.0 10.0 0.0))
+? (ACET-GEOM-INTERSECTWITH LI L2 0)
+= nil
+? (ACET-GEOM-INTERSECTWITH LI CI 0)
+= nil
+? (ACET-GEOM-INTERSECTWITH LI AR 0)
+= nil
+? (ACET-GEOM-INTERSECTWITH LI AR 3)
+= nil
+? (ACET-GEOM-TEXTBOX TX 0.0)
+= ERROR type d'argument incorrect: listp <Nom d'entité: 161aa5915b0>
+? (ACET-GEOM-TEXTBOX (ENTGET TX) 0.5)
+= ((-0.16814 0.70907 0.0) (9.01671 0.70907 0.0) (9.01671 5.75 0.0) (-0.16814 5.75 0.0))
+? (ACET-GEOM-TEXTBOX TM 0.0)
+= ERROR type d'argument incorrect: listp <Nom d'entité: 161aa5915c0>
+? (ACET-GEOM-TEXTBOX MT 0.0)
+= ERROR type d'argument incorrect: listp <Nom d'entité: 161aa5915d0>
+? (ACET-TJUST-KEYWORD (ENTGET TX))
+= "Start"
+? (ACET-TJUST-KEYWORD (ENTGET TM))
+= "MC"
+? (ACET-TJUST-KEYWORD (ENTGET MT))
+= "MC"
+? (ACET-TJUST-KEYWORD (ENTGET LI))
+= nil
+? (ACET-TJUST-KEYWORD (QUOTE ((72 . 0) (73 . 3))))
+= "TL"
+? (ACET-TJUST-KEYWORD (QUOTE ((72 . 2) (73 . 1))))
+= "BR"
+? (ACET-TJUST-KEYWORD (QUOTE ((72 . 3) (73 . 0))))
+= "AL"
+? (ACET-TJUST-KEYWORD (QUOTE ((72 . 4) (73 . 0))))
+= "Middle"
+? (ACET-TJUST-KEYWORD (QUOTE ((72 . 5) (73 . 0))))
+= "F"
+? (PROGN (SETVAR "ORTHOMODE" 0) (ACET-SYSVAR-SET (QUOTE ("orthomode" 1 "OSMODE" 1))))
+= ((("CMDECHO" 0) ("HIGHLIGHT" 1) ("PICKSTYLE" 0) ("ORTHOMODE" 0) ("OSMODE" 0)) (("ORTHOMODE" 0) ("OSMODE" 0)))
+? (LIST (GETVAR "ORTHOMODE") (GETVAR "OSMODE"))
+= (1 1)
+? (ACET-SYSVAR-SET (QUOTE ("osmode" 2)))
+= ((("CMDECHO" 0) ("HIGHLIGHT" 1) ("PICKSTYLE" 0) ("ORTHOMODE" 0) ("OSMODE" 0)) (("ORTHOMODE" 0) ("OSMODE" 0)) (("OSMODE" 1)))
+? (PROGN (ACET-SYSVAR-RESTORE) (LIST (GETVAR "ORTHOMODE") (GETVAR "OSMODE")))
+= (0 0)
+? (PROGN (ACET-SYSVAR-RESTORE) (LIST (GETVAR "ORTHOMODE") (GETVAR "OSMODE")))
+= (0 0)
+? (ACET-SYSVAR-RESTORE)
+= nil
+? (ACET-SYSVAR-SET nil)
+= (nil)
+? (ACET-SET-CMDECHO nil)
+= ERROR paramètre de la variable AutoCAD rejeté: "cmdecho" nil
+? (GETVAR "CMDECHO")
+= 0
+? (ACET-SET-CMDECHO 1)
+= "1"
+? (GETVAR "CMDECHO")
+= 1
+? (acet-var-setvar "XVAR" "val" 1)
+= T
+? (acet-var-getvar "XVAR" 1)
+= "val"
+? (acet-var-getvar "XNONE" 1)
+= nil
+? (acet-var-setvar "XVAR" 5 1)
+= T
+? (acet-var-getvar "XVAR" 1)
+= 5
+? (ACET-CURRENTVIEWPORT-ENAME)
+= nil
+? (ACET-VIEWPORT-NEXT-PICKABLE)
+= (2 nil)
+? (ACET-GROUP-MAKE-ANON (LIST LI CI) "desc")
+= nil
+? (ACET-DICT-NAME-LIST "ACAD_GROUP")
+= ("*A1")
+? (ACET-GROUPS-UNSEL)
+= ERROR no function definition: ACET-GROUPS-UNSEL
+? (MAPCAR (QUOTE CDR) (VL-REMOVE-IF-NOT (QUOTE (LAMBDA (P) (MEMBER (CAR P) (QUOTE (70 71 300))))) (ENTGET (ACET-DICT-ENAME "ACAD_GROUP" (CAR (ACET-DICT-NAME-LIST "ACAD_GROUP"))))))
+= ("desc" 1 1)
+? (ACET-UCS-GET nil)
+= ((0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+? (ACET-UCS-GET RC)
+= ((0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+? (ACET-UCS-GET LI)
+= ((0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+? (ACET-UNDO-BEGIN)
+= nil
+? (ACET-UNDO-END)
+= nil
+? (ACET-UCS-SET (QUOTE ((1.0 2.0 0.0) (1.0 3.0 0.0) (0.0 2.0 0.0))))
+= nil
+? (ACET-UCS-GET nil)
+= ((1.0 2.0 0.0) (0.31623 0.94868 0.0) (-0.94868 0.31623 0.0))
+? (ACET-GEOM-VERTEX-LIST PL)
+= ((-2.21359 0.31623 0.0) (-0.94868 -3.47851 0.0) (1.89737 -2.52982 0.0))
+? (ACET-GEOM-OBJECT-END-POINTS LI)
+= ((34.6797 -4.95424 0.0) (87.3843 -57.6589 0.0))
+? (ACET-SS-FILTER-CURRENT-UCS (SST (LIST LI RC)) nil)
+= ("SET" LI)
+? (ACET-UCS-SET-Z (QUOTE (1.0 0.0 0.0)))
+= nil
+? (ACET-UCS-GET nil)
+= ((1.0 2.0 0.0) (0.0 1.0 0.0) (0.0 0.0 1.0))
+? (ACET-UCS-TO-OBJECT RC)
+= nil
+? (ACET-UCS-GET nil)
+= ((1.0 2.0 0.0) (0.0 1.0 0.0) (0.0 0.0 1.0))
+? (ACET-UCS-CMD (QUOTE ("_W")))
+= nil
+? (ACET-UCS-GET nil)
+= ((0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+? (ACET-BLOCK-MAKE-ANON (SST (LIST I0)) nil)
+= "*U2"
+? (ACET-BLOCK-MAKE-ANON (SST (LIST AR)) "XNEW")
+= nil
+? (ACET-TABLE-NAME-LIST "block")
+= ("XB" "*U2")
+? (ACET-TABLE-PURGE "layer" "XO" nil)
+= T
+? (TBLSEARCH "LAYER" "XO")
+= nil
+? (ACET-TABLE-PURGE "layer" "XA" nil)
+= nil
+? (ACET-BLOCK-PURGE "XNEW")
+= T
+? (TBLSEARCH "BLOCK" "XNEW")
+= nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

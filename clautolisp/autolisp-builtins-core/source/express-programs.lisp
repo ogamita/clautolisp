@@ -328,14 +328,15 @@
                              when new collect new)
                   (dolist (piece pieces) (builtin-entdel (%express-group -1 (fourth piece))))))))
  (("ACET-SS-REMOVE-DUPS") (set fuz ignored)
-  ;; what is there again further on goes out of SET; a line drawn the other way is another
+  ;; what is there again further on goes out of SET; a line drawn the other way is another, and one of another layer or
+  ;; colour, unless IGNORED has the group
   (let ((kept '()) (removed '()) (fuz (%express-real fuz operator))
-        (ignored (append '(-1 5 330 360 102 6 8 39 62 370 390 420 430 440) (require-proper-list ignored operator))))
+        (ignored (append '(-1 5 330 360 102) (require-proper-list ignored operator))))
     (dolist (ename (reverse (%express-members set operator)))
       (let ((data (builtin-entget ename)))
         (if (some (lambda (other) (%express-duplicate-p data other ignored fuz)) kept) (push ename removed) (push data kept))))
     (dolist (ename removed) (builtin-ssdel ename set))
-    (list set (%express-set removed))))
+    (list set (%express-set-or-nil removed))))
  (("ACET-SS-CLEAR-PREV") () (host-forget-previous-selection (current-evaluation-host)) nil)
  (("ACAD-PUSH-DBMOD") ()
   (setf *express-dbmods* (list* (builtin-getvar (make-autolisp-string "DBMOD")) *express-dbmods*))

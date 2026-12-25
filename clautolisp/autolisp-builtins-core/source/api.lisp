@@ -15019,7 +15019,6 @@ AutoCAD 2025."
  "ACET-FILE-READDIALOG"
  "ACET-FILE-WRITEDIALOG" "ACET-FILENAME-ASSOCIATED-APP"
  "ACET-FSCREEN-TOGGLE"
- "ACET-GEOM-CALC-ARC-ERROR"
  "ACET-GEOM-OBJECT-FUZ"
  "ACET-GEOM-OBJECT-POINT-LIST"
  "ACET-HELP-TRAP"
@@ -16201,6 +16200,17 @@ left untouched if already bound (so a user value / a prior session survives)."
       (clautolisp.autolisp-runtime:set-autolisp-symbol-value sym (default-aldo-configuration-value))))
   t)
 
+(defparameter *express-constants*
+  '(("ACET:ABORTRETRYIGNORE" . 2) ("ACET:ARCHIVE" . 32) ("ACET:DEFBUTTON1" . 0) ("ACET:DEFBUTTON2" . 256)
+    ("ACET:DEFBUTTON3" . 512) ("ACET:DEFBUTTON4" . 768) ("ACET:DIRECTORY" . 16) ("ACET:HIDDEN" . 2)
+    ("ACET:ICONINFORMATION" . 64) ("ACET:ICONQUESTION" . 32) ("ACET:ICONSTOP" . 16) ("ACET:ICONWARNING" . 48)
+    ("ACET:IDABORT" . 3) ("ACET:IDCANCEL" . 2) ("ACET:IDCLOSE" . 8) ("ACET:IDHELP" . 9) ("ACET:IDIGNORE" . 5)
+    ("ACET:IDNO" . 7) ("ACET:IDOK" . 1) ("ACET:IDRETRY" . 4) ("ACET:IDYES" . 6) ("ACET:OK" . 0) ("ACET:OKCANCEL" . 1)
+    ("ACET:READONLY" . 1) ("ACET:RETRYCANCEL" . 5) ("ACET:SYSTEM" . 4) ("ACET:VARALL" . 7) ("ACET:VARDWG" . 1)
+    ("ACET:VARFIX" . 4) ("ACET:VARPRO" . 2) ("ACET:YESNO" . 4) ("ACET:YESNOCANCEL" . 3))
+  "The variables of the Express Tools, with the values of AutoCAD 2022, BricsCAD V27 and V25
+(probes/sunset/probe-express-measured.lsp).")
+
 (defun install-predefined-variables ()
   "Bind the three vendor-predefined AutoLISP variables — the complete
 set the spec classifies as /Predefined Variable/ (autolisp-spec ch.:
@@ -16242,7 +16252,10 @@ variable convention below."
                              when (char= #\: (char name 0)) collect name)))
     (let ((sym (intern-autolisp-symbol name)))
       (unless (autolisp-symbol-value-bound-p sym)
-        (%clal-set-autolisp-var name sym)))))
+        (%clal-set-autolisp-var name sym))))
+  (loop for (name . value) in *express-constants*
+        unless (autolisp-symbol-value-bound-p (intern-autolisp-symbol name))
+          do (%clal-set-autolisp-var name value)))
 
 (defun install-core-builtins ()
   (dolist (builtin (core-builtins))

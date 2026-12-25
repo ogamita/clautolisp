@@ -46,6 +46,20 @@
                 (collect-directory-entries (resolve-directory-pathname directory operator) :files (normalized-directory-pattern pattern)))
         #'string<))
 
+(defun %express-windows-attributes (line)
+  "The number of the attributes in LINE, what attrib writes of a file: 1 read only, 2 hidden, 4 system, 32 archive; 128, none."
+  (let* ((end (or (search "\\\\" line) (let ((colon (position #\: line))) (and colon (max 0 (1- colon)))) (length line)))
+         (marks (subseq line 0 end))
+         (number (loop for (mark . bit) in '((#\R . 1) (#\H . 2) (#\S . 4) (#\A . 32)) when (find mark marks) sum bit)))
+    (if (zerop number) 128 number)))
+
+(defun %express-file-attributes (path)
+  "The attributes of the file or directory PATH: on Windows its own, elsewhere the mode, as on BricsCAD V26 (macOS)."
+  (cond ((not (uiop:os-windows-p)) (%express-file-mode path))
+        ((uiop:directory-exists-p path) 16)
+        (t (%express-windows-attributes
+            (or (ignore-errors (uiop:run-program (list "attrib" (uiop:native-namestring path)) :output :string)) "")))))
+
 (defun %express-file-mode (path)
   "The mode of the file or directory PATH, with its kind, as stat(2) gives it."
   (or #+sbcl (ignore-errors (sb-posix:stat-mode (sb-posix:stat (string-right-trim "/" (uiop:native-namestring path)))))
@@ -92,6 +106,11 @@
     (and (< 1 (length line)) (char= #\[ (char line 0)) (char= #\] (char line (1- (length line))))
          (%express-blank-trim (subseq line 1 (1- (length line)))))))
 
+(defun %express-autocad-does-p (operator given autocad bricscad)
+  "Report that the products do OPERATOR, given GIVEN, otherwise; true when it is to be done as on AutoCAD."
+  (%divergence "express-function" operator given autocad bricscad)
+  (not (%bricscad-product-p)))
+
 (defun %express-setting (line)
   "(values KEY VALUE) of LINE, or nil."
   (let ((at (position #\= line)))
@@ -103,7 +122,14 @@
   (let ((head (position-if (lambda (line) (let ((name (%express-section-name line))) (and name (string-equal name section)))) lines)))
     (and head (values head (or (position-if #'%express-section-name lines :start (1+ head)) (length lines))))))
 
-(defun %express-change-settings (lines section key value)
+(defun %express-setting-head (line operator)
+  "LINE up to its =: AutoCAD leaves the blanks before it, BricsCAD does not."
+  (let* ((raw (subseq line 0 (position #\= line))) (name (%express-blank-trim raw)))
+    (if (and (string/= raw name) (%express-autocad-does-p operator "a key with blanks around it" "leaves them" "takes them away"))
+        raw
+        name)))
+
+(defun %express-change-settings (lines section key value operator)
   "LINES with VALUE for KEY; without KEY when VALUE is nil, and without SECTION when KEY is nil too."
   (multiple-value-bind (head end) (%express-section-bounds lines section)
     (if (null head)
@@ -112,7 +138,7 @@
                                         lines :start head :end end))))
           (flet ((with (from to &rest new) (append (subseq lines 0 from) new (nthcdr to lines))))
             (cond ((null key) (with head end))
-                  ((and at value) (with at (1+ at) (format nil "~A=~A" (%express-setting (nth at lines)) value)))
+                  ((and at value) (with at (1+ at) (format nil "~A=~A" (%express-setting-head (nth at lines) operator) value)))
                   (at (with at (1+ at)))
                   ((null value) lines)
                   ;; after the last line of the section that is not empty
@@ -129,13 +155,20 @@
  (("ACET-FILE-MOVE") (from to)
   (let ((from (%express-path from operator)) (target (%express-path to operator :as-written)))
     (%express-truth (and (%express-file-p from) (not (%express-directory-p to operator))
+                         ;; over a file that is there: not on V25 and V27, which are of Windows
+                         (or (not (%express-file-p target)) (%express-same-file-p from target)
+                             (%express-autocad-does-p operator "the name of a file that is there" "takes its place" "leaves both (V25, V27)")
+                             (eql 26 (%express-bricscad-version)))
                          (or (%express-same-file-p from target)
                              (progn (%express-delete target)
                                     (handler-case (progn (%rename-file-as from target) t) (error () nil))))))))
  (("ACET-FILE-REMOVE") (name &optional force)
   ;; one file: a pattern names none on BricsCAD V26
   (declare (ignore force))
-  (%express-truth (%express-delete (%express-path name operator))))
+  (let ((gone (%express-delete (%express-path name operator))))
+    (if (%express-autocad-does-p operator "a file" "gives how many files went" "gives T or nil")
+        (if gone 1 0)
+        (%express-truth gone))))
  (("ACET-FILE-MKDIR") (name)
   ;; in a directory that is there
   (let* ((text (string-right-trim "/\\" (%express-text name operator))) (parent (subseq text 0 (%express-cut text))))
@@ -150,27 +183,39 @@
   (let ((directory (%express-directory-p name operator)))
     (when directory
       (set-autolisp-current-directory (namestring directory))
-      (autolisp-true))))
+      (if (%express-autocad-does-p operator "a directory" "gives its name" "gives T")
+          (make-autolisp-string (string-right-trim "/\\" (uiop:native-namestring directory)))
+          (autolisp-true)))))
  (("ACET-FILE-DIR") (pattern &optional (attributes 0) directory)
   ;; the files alone, with their directory
   (require-int32 attributes operator)
   (let* ((pattern (%express-text pattern operator)) (cut (%express-cut pattern))
          (place (cond (directory (%express-text directory operator)) ((zerop cut) (autolisp-current-directory)) (t ""))))
     ;; a directory in the pattern: nothing on BricsCAD V26
-    (unless (and (plusp cut) (%bricscad-product-p))
+    (unless (and (plusp cut) (not (%express-autocad-does-p operator "a directory in the pattern" "gives the files there" "gives nil")))
       (let ((place (if (zerop cut) place (%express-join place (subseq pattern 0 cut)))))
-        (mapcar (lambda (name) (make-autolisp-string (%express-join place name)))
-                (%express-files-in place (subseq pattern cut) operator))))))
+        (flet ((full (names) (mapcar (lambda (name) (make-autolisp-string (%express-join place name))) names)))
+          (cond ((/= 16 attributes) (full (%express-files-in place (subseq pattern cut) operator)))
+                ;; 16: the directories
+                ((%express-autocad-does-p operator "the attribute 16" "gives the directories" "gives nil (V25, V27)")
+                 (full (loop for name in (builtin-vl-directory-files (make-autolisp-string place)
+                                                                     (make-autolisp-string (subseq pattern cut)) -1)
+                             for text = (autolisp-string-value name)
+                             unless (member text '("." "..") :test #'string=) collect text)))
+                ((eql 26 (%express-bricscad-version)) (full (%express-files-in place (subseq pattern cut) operator)))))))))
  (("ACET-FILE-ATTR") (name &optional (attributes nil set-p))
-  ;; the mode of the file; to set: 1, it cannot be written
+  ;; to set: 1, it cannot be written
   (let* ((path (or (%express-directory-p name operator) (%express-path name operator))))
-    (cond ((not (or (%express-file-p path) (uiop:directory-exists-p path))) -1)
+    (cond ((not (or (%express-file-p path) (uiop:directory-exists-p path)))
+           (unless (and set-p (%express-autocad-does-p operator "attributes for a file that is not there" "gives nil" "gives -1"))
+             -1))
           (set-p (%express-set-read-only path (logtest 1 (require-int32 attributes operator))) attributes)
-          (t (%express-file-mode path)))))
+          (t (%express-file-attributes path)))))
  (("ACET-FILE-BACKUP") (name)
-  ;; a.txt: a_bak.txt
+  ;; a.txt: a_bak.txt, a_bak1.txt on AutoCAD
   (let* ((text (%express-text name operator)) (dot (or (position #\. text :from-end t :start (%express-cut text)) (length text)))
-         (to (make-autolisp-string (concatenate 'string (subseq text 0 dot) "_bak" (subseq text dot))))
+         (mark (if (%express-autocad-does-p operator "the file x.txt" "makes x_bak1.txt" "makes x_bak.txt") "_bak1" "_bak"))
+         (to (make-autolisp-string (concatenate 'string (subseq text 0 dot) mark (subseq text dot))))
          (from (%express-path name operator)) (target (%express-path to operator :as-written)))
     (when (and (%express-file-p from) (%express-copy from target)) (pushnew target *express-backups* :test #'equal))
     nil))
@@ -201,16 +246,25 @@
         (multiple-value-bind (head end) (%express-section-bounds lines (%express-text section operator))
           (let ((settings (and head (loop for line in (subseq lines (1+ head) end)
                                           for (name value) = (multiple-value-list (%express-setting line))
-                                          when name collect (cons name (make-autolisp-string value))))))
+                                          when name collect (cons name value)))))
             (if key
-                (or (cdr (assoc (%express-text key operator) settings :test #'string-equal)) (and there default))
+                (let ((value (cdr (assoc (%express-text key operator) settings :test #'string-equal))))
+                  (if value
+                      (make-autolisp-string
+                       (if (and (< 1 (length value)) (char= #\" (char value 0) (char value (1- (length value))))
+                                (%express-autocad-does-p operator "a value in quotes" "takes them away" "leaves them"))
+                           (string-trim "\"" value)
+                           value))
+                      (and there default)))
                 (mapcar (lambda (setting) (make-autolisp-string (car setting))) settings)))))))
  (("ACET-INI-SET") (file section &optional (key nil key-p) (value nil value-p))
-  ;; without VALUE the key goes, without KEY the section; the file has to be there
+  ;; without VALUE the key goes, without KEY the section; on BricsCAD the file has to be there
   (let ((section (%express-text section operator)) (key (and key-p (%express-text key operator)))
         (value (and value-p (%express-text value operator))))
-    (%express-truth (and (%express-file-p (%express-path file operator))
-                         (%express-write-lines file (%express-change-settings (%express-lines file) section key value)))))))
+    (let ((there (%express-file-p (%express-path file operator))))
+      (%express-truth (and (or there (%express-autocad-does-p operator "a file that is not there" "makes it" "gives nil"))
+                           (%express-write-lines file (%express-change-settings (and there (%express-lines file))
+                                                                                section key value operator))))))))
 
 ;;; DOS_...
 
@@ -314,7 +368,8 @@
   ;; 1, 2: by name; 3, 4: by date; 5, 6: by size; even: the last first
   (let* ((pattern (if pattern (%express-text pattern operator) "")) (cut (%express-cut pattern))
          (place (if (zerop cut) (autolisp-current-directory) (subseq pattern 0 cut)))
-         (names (%express-files-in place (if (= cut (length pattern)) "*" (subseq pattern cut)) operator)))
+         (names (unless (and (plusp cut) (= cut (length pattern)) (not (eql 26 (%express-bricscad-version)))) ; V25, V27: nil
+                  (%express-files-in place (if (= cut (length pattern)) "*" (subseq pattern cut)) operator))))
     (flet ((by (function before)
              (setf names (stable-sort names before
                                       :key (lambda (name)
@@ -350,6 +405,6 @@
       (let ((date (float (- (or (file-write-date path) 0) 2208988800) 1d0)))
         (list (make-autolisp-string (subseq text 0 cut)) (make-autolisp-string (subseq text cut)) (float (%express-size path) 1d0)
               ;; Common Lisp only knows when it was written
-              date date date (if (logtest #o200 (%express-file-mode path)) 0 1)))))))
+              date date date (if (if (uiop:os-windows-p) (logtest 1 (%express-file-attributes path)) (not (logtest #o200 (%express-file-mode path)))) 1 0)))))))
 
 (defun %express-size (path) (with-open-file (file path :element-type '(unsigned-byte 8)) (file-length file)))
