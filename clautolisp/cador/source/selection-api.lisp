@@ -810,6 +810,11 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
         "cador does not yet support ssget mode ~S; accepted modes are ~{~S~^, ~}."
         mode-string '("_X" "_A" "_I" "_L" "_P" "_W" "_C" "_WP" "_CP" "_F"))))))
 
+(defun %entity-for-a-set (host handle)
+  "The entity of HANDLE, erased or not: a set takes both, and ENTDEL brings the erased ones back from it (AutoCAD 2022,
+BricsCAD V25, V26 and V27: probes/sunset/probe-express-drawing.lsp)."
+  (safe-find-entity (cador-active-drawing host) handle :include-deleted t))
+
 (defmethod host-ssadd ((host cador) ap ename)
   ;; (ssadd)        — create a new empty pickset (handled via the
   ;;                  builtin's optional args).
@@ -825,14 +830,14 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
        (pickset->ap set)))
     ((null ap)
      (let* ((handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-            (entity (cador-find-entity-by-handle host handle))
+            (entity (%entity-for-a-set host handle))
             (set (make-pickset :members (and entity (list entity)))))
        (cador-register-pickset host set)
        (pickset->ap set)))
     (t
      (let* ((set (ap->pickset host ap 'ssadd))
             (handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-            (entity (cador-find-entity-by-handle host handle)))
+            (entity (%entity-for-a-set host handle)))
        (when (and entity (not (member entity (pickset-members set))))
          (setf (pickset-members set)
                (append (pickset-members set) (list entity))))
@@ -848,7 +853,7 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
 (defmethod host-ssdel ((host cador) ap ename)
   (let* ((set (ap->pickset host ap 'ssdel))
          (handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-         (entity (cador-find-entity-by-handle host handle)))
+         (entity (%entity-for-a-set host handle)))
     (cond
       ((and entity (member entity (pickset-members set)))
        (setf (pickset-members set) (remove entity (pickset-members set))
@@ -878,7 +883,7 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
 (defmethod host-ssmemb ((host cador) ap ename)
   (let* ((set (ap->pickset host ap 'ssmemb))
          (handle (clautolisp.autolisp-runtime:autolisp-ename-value ename))
-         (entity (cador-find-entity-by-handle host handle)))
+         (entity (%entity-for-a-set host handle)))
     (and entity (member entity (pickset-members set)) ename)))
 
 (defmethod host-ssgetfirst ((host cador))

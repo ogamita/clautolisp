@@ -121,11 +121,12 @@ thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPA
 
 (defun %colors-in-order (data)
   "The groups DATA with the last colour they give: a true one, 420, takes the place of the index, 62, before it,
-and an index that of the true one. BricsCAD V26 (probe-express-drawing-3.lsp); not measured on AutoCAD."
+and an index that of the true one. Alike on AutoCAD 2022, BricsCAD V25 and V26
+(probe-express-drawing-3.lsp)."
   (flet ((place (code) (position-if (lambda (pair) (and (consp pair) (eql code (car pair)))) data :from-end t))
          (without (code) (remove-if (lambda (pair) (and (consp pair) (eql code (car pair)))) data)))
     (let ((index (place 62)) (true (place 420)))
-      (cond ((not (and index true (%bricscad-p) (integerp (cdr (nth true data))))) data)
+      (cond ((not (and index true (integerp (cdr (nth true data))))) data)
             ((< true index) (without 420))
             (t (let ((new (cons 62 (cdr (find 62 (%with-true-color-index (without 62)) :key #'%pair-code)))))
                  (substitute-if new (lambda (pair) (eql 62 (%pair-code pair))) data)))))))

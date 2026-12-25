@@ -484,6 +484,8 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-builtins-core/source/express-files")
    (:file "autolisp-builtins-core/source/express-programs")
    (:file "autolisp-builtins-core/source/express-system")
+   ;; what AutoCAD gives otherwise; after the functions it chooses from
+   (:file "autolisp-builtins-core/source/express-autocad")
    (:file "autolisp-builtins-core/source/utility-object")
    (:file "autolisp-builtins-core/source/com-servers")
    (:file "autolisp-builtins-core/source/diesel")

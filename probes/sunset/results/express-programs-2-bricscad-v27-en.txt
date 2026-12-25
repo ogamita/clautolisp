@@ -1,0 +1,92 @@
+? (PROGN (SETVAR "CMDECHO" 0) (SETVAR "OSMODE" 0) (VARS))
+= (0 0 0)
+? (SETQ PL1 (LW 0.0 0 '(((10 0.0 0.0) (40 . 0.0) (41 . 1.0) (42 . 0.0)) ((10 10.0 0.0) (40 . 1.0) (41 . 1.0) (42 . 1.0)) ((10 10.0 10.0) (40 . 1.0) (41 . 0.0) (42 . 0.0)) ((10 0.0 10.0)))))
+= <Entity name: a6c08d90>
+? (SETQ PL2 (LW 2.0 129 '(((10 20.0 0.0)) ((10 30.0 0.0)) ((10 30.0 10.0)))))
+= <Entity name: a6c08810>
+? (SETQ PL3 (LW 0.0 0 '(((10 0.0 50.0) (40 . 0.5) (41 . 0.5)) ((10 5.0 50.0) (40 . 0.5) (41 . 0.5)) ((10 5.0 55.0)))))
+= <Entity name: a6c08cd0>
+? (ACET-PLINE-SEGMENT-LIST (ENTGET PL1))
+= (((0.0 0.0 0.0) (0.6383 0.0 0.0) (1.2766 0.0 0.0) (1.91489 0.0 0.0) (2.55319 0.0 0.0) (3.19149 0.0 0.0) (3.82979 0.0 0.0) (4.46809 0.0 0.0) (5.10638 0.0 0.0) (5.74468 0.0 0.0) (6.38298 0.0 0.0) (7.02128 0.0 0.0) (7.65957 0.0 0.0) (8.29787 0.0 0.0) (8.93617 0.0 0.0) (9.57447 0.0 0.0) (11.32098 0.17765 0.0) (12.25505 0.53741 0.0) (13.09875 1.076 0.0) (13.81826 1.77186 0.0) (14.38475 2.59709 0.0) (14.77551 3.51862 0.0) (14.97489 4.49952 0.0) (14.97489 5.50048 0.0) (14.77551 6.48138 0.0) (14.38475 7.40291 0.0) (13.81826 8.22814 0.0) (13.09875 8.924 0.0) (12.25505 9.46259 0.0) (11.32098 9.82235 0.0) (10.33396 9.98883 0.0) (9.57447 10.0 0.0) (8.93617 10.0 0.0) (8.29787 10.0 0.0) (7.65957 10.0 0.0) (7.02128 10.0 0.0) (6.38298 10.0 0.0) (5.74468 10.0 0.0) (5.10638 10.0 0.0) (4.46809 10.0 0.0) (3.82979 10.0 0.0) (3.19149 10.0 0.0) (2.55319 10.0 0.0) (1.91489 10.0 0.0) (1.2766 10.0 0.0) (0.6383 10.0 0.0) (0.0 10.0 0.0) (0.0 10.0 0.0)) (0.0 1.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0) (1.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0) (0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0))
+? (SETQ PE (ACET-PLINES-EXPLODE (SS-OF (LIST PL1 PL2 PL3))))
+= (<Selection set: 000000010AD89B40> (("_off" (<Entity name: 10ae095a0> <Entity name: 10ae08e20> <Entity name: 10ae09220>) ((0.0 1.0) (1.0 1.0) (1.0 0.0) (0.0 0.0)) (0.0 0.0 1.0) (0.0 0.0 0.0) NIL NIL) ("_on" (<Entity name: 10ae09b20> <Entity name: 10ae09520> <Entity name: 10ae09260>) ((0.0 0.0)) (0.0 0.0 1.0) (20.0 0.0 2.0) NIL NIL) ("_off" (<Entity name: 10ae0a660> <Entity name: 10ae0a420>) ((0.5 0.5) (0.0 0.0)) (0.0 0.0 1.0) (0.0 50.0 0.0) NIL NIL)))
+? (SSLENGTH (CAR PE))
+= 8
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR 'PROPS (CADR X)))) (CADR PE))
+= ((((0 . "LINE") (8 . "0") (10 10.0 10.0 0.0) (11 0.0 10.0 0.0)) ((0 . "ARC") (8 . "0") (10 10.0 5.0 0.0) (40 . 5.0) (50 . 4.71239) (51 . 1.5708)) ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0))) (((0 . "LINE") (8 . "0") (10 30.0 10.0 2.0) (11 20.0 0.0 2.0)) ((0 . "LINE") (8 . "0") (10 30.0 0.0 2.0) (11 30.0 10.0 2.0)) ((0 . "LINE") (8 . "0") (10 20.0 0.0 2.0) (11 30.0 0.0 2.0))) (((0 . "LINE") (8 . "0") (10 5.0 50.0 0.0) (11 5.0 55.0 0.0)) ((0 . "LINE") (8 . "0") (10 0.0 50.0 0.0) (11 5.0 50.0 0.0))))
+? (MAPCAR 'CADDR (CADR PE))
+= (((0.0 1.0) (1.0 1.0) (1.0 0.0) (0.0 0.0)) ((0.0 0.0)) ((0.5 0.5) (0.0 0.0)))
+? (SETQ N0 (CNT) SR (ACET-PLINES-REBUILD (CADR PE)))
+= <Selection set: 000000010AD8A2C0>
+? (LIST (SSLENGTH SR) (- (CNT) N0))
+= (3 -5)
+? (PROPS (SSNAME SR 0))
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 1.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (PROPS (SSNAME SR 1))
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 129) (43 . 0.0) (38 . 2.0) (39 . 0.0) (10 30.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 30.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 20.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (PROPS (SSNAME SR 2))
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 50.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 50.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 55.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (MAPCAR (FUNCTION (LAMBDA (X) (MAPCAR (FUNCTION (LAMBDA (E) (NULL (ENTGET E)))) (CADR X)))) (CADR PE))
+= ((T T T) (T T T) (T T))
+? (SETQ PE (ACET-PLINES-EXPLODE (SS-OF (LIST (LI '(0 0 0) '(1 1 0))))))
+= (<Selection set: 000000010AF1B620> NIL)
+? (SETQ PL4 (LW 0.0 0 '(((10 0.0 0.0)) ((10 10.0 0.0)) ((10 10.0 10.0)))))
+= <Entity name: 2faa98d0>
+? (ACET-PLINE-SEGMENT-LIST-APPLY PL4 (LIST '((0.0 0.0) (5.0 0.0) (5.0 5.0) (0.0 5.0)) '(1.0 1.0 1.0 1.0) '(2.0 2.0 2.0 2.0) '(0.0 1.0 0.0 0.0)))
+= T
+? (PROPS PL4)
+= ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0))
+? (PUT "xal.lsp" "(defun xalf (a b) (setq xalhit (cons (list a b) xalhit)) (+ a b))\n(defun xalk () 7)\n(defun c:xam () (setq xalhit (cons 2 xalhit)) \"ran\")\n")
+= "xal.lsp"
+? (PROGN (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(xalk)")) (XALK))
+= 7
+? (XALK)
+= 7
+? (PROGN (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "(xalf a b)")) (VL-CATCH-ALL-APPLY 'XALF (LIST 2 3)) (XALF 2 3))
+= 5
+? (PROGN (SETQ XALF NIL) (ACET-AUTOLOAD (LIST (STRCAT XD "none.lsp") "(xaln)")) (TYPE XALN))
+= nil
+? (XALN)
+= ERROR no function definition <XALN> ; expected FUNCTION at [eval]
+? (PROGN (ACET-AUTOLOAD (LIST (STRCAT XD "xal.lsp") "c:xam")) (TYPE C:XAM))
+= ERROR immutable-binding <NIL> ; expected NIL at [defun]
+? (C:XAM)
+= "ran"
+? XALHIT
+= (2 (2 3) (2 3))
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "xal.lsp") "(xalk)" NIL "x" 2))
+= #<UNBOUND-VALUE>
+? (ACET-AUTOLOAD2 (LIST (STRCAT XD "xal")))
+= ERROR bad argument type <NIL> ; expected <STRING> at [strcase]
+? (ACET-AUTOLOADARX (LIST (STRCAT XD "none.brx") "(c:xaz)"))
+= #<UNBOUND-VALUE>
+? (TYPE C:XAZ)
+= nil
+? (SETVAR "TILEMODE" 1)
+= 1
+? (PROGN (SETQ L1 (LI '(0 0 0) '(3 0 0)) L2 (LI '(0 0 0) '(3 0 0)) L3 (LI '(3 0 0) '(0 0 0)) L4 (LI '(0 0 0) '(4 0 0)) SD (SS-OF (LIST L1 L2 L3 L4))) (SSLENGTH SD))
+= 4
+? (SETQ RD (ACET-SS-REMOVE-DUPS SD 1e-08 NIL))
+= (<Selection set: 000000010AF1B490> <Selection set: 000000010AF1B670>)
+? (MAPCAR (FUNCTION (LAMBDA (E) (NULL (ENTGET E)))) (LIST L1 L2 L3 L4))
+= (NIL NIL NIL NIL)
+? (SSLENGTH SD)
+= 3
+? (ACET-SS-FILTER SD '(((0 . "LINE"))))
+= ERROR too few / too many arguments at [ACET-SS-FILTER]
+? (ACET-SS-FILTER SD '((0 . "LINE")))
+= ERROR too few / too many arguments at [ACET-SS-FILTER]
+? (ACET-SS-SCALE-TO-FIT SD '(0 0 0) '(8 8 0) 1.0)
+= (NIL 1.0)
+? (ACAD-PUSH-DBMOD)
+= T
+? (ACAD-POP-DBMOD)
+= T
+? (ACAD-POP-DBMOD)
+= T
+? (VLR-REACTION-NAMES :VLR-COMMAND-REACTOR)
+= (:VLR-COMMANDFAILED :VLR-COMMANDCANCELLED :VLR-COMMANDENDED :VLR-COMMANDWILLSTART :VLR-UNKNOWNCOMMAND)
+? (VLR-REACTION-NAMES :VLR-OBJECT-REACTOR)
+= (:VLR-SUBOBJMODIFIED :VLR-COPIED :VLR-OBJECTCLOSED :VLR-REAPPENDED :VLR-UNAPPENDED :VLR-MODIFIEDXDATA :VLR-MODIFYUNDONE :VLR-MODIFIED :VLR-OPENEDFORMODIFY :VLR-GOODBYE :VLR-UNERASED :VLR-ERASED :VLR-CANCELLED)
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

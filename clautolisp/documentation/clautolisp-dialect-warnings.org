@@ -1965,6 +1965,37 @@ takes @*x,y. BricsCAD takes feet and inches always, has that number in degrees, 
 - probe: probes/sunset/probe-typed-input.lsp
 - probe: probes/sunset/probe-typed-input-2.lsp
 
+** =[express-function]= --- What the functions of the Express Tools (ACET-...) give otherwise on the two products
+
+*** Message
+
+: [express-function] in C:DEMO: ACET-GEOM-MIDPOINT given (0.0 0.0) (2.0 4.0): gives (1.0 2.0) on AutoCAD, gives (1.0 2.0 0.0) on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; its arguments; what AutoCAD gives; what BricsCAD gives.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+Both products have the Express Tools, written anew by Bricsys. On AutoCAD points of two coordinates give two, angles are
+counted from above, counterclockwise, with a sign for arcs that turn clockwise, the ties of a sort are turned round, and
+what is not found in a list or a file name is an empty string, or stands first. The line is printed only when the two answers
+to the arguments differ.
+
+*** References
+
+- probe: probes/sunset/probe-express-pure.lsp
+- probe: probes/sunset/probe-express-pure-2.lsp
+- probe: probes/sunset/probe-express-measured.lsp
+
 ** =[edit-option]= --- The options of the editing and the dimension commands that the products take otherwise
 
 *** Message

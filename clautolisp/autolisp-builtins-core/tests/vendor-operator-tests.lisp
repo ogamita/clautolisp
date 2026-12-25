@@ -3340,6 +3340,12 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
                    (is (= 5 (length (clautolisp.drawing:block-entities drawing "*Paper_Space"))))
                    (is (null (clautolisp.drawing:block-entities drawing "*Model_Space")))))))))
 
+(test a-set-takes-an-erased-entity
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (string-equal "(nil 1 T 1 T LINE 0)"
+               (remove #\" (%activex-print dialect "(setq e (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))) (entdel e) (setq r (list (entget e)) s (ssadd e) r (cons (sslength s) r) r (cons (= e (ssmemb e s)) r) s2 (ssadd e (ssadd)) r (cons (sslength s2) r) r (cons (= e (ssname s 0)) r)) (entdel (ssname s 0)) (setq r (cons (cdr (assoc 0 (entget e))) r)) (ssdel e s) (reverse (cons (sslength s) r))")))
+        "~A" dialect)))
+
 (test ssget-gives-no-parts-of-entities
   (dolist (dialect '(:autocad-2022 :bricscad-v27))
     (is (string-equal "(1 nil 1)"

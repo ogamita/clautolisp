@@ -2,7 +2,8 @@
 
 ;;;; The functions of the Express Tools (ACET-...) that only compute: numbers, lists, strings, file names, geometry. They
 ;;;; do what BricsCAD V26 (macOS) does, measured 2026-12-25: probes/sunset/probe-express-pure.lsp and -2.lsp. The file names
-;;;; are cut at "/" there; on Windows "\" cuts them too.
+;;;; are cut at "/" there; on Windows "\" cuts them too. BricsCAD V25 and V27 (Windows) give the same but where it is said;
+;;;; what AutoCAD gives otherwise is in express-autocad.lisp.
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun %declaration-p (form) (and (consp form) (eq 'declare (car form)))))
@@ -73,6 +74,22 @@
   "The angle between the vectors A and B, 0 to pi; a quarter turn when one has no length."
   (acos (max -1d0 (min 1d0 (%express-dot (%express-unit a) (%express-unit b))))))
 
+(defun %express-in-box-p (point points)
+  (loop for coordinate in (list #'first #'second)
+        always (<= (reduce #'min points :key coordinate) (funcall coordinate point) (reduce #'max points :key coordinate))))
+
+(defun %express-crossings (point angle reach points)
+  "How many of the sides between POINTS a ray of the length REACH from POINT crosses; not one that POINT is on."
+  (let ((dx (* reach (cos angle))) (dy (* reach (sin angle))))
+    (loop for (a b) on points
+          while b
+          count (let* ((ex (- (first b) (first a))) (ey (- (second b) (second a)))
+                       (px (- (first a) (first point))) (py (- (second a) (second point)))
+                       (d (- (* dx ey) (* dy ex))))
+                  (and (< 1d-12 (abs d))
+                       (< 1d-9 (/ (- (* px ey) (* py ex)) d) (+ 1 1d-9))
+                       (<= -1d-9 (/ (- (* px dy) (* py dx)) d) (+ 1 1d-9)))))))
+
 (defun %express-same-place-p (a b)
   (and (< (abs (- (first a) (first b))) 1d-9) (< (abs (- (second a) (second b))) 1d-9)))
 
@@ -103,8 +120,24 @@ of two turns and more."
   "Where the last part of NAME begins."
   (let ((at (position-if #'%express-separator-p name :from-end t))) (if at (1+ at) 0)))
 
+(defun %express-bricscad-version ()
+  "The number of the version of the dialect; nil when it has none, or is of another product."
+  (and (%bricscad-product-p)
+       (let ((version (clautolisp.autolisp-reader:autolisp-dialect-version (clautolisp.autolisp-runtime:current-evaluation-dialect))))
+         (and (integerp version) version))))
+
 (defun %express-directory (name)
-  (let ((cut (%express-cut name))) (if (zerop cut) "/" (subseq name 0 cut))))
+  "The directory of NAME: of a bare name that of the root, on V25 none. V27 on Windows writes it with \\."
+  (let ((cut (%express-cut name)) (v25 (eql 25 (%express-bricscad-version))))
+    (if v25
+        (subseq name 0 cut)
+        (let ((directory (if (zerop cut) "/" (subseq name 0 cut))))
+          (if (uiop:os-windows-p) (substitute #\\ #\/ directory) directory)))))
+
+(defun %express-type-start (name)
+  "Where the type of NAME begins; nil without one. V26 (macOS) takes a dot in a directory too."
+  (let ((at (position #\. name :from-end t)))
+    (and at (or (eql 26 (%express-bricscad-version)) (<= (%express-cut name) at)) at)))
 
 (%define-express-functions
  ;; numbers
@@ -120,9 +153,9 @@ of two turns and more."
   (let ((number (%express-real number operator)) (precision (%express-real precision operator)))
     (if (zerop precision)
         number
-        ;; the product as it is before it is a real decides: 1.2345 to 0.001 is 1.234
-        (let ((steps (* (rational number) (rational (/ precision)))))
-          (* precision (signum steps) (floor (+ (abs steps) 1/2)))))))
+        ;; half a step is added before the division: 1.2345 to 0.001 is 1.234, 0.15 to 0.1 is 0.2
+        (* precision (signum number) (signum precision)
+           (ftruncate (/ (+ (abs number) (/ (abs precision) 2)) (abs precision)))))))
  (("ACET-CALC-TAN") (angle) (tan (%express-real angle operator)))
  (("ACET-DTOR") (angle) (/ (* pi (%express-real angle operator)) 180))
  (("ACET-RTOD") (angle) (/ (* 180 (%express-real angle operator)) pi))
@@ -199,13 +232,12 @@ of two turns and more."
   (make-autolisp-string (%express-directory (%express-text name operator))))
  (("ACET-FILENAME-PATH-REMOVE" "ACET::NAMEONLY") (name)
   (let ((name (%express-text name operator))) (make-autolisp-string (subseq name (%express-cut name)))))
- ;; at the last dot, in a directory too
  (("ACET-FILENAME-EXT-REMOVE") (name)
-  (let ((name (%express-text name operator)))
-    (make-autolisp-string (subseq name 0 (position #\. name :from-end t)))))
+  (let ((name (%express-text name operator))) (make-autolisp-string (subseq name 0 (%express-type-start name)))))
  (("ACET-FILENAME-EXTENSION" "ACET::FILETYPE") (name)
-  (let* ((name (%express-text name operator)) (at (position #\. name :from-end t)))
-    (and at (make-autolisp-string (subseq name at)))))
+  (let* ((name (%express-text name operator)) (at (%express-type-start name)))
+    (cond (at (make-autolisp-string (subseq name at)))
+          ((eql 25 (%express-bricscad-version)) (make-autolisp-string "")))))
  (("ACET-FILENAME-SUPPORTPATH-REMOVE") (name)
   ;; without its directory when it is found so
   (let* ((full (%express-text name operator)) (bare (subseq full (%express-cut full)))
@@ -225,12 +257,13 @@ of two turns and more."
   (if check (progn (require-string name operator) (builtin-findfile name)) (require-string name operator)))
  (("ACET-GET-WINFONT-PATH") ()
   (make-autolisp-string (cond ((uiop:os-macosx-p) "/Library/Fonts/")
-                              ((uiop:os-windows-p) (format nil "~A\\Fonts\\" (or (uiop:getenv "SystemRoot") "C:\\Windows")))
+                              ((uiop:os-windows-p) (format nil "~A\\Fonts" (or (uiop:getenv "SystemRoot") "C:\\Windows")))
                               (t "/usr/share/fonts/"))))
  ;; vectors
  (("ACET-GEOM-DELTA-VECTOR") (from to) (%express-minus (%express-point to operator) (%express-point from operator)))
  (("ACET-GEOM-VECTOR-ADD") (a b) (%express-plus (%express-point a operator) (%express-point b operator)))
- (("ACET-GEOM-VECTOR-SCALE") (vector scale) (%express-times (%express-reals vector operator) (require-number scale operator)))
+ (("ACET-GEOM-VECTOR-SCALE") (vector scale) (let ((scaled (%express-times (%express-reals vector operator) (require-number scale operator))))
+    (if (and (integerp scale) (every #'integerp vector)) (mapcar #'truncate scaled) scaled)))
  (("ACET-GEOM-UNIT-VECTOR") (from to)
   (%express-unit (%express-minus (%express-reals to operator) (%express-reals from operator))))
  (("ACET-GEOM-CROSS-PRODUCT") (a b) (%express-cross (%express-reals a operator) (%express-reals b operator)))
@@ -284,10 +317,12 @@ of two turns and more."
                      when (and at (notany (lambda (end) (%express-same-place-p at end)) (append side other)))
                        do (return-from search at))))))
  (("ACET-GEOM-POINT-INSIDE") (point points reach)
-  ;; whether a ray of the length REACH, along X, crosses an odd number of the sides
-  (let ((end (builtin-polar point 0d0 (require-number reach operator))))
-    (%express-truth (oddp (loop for (a b) on (require-proper-list points operator)
-                                while b count (builtin-inters point end a b))))))
+  ;; whether the point is in the box of the points, and a slanted ray of the length REACH crosses an odd number of
+  ;; the sides, the last point joined with the first; the direction was found by trying (2.6.161)
+  (require-proper-list points operator)
+  (%express-truth (and (%express-in-box-p point points)
+                       (oddp (%express-crossings point 3.6d0 (require-number reach operator)
+                                                 (append points (list (first points))))))))
  (("ACET-GEOM-M-TRANS") (points from to)
   (mapcar (lambda (point) (builtin-trans point from to)) (require-proper-list points operator)))
  (("ACET-POINT-FLAT") (point from to)
@@ -299,6 +334,10 @@ of two turns and more."
                  (builtin-trans (builtin-polar '(0d0 0d0 0d0) angle 1d0) from to (autolisp-true))))
  (("ACET-GEOM-Z-AXIS") () (builtin-trans '(0d0 0d0 1d0) 1 0 (autolisp-true)))
  ;; arcs
+ (("ACET-GEOM-CALC-ARC-ERROR") (radius)
+  ;; how far a chord may be from its arc
+  (let ((radius (%express-real radius operator)))
+    (if (zerop radius) 3.65552d0 (* 1.272729d-4 (abs radius)))))
  (("ACET-GEOM-ARC-CENTER") (p1 p2 p3)
   (%express-center (%express-reals p1 operator) (%express-reals p2 operator) (%express-reals p3 operator)))
  (("ACET-GEOM-ARC-D-ANGLE") (center p1 p2)
