@@ -139,6 +139,9 @@ will grow a set of open drawings with this as the active pointer.")
    (last-script              :initform nil
                              :accessor cador-last-script
                              :documentation "The path of the last script that SCRIPT ran, for RSCRIPT.")
+   (clipping                 :initform nil
+                             :accessor cador-clipping
+                             :documentation "What COPYBASE, COPYCLIP or CUTCLIP put on the clipboard (command-clipboard.lisp).")
    (session-command-aliases  :initform :specified
                              :accessor cador-session-command-aliases
                              :documentation "The keyboard command
