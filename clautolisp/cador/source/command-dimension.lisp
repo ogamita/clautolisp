@@ -365,17 +365,28 @@ out of it, or NIL when it is on it."
                      (arm (%v- (%flat override) (%flat center)))
                      (across (%v- arm (%v* (%dot-product arm out) out)))
                      ;; the middle of the jog is as far as the point, between the two lines
-                     (jog (%spatial (%along (%along (%flat center) 0.5d0 across)
-                                            (%dot-product (%v- (%flat jog) (%flat center)) out) out)
-                                    (third center))))
+                     (from (%dot-product arm out)) (at (%dot-product (%v- (%flat jog) (%flat center)) out))
+                     (usual (/ (+ from radius) 2))
+                     (at (if (and (%bricscad-p) (not (<= from at radius))) usual at))
+                     (jog (%spatial (%along (%along (%flat center) 0.5d0 across) at out) (third center)))
+                     (jog-angle (%num (%dimension-setting host "DIMJOGANG" (/ pi 4))))
+                     (half (/ (%vlen across) 2 (tan jog-angle)))
+                     (arrow (%arrowhead-length host (%arrowhead host "DIMBLK2")))
+                     ;; the text: half-way between the arrowhead and a jog in the middle, or at the jog
+                     (text (and (%bricscad-p)
+                                (%spatial (%along (%flat center)
+                                                  (max (/ (+ (max 0 (- usual half)) (- radius arrow)) 2) (- at half))
+                                                  out)
+                                          (third center)))))
                 (%add-command-dimension
                  host answers
                  (lambda ()
                    ;; the text is one that was placed
                    (let ((groups (%add-dim-radial-large
                                   host nil center (%on-circle center radius angle) override jog
-                                  (%num (%dimension-setting host "DIMJOGANG" (/ pi 4))))))
-                     (%put-group groups 70 (logior 128 (%group groups 70 0)))))))))
+                                  jog-angle)))
+                     (%put-group groups 70 (logior 128 (%group groups 70 0)))))
+                 text))))
           tokens)))))
 
 (defun %cmd-dimarc (host tokens)

@@ -101,6 +101,9 @@ keeps inside when the text and the arrowheads fit, but not together."
                       (text-fits (values t nil))
                       (t (values nil nil))))))))
 
+(defvar *command-place-p* nil
+  "True while a command makes a dimension: the place of its text is a pick, not a group.")
+
 (defun %placed-text ()
   "Where the text of the entity that is drawn again was put by hand, or NIL."
   (and *dimension-data* (logtest 128 (%group *dimension-data* 70 0))
@@ -309,9 +312,6 @@ END is where the line meets the extension of TO."
   "(CENTER RADIUS FROM TO) of the arc that a new radius or diameter draws, from the arc it measures to a
 chord point that is not on it.")
 
-(defvar *command-place-p* nil
-  "True while a command makes a dimension: the place of its text is a pick, not a group.")
-
 (defun %inner-round-look (host center chord far-chord text place)
   "The look of a radius or a diameter whose TEXT is in the circle, at PLACE: the arrowhead is in it too,
 and the line ends with the text."
@@ -503,7 +503,13 @@ and the chord point goes in the middle."
                        (list (%arrow-part chord out (%arrowhead host "DIMBLK2") (%direction reading))
                              '(:text)))
         :text text :angle text-angle
-        :at (or (%placed-text)
+        ;; BricsCAD: the point on the line, and the text over it
+        :place (and (%bricscad-p) (%placed-text))
+        :at (or (if (%bricscad-p)
+                    (let ((placed (%placed-text)))
+                      (and placed (%spatial (%along placed (if over (+ (m-gap m) (/ (m-height m) 2)) 0.0d0)
+                                                    (%left-of (%direction reading))))))
+                    (%placed-text))
                 (%spatial (%along (%along center at out)
                                   (if over (+ (m-gap m) (/ (m-height m) 2)) 0.0d0)
                                   (%left-of (%direction reading))))))
@@ -518,13 +524,31 @@ and the chord point goes in the middle."
 (defun %arc-symbol-p (host arc)
   (and arc (eql 0 (%dimension-setting host "DIMARCSYM" 0))))
 
-(defun %arc-symbol (m at angle)
-  "The symbol of a length of arc: before the text in AutoCAD, over it in BricsCAD when that is not turned."
+(defvar *drawn-dimension-block* nil
+  "The block of the dimension that is drawn again in another one, or NIL.")
+
+(defun %arc-symbol-before-p (host)
+  "Whether the symbol of a length of arc is before the text, and not over it: in AutoCAD; in BricsCAD when a command
+made the dimension, or the text is turned. A dimension that is drawn again keeps the half circle that is in its block
+(V25, V26 and V27: probe-dimension-text-places.lsp)."
+  (or (not (%bricscad-p)) (%text-turn) *command-place-p*
+      (let ((block (or *drawn-dimension-block* (and *dimension-data* (%group *dimension-data* 2)))))
+        (and (stringp block) (cador-find-table-record host :block-record block)
+             (some (lambda (part)
+                     (and (eq :arc (entity-handle-kind part))
+                          (let ((angle (- (%num (%entity-group-value part 51)) (%num (%entity-group-value part 50)))))
+                            (< (abs (- pi (mod angle (* 2 pi)))) 1d-6))
+                          (eq part (find :arc (reverse (funcall '%dimension-block-entities host block))
+                                         :key #'entity-handle-kind))))
+                   (funcall '%dimension-block-entities host block))))))
+
+(defun %arc-symbol (m at angle before)
+  "The symbol of a length of arc: BEFORE the text or over it."
   (let ((height (m-height m)) (along (%direction angle)) (at (%flat at)))
     (flet ((arc (x y radius from to)
              (list :arc (%v+ at (%v+ (%v* x along) (%v* y (%left-of along)))) radius
                    (mod (+ angle from) (* 2 pi)) (mod (+ angle to) (* 2 pi)) :text)))
-      (if (and (%bricscad-p) (not (%text-turn)))
+      (if (not before)
           ;; through 3/4 of the height on each side, at 0.8 of it, and 1.1 in the middle
           (let* ((radius (* 1.0875d0 height)) (half (asin (/ 0.75d0 1.0875d0))))
             (arc 0.0d0 (* 0.0125d0 height) radius (- (/ pi 2) half) (+ (/ pi 2) half)))
@@ -552,6 +576,7 @@ CENTER."
   (let* ((m (%measures host text)) (arrow (m-arrow m)) (gap (m-gap m))
          (width (m-width m)) (height (m-height m))
          (symbol (%arc-symbol-p host arc)) (turn (%text-turn))
+         (before (and symbol (%arc-symbol-before-p host)))
          (stop (+ start sweep)) (middle (+ start (/ sweep 2)))
          (reading (%readable-angle (- middle (/ pi 2))))
          (one (%arrowhead host "DIMBLK1")) (two (%arrowhead host "DIMBLK2"))
@@ -565,8 +590,10 @@ CENTER."
          (box (make-dimension-measures
                :arrow arrow :gap gap
                :width (if (and symbol (or turn (not (%bricscad-p)))) (+ width (* 1.8d0 height)) width)
-               :height (if (and symbol (%bricscad-p) (not turn)) (* 1.3d0 height) height)))
-         (room (if horizontal (%text-room box reading) (+ (m-width box) (* 2 gap))))
+               :height (if (and symbol (not before)) (* 1.3d0 height) height)))
+         (room (+ (if horizontal (%text-room box reading) (+ (m-width box) (* 2 gap)))
+                  ;; the text that is outside does not count the symbol
+                  (if (and before (%bricscad-p) (not turn)) (* 1.8d0 height) 0.0d0)))
          (arrows (+ (%arrowhead-length host one) (%arrowhead-length host two)))
          (by-hand (%placed-text))
          (text-angle (cond (turn) (horizontal 0.0d0) (t reading)))
@@ -578,7 +605,12 @@ CENTER."
       (multiple-value-bind (text-inside arrows-inside)
           (if by-hand
               (values t (<= arrows between))
-              (%fitting host (<= room chord) (<= arrows between) (<= (+ room arrows) chord)
+              (%fitting host (<= room chord) (<= arrows between)
+                        (if (%bricscad-p)
+                            ;; between the arrowheads
+                            (let ((left (- sweep step-1 step-2)))
+                              (and (plusp left) (<= room (* 2 radius (sin (/ (min left pi) 2))))))
+                            (<= (+ room arrows) chord))
                         ;; the larger of the two stays
                         (and (<= room arrows) (<= (* 3/2 arrows) (* radius sweep)))))
         (cond
@@ -619,9 +651,9 @@ CENTER."
                        (flet ((opening (way limit)
                                 (%opening-of-arc center radius middle text-angle
                                                  (+ (/ width 2) gap)
-                                                 (if (and symbol turn) (* 1.8d0 height) 0.0d0)
+                                                 (if (and before (or turn (%bricscad-p))) (* 1.8d0 height) 0.0d0)
                                                  (+ (/ height 2) gap)
-                                                 (+ gap (if (and symbol (%bricscad-p) (not turn))
+                                                 (+ gap (if (and symbol (not before))
                                                             (* 0.8d0 height)
                                                             (/ height 2)))
                                                  way limit)))
@@ -644,7 +676,7 @@ CENTER."
                    (list (arrow start (if arrows-inside step-1 (- step-1)) one)
                          (arrow stop (if arrows-inside (- step-2) step-2) two)
                          '(:text))
-                   (when symbol (list (%arc-symbol m at text-angle))))
+                   (when symbol (list (%arc-symbol m at text-angle before))))
            :text text :angle text-angle :at (%spatial at))
                   text-inside))))))
 
