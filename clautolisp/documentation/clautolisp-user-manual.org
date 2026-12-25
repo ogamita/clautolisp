@@ -1785,7 +1785,10 @@ provides that surface through the host backend:
   ~Used~ and ~ViewportDefault~; a linetype ~Description~; a block ~Origin~, ~Units~, ~BlockScaling~,
   ~Explodable~ and ~Comments~; a layout its plot settings (~CanonicalMediaName~, ~PlotRotation~,
   ~CenterPlot~, ~StyleSheet~...), which ~-PLOT~ uses.
-- Not there: solids, regions, plot configurations and menus.
+- The named page setups of the drawing are in ~PlotConfigurations~: ~(vla-add setups "A4 upright" :vlax-false)~ makes one for the
+  layouts, ~:vlax-true~ one for the model. A page setup has the plot settings of a layout; ~(vla-copyfrom layout setup)~ gives them
+  to a layout.
+- Not there: solids, regions and menus.
   ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
   and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.
 - *Helper servers.* ~vlax-create-object~ makes the three objects of Windows scripting, on Linux and

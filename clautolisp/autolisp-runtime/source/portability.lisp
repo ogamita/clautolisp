@@ -1436,6 +1436,8 @@ A viewport with a boundary (MVIEW Object and Polygonal, VPCLIP) takes only close
 AutoCAD, open ones too on BricsCAD, whose commands work on the boundary with the viewport.
 Plot settings through ActiveX: AutoCAD refuses the scales 1:5 and 1000:1, a scale of 0, an unknown
 view, CenterPlot for a plot of the layout, and CopyFrom between the model and a layout.
+PlotConfigurations.Add of a name that is taken gives the page setup there is on AutoCAD, and
+a new one in its place on BricsCAD.
 The BricsCAD dialects do as V27, the others as AutoCAD."
  :rationale
  "What is drawn next is in another layout, or a loop over the layouts sees another order."

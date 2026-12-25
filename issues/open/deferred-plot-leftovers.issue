@@ -7,7 +7,8 @@
 #+BRANCH: -
 
 The plot settings of the layouts and the object Plot are there through ActiveX since 2.6.182
-(=clautolisp/cador/source/plot-activex.lisp=, =probes/sunset/probe-plot-activex.lsp= and =-2= to =-4=).
+(=clautolisp/cador/source/plot-activex.lisp=, =probes/sunset/probe-plot-activex.lsp= and =-2= to =-4=); the named page setups
+(=PlotConfigurations=) since 2.6.183 (=probes/sunset/probe-plot-configurations.lsp=).
 -PLOT writes PDF files since 2.6.181 (=clautolisp/cador/source/command-plot.lisp= and =plot-page.lisp=), as measured in the core
 console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsCAD V25 and V27 were only asked for their questions
 (=probe-plot-prompts.lsp=, always with No to the last one).
@@ -25,7 +26,9 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
   an error though they are set; so do ConfigName of a layout without a paper, and CenterPlot of a plot of the layout. Ours gives 4 and
   no error.
 - ActiveX: StyleSheet refuses a table that is not installed; ours looks at the kind only (.ctb or .stb, after PSTYLEMODE).
-- ActiveX, AutoCAD: a new layout has the default plotter of the user and its paper; ours has none.
+- ActiveX, page setups: BricsCAD takes an empty name and one with characters of file names; ours refuses the papers "" and "a/b*c"
+  that it takes. After a second Add of the same name the first object is erased there, and all its properties give errors.
+- ActiveX, AutoCAD: a new layout or page setup has the default plotter of the user and its paper; ours has none.
 - BricsCAD has, without a plotter, six more sizes of paper, in pixels. Its margins have a rounding error in their last digits.
 
 ** Not measured
@@ -39,7 +42,7 @@ console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsC
 - Curved polylines with a linetype; dots only; a linetype that begins with a gap; the line through a text (%%k).
 
 ** Not there
-- PLOT, PAGESETUP, EXPORTPDF, PUBLISH, the plot configurations (page setups) and DisplayPlotPreview of ActiveX; other plotters than those of PDF files.
+- PLOT, PAGESETUP, EXPORTPDF, PUBLISH and DisplayPlotPreview of ActiveX; other plotters than those of PDF files.
 - What the files of plot styles say; screening; transparency; the pictures of images (only their frame); hatches with gradients (one
   colour); shapes and texts in linetypes; the clip of an insert (XCLIP); hidden lines and shades.
 - Several pages, layers and links in the PDF file.

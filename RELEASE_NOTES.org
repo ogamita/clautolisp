@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.182 / alfe 2.6.182 /
-read-autolisp 2.6.182). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.183 / alfe 2.6.183 /
+read-autolisp 2.6.183). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1368,6 +1368,12 @@ refuse and change what depends on them; =GetPaperSize=, =GetPaperMargins=, =GetC
 (=vlax-vla-object->ename=). *Changed*: under the BricsCAD dialects -PLOT uses the margins of its papers, and a size alone (=A4=) is
 the paper without margins; the largest papers exist only upright. *Fixed*: -PLOT kept a wrong number for the scales from 1:8 on
 (group 75 of the layout), which a CAD would have read as the next one.
+
+*2.6.183*: *Page setups through ActiveX*: the collection =PlotConfigurations= of a document adds, finds, lists and deletes the
+named page setups of the drawing; each has the plot settings of a layout, =Name=, =ModelType= and =CopyFrom=, which also takes a
+page setup for a layout and a layout for a page setup. AutoCAD keeps the setups of the model apart from those of the layouts and
+gives back the setup there is for a name that is taken; BricsCAD copies between both kinds and makes a new setup. The dialects
+follow their product.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

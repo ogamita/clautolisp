@@ -7,10 +7,12 @@
 
 ;;; --- The settings in the object LAYOUT -----------------------------------------------------------------------------------------
 
+;;; What the settings belong to, the RECORD of the functions here, is the name of a layout or the object PLOTSETTINGS of a page setup.
+
 (defun %plot-group (host record code)
   "The group CODE of the plot settings, the first part of a LAYOUT."
-  (%layout-entity host record)
-  (%group (%plot-settings (%find-layout host record)) code))
+  (let ((entity (%layout-entity host record)))
+    (%group (ldiff (entity-handle-data entity) (%layout-groups entity)) code)))
 
 (defun %put-plot-groups (host record &rest codes-and-values)
   (let* ((entity (%layout-entity host record)) (data (entity-handle-data entity)) (rest (%layout-groups entity)))
@@ -22,14 +24,22 @@
   (let ((flags (or (%plot-group host record 70) 0)))
     (%put-plot-groups host record 70 (if on (logior flags bit) (logandc2 flags bit)))))
 
-(defun %model-layout-p (record) (string-equal "Model" record))
+(defun %model-layout-p (record)
+  "Whether the settings RECORD are for the model."
+  (if (entity-handle-p record) (logtest 1024 (%group (entity-handle-data record) 70 0)) (string-equal "Model" record)))
+
+(defun %layout-of-settings (host record)
+  "The layout RECORD; for a page setup one that has its settings: the model, or the paper layout that was current last."
+  (cond ((stringp record) (%find-layout host record))
+        ((%model-layout-p record) (%layout "Model" record (layout-block (%find-layout host "Model")) 0))
+        (t (%layout "" record "*Paper_Space" 1))))
 
 (defun %reckon-plot (host record)
   "The scale that fits, and the origin that centres, for the settings that the layout RECORD has now."
   (flet ((size (code) (%num (or (%plot-group host record code) 0))))
     (let ((fits (and (%plot-flag host record 16) (eql 0 (%plot-group host record 75)))) (centred (%plot-flag host record 4)))
       (when (and (or fits centred) (plusp (size 44)) (plusp (size 45)) (/= 5 (or (%plot-group host record 74) 0)))
-        (let* ((plot (%plot-of-layout host (%find-layout host record))) (turned (oddp (or (%plot-group host record 73) 0)))
+        (let* ((plot (%plot-of-layout host (%layout-of-settings host record))) (turned (oddp (or (%plot-group host record 73) 0)))
                (paper (make-paper :width (size 44) :height (size 45) :margins (list (size 40) (size 41)))))
           (setf (plot-paper plot) paper (plot-landscape plot) (%landscape-p paper turned))
           (multiple-value-bind (across up scale box wide tall) (%fitted-plot host plot)
@@ -51,6 +61,10 @@
 (defun %plot-state (host key) (values (gethash key (cador-live-collection-ids host))))
 
 (defun (setf %plot-state) (value host key) (setf (gethash key (cador-live-collection-ids host)) value))
+
+(defun %last-paper-key (record)
+  "The key of the last paper given to RECORD with a plotter."
+  (format nil "PLOT-PAPER:~A" (if (entity-handle-p record) (entity-handle-id record) (string-upcase record))))
 
 ;;; The object LAYOUT itself.
 
@@ -85,7 +99,7 @@
                       (or (%no-plotter-p device) (not (%no-plotter-p before))))
            (let ((first (cond ((%no-plotter-p device) (%named-paper "Letter" 8.5d0 11 t '(6.35d0 6.35d0)))
                               ;; BricsCAD goes back to the last one given with it
-                              ((%bricscad-p) (or (%find-paper (or (%plot-state host "PLOT-PAPER") "") papers) (first papers)))
+                              ((%bricscad-p) (or (%find-paper (or (%plot-state host (%last-paper-key record)) "") papers) (first papers)))
                               (t (%find-paper "ANSI A (11.00 x 8.50 Inches)" papers)))))
              (%take-paper host record (%kept-paper-name first) first)
              (unless (%bricscad-p)
@@ -100,7 +114,7 @@
               (paper (%paper-by-kept-name given (%papers-of-plotter (%com-string (%plot-group host record 2))))))
          (unless paper (%refuse-value name value))
          (%take-paper host record given paper)
-         (unless (%no-plotter-p (%com-string (%plot-group host record 2))) (setf (%plot-state host "PLOT-PAPER") given))
+         (unless (%no-plotter-p (%com-string (%plot-group host record 2))) (setf (%plot-state host (%last-paper-key record)) given))
          (%reckon-plot host record)))
 
 ;;; --- The other properties ---------------------------------------------------------------------------------------------------------
@@ -257,23 +271,31 @@
     (%al-string (if paper (paper-name paper) ""))))
 
 (defparameter *plot-setting-groups*
-  '(2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 147 148 149 70 72 73 74 75 76 77 78)
-  "The groups of the plot settings, without the name of a page setup.")
+  '(1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 147 148 149 70 72 73 74 75 76 77 78)
+  "The groups of the plot settings, beginning with the name of the page setup.")
+
+(defun %settings-of-object (host object)
+  "The plot settings of OBJECT: the name of a layout, the entity of a page setup, or NIL."
+  (cond ((equal "AutoCAD.Layout" (cador-com-object-progid object)) (%table-object-name object))
+        ((eq :plotsettings (cador-com-object-collection-kind object))
+         (or (%resolve-backing-entity host object) (%automation-error "Automation Error. The object was erased.")))))
 
 (defun %copy-plot-settings (host record from)
   "CopyFrom."
   (let ((from (resolve-vla-object host from 'vlax-invoke-method)))
-    (unless (equal "AutoCAD.Layout" (cador-com-object-progid from))
-      (%automation-error "Automation Error. CopyFrom wants a layout."))
-    (let ((other (%table-object-name from)))
+    (let ((other (or (%settings-of-object host from) (%automation-error "Automation Error. CopyFrom wants a layout or a page setup."))))
       (unless (eq (%model-layout-p other) (%model-layout-p record))
-        (%report-layout-divergence "CopyFrom" "the model for a layout, or the other way round" "an error" "the settings are copied")
+        (%report-layout-divergence "CopyFrom" "settings of the model for a layout, or the other way round" "an error" "they are copied")
         (unless (%bricscad-p) (%automation-error "Automation Error. CopyFrom: the settings of the model are not for a layout.")))
       (let* ((entity (%layout-entity host record)) (rest (%layout-groups entity)) (data (entity-handle-data entity))
              (source (%layout-entity host other)) (settings (ldiff (entity-handle-data source) (%layout-groups source))))
         (setf (entity-handle-data entity)
               (append (loop with own = (ldiff data rest)
-                            for (code . value) in (remove-if-not (lambda (pair) (member (car pair) *plot-setting-groups*)) settings)
+                            for (code . given) in (remove-if-not (lambda (pair) (member (car pair) *plot-setting-groups*)) settings)
+                            for value = (if (and (eql code 70) (stringp record))
+                                            ;; a layout stays what it is
+                                            (logior (logandc2 given 1024) (if (%model-layout-p record) 1024 0))
+                                            given)
                             do (setf own (%put-group own code value))
                             finally (return own))
                       rest)))
@@ -307,6 +329,51 @@
      (list "RefreshPlotDeviceInfo" 0 (constantly nil))
      (list "CopyFrom" 1 #'%copy-plot-settings)))
   "(METHOD ARGUMENTS FUNCTION) of the plot settings; the function gets the host, the name of the layout and the arguments.")
+
+;;; --- The page setups -------------------------------------------------------------------------------------------------------------------
+
+(dolist (name '("ConfigName" "CanonicalMediaName" "PaperUnits" "PlotRotation" "PlotType" "ViewToPlot" "StyleSheet" "StandardScale"
+                "UseStandardScale" "CenterPlot" "PlotOrigin" "PlotViewportBorders" "ShowPlotStyles" "PlotHidden" "PlotWithPlotStyles"
+                "ScaleLineweights" "PlotWithLineweights" "PlotViewportsFirst"))
+  ;; as those of a layout
+  (destructuring-bind (get put) (gethash (cons "AutoCAD.Layout" name) *table-properties*)
+    (%register-entity-property name '(:plotsettings)
+                               (lambda (host entity data) (declare (ignore data)) (funcall get host nil entity))
+                               (lambda (host entity data value)
+                                 (declare (ignore data))
+                                 (funcall put host nil entity value)
+                                 (entity-handle-data entity)))))
+
+(define-entity-property "ModelType" (:plotsettings) :get (%model-layout-p entity))
+
+(define-entity-property "Name" (:plotsettings)
+  :get (%al-string (or (%com-string (%group data 1)) ""))
+  :put (let ((new (%string-value value name)))
+         (multiple-value-bind (owner key) (%owning-dictionary host (entity-handle-id entity))
+           (cond ((and owner (string-not-equal key new) (assoc new (%dictionary-entries host owner) :test #'string-equal))
+                  ;; nothing changes, and there is no error
+                  data)
+                 (t (when owner (%rename-dictionary-entry host owner key new))
+                    (%put-group data 1 new))))))
+
+(defun %plot-configurations-add (host object args)
+  "PlotConfigurations.Add(Name [, ModelType])."
+  (let* ((name (%require-com-string-argument args "Add")) (dictionary (%object-handle-of-kind object))
+         (present (cdr (assoc name (%dictionary-entries host dictionary) :test #'string-equal)))
+         (model (if (rest args) (%com-boolean-in (second args) "Add") (%bricscad-p))))
+    (when (and (null (rest args)) (not present))
+      (%report-layout-divergence "Add" "a page setup without its ModelType" "it is for the layouts" "it is for the model"))
+    (when present
+      (%report-layout-divergence "Add" "the name of a page setup there is" "that page setup" "a new one in its place")
+      (when (%bricscad-p) (%erase-dictionary-object host present)))
+    (%add-dictionary-object
+     host dictionary name
+     (append (list (cons 0 "PLOTSETTINGS") (cons 100 "AcDbPlotSettings") (cons 1 name) (cons 2 "none_device") (cons 4 "") (cons 6 ""))
+             (loop for code in '(40 41 42 43 44 45 46 47 48 49 140 141) collect (cons code 0.0d0))
+             (list (cons 142 1.0d0) (cons 143 1.0d0) (cons 70 (if model 1712 688)) (cons 72 (if (and (%metric-drawing-p host) (not (%bricscad-p))) 1 0)) (cons 73 0))
+             ;; the model on AutoCAD: what is displayed, and it fits
+             (if (and model (not (%bricscad-p))) (list (cons 74 0) (cons 7 "") (cons 75 0)) (list (cons 74 5) (cons 7 "") (cons 75 16)))
+             (list (cons 147 1.0d0) (cons 76 0) (cons 77 2) (cons 78 300) (cons 148 0.0d0) (cons 149 0.0d0))))))
 
 ;;; --- The object Plot --------------------------------------------------------------------------------------------------------------------
 
@@ -379,12 +446,12 @@
              (unless (<= least (length args) most) (%automation-error "Automation Error. ~A: wrong number of arguments." name))
              (funcall call host object args))))
     (let ((progid (cador-com-object-progid object)))
-      (cond ((equal progid "AutoCAD.Layout")
+      (cond ((or (equal progid "AutoCAD.Layout") (eq :plotsettings (cador-com-object-collection-kind object)))
              (let ((row (assoc name *layout-methods* :test #'string-equal)))
                (when row
                  (checked (second row) (second row)
                           (lambda (host object args)
-                            (prog1 (apply (third row) host (%table-object-name object) args)
+                            (prog1 (apply (third row) host (%settings-of-object host object) args)
                               (when (member name '("SetCustomScale" "SetWindowToPlot" "CopyFrom") :test #'string-equal)
                                 (clautolisp.drawing:note-drawing-modified (cador-active-drawing host)))))))))
             ((equal progid "AutoCAD.Plot")
