@@ -485,10 +485,11 @@ and the chord point goes in the middle."
          (over (and (%over-line-p host) (not horizontal)))
          (text-angle (if horizontal 0.0d0 reading))
          ;; AutoCAD: beyond the chord when there is no room
-         (beyond (and (not (%bricscad-p)) (<= (- back (- place half)) arrow)))
-         (at (if beyond
-                 (+ radius arrow (m-gap m) (/ (m-width m) 2))
-                 (/ (+ (- place half) back) 2)))
+         (placed (and (or (%bricscad-p) *command-place-p*) (%placed-text)))
+         (beyond (and (not (%bricscad-p)) (not placed) (<= (- back (- place half)) arrow)))
+         (at (cond (beyond (+ radius arrow (m-gap m) (/ (m-width m) 2)))
+                   ((and placed (not (%bricscad-p))) (%dot-product (%v- (%flat placed) center) out))
+                   (t (/ (+ (- place half) back) 2))))
          (opening (%half-opening m (- reading text-angle)))
          (end (%along center back out)))
     (flet ((piece (p q) (if (%bricscad-p) (%line-part p q) (%line-part q p))))
@@ -503,13 +504,11 @@ and the chord point goes in the middle."
                        (list (%arrow-part chord out (%arrowhead host "DIMBLK2") (%direction reading))
                              '(:text)))
         :text text :angle text-angle
-        ;; BricsCAD: the point on the line, and the text over it
-        :place (and (%bricscad-p) (%placed-text))
-        :at (or (if (%bricscad-p)
-                    (let ((placed (%placed-text)))
-                      (and placed (%spatial (%along placed (if over (+ (m-gap m) (/ (m-height m) 2)) 0.0d0)
-                                                    (%left-of (%direction reading))))))
-                    (%placed-text))
+        ;; BricsCAD, and DIMJOGGED: the point on the line, and the text over it
+        :place placed
+        :at (or (and placed (%spatial (%along (%flat placed) (if over (+ (m-gap m) (/ (m-height m) 2)) 0.0d0)
+                                              (%left-of (%direction reading)))))
+                (%placed-text)
                 (%spatial (%along (%along center at out)
                                   (if over (+ (m-gap m) (/ (m-height m) 2)) 0.0d0)
                                   (%left-of (%direction reading))))))
@@ -606,11 +605,9 @@ CENTER."
           (if by-hand
               (values t (<= arrows between))
               (%fitting host (<= room chord) (<= arrows between)
-                        (if (%bricscad-p)
-                            ;; between the arrowheads
-                            (let ((left (- sweep step-1 step-2)))
-                              (and (plusp left) (<= room (* 2 radius (sin (/ (min left pi) 2))))))
-                            (<= (+ room arrows) chord))
+                        ;; between the arrowheads
+                        (let ((left (- sweep step-1 step-2)))
+                          (and (plusp left) (<= room (* 2 radius (sin (/ (min left pi) 2))))))
                         ;; the larger of the two stays
                         (and (<= room arrows) (<= (* 3/2 arrows) (* radius sweep)))))
         (cond
@@ -638,7 +635,11 @@ CENTER."
                     (setf at (%along point (+ arrow gap symbol-room (/ width 2)) right)
                           text-line (%line-part point (%along point arrow right)))))
                (t
-                (setf text-angle (or turn (%angle-of way)) at (%along point (%half-room box (%angle-of way)) way))
+                (setf text-angle (or turn (%angle-of way)) at (%along point
+                                                                    ;; in AutoCAD the symbol is not counted for a command
+                                                                    (%half-room (if (and symbol *command-place-p* (not turn)) m box)
+                                                                                (%angle-of way))
+                                                                    way))
                 (when over-p
                   (setf at (above at text-angle)
                         text-line (%line-part point (%along point (+ width (* 2 gap)) way)))))))))

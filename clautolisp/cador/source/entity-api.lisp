@@ -515,7 +515,11 @@ an object a dictionary owns."
 
 (defparameter *entget-common-codes*
   '(67 410 8 6 62 370 48 60 420 430 440 390 284 347 92 310)
-  "The AcDbEntity groups, in the order the vendors list them.")
+  "The AcDbEntity groups, in the order the vendors list them; AutoCAD lists 62 before 6.")
+
+(defun %entget-common-codes ()
+  ;; probe-dimension-variables-and-mlines.lsp
+  (if (%bricscad-p) *entget-common-codes* (list* 67 410 8 62 6 (nthcdr 5 *entget-common-codes*))))
 
 (defparameter *entget-type-layout*
   ;; TYPE -> ((MARKER CODE...) ...), each code in the order listed; DEFAULTS
@@ -681,7 +685,7 @@ the entity's own class keeps its order."
     (if (null own)
         rest
         (append (list (cons 100 (clautolisp.autolisp-runtime:make-autolisp-string "AcDbEntity")))
-                (loop for code in *entget-common-codes*
+                (loop for code in (%entget-common-codes)
                       append (remove code common :key #'%view-code :test-not #'eql)
                       when (eql code 410)
                         append (and (notany (lambda (pair) (member (%view-code pair) '(67 410)))
@@ -836,7 +840,7 @@ absent. Non-graphical objects and unknown types are left as they are."
                    (marker (name)
                      (cons 100 (clautolisp.autolisp-runtime:make-autolisp-string name))))
             (let* ((common
-                     (loop for code in *entget-common-codes*
+                     (loop for code in (%entget-common-codes)
                            for pair = (or (take code)
                                           (assoc code space-groups))
                            when pair collect pair))
@@ -2300,6 +2304,17 @@ it (BricsCAD V26, 2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.
               else unless (member code seen)
                      collect (progn (push code seen) (cons code (%last-group code pure)))))))
 
+(defun %with-one-content (pure)
+  "PURE, of an MTEXT with several groups 1, with one that has all their strings, as the three products make it
+(2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp)."
+  (flet ((content-p (pair) (and (consp pair) (eql 1 (car pair)) (stringp (cdr pair)))))
+    (if (and (equalp "MTEXT" (%data-type-string pure)) (< 1 (count-if #'content-p pure)))
+        (let ((whole (apply #'concatenate 'string (mapcar #'cdr (remove-if-not #'content-p pure)))) (done nil))
+          (loop for pair in pure
+                if (not (content-p pair)) collect pair
+                else unless done collect (progn (setf done t) (cons 1 whole))))
+        pure)))
+
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
 DATA against the entity-family registry (clautolisp.drawing), add the
@@ -2321,7 +2336,7 @@ and bricscad additionally warn."
   (let* ((pure (%normalise-text-alignment
                 (%normalise-entmade-arc-angles
                  (let ((pure (al-data->pure data operator-name host)))
-                   (if (member operator-name '(entmake entmakex)) (%with-groups-once pure) pure))
+                   (if (member operator-name '(entmake entmakex)) (%with-one-content (%with-groups-once pure)) pure))
                  operator-name)))
          (drawing (cador-active-drawing host))
          (missing-markers (clautolisp.drawing:entity-dxf-missing-markers pure)))

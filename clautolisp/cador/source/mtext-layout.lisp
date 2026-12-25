@@ -129,7 +129,7 @@ text height between its two parts; next to each other with #."
       (declare (ignore left-2))
       (let* ((space (/ height 3)) (both (+ (- high low) (- high-2 low-2))))
         (if (char= mark #\#)
-            (let ((whole (+ width (if (%bricscad-p) (* 0.2924d0 height) space) width-2)))
+            (let ((whole (+ width space width-2)))
               (values whole both (+ whole (- advance-2 right-2))))
             (values (max width width-2) (+ both space)
                     (if (> width width-2)

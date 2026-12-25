@@ -262,7 +262,7 @@ the text, on both of its sides."
                             (list* (cons 40 0.0d0) (cons 50 angle) more))))
                 ((string= type "LARGE_RADIAL_DIMENSION") (list (at 16 at-16) (cons 40 0.0d0)))
                 (t (append (list (cons 70 0) (cons 40 0.0d0) (cons 41 0.0d0) (cons 71 0)
-                                 (at 16 nil) (at 17 nil))
+                                 (at 16 at-16) (at 17 nil))
                            more)))))))
 
 (defun %add-dim-aligned (host owner from to text-point)
@@ -500,6 +500,8 @@ error when they do not meet."
     (destructuring-bind (center a b) points
       (%dimension-groups host look "AcDbArcDimension" (if (%bricscad-p) 40 37) measure
                          :at-10 point :at-13 a :at-14 b :at-15 center :type "ARC_DIMENSION"
+                         ;; AutoCAD's command gives the start here, its method nothing
+                         :at-16 (and *command-place-p* (not (%bricscad-p)) a)
                          :points (list center a b point)
                          :more (and (not (%bricscad-p))
                                     (list (cons 18 (list 0.0d0 0.0d0 0.0d0)) (cons 42 0.0d0)

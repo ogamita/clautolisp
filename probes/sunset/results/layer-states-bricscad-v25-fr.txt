@@ -1,0 +1,290 @@
+product "BricsCAD" "25.0 BricsCAD"
+VL-LAYERSTATES-SAVE SUBR
+VL-LAYERSTATES-RESTORE SUBR
+VL-LAYERSTATES-LIST SUBR
+VL-LAYERSTATES-HAS SUBR
+VL-LAYERSTATES-DELETE SUBR
+VL-LAYERSTATES-RENAME SUBR
+VL-LAYERSTATES-GETPROPERTYMASK SUBR
+VL-LAYERSTATES-SETPROPERTYMASK SUBR
+VL-LAYERSTATES-GETDESCRIPTION SUBR
+VL-LAYERSTATES-SETDESCRIPTION SUBR
+LAYERSTATE-SAVE SUBR
+LAYERSTATE-RESTORE SUBR
+LAYERSTATE-GETNAMES SUBR
+LAYERSTATE-HAS SUBR
+LAYERSTATE-DELETE SUBR
+LAYERSTATE-RENAME SUBR
+LAYERSTATE-GETLAYERS SUBR
+LAYERSTATE-ADDLAYERS nil
+LAYERSTATE-REMOVELAYERS SUBR
+LAYERSTATE-COMPARE nil
+LAYERSTATE-EXPORT SUBR
+LAYERSTATE-IMPORT SUBR
+LAYERSTATE-IMPORTFROMDB SUBR
+LAYERSTATE-GETLASTRESTORED SUBR
+at first layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LB" 0 -3 "Continuous" -3 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+(TABLE ((-1 . "<TABLE>") (0 . "TABLE") (2 . "LAYER") (5 . "2") (100 . "AcDbSymbolTable") (70 . 4)))
+list, none => nil
+save LS1 => T
+("LS1")
+stored LS1
+   (-1 . "<XRECORD>")
+   (0 . "XRECORD")
+   (5 . "9A")
+   (102 . "{ACAD_REACTORS")
+   (330 . "<DICTIONARY>")
+   (102 . "}")
+   (330 . "<DICTIONARY>")
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 2047)
+   (301 . "")
+   (290 . 0)
+   (302 . "0")
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 . "<LTYPE>")
+   (1 . "Color_1")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 9)
+   (62 . 3)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_3")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 14)
+   (62 . 5)
+   (370 . 50)
+   (331 . "<LTYPE>")
+   (1 . "Color_5")
+   (440 . 0)
+mask LS1 => 2047
+description LS1 => ""
+set description => T
+description LS1 => "the first"
+save LS2 33 => T
+stored LS2
+   (-1 . "<XRECORD>")
+   (0 . "XRECORD")
+   (5 . "9B")
+   (102 . "{ACAD_REACTORS")
+   (330 . "<DICTIONARY>")
+   (102 . "}")
+   (330 . "<DICTIONARY>")
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 33)
+   (301 . "")
+   (290 . 0)
+   (302 . "0")
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 . "<LTYPE>")
+   (1 . "Color_1")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 9)
+   (62 . 3)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_3")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 14)
+   (62 . 5)
+   (370 . 50)
+   (331 . "<LTYPE>")
+   (1 . "Color_5")
+   (440 . 0)
+mask LS2 => 33
+save LS3 0 => T
+mask LS3 => 0
+save LS4 nil => T
+mask LS4 => 2047
+save LS5 255 nil => T
+mask LS5 => 255
+save LS1 again => nil
+description LS1 then => "the first"
+list => ("LS1" "LS2" "LS3" "LS4" "LS5")
+has => (T T NIL)
+changed layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 4 6 "Continuous" 9 1 NIL NIL)
+   ("LB" 0 4 "Continuous" -3 1 NIL NIL)
+   ("LC" 0 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+restore LS2 (33) => T
+LS2 restored layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LB" 0 -3 "Continuous" -3 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+restore LS1 => T
+LS1 restored layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LB" 0 -3 "Continuous" -3 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 2 "Continuous" -3 1 NIL NIL)
+restore LS1 nil 1 => ERROR bad argument type <1> ; expected ENTITYNAME at [vl-layerstates-restore]
+LS1 restored, 1 layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LB" 0 -3 "Continuous" -3 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 7 "Continuous" -3 1 NIL NIL)
+restore LS1 nil 2 => ERROR bad argument type <2> ; expected ENTITYNAME at [vl-layerstates-restore]
+LS1 restored, 2 layers
+   ("0" 0 7 "Continuous" -3 1 NIL NIL)
+   ("LA" 0 1 "Continuous" 25 1 NIL NIL)
+   ("LB" 0 -3 "Continuous" -3 1 NIL NIL)
+   ("LC" 5 5 "Continuous" 50 1 NIL NIL)
+   ("LD" 0 7 "Continuous" -3 1 NIL NIL)
+restore NONE => nil
+set mask => T
+mask LS1 => 32
+stored LS1
+   (-1 . "<XRECORD>")
+   (0 . "XRECORD")
+   (5 . "9A")
+   (102 . "{ACAD_REACTORS")
+   (330 . "<DICTIONARY>")
+   (102 . "}")
+   (330 . "<DICTIONARY>")
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 32)
+   (301 . "the first")
+   (290 . 0)
+   (302 . "0")
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 . "<LTYPE>")
+   (1 . "Color_1")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 9)
+   (62 . 3)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_3")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 14)
+   (62 . 5)
+   (370 . 50)
+   (331 . "<LTYPE>")
+   (1 . "Color_5")
+   (440 . 0)
+rename => T
+rename to one there => nil
+rename NONE => nil
+delete => T
+delete NONE => nil
+list => ("LS2" "LS3" "LS4" "LS5")
+getdescription NONE => ERROR bad argument type <2> ; expected ENTITYNAME at [vl-layerstates-restore]
+mask NONE => nil
+set mask NONE => nil
+setdescription NONE => nil
+save, no name => ERROR bad argument type <2> ; expected ENTITYNAME at [vl-layerstates-restore]
+save, a bad name => T
+has 1 => ERROR bad argument type <1> ; expected <STRING> at [vl-layerstates-has]
+? Material
+Material inputs (5 OF 5 ENDED "")
+Material => (("0" 0 7 "Continuous" -3 1 NIL NIL) ("LA" 0 1 "Continuous" 25 1 NIL NIL) ("LB" 0 -3 "Continuous" -3 1 NIL NIL) ("LC" 5 5 "Continuous" 50 1 NIL NIL) ("LD" 0 7 "Continuous" -3 1 NIL NIL))
+((-1 . "<LAYER>") (0 . "LAYER") (5 . "95") (330 . "<TABLE>") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "LA") (70 . 0) (62 . 1) (6 . "Continuous") (290 . 1) (370 . 25) (390 . "<ACDBPLACEHOLDER>") (347 . "<MATERIAL>"))
+? State Save
+State Save inputs (7 OF 8 ENDED "")
+State Save => ("a|b" "LS2" "LS3" "LS4" "LS5" "LS9")
+stored LS9
+   (-1 . "<XRECORD>")
+   (0 . "XRECORD")
+   (5 . "A4")
+   (102 . "{ACAD_REACTORS")
+   (330 . "<DICTIONARY>")
+   (102 . "}")
+   (330 . "<DICTIONARY>")
+   (100 . "AcDbXrecord")
+   (280 . 1)
+   (91 . 2047)
+   (301 . "")
+   (290 . 0)
+   (302 . "0")
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_7")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 1)
+   (370 . 25)
+   (331 . "<LTYPE>")
+   (1 . "Color_1")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 9)
+   (62 . 3)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_3")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 14)
+   (62 . 5)
+   (370 . 50)
+   (331 . "<LTYPE>")
+   (1 . "Color_5")
+   (440 . 0)
+   (330 . "<LAYER>")
+   (90 . 8)
+   (62 . 7)
+   (370 . -3)
+   (331 . "<LTYPE>")
+   (1 . "Color_7")
+   (440 . 0)
+? State Restore
+State Restore inputs (6 OF 6 ENDED "")
+State Restore => (("0" 0 7 "Continuous" -3 1 NIL NIL) ("LA" 0 1 "Continuous" 25 1 NIL NIL) ("LB" 0 -3 "Continuous" -3 1 NIL NIL) ("LC" 5 5 "Continuous" 50 1 NIL NIL) ("LD" 0 7 "Continuous" -3 1 NIL NIL))
+? State Delete
+State Delete inputs (6 OF 6 ENDED "")
+State Delete => ("a|b" "LS2" "LS3" "LS4" "LS5")
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))
