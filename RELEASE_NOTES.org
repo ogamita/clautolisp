@@ -624,6 +624,14 @@ refactors with no user-visible effect do not require an entry.
   between the two corner points, producing one floating viewport per tile. Reuses the measured
   saved-config model and the measured floating-viewport primitive. Part of Phase 3 (2D parity)
   of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting item 4).
+- *Layouts: floating-viewport base flag corrected* (2.5.293). A floating viewport's group-90
+  base flag is now 819296 under every dialect (previously 819808 under AutoCAD / strict). A
+  probe (BricsCAD V26, thalassa, 2026-12-25) showed the old per-vendor split was a GRIDMODE
+  session artifact -- GRIDMODE toggles bit #x200 (819296 <-> 819808), SNAPMODE bit #x100 --
+  and both products return 819296 from a grid-off drawing; cador does not model per-viewport
+  grid / snap display state. The Object / Polygonal non-rectangular flags are now exactly the
+  measured vendor values (AutoCAD 884800, BricsCAD 884832). Observable via =entget= on a
+  layout viewport (deferred-cadgui-viewport-flag-grid-artifact).
 - *Layouts: MVIEW ON / OFF / Lock* (2.5.248). =MVIEW ON= / =OFF= <selection> turn the
   selected floating viewports' model-space display on or off (an off viewport drops out of
   =(vports)=), and =MVIEW Lock ON= / =OFF= <selection> set or clear their display lock. The

@@ -4118,9 +4118,11 @@ on the default layer 0, for the dependent-symbol namespacing test."
   ;; entity in the current layout's paper-space block. Measured AutoCAD 2022 (pfenny) +
   ;; BricsCAD V26 (thalassa), 2026-12-23: both number an MVIEW viewport from 3 (the sheet (1)
   ;; and the auto floating viewport (2) are reserved) with 10 at the corner midpoint and
-  ;; 40/41 the width/height. The status (68), flag (90) and (vports) ORDER diverge; AutoCAD
-  ;; 2022 is normative, so the default (strict) follows it: 68 = the active floating viewport
-  ;; (2), and (vports) lists the floating viewports newest-first (descending): (1)(3)(2).
+  ;; 40/41 the width/height. The status (68) and (vports) ORDER diverge; AutoCAD 2022 is
+  ;; normative, so the default (strict) follows it: 68 = the active floating viewport (2), and
+  ;; (vports) lists the floating viewports newest-first (descending): (1)(3)(2). The base flag
+  ;; (90) is COMMON = 819296 (grid off, both products; GRIDMODE toggles bit #x200, measured
+  ;; 2026-12-25 -- see deferred-cadgui-viewport-flag-grid-artifact).
   (let ((mock (make-cador))
         (drawing nil))
     (setf drawing (clautolisp.cador::cador-active-drawing mock))
@@ -4133,7 +4135,7 @@ on the default layer 0, for the dependent-symbol namespacing test."
         (is (eq :viewport (clautolisp.drawing:entity-handle-kind vp)))
         (is (eql 3 (clautolisp.cador::%entity-group-value vp 69)))     ; floating vp id (both)
         (is (eql 2 (clautolisp.cador::%entity-group-value vp 68)))     ; status = active vp (AutoCAD)
-        (is (eql 819808 (clautolisp.cador::%entity-group-value vp 90))); flags (AutoCAD)
+        (is (eql 819296 (clautolisp.cador::%entity-group-value vp 90))); base flag (grid off, common)
         (is (< (abs (- 100.0d0 (clautolisp.cador::%entity-group-value vp 40))) 1d-6)) ; width
         (is (< (abs (- 60.0d0 (clautolisp.cador::%entity-group-value vp 41))) 1d-6))  ; height
         (let ((center (clautolisp.cador::%entity-group-value vp 10)))
@@ -4158,9 +4160,10 @@ on the default layer 0, for the dependent-symbol namespacing test."
     (clautolisp.autolisp-host:host-command mock '("._model"))
     (clautolisp.autolisp-host:host-command mock '("._mview" "1,1" "2,2"))
     (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0")))))
-  ;; Under a BricsCAD dialect the deviant vendor values apply: status 68 = the viewport's own
-  ;; id, flags 90 = 819296, and (vports) lists the floating viewports ASCENDING: (1)(2)(3)
-  ;; (BricsCAD V26, thalassa 2026-12-23).
+  ;; Under a BricsCAD dialect the deviant vendor value applies to the status: 68 = the
+  ;; viewport's own id, and (vports) lists the floating viewports ASCENDING: (1)(2)(3)
+  ;; (BricsCAD V26, thalassa 2026-12-23). The base flag (90) is the same common grid-off
+  ;; 819296 as under AutoCAD.
   (let ((mock (make-cador))
         (drawing nil)
         (session (clautolisp.autolisp-runtime:evaluation-context-session
@@ -4176,7 +4179,7 @@ on the default layer 0, for the dependent-symbol namespacing test."
            (let ((vp (first (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))
              (is (eql 3 (clautolisp.cador::%entity-group-value vp 69)))      ; id (both)
              (is (eql 3 (clautolisp.cador::%entity-group-value vp 68)))      ; status = id (BricsCAD)
-             (is (eql 819296 (clautolisp.cador::%entity-group-value vp 90))))  ; flags (BricsCAD)
+             (is (eql 819296 (clautolisp.cador::%entity-group-value vp 90))))  ; base flag (grid off, common)
            (let ((vports (clautolisp.autolisp-host:host-viewports mock)))
              (is (= 3 (length vports)))
              (is (eql 1 (first (first vports))))
@@ -4297,9 +4300,8 @@ on the default layer 0, for the dependent-symbol namespacing test."
   ;; gives a viewport 10=(14,8) 40=41=6 (centre +/- radius = the circle's bounding box), the
   ;; standard DXF non-rectangular-clip bit #x10000 set in group 90, group 340 -> the circle,
   ;; and the circle kept. The non-rect divergence: AutoCAD CLEARS the UCS-icon bit #x20
-  ;; (rect 819296 -> 884800), BricsCAD KEEPS it (819296 -> 884832). The rest of group 90 is
-  ;; session display state (grid #x200 etc.), so the exact integer is not asserted on the
-  ;; AutoCAD path (see deferred-cadgui-viewport-flag-grid-artifact).
+  ;; (rect 819296 -> 884800), BricsCAD KEEPS it (819296 -> 884832). Both base off the common
+  ;; grid-off flag 819296, so the non-rect flag is deterministic and asserted exactly.
   (labels ((paper-of (mock kind)
              (let ((blk (clautolisp.cador::%current-paper-space-block mock)))
                (loop for h in (clautolisp.cador::%block-entity-handles mock blk)
@@ -4325,6 +4327,7 @@ on the default layer 0, for the dependent-symbol namespacing test."
           (is (not (null vp)))
           (is (logtest (g vp 90) #x10000))          ; non-rectangular clip bit set
           (is (not (logtest (g vp 90) #x20)))       ; AutoCAD clears the UCS-icon bit
+          (is (eql 884800 (g vp 90)))               ; 819296 | #x10000 & ~#x20 (AutoCAD measured)
           (is (equal ch (g vp 340)))                ; 340 hard-pointer -> the boundary
           (let ((c (g vp 10)))                      ; viewport spans the circle's bbox
             (is (< (abs (- 14.0d0 (first c))) 1d-6))

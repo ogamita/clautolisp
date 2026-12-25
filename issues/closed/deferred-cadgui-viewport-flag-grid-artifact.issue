@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: MVIEW viewport group-90 base flag: the 819808 vs 819296 "vendor divergence" is likely a GRIDMODE artifact
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: cadgui-3-2d-parity
-#+BRANCH: (unscheduled)
+#+BRANCH: qt6-gui
 #+DATE: 2026-12-25
 #+PARENT: deferred-cadgui-layouts-plotting
 
@@ -58,3 +58,28 @@ story, so it is its own change.
 - clautolisp/cador/source/command-layout.lisp (=%mview-create-viewport=, the flag let-binding).
 - clautolisp/cador/tests/command-tests.lisp (command-mview-creates-a-floating-viewport-entity).
 - Parent: [[deferred-cadgui-layouts-plotting]]; [[cadgui-release-3.0-epic]].
+
+* Resolved (clautolisp 2.5.293, 2026-12-25)
+
+CONFIRMED and fixed. A GRIDMODE on/off probe on BricsCAD V26 (thalassa, 2026-12-25) gave,
+for a fresh floating viewport:
+
+    BASE-90 819296   GRID1-90 819808   GRID0-90 819296   SNAP1-90 819552   SNAP0-90 819296
+
+So =819808 - 819296 = 512 = #x200= is exactly the GRID bit (and =#x100= is the SNAP bit):
+GRIDMODE toggles #x200, SNAPMODE toggles #x100. Combined with the cross-vendor grid-off
+reading on 2026-12-25 (BOTH AutoCAD 2022 and BricsCAD V26 returned 819296 from a grid-off
+drawing), the earlier "AutoCAD 819808 / BricsCAD 819296" divergence is proven to be a GRIDMODE
+session artifact: the 2026-12-23 AutoCAD capture had the grid on, the BricsCAD capture had it
+off. Both products use the same base flag 819296 (grid off), and the grid bit is a standard
+DXF VIEWPORT bit.
+
+Fix: =%mview-create-viewport= now uses base flag 90 = 819296 under every dialect (the status
+group 68 keeps its real per-vendor split). cador does not model per-viewport grid / snap
+display state, so a fresh viewport reports the grid-off 819296. Bonus: the Object / Polygonal
+non-rectangular flags are now exactly the measured vendor values -- AutoCAD 884800
+(819296 | #x10000 & ~#x20), BricsCAD 884832 (819296 | #x10000) -- so those tests assert the
+exact integers again. Tests command-mview-creates-a-floating-viewport-entity (AutoCAD rect
+819808 -> 819296) and command-mview-object-makes-a-non-rectangular-viewport (AutoCAD exact
+884800) updated; the spec Vendor Divergence section + MVIEW note + RELEASE_NOTES corrected
+(spec document version 0.14.63).

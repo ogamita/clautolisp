@@ -316,11 +316,11 @@ paper-space block). A no-op on the Model tab, as in the vendors."
 ;;;; (pfenny accoreconsole) and BricsCAD V26 (thalassa), 2026-12-23. MVIEW 10,10 110,70 on a
 ;;;; fresh layout produces viewport 69=3 with 10=(60 40) (corner midpoint), 40=100 41=60
 ;;;; (width/height) on BOTH, and (vports) gains (3 (10 10) (110 70)) -- each entry
-;;;; (id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2)). Two groups DIVERGE and AutoCAD 2022 (the normative
-;;;; template) is adopted: 68 = the layout's active floating viewport, 2 (BricsCAD: own id);
-;;;; 90 = 819808 (BricsCAD: 819296); see %mview-create-viewport. The (vports) ORDER also
-;;;; diverges and is handled in viewports.lisp. The other MVIEW options (ON / OFF, Fit,
-;;;; Object, Polygonal, Restore, Lock, Shadeplot, LAyer) remain deferred.
+;;;; (id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2)). The STATUS group (68) DIVERGES and AutoCAD 2022 (the
+;;;; normative template) is adopted: 68 = the layout's active floating viewport, 2 (BricsCAD:
+;;;; own id). The base flag (90) is COMMON = 819296 (grid off, both products); see
+;;;; %mview-create-viewport. The (vports) ORDER also diverges and is handled in viewports.lisp.
+;;;; The remaining MVIEW options (Fit, LAyer) remain deferred.
 ;;;;
 ;;;; MVIEW 2 / 3 / 4 tile a given region into that many viewports (%mview-create-tiled /
 ;;;; %mview-arrangement / %mview-piece), with the optional arrangement keyword for 2
@@ -340,27 +340,31 @@ group 340 hard-pointer to the clip-boundary entity is emitted, and -- measured o
 non-rectangular viewport while BricsCAD V26 (thalassa, same day) keeps it. #x10000 is the
 standard DXF VIEWPORT non-rectangular-clipping flag; both vendors set it (BricsCAD rect
 819296 -> 884832, delta #x10000; AutoCAD rect 819296 -> 884800, delta #x10000 with #x20
-cleared). The remaining low bits of group 90 are session display state (snap / GRID #x200 /
-UCS-icon) rather than a structural constant, so callers assert the clip bit, not the exact
-integer (see deferred-cadgui-viewport-flag-grid-artifact)."
+cleared). A fresh cador viewport reports the grid-off base 819296 (cador does not model
+per-viewport grid / snap display state), so these flags are deterministic: rectangular 819296,
+Object / Polygonal 884800 (AutoCAD) or 884832 (BricsCAD)."
   (let* ((x1 (float (first p1) 1.0d0)) (y1 (float (second p1) 1.0d0))
          (x2 (float (first p2) 1.0d0)) (y2 (float (second p2) 1.0d0))
          (cx (/ (+ x1 x2) 2.0d0)) (cy (/ (+ y1 y2) 2.0d0))
          (w (abs (- x2 x1))) (h (abs (- y2 y1)))
          ;; Numbering from 3 (sheet 1, auto floating 2 reserved) is COMMON to both
          ;; vendors -- measured AutoCAD 2022 (pfenny accoreconsole) + BricsCAD V26
-         ;; (thalassa), 2026-12-23. The status (68) and flag (90) groups DIVERGE:
-         ;; AutoCAD keeps 68 = the layout's active floating viewport (2) and 90 = 819808;
-         ;; BricsCAD sets 68 = the viewport's own id and 90 = 819296. AutoCAD 2022 is the
-         ;; normative template, so clautolisp / strict follow it; the BricsCAD dialect
-         ;; reproduces BricsCAD's values. (%viewport-product folds the dialect to a vendor.)
+         ;; (thalassa), 2026-12-23. The STATUS group (68) DIVERGES: AutoCAD keeps 68 = the
+         ;; layout's active floating viewport (2); BricsCAD sets 68 = the viewport's own id.
+         ;; AutoCAD 2022 is the normative template (clautolisp / strict follow it); the
+         ;; BricsCAD dialect reproduces BricsCAD's value. (%viewport-product folds the dialect
+         ;; to a vendor.) The base flag (90) is COMMON = 819296 (both products, grid off --
+         ;; measured 2026-12-25): the earlier per-vendor split (AutoCAD 819808 / BricsCAD
+         ;; 819296) was a GRIDMODE session artifact -- a probe (thalassa, 2026-12-25) showed
+         ;; GRIDMODE toggles bit #x200 (819296 <-> 819808) and SNAPMODE bit #x100, so 819808
+         ;; was simply 819296 measured with the grid on. cador does not model per-viewport
+         ;; grid / snap display state, so a fresh viewport reports the grid-off 819296.
          (bricscad-p (eq (%viewport-product) :bricscad))
          (id (cador-next-floating-viewport-id host))
          (status (if bricscad-p id 2))
-         (flags (let ((f (logior (if bricscad-p 819296 819808)
-                                 (if boundary-handle #x10000 0))))
+         (flags (let ((f (logior 819296 (if boundary-handle #x10000 0))))
                   ;; AutoCAD clears the UCS-icon bit #x20 for a non-rectangular viewport
-                  ;; (measured 2026-12-25); BricsCAD keeps it.
+                  ;; (measured 2026-12-25: 819296 -> 884800); BricsCAD keeps it (-> 884832).
                   (if (and boundary-handle (not bricscad-p)) (logandc2 f #x20) f))))
     (setf (cador-next-floating-viewport-id host) (1+ id))
     (nth-value 1
