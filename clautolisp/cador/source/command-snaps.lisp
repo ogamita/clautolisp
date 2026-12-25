@@ -20,7 +20,7 @@
 (defparameter *commands-without-snaps*
   '("UNDO" "OSNAP" "-OSNAP" "-VIEW" "VIEW" "JUSTIFYTEXT" "SETVAR" "-LAYER" "LAYER" "LAYERSTATE" "-STYLE" "STYLE" "-LINETYPE"
     "LINETYPE" "-GROUP" "GROUP" "-PURGE" "PURGE" "-RENAME" "RENAME" "-DIMSTYLE" "DIMSTYLE" "-UNITS" "UNITS" "-COLOR" "COLOR"
-    "-OVERKILL" "-ATTEDIT" "-ATTEXT" "ATTEXT" "-SCALELISTEDIT" "-LAYOUT" "LAYOUT" "-PLOT" "SAVEAS" "DXFOUT" "SCRIPT")
+    "-OVERKILL" "-ATTEDIT" "-ATTEXT" "ATTEXT" "-SCALELISTEDIT" "-LAYOUT" "LAYOUT" "-PLOT" "SAVEAS" "DXFOUT" "DXFIN" "SCRIPT")
   "The commands that ask for no point, or in which such a word is an option or a name.")
 
 (defun %english-snap-p (token)

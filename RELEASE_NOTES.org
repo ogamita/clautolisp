@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.177 / alfe 2.6.177 /
-read-autolisp 2.6.177). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.178 / alfe 2.6.178 /
+read-autolisp 2.6.178). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1325,6 +1325,17 @@ PROMPTOPTIONTRANSLATEKEYWORDS 0 gives the English words back.
 
 In every language the beginning of an option is enough without the _ too: =CO= for Color. CHPROP takes the names of colours,
 and a value that it refuses (a linetype that is nowhere, Default for a lineweight on BricsCAD) no longer goes into the object.
+
+*2.6.178*: *the command DXFIN*: =(command "_.DXFIN" file)= brings what is in a DXF file into the drawing, with its layers,
+styles and blocks. One that the drawing has already stays as it is, and so do the system variables; the type .dxf may be left
+out. BricsCAD makes light polylines of the old ones, unless PLINETYPE is 0; AutoCAD keeps them.
+
+*Old DXF files are read whole*: the vertices of a polyline and the attributes of an insert whose file names no owner, as those
+of release 12 do, belong to it now (they were objects on their own, and the polyline had no points), and a layer that objects
+are on but that the file does not list is made.
+
+CONVERTPOLY keeps the names and handles of the polylines, their places in the drawing, their colours and widths, and its
+Light makes something. Under the BricsCAD dialects it takes also those with a curve and those in space, if they are in a plane.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

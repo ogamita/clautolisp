@@ -221,3 +221,7 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   frozen in it; the entries of a viewport that is erased stay (BricsCAD drops them);
 - the Z of VIEWCTR in a UCS that is moved is 0 on AutoCAD; here it is that of the UCS, as on BricsCAD;
 - the options Paper and Match object of SCALETEXT are not measured, nor Settings of LAYISO.
+- DXFIN and CONVERTPOLY are done in 2.6.178 (=probes/sunset/probe-dxfin.lsp=, =-2=, =probe-convertpoly.lsp=, =-2=: AutoCAD
+  2022, BricsCAD V25 and V27). Not done: ENTGET shows the widths (40, 41) and other groups with their usual values where an
+  old DXF file leaves them out of a POLYLINE or a VERTEX; here they are missing. DXFIN of a file that is not there says so
+  and does nothing; the linetypes and styles that objects use and that the file does not list are not made (not measured).

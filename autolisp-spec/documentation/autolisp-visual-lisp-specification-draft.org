@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.69
+#+VERSION: 0.14.70
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -132223,24 +132223,24 @@ None.
 (Select a DXF file to import in the Load DXF file dialog box)
 
 *** Description
-Launches a file dialog that enables users to select and import a DXF file into their current drawing project.
+Imports the contents of a DXF file into the current drawing: its objects, with all its layers, styles and blocks; what the drawing has already of the same name stays, and so do the system variables. The product asks for the file in a dialog; a program gives its name (measured in AutoCAD 2022, BricsCAD V25 and V27, 2026-12-25). BricsCAD makes light polylines of the old 2D ones.
 
 *** Category
 file
 
 *** Availability
-- AutoCAD: not documented.
-- BricsCAD V25: documented.
+- AutoCAD, all versions: documented.
+- BricsCAD, all versions: documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "CHARGDXF" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "CHARGDXF" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "CHARGDXF" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
-BricsCAD V25; AutoCAD: undocumented, but present (measured on 2022).
+AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -132272,15 +132272,15 @@ Saves the current drawing as a DXF file with customizable export settings. It pr
 file
 
 *** Availability
-- AutoCAD: not documented.
-- BricsCAD V25: documented.
+- AutoCAD, all versions: documented.
+- BricsCAD, all versions: documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SAUVEDXF" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SAUVEDXF" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "SAUVEDXF" (measured 2026-12-18).
 - clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
-BricsCAD V25; AutoCAD: undocumented, but present (measured on 2022).
+AutoCAD all; BricsCAD all.
 
 *** clautolisp
 Implemented in the cador host (executed against the drawing model).

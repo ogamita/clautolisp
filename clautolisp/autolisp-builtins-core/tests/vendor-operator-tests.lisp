@@ -6206,6 +6206,50 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
         do (is (equalp expected (%print-in-locale locale dialect (concatenate 'string +option-words-prelude+ source)))
                "~A ~A ~A" locale dialect source)))
 
+(test the-entities-of-a-dxf-file-come-into-the-drawing
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-dxfin.lsp and -2.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(nil 3 (\"LINE\" \"INSERT\" \"POLYLINE\" \"VERTEX\" \"VERTEX\" \"VERTEX\" \"SEQEND\") (1 4 7) \"Continuous\" BLOCK T T 3.0 (104.0 0.0 0.0) nil 3 0)")
+                                          (:bricscad-v27 "(NIL 3 (\"LINE\" \"INSERT\" \"LWPOLYLINE\") (1 4 7) \"Continuous\" BLOCK T T 3.0 (104.0 0.0 0.0) NIL 3 0)")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"CMDECHO\" 0) (setvar \"CLAYER\" \"0\")
+  (setq f (vl-filename-mktemp \"dxfin\" nil \".dxf\") o (open f \"w\"))
+  (foreach l '(\"0\" \"SECTION\" \"2\" \"HEADER\" \"9\" \"$LTSCALE\" \"40\" \"7.0\" \"0\" \"ENDSEC\" \"0\" \"SECTION\" \"2\" \"TABLES\"
+    \"0\" \"TABLE\" \"2\" \"LAYER\" \"70\" \"2\" \"0\" \"LAYER\" \"2\" \"DXA\" \"70\" \"0\" \"62\" \"3\" \"6\" \"CONTINUOUS\" \"0\" \"LAYER\" \"2\" \"DXB\" \"70\" \"0\" \"62\" \"4\" \"6\" \"CONTINUOUS\" \"0\" \"ENDTAB\" \"0\" \"ENDSEC\"
+    \"0\" \"SECTION\" \"2\" \"BLOCKS\" \"0\" \"BLOCK\" \"8\" \"0\" \"2\" \"DXBL\" \"70\" \"0\" \"10\" \"0.0\" \"20\" \"0.0\" \"30\" \"0.0\" \"3\" \"DXBL\"
+    \"0\" \"CIRCLE\" \"8\" \"0\" \"10\" \"0.0\" \"20\" \"0.0\" \"30\" \"0.0\" \"40\" \"2.0\" \"0\" \"ENDBLK\" \"8\" \"0\" \"0\" \"ENDSEC\"
+    \"0\" \"SECTION\" \"2\" \"ENTITIES\" \"0\" \"LINE\" \"8\" \"DXNONE\" \"10\" \"101.0\" \"20\" \"2.0\" \"30\" \"0.0\" \"11\" \"105.0\" \"21\" \"2.0\" \"31\" \"0.0\"
+    \"0\" \"INSERT\" \"8\" \"DXB\" \"2\" \"DXBL\" \"10\" \"120.0\" \"20\" \"0.0\" \"30\" \"0.0\"
+    \"0\" \"POLYLINE\" \"8\" \"DXA\" \"66\" \"1\" \"10\" \"0.0\" \"20\" \"0.0\" \"30\" \"0.0\" \"70\" \"1\" \"0\" \"VERTEX\" \"8\" \"DXA\" \"10\" \"100.0\" \"20\" \"0.0\" \"30\" \"0.0\"
+    \"0\" \"VERTEX\" \"8\" \"DXA\" \"10\" \"104.0\" \"20\" \"0.0\" \"30\" \"0.0\" \"42\" \"1.0\" \"0\" \"VERTEX\" \"8\" \"DXA\" \"10\" \"104.0\" \"20\" \"3.0\" \"30\" \"0.0\" \"0\" \"SEQEND\" \"8\" \"DXA\" \"0\" \"ENDSEC\" \"0\" \"EOF\")
+   (write-line l o))
+  (close o)
+  (entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"DXA\") (70 . 0) (62 . 1) (6 . \"Continuous\")))
+  (defun n (/ s) (if (setq s (ssget \"_X\" '((8 . \"DX*\")))) (sslength s) 0))
+  (defun kinds (/ e r) (setq e m) (while (setq e (entnext e)) (setq r (cons (cdr (assoc 0 (entget e))) r))) (reverse r))
+  (entmake '((0 . \"POINT\") (10 200.0 0.0 0.0))) (setq m (entlast) ls (getvar \"LTSCALE\") name (getvar \"DWGNAME\"))
+  (command \"_.DXFIN\" (substr f 1 (- (strlen f) 4)))
+  (setq p (ssname (ssget \"_X\" '((0 . \"*POLYLINE\") (8 . \"DXA\"))) 0) r (list (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (n) (kinds)
+    (mapcar (function (lambda (x) (cdr (assoc 62 (tblsearch \"LAYER\" x))))) '(\"DXA\" \"DXB\" \"DXNONE\")) (cdr (assoc 6 (tblsearch \"LAYER\" \"DXNONE\")))
+    (if (tblsearch \"BLOCK\" \"DXBL\") 'BLOCK) (equal ls (getvar \"LTSCALE\")) (equal name (getvar \"DWGNAME\"))
+    (vlax-curve-getendparam p) (vlax-curve-getpointatparam p 1.0)))
+  (command \"_.DXFIN\" \"/no/such/file.dxf\") (setq r (append r (list (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (n))))
+  (command \"_.UNDO\" 2) (setq r (append r (list (n)))) (vl-file-delete f) r)")))))
+
+(test convertpoly-keeps-the-names-of-the-polylines
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-convertpoly.lsp and -2.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"POLYLINE\" 5 (0.0 0.0 1.0) 1) \"VERTEX\" (\"POLYLINE\" 3 (0.0 0.0 1.0) 1) (\"LWPOLYLINE\" 5 (0.0 0.0 1.0) 3) (\"LWPOLYLINE\" 3 (0.0 0.0 1.0) 3) (\"POLYLINE\" 3 (0.0 0.0 1.0) 1) (\"POLYLINE\" 3 (0.0 0.0 1.0) 1) (\"POLYLINE\" 3 (0.0 0.0 1.0) 1) T 2.0 nil)")
+                                          (:bricscad-v27 "((\"POLYLINE\" 5 (0.0 0.0 1.0) 1) \"VERTEX\" (\"POLYLINE\" 3 (0.0 0.0 1.0) 1) (\"LWPOLYLINE\" 5 (0.0 0.0 1.0) 3) (\"LWPOLYLINE\" 3 (0.0 0.0 1.0) 3) (\"LWPOLYLINE\" 3 (0.0 0.0 1.0) 3) (\"LWPOLYLINE\" 3 (0.0 -0.814 0.581) 3) (\"POLYLINE\" 3 (0.0 0.0 1.0) 1) T 2.0 NIL)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0)
+  (defun old (flags curve pts) (entmake (list '(0 . \"POLYLINE\") '(8 . \"0\") '(62 . 3) '(66 . 1) '(10 0.0 0.0 0.0) (cons 70 flags) (cons 75 curve)))
+   (foreach x pts (entmake (list '(0 . \"VERTEX\") '(8 . \"0\") (cons 10 x) (cons 70 (if (= 8 (logand 8 flags)) 32 0))))) (entmake '((0 . \"SEQEND\") (8 . \"0\"))) (entlast))
+  (defun rd (x) (cond ((= (type x) 'REAL) (/ (fix (+ (* 1000.0 x) (if (< x 0) -0.5 0.5))) 1000.0)) ((and (listp x) x (listp (cdr x))) (mapcar 'rd x)) ((listp x) (if x (cons (car x) (rd (cdr x))))) (t x)))
+  (defun sh (e) (list (cdr (assoc 0 (entget e))) (cdr (assoc 62 (entget e))) (rd (cdr (assoc 210 (entget e)))) (length (vl-remove-if-not (function (lambda (g) (= 10 (car g)))) (entget e)))))
+  (entmake '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (8 . \"0\") (62 . 5) (100 . \"AcDbPolyline\") (90 . 3) (70 . 1) (38 . 2.0) (10 100.0 0.0) (10 110.0 0.0) (42 . 0.5) (10 110.0 5.0)))
+  (setq a (entlast) b (old 0 0 '((100.0 20.0 0.0) (110.0 20.0 0.0) (110.0 25.0 0.0))) c (old 8 0 '((100.0 30.0 1.0) (110.0 30.0 1.0) (110.0 35.0 1.0)))
+        d (old 8 0 '((100.0 40.0 0.0) (110.0 40.0 0.0) (110.0 45.0 7.0))) k (old 8 0 '((100.0 50.0 0.0) (110.0 50.0 0.0) (110.0 55.0 5.0) (100.0 55.0 9.0))) last (entlast))
+  (command \"_.CONVERTPOLY\" \"_H\" a b \"\") (setq r (list (sh a) (cdr (assoc 0 (entget (entnext a)))) (sh b)))
+  (command \"_.CONVERTPOLY\" \"_L\" a b c d k \"\")
+  (append r (mapcar 'sh (list a b c d k)) (list (equal last (entlast)) (cdr (assoc 38 (entget a))) (/= 0 (logand 3 (getvar \"CMDACTIVE\"))))))")))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

@@ -11494,11 +11494,11 @@
  :synopsis "Opens the Load DXF file dialog box."
  :options NIL
  :arguments ("Select a DXF file to import in the Load DXF file dialog box")
- :description "Launches a file dialog that enables users to select and import a DXF file into their current drawing project."
- :availability :BRICSCAD-ONLY
+ :description "Imports the contents of a DXF file into the current drawing: its objects, with all its layers, styles and blocks; what the drawing has already of the same name stays, and so do the system variables. The product asks for the file in a dialog; a program gives its name (measured in AutoCAD 2022, BricsCAD V25 and V27, 2026-12-25). BricsCAD makes light polylines of the old 2D ones."
+ :availability :BOTH
  :tier :PACKAGE-SPECIFIC
- :autocad-versions NIL
- :bricscad-versions "V25"
+ :autocad-versions "all"
+ :bricscad-versions "all"
  :source-autocad NIL
  :source-bricscad "https://help.bricsys.com/document/_commandreference--CMD_dxfin/V25/EN_US")
 
@@ -11511,10 +11511,10 @@
  :arguments ("Specify the DXF file name in the Select DXF file dialog box"
              "Set decimal places of accuracy (0-16), entities, binary and version options")
  :description "Saves the current drawing as a DXF file with customizable export settings. It provides options for controlling decimal precision, selecting specific entities, choosing file format, and specifying DXF version compatibility."
- :availability :BRICSCAD-ONLY
+ :availability :BOTH
  :tier :PACKAGE-SPECIFIC
- :autocad-versions NIL
- :bricscad-versions "V25"
+ :autocad-versions "all"
+ :bricscad-versions "all"
  :source-autocad NIL
  :source-bricscad "https://help.bricsys.com/document/_commandreference--CMD_dxfout/V25/EN_US")
 

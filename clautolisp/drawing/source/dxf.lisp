@@ -1611,12 +1611,45 @@ U+FFFD for a bad byte where SBCL's signals."
     (with-open-file (s source :external-format external-format)
       (dxf-read-drawing-from-stream s))))
 
+(defun %dxf-complete-parts (drawing)
+  "Give the vertices and attributes of DRAWING, and the SEQEND after them, the POLYLINE or INSERT they follow as their
+owner, group 330, where the file names none, as those of release 12 do."
+  (let ((head nil))
+    (do-entities (entity drawing)
+      (let* ((data (entity-handle-data entity)) (type (cdr (assoc 0 data))) (owner (cdr (assoc 330 data))))
+        (cond ((member type '("POLYLINE" "INSERT") :test #'equalp) (setf head entity))
+              ((not (member type '("VERTEX" "ATTRIB" "SEQEND") :test #'equalp))
+               (when (graphical-entity-p entity) (setf head nil)))
+              ((and head (not (and (stringp owner) (find-entity drawing owner))))
+               (let* ((data (remove 330 data :key #'car :test #'eql))
+                      (at (or (position-if-not (lambda (pair) (member (car pair) '(-1 0 5))) data) (length data))))
+                 (setf (entity-handle-data entity)
+                       (append (subseq data 0 at) (list (cons 330 (entity-handle-id head))) (subseq data at))))))
+        (when (equalp type "SEQEND") (setf head nil))))))
+
+(defun %dxf-complete-layers (drawing)
+  "Make the layers that entities of DRAWING are on and that its table lacks: white, Continuous. Every drawing has 0 anyway."
+  (do-entities (entity drawing)
+    (let ((name (cdr (assoc 8 (entity-handle-data entity)))))
+      (when (and (stringp name) (not (member name '("" "0") :test #'string=))
+                 (not (find-table-record drawing :layer name)))
+        (add-table-record drawing
+                          (make-symbol-table-record
+                           :kind :layer :name name
+                           :data (list (cons 0 "LAYER") (cons 2 name) (cons 70 0) (cons 62 7) (cons 6 "Continuous"))))))))
+
 (defun dxf-read-drawing (source)
   "Read SOURCE as DXF, auto-detecting ASCII vs binary by its sentinel.
 Sets DRAWING-FORMAT precisely (READ-DRAWING leaves it as set). An ASCII
 DXF of AC1021 or later is read as UTF-8 (as ISO-8859-1 if it is not
 valid UTF-8), an earlier one as ISO-8859-1 with its \\U+XXXX escapes
-decoded."
+decoded. What a short or old file leaves out is completed."
+  (let ((drawing (%dxf-read-file source)))
+    (%dxf-complete-parts drawing)
+    (%dxf-complete-layers drawing)
+    drawing))
+
+(defun %dxf-read-file (source)
   (if (dxf-binary-file-p source)
       (let ((drawing (with-open-file (s source :element-type '(unsigned-byte 8))
                        (dxf-read-binary-drawing-from-stream s))))
