@@ -834,7 +834,8 @@ a mesh."
   "The MTEXT DATA with its extents, 42 and 43, when they are known here."
   (multiple-value-bind (width height)
       (%mtext-extents (or (%com-string (%group data 1)) "") (%num (%group data 40 1.0d0))
-                      (%num (%group data 41 0.0d0)))
+                      (%num (%group data 41 0.0d0))
+                      :exact (eql 2 (%group data 73 1)) :factor (%num (%group data 44 1.0d0)))
     (if width (%put-groups data 42 width 43 height) data)))
 
 (defmacro define-mtext-property (name &key get put)

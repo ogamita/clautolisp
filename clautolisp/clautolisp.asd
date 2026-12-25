@@ -328,6 +328,7 @@
    (:file "cador/source/explode-hatch")
    (:file "cador/source/command-meshes")
    (:file "cador/source/command-hide-export")
+   (:file "cador/source/command-text-cloud")
    (:file "cador/source/area-around")
    (:file "cador/source/subentities")
    (:file "cador/source/selection-methods")

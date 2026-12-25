@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.143 / alfe 2.6.143 /
-read-autolisp 2.6.143). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.144 / alfe 2.6.144 /
+read-autolisp 2.6.144). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1091,6 +1091,11 @@ list of ENTMOD now replaces the one before it for hatches and polylines too.
 ISOLATEOBJECTS, UNISOLATEOBJECTS, ATTDISP and DXFOUT, which leaves the drawing its name and DBMOD; -LWEIGHT with the AutoCAD
 dialects. LIST, DBLIST and TIME take their input, and write nothing yet. Measured on BricsCAD V26; the AutoCAD dialects do
 the same until it is measured there, but for TABSURF, whose direction goes from the end that is picked, as documented.
+
+*2.6.144*: new commands: TXT2MTXT, REVCLOUD, COPYTOLAYER and -COPYTOLAYER. The arcs of a cloud between two different lengths
+are the same each time, where the products choose at random; for the AutoCAD dialects Arc length takes one length. ENTMAKE of
+a LINE, CIRCLE, ARC, POINT, TEXT or MTEXT with a group given twice keeps the value given last, where the entity had both. The
+height in group 43 of an MTEXT follows its line spacing, and the heights of its texts, as BricsCAD V26 gives it.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

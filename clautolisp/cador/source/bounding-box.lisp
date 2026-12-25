@@ -134,7 +134,8 @@ the height, is left around it."
     (multiple-value-bind (width tall)
         (%mtext-extents (format nil "~{~A~}" (mapcar #'%com-string (append (%entity-groups entity 3)
                                                                            (%entity-groups entity 1))))
-                        height given)
+                        height given
+                        :exact (eql 2 (%entity-group-value entity 73)) :factor (%text-number entity 44 1.0d0))
       (let* ((width (if (and (plusp given) (not as-ink)) given (or width 0.0d0)))
              (gap (* margin height))
              (tall (if (and tall (plusp tall)) tall height))

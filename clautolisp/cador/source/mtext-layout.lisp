@@ -8,7 +8,9 @@
 
 (in-package #:clautolisp.cador)
 
-(defparameter *mtext-line-step* 5/3 "From a line to the next one, for a text height of 1.")
+(defun %mtext-line-step (size height)
+  "From a line whose text is SIZE high to the next one, in an MTEXT of the text height HEIGHT: 5/3 when they are the same."
+  (+ (* 4/3 size) (* 1/3 height)))
 
 (defparameter *percent-codes* '((#\c . 8709) (#\d . 176) (#\p . 177))
   "The letter after %% -> the code of the character it stands for.")
@@ -171,19 +173,25 @@ UNKNOWN-MTEXT-CODE for a long line of several runs."
                 while to)
           (loop for part in (reverse (cons line lines)) collect (list (list* run-height part (and look (list* nil nil look)))))))))
 
-(defun %mtext-extents (text height &optional (width 0.0d0))
+(defun %mtext-extents (text height &optional (width 0.0d0) &key exact (factor 1))
   "(values WIDTH HEIGHT) of the ink of the MTEXT contents TEXT in the Standard style, in a box
-WIDTH wide, or 0 for any width; NIL when we do not know."
+WIDTH wide, or 0 for any width; NIL when we do not know. The lines are FACTOR times as far apart as usual; with EXACT,
+the group 73 being 2, as far as for the text HEIGHT whatever theirs, and what they have above and below does not
+count (BricsCAD V26, 2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp)."
   (if (string= text "")
       (values 0.0d0 0.0d0)
       (handler-case
           (let* ((lines (loop for runs in (%mtext-runs text height)
                               append (if (plusp width) (%wrapped-line runs height width) (list runs))))
-                 (widest 0.0d0) (tall 0.0d0) (steps 0.0d0) (below 0.0d0))
-            ;; the tallest line counts, wherever it is
+                 (widest 0.0d0) (over 0.0d0) (steps 0.0d0) (last 0.0d0) (below 0.0d0))
+            ;; what a line has over its text height counts, wherever it is
             (loop for runs in lines for first = t then nil
                   do (multiple-value-bind (line-width low high size) (%mtext-line-box runs height)
-                       (setf widest (max widest line-width) below (- low) tall (max tall high))
-                       (unless first (incf steps (* *mtext-line-step* size)))))
-            (values widest (+ tall steps below)))
+                       (setf widest (max widest line-width) below (- low) over (max over (- high size)))
+                       (unless first (incf steps (* factor (%mtext-line-step last height))))
+                       (setf last size)))
+            (values widest
+                    (if exact
+                        (* height (+ 4/3 (* 5/3 factor (max 0 (1- (length lines))))))
+                        (+ last over steps below))))
         (unknown-mtext-code () nil))))
