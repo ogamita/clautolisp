@@ -271,6 +271,16 @@ COMMAND: as MLEADER makes it, not AddMLeader."
   "The block of the arrowhead of the MULTILEADER DATA, or \"\" for the filled one."
   (or (%record-name-of-handle host :block-record (%part-group data :entity 342)) ""))
 
+(defun %arrowhead-groups (arrowhead tip way size normal)
+  "The groups of the ARROWHEAD, a block or \"\" for the filled one, at TIP; the line goes WAY from there."
+  (if (string= arrowhead "")
+      (let ((base (%v+ tip (%v* size way))) (side (%v* (/ size 6) (%cross-product normal way))))
+        (list (cons 0 "SOLID") (cons 100 "AcDbTrace") (cons 10 (%v- base side))
+              (cons 11 (copy-list tip)) (cons 12 (%v+ base side)) (cons 13 (%v+ base side))))
+      (list (cons 0 "INSERT") (cons 100 "AcDbBlockReference") (cons 2 arrowhead)
+            (cons 10 (copy-list tip)) (cons 41 size) (cons 42 size) (cons 43 size)
+            (cons 50 (mod (atan (- (second way)) (- (first way))) (* 2 pi))))))
+
 (defun %run-of-leader (points &optional (own '(6 . "ByBlock")))
   "The LINE or the POLYLINE through POINTS, as lists of groups; OWN is the group that says what it has by block."
   (let ((look (list own (cons 370 -2))) (zero (list 0.0d0 0.0d0 0.0d0)))
@@ -317,14 +327,8 @@ through more than two points is straight here."
                             (way (%v- (second points) tip)) (reach (%vlen way)))
                        ;; an arrowhead that takes more than half of the first piece is left out
                        (when (and (plusp size) (plusp reach) (<= (* 2 size) reach) (string-not-equal arrowhead "_None"))
-                         (let* ((way (%v* (/ reach) way)) (base (%v+ tip (%v* size way)))
-                                (side (%v* (/ size 6) (%cross-product normal way))))
-                           (add (if (string= arrowhead "")
-                                    (list (cons 0 "SOLID") (cons 100 "AcDbTrace") (cons 10 (%v- base side))
-                                          (cons 11 (copy-list tip)) (cons 12 (%v+ base side)) (cons 13 (%v+ base side)))
-                                    (list (cons 0 "INSERT") (cons 100 "AcDbBlockReference") (cons 2 arrowhead)
-                                          (cons 10 (copy-list tip)) (cons 41 size) (cons 42 size) (cons 43 size)
-                                          (cons 50 (mod (atan (- (second way)) (- (first way))) (* 2 pi))))))
+                         (let* ((way (%v* (/ reach) way)) (base (%v+ tip (%v* size way))))
+                           (add (%arrowhead-groups arrowhead tip way size normal))
                            (unless (member arrowhead *flat-arrowheads* :test #'string-equal)
                              (setf points (cons base (rest points))))))
                        (if (and curved (null (cddr points)))

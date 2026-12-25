@@ -26,6 +26,9 @@ Where we do not follow V26 for macOS: the depth of letters such as g, =1,5= and 
 Windows); ArrowheadSize and TextBackgroundFill, which it refuses to change; EXPLODE of an annotative multileader, which gives
 nothing there.
 
+BricsCAD V26 opens a DXF file of ours with multileaders, and has their texts, styles and scales
+(=probe-multileader-file.lsp=).
+
 Left:
 
 - AutoCAD 2022, BricsCAD V25 and V27: not measured; the two probes are to be run there. Under the AutoCAD dialects the
@@ -37,4 +40,3 @@ Left:
 - Attachments other than 1, blocks for the content, curved leaders through more than two points.
 - A multileader whose text is put on the other side by a mirror.
 - MLEADER: Content first and Options; MLEADERALIGN, MLEADERCOLLECT, MLEADEREDIT, MLEADERSTYLE and AIMLEADEREDITADD, -REMOVE.
-- Whether BricsCAD opens a DXF file of ours with multileaders: =probe-multileader-file.lsp= is to be run on V26.

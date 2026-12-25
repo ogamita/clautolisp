@@ -560,19 +560,20 @@ scales alike in every direction."
 (defun %tidy-vector (vector)
   (mapcar (lambda (x) (if (< (abs x) (* 1d-15 (%vlen vector))) 0.0d0 x)) vector))
 
-(defun %explode-insert (host entity)
+(defun %explode-insert (host entity &key command)
   "The entities of the block of the INSERT ENTITY, where it shows them. What is on the
-layer 0 or has the properties of the block takes those of the insert."
+layer 0 or has the properties of the block takes those of the insert. AutoCAD's method does nothing with
+one of several scales. The COMMAND EXPLODE does, and leaves what is by block so."
   (let* ((data (entity-handle-data entity)) (name (%group data 2)))
     (multiple-value-bind (motion similar) (%insert-motion host data)
       (let ((parts (loop for handle in (%block-entity-handles host name)
                          for part = (cador-find-entity-by-handle host handle)
                          when part collect part)))
-        (unless (or similar (%bricscad-p)) (return-from %explode-insert '()))
+        (unless (or similar command (%bricscad-p)) (return-from %explode-insert '()))
         (loop for part in parts
-              collect (%exploded-part host entity part motion similar))))))
+              collect (%exploded-part host entity part motion similar command))))))
 
-(defun %exploded-part (host insert part motion similar)
+(defun %exploded-part (host insert part motion similar &optional command)
   (let* ((squeezed (and (not similar)
                         (member (%entity-type part) '("CIRCLE" "ARC") :test #'string=)))
          (new (if squeezed
@@ -582,9 +583,9 @@ layer 0 or has the properties of the block takes those of the insert."
                   (%clone-entity-with-run host part :signal nil
                                                     :block (entity-handle-block insert)))))
     (unless squeezed
-      (let ((*pending-modified-entities* '())) (%move-entity host new motion))
+      (let ((*pending-modified-entities* '())) (%move-entity host new motion :mirror-text (or (not (and command (%bricscad-p))) (%mirror-text-p host))))
       (unless similar (%squeeze-text new insert)))
-    (%inherit-from-insert new insert)
+    (unless command (%inherit-from-insert new insert))
     (%signal-entity-appended new)
     new))
 

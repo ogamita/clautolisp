@@ -35,9 +35,7 @@
                                        "i" "individually" "g" "globally"
                                        "x" "xplode" "e" "explode"))
           do (pop rest))
-    (dolist (e entities)
-      (case (entity-handle-kind e)
-        (:lwpolyline (%explode-lwpolyline host e))))
+    (dolist (e entities) (funcall '%explode-entity host e))
     rest))
 
 ;;; --- ROTATE3D / 3DROTATE -------------------------------------------------

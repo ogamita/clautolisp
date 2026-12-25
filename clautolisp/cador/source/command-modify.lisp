@@ -126,7 +126,7 @@ property group) when absent."
 ;;; Two pairs, no scaling: s1 goes to d1, the s1->s2 direction turns onto
 ;;; d1->d2 (measured: (0,0)-(2,0) aligned (0,0)->(1,1), (2,0)->(1,3) gives
 ;;; (1,1)-(1,3) on both vendors).
-;;; --- EXPLODE: polylines into their LINE / ARC spans -------------------
+;;; --- EXPLODE: polylines into their LINE / ARC spans; the rest is in explode.lisp ---
 (defun %span-entity-data (entity p q bulge z)
   "The LINE or ARC a polyline span P->Q with BULGE becomes, with ENTITY's
 layer and property groups."
@@ -148,7 +148,7 @@ layer and property groups."
                (c (%v+ mid (%v* h normal)))
                (ap (atan (- (second p) (second c)) (- (first p) (first c))))
                (aq (atan (- (second q) (second c)) (- (first q) (first c))))
-               (norm (lambda (a) (if (minusp a) (+ a (* 2 pi)) a))))
+               (norm (lambda (a) (cond ((< -1d-12 a 0) 0.0d0) ((minusp a) (+ a (* 2 pi))) (t a)))))
           (append (list (cons 0 "ARC")) props
                   (list (cons 10 (list (first c) (second c) z)) (cons 40 r)
                         ;; An ARC runs counter-clockwise: a clockwise span
@@ -171,12 +171,8 @@ layer and property groups."
     (%erase-entity-and-run host entity)))
 
 (defun %cmd-explode (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (dolist (e entities)
-      (case (entity-handle-kind e)
-        (:lwpolyline (%explode-lwpolyline host e))
-        (:multileader (funcall '%explode-multileader host e))))
-    rest))
+  "EXPLODE: an object selection."
+  (funcall '%explode-selection host tokens))
 
 ;;; --- STRETCH: crossing window(s), RETURN, base point, second point ----
 ;;; Measured on BricsCAD: (0,0)-(4,0), crossing (3,-1)-(5,1), (4,0)->(6,1)
