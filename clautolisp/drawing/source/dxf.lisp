@@ -294,19 +294,81 @@ records, whose (0 . TYPE) names the record type."
                 data)
         data)))
 
+;;; The other types that are not among the first ones of the DXF format, as the files of BricsCAD V26 have them (the
+;;; images, wipeouts, underlays, meshes, helices, tables and lights: the DXF reference and AutoCAD 2022, which opens
+;;; them so). Without its class AutoCAD 2022 leaves out an image or a wipeout without a word, and AUDIT calls the
+;;; variables of the images and the render settings erased (2026-12-25).
+
+(defparameter *dxf-classes*
+  '(("ACDBDETAILVIEWSTYLE" "AcDbDetailViewStyle" nil 1025)
+    ("ACDBDICTIONARYWDFLT" "AcDbDictionaryWithDefault" nil 0)
+    ("ACDBSECTIONVIEWSTYLE" "AcDbSectionViewStyle" nil 1025)
+    ("ACAD_TABLE" "AcDbTable" nil 1025 t)
+    ("ARC_DIMENSION" "AcDbArcDimension" nil 1025 t)
+    ("CELLSTYLEMAP" "AcDbCellStyleMap" nil 1152)
+    ("DICTIONARYVAR" "AcDbDictionaryVar" nil 0)
+    ("DIMASSOC" "AcDbDimAssoc"
+     "\"AcDbDimAssoc|Product Desc:     AcDim ARX App For Dimension|Company:          Autodesk, Inc.|WEB Address:      www.autodesk.com\""
+     0)
+    ("DGNDEFINITION" "AcDbDgnDefinition" nil 1153)
+    ("DGNUNDERLAY" "AcDbDgnReference" nil 1153 t)
+    ("DWFDEFINITION" "AcDbDwfDefinition" nil 1153)
+    ("DWFUNDERLAY" "AcDbDwfReference" nil 1153 t)
+    ("HELIX" "AcDbHelix" nil 4095 t)
+    ("IMAGE" "AcDbRasterImage" "ISM" 2175 t)
+    ("IMAGEDEF" "AcDbRasterImageDef" "ISM" 0)
+    ("IMAGEDEF_REACTOR" "AcDbRasterImageDefReactor" "ISM" 1)
+    ("LARGE_RADIAL_DIMENSION" "AcDbRadialDimensionLarge" nil 1025 t)
+    ("LIGHT" "AcDbLight" "SCENEOE" 1153 t)
+    ("MATERIAL" "AcDbMaterial" nil 1153)
+    ("MENTALRAYRENDERSETTINGS" "AcDbMentalRayRenderSettings" "SCENEOE" 1024)
+    ("MESH" "AcDbSubDMesh" nil 0 t)
+    ("MLEADERSTYLE" "AcDbMLeaderStyle" "ACDB_MLEADERSTYLE_CLASS" 4095)
+    ("MULTILEADER" "AcDbMLeader" "ACDB_MLEADER_CLASS" 1025 t)
+    ("PDFDEFINITION" "AcDbPdfDefinition" nil 1153)
+    ("PDFUNDERLAY" "AcDbPdfReference" nil 1153 t)
+    ("RASTERVARIABLES" "AcDbRasterVariables" "ISM" 0)
+    ("SCALE" "AcDbScale" nil 1153)
+    ("SORTENTSTABLE" "AcDbSortentsTable" nil 0)
+    ("SPATIAL_FILTER" "AcDbSpatialFilter" nil 0)
+    ("SUN" "AcDbSun" "SCENEOE" 1153)
+    ("TABLESTYLE" "AcDbTableStyle" nil 4095)
+    ("VISUALSTYLE" "AcDbVisualStyle" nil 4095)
+    ("WIPEOUT" "AcDbWipeout" "WipeOut" 127 t)
+    ("WIPEOUTVARIABLES" "AcDbWipeoutVariables" "WipeOut" 0))
+  "(TYPE CLASS APPLICATION FLAGS GRAPHICAL): APPLICATION is NIL for ObjectDBX Classes.")
+
+(defun %dxf-class (data)
+  "The entry like those of *DXF-CLASSES* for an object of DATA, or NIL."
+  (let ((type (cdr (assoc 0 data))))
+    (and (stringp type)
+         (or (assoc type *dxf-classes* :test #'string-equal)
+             (let ((context (assoc type *dxf-context-classes* :test #'string-equal)))
+               (and context
+                    (list (first context) (second context) nil
+                          (if (equal "BREAKDATA" (first context)) 1024 1153))))))))
+
 (defun dxf-missing-classes (drawing)
-  "The CLASS objects of the *DXF-CONTEXT-CLASSES* that DRAWING has objects of, and not the CLASS."
+  "The CLASS objects of the types that DRAWING has objects of, and not the CLASS."
   (let ((counts '()))
     (map-entities (lambda (entity)
-                    (let ((class (and (not (graphical-entity-p entity))
-                                      (%dxf-context-class (entity-handle-data entity)))))
-                      (when class (incf (getf counts class 0)))))
+                    (let ((class (%dxf-class (entity-handle-data entity))))
+                      (when class
+                        (let ((count (assoc (first class) counts :key #'first :test #'string=)))
+                          (if count
+                              (incf (cdr count))
+                              (push (cons class 1) counts))))))
                   drawing)
-    (loop for (class count) on counts by #'cddr
-          unless (find (first class) (drawing-classes drawing)
+    ;; the dictionary of plot styles that the writer adds (DXF-FIND-LINKS)
+    (when (and *dxf-links* (dxf-links-plot-styles *dxf-links*)
+               (not (assoc "ACDBDICTIONARYWDFLT" counts :key #'first :test #'string=)))
+      (setf counts (append counts (list (cons (assoc "ACDBDICTIONARYWDFLT" *dxf-classes* :test #'string=) 1)))))
+    (loop for ((type class application flags graphical) . count) in (reverse counts)
+          unless (find type (drawing-classes drawing)
                        :key (lambda (object) (cdr (assoc 1 object))) :test #'equalp)
-            collect (list (cons 0 "CLASS") (cons 1 (first class)) (cons 2 (second class))
-                          (cons 3 "ObjectDBX Classes") (cons 90 (if (equal "BREAKDATA" (first class)) 1024 1153)) (cons 91 count) (cons 280 0) (cons 281 0)))))
+            collect (list (cons 0 "CLASS") (cons 1 type) (cons 2 class)
+                          (cons 3 (or application "ObjectDBX Classes")) (cons 90 flags) (cons 91 count)
+                          (cons 280 0) (cons 281 (if graphical 1 0))))))
 
 (defun dxf-degrees->radians (degrees)
   (* (coerce degrees 'double-float) (/ pi 180d0)))

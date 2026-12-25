@@ -122,43 +122,14 @@ are counted clockwise (probe-hatches-frames-overrides.lsp)."
               (cons 50 (%num start)) (cons 51 (%num (+ start (* 4 (atan (abs bulge))))))
               (cons 73 (if (plusp bulge) 1 0))))))
 
-(defun %island-order (pairs)
-  "An island's vertices the way BricsCAD stores them (one measurement,
-round 2): the boundary walked backwards from its second vertex --
-v1 v0 v(n-1) ... v2."
-  (if (< (length pairs) 2)
-      pairs
-      (list* (second pairs) (first pairs) (reverse (cddr pairs)))))
-
-(defun %hatch-loop-groups (e &optional island)
-  "ENTITY as one hatch boundary loop, in the dialect's vendor form;
-ISLAND when it lies inside another selected boundary."
-  (if (%command-bricscad-p)
-      (let* ((pairs (if island (%island-order (%boundary-vertices e)) (%boundary-vertices e)))
-             (bulged (some (lambda (pair) (/= 0 (cdr pair))) pairs)))
-        ;; Flags: 3 (external + polyline); an island 18 (polyline +
-        ;; outermost), as measured with two nested rectangles.
-        (append (list (cons 92 (if island 18 3)) (cons 72 (if bulged 1 0)) (cons 73 1)
-                      (cons 93 (length pairs)))
-                (loop for (p . b) in pairs
-                      collect (cons 10 (%xyz p))
-                      when bulged collect (cons 42 b))))
-      (if (eq (entity-handle-kind e) :circle)
-          (list (cons 92 (if island 16 1)) (cons 93 1) (cons 72 2)
-                (cons 10 (%xyz (%entity-group-value e 10)))
-                (cons 40 (%num (%entity-group-value e 40)))
-                (cons 50 0.0d0) (cons 51 (* 2 pi)) (cons 73 1))
-          ;; An island: 92=16 (outermost), its edges in their own order
-          ;; (AutoCAD round 2, job 16916238722).
-          (let ((pairs (%boundary-vertices e)))
-            (append (list (cons 92 (if island 16 1)) (cons 93 (length pairs)))
-                    (loop for ((p . b) (q)) on (append pairs (list (first pairs)))
-                          while q
-                          append (%span-edge p q b)))))))
-
 ;;; --- The HATCH entity ---------------------------------------------------
 
 (defun %solid-pattern-p (name) (string-equal (string-left-trim "_" name) "SOLID"))
+
+(defparameter *solid-of-command*
+  '((450 . 0) (451 . 0) (460 . 0.0d0) (461 . 0.0d0) (452 . 0) (462 . 1.0d0) (453 . 2)
+    (463 . 0.0d0) (63 . 5) (421 . 255) (463 . 1.0d0) (63 . 2) (421 . 16776960) (470 . "LINEAR"))
+  "What AutoCAD's -HATCH writes after a solid hatch: a gradient that is not used.")
 
 (defun %hatch-tail-groups (host name scale angle &optional seeds)
   "From 75 on: style, pattern type, pattern lines, seed points; SEEDS are the internal points of the loops."
@@ -173,7 +144,8 @@ ISLAND when it lies inside another selected boundary."
                              (list (cons 98 (length seeds)))
                              (loop for seed in seeds collect (cons 10 (%xyz seed))))))
                   ((%command-bricscad-p) (list (cons 98 0)))
-                  (t (list (cons 98 1) (cons 10 (list 0.0d0 0.0d0 0.0d0))))))))
+                  (t (list (cons 98 1) (cons 10 (list 0.0d0 0.0d0 0.0d0)))))
+            (and solid (not (%command-bricscad-p)) (copy-alist *solid-of-command*)))))
 
 (defun %pixel-size (host)
   "The height of a pixel of the view, or NIL without a screen."
@@ -181,17 +153,10 @@ ISLAND when it lies inside another selected boundary."
     (when (and (realp height) (consp screen) (realp (second screen)) (plusp (second screen)))
       (%num (/ height (second screen))))))
 
-(defun %island-p (host e boundaries)
-  "Whether boundary E lies inside another of BOUNDARIES."
-  (let ((p (car (first (%boundary-vertices e)))))
-    (some (lambda (other)
-            (and (not (eq other e)) (not (area-loop-p other))
-                 (%point-inside-outline-p p (%entity-outline host other))))
-          boundaries)))
-
 (defun %hatch-data (host boundaries name scale angle
                     &optional (assoc (eql 1 (%sysvar-value host "HPASSOC" 1))) seeds)
-  "The data of a hatch of BOUNDARIES, closed entities and the loops around internal points (area-around.lisp)."
+  "The data of a hatch of BOUNDARIES, the loops of whole objects (hatch-association.lisp) and those around internal
+points (area-around.lisp)."
   (let ((solid (%solid-pattern-p name)))
     (append (list (cons 0 "HATCH") (cons 100 "AcDbEntity")
                   (cons 8 (%current-layer-name host)) (cons 100 "AcDbHatch")
@@ -199,8 +164,9 @@ ISLAND when it lies inside another selected boundary."
                   (cons 2 (string-upcase name)) (cons 70 (if solid 1 0))
                   (cons 71 (if assoc 1 0)) (cons 91 (length boundaries)))
             (loop for e in boundaries
-                  for area = (area-loop-p e) for sources = (if area (area-loop-sources e) (list e))
-                  append (append (if area (%area-loop-groups e) (%hatch-loop-groups e (%island-p host e boundaries)))
+                  for area = (area-loop-p e)
+                  for sources = (if area (area-loop-sources e) (funcall 'object-loop-sources e))
+                  append (append (if area (%area-loop-groups e) (funcall '%object-loop-groups e))
                                  (if assoc
                                      (cons (cons 97 (length sources))
                                            (loop for source in sources collect (cons 330 (entity-handle-id source))))
@@ -253,7 +219,7 @@ SCALE ANGLE-RADIANS REMAINING)."
 ;;; pattern, _Select objects (or an internal point) adds boundaries.
 (defun %cmd-hatch (host tokens)
   (multiple-value-bind (name scale angle) (%hatch-settings host)
-    (let ((boundaries '()) (drawn nil) (temporary '()) (seeds '()))
+    (let ((objects '()) (areas '()) (drawn nil) (temporary '()) (seeds '()))
       (loop
         (let ((token (first tokens)))
           (cond ((null tokens) (return))
@@ -267,8 +233,7 @@ SCALE ANGLE-RADIANS REMAINING)."
                  (pop tokens)
                  (multiple-value-bind (entities rest) (%command-selection host tokens)
                    (setf tokens rest)
-                   (dolist (e entities)
-                     (when (%closed-boundary-p e) (pushnew e boundaries)))))
+                   (dolist (e entities) (pushnew e objects))))
                 ((%command-option-p token "w" "draw" "drawboundary")
                  (%report-edit-option "draW boundary of -HATCH" "the boundary is drawn with the options of PLINE"
                                       "there is no such option")
@@ -284,21 +249,24 @@ SCALE ANGLE-RADIANS REMAINING)."
                                 (unless (or (equal before (host-entlast host)) (null entity))
                                   (setf drawn t)
                                   (unless retained (push entity temporary))
-                                  (when (%closed-boundary-p entity) (push entity boundaries))))))
+                                  (when (%closed-boundary-p entity) (push entity objects))))))
                            (t (when (equal (first tokens) "") (pop tokens)) (return))))))
                 ((%command-token-point token)
                  (pop tokens)
                  (let* ((point (%xy (%command-token-point token))) (loops (%area-loops host point)))
                    ;; one seed for each loop, but for those around texts
-                   (dolist (loop loops) (push loop boundaries) (push point seeds))
-                   (dolist (loop (%text-loops host loops)) (push loop boundaries))))
+                   (dolist (loop loops) (push loop areas) (push point seeds))
+                   (dolist (loop (%text-loops host loops)) (push loop areas))))
                 (t (return)))))
-      (when boundaries
-        ;; a hatch with a drawn boundary is not associative
-        (%command-entity host (%hatch-data host (nreverse boundaries) name scale angle
-                                           (and (not drawn) (eql 1 (%sysvar-value host "HPASSOC" 1)))
-                                           (nreverse seeds)))
-        (%set-hatch-settings host name scale angle))
+      (let ((boundaries (append (funcall '%loops-with-depths (funcall '%object-loops host (reverse objects)))
+                                (reverse areas))))
+        (when boundaries
+          ;; a hatch with a drawn boundary is not associative
+          (%command-entity host (%hatch-data host boundaries name scale angle
+                                             (and (not drawn) (eql 1 (%sysvar-value host "HPASSOC" 1)))
+                                             (nreverse seeds)))
+          (funcall '%associate host (%entlast-entity host))
+          (%set-hatch-settings host name scale angle)))
       (dolist (entity temporary) (%entity-delete host entity))))
   tokens)
 
@@ -316,6 +284,11 @@ SCALE ANGLE-RADIANS REMAINING)."
     (unless (and e (eq (entity-handle-kind e) :hatch))
       (return-from %cmd-hatchedit (%consume-through-return tokens)))
     (setf tokens rest)
+    (when (%command-option-p (first tokens) "d" "disassociate")
+      (pop tokens)
+      (%report-edit-option "Disassociate of -HATCHEDIT" "the hatch is not associative any more"
+                           "it does not follow and names its objects still")
+      (if (%command-bricscad-p) (funcall '%forget-hatch host e) (funcall '%dissociate host e)))
     (when (%command-option-p (first tokens) "p" "properties")
       (pop tokens)
       (multiple-value-bind (name scale angle remaining) (%take-pattern host tokens)
@@ -393,7 +366,8 @@ SCALE ANGLE-RADIANS REMAINING)."
                            (push (cons 330 (entity-handle-id (nth i made))) out)
                            (incf i))
                           ((and (eql (car g) 330) (plusp i)) nil)
-                          (t (push g out)))))))))
+                          (t (push g out))))))
+          (funcall '%associate host h))))
     rest))
 
 (defvar *outer-loop-only* nil "Whether -BOUNDARY leaves the islands out, for BPOLY.")

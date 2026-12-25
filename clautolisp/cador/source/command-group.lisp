@@ -80,21 +80,23 @@ RETURN."
     (%set-group-handles host (cdr (assoc key (%groups host) :test #'string-equal))
                         (mapcar #'entity-handle-id entities))))
 
+(defun %copy-rounds (copies)
+  "COPIES, the (ENTITY . COPY) in their order, in lists: an entity copied again starts another one."
+  (let ((rounds '()))
+    (dolist (copy copies (nreverse rounds))
+      (if (or (null rounds) (assoc (car copy) (first rounds)))
+          (push (list copy) rounds)
+          (push copy (first rounds))))))
+
 (defun %copy-groups (host copies)
   "Make groups of COPIES, the (ENTITY . COPY) in their order: each time all the entities of a
 selectable group were copied, their copies are in a new group without a name."
   (let ((groups (loop for (nil . handle) in (%groups host)
                       for entities = (%group-entities host handle)
                       when (and entities (%group-selectable-p host handle))
-                        collect (cons handle entities)))
-        (rounds '()))
+                        collect (cons handle entities))))
     (when groups
-      ;; an entity copied again starts another round
-      (dolist (copy copies)
-        (if (or (null rounds) (assoc (car copy) (first rounds)))
-            (push (list copy) rounds)
-            (push copy (first rounds))))
-      (dolist (round (nreverse rounds))
+      (dolist (round (%copy-rounds copies))
         (loop for (handle . entities) in groups
               for new = (mapcar (lambda (entity) (cdr (assoc entity round))) entities)
               for text = (or (%entity-group-value (%group-object host handle) 300) "")

@@ -295,6 +295,8 @@ that is not part of a drawing."))
   (previous-picked '())
   ;; the handles of what the last ERASE, -BLOCK or -WBLOCK took away, for OOPS
   (oops-handles '())
+  ;; hatch-association.lisp: (HATCH . DATA) of those that an ERASE took the objects from, for OOPS
+  (loosened-hatches '())
   ;; command-layer-tools.lisp: the layers as they were before LAYISO, for LAYUNISO
   (layer-isolation nil)
   ;; command-hide-export.lisp: the handles of what HIDEOBJECTS and ISOLATEOBJECTS hid
@@ -352,6 +354,7 @@ that is not part of a drawing."))
 (%define-document-session-accessor cador-previous-selection doc-session-previous-selection)
 (%define-document-session-accessor cador-previous-picked doc-session-previous-picked)
 (%define-document-session-accessor cador-oops-handles doc-session-oops-handles)
+(%define-document-session-accessor cador-loosened-hatches doc-session-loosened-hatches)
 (%define-document-session-accessor cador-layer-isolation doc-session-layer-isolation)
 (%define-document-session-accessor cador-hidden-objects doc-session-hidden-objects)
 (%define-document-session-accessor cador-layer-states doc-session-layer-states)

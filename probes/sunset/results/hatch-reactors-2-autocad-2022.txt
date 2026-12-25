@@ -1,0 +1,31 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+a circle => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+a second hatch => (("HATCH" "HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the first hatch erased => (("erased" "HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+and back => (("HATCH" "HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the circle erased => nil hatch ((71 . 1) (97 . 1) ("erased")) nil
+copied ("CIRCLE" "HATCH")
+   HATCH nil ((71 . 1) (97 . 1) ("CIRCLE"))
+   CIRCLE ("HATCH") 
+after the copy => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the copy follows (THE-COPY)
+the circle alone copied => (("HATCH") nil) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the hatch alone copied => (("HATCH")) hatch ((71 . 0) (97 . 0) nil) nil
+HPASSOC 0 => (nil) hatch ((71 . 0) (97 . 0) nil) nil
+ENTMAKE => (nil) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+AppendOuterLoop => (("HATCH") nil) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+AppendInnerLoop => (("HATCH") ("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE" "CIRCLE")) nil
+Evaluate => (("HATCH") ("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE" "CIRCLE")) nil
+AssociativeHatch false => (nil nil) hatch ((71 . 0) (97 . 0) nil) nil
+a polyline => (("HATCH")) hatch ((71 . 1) (97 . 1) ("LWPOLYLINE")) nil
+the polyline moved => (("HATCH")) hatch ((71 . 1) (97 . 1) ("LWPOLYLINE")) nil
+the hatch moved alone => (nil) hatch ((71 . 0) (97 . 0) nil) nil
+two circles => (("HATCH") ("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE" "CIRCLE")) nil
+a point inside => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+mirrored "CIRCLE" ("HATCH") ((71 . 1) (97 . 1) ("CIRCLE"))
+Copy of the hatch => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+both moved => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+ENTMOD of the same => (("HATCH")) hatch ((71 . 1) (97 . 1) ("CIRCLE")) nil
+the hatch erased by ERASE => (nil) hatch nil nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

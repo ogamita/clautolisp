@@ -21,11 +21,13 @@ and TO are points, PART says how far on in the entity it is, WHOLE is true of a 
 a text."
   edges depth sources text)
 
+(defvar *area-entities* nil "The entities that %AREA-LOOPS looks at, or NIL for all.")
+
 ;;; --- the curves ---------------------------------------------------------------------------------------------------
 
 (defun %boundary-curves (host)
   "((CURVE . ENTITY) ...), a vector, the oldest entity first: CURVE is ENTITY or a part of it."
-  (coerce (loop for entity in (reverse (%selectable-entities host))
+  (coerce (loop for entity in (or *area-entities* (reverse (%selectable-entities host)))
                 unless (member (entity-handle-kind entity) '(:text :mtext :attdef :solid :trace))
                   append (loop for curve in (%edge-curves host entity) collect (cons curve entity)))
           'vector))
@@ -284,12 +286,18 @@ a text."
                                                 (list (list nil (area-edge-from edge) (area-edge-to edge) (area-edge-bulge edge))))))))
       (loop for entity in (reverse (%selectable-entities host))
             when (member (entity-handle-kind entity) '(:text :mtext :attdef))
-              append (let ((corners (%text-box-corners entity)))
-                       (when (and corners (%inside-loops-p spans (%v* 1/4 (reduce #'%v+ corners))))
-                         (list (make-area-loop
-                                :depth 1 :text t :sources (list entity)
-                                :edges (loop for (from to) on (append corners (list (first corners))) while to
-                                             collect (make-area-edge :from from :to to :bulge 0.0d0))))))))))
+              append (let ((loop (%text-loop entity)))
+                       (when (and loop (%inside-loops-p spans (%v* 1/4 (reduce #'%v+ (mapcar #'area-edge-from
+                                                                                              (area-loop-edges loop))))))
+                         (list loop)))))))
+
+(defun %text-loop (entity)
+  "The loop around the text ENTITY, or NIL."
+  (let ((corners (%text-box-corners entity)))
+    (and corners
+         (make-area-loop :depth 1 :text t :sources (list entity)
+                         :edges (loop for (from to) on (append corners (list (first corners))) while to
+                                      collect (make-area-edge :from from :to to :bulge 0.0d0))))))
 
 (defun %text-box-corners (entity &optional (margin 1/4))
   "The corners of the box that a hatch leaves free, MARGIN, a part of the height, around the text; counter-clockwise."

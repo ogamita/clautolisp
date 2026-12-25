@@ -1040,14 +1040,19 @@ definitions come after the rest."
                     (%translation (- (first base)) (- (second base)) (- (third base))))))
     (%note-erased-entities host entities)
     ;; the entities of the block are new ones, in the order of those selected, which are erased
-    (dolist (entity (stable-sort (sort (copy-list entities) #'<
-                                       :key (lambda (entity)
-                                              (parse-integer (entity-handle-id entity) :radix 16)))
-                                 (lambda (a b)
-                                   (and definitions-last (not (eq :attdef (entity-handle-kind a)))
-                                        (eq :attdef (entity-handle-kind b))))))
-      (%move-entity host (%clone-entity-with-run host entity :signal nil :block name) motion)
-      (%erase-entity-and-run host entity))))
+    (let ((copies '()))
+      (dolist (entity (funcall '%hatches-first
+                               (stable-sort (sort (copy-list entities) #'<
+                                                  :key (lambda (entity)
+                                                         (parse-integer (entity-handle-id entity) :radix 16)))
+                                            (lambda (a b)
+                                              (and definitions-last (not (eq :attdef (entity-handle-kind a)))
+                                                   (eq :attdef (entity-handle-kind b)))))))
+        (let ((copy (%clone-entity-with-run host entity :signal nil :block name)))
+          (push (cons entity copy) copies)
+          (%move-entity host copy motion)))
+      (funcall '%hatch-copies host (reverse copies))
+      (loop for (entity) in (reverse copies) do (%erase-entity-and-run host entity)))))
 
 (defun %cmd-block (host tokens)
   "-BLOCK: block name, base point, object selection, RETURN. Registers
@@ -1369,7 +1374,7 @@ to erase it. The Frames form is consumed."
 (defun %cmd-mirror (host tokens)
   "MIRROR: object selection, RETURN, two mirror-line points, then the
 Delete-source answer (Yes/No; default No). Clones the selection reflected
-across the line, erasing the originals when the source is deleted."
+across the line, or moves it there when the source is deleted."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (let ((p1 (%command-token-point (first tokens))))
       (when p1
@@ -1381,12 +1386,12 @@ across the line, erasing the originals when the source is deleted."
                      (and (%command-option-p (first tokens) "y" "yes")
                           (progn (pop tokens) t))))
               (when (and (not delete-source) (%command-option-p (first tokens) "n" "no")) (pop tokens))
-              (dolist (entity entities)
-                (%copy-moved host entity
-                             (%reflection p1 (%cross-product (%command-direction '(0 0 1))
-                                                             (%v- p2 p1)))
-                             :mirror-text (%mirror-text-p host) :in-command t)
-                (when delete-source (%erase-entity-and-run host entity))))))))
+              (let ((motion (%reflection p1 (%cross-product (%command-direction '(0 0 1)) (%v- p2 p1)))))
+                (dolist (entity (if delete-source entities (funcall '%hatches-first entities)))
+                  (if delete-source
+                      ;; the same entities, on the other side
+                      (%move-entity host entity motion :mirror-text (%mirror-text-p host))
+                      (%copy-moved host entity motion :mirror-text (%mirror-text-p host) :in-command t)))))))))
     tokens))
 
 ;;; INSERT — a block reference.
@@ -1630,7 +1635,7 @@ tokens it did not consume.")
     (setf (gethash (string-upcase name) *cador-commands*) handler))
   names)
 
-(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN")
+(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH")
@@ -1833,6 +1838,9 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                               (*command-run* run)
                               
                               (*command-copies* '())
+                              (*command-erased* '())
+                              (*command-clones* '())
+                              (*command-moved-hatches* '())
                               (*command-input-refused* nil))
                           (multiple-value-bind (rest ok)
                               (handler-case (values (let ((*cador-command-nesting*
@@ -1847,7 +1855,8 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                                                                                       (rest tokens))))
                                                                    (when *command-copies*
                                                                      (funcall '%copy-groups host
-                                                                              (reverse *command-copies*)))))))
+                                                                              (reverse *command-copies*)))
+                                                                   (funcall '%settle-hatches host name)))))
                                                     t)
                                 (error (condition)
                                   (%command-notice host "~A failed: ~A" name condition)

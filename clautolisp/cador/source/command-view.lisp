@@ -91,6 +91,8 @@ standard view."
   "REVERSE: lines, polylines and splines go the other way round; the others stay."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (dolist (entity entities)
+      (when (member (entity-handle-kind entity) '(:line :spline :lwpolyline :polyline))
+        (%note-entity-modified entity))
       (case (entity-handle-kind entity)
         (:line (let ((from (%entity-group-value entity 10)) (to (%entity-group-value entity 11)))
                  (%entity-set-group entity 10 (copy-list to))

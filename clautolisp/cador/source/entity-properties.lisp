@@ -1040,7 +1040,9 @@ with :BASE or :OFFSET, which returns the new one."
   :get (eql 1 (%group data 71))
   :put (if (and value (not (eql 1 (%group data 71))) (not (%bricscad-p)))
            (%refuse-value name value)
-           (%put-group data 71 (if value 1 0))))
+           (cond (value (%put-group data 71 1))
+                 (t (funcall '%forget-hatch host entity)
+                    (funcall '%without-sources data)))))
 
 (define-entity-property "Origin" (:hatch)
   :get (let ((at (cdr (assoc 1010 (%application-xdata data "ACAD")))))

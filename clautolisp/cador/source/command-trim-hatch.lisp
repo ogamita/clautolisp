@@ -425,10 +425,10 @@ which it has them, WHOLE the indices of the loops that stay as they are; :NONE w
                 :none
                 (progn
                   (%report-edit-option "TRIM of a hatch" "its loops that are cut become edges" "they are polylines")
-                  (setf (entity-handle-data entity)
-                        (%with-hatch-loops data
-                                           (append still (%loops-in-order loops spans cut whole curves associative))
-                                           associative))
+                  (funcall '%set-hatch-data host entity
+                           (%with-hatch-loops data
+                                              (append still (%loops-in-order loops spans cut whole curves associative))
+                                              associative))
                   (%note-entity-modified entity)
                   nil)))))))
 

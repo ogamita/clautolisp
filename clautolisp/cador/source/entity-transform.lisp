@@ -592,6 +592,8 @@ VERTEX."
                            :polyline polyline :mirror-text mirror-text)))
     (when finish (funcall finish))
     (funcall '%move-breaks host entity motion)
+    (when (and (eq :hatch (entity-handle-kind entity)) (listp *command-moved-hatches*))
+      (pushnew entity *command-moved-hatches*))
     (%note-entity-modified entity)
     entity))
 
@@ -605,7 +607,8 @@ they hear of the motion too, at the end of the command (measured for COPY)."
           (%move-entity host new motion :mirror-text mirror-text)))
     (if in-command
         (push (cons entity new) *command-copies*)
-        (%signal-entity-appended new entity))
+        (progn (funcall '%hatch-copied-alone host entity new)
+               (%signal-entity-appended new entity)))
     new))
 
 (defun %entity-translate (host entity dx dy dz)
