@@ -197,6 +197,8 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   LINE, or in 3P of CIRCLE; the words in the input of a GETPOINT of a LISP command. A direct distance after a point
   (=(command "_.ARC" p1 "_end" p2 "_A" 90.0)= on BricsCAD) goes by the place of the mouse, not followed;
 
+- The core console of AutoCAD 2022 asks the opposite question at QUIT: "really discard the changes?" <N>, where Yes
+  discards (2026-12-25). cador answers as the full program.
 - QUIT and EXIT, WCLOSE, NETLOAD, VSLIDE, CUIUNLOAD and MENUUNLOAD are done in 2.6.176, not measured: they would end the CAD or
   change its profile. That Yes of QUIT saves and that both answers end the program is known from
   [[file:../closed/alfe-cad-quit-saves-modified-drawing.issue][alfe-cad-quit-saves-modified-drawing]]. Not done: the slides (MSLIDE,

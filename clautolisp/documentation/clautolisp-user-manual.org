@@ -4460,6 +4460,11 @@ form. ~clal-international-option-keyword~ accepts a whole local keyword,
 keyword; the references do not show abbreviations, so a documented
 keyword must be typed whole.
 
+~command~ and ~osnap~ read the same words. Under a French locale
+~(command "_.ERASE" "TOUT" "")~ erases everything and ~"ALL"~ is
+refused, as on a French AutoCAD or BricsCAD. A program that has to run
+in every language writes ~"_ALL"~.
+
 *** ~CLAL-SYSVAR-LIST~ -- list every sysvar known to the host
 ~(clal-sysvar-list)~ returns a list of strings: the sysvar names
 the active host (mock or live) reports, sorted in case-sensitive

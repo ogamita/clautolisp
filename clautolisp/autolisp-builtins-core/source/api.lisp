@@ -10779,7 +10779,7 @@ catalogue cases 378-384)."
   "(osnap PT MODE): the point that the object snaps MODE give near PT, or NIL. BricsCAD
 answers PT itself for a mode string that names no mode."
   (%require-point point "OSNAP")
-  (let ((mode (autolisp-string-value (require-string mode "OSNAP"))))
+  (let ((mode (host-international-snaps (current-evaluation-host) (autolisp-string-value (require-string mode "OSNAP")))))
     (unless (%osnap-modes-p mode)
       (%divergence "unknown-mode" "OSNAP" "a string that names no object snap mode"
                    "nil" "the point"))

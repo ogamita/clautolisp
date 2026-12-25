@@ -23,10 +23,29 @@
     "-OVERKILL" "-ATTEDIT" "-ATTEXT" "ATTEXT" "-SCALELISTEDIT" "-LAYOUT" "LAYOUT" "-PLOT" "SAVEAS" "DXFOUT" "SCRIPT")
   "The commands that ask for no point, or in which such a word is an option or a name.")
 
+(defun %english-snap-p (token)
+  "Whether TOKEN is the English word of a snap that the session's language calls otherwise."
+  (let ((word (string-upcase token)))
+    (and (<= 3 (length word))
+         (some (lambda (row)
+                 (and (third row)
+                      (some (lambda (form) (eql (length word) (mismatch word form))) (first row))))
+               (%words-of-command "-OSNAP")))))
+
+(defun %international-snaps (token)
+  "TOKEN with each of its words, separated by commas, that names a snap in the language of the session in the international
+one, after a _: EXT is EXTremite under fr_FR. An English word that the language calls otherwise becomes empty."
+  (format nil "~{~A~^,~}"
+          (loop for word in (%split-string-on #\, token)
+                for international = (if (< 2 (length word)) (%international-word word "-OSNAP") word)
+                collect (if (and (eq international word) (%english-snap-p word)) "" international))))
+
 (defun %snap-word (token name)
   "The snaps that TOKEN names to the command NAME, a list of keywords (:FROM and :BETWEEN too), or NIL."
   (when (and (stringp token) (<= 2 (length token)) (not (%numeric-token-p token))
              (not (member name *commands-without-snaps* :test #'string-equal)))
+    (when (and *command-in-words* (not (member name *commands-with-names* :test #'string-equal)))
+      (setf token (%international-snaps token)))
     (let ((plain (string-upcase (string-left-trim "_" token))) (marked (char= #\_ (char token 0))))
       (when (or marked (not (member name *commands-with-names* :test #'string-equal)))
         (cond
@@ -353,6 +372,9 @@ each of NEW the tokens from which it comes on, REFUSED a (PLACE . SNAP) for each
       rest)))
 
 ;;; --- OSNAP --------------------------------------------------------------------------------------------------------------
+
+(defmethod host-international-snaps ((host cador) modes)
+  (if (%command-in-words host "-OSNAP") (%international-snaps modes) modes))
 
 (defmethod host-osnap ((host cador) point modes)
   (let* ((words (%split-string-on #\, modes))

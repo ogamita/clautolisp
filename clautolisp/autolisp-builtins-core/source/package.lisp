@@ -208,6 +208,7 @@
                 #:host-getint
                 #:host-grread
                 #:host-osnap
+                #:host-international-snaps
                 #:host-getreal
                 #:host-getpoint
                 #:host-getcorner

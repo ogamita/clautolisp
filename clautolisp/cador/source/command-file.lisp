@@ -126,7 +126,8 @@ semantics, option A), at once otherwise."
          (not (%yes-answer-p (first tokens))))))
 
 (defun %replace-answer-p (token)
-  (and (stringp token) (member (string-left-trim "_" token) '("Y" "YES" "N" "NO") :test #'string-equal)))
+  (and (stringp token)
+       (member (string-left-trim "_" (%international-word token)) '("Y" "YES" "N" "NO") :test #'string-equal)))
 
 (defun %save-under-answer (host drawing tokens &rest options)
   "Save DRAWING in the file that TOKENS begin with, RETURN for its own; then may come the answer to whether a file that is
@@ -176,7 +177,7 @@ there is replaced. The rest of TOKENS; without a file, nothing is done."
 
 (defun %yes-answer-p (token)
   (and (stringp token)
-       (member (string-left-trim "_" token) '("Y" "YES" "O" "OUI") :test #'string-equal)))
+       (member (string-left-trim "_" (%international-word token)) '("Y" "YES" "O" "OUI") :test #'string-equal)))
 
 (defun %close-document (host key tokens)
   "Close document KEY, answering \"Save changes?\" from TOKENS when it is

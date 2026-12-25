@@ -544,20 +544,38 @@ the name and each dash form is registered explicitly in the dispatch."
        (let ((name (string-left-trim "._" token)))
          (and (plusp (length name)) (string-upcase name)))))
 
+(defvar *command-in-words* nil
+  "The name of the command whose words the session's language has: bound while a command runs (option-keywords.lisp).")
+
+;; the words of values, ByLayer or red, stand with the options of -COLOR in the tables
+(defun %value-word (token)
+  "The international word, without a _, for TOKEN, a word that gives a colour, a linetype or a lineweight."
+  (string-left-trim "_" (cond ((null *command-in-words*) token)
+                              ((funcall '%refused-color-p token) "")
+                              (t (funcall '%international-word token "-COLOR")))))
+
+(defun %spells-option-p (token spellings)
+  "Whether TOKEN is one of the international SPELLINGS, or the beginning of one: CO for Color. Without a _ and of
+hexadecimal digits that could be the handle of an entity."
+  (or (member (string-left-trim "_" token) spellings :test #'string-equal)
+      (and (< 1 (length token))
+           (or (char= #\_ (char token 0)) (notevery (lambda (c) (digit-char-p c 16)) token))
+           (let ((word (string-left-trim "_" token)))
+             (flet ((starts-p (start whole) (eql (length start) (or (mismatch start whole :test #'char-equal)
+                                                                    (length start)))))
+               (and (starts-p (reduce (lambda (a b) (if (< (length b) (length a)) b a)) spellings) word)
+                    (some (lambda (spelling) (starts-p word spelling)) spellings)))))))
+
 (defun %command-option-p (token &rest spellings)
   "True when TOKEN spells one of the command-option SPELLINGS,
-tolerating the \"_\" non-localized prefix. With it a word can be cut, not shorter
-than the shortest spelling: _CO for Color; without it that could be a handle."
+tolerating the \"_\" non-localized prefix. A word can be cut, not shorter than the
+shortest spelling: _CO for Color. Without the prefix, a word is one of the session's language: CO, for COuleur, is Color in
+-LAYER under fr_FR."
   (%note-input-end token)
   (when (and (stringp token)
-             (or (member (string-left-trim "_" token) spellings
-                         :test #'string-equal)
-                 (and (< 1 (length token)) (char= #\_ (char token 0))
-                      (let ((word (string-left-trim "_" token)))
-                        (flet ((starts-p (start whole) (eql (length start) (or (mismatch start whole :test #'char-equal)
-                                                                               (length start)))))
-                          (and (starts-p (reduce (lambda (a b) (if (< (length b) (length a)) b a)) spellings) word)
-                               (some (lambda (spelling) (starts-p word spelling)) spellings)))))))
+             (if (and *command-in-words* (plusp (length token)) (char/= #\_ (char token 0)))
+                 (funcall '%local-option-p token spellings)
+                 (%spells-option-p token spellings)))
     (push token *options-taken*)
     t))
 
@@ -739,7 +757,7 @@ from the end of the last line or arc, and after an arc a length goes straight on
 
 (defun %text-justification (token)
   "The justification that TOKEN names, a word or the beginning of one, or NIL."
-  (let ((word (and (stringp token) (string-left-trim "_" token))))
+  (let ((word (and (stringp token) (string-left-trim "_" (funcall '%international-word token)))))
     (and word (plusp (length word))
          (cdr (or (assoc word *text-justifications* :test #'string-equal)
                   (loop for (name . option) in '(("LEFT" . "L") ("CENTER" . "C") ("RIGHT" . "R") ("ALIGNED" . "A")
@@ -990,7 +1008,8 @@ for what is reported."
         ;; whether a point on nothing starts a window
         (automatic (%command-bricscad-p)) (asked nil)
         (before *command-last-point*)
-        (*command-first-point* *command-first-point*) (*command-keeps-point* nil))
+        (*command-first-point* *command-first-point*) (*command-keeps-point* nil)
+        (*command-in-words* (and *command-in-words* "SELECT")))
     (loop
       ;; ENTITIES is what the last token gave, KEPT what is selected, both the newest first
       (when entities
@@ -1026,6 +1045,11 @@ for what is reported."
                    (push entity entities)))))
            (pop tokens))
           ((not (stringp token)) (return))
+          ;; COMMAND gives an entity as its handle: DE is an entity before it is DErniere
+          ((and *command-in-words* (string/= token "") (every (lambda (c) (digit-char-p c 16)) token)
+                (let ((entity (safe-find-entity (cador-active-drawing host) token)))
+                  (when entity (push entity entities) t)))
+           (pop tokens))
           ((equal token "")
            (pop tokens)
            (when multiple
@@ -1698,7 +1722,7 @@ colour name: red yellow green cyan blue magenta white), or NIL."
   (let ((n (ignore-errors (parse-integer token))))
     (if (and n (<= 1 n 255))
         n
-        (let ((i (position (string-left-trim "_" token)
+        (let ((i (position (%value-word token)
                            '("red" "yellow" "green" "cyan" "blue" "magenta" "white")
                            :test #'string-equal)))
           (and i (1+ i))))))
@@ -1975,7 +1999,8 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                               (*command-erased* '())
                               (*command-clones* '())
                               (*command-moved-hatches* '())
-                              (*command-input-refused* nil))
+                              (*command-input-refused* nil)
+                              (*command-in-words* (funcall '%command-in-words host name)))
                           (multiple-value-bind (rest ok)
                               (handler-case (values (let ((*cador-command-nesting*
                                                             (1+ *cador-command-nesting*)))

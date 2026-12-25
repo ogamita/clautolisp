@@ -133,6 +133,7 @@
    #:host-grclear
    #:host-grread
    #:host-osnap
+   #:host-international-snaps
    #:host-redraw
    ;; --- COM / Visual LISP COM bridge (Phase 13) -----------------
    #:host-vlax-create-object
