@@ -303,6 +303,7 @@
    (:file "cador/source/record-rename")
    (:file "cador/source/command-settings")
    (:file "cador/source/command-dimension")
+   (:file "cador/source/command-dim-mode")
    (:file "cador/source/command-leader")
    (:file "cador/source/command-quick-dimension")
    (:file "cador/source/command-layer-tools")

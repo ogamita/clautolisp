@@ -1769,7 +1769,7 @@ tokens it did not consume.")
 (defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
-(defparameter *bricscad-commands* '("-IMAGEATTACH")
+(defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)
