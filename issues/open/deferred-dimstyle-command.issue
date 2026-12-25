@@ -179,7 +179,11 @@ into %capture-dimension-overrides (command-dimension.lisp).
 - =?= / =STatus= / =Variables= listings: cador commands have no text-output
   channel yet (no command writes prose), so a headless listing has nowhere to
   go. Needs that channel first.
-- A user-manual / autolisp-spec entry for DIMOVERRIDE and the automatic capture
-  (both shipped as observable behaviour; DIMSTYLE / DIMOVERRIDE are AutoLISP operators,
-  so the home is the autolisp-spec DIMENSION / DIMSTYLE material, not a program manual).
-  Documentation follow-up.
+** Documentation (DONE)
+
+- DIMOVERRIDE and the automatic draw-time capture are documented in autolisp-spec
+  (document version 0.14.53): the =** Command Entry: DIMOVERRIDE= now describes the
+  ACAD =DSTYLE= XData storage (group structure + a worked example), the automatic
+  capture, the per-vendor availability, and a clautolisp conformance note citing the
+  three-way byte-for-byte probe result (Case 0, Common). Per the "Which book" rule,
+  this is language surface, so autolisp-spec is the only home -- no program manual entry.

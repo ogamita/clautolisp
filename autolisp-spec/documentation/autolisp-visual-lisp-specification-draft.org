@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.52
+#+VERSION: 0.14.53
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.52*.
+The current document version is *0.14.53*.
 
 Any modification of this document must increment its version number.
 
@@ -126275,20 +126275,30 @@ None.
 *** Description
 Allows override of dimension style values in a selected dimension. The Clear option resets dimension variable values and clears overrides. This command is superseded by the Override function of the DIMSTYLE command.
 
+Dimension style overrides are stored on each dimension as extended data (XData) under the application name =ACAD= with the sentinel string =DSTYLE=, enclosed in an XData brace list (control code 1002, ={= ... =}=). Inside the braces each overridden dimension variable appears as a pair: its DIMSTYLE DXF variable group code under group 1070, followed by the override value under the group that matches the variable's type -- 1000 for the text variables (DXF codes 3 and 4, e.g. DIMPOST), 1040 for a real-valued variable (DXF code 40-59 or 140-149, e.g. DIMTXT), and 1070 for an integer-valued variable (e.g. DIMCLRD). A dimension whose text height (DIMTXT, code 140) is 0.75 and whose dimension-line colour (DIMCLRD, code 176) is 1 therefore carries:
+
+: (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{")
+:              (1070 . 140) (1040 . 0.75)
+:              (1070 . 176) (1070 . 1)
+:              (1002 . "}")))
+
+The same DSTYLE extended data is written /automatically/, without DIMOVERRIDE, whenever a dimension is created while a dimension system variable differs from the value stored in the dimension's current named style: the drawn dimension records that difference as a style override. This storage format and this automatic draw-time capture are behaviour common to AutoCAD and BricsCAD, independent of whether the DIMOVERRIDE command itself is exposed on a given product.
+
 *** Category
 dimension
 
 *** Availability
-- AutoCAD: not documented.
+- AutoCAD: command not documented in the current reference; the DSTYLE override storage and automatic draw-time capture behaviour is present (measured, AutoCAD 2022).
 - BricsCAD V25: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (command-line form): applies and clears per-dimension DSTYLE overrides, and also captures them automatically at draw time.
 
 *** Compatibility
-BricsCAD V25 only. AutoCAD: not present.
+DIMOVERRIDE command: BricsCAD (documented); AutoCAD command not in the current reference; clautolisp implements the command-line form. The DSTYLE override storage and the automatic draw-time capture are behaviour common to AutoCAD, BricsCAD and clautolisp (measured byte-for-byte identical; see the clautolisp note).
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
+clautolisp implementation note (conformance with the behaviour described above, not a deviation). DIMOVERRIDE is implemented in the command-line form: =(command "DIMOVERRIDE" dimvar value [dimvar value ...] "" <selection> "")= applies the overrides and =(command "DIMOVERRIDE" "_Clear" <selection> "")= removes them, writing or clearing the ACAD =DSTYLE= XData group. The same overrides are also captured automatically at the single dimension-create choke point, so a dimension drawn while a DIM* variable differs from its current named style carries the difference with no explicit DIMOVERRIDE -- as AutoCAD and BricsCAD do.
+
+Vendor: the DSTYLE storage structure and the automatic capture were measured byte-for-byte identical across AutoCAD 2022 (accoreconsole), BricsCAD V26 and clautolisp (probe =probes/sources/probe-dimoverride-capture.lsp=; evidence under =probe-results/autocad/ms-windows/=, =probe-results/bricscad/macos/= and =probe-results/clautolisp/linux/=, 2026-12-25) -- dialect-divergence taxonomy Case 0 (Common), so no portability warning is emitted under any dialect. Support tier: implemented.
 
 *** Source Notes
 - BricsCAD: https://help.bricsys.com/document/_commandreference--CMD_dimoverride/V25/EN_US
