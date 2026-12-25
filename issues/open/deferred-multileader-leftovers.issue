@@ -48,10 +48,25 @@ Where we do not follow them:
   multileader without text differ;
 - probe-annotative-objects-4 and -5: a text style without a font file, which V25 and V27 measure with another font.
 
+Since 2.6.172 the content may be a block or nothing (=cador/source/leader-blocks.lisp=), with its properties and attributes, the text
+may be attached above and below, and LeaderLineColor is there (=probe-multileader-4.lsp= and =-5.lsp=, run on the three on
+2026-12-25). What differs between the products:
+
+- AutoCAD puts the origin of the block, BricsCAD its base point, at the place of the content;
+- AutoCAD: ScaleFactor and BlockConnectionType move the block, BricsCAD moves the landing;
+- a multileader given a block loses its text: TextString is an error on AutoCAD, "" on BricsCAD;
+- ContentBlockType makes the block on AutoCAD; on BricsCAD it is always an error ("No Database").
+
+Where we do not follow them:
+
+- AutoCAD 2022: Get- and SetBlockAttributeValue answer "key not found" for the ObjectID of the definition (perhaps the ids of 64
+  bits); they work here, with the warning =host-answer=. The tags of its own blocks are in the language of the product;
+- BricsCAD V25 and V27: a landing 0.486 off after ScaleFactor following BlockScale, and 0.128 off after Rotate; V25: another base
+  point of the content; V27: the attribute of a mirrored block farther left by its width.
+
 Left:
 
-- The property LeaderLineColor (an object AcCmColor); TextAttachmentDirection, TextTopAttachmentType, TextBottomAttachmentType, the
-  Block properties are read only here; the methods for block attributes.
-- Blocks for the content, curved leaders through more than two points.
-- A multileader whose text is put on the other side by a mirror.
+- Styles (MLEADERSTYLE) with a block for the content, not measured.
+- Curved leaders through more than two points.
+- The layout of a block or a text attached above, for leaders to the left or turned.
 - MLEADER: Content first and Options; MLEADERALIGN, MLEADERCOLLECT, MLEADEREDIT, MLEADERSTYLE and AIMLEADEREDITADD, -REMOVE.

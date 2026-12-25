@@ -90,7 +90,9 @@ the one outside."
 
 (defun %landing-length (data)
   "The length of the horizontal piece between the line and the text."
-  (if (and (eql 1 (%part-group data :entity 291 1)) (eql 1 (%part-group data :entity 290 1)))
+  (if (and (eql 1 (%part-group data :entity 291 1)) (eql 1 (%part-group data :entity 290 1))
+           ;; attached at the top or the bottom, there is none
+           (not (eql 1 (%part-group data :entity 271 0))))
       (%num (%part-group data :leader 40 0.0d0))
       0.0d0))
 
@@ -134,7 +136,13 @@ the gap away from the text, at the height of the landing."
                           (%v* drop up)))))))
 
 (defun %with-laid-out-text (data)
-  "The MULTILEADER DATA with its text at the end of the landing."
+  "The MULTILEADER DATA with its text, or its block, at the end of the landing."
+  (case (funcall '%leader-content data)
+    (:block (return-from %with-laid-out-text
+              (funcall '%with-laid-out-block (clautolisp.autolisp-runtime:current-evaluation-host) data :base (not (%bricscad-p)))))
+    ((nil) (return-from %with-laid-out-text data))
+    (t (when (eql 1 (%part-group data :entity 271 0))
+         (return-from %with-laid-out-text (funcall '%with-landing-over-text data)))))
   (let* ((text (%com-string (%part-group data :context 304 "")))
          (landing (%3d (%part-group data :leader 10 '(0 0 0)))) (direction (%3d (%part-group data :leader 11 '(1 0 0))))
          (along (%3d (%part-group data :context 13 '(1 0 0))))
@@ -186,7 +194,10 @@ the gap away from the text, at the height of the landing."
 
 (defun %times-in-size (data ratio)
   "The sizes of the MULTILEADER DATA, or of its context, RATIO times as large, and its text at the end of the landing."
-  (%with-laid-out-text
+  (funcall
+   (if (eq :block (funcall '%leader-content data))
+       (lambda (data) (funcall '%block-times-in-size (clautolisp.autolisp-runtime:current-evaluation-host) data ratio))
+       #'%with-laid-out-text)
    (%map-parts (lambda (section code value)
                  (and (or (and (eq section :context) (member code '(40 41 43 140 145)))
                           (and (eq section :leader) (eql code 40)))
@@ -393,6 +404,7 @@ through more than two points is straight here."
                  (if flat
                      (add (list* (first flat) own (cons 370 -2) (rest flat)))
                      (add-all (%run-of-leader points own))))))
+      (when (eq :block (funcall '%leader-content data)) (add-all (funcall '%leader-insert-parts host data)))
       (when box
         (multiple-value-bind (width height) (%text-measures data)
           (add (list (cons 0 "MTEXT") (cons 100 "AcDbMText") (cons 10 (%3d (%part-group data :context 12)))
@@ -442,13 +454,25 @@ through more than two points is straight here."
                    (add-all (%run-of-leader (list landing end))))))
       (when (and box (not bricscad) (eql 1 (%part-group data :entity 292)))
         (let ((corners (%wider-box box gap))) (add-run (append corners (list (first corners))) '(62 . 0)))))
-    (nreverse parts)))
+    (funcall '%in-line-color (nreverse parts) data)))
 
-(defun %multileader-points (data)
+(defun %multileader-points (host data)
   "The points of the bounding box of the MULTILEADER DATA: the gap at the sides of its text is in it."
-  (append (loop for (landing direction . lines) in (%leader-chains data)
-                append (list* landing (%v+ landing (%v* (%landing-length data) direction)) (apply #'append lines)))
-          (let* ((gap (%num (%part-group data :context 145 0.0d0))) (at (%part-group data :context 12))
+  (append (loop with length = (if (and (%bricscad-p) (eql 1 (%part-group data :entity 271 0)))
+                                  ;; the landing that is not shown
+                                  (%num (%part-group data :leader 40 0.0d0))
+                                  (%landing-length data))
+                for (landing direction . lines) in (%leader-chains data)
+                append (list* landing (%v+ landing (%v* length direction)) (apply #'append lines)))
+          (loop for part in (%multileader-parts host data)
+                when (equal "SOLID" (%group part 0))
+                  append (loop for (code . value) in part when (member code '(10 12)) collect (%3d value)))
+          (case (funcall '%leader-content data)
+            (:block (funcall '%leader-block-corners host data))
+            (:text (%leader-text-points data)))))
+
+(defun %leader-text-points (data)
+(let* ((gap (%num (%part-group data :context 145 0.0d0))) (at (%part-group data :context 12))
                  (box (or (%leader-text-box data) (and at (make-list 4 :initial-element (%3d at))))))
             (cond ((null box) '())
                   ((%leader-text-box data) (%wider-box box gap (if (eql 1 (%part-group data :entity 292)) gap 0.0d0)))
@@ -458,20 +482,29 @@ through more than two points is straight here."
                            sides
                            (let ((down (%v* (- (%num (%part-group data :context 41 1.0d0)))
                                             (%up-from (%part-group data :context 11 '(0 0 1)) axis))))
-                             (append sides (mapcar (lambda (side) (%v+ side down)) sides))))))))))
+                             (append sides (mapcar (lambda (side) (%v+ side down)) sides)))))))))
+
+(defun %leader-content-box (host data)
+  "The corners of the text of DATA, or of the box around its block, or NIL."
+  (if (eq :block (funcall '%leader-content data))
+      (let ((corners (funcall '%leader-block-corners host data)))
+        (and corners
+             (flet ((least (key) (reduce #'min corners :key key)) (most (key) (reduce #'max corners :key key)))
+               (list (list (least #'first) (most #'second) 0.0d0) (list (most #'first) (most #'second) 0.0d0)
+                     (list (most #'first) (least #'second) 0.0d0) (list (least #'first) (least #'second) 0.0d0)))))
+      (%leader-text-box data)))
 
 (defun %multileader-outline (host data)
-  "The lines and the box of the text of the MULTILEADER DATA, as segments seen from above."
-  (declare (ignore host))
+  "The lines and the box of the text, or of the block, of the MULTILEADER DATA, as segments seen from above."
   (append (loop for (landing direction . lines) in (%leader-chains data)
                 append (loop for line in lines append (%chain->segments (mapcar #'%xy (append line (list landing)))))
                 append (%chain->segments (mapcar #'%xy (list landing (%v+ landing (%v* (%landing-length data) direction))))))
-          (let ((box (%leader-text-box data)))
+          (let ((box (%leader-content-box host data)))
             (and box (%chain->segments (mapcar #'%xy (append box (list (first box)))))))))
 
 (defun %multileader-meets-rect-p (host entity rect)
   "Crossing selection: a line of the MULTILEADER ENTITY meets RECT, or RECT is in its text."
-  (let* ((data (entity-handle-data entity)) (box (%leader-text-box data)))
+  (let* ((data (entity-handle-data entity)) (box (%leader-content-box host data)))
     (or (loop for ((ax ay) (bx by)) in (%multileader-outline host data)
               thereis (%ss-segment-meets-rect-p ax ay bx by rect))
         (and box (%in-polygon-p (list (first rect) (second rect)) (mapcar #'%xy box))))))
@@ -489,7 +522,12 @@ through more than two points is straight here."
 ;;; --- Moves, and annotation scales -----------------------------------------------------------------------------------
 
 (defun %moved-multileader (data motion mirror-text)
-  "The text stays readable, in the mirrored place."
+  "The text stays readable, in the mirrored place; a block is mirrored."
+  (if (eq :block (funcall '%leader-content data))
+      (funcall '%moved-leader-block data motion)
+      (%moved-text-leader data motion mirror-text)))
+
+(defun %moved-text-leader (data motion mirror-text)
   (let* ((scale (motion-scale motion)) (height (nth-value 1 (%text-measures data)))
          (attachment (%part-group data :context 171 1))
          (text (%moved-mtext (list (cons 0 "MTEXT") (cons 10 (%3d (%part-group data :context 12 '(0 0 0))))
@@ -573,11 +611,18 @@ through more than two points is straight here."
 ;;; --- The properties -------------------------------------------------------------------------------------------------
 
 (define-entity-property "TextString" (:multileader)
-  :get (%al-string (%part-group data :context 304 ""))
-  :put (let* ((new (%with-leader-text data (%string-value value name)))
+  ;; AutoCAD refuses to read and to write it without a text; BricsCAD takes the block away, and shows no text
+  :get (if (and (not (%bricscad-p)) (not (eq :text (funcall '%leader-content data))))
+           (%refuse-value name "a multileader without a text")
+           (%al-string (%part-group data :context 304 "")))
+  :put (if (not (eq :text (funcall '%leader-content data)))
+           (if (%bricscad-p)
+               (funcall '%put-leader-content (%put-leader-part data :entity 172 2) (list (cons 290 0) (cons 296 0)))
+               (%refuse-value name value))
+           (let* ((new (%with-leader-text data (%string-value value name)))
               (shown (%shown-context (%annotation-contexts host data) (%current-annotation-scale host))))
          (when shown (%put-context host shown new))
-         new))
+         new)))
 
 (define-entity-property "StyleName" (:multileader)
   :get (%al-string (%leader-style-name host (%part-group data :entity 340))))
@@ -588,8 +633,6 @@ through more than two points is straight here."
          (%own-value (%put-leader-part (%times-in-size data (/ new old)) :entity 45 new) (getf *own-values* :scale))))
 
 (define-entity-property "LeaderCount" (:multileader) :get (length (%leaders-of data)))
-(define-entity-property "ContentType" (:multileader) :get (%part-group data :entity 172 2))
-
 (defun %put-leader-arrowhead (data handle)
   (let ((data (if (equal handle "0")
                   (remove (row-pair (or (%row data :entity 342) (make-leader-row))) data :test #'eq)
@@ -627,9 +670,12 @@ through more than two points is straight here."
   :put (%with-laid-out-text (%own-value (%put-leader-size data :context 145 (%real-value value name :from 0)) #x20)))
 (define-entity-property "DoglegLength" (:multileader)
   :get (%num (%part-group data :entity 41 0.0d0))
-  :put (let ((length (%real-value value name :from 0)))
-         (%with-laid-out-text
-          (%own-value (%put-leader-size (%put-leader-part data :entity 41 length) :leader 40 length) #x80))))
+  :put (let* ((length (%real-value value name :from 0))
+              (new (%with-laid-out-text
+                    (%own-value (%put-leader-size (%put-leader-part data :entity 41 length) :leader 40 length) #x80))))
+         (if (eq :block (funcall '%leader-content new))
+             (%put-leader-part new :context 10 (funcall '%leader-landing-end new))
+             new)))
 (define-entity-property "TextWidth" (:multileader)
   :get (%num (%part-group data :context 43 0.0d0))
   :put (%with-laid-out-text (%put-leader-part data :context 43 (%real-value value name :from 0))))
@@ -732,15 +778,6 @@ through more than two points is straight here."
   :get (if (%bricscad-p)
            (%automation-error "Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet")
            (* 5/3 (%num (%part-group data :context 45 1.0d0)) (%num (%part-group data :context 41 1.0d0)))))
-(define-entity-property "TextAttachmentDirection" (:multileader) :get (%part-group data :entity 271 0))
-(define-entity-property "TextTopAttachmentType" (:multileader) :get (max 0 (- (%part-group data :entity 273 9) 9)))
-(define-entity-property "TextBottomAttachmentType" (:multileader) :get (max 0 (- (%part-group data :entity 272 9) 9)))
-(define-entity-property "BlockConnectionType" (:multileader) :get (%part-group data :entity 176 0))
-(define-entity-property "BlockScale" (:multileader) :get (%num (first (%part-group data :entity 10 '(1.0d0)))))
-(define-entity-property "ContentBlockName" (:multileader)
-  :get (%al-string (or (%record-name-of-handle host :block-record (%part-group data :entity 344)) "")))
-;; 6 is for a block of one's own, and for none
-(define-entity-property "ContentBlockType" (:multileader) :get 6)
 
 ;;; --- The leaders and their lines ------------------------------------------------------------------------------------
 

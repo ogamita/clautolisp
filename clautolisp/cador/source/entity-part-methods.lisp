@@ -342,6 +342,8 @@
     ("AddLeaderLineEx" 1 %add-leader-line-ex :multileader)
     ("RemoveLeader" 1 %remove-leader :multileader)
     ("RemoveLeaderLine" 1 %remove-leader-line :multileader)
+    ("GetBlockAttributeValue" 1 %leader-attribute-value :multileader)
+    ("SetBlockAttributeValue" 2 %set-leader-attribute-value :multileader)
     ("FieldCode" 0 %field-code :text :mtext :attrib :attdef))
   "(METHOD ARGUMENTS FUNCTION . CLASSES), CLASSES as in DEFINE-ENTITY-PROPERTY.")
 
