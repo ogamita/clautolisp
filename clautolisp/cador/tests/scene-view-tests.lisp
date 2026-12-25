@@ -356,6 +356,47 @@
     (let ((texts (remove-if-not (lambda (p) (eq :text (first p))) (%scene-list mock))))
       (is (= 1 (length texts))))))             ; a TTF style keeps the :TEXT primitive
 
+;;; deferred-cadgui-mtext-shx-and-default-stroke item 1 -- MTEXT under an SHX style
+;;; strokes the same way single-line TEXT does: each \P line is laid out top-to-bottom
+;;; from the attachment point, each span honouring its char height and colour.
+
+(test scene-mtext-with-shx-style-renders-as-stroke-polylines
+  (let ((mock (make-cador)))
+    (%svt-add-style mock "ROMANS" "romans.shx")
+    ;; two lines ("AV", "BC"), top-left attachment at the origin, char height 1
+    (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                             (cons 8 "0") (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 71 1) (cons 1 "AV\\PBC") (cons 7 "ROMANS")))
+    (let* ((prims (%scene-list mock))
+           (mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) prims))
+           (segs (remove-if-not (lambda (p) (eq :polyline (first p))) prims)))
+      (is (null mtexts))                       ; SHX style -> strokes, not an :mtext primitive
+      (is (> (length segs) 4))                 ; several glyph strokes across both lines
+      ;; the two lines stack downward: line 1 sits in y ~[-1,0], line 2 below ~[-2.7,-1.7]
+      (let ((ys (loop for p in segs nconc (loop for (nil y) on (sixth p) by #'cddr collect y))))
+        (is (some (lambda (y) (> y -0.6d0)) ys))     ; first line near the top edge
+        (is (some (lambda (y) (< y -1.6d0)) ys))))))  ; second line clearly below it
+
+(test scene-mtext-span-colour-is-honoured-in-strokes
+  (let ((mock (make-cador)))
+    (%svt-add-style mock "ROMANS" "romans.shx")
+    ;; \C1; sets the span colour to ACI 1 (red) for the "A" that follows
+    (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                             (cons 8 "0") (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 71 1) (cons 1 "\\C1;A") (cons 7 "ROMANS")))
+    (let ((segs (remove-if-not (lambda (p) (eq :polyline (first p))) (%scene-list mock))))
+      (is (consp segs))
+      (is (every (lambda (p) (eql 1 (fourth p))) segs)))))  ; span colour ACI 1 on every stroke
+
+(test scene-mtext-with-ttf-style-keeps-the-mtext-primitive
+  (let ((mock (make-cador)))
+    (%svt-add-style mock "ARIALSTYLE" "arial.ttf")
+    (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                             (cons 8 "0") (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 71 1) (cons 1 "AV") (cons 7 "ARIALSTYLE")))
+    (let ((mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) (%scene-list mock))))
+      (is (= 1 (length mtexts))))))            ; a TTF style keeps the :MTEXT primitive
+
 ;;; deferred-cadgui-text-hatch-rendering -- SOLID hatch fill. A SOLID HATCH emits a
 ;;; (:FILL ... (LOOP...)) display primitive: the leading nine fields are the
 ;;; :POLYLINE contract (the outer boundary is kept for pick/hover/extents) and the

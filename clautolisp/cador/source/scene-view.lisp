@@ -789,21 +789,29 @@ in \".shx\" -- so the text is drawn as strokes rather than TTF glyphs."
          (let ((n (string-downcase font)))
            (and (>= (length n) 4) (string= ".shx" n :start2 (- (length n) 4)))))))
 
-(defun %scene-stroke-text-primitives (host handle entity string ax ay height rot obl wf halign valign)
+(defun %stroke-string-advance (string height wf)
+  "Total advance width of STRING stroked at HEIGHT with width factor WF in the built-in
+single-stroke font."
+  (let ((a 0d0))
+    (loop for ch across string
+          do (incf a (* (nth-value 1 (%stroke-char-glyph ch)) height wf)))
+    a))
+
+(defun %scene-stroke-text-primitives (host handle entity string ax ay height rot obl wf
+                                      halign valign &optional aci-override)
   "The (:POLYLINE ...) stroke items tracing STRING with the built-in single-stroke
 font: baseline anchor (AX AY), text HEIGHT, rotation ROT (radians), oblique OBL
 (degrees), width factor WF, and the DXF 72 / 73 justification. Each glyph stroke is
-one open polyline in the entity's colour / lineweight."
+one open polyline in the entity's colour / lineweight -- or in ACI-OVERRIDE when that
+is a colour index (an MTEXT span carries its own colour)."
   (let* ((layer (%scene-layer-of entity))
-         (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
+         (aci (or aci-override
+                  (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256))))
          (style (%scene-entity-style host entity))
          (tanobl (tan (* obl (/ pi 180.0d0))))
          (cosr (cos rot)) (sinr (sin rot))
          (s height)
-         (adv (let ((a 0d0))
-                (loop for ch across string
-                      do (incf a (* (nth-value 1 (%stroke-char-glyph ch)) s wf)))
-                a))
+         (adv (%stroke-string-advance string s wf))
          (hoff (cond ((member halign '(1 4)) (- (/ adv 2d0)))
                      ((member halign '(2 5)) (- adv))
                      (t 0d0)))
@@ -850,6 +858,65 @@ font, or NIL when the style is TTF / the text is empty (then the caller keeps th
                                          (%scene-df (first anchor)) (%scene-df (second anchor))
                                          height rot obl wf h v))))))
 
+(defun %scene-mtext-stroke-items (host handle entity)
+  "The list of (:POLYLINE ...) stroke items for an MTEXT entity whose style uses an SHX
+font. Each \\P-split display line is laid out top-to-bottom from the block's attachment
+point (DXF 71), and each span within a line is stroked left-to-right honouring its own
+char height and colour; a stacked fraction strokes as NUM/DEN. Per-run oblique / width /
+weight and true stacked-fraction geometry are not yet reproduced (that is the TTF path's
+richer layout). NIL when the style is TTF or there is no content (the caller then keeps
+the :MTEXT item)."
+  (let ((raw (%entity-group-value entity 1)))
+    (when (and (eq (entity-handle-kind entity) :mtext)
+               (stringp raw) (plusp (length raw))
+               (%scene-shx-style-p host entity))
+      (let ((base (%scene-df (or (%entity-group-value entity 40) 1.0d0)))
+            (ins (%entity-group-value entity 10)))
+        (when (and ins (> base 1d-9))
+          (let* ((spanlines (%scene-mtext-spans raw base))
+                 (plain (%scene-mtext-lines raw))
+                 (attach (let ((a (%entity-group-value entity 71))) (if (integerp a) a 1)))
+                 (refw (%scene-df (or (%entity-group-value entity 41) 0.0d0)))
+                 (spacing (let ((v (%entity-group-value entity 44)))
+                            (%scene-df (if (and (realp v) (plusp v)) v 1.0d0))))
+                 (rot (%scene-df (or (%entity-group-value entity 50) 0.0d0)))  ; radians
+                 (nlines (max 1 (length spanlines)))
+                 (line-adv (* base 5/3 spacing))
+                 (blockw (if (plusp refw) refw
+                             (* base 0.6d0 (reduce #'max (mapcar #'length plain)
+                                                   :initial-value 1))))
+                 (blockh (* line-adv nlines))
+                 (ix (%scene-df (first ins))) (iy (%scene-df (second ins)))
+                 (hcol (mod (- attach 1) 3))        ; 0 left, 1 centre, 2 right
+                 (vrow (floor (- attach 1) 3))      ; 0 top, 1 middle, 2 bottom
+                 (x0 (case hcol (1 (- (/ blockw 2d0))) (2 (- blockw)) (t 0d0)))
+                 (ytop (case vrow (1 (/ blockh 2d0)) (2 blockh) (t 0d0)))
+                 (cosr (cos rot)) (sinr (sin rot))
+                 (items '()))
+            (loop for spanline in spanlines
+                  for li from 0
+                  ;; baseline of line LI: the first line's caps touch the top edge
+                  for basey = (- ytop base (* li line-adv))
+                  do (let ((penx x0))
+                       (dolist (sp spanline)
+                         (destructuring-bind (text hfac wfac obl aci flags kind num den bar) sp
+                           (declare (ignore wfac obl flags))
+                           (let* ((str (if (string= kind "stack")
+                                           (format nil "~A~A~A" num (if (zerop bar) " " "/") den)
+                                           text))
+                                  (sh (* base hfac))
+                                  (saci (and (integerp aci) (>= aci 0) aci)))
+                             (when (and (plusp (length str)) (> sh 1d-9))
+                               (let ((ax (+ ix (- (* penx cosr) (* basey sinr))))
+                                     (ay (+ iy (* penx sinr) (* basey cosr))))
+                                 (setf items
+                                       (nconc items
+                                              (%scene-stroke-text-primitives
+                                               host handle entity str ax ay sh rot
+                                               0.0d0 1.0d0 0 0 saci))))
+                               (incf penx (%stroke-string-advance str sh 1.0d0))))))))
+            items))))))
+
 (defun %scene-entity-items (host handle entity)
   "The display item(s) for ENTITY under HANDLE. A block reference expands to its
 member strokes: an INSERT at its placement, a DIMENSION at its anonymous *D block
@@ -875,7 +942,8 @@ nothing is drawable."
              (and item (list item)))
            (single)))
       ((eq (entity-handle-kind entity) :mtext)
-       (or (let ((item (%scene-mtext-item host handle entity)))
+       (or (%scene-mtext-stroke-items host handle entity)   ; SHX style -> glyph strokes
+           (let ((item (%scene-mtext-item host handle entity)))
              (and item (list item)))
            (single)))
       ((eq (entity-handle-kind entity) :hatch)

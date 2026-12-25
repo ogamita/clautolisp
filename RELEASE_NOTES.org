@@ -382,6 +382,15 @@ refactors with no user-visible effect do not require an entry.
   the matching DIM* engine command; RETURN / Escape ends the loop. First GUI slice of
   the interactive dimensioning pick loop (feat-cadgui-interactive-dim-command, slice 5);
   the engine half (the full DIM / QDIM option set) shipped headless in 2.5.193..2.5.201.
+- *cadgui draws SHX MTEXT as strokes* (2.5.283). An MTEXT whose text style uses an SHX
+  stroke font (group-3 font ending =.shx=) now paints as single-stroke glyphs, the same
+  built-in vector font single-line TEXT already strokes (2.5.261), instead of filled TTF
+  glyphs. Each =\P= line is laid out top-to-bottom from the attachment point and each
+  span within a line is stroked left-to-right honouring its own char height and colour (a
+  stacked fraction strokes as =num/den=). Per-run oblique / width / weight and true
+  stacked-fraction geometry stay on the richer TTF layout path for now; a TTF style keeps
+  the filled-glyph MTEXT rendering. Part of Phase 3 (2D parity) of the cadgui release-3.0
+  epic (deferred-cadgui-mtext-shx-and-default-stroke item 1).
 - *cadgui draws SHX (stroke-font) text as strokes* (2.5.261). A TEXT whose text style
   uses an SHX stroke font (a group-3 font file ending =.shx=, e.g. =romans.shx=) now
   paints as single-stroke glyphs -- a built-in vector font (public-domain Hershey
