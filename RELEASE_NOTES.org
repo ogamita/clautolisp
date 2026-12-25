@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.153 / alfe 2.6.153 /
-read-autolisp 2.6.153). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.154 / alfe 2.6.154 /
+read-autolisp 2.6.154). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1146,6 +1146,12 @@ numbers and angles (ACET-DTOR, ACET-CALC-ROUND), lists (ACET-LIST-SPLIT, ACET-LI
 (ACET-STR-M-FIND, ACET-STR-ESC-WILDCARDS), file names (ACET-FILENAME-EXTENSION) and geometry (ACET-GEOM-ARC-CENTER,
 ACET-GEOM-SELF-INTERSECT, ACET-GEOM-PLINE-ARC-INFO). Another 47, as ACET-STR-FIND and ACET-SYS-SPAWN, are in BricsCAD too and
 no longer give a warning there.
+
+*2.6.154*: 51 functions of the Express Tools on the objects of the drawing: selection sets (ACET-SS-TO-LIST, ACET-SS-UNION,
+ACET-SS-SORT), tables and dictionaries (ACET-TABLE-NAME-LIST, ACET-DICT-ENAME), properties (ACET-GENERAL-PROPS-GET), attributes
+(ACET-INSERT-ATTRIB-GET), polylines (ACET-GEOM-VERTEX-LIST), system variables (ACET-SYSVAR-SET) and coordinate systems
+(ACET-UCS-SET). CHPROP takes =_bylayer=, =_byblock= and =_default= for the linetype and the lineweight; it wrote =_bylayer= as the
+name of the linetype. ENTMOD with a visibility of 0 takes the group 60 away.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -274,14 +274,25 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 == Express Tools: ACET-*, ACET::*, DOS_* ==
 
 BricsCAD V26 (macOS) has nearly all of them (probes/sunset/probe-express-functions.lsp). Those that only compute are done
-(see Resolved). Still nil here: selection sets (ACET-SS-*), objects, attributes, extended data and properties
-(ACET-GENERAL-PROPS-*, ACET-INSERT-ATTRIB-*, ACET-XDATA-*, ACET-PLINE-*, ACET-GEOM-OBJECT-*, -VERTEX-LIST, -TEXTBOX),
-layers, tables and dictionaries, system variables (ACET-SYSVAR-*), files and programs, DOS_*. Those that open a dialog, wait
+(see Resolved), and 51 on the objects of the drawing. Still nil here: files and programs, DOS_*, and on the objects:
+- measured on V26 with probes/sunset/probe-express-drawing-2.lsp, not written yet: ACET-XDATA-*, ACET-APPID-DELETE (an error there),
+  ACET-LAYER-UNLOCK-ALL, ACET-GROUP-*, ACET-TJUST, ACET-TABLE-PURGE, ACET-BLOCK-PURGE,
+  ACET-BLK-MATCH and ACET-BLKTBL-MATCH (number of arguments not found), ACET-ELIST-ADD-DEFAULTS;
+- those that cut arcs in pieces by a rule of BricsCAD that is not known: ACET-GEOM-OBJECT-POINT-LIST, ACET-ENT-CURVEPOINTS,
+  ACET-PLINE-SEGMENT-LIST and -APPLY;
+- of no clear use on V26: ACET-SS-REMOVE-DUPS (removes nothing), ACET-SS-SCALE-TO-FIT, ACET-SS-FILTER, ACET-SET-CMDECHO.
+V26 also takes an erased entity in SSADD, not clautolisp, and ENTMAKE of a BLOCK with the flag 2 and no attribute definition
+loses the flag there.
+ Those that open a dialog, wait
 for a pick or touch the registry are not to be probed. ACET-GEOM-CALC-ARC-ERROR stays nil: for internal use by its
 documentation (|x| * 1.27273e-4 on V26, 3.65552 for 0). V26 has some more that nobody documents (ACET-RTOS, ACET-STR-BS-STRIP,
 ACET::ISORT, ACET::DELTA-ANG, ACET-TCASE-CHANGE-STRING, ACET-IS-SYMBOL-TABLE...); they are not defined here.
 
 == Resolved ==
+
+  * The functions of the Express Tools on the objects of the drawing, 51
+    (clautolisp 2.6.154): autolisp-builtins-core/source/express-drawing.lisp,
+    measured with probes/sunset/probe-express-drawing.lsp.
 
   * The functions of the Express Tools that only compute, 68 (clautolisp
     2.6.153): autolisp-builtins-core/source/express-tools.lisp, measured

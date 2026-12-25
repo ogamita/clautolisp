@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.53
+#+VERSION: 0.14.54
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -78298,7 +78298,10 @@ Express Tools Function
 Returns the geometric extents of the given object.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil is an error.
+#+begin_example
+(acet-ent-geomextents ci) => ((2.0 2.0 0.0) (8.0 8.0 0.0))
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -92589,7 +92592,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function is identical to (acet-ss-annotation-filter).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -92685,7 +92688,7 @@ Arguments are described in the vendor page; see Source Notes.
 Verifies the input list inplist for duplicate tag names - any duplicate tag names are subscripted by "(<idx>)". inplist must be a list of (tag value) pairs - verifying the tags is case-insensitive.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93303,7 +93306,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the entity name of item entry in dictionary dictname (STRING or ENAME), or NIL if not found.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-dict-ename "ACAD_LAYOUT" "zz") => nil
+(acet-dict-ename "NOSUCH" "zz") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93335,7 +93342,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list of entries in dictionary dictname (STRING or ENAME) as a list of strings.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-dict-name-list "ACAD_GROUP") => nil
+(acet-dict-name-list "NOSUCH") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94161,7 +94172,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list with entity properties, as sequence of ("_layer" <layername> "_color" ...); this sequence can directly be used by (command); object can be an entity name (ENAME) or an (entget) list
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-general-props-get li) => ("_layer" "XA" "_color" 1 "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+(acet-general-props-get ar) => ("_layer" "0" "_color" "_bylayer" "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+(acet-general-props-get (entget li)) => ("_layer" "XA" "_color" 1 "_ltype" "_bylayer" "_ltscale" 1.0 "_lweight" "_bylayer")
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94190,7 +94206,12 @@ BricsCAD ExpressTools API Function
 Returns a list with entity properties, each property is given as (dxf . value) item in that list; object can be an entity name (ENAME) or an (entget) list
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-general-props-get-pairs li) => ((8 . "XA") (62 . 1) (6 . "BYLAYER") (48 . 1.0) (370 . -1))
+(acet-general-props-get-pairs ar) => ((8 . "0") (62 . 256) (6 . "BYLAYER") (48 . 1.0) (370 . -1))
+(acet-general-props-get-pairs ar) => ((8 . "0") (62 . 256) (6 . "BYLAYER") (48 . 1.0) (370 . -1))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94222,7 +94243,7 @@ Arguments are described in the vendor page; see Source Notes.
 Sets all entities in selectionset ss to the properties as given by properties; the properties list must have the format as returned by (acet-general-props-get).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94254,7 +94275,7 @@ Arguments are described in the vendor page; see Source Notes.
 Sets the entity object to the properties as given by properties; the properties list must have the assoc format as returned by (acet-general-props-get-pairs). object can be an entity name (ENAME) or an (entget) list
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The list with the properties; the entity itself does not change, against the description.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94646,7 +94667,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns all intersection points between entities ename1 and entity2; flags is an bit-coded integer, bits can be combined : bit 0 (1) : virtually extend entity1 bit 1 (2) : virtually extend entity2
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-intersectwith li l2 0) => ((5.0 2.5 0.0))
+(acet-geom-intersectwith li ci 0) => ((7.78885 3.89443 0.0) (4.21115 2.10557 0.0))
+(acet-geom-intersectwith li ar 0) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94856,7 +94882,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of defining end points for entity ename, using format (ptA ptB); both points can be 2d/3d points, depending on the entity.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-geom-object-end-points li) => ((0.0 0.0 0.0) (10.0 5.0 0.0))
+(acet-geom-object-end-points ar) => ((24.0 0.0 0.0) (20.0 4.0 0.0))
+(acet-geom-object-end-points ci) => ((8.0 5.0 0.0) (8.0 5.0 0.0))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94920,7 +94951,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the normal vector for entity ename, if ename is a planar entity; otherwise it returns (0 0 1) vector.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -94984,7 +95015,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the normal vector for entity given by its entity data elist, if entity is a planar entity; otherwise it returns (0 0 1) vector.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95265,7 +95296,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the geometrical extents of selectionset ss as list of 2 points (argument scale is actually ignored).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95297,7 +95328,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of 4 boundary rectangle points for a Text or AttributeDefinition or Attribute or MText, given by textobject; textobject can be an ename or an (entget) list; offset specifies an offset applied to expand the boundary rectangle.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95550,7 +95581,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the list of definition points for a POLYLINE or LWPOLYLINE entity given by entity; entity can be : a) an ename : result points are transformed into current UCS b) an (entsel) lst : result points are transformed into current UCS c) a list (ename toCS) : result points are transformed into UCS as defined by toCS, see (trans) function
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. In space; a closed polyline gives its first point again at the end.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95672,7 +95703,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function is an alias for (acet-insert-attrib-get inplist).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95890,7 +95921,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of attributes (tags and/or values) for the block reference as specified by inplist : a) if inplist is an entity name pairs b) if inplist is a list of (ename mode), the mode argument defines the structure of returned list : mode = 1 returns a list of (tag value) pairs mode = 2 returns a list of tags only mode = 3 returns a list of values only mode = 4 returns a list of (tag ename) pairs, where ename is the entity name of the attribute
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95922,7 +95953,7 @@ Arguments are described in the vendor page; see Source Notes.
 Modifies the attributes values for a BlockReference entity ename, based on the inplist arguments; inplist must be a list of (tag value) pairs - verifying the tags is case-insensitive. suppress argument controls whether a hint message is shown, if the BlockReference does not contain an attribute with tag key tag.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95954,7 +95985,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function behaves identical as (acet-insert-attrib-mod).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -95986,7 +96017,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns T if specified layer layerName is locked, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. A layer that is not there is an error.
+#+begin_example
+(acet-layer-locked "XL") => T
+(acet-layer-locked "xa") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96018,7 +96053,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns T if specified layer layerName is OFF, NIL otherwise.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. A layer that is not there is an error.
+#+begin_example
+(acet-layer-off "XO") => T
+(acet-layer-off "XA") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96555,7 +96594,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a selectionset containing all entities in list lst, or NIL if list is NIL,
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-list-to-ss (list li ci li)) => ("SET" LI CI)
+(acet-list-to-ss nil) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96587,7 +96630,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a LWPOYLINE entity based in inplist data; inplist must be a list of format (defaults points). defaults : is a list of (dxf . value) pairs, specifying desired standard properties like color, layer etc.; can be NIL points : is a list of 2d or 3d points Returns nothing (like (princ) function). Example : (setq points Create a closed LWPOYLINE with color cyan and global width 2, using 3 points.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The entity name of the polyline, against the description.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96619,7 +96662,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function is a simplified wrapper for (acet-insert-attrib-mod ename inplist T).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -96651,7 +96694,7 @@ Arguments are described in the vendor page; see Source Notes.
 Verifies whether the entity specified by entdata is a 2d polyline (POLYLINE, LWPOLYLINE); returns T for a 2d polyline, NIL otherwise
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97116,7 +97159,7 @@ Arguments are described in the vendor page; see Source Notes.
 This function takes a selectionset ss, and removes all INSERT entities from it; all attributes contained in the INSERT entities are in turn added to resulting selectionset. Returns a new selectionset always (can be empty).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97177,7 +97220,7 @@ Arguments are described in the vendor page; see Source Notes.
 Erases all entities contained in selectionset ss; already erased entities are unerased instead. Returns the number of processed entities.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97241,7 +97284,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a new selectionset with all entities not being in current UCS removed from selectionset ss. Returns the new selectionset, or NIL if all entities were removed by filtering.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97302,7 +97345,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates and returns a new selectionset, as "intersection" of selectionset ss with selectionset ssMaster, containing the entities contained in ss and ssMaster. Returns the intersection selectionset or NIL, if either input argument is NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil when nothing is in both.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97334,7 +97377,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a new selectionset from input selectionset ss by filtering based on flags; flags is a combination of bit values as follows : Bit 0 (1) : remove entities from locked layers Bit 1 (2) : remove entities from other layouts Bit 2 (4) : remove mesh entities printit is currently ignored Returns a list of format (selectionset 0 0 0); selectionset can be NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97366,7 +97409,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a new selectionset with all entities following the entity ename; can be empty. Vertex and Sequend entities are not added to resulting entities. If ename argument is NIL, the entity iteration starts with the last entity (entlast).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil gives the whole drawing, not what follows the last entity, against the description; the attributes of an insert count.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97430,7 +97473,7 @@ Arguments are described in the vendor page; see Source Notes.
 Removes any entity contained in selectionset ss from 'master' selectionset ssmaster. Returns ssmaster without the entities from ss.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97526,7 +97569,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a new, sorted selectionset from input selectionset ss, based on filter input. filter must be an expression, which can be evaluated by (lambda (x) (cons x ((eval filter) (entget x)))) Returns the sorted selectionset.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97558,7 +97601,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a new selectionset by filtering the input selectionset ss with filterdata. The filterdata is same as used by (acet-filter-match). Returns the filtered selectionset, or NIL if not any entity matches the provided filter.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97590,7 +97633,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of entities contained in selectionset ss; can be NIL.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97622,7 +97665,7 @@ Arguments are described in the vendor page; see Source Notes.
 Creates and returns a new selectionset, as "union" of all selectionsets contained in ssList, which is a list of selectionsets. Returns the summary of all selectionsets, can be empty.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -97654,7 +97697,7 @@ Arguments are described in the vendor page; see Source Notes.
 Sets all entities contained in selectionset ss to visible (flag=0) or invisible (flag=1); the flag must be an integer 0 or 1 (as used by DXF code 60). Returns the number of entities switched.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The number of the entities.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98040,7 +98083,7 @@ BricsCAD ExpressTools API Function
 Restores the system variables as saved by a preceding call to (acet-sysvar-set) to their previous values. Returns void (princ) always.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98072,7 +98115,11 @@ Arguments are described in the vendor page; see Source Notes.
 Sets system variables from given list varlist and saves the actual values of those system variables to an internal stack list; varlist is a list containing the system variable names and there new values as a flat sequence. Returns the list of saved system variables with their values. Example : (acet-sysvar-set '("cmdecho" 0 "osmode" 0 ...))
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Pairs (NAME . VALUE), the last one first.
+#+begin_example
+(acet-sysvar-set '("osmode" 2)) => (("OSMODE" . 1))
+(acet-sysvar-set nil) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98104,7 +98151,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of table entry names; the table is specified by tblORlist; if tblORlist is a list, it must contain the table name as first item, optionally followed by integer values, used to filter for entries NOT having one of the values in their flag 70. Example : (acet-table-name-list (list "block" 1 4 8 16)) returns a list ob block names, which are : - not anonymous (1) - not external references (4) - not an xref overlay (8) - not depending on external resources / references (16)
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-table-name-list "layer") => ("0" "XA" "XL" "XO")
+(acet-table-name-list "BLOCK") => ("XB")
+(acet-table-name-list (list "block" 1 4 8 16)) => ("XB")
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98168,7 +98220,10 @@ Arguments are described in the vendor page; see Source Notes.
 Returns all entries inside specified table tablename due to filter.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The groups of the records as ENTGET gives them, the last one first.
+#+begin_example
+(acet-tbl-match "layer" '((2 . "ZZ"))) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98296,7 +98351,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the text justification of the entity as one of the strings below; the entgetlist must be the entity definition list (as returned by (entget) function of a Text, MText, Attribute and derived entity - at least, the DXF group code 72 and 73 data must be contained. Possible justification strings are : START, CENTER, RIGHT, ALIGNED, MIDDLE, FIT BL, BC, BR ML, MC, MR TL, TC, TR If the entgetlist does not contain the 72 + 73 DXF group codes, or does not specify a valid entity, an empty string is returned.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98328,7 +98383,10 @@ Arguments are described in the vendor page; see Source Notes.
 Runs the each item in cmdList with the _UCS command.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-ucs-cmd '("_W")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98360,7 +98418,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the coordinate system defined by from as list [Origin xAxis yAxis]. If from is an entity ENAME, it returns the the entity coordinate system, otherwise it returns the list of [UCSORG UCSXDIR UCSYDIR].
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. What it gives for an entity could not be made out on V26 (all zeros for a circle in another plane); clautolisp gives the coordinate system of the entity.
+#+begin_example
+(acet-ucs-get nil) => ((0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0))
+(acet-ucs-get nil) => ((1.0 2.0 0.0) (0.0 1.0 0.0) (-1.0 0.0 0.0))
+(acet-ucs-get nil) => ((0.0 0.0 0.0) (0.0 1.0 0.0) (0.0 0.0 1.0))
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98392,7 +98455,10 @@ Arguments are described in the vendor page; see Source Notes.
 Sets the current UCS to be defined by 3 points contained (Origin xAxis yAxis)
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(acet-ucs-set '((1.0 2.0 0.0) (1.0 3.0 0.0) (0.0 2.0 0.0))) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98424,7 +98490,10 @@ Arguments are described in the vendor page; see Source Notes.
 Sets the current UCS as defined by zVec argument (zAxis).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The origin becomes that of the world.
+#+begin_example
+(acet-ucs-set-z '(1.0 0.0 0.0)) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98456,7 +98525,7 @@ Arguments are described in the vendor page; see Source Notes.
 Sets the current UCS to the entity coordinate system.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98964,7 +99033,7 @@ BricsCAD ExpressTools API Function
 Runs (command "_undo" "_begin").
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -98993,7 +99062,7 @@ BricsCAD ExpressTools API Function
 Runs (command "_undo" "_end").
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99557,7 +99626,7 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of definition points for the specified polyline. polyline (ename or vla-object) the polyline entity, as classic ENAME or VLA-Object; must be 2d/3d/Lightweight polyline (ACDB2DPOLYLINE ACDB3DPOLYLINE ACDBPOLYLINE) bulgePoints (integer) the number of points used to rasterise a bulge segment
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
 
 *** Availability
 - AutoCAD 2026: not documented.
