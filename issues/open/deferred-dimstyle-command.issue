@@ -149,30 +149,30 @@ regression across the dimension tests that hit the choke point). Handle-referenc
 DIMTXT captured, unchanged DIMCLRD not) and
 =dimension-draw-with-an-unsaved-style-captures-no-overrides=. RELEASE_NOTES entry.
 
-** Vendor parity probe (clautolisp 2.5.274) -- BricsCAD V26 CONFIRMS (Case 0, Common)
+** Vendor parity probe (clautolisp 2.5.274) -- AutoCAD 2022 + BricsCAD V26 CONFIRM (Case 0, Common)
 
 The automatic-capture feature (2.5.272) assumes AutoCAD writes a drawn dimension's
 style differences as the ACAD "DSTYLE" XData group. =probes/sources/probe-dimoverride-capture.lsp=
 (manifest-wired; =make probe-bricscad= / =probe-autocad= / =probe-clautolisp=) settles
-it: both engines SAVE the current vars ONCE into a fresh style (so clautolisp's bare
+it: each engine SAVEs the current vars ONCE into a fresh style (so clautolisp's bare
 Standard record does not skew the comparison), then each scenario changes a var and
 draws a DIMLINEAR, and the captured value is the dimension's raw ACAD XData.
 
-Result -- BricsCAD V26 (thalassa, 2026-12-25) matches clautolisp 2.5.274 BYTE-FOR-BYTE:
-| case                      | clautolisp / BricsCAD V26 (identical)                                       |
+Result -- all THREE engines match BYTE-FOR-BYTE (2026-12-25):
+| case                      | clautolisp 2.5.274 / BricsCAD V26 / AutoCAD 2022 (identical)                |
 | baseline (no var change)  | nil (nothing captured)                                                      |
 | DIMTXT -> 0.75 (real,140) | (1000 . "DSTYLE") (1002 . "{") (1070 . 140) (1040 . 0.75) (1002 . "}")       |
 | DIMCLRD -> 1   (int, 176) | (1000 . "DSTYLE") (1002 . "{") (1070 . 176) (1070 . 1)   (1002 . "}")        |
 
-Evidence committed: =probe-results/bricscad/macos/20261225T151105Z/= and
-=probe-results/clautolisp/linux/20261225T151332Z/=. Taxonomy verdict: BricsCAD and
-clautolisp agree (and match AutoCAD's documented DSTYLE-XData behaviour the feature was
-built to) -> *Case 0 (Common)*, no portability warning. The 2.5.272 premise holds.
+Evidence committed:
+- =probe-results/autocad/ms-windows/20261225T152205Z/=  (AutoCAD 2022, accoreconsole headless, pfenny)
+- =probe-results/bricscad/macos/20261225T151105Z/=       (BricsCAD V26, batch, thalassa)
+- =probe-results/clautolisp/linux/20261225T151332Z/=     (clautolisp 2.5.274 baseline)
 
-OPTIONAL remaining column: AutoCAD 2022 (pfenny) as the third, confirming the normative
-reference directly -- not required now (the user asked for the BricsCAD run). A future
-divergence, if any appeared, feeds back into %capture-dimension-overrides
-(command-dimension.lisp).
+Taxonomy verdict: the normative reference (AutoCAD) and the other vendor (BricsCAD) both
+agree with clautolisp -> *Case 0 (Common)*, no portability warning. The 2.5.272 premise
+holds and needs no code change. A future divergence, if any appeared, would feed back
+into %capture-dimension-overrides (command-dimension.lisp).
 
 ** Still open (parked on dependencies)
 
