@@ -50,7 +50,7 @@ semantics, option A), at once otherwise."
 ;;; An unreadable file opens nothing.
 (defun %cmd-open (host tokens)
   (let ((path (first tokens)))
-    (when (and (stringp path) (plusp (length path)))
+    (when (and (not (%note-input-end path)) (stringp path) (plusp (length path)))
       (pop tokens)
       (let ((key (ignore-errors (host-open-document-from-file host path))))
         (when key
@@ -92,9 +92,9 @@ semantics, option A), at once otherwise."
 ;;;   QSAVE     -- a titled drawing is written to its file; an untitled one
 ;;;                takes a file name;
 ;;;   SAVE      -- "Save drawing as": a file name, RETURN for the current one;
-;;;   SAVEAS    -- an optional file format (DXF, or a release: 2018, 2013,
-;;;                2010, 2007, 2004, 2000), then the file name (RETURN: the
-;;;                current one);
+;;;   SAVEAS    -- a file format (DXF, or a release: 2018, 2013, 2010, 2007,
+;;;                2004, 2000; RETURN: the one it has), for DXF the number of
+;;;                decimals, then the file name (RETURN: the current one);
 ;;;   CLOSE     -- a modified drawing asks "Save changes?": Y (then a file name
 ;;;                if untitled) or N; the next open drawing becomes current;
 ;;;   CLOSEALL  -- the same question for each modified drawing.
@@ -116,35 +116,63 @@ semantics, option A), at once otherwise."
 (defun %file-answer-p (token)
   (and (stringp token) (plusp (length token)) (not (%command-name-p token))))
 
+;;; Each waits for an answer that has not come yet, as BricsCAD V26 does (probe-save-commands.lsp).
+
+(defun %saving-stopped-p (drawing path tokens)
+  "Whether the answer after PATH, a file that is there and is not that of DRAWING, is No."
+  (let ((own (clautolisp.drawing:drawing-path drawing)))
+    (and (%replace-answer-p (first tokens)) (probe-file path)
+         (not (and own (equal (probe-file path) (probe-file own))))
+         (not (%yes-answer-p (first tokens))))))
+
+(defun %replace-answer-p (token)
+  (and (stringp token) (member (string-left-trim "_" token) '("Y" "YES" "N" "NO") :test #'string-equal)))
+
+(defun %save-under-answer (host drawing tokens &rest options)
+  "Save DRAWING in the file that TOKENS begin with, RETURN for its own; then may come the answer to whether a file that is
+there is replaced. The rest of TOKENS; without a file, nothing is done."
+  (unless (%note-input-end (first tokens))
+    (let* ((answer (and (stringp (first tokens)) (not (%command-name-p (first tokens))) (pop tokens)))
+           (path (if (and answer (plusp (length answer))) answer (%drawing-current-path drawing)))
+           (there (probe-file path)))
+      (unless (%saving-stopped-p drawing path tokens)
+        (apply #'cador-save-drawing host drawing path options))
+      (when (and there (%replace-answer-p (first tokens))) (pop tokens))))
+  tokens)
+
 (defun %cmd-qsave (host tokens)
-  (let ((drawing (cador-active-drawing host)))
+  (let* ((drawing (cador-active-drawing host)) (path (clautolisp.drawing:drawing-path drawing)))
     (cond
-      ((clautolisp.drawing:drawing-path drawing)
-       (cador-save-drawing host drawing (namestring (clautolisp.drawing:drawing-path drawing))))
-      ((%file-answer-p (first tokens))
-       (cador-save-drawing host drawing (pop tokens)))))
+      (path (cador-save-drawing host drawing (namestring path)))
+      ((%note-input-end (first tokens)))
+      ((%file-answer-p (first tokens)) (cador-save-drawing host drawing (pop tokens)))))
   tokens)
 
 (defun %cmd-save (host tokens)
-  (let* ((drawing (cador-active-drawing host))
-         (answer (and (stringp (first tokens)) (not (%command-name-p (first tokens)))
-                      (pop tokens)))
-         (path (if (and answer (plusp (length answer))) answer (%drawing-current-path drawing))))
-    (cador-save-drawing host drawing path))
-  tokens)
+  (%save-under-answer host (cador-active-drawing host) tokens))
 
 (defun %cmd-saveas (host tokens)
+  (when (%note-input-end (first tokens)) (return-from %cmd-saveas tokens))
   (let* ((drawing (cador-active-drawing host))
-         (format-row (and (stringp (first tokens))
-                          (assoc (string-left-trim "_" (first tokens)) *saveas-format-answers*
-                                 :test #'string-equal))))
-    (when format-row (pop tokens))
-    (let* ((answer (and (stringp (first tokens)) (not (%command-name-p (first tokens)))
-                        (pop tokens)))
-           (path (if (and answer (plusp (length answer))) answer (%drawing-current-path drawing))))
-      (cador-save-drawing host drawing path
-                          :format (second format-row) :version (third format-row))))
-  tokens)
+         (row (%saveas-format (first tokens))) (format (second row)) (version (third row)))
+    ;; RETURN keeps the format; a file given at once, without one, is accepted here
+    (when (or row (equal "" (first tokens))) (pop tokens))
+    (when (eq :dxf-ascii format)
+      ;; Version and a release, then the number of decimals, which has no effect here
+      (loop while (%command-option-p (first tokens) "v" "version")
+            do (when (%note-input-end (second tokens)) (return-from %cmd-saveas (rest tokens)))
+               (let ((release (%saveas-format (second tokens))))
+                 (if release
+                     (setf version (third release))
+                     (%note-refused-input "the release ~A, for SAVEAS" (second tokens))))
+               (setf tokens (cddr tokens)))
+      (when (or (equal "" (first tokens))
+                (let ((number (%command-token-number (first tokens)))) (and number (<= 0 number 16))))
+        (pop tokens)))
+    (%save-under-answer host drawing tokens :format format :version version)))
+
+(defun %saveas-format (token)
+  (and (stringp token) (assoc (string-left-trim "_" token) *saveas-format-answers* :test #'string-equal)))
 
 (defun %yes-answer-p (token)
   (and (stringp token)
@@ -167,6 +195,13 @@ modified. Returns the remaining TOKENS."
     tokens))
 
 (defun %cmd-close (host tokens)
+  "CLOSE: a drawing with changes asks for the answer, and Yes for a file when it has none, before anything is done."
+  (let ((drawing (cador-active-drawing host)))
+    (when (and (plusp (clautolisp.drawing:drawing-dbmod drawing))
+               (or (%note-input-end (first tokens))
+                   (and (%yes-answer-p (first tokens)) (null (clautolisp.drawing:drawing-path drawing))
+                        (%note-input-end (second tokens)))))
+      (return-from %cmd-close tokens)))
   (%close-document host (cador-active-document-key host) tokens))
 
 (defun %cmd-closeall (host tokens)

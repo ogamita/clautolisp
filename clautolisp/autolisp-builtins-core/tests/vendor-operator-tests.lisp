@@ -5280,3 +5280,14 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (destructuring-bind (source expected) case
       (let ((got (%activex-print :bricscad-v27 source)))
         (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test file-commands-take-their-answers-over-several-calls
+  ;; BricsCAD V26: probes/sunset/probe-save-commands.lsp
+  (dolist (case '(
+                  ("(defun ln () (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))) (defun st () (list (getvar \"CMDNAMES\") (getvar \"DWGNAME\") (getvar \"DBMOD\"))) (defun go (l) (mapcar '(lambda (x) (command (if (wcmatch x \"*.dxf\") (strcat f x) x)) (st)) l)) (ln) (setq f (vl-filename-mktemp \"xsv\")) (vl-mkdir f) (setq f (strcat f \"/\")) (list (go '(\"_.QSAVE\" \"a.dxf\")) (progn (ln) (go '(\"_.SAVEAS\" \"_DXF\" \"16\" \"b.dxf\"))) (progn (ln) (go '(\"_.SAVE\" \"c.dxf\"))) (go '(\"_.SAVEAS\" \"\" \"d.dxf\")) (progn (ln) (go '(\"_.CLOSE\" \"_N\"))) (go '(\"_.OPEN\" \"b.dxf\")))"
+                   "(((\"QSAVE\" \"Drawing1.dwg\" 1) (\"\" \"a.dxf\" 0)) ((\"SAVEAS\" \"a.dxf\" 1) (\"SAVEAS\" \"a.dxf\" 1) (\"SAVEAS\" \"a.dxf\" 1) (\"\" \"b.dxf\" 0)) ((\"SAVE\" \"b.dxf\" 1) (\"\" \"c.dxf\" 0)) ((\"SAVEAS\" \"c.dxf\" 0) (\"SAVEAS\" \"c.dxf\" 0) (\"\" \"d.dxf\" 0)) ((\"CLOSE\" \"d.dxf\" 1) (\"\" \"Drawing2.dwg\" 0)) ((\"OPEN\" \"Drawing2.dwg\" 0) (\"\" \"b.dxf\" 0)))")
+                  ("(defun ln () (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))) (defun st () (list (getvar \"CMDNAMES\") (getvar \"DWGNAME\") (getvar \"DBMOD\"))) (defun go (l) (mapcar '(lambda (x) (command (if (wcmatch x \"*.dxf\") (strcat f x) x)) (st)) l)) (ln) (setq f (vl-filename-mktemp \"xsv\")) (vl-mkdir f) (setq f (strcat f \"/\")) (progn (command \"_.SAVEAS\" \"\" (strcat f \"a.dxf\")) (command \"_.SAVEAS\" \"\" (strcat f \"b.dxf\")) (ln) (list (progn (command \"_.SAVEAS\" \"\" (strcat f \"a.dxf\") \"_N\") (st)) (progn (command \"_.SAVEAS\" \"\" (strcat f \"a.dxf\") \"_Y\") (st)) (progn (command \"_.SAVEAS\" \"_DXF\" \"_V\" \"2010\" \"16\" (strcat f \"e.dxf\")) (st)) (progn (command \"_.SAVEAS\") (command) (st))))"
+                   "((\"\" \"b.dxf\" 1) (\"\" \"a.dxf\" 0) (\"\" \"e.dxf\" 0) (\"\" \"e.dxf\" 0))")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
