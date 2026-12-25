@@ -91,7 +91,7 @@
 ? (ACET-FILE-FIND-ON-PATH "none.txt" XD)
 = nil
 ? (ACET-FILE-FIND-ON-PATH "a.txt" (LIST XD))
-= ERROR bad argument type <(\"/var/folders/pj/10wbyjcd40qdfwd9hqjz2qw40000gn/T/BricsCAD/xet064342/\")> ; expected <STRING> at [vl-string-split]
+= ERROR bad argument type <(\"/var/folders/TEMP/T/BricsCAD/xet064342/\")> ; expected <STRING> at [vl-string-split]
 ? (ACET-FILE-FIND-IMAGE (STRCAT XD "none"))
 = nil
 ? (ACET-FILE-FIND-IMAGE (STRCAT XD "a.txt"))

@@ -8201,7 +8201,7 @@ the low half."
                   ;; VLR-*
                   "VLR-DOCUMENT"
                   ;; DOS_*
-                  "DOS_STRTRIM"
+                  "DOS_POPUPMENU"
                   ;; LAYERSTATE-* / VL-LAYERSTATES-*
                   "LAYERSTATE-SAVE" "VL-LAYERSTATES-LIST"
                   ;; ARX*
@@ -8232,7 +8232,7 @@ the low half."
   (install-core-builtins)
   ;; (ACET-STR-FORMAT is real since 2.6.19 -- measured in GUI AutoCAD --, ACET-LIST-SPLIT since 2.6.153)
   (dolist (probe '(("ACET-UI-STATUS" "x" 42)
-                   ("DOS_STRTRIM" "  hi  ")
+                   ("DOS_POPUPMENU" "a" "b")
                    ("GRARC")))
     (let* ((name (first probe))
            (args (rest probe))

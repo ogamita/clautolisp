@@ -1,0 +1,153 @@
+? (DOS_ACITORGB 1)
+= (255 0 0)
+? (DOS_ACITORGB 8)
+= (128 128 128)
+? (DOS_ACITORGB 256)
+= (0 0 0)
+? (DOS_ACITORGB 0)
+= ERROR bad argument type <0> ; expected <INTEGER> at [vle-aci2rgb]
+? (DOS_ACITORGB 300)
+= ERROR bad argument type <300> ; expected <INTEGER> at [vle-aci2rgb]
+? (DOS_RGBTOACI '(255 0 0))
+= ERROR bad argument type <(255 0 0)> ; expected <INTEGER> at [vle-rgb2aci]
+? (DOS_RGBTOACI 0 255 0)
+= 3
+? (DOS_RGBTOACI 100 150 200)
+= 153
+? (DOS_RGBTOHLS 255 0 0)
+= (0 120 240)
+? (DOS_RGBTOHLS '(255 0 0))
+= ERROR bad argument type <(255 0 0)> ; expected <INTEGER> at [dos_rgbtohls]
+? (DOS_RGBTOHLS 0 255 0)
+= (80 120 240)
+? (DOS_RGBTOHLS 0 0 255)
+= (160 120 240)
+? (DOS_RGBTOHLS 100 150 200)
+= (140 141 114)
+? (DOS_RGBTOHLS 128 128 128)
+= (0 120 0)
+? (DOS_RGBTOHLS 255 255 255)
+= (0 240 0)
+? (DOS_RGBTOHLS 10 20 5)
+= (67 12 144)
+? (DOS_RGBTOHLS 200 30 90)
+= (226 108 177)
+? (DOS_HLSTORGB 0 120 240)
+= (255 0 0)
+? (DOS_HLSTORGB 140 141 115)
+= (100 150 200)
+? (DOS_HLSTORGB 80 120 240)
+= (0 255 0)
+? (DOS_HLSTORGB 160 120 240)
+= (0 0 255)
+? (DOS_HLSTORGB 40 60 120)
+= (96 96 32)
+? (DOS_HLSTORGB 200 200 200)
+= (248 177 248)
+? (DOS_HLSTORGB 0 0 0)
+= (0 0 0)
+? (DOS_HLSTORGB 10 240 0)
+= (255 255 255)
+? (DOS_STRTOKENS "a,b;c" ",;")
+= ("a" "b" "c")
+? (DOS_STRTOKENS "a,,b," ",")
+= ("a" "" "b" "")
+? (DOS_STRTOKENS "a,,b," "," T)
+= ("a" "b" "")
+? (DOS_STRTOKENS "abc" ",")
+= ("abc")
+? (DOS_STRTOKENS "" ",")
+= ("")
+? (DOS_STRTOKENS "a b" "")
+= ("a b")
+? (DOS_STRTRIM "  a b \t\n")
+= "a b"
+? (DOS_STRTRIM "xxaxbyx" "xy")
+= "axb"
+? (DOS_STRTRIM "abc" "")
+= "abc"
+? (DOS_STRTRIM "   ")
+= ""
+? (DOS_STRTRIMLEFT "  a b  ")
+= "a b  "
+? (DOS_STRTRIMLEFT "xxaxb" "x")
+= "axb"
+? (DOS_STRTRIMRIGHT "  a b  ")
+= "  a b"
+? (DOS_STRTRIMRIGHT "xxaxb" "b")
+= "xxax"
+? (STRLEN (DOS_GUIDGEN))
+= 36
+? (WCMATCH (DOS_GUIDGEN) "????????-????-????-????-????????????")
+= T
+? (DOS_MKDIR (STRCAT XD "sub/deep"))
+= "<D>/sub/deep/"
+? (VL-FILE-DIRECTORY-P (STRCAT XD "sub/deep"))
+= T
+? (DOS_MKDIR (STRCAT XD "sub"))
+= "<D>/sub/"
+? (DOS_DIRP XD)
+= T
+? (DOS_DIRP (STRCAT XD "sub"))
+= T
+? (DOS_DIRP (STRCAT XD "none"))
+= nil
+? (PROGN (PUT "b.txt" "b\n") (PUT "a.txt" "aa\n") (PUT "c.dat" "c\n") (PUT "sub/d.txt" "d\n") (PUT "sub/deep/e.txt" "e\n"))
+= "sub/deep/e.txt"
+? (DOS_DIRP (STRCAT XD "a.txt"))
+= nil
+? (DOS_DIR (STRCAT XD "*.txt"))
+= ("a.txt" "b.txt")
+? (DOS_DIR (STRCAT XD "*.txt") 0)
+= ("a.txt" "b.txt")
+? (DOS_DIR (STRCAT XD "*.txt") 1)
+= ("a.txt" "b.txt")
+? (DOS_DIR (STRCAT XD "*.txt") 4)
+= ("a.txt" "b.txt")
+? (DOS_DIR (STRCAT XD "*"))
+= ("c.dat" "a.txt" "b.txt")
+? (DOS_DIR XD)
+= nil
+? (DOS_DIR (STRCAT XD "none*"))
+= nil
+? (DOS_DIRTREE XD)
+= ("<D>/" "<D>/sub/" "<D>/sub/deep/")
+? (DOS_DIRTREE (STRCAT XD "sub"))
+= ("<D>/sub/" "<D>/sub/deep/")
+? (DOS_DIRTREE (STRCAT XD "none"))
+= nil
+? (DOS_COPY (STRCAT XD "a.txt") (STRCAT XD "z.txt"))
+= T
+? (TXT "z.txt")
+= ("aa")
+? (DOS_COPY (STRCAT XD "b.txt") (STRCAT XD "z.txt"))
+= T
+? (TXT "z.txt")
+= ("b")
+? (DOS_COPY (STRCAT XD "*.txt") (STRCAT XD "sub/"))
+= T
+? (VL-SORT (VL-DIRECTORY-FILES (STRCAT XD "sub") NIL 1) '<)
+= ("a.txt" "b.txt" "d.txt" "z.txt")
+? (DOS_COPY (STRCAT XD "a.txt") (STRCAT XD "sub/deep"))
+= T
+? (VL-SORT (VL-DIRECTORY-FILES (STRCAT XD "sub/deep") NIL 1) '<)
+= ("a.txt" "e.txt")
+? (DOS_COPY (STRCAT XD "none.txt") (STRCAT XD "y.txt"))
+= nil
+? (MAPCAR 'TYPE (DOS_FILEEX (STRCAT XD "a.txt")))
+= (STR STR REAL REAL REAL REAL INT)
+? (LIST (CAR (DOS_FILEEX (STRCAT XD "a.txt"))) (CADR (DOS_FILEEX (STRCAT XD "a.txt"))) (CADDR (DOS_FILEEX (STRCAT XD "a.txt"))))
+= ("<D>/" "a.txt" 3.0)
+? (CDDDR (DOS_FILEEX (STRCAT XD "a.txt")))
+= (3596356464.0 3596356464.0 3596356464.0 0)
+? (DOS_FILEEX (STRCAT XD "sub"))
+= nil
+? (DOS_FILEEX (STRCAT XD "none.txt"))
+= nil
+? (PROGN (VL-FILE-DELETE (STRCAT XD "sub/a.txt")) (VL-FILE-DELETE (STRCAT XD "sub/b.txt")) (DOS_DELTREE (STRCAT XD "sub/deep")))
+= "<D>/sub/deep/"
+? (VL-FILE-DIRECTORY-P (STRCAT XD "sub/deep"))
+= nil
+? (DOS_DELTREE (STRCAT XD "none"))
+= nil
+end

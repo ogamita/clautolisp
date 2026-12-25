@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.55
+#+VERSION: 0.14.56
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -78336,7 +78336,12 @@ Express Tools Function
 Gets or sets the protection attributes of a file or directory.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The mode of the file as the system has it (33188 is a file with 644, 16877 a directory with 755), -1 when it is not there. Setting gives back the number set; 1 takes the right to write away, and 0 did not give it back there. clautolisp gives it back.
+#+begin_example
+(acet-file-attr (strcat xd "none.txt")) => -1
+(acet-file-attr (strcat xd "a.txt") 1) => 1
+(acet-file-attr (strcat xd "a.txt")) => 33060
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78371,7 +78376,11 @@ Express Tools Function
 Changes the current working directory.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T, or nil when there is no such directory.
+#+begin_example
+(acet-file-chdir cwd0) => T
+(acet-file-chdir (strcat xd "nosuch")) => nil
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78406,7 +78415,12 @@ Express Tools Function
 Copies a file.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T, or nil: a file that is there is kept without the third argument, and a directory is no name for the copy.
+#+begin_example
+(acet-file-copy (strcat xd "a.txt") (strcat xd "c.txt")) => T
+(acet-file-copy (strcat xd "b.txt") (strcat xd "c.txt") T) => T
+(acet-file-copy (strcat xd "a.txt") (strcat xd "sub/a.txt")) => T
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78476,7 +78490,12 @@ Express Tools Function
 Locates files matching a pattern.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Full names, files only. The attributes are an integer (nil and a string are errors). A pattern with a directory in it gives nil: the directory is the third argument, or the current one.
+#+begin_example
+(acet-file-dir "*.txt") => ("<D>/a.txt" "<D>/b.txt")
+(acet-file-dir "a.txt") => ("<D>/a.txt")
+(acet-file-dir "*.txt" 0 xd) => ("<D>/a.txt" "<D>/b.txt")
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78511,7 +78530,12 @@ Express Tools Function
 Creates a new directory.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T; nil for a directory that is there or whose parent is not.
+#+begin_example
+(acet-file-mkdir (strcat xd "sub")) => T
+(acet-file-mkdir (strcat xd "sub")) => nil
+(acet-file-mkdir (strcat xd "p/q")) => nil
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78546,7 +78570,12 @@ Express Tools Function
 Moves or renames files.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T, or nil. A file that is there is replaced.
+#+begin_example
+(acet-file-move (strcat xd "c.txt") (strcat xd "e.txt")) => T
+(acet-file-move (strcat xd "e.txt") (strcat xd "b.txt")) => T
+(acet-file-move (strcat xd "none.txt") (strcat xd "f.txt")) => nil
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78581,7 +78610,12 @@ Express Tools Function
 Deletes one or more files.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T, or nil. One file: a pattern gives nil.
+#+begin_example
+(acet-file-remove (strcat xd "sub/a.txt")) => T
+(acet-file-remove (strcat xd "a.txt")) => T
+(acet-file-remove (strcat xd "a.txt")) => T
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78616,7 +78650,12 @@ Express Tools Function
 Removes a directory.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T; nil when it is not there or not empty.
+#+begin_example
+(acet-file-rmdir (strcat xd "sub")) => T
+(acet-file-rmdir (strcat xd "sub")) => nil
+(acet-file-rmdir (strcat xd "nosub")) => nil
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78721,7 +78760,12 @@ Express Tools Function
 Retrieves data from an INI file.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The value; nil, or the default, when the file has no such section or key; nil even with a default when there is no file. Without key the names of the keys, without section those of the sections. Case does not count, spaces around names and values are left out, quotation marks stay.
+#+begin_example
+(acet-ini-get (strcat xd "h.ini") "A") => ("k" "q")
+(acet-ini-get (strcat xd "h.ini") "A" "k") => "v"
+(acet-ini-get (strcat xd "h.ini") "A" "q") => "\"quoted\""
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -78756,7 +78800,12 @@ Express Tools Function
 Writes data to an INI file.
 
 *** Return Values
-Vendor-defined; see the per-category page cited under Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T; nil when the file is not there, which is not made. Without value the key goes, without key the section; nil as value is an error. A name that is there keeps its spelling; a new key comes after the last line of its section that is not empty.
+#+begin_example
+(acet-ini-set (strcat xd "t.ini") "S1" "k1" "new") => T
+(acet-ini-set (strcat xd "t.ini") "S1" "k2" "v 2") => T
+(acet-ini-set (strcat xd "t.ini") "s2" "K1" "x") => T
+#+end_example
 
 *** Side Effects
 Vendor-defined.
@@ -93616,7 +93665,10 @@ Arguments are described in the vendor page; see Source Notes.
 Creates a backup copy of given file filename; the name of the backup file copy will use the additional "_bak" postfix in its filename. All backup files created by this functions will internally be collected, and can be deleted by (acet-file-backup-delete). Return : NIL always
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. nil. The copy of a.txt is a_bak.txt, beside it.
+#+begin_example
+(acet-file-backup (strcat xd "a.txt")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93645,7 +93697,7 @@ BricsCAD ExpressTools API Function
 This functions deletes all backup files created by (acet-file-backup). Return : T always
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93677,7 +93729,11 @@ Arguments are described in the vendor page; see Source Notes.
 Searches for the file given by filename on all support pathes; this is similar to normal (findfile) so far - but if the file is not found, the path is removed from filename, and the search is repeated again. Returns : the name of the file found, or NIL
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil.
+#+begin_example
+(acet-file-find (strcat xd "a.txt")) => "<D>/a.txt"
+(acet-file-find (strcat xd "none.txt")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93706,7 +93762,7 @@ BricsCAD ExpressTools API Function
 (acet-file-find-image fontfile) Searches for an image file specified as fontfile, using (acet-file-find); if no file extension is specified, it searches for .shx and .ttf files (in that sequence); additionally, the ./Fonts folder of the operating system is also searched. Returns : the name of the file found, or NIL
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93738,7 +93794,11 @@ Arguments are described in the vendor page; see Source Notes.
 Searches for an image file specified as imagefile, using (acet-file-find); if no file extension is specified, the functions uses .bmp, .gif, .jpg, .png, .tif - in this sequence. Returns : the name of the file found, or NIL
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil; a name without type is tried with those of images.
+#+begin_example
+(acet-file-find-image (strcat xd "a.txt")) => "<D>/a.txt"
+(acet-file-find-image (strcat xd "none")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93770,7 +93830,11 @@ Arguments are described in the vendor page; see Source Notes.
 Searches the file filename by using on all folders as specified by pathes; pathes is a string, with one of more folder names, separated by ";" - see
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The full name, or nil. The path is one string, the directories with ; between them; a list is an error.
+#+begin_example
+(acet-file-find-on-path "a.txt" (strcat "/nowhere;" xd)) => "<D>/a.txt"
+(acet-file-find-on-path "none.txt" xd) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93802,7 +93866,10 @@ Arguments are described in the vendor page; see Source Notes.
 Opens the specified file filename with specified mode; mode can be "r" for read-mode, "w" for write mode, "a" for append mode; additionally the "b" suffix indicates "binary" mode, without newline character translation. Returns the file handle, or NIL in case of an error
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. A file, as OPEN; a b in the mode is accepted.
+#+begin_example
+(acet-file-open (strcat xd "none.txt") "r") => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99738,7 +99805,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the Red/Green/Blue true color values for specified ACI color index as list (Red Green Blue). This function is redirected to implementation, for details see vle-aci2rgb.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. 256 gives black, 0 and what is above 256 are errors.
+#+begin_example
+(dos_acitorgb 1) => (255 0 0)
+(dos_acitorgb 8) => (128 128 128)
+(dos_acitorgb 256) => (0 0 0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99802,7 +99874,12 @@ Arguments are described in the vendor page; see Source Notes.
 This function copies one or more source files to a target file resp. to a target folder; the source file specification may contain wildcard characters like "*" and "?". sourceFileSpec : (string) specifies an existing file (no wildcards used), or declares a file mask when using wildcards destFileSpec : (string) specifies the target file, if sourceFileSpec also specifies an existing file -OR- it specifies a folder to copy all source files to, if sourceFileSpec Returns T on success or NIL on any failure. Examples : T T T T (dos_copy ~"J:\FileDoesNotExist.txt"~ ~"J:\Test\"~) NIL Note 1 : any existing target file will be overwritten ! Note 2 : missing target folder(s) will be automatically created Note 3 : when specifying a target folder, the string must end with ~"\"~ or "/" character to clearly declare it to be a folder ! Note 4 : both ~"\"~ and "/" path separators are allowed on all platforms (Windows, Linux, Mac; they will be adjusted automatically)
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. T, or nil. What is there is replaced; a pattern copies several files into a directory.
+#+begin_example
+(dos_copy (strcat xd "a.txt") (strcat xd "z.txt")) => T
+(dos_copy (strcat xd "b.txt") (strcat xd "z.txt")) => T
+(dos_copy (strcat xd "*.txt") (strcat xd "sub/")) => T
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99834,7 +99911,10 @@ Arguments are described in the vendor page; see Source Notes.
 Deletes the specified folder, and contained sub-folders and files. path : is the name of the folder to be deleted including all sub-folders and files Returns path if the folder exists and operation was successful, or NIL otherwise. Note 1 : on all platforms (Windows, Linux, Mac), both path delimiters "\" and "/" are supported Note 2 : the path can contain a final "\" or "/" path delimiter, but this is not required
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The name with a / at its end, or nil.
+#+begin_example
+(dos_deltree (strcat xd "none")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99866,7 +99946,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of all file names matching the filespec as sorted or unsorted list, due to sort argument. filespec : specifies a file mask/filter, can contain path specification, and wildcards for the file name; if filespec does not contain a path, the current working directory is used; if filespec does not contain a mask for the file names, the default "*.*" is used (resp. "*" for Linux/Mac) (the "*.*" and "*" are automatically handled by the Lisp engine, so using "*.*" and "*" are all valid, on all platforms) sort : specifies whether and how the file names are sorted 0 no sorting 1 alphabetically ascending 2 alphabetically descending 3 by date ascending 4 by date descending 5 by size ascending 6 by size descending Returns the list of directories and subdirectories, or NIL on error. Examples : (dos_dir "/home/mint/*.*" 1)
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Names without directory. A directory alone gave nil there, against the description; clautolisp lists its files. Without sorting the order is that of the disk there, by name in clautolisp.
+#+begin_example
+(dos_dir (strcat xd "*.txt")) => ("a.txt" "b.txt")
+(dos_dir (strcat xd "*.txt") 0) => ("a.txt" "b.txt")
+(dos_dir (strcat xd "*.txt") 1) => ("a.txt" "b.txt")
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99898,7 +99983,12 @@ Arguments are described in the vendor page; see Source Notes.
 Verifies whether the given folder path exists. path : is the name of the folder to be verified Returns T if the folder exists, or NIL otherwise. Note 1 : on all platforms (Windows, Linux, Mac), both path delimiters "\" and "/" are supported Note 2 : the path can contain a final "\" or "/" path delimiter, but this is not required
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(dos_dirp xd) => T
+(dos_dirp (strcat xd "sub")) => T
+(dos_dirp (strcat xd "none")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -99930,7 +100020,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns a list of all directories and subdirectories for the specified path. path : is the name of an existing directory (as string); if not specified, the current directory is used Returns the list of directories and subdirectories, or NIL on error.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The directory itself first, each with a / at its end; nil when it is not there.
+#+begin_example
+(dos_dirtree xd) => ("<D>/" "<D>/sub/" "<D>/sub/deep/")
+(dos_dirtree (strcat xd "sub")) => ("<D>/sub/" "<D>/sub/deep/")
+(dos_dirtree (strcat xd "none")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100026,7 +100121,11 @@ Arguments are described in the vendor page; see Source Notes.
 Returns informations about the specified file. filename :is the file to retrieve file details for Returns a list of file details : (<path> <file name> <file size> <file creation time> <file modification time> <file last-access time> <file attributes>) <file attributes> : combination of bit flags : 1 read-only 2 hidden 4 system 8 archive 16 compressed 32 temporary Returns NIL in case of an error.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Directory, name, size, three times and 0, all numbers but the last real; nil for a directory. The times are seconds since 1970.
+#+begin_example
+(dos_fileex (strcat xd "sub")) => nil
+(dos_fileex (strcat xd "none.txt")) => nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100119,7 +100218,7 @@ BricsCAD DOSLib Function
 Creates a GUID (Globally Unique IDentifier) in string format "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"; all characters are uppercase. Returns NIL in case of an error. Example : (dos_guidgen) "0D4BBF8C-4621-4168-A7F1-D3C3C8ABBEF9"
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. 36 characters, without braces.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100151,7 +100250,12 @@ Arguments are described in the vendor page; see Source Notes.
 Returns the RGB color value for HLS color value specified by hue luminance saturation integer values.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(dos_hlstorgb 0 120 240) => (255 0 0)
+(dos_hlstorgb 140 141 115) => (100 150 200)
+(dos_hlstorgb 80 120 240) => (0 255 0)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100183,7 +100287,11 @@ Arguments are described in the vendor page; see Source Notes.
 Creates the specified folder path including all sub-folders. path : is the fully qualified name of the folder to be created Returns path if successful, NIL otherwise. Note 1 : on all platforms (Windows, Linux, Mac), both path delimiters "\" and "/" are supported Note 2 : the path can contain a final "\" or "/" path delimiter, but this is not required
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. The name with a / at its end, also when the directory was there; those above it are made too.
+#+begin_example
+(dos_mkdir (strcat xd "sub/deep")) => "<D>/sub/deep/"
+(dos_mkdir (strcat xd "sub")) => "<D>/sub/"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100247,7 +100355,11 @@ Arguments are described in the vendor page; see Source Notes.
 (dos_rgbtoaci red green blue) Returns the closest ACI color index for specified RGB color value. These functions are redirected to implementation, for details see vle-rgb2aci.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Three numbers; a list is an error.
+#+begin_example
+(dos_rgbtoaci 0 255 0) => 3
+(dos_rgbtoaci 100 150 200) => 153
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100279,7 +100391,12 @@ Arguments are described in the vendor page; see Source Notes.
 (dos_rgbtohls red green blue) Returns the HLS color value (as list of integers) for RGB color value as specified by rgb or red,green,blue integer values.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Three numbers from 0 to 240 (a list as argument is an error).
+#+begin_example
+(dos_rgbtohls 255 0 0) => (0 120 240)
+(dos_rgbtohls 0 255 0) => (80 120 240)
+(dos_rgbtohls 0 0 255) => (160 120 240)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100320,7 +100437,12 @@ and more strings; end." "
  ,;") ("Split" "this" "string" "of" "" "tokens" "and" "more" "strings" "" "end.")
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25. Nothing between two separators is an empty string; T as third argument leaves these out, but not the last.
+#+begin_example
+(dos_strtokens "a,b;c" ",;") => ("a" "b" "c")
+(dos_strtokens "a,,b," ",") => ("a" "" "b" "")
+(dos_strtokens "a,,b," "," T) => ("a" "b" "")
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100352,7 +100474,12 @@ Arguments are described in the vendor page; see Source Notes.
 This function removes all leading and trailing characters if delis from the given string. string : (string) the string to be trimmed for leading and trailing characters delis : (string, optional) contains a set of characters to be removed; if omitted, NewLine, Tab and Space characters are removed
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(dos_strtrim "  a b \t\n") => "a b"
+(dos_strtrim "xxaxbyx" "xy") => "axb"
+(dos_strtrim "abc" "") => "abc"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100384,7 +100511,11 @@ Arguments are described in the vendor page; see Source Notes.
 This function removes all leading characters if delis from the given string. a string : (string) the string to be trimmed for leading characters delis : (string, optional) contains a set of characters to be removed; if omitted, NewLine, Tab and Space characters are removed
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(dos_strtrimleft "  a b  ") => "a b  "
+(dos_strtrimleft "xxaxb" "x") => "axb"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100416,7 +100547,11 @@ Arguments are described in the vendor page; see Source Notes.
 This function removes all ltrailing characters if delis from the given string. string : (string) the string to be trimmed for trailing characters delis : (string, optional) contains a set of characters to be removed; if omitted, NewLine, Tab and Space characters are removed
 
 *** Return Values
-Vendor-defined; see Source Notes.
+Measured on BricsCAD V26 (macOS), 2026-12-25.
+#+begin_example
+(dos_strtrimright "  a b  ") => "  a b"
+(dos_strtrimright "xxaxb" "b") => "xxax"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.

@@ -480,6 +480,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-builtins-core/source/layer-states")
    (:file "autolisp-builtins-core/source/express-tools")
    (:file "autolisp-builtins-core/source/express-drawing")
+   (:file "autolisp-builtins-core/source/express-files")
    (:file "autolisp-builtins-core/source/utility-object")
    (:file "autolisp-builtins-core/source/com-servers")
    (:file "autolisp-builtins-core/source/diesel")

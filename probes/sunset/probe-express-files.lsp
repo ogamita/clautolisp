@@ -11,7 +11,7 @@
 (defun ex-set (ss / i r) (setq i 0) (repeat (sslength ss) (setq r (cons (ex-name (ssname ss i)) r) i (1+ i))) (cons "SET" (reverse r)))
 (defun ex-show (x) (cond ((null x) nil) ((= 'ENAME (type x)) (ex-name x)) ((= 'PICKSET (type x)) (ex-set x)) ((= 'REAL (type x)) (+ (fix x) (ex-atom x))) ((atom x) x) (t (cons (ex-show (car x)) (ex-show (cdr x))))))
 (defun ex (ex-form / ex-r) (ex-out (strcat "? " (vl-prin1-to-string ex-form))) (setq ex-r (vl-catch-all-apply (function (lambda () (eval ex-form))))) (ex-out (strcat "= " (if (vl-catch-all-error-p ex-r) (strcat "ERROR " (vl-catch-all-error-message ex-r)) (vl-prin1-to-string (ex-show ex-r))))))
-(setq xd (strcat (vl-string-right-trim "/\\" (getvar "TEMPPREFIX")) "/xet" (substr (rtos (getvar "CDATE") 2 6) 10) "/"))
+(setq xd (strcat (if (= "" (getvar "TEMPPREFIX")) "." (vl-string-right-trim "/\\" (getvar "TEMPPREFIX"))) "/xet" (substr (rtos (getvar "CDATE") 2 6) 10) "/"))
 (defun ex-hide (x) (cond ((= 'STR (type x)) (while (vl-string-search xd x) (setq x (vl-string-subst "<D>/" xd x))) x) ((atom x) x) (t (cons (ex-hide (car x)) (ex-hide (cdr x))))))
 (setq ex-show0 ex-show)
 (defun ex-show (x) (ex-hide (ex-rnd x)))
