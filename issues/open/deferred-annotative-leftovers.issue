@@ -14,11 +14,15 @@ styles, dimension styles and blocks.
 
 Done in 2.6.140 (=probe-multileader-2.lsp=): multileaders.
 
+Done in 2.6.152 (=probe-annotative-objects-4.lsp= and =-5.lsp=): MTEXT, AddText and AddMText of an annotative text style,
+LEADER and QLEADER of an annotative dimension style, multileaders of an annotative multileader style.
+
 What is left:
 
-1. A multileader of an annotative multileader style: not measured, it gets no scale.
-2. MTEXT of an annotative text style gets the current scale, as TEXT does: not measured. AddText, AddMText and LEADER
-   with an annotative style: not measured, they give none.
+1. MLEADER of V26 put its text to the left of the landing in the one run at 1:2, from (201 101) to (205 105); from (1 1) to
+   (5 5) at 1:1 it is to the right, and that is what is done here in both.
+2. The context of a leader without annotation has its first point only on V26; here all. The sizes of a text of the font txt
+   (groups 42 and 43 of an MTEXT, 40 and 41 of its leader) are those of the style Standard here.
 3. ANNOAUTOSCALE 1, 2 and 3: which layers are left out is from the documentation.
 4. Where BricsCAD differs and we do not follow: at another scale ENTGET of V26 gives an angular or a diametric dimension
    its 11 or 15 as the 10, and a jogged one (0 0 0); after ENTMOD of the place of an object its context keeps the old

@@ -425,7 +425,9 @@ NIL when it is closed. NIL for a kind that makes no boundary here."
 long as an arrow when the line comes at more than 15 degrees; not for a spline."
   (let* ((from (car (last points 2)))
          (run (abs (- (first end) (first from)))) (rise (abs (- (second end) (second from))))
-         (arrow (%dimension-variable host "DIMASZ" 2.5d0)))
+         (arrow (/ (%dimension-variable host "DIMASZ" 2.5d0)
+                   ;; the less, the larger the text: BricsCAD V26, probe-annotative-objects-5.lsp
+                   (if (and *made-for-a-leader* (plusp *made-for-a-leader*)) *made-for-a-leader* 1))))
     (if (and (evenp type) (> (atan rise run) (/ pi 12)))
         (values (append (butlast points)
                         (list (list (if right (+ (first end) arrow) (- (first end) arrow))

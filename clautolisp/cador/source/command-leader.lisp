@@ -36,13 +36,29 @@
   (%command-entity
    host (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
               (cons 8 (%current-layer-name host)) (cons 10 at) (cons 40 height) (cons 41 width)
-              (cons 71 attachment) (cons 72 anchor) (cons 1 text) (cons 7 (%current-text-style-name host)))))
+              (cons 71 attachment) (cons 72 anchor) (cons 1 text)
+              (cons 7 (or (and *made-for-a-leader* (%com-string (%dimension-setting host "DIMTXSTY" "Standard")))
+                          (%current-text-style-name host))))))
 
 (defun %leftward-p (points)
   "Whether the last piece through POINTS goes to the left: the annotation is there then."
   (< (first (car (last points))) (first (car (last points 2)))))
 
-(defun %add-command-leader (host points arrow spline text &key (height (%dimension-variable host "DIMTXT" 2.5d0)) copied)
+(defmacro %with-leader-units ((host units) &body body)
+  "BODY makes a leader on BricsCAD with UNITS bound to those of the annotation scale, 1 when the style of dimensions is
+not annotative. BricsCAD V26, probe-annotative-objects-4.lsp and -5.lsp: the text is of the text style of the dimensions,
+and is enlarged, the gap is not. SPEC-UNCERTAIN for AutoCAD: as before."
+  `(let* ((*made-for-a-leader* (and (%bricscad-p) (funcall '%leader-annotation-units ,host)))
+          (,units (if (and *made-for-a-leader* (plusp *made-for-a-leader*)) *made-for-a-leader* 1)))
+     ,@body))
+
+(defun %add-command-leader (host points arrow spline text
+                            &key copied (height (%dimension-variable host "DIMTXT" 2.5d0)))
+  "%ADD-SIZED-LEADER with the text at the annotation scale."
+  (%with-leader-units (host units)
+    (%add-sized-leader host points arrow spline text (if copied height (* units height)) copied)))
+
+(defun %add-sized-leader (host points arrow spline text height copied)
   "Make the leader through POINTS and, when there is a TEXT, the MTEXT at its end. AutoCAD puts the end of the
 leader under a text that is COPIED."
   (let* ((left (%leftward-p points)) (end (car (last points))) (spline (and spline (nthcdr 2 points) t))
@@ -182,8 +198,9 @@ lines. The middle of the first line is at the end of the leader, that of the las
       (pop tokens))
     (multiple-value-setq (text tokens) (%take-lines tokens))
     (when (and text (rest points))
+     (%with-leader-units (host units)
       (let* ((points (reverse points)) (end (car (last points))) (left (%leftward-p points))
-             (height (%dimension-variable host "DIMTXT" 2.5d0)) (gap (%dimension-variable host "DIMGAP" 0.625d0))
+             (height (* units (%dimension-variable host "DIMTXT" 2.5d0))) (gap (%dimension-variable host "DIMGAP" 0.625d0))
              (up (if left (/ height -2) (/ height 2))))
         (multiple-value-bind (wide tall) (%mtext-extents text height)
           (multiple-value-bind (vertices hooked) (%leader-vertices host 0 points end left)
@@ -193,7 +210,7 @@ lines. The middle of the first line is at the end of the leader, that of the las
                (%add-leader-text host text height (%v+ end (list (if left (- gap) gap) up 0.0d0))
                                  (if left 9 1) 1 width))
              :hooked hooked :left left :kind 0 :tall tall :width wide
-             :offset (list 0.0d0 (- up) 0.0d0))))))
+             :offset (list 0.0d0 (- up) 0.0d0)))))))
     tokens))
 
 (define-cador-command "LEADER" '%cmd-leader)

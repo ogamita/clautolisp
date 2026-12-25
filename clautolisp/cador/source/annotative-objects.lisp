@@ -208,7 +208,7 @@ keeps its size: %WITH-PAPER-SIZES."
         ((string= type "LEADER")
          (let ((points (mapcar #'%3d (%leader-points data))))
            (append (list (cons 70 (length points))) (loop for point in points collect (cons 10 (copy-list point)))
-                   (list (cons 11 (at 211 '(1 0 0))) (cons 290 0) (cons 12 (at 212)) (cons 13 (at 213))))))
+                   (list (cons 11 (at 211 '(1 0 0))) (cons 290 (if *made-for-a-leader* 1 0)) (cons 12 (at 212)) (cons 13 (at 213))))))
         (t
          (destructuring-bind (markers . codes) (rest (assoc (%dimension-class data) *dimension-contexts* :test #'equal))
            (append (list (cons 100 "AcDbDimensionObjectContextData") (cons 2 (%group data 2)) (cons 293 0)
@@ -463,27 +463,49 @@ seen; what the values say of the other layers is from the documentation."
     (equal '((1070 . 1) (1070 . 1))
            (remove 1070 groups :key (lambda (pair) (and (consp pair) (car pair))) :test-not #'eql))))
 
-(defun %annotate-new-entity (host entity)
+(defun %leader-annotation-units (host)
+  "The units of the current scale when the current style of dimensions is annotative, else 0."
+  (let ((current (%current-annotation-scale host)))
+    (if (and current (%annotative-record-p host :dimstyle (%com-string (%current-dimstyle-name host))))
+        (%scale-units host current)
+        0)))
+
+(defun %annotate-new-entity (host entity &optional sized)
   "Give ENTITY, that a command or a method just made, the current scale when its style or its block is annotative.
-SPEC-UNCERTAIN: for MTEXT it was not measured."
+SIZED: it has the size of that scale already, or keeps the one that was given. Measured on BricsCAD V26:
+probe-annotative-objects-2.lsp to -5.lsp."
   (let* ((data (entity-handle-data entity)) (type (string-upcase (or (%data-type-string data) "")))
          (current (and (%bricscad-p) (%current-annotation-scale host))) (units (%scale-units host current)))
     (when (and current
-               (cond ((member type '("TEXT" "MTEXT") :test #'string=)
+               (cond ((and *made-for-a-leader* (member type '("LEADER" "MTEXT") :test #'string=))
+                      (setf sized t)
+                      (plusp *made-for-a-leader*))
+                     ((string= type "MULTILEADER")
+                      (setf sized t)
+                      (funcall '%annotative-leader-style-p host (funcall '%leader-style-of data)))
+                     ((member type '("TEXT" "MTEXT") :test #'string=)
                       (%annotative-record-p host :style (%com-string (%group data 7 "Standard"))))
                      ((string= type "INSERT") (%annotative-record-p host :block-record (%com-string (%group data 2))))
                      ((%dimension-type-p type)
                       (%annotative-record-p host :dimstyle (%com-string (%group data 3 "Standard")))))
                (%context-class data)
                (null (%annotation-contexts host data)))
-      (cond ((= 1 units))
+      (cond ((or sized (= 1 units)))
+            ;; the width stays
+            ((string= type "MTEXT")
+             (setf (entity-handle-data entity)
+                   (%map-groups (lambda (code value) (and (member code '(40 42 43)) (realp value) (* units (%num value))))
+                                data)))
             ((%dimension-type-p type) (setf (entity-handle-data entity) (%dimension-at-units host data units)))
             (t (setf (entity-handle-data entity) (%enlarged-groups host data units units))
                (let ((motion (%scaling (%group data 10) units)))
                  (dolist (part (%entity-parts host entity))
                    (setf (entity-handle-data part) (%moved-groups host (entity-handle-data part) motion))))))
       (%add-scales host entity '() (list current) current)
-      (%put-annotative-mark host entity t))))
+      ;; a multileader that its style makes annotative does not say that this is its own
+      (if (string= type "MULTILEADER")
+          (setf (entity-handle-data entity) (funcall '%put-leader-part (entity-handle-data entity) :entity 293 1))
+          (%put-annotative-mark host entity t)))))
 
 ;;; --- What programs ask --------------------------------------------------------------------------------------------
 

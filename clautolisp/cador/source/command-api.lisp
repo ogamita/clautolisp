@@ -408,6 +408,10 @@ than the shortest spelling: _CO for Color; without it that could be a handle."
              (sysvar-cell-value cell))
         "Standard")))
 
+(defvar *made-for-a-leader* nil
+  "While LEADER or QLEADER makes a leader and its text: the units of the annotation scale, or 0 when the style of
+dimensions is not annotative. Its own sizes count them already.")
+
 (defun %command-entity (host data)
   (setf *command-drawn* data)
   (multiple-value-bind (entity ename)
@@ -415,7 +419,7 @@ than the shortest spelling: _CO for Color; without it that could be a handle."
                                  (funcall '%entity-in-ucs host data)
                                  data)
                         'command)
-    (when (and entity *command-takes-current-properties*) (funcall '%annotate-new-entity host entity))
+    (when (and entity (or *command-takes-current-properties* *made-for-a-leader*)) (funcall '%annotate-new-entity host entity))
     (values entity ename)))
 
 (defvar *command-input-refused* nil
