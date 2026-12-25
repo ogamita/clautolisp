@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: Bundled template DXF $HANDSEED is below its own used handles -- strict (ODA) readers reject it
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: -
@@ -80,10 +80,46 @@ hit this. Non-cosmetic because the file genuinely fails to load in BricsCAD.
   structural staleness), accepting the handle renumbering -- weigh that against
   the surgical patch when this is taken up.
 
+* Resolved -- $HANDSEED fixed + guarded (clautolisp 2.5.298, 2026-12-25)
+
+The specific defect this ticket is about -- the stale $HANDSEED -- is fixed and
+confirmed:
+
+- Surgical patch: =clautolisp/drawing/template/empty-drawing.dxf= line 12,
+  $HANDSEED =95= -> =421= (0x421 = 1057, strictly above the maximum defining
+  handle 0x420), byte-for-byte identical otherwise.
+- Regression guard: =bundled-template-handseed-exceeds-every-used-handle=
+  (clautolisp/drawing/tests/dxf-tests.lisp) reads the bundled template and
+  asserts (drawing-handle-seed) exceeds every used handle (entities + OBJECTS
+  objects, symbol-table records of every kind, block headers). Drawing suite
+  664 pass, 0 fail.
+- Validated on BricsCAD V26 (thalassa, 2026-12-25): with the patched seed,
+  the "Descripteur en double ou incorrect 95..9E" duplicate-handle errors are
+  GONE. The handle-seed defect is resolved.
+
+HOWEVER, the template STILL does not load in BricsCAD -- for a DIFFERENT,
+independent reason that the handle-seed fix uncovered (my earlier
+cascade-from-handles hypothesis was wrong): BricsCAD now reports ONLY
+
+  ODA warning: Erreur de syntaxe ou fin de fichier prematuree a la ligne/au
+  decalage 2176.
+
+and the file does not open. The cause is an ENCODING MISMATCH, not a handle
+problem: the template's content is UTF-8 (the LAYOUT name "Presentation1" is the
+bytes 50 72 C3 A9 ... -- C3 A9 is UTF-8 for e-acute) while the header declares
+$DWGCODEPAGE = ANSI_1252 (cp1252). A strict ODA reader decoding per the declared
+cp1252 miscounts a multi-byte string and desyncs. Our own reader and libredwg
+tolerate it; BricsCAD does not. This is tracked separately as
+[[template-dxf-utf8-content-vs-ansi1252-codepage]] (it likely implicates the DXF
+writer's codepage handling, not just the template file, so it is its own
+concern, not a continuation of the handle-seed fix).
+
 * References
 
 - [[deferred-dxf-header-group-codes]] (closed 2026-12-25; this was found during
   its BricsCAD validation).
+- [[template-dxf-utf8-content-vs-ansi1252-codepage]] (the remaining load blocker,
+  an encoding mismatch, split out here).
 - The handle allocator / seed: =allocate-handle= in
   =clautolisp/drawing/source/= (the writer's DXF-ENSURE-WRITE-HANDLES path).
 - [[cadgui-release-3.0-epic]], [[deferred-dwg-roundtrip-fidelity]] (template

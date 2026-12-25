@@ -379,6 +379,44 @@ extracted from a real AutoCAD 2018 DXF (deferred-dxf-header-group-codes)."
               "CECOLOR must be written under group 62: ~S"
               (subseq text pos (min (length text) (+ pos 20)))))))))
 
+(test bundled-template-handseed-exceeds-every-used-handle
+  "The bundled empty-drawing template's $HANDSEED must be strictly greater than
+every handle the template already uses (entities and OBJECTS-section objects,
+symbol-table records, and block headers). A seed that points INTO the live
+handle range makes a strict ODA-based reader (BricsCAD, AutoCAD) reject the file
+with duplicate/incorrect-handle errors -- the defect
+template-dxf-handseed-below-used-handles, where the seed was 0x95 while the
+OBJECTS dictionaries already used 0x95..0x9E (max used handle 0x420). Our writer
+regenerates the seed on every write, so this only ever bites the raw committed
+template; this guard keeps a future regenerated/patched template from shipping a
+stale seed again."
+  (let ((d (read-drawing (drawing-template-path)))
+        (maxh 0))
+    (labels ((note (h) (when (and h (integerp h)) (setf maxh (max maxh h))))
+             (hof (v) (and v (ignore-errors (handle->integer v)))))
+      ;; entities (includes the OBJECTS-section dictionaries/layouts)
+      (map-entities (lambda (e) (note (ignore-errors (entity-handle-integer e)))) d
+                    :include-deleted t)
+      ;; every symbol-table record of every kind
+      (maphash (lambda (kind tbl)
+                 (declare (ignore kind))
+                 (maphash (lambda (name rec)
+                            (declare (ignore name))
+                            (note (or (hof (symbol-table-record-id rec))
+                                      (hof (cdr (assoc 5 (symbol-table-record-data rec)
+                                                       :test #'eql))))))
+                          tbl))
+               (drawing-tables d))
+      ;; block headers
+      (maphash (lambda (name header)
+                 (declare (ignore name))
+                 (note (hof (cdr (assoc 5 header :test #'eql)))))
+               (drawing-blocks d)))
+    (is (> maxh 0) "expected to find at least one used handle in the template")
+    (is (> (drawing-handle-seed d) maxh)
+        "template $HANDSEED (~X) must exceed the max used handle (~X)"
+        (drawing-handle-seed d) maxh)))
+
 ;;; --- Entities name their owner -------------------------------------
 ;;;
 ;;; dwg-round-trip-loses-entities. An entity in a DXF belongs to a block
