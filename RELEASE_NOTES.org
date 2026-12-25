@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.150 / alfe 2.6.150 /
-read-autolisp 2.6.150). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.151 / alfe 2.6.151 /
+read-autolisp 2.6.151). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1130,6 +1130,11 @@ MATerial. -PURGE removes unused materials, table styles, multileader styles, vis
 also cuts dimensions where other dimensions, or the lines of an insert, cross them. ENTMOD of a layer changes its material, and,
 under the BricsCAD dialects, a true colour also sets the colour index. DXFOUT takes its
 answers over several calls of COMMAND.
+
+*2.6.151*: SAVE, SAVEAS, QSAVE, OPEN and CLOSE take their answers over several calls of COMMAND, and wait for an answer that is
+missing instead of going on without it: =(command "_.SAVE")= alone asks for the file, and CLOSE of a drawing with changes asks
+whether to save them. =(command "_.SAVEAS" "" file)= saves in that file; it saved in the present one. SAVEAS takes the number of
+decimals of a DXF, and No to replacing a file that is there.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

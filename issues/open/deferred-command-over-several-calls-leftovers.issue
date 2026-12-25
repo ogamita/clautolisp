@@ -22,8 +22,11 @@ Left:
   the last "" draw what they mean to.
 - each run fires the reactors again, and handles are skipped.
 - TEXT with a point for its height: BricsCAD goes on, cador ends the command.
-- SAVE, SAVEAS, QSAVE and OPEN do not wait for a file given in a later call of COMMAND: SAVE and SAVEAS write at once under
-  the name of the drawing (DXFOUT waits since 2.6.150);
+- NEW and CLOSEALL do not wait for their answers (SAVE, SAVEAS, QSAVE, OPEN and CLOSE do since 2.6.151, as BricsCAD V26 does:
+  =probes/sunset/probe-save-commands.lsp=, to be run on AutoCAD 2022, BricsCAD V25 and V27);
+- a file that is there is replaced by SAVE and SAVEAS at once, unless No comes in the same call; what the products ask then
+  is not measured, but for the file of the drawing itself, which V26 replaces without a question. V26 asks for the decimals
+  in the QSAVE of a DXF;
 - -LAYER: the option rEconcile reads one value and does nothing (stAte and MATerial are done, 2.6.150); "?" lists nothing. BricsCAD
   V25 lists the 420 of a true color directly after the 62, and locks the current layer for "".
 - AutoCAD 2022 hangs on =-LAYER Color 256=: not to be probed again.
