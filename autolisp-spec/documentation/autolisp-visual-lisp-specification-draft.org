@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.70
+#+VERSION: 0.14.71
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -5209,7 +5209,7 @@ Function
 - `int`: zero or more integers.
 
 *** Description
-Returns the bitwise AND of the supplied integers. With no arguments, returns 0.
+Returns the bitwise AND of the supplied integers. With no arguments, returns 0 (-1 on BricsCAD V25 and V27: ~probes/sunset/probe-marked-questions.lsp~, 2026-12-25; ~(logior)~ is 0 on both products).
 
 *** Return Values
 An integer.
@@ -10691,15 +10691,25 @@ probe-setvar-edges.lsp; AutoCAD 2022 job 17540963671, BricsCAD V25 Windows 17540
 
 SETVAR returns the value it was GIVEN, not the one it stored.
 
+The integer variables saved in the drawing whose range is not documented were
+tried on 2026-12-25 (~probes/sunset/probe-integer-variables.lsp~, 91 variables,
+AutoCAD 2022, BricsCAD V25 and V27): every one takes at most 16 bits, and most
+have a range -- AUPREC 0 to 8, MAXACTVP 2 to 64, SURFTAB1 and SURFTAB2 2 to
+32766, CETRANSPARENCY -2 to 90, the switches 0 and 1. The products differ for
+SKPOLY (0 to 2, on BricsCAD 0 and 1), SURFU and SURFV (0 to 200, on BricsCAD 2
+to 200) and SNAPMODE (any on AutoCAD). AutoCAD takes any 16-bit integer for
+DIMLIM, DIMTOL, GRIDMODE, LIGHTSINBLOCKS, SUNSTATUS and UCSFOLLOW and keeps 1
+for all but 0; BricsCAD does so for SUNSTATUS alone. BricsCAD keeps the low 16
+bits before it looks at the range: 65538 is 2 for AUPREC.
+
 The ERRNO row comes from the error-processing catalogue
 (probes/error-processing/, 2026-11-03), which resets ERRNO with
 =(setvar "ERRNO" 0)= before each of its cases on AutoCAD 2022
 (accoreconsole), BricsCAD V25 (Windows) and BricsCAD V26 (macOS).
 
 *** clautolisp: SETVAR
-Not yet as measured: no range check, ERRNO 1 for a read-only or unknown
-name and 4 for a bad type, the stored value returned, a symbol name refused:
-issues/open/setvar-validation-as-measured.issue.
+As measured, by the product of the dialect; a dialect without one follows
+AutoCAD. The ranges measured on 2026-12-25 since 2.6.179.
 
 #+LATEX: \newpage
 
@@ -11379,7 +11389,7 @@ None.
 *** Compatibility
 Measured on BricsCAD V25.2 fr_FR and V27.1.07 en_US Windows (tt-probe, 2026-12-15; both identical), on a fresh drawing in its plan view:
 - Under a UCS moved to (10 0 0) and turned 90 degrees about Z, `(trans '(11.0 2.0 3.0) 0 1)` is `(2.0 -1.0 3.0)`, `(trans '(1.0 2.0 3.0) 1 0)` is `(8.0 1.0 3.0)`, and with `disp` true the origin is dropped: `(trans '(1.0 2.0 3.0) 0 1 T)` is `(2.0 -1.0 3.0)`.
-- The DCS (2) of the plan view is the WCS whatever the UCS: `(trans '(1.0 2.0 3.0) 1 2)` is `(8.0 1.0 3.0)` there. The PSDCS (3) from model space is the identity.
+- The DCS (2) of the plan view is the WCS whatever the UCS: `(trans '(1.0 2.0 3.0) 1 2)` is `(8.0 1.0 3.0)` there. The PSDCS (3) from model space is the identity; on AutoCAD 2022 there is none in the Model tab, `(trans p 2 3)` and `(trans p 3 2)` are `nil` there (~probes/sunset/probe-marked-questions.lsp~, 2026-12-25). Off the plan view the DCS has its origin at TARGET and its axes from VIEWDIR and VIEWTWIST, read in the WCS, on both products (~probes/sunset/probe-marked-questions-2.lsp~).
 - An extrusion vector or an entity name designates the ECS of the arbitrary axis algorithm: `(trans '(1.0 2.0 3.0) 0 '(1.0 0.0 0.0))` is `(2.0 3.0 1.0)` (the same with `disp`), and for a CIRCLE whose 210 is (1 0 0), `(trans '(1.0 2.0 3.0) 0 circle)` is `(2.0 3.0 1.0)` and `(trans '(1.0 2.0 3.0) circle 0)` is `(3.0 1.0 2.0)`. `'(0.0 0.0 1.0)` is the WCS.
 - An integer that names no space (4) answers `nil`; a non-integer designator (a string) is a bad argument, `nil` as the point too. A 2D point gets Z 0, integer coordinates become reals.
 
@@ -69223,7 +69233,9 @@ With no 40 group the height is the TEXTSIZE system variable: with TEXTSIZE 2.5, 
 
 `(textbox nil)` is an error on both products (AutoCAD 2022 "liste entget non définie", BricsCAD "bad argument type <NIL> ; expected <LIST> at [textbox]"), not an empty box: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
 
-The oblique angle (51) leans the box: its right edge moves by tan(51) times its top, its left edge stays -- `(textbox '((1 . "ABC") (40 . 1.0) (51 . 0.5)))` reaches x 3.37280833 instead of 2.81718963. Justification (72, 73), rotation (50) and the insertion point (10) leave the box unchanged. Measured: BricsCAD V25.2 fr_FR and V27.1.07 en_US (tt-probe, 2026-12-15). clautolisp: since 2.4.105 (a negative angle, not measured, moves the left edge).
+The oblique angle (51) leans the box: its right edge moves by tan(51) times its top, its left edge stays -- `(textbox '((1 . "ABC") (40 . 1.0) (51 . 0.5)))` reaches x 3.37280833 instead of 2.81718963. Justification (72, 73), rotation (50) and the insertion point (10) leave the box unchanged. Measured: BricsCAD V25.2 fr_FR and V27.1.07 en_US (tt-probe, 2026-12-15). clautolisp: since 2.4.105.
+
+Letters that descend, or lean to the left, show two rules (~probes/sunset/probe-marked-questions-3.lsp~, 2026-12-25): AutoCAD 2022 leans the box of the whole text, so its left edge moves by tan(51) times its bottom when the angle is positive, and each edge by the other end when it is negative; BricsCAD V25 and V27 lean each letter, its left side by its bottom and its right side by its top, and give the box of these. ~(textbox '((1 . "j") (40 . 1.0) (51 . -0.5)))~ goes from x -0.610423 to 0.3748 on AutoCAD, from -0.332114 to 0.096491 on BricsCAD. AutoCAD doesn't count spaces before the first letter: ~" g"~ has the box of ~"g"~. A list without a text (group 1) is ~nil~ on AutoCAD, an empty box on BricsCAD. clautolisp: since 2.6.179.
 
 Depends on host text and font metrics behavior.
 
@@ -78108,7 +78120,7 @@ Not documented in the current category page.
 - AutoCAD: documented on Windows, Mac OS and Web; measured on AutoCAD 2022.
 - BricsCAD: documented in V22; measured on BricsCAD V25 Windows. Its order measured on V25.2 fr_FR and V27.1 en_US / fr_FR Windows (sr-probe.lsp section C, 2026-12-14), the same under both locales: a collation, not a code order -- punctuation (~-~, space, ~!~, ~.~, ~_~, ~~~, then ~€~), digits, then letters by their unaccented base, lower case before upper case and an accented letter after its base: ~a A ä Ä aa aB Ab b B e E é É f ß ss x z Z а ж~; ~("b" "B" "b")~ gives ~("b" "b" "B")~.
   Two accents on one letter: acute, grave, circumflex, diaeresis (~e E é É è È ê Ê ë Ë~); of two words that differ by their accents, the last accent decides: ~ae àe aé àé~ (V25 / V27, 2026-12-22).
-- AutoCAD 2022 sorts by character code: ~A B a b À È É à è é~ (2026-12-22).
+- AutoCAD 2022 gives the same order (~probes/sunset/probe-marked-questions.lsp~, 2026-12-25), the ligatures æ and œ after "ae" and "oe". Its core console (accoreconsole) sorts by character code: ~A B a b À È É à è é~ (2026-12-22, again 2026-12-25).
 - Status: common to AutoCAD and BricsCAD.
 
 *** clautolisp
@@ -78119,13 +78131,10 @@ the vendor function.
 
 - Returns a *new* list holding the input strings in ascending order;
   the input list is left unmodified and duplicate strings are kept.
-- Under a BricsCAD dialect, the order is BricsCAD's collation above (since 2.4.96); the order of the punctuation characters not measured, and of the other accents, is clautolisp's guess. Under every other dialect:
-- Ordering is case-sensitive and *ordinal on character codes*: among
-  ASCII, digits < upper-case < lower-case, and code points above 127
-  (accented / non-ASCII letters) sort after the whole ASCII range.
-  This mirrors the Express Tools byte-ordinal sort over the active
-  ANSI code page (CP-1252 places the Latin-1 accented letters at
-  0xC0–0xFF, i.e. after A–Z / a–z).
+- The order is the collation above, under every dialect since 2.6.179
+  (under the BricsCAD dialects since 2.4.96; the others sorted by character
+  codes, as AutoCAD's core console does). The order of the punctuation
+  characters not measured, and of the other accents, is clautolisp's guess.
 - Case 0 (common behaviour): `MAXSORT` has no effect on this function.
   AutoCAD 2022 and BricsCAD V25 Windows sort 204 strings with MAXSORT set
   to 0, 1, 2, 200 or 1000 (native probes, 2026-10-16). The factory value

@@ -269,12 +269,12 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
   (is (null (%gap-value :autocad-2022 "(grtext 0 \"x\")")))
   (is (equal "x" (%gap-value :bricscad-v27 "(grtext 0 \"x\")"))))
 
-(test bricscad-collation-orders-accents-from-the-last
+(test the-collation-orders-accents-from-the-last
   (flet ((sorted (&rest strings)
            (mapcar #'cdr (stable-sort
-                          (mapcar (lambda (s) (cons (clautolisp.autolisp-builtins-core::%bricscad-collation-key s) s))
+                          (mapcar (lambda (s) (cons (clautolisp.autolisp-builtins-core::%collation-key s) s))
                                   strings)
-                          #'clautolisp.autolisp-builtins-core::%bricscad-collation-key<
+                          #'clautolisp.autolisp-builtins-core::%collation-key<
                           :key #'car))))
     (is (equal '("e" "E" "é" "É" "è" "È" "ê" "ë") (sorted "ë" "È" "é" "E" "ê" "è" "É" "e")))
     (is (equal '("ae" "àe" "aé" "àé") (sorted "àé" "aé" "àe" "ae")))))

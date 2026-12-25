@@ -1,0 +1,56 @@
+;;;; probe-marked-questions.lsp -- the questions marked SPEC-UNCERTAIN in the source: plain functions
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun dr-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun dr-str (x) (vl-prin1-to-string x))
+(dr-out (strcat "product " (dr-str (getvar "PRODUCT")) " " (dr-str (getvar "ACADVER"))))
+(setvar "CMDECHO" 0)
+;; mq-expr is evaluated: no local names that it could use
+(defun mq-try (mq-expr / mq-got)
+  (setq mq-got (vl-catch-all-apply 'eval (list mq-expr)))
+  (dr-out (strcat (dr-str mq-expr) " => " (if (vl-catch-all-error-p mq-got) (strcat "ERR " (vl-catch-all-error-message mq-got)) (dr-str mq-got)))))
+(setq mq-bricscad (= "BricsCAD" (getvar "PRODUCT")))
+;; --- numbers
+(foreach e '((rem) (rem 5) (rem 5.5) (rem -7) (rem 5 0) (gcd) (gcd 6) (lcm 6) (max) (min) (max 3) (+) (-) (*) (/) (- 3) (/ 3) (/ 3.0) (* 3) (logand) (logior) (lsh 1 31) (lsh 1 32) (lsh -1 -1)
+             (atoi "2147483647") (atoi "2147483648") (atoi "4294967296") (atoi "99999999999999999999") (atoi "-99999999999999999999") (atoi "-2147483649") (atoi " 12x") (atoi "+5") (atoi "") (atoi "0x10"))
+  (mq-try e))
+(foreach e '((rtos 1.2e15 2 2) (rtos 1.0e15 2 6) (rtos 2.0e15 2 2) (rtos 5.0e15 2 2) (rtos 9.0e15 2 2) (rtos 9999999999999998.0 2 2) (rtos 1.0e16 2 2) (rtos 1.2e16 2 0) (rtos 5.0e16 2 2) (rtos 1.0e17 2 2) (rtos 9.0e17 2 2) (rtos 1.0e18 2 2) (rtos 1.0e19 2 2) (rtos 1.0e20 2 2)
+             (rtos 1.0e16 3 2) (rtos 1.0e16 4 2) (rtos 1.0e16 5 2) (rtos -1.0e16 2 2))
+  (mq-try e))
+;; --- strings
+(foreach e '((acad_strlsort '("a" "B" "A" "b" "_" "-" "1" "10" "2" "~" "[" "Z" "z" "!" "," ";" "(" "$" "%" "&" "+" "=" "<" "@" "#" "*" "'" "`" "{" "|" "}" "\\" "/" ":" "?" "." " " "]" "^" ")" ">" "\""))
+             (acad_strlsort '("co-op" "coop" "co_op" "co op" "CO-OP" "Coop" "co.op" "co-ops" "cop"))
+             (acad_strlsort '("e" "é" "E" "É" "è" "ê" "ë" "f" "ea" "éa" "eb" "z"))
+             (acad_strlsort '("a" "à" "á" "â" "ã" "ä" "å" "æ" "ae" "af" "b"))
+             (acad_strlsort '("n" "ñ" "o" "ø" "œ" "oe" "of" "p" "s" "ß" "ss" "st" "u" "ü" "v" "y" "ÿ" "z" "c" "ç" "d"))
+             (acad_strlsort '("a1" "a10" "a2" "A1" "a-1" "a 1" "a_1" "a.1")))
+  (mq-try e))
+(foreach e '((textbox '((1 . "ABC") (40 . 1.0) (51 . 0.0))) (textbox '((1 . "ABC") (40 . 1.0) (51 . 0.5))) (textbox '((1 . "ABC") (40 . 1.0) (51 . -0.5))) (textbox '((1 . "ABC") (40 . 1.0) (51 . 0.25)))
+             (textbox '((1 . "gjg") (40 . 1.0))) (textbox '((1 . "gjg") (40 . 1.0) (51 . 0.5))) (textbox '((1 . "gjg") (40 . 1.0) (51 . -0.5))) (textbox '((1 . "ABC") (40 . 1.0) (50 . 1.0) (72 . 1) (73 . 2) (11 5.0 5.0 0.0)))
+             (textbox '((1 . "ABC"))) (textbox '((40 . 1.0))))
+  (mq-try e))
+;; --- names of the variable of new drawings
+(foreach e '((getvar "QNEWTEMPLATE") (type (getvar "TEMPLATEPATH")) (vl-enable-user-cancel t) (vl-enable-user-cancel nil) (last (vl-file-systime okw-result-file)) (length (vl-file-systime okw-result-file)))
+  (mq-try e))
+;; --- ERRNO after errors that are caught
+(foreach e '((car 5) (strcat 1) (/ 1 0) (nth -1 '(1)) (mq-no-such-function) (entget 5) (sqrt -1.0) (open "/no/such/dir/x" "r") (findfile "nosuchfile.xyz") (tblsearch "NOTABLE" "x") (getvar "NOSUCHVAR") (setvar "OSMODE" "x") (ssname nil 0) (atoi nil) (entdel nil)
+             (handent "FFFFFF") (entmod '((0 . "LINE"))) (entmake '((0 . "NOSUCH"))) (ssget "_X" '((0 . 5))))
+  (setvar "ERRNO" 0)
+  (vl-catch-all-apply 'eval (list e))
+  (dr-out (strcat "errno after " (dr-str e) " " (dr-str (getvar "ERRNO")))))
+;; --- integers that a system variable takes
+(foreach v '("AUPREC" "LUPREC" "SPLINESEGS" "MAXACTVP" "TREEDEPTH" "SURFTAB1" "PDMODE" "DIMADEC" "SKPOLY" "ISOLINES" "FACETRATIO")
+  (setq mq-old (getvar v))
+  (if mq-old (progn
+    (foreach n '(32767 32768 65536 70000)
+      (setq mq-r (vl-catch-all-apply 'setvar (list v n)))
+      (dr-out (strcat "setvar " v " " (itoa n) " " (if (vl-catch-all-error-p mq-r) "ERR" (dr-str mq-r)) " reads " (dr-str (getvar v))))
+      (setvar v mq-old)))))
+;; --- VLE functions of BricsCAD
+(if mq-bricscad
+  (foreach e '((vle-subst-nth 'x 5 '(a b)) (vle-subst-nth 'x -1 '(a b)) (vle-subst-nth 'x 2 '(a b)) (vle-subst-nth 5 'x '(a b)) (vle-put-nth 'x 5 '(a b)) (vle-remove-nth 5 '(a b))
+               (vle-string-replace "x" "a" "abcabca") (vle-string-replace "" "a" "abcabca") (vle-string-replace "x" "" "abc") (vle-string-replace "aa" "a" "aaa")
+               (vle-string-split "," "a,,b,") (vle-string-split "," ",") (vle-string-split "," "") (vle-string-split ",;" "a,;b") (vle-string-split "" "abc") (vle-string-split "ab" "xaby")
+               (acad_strlsort '("a" nil)) (acad_strlsort '("a" "b" "a")))
+    (mq-try e)))
+(dr-out "end")

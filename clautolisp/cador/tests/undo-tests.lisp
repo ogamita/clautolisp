@@ -35,15 +35,14 @@
     (is (null (host-vlax-invoke-method mock doc "ENDUNDOMARK" '())))
     (is (= 53 (host-getvar mock "UNDOCTL")))))
 
-(test undo-groups-nest-by-count
+(test undo-groups-do-not-nest
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probe-marked-questions-2.lsp and -3.lsp, 2026-12-25
   (let* ((mock (make-cador))
          (doc (%ut-document mock)))
     (host-vlax-invoke-method mock doc "StartUndoMark" '())
     (%ut-command mock "._undo" "_begin")
     (is (%ut-group-active-p mock))
     (%ut-command mock "._undo" "_end")
-    (is (%ut-group-active-p mock))
-    (host-vlax-invoke-method mock doc "EndUndoMark" '())
     (is (not (%ut-group-active-p mock)))
     ;; An unmatched end is harmless.
     (host-vlax-invoke-method mock doc "EndUndoMark" '())
@@ -105,6 +104,20 @@
     (%ut-command mock "._circle" "0,0" "6")
     (host-vlax-invoke-method mock doc "EndUndoMark" '())
     (is (equal '("LINE" "CIRCLE" "LINE" "CIRCLE") (%ut-types mock)))
+    (%ut-command mock "._U")
+    (is (equal '("LINE") (%ut-types mock)))))
+
+(test a-second-begin-ends-the-open-undo-group
+  (let ((mock (make-cador)))
+    (%ut-command mock "._line" "0,0" "1,0" "")
+    (%ut-command mock "._undo" "_begin")
+    (%ut-command mock "._circle" "0,0" "5")
+    (%ut-command mock "._undo" "_begin")
+    (%ut-command mock "._circle" "0,0" "6")
+    (%ut-command mock "._line" "0,0" "1,5" "")
+    (%ut-command mock "._undo" "_end")
+    (%ut-command mock "._U")
+    (is (equal '("LINE" "CIRCLE") (%ut-types mock)))
     (%ut-command mock "._U")
     (is (equal '("LINE") (%ut-types mock)))))
 

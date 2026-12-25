@@ -324,11 +324,10 @@
           (is (%iw-near-p '(0d0 5d0 0d0) a))
           (is (%iw-near-p '(0d0 5d0 0d0) b)))))))
 
-(test intersectwith-bricscad-line-circle-entity-order
-  "BricsCAD orders a LINE or RAY entity x a CIRCLE entity by DESCENDING
-parameter along the line, wherever the line starts (V25.2 / V27.1 Windows,
-sr-probe.lsp section E, 2026-12-14); AutoCAD keeps the farther point from the
-start first. An XLINE is not concerned."
+(test intersectwith-line-through-the-centre-order
+  "A line through the centre gives the point farther along it first, wherever
+it starts (V25.2 / V27.1 Windows, sr-probe.lsp section E, 2026-12-14; AutoCAD
+2022 too, probe-marked-questions-3.lsp, 2026-12-25)."
   (clautolisp.autolisp-runtime:without-builtin-layer-hooks
     (let* ((mock (make-cador))
            (c5 (%iw-entity mock (list (cons 0 "CIRCLE") (list 10 0d0 0d0 0d0) (cons 40 5d0))))
@@ -356,6 +355,31 @@ start first. An XLINE is not concerned."
         (is (%iw-near-p plus (on :bricscad inside c5 1)))
         (is (%iw-near-p minus (on :bricscad inside-back c5 1)))
         (is (%iw-near-p '(-4d0 3d0 0d0 4d0 3d0 0d0) (on :bricscad xline c5 0)))
-        ;; AutoCAD unchanged: the farther point from the start first
-        (is (%iw-near-p minus (on :autocad inside c5 1)))
-        (is (%iw-near-p minus (on :autocad ray-away c5 1)))))))
+        (is (%iw-near-p plus (on :autocad inside c5 1)))
+        (is (%iw-near-p plus (on :autocad ray-away c5 1)))
+        (is (%iw-near-p minus (on :autocad inside-back c5 1)))))))
+
+(test intersectwith-the-order-goes-by-the-side-of-the-centre
+  "probe-marked-questions-3.lsp on AutoCAD 2022, BricsCAD V25 and V27, 2026-12-25."
+  (clautolisp.autolisp-runtime:without-builtin-layer-hooks
+    (let* ((mock (make-cador))
+           (circle (%iw-entity mock (list (cons 0 "CIRCLE") (list 10 500d0 100d0 0d0) (cons 40 5d0))))
+           (left (list 496d0 nil 0d0 504d0 nil 0d0)) (right (list 504d0 nil 0d0 496d0 nil 0d0)))
+      (flet ((at (y order) (substitute y nil order)))
+        (dolist (vendor '(:autocad :bricscad))
+          (flet ((on (base other)
+                   (clautolisp.cador::entity-intersect-with mock base other 0 :vendor vendor)))
+            (loop for (y order) in (list (list 97d0 right) (list 103d0 left))
+                  do (dolist (ends (list (list 480d0 530d0) (list 530d0 480d0)))
+                       (let ((line (%iw-entity mock (list (cons 0 "LINE") (list 10 (first ends) y 0d0)
+                                                             (list 11 (second ends) y 0d0)))))
+                         (is (%iw-near-p (at y order) (on line circle)) "~A ~A ~A" vendor y ends)
+                         (is (%iw-near-p (at y order) (on circle line)) "~A ~A ~A" vendor y ends))))
+            ;; two circles: an arc whose normal is -Z, as the first, changes the order
+            (let ((arc (%iw-entity mock (list (cons 0 "ARC") (list 10 506d0 100d0 0d0) (cons 40 4d0)
+                                               (cons 50 0.1d0) (cons 51 0d0))))
+                  (turned (%iw-entity mock (list (cons 0 "ARC") (list 10 -506d0 100d0 0d0) (cons 40 4d0)
+                                                  (cons 50 0.1d0) (cons 51 0d0) (list 210 0d0 0d0 -1d0)))))
+              (is (minusp (- (second (on arc circle)) (fifth (on arc circle)))))
+              (is (plusp (- (second (on turned circle)) (fifth (on turned circle)))))
+              (is (plusp (- (second (on circle turned)) (fifth (on circle turned))))))))))))

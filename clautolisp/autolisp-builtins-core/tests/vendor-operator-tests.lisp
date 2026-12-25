@@ -1393,7 +1393,7 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
       (is-made "(\"AcDbRotatedDimension\" (\"*D1\" (3.0 6.0 0.0) (0.0 0.0 0.0) (3.0 4.0 0.0) 3.0 0.0 32))"
                "(setq d (vla-adddimrotated ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 6 0) 0.0)) (list (vla-get-objectname d) (g '(2 10 13 14 42 50 70) d))")
       (is-made '("(\"AcDbRadialDimension\" ((0.0 0.0 0.0) (6.07299 11.2578 0.0) (3.0 4.0 0.0) 5.0 36))"
-                   "(\"AcDbRadialDimension\" ((0.0 0.0 0.0) (7.59004089608789 10.1200545281172 0.0) (3.0 4.0 0.0) 5.0 164))")
+                   "(\"AcDbRadialDimension\" ((0.0 0.0 0.0) (7.59004092769441 10.1200545702592 0.0) (3.0 4.0 0.0) 5.0 164))")
                "(setq d (vla-adddimradial ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) 2.0)) (list (vla-get-objectname d) (g '(10 11 15 42 70) d))")
       (is-made "(\"AcDbDiametricDimension\" ((-3.0 -4.0 0.0) (3.0 4.0 0.0) 10.0 163))"
                "(setq d (vla-adddimdiametric ms (vlax-3d-point 3 4 0) (vlax-3d-point -3 -4 0) 2.0)) (list (vla-get-objectname d) (g '(10 15 42 70) d))")
@@ -1486,7 +1486,7 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
       (is-made "((38 . 7.0) (10 5.0 6.0) (42 . 0.5) (10 5.0 14.0) (42 . 0.0) (10 -1.0 14.0) (42 . 0.0))"
                "(setq o (vla-addlightweightpolyline ms (pts '(0.0 0.0 4.0 0.0 4.0 3.0)))) (vla-setbulge o 0 0.5) (vla-transformby o (vlax-tmatrix '((0.0 -2.0 0.0 5.0) (2.0 0.0 0.0 6.0) (0.0 0.0 2.0 7.0) (0.0 0.0 0.0 1.0)))) (vl-remove-if-not '(lambda (x) (member (car x) '(10 38 42))) (entget (vlax-vla-object->ename o)))")
       (is-made '("((-5.57981 2.0 0.0) 0.0 0)"
-                 "((-5.37789896130562 2.0 0.0) 0.0 0)")
+                 "((-5.37789904502046 2.0 0.0) 0.0 0)")
                "(setq o (vla-addtext ms \"abc\" (vlax-3d-point 1 2 0) 2.0)) (g '(10 50 71) (vla-mirror o (vlax-3d-point 0 0 0) (vlax-3d-point 0 1 0)))")
       (is-made '("(((-1.0 2.0 0.0) 0.0 2) ((1.0 -2.0 0.0) 3.14159 2))"
                  "(((-1.0 2.0 0.0) 0.0 2) ((1.0 -2.0 0.0) 3.14159265358979 2))")
@@ -1499,10 +1499,10 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
                  "((0.0 0.0 0.0) (-2.0 0.0 0.0) (-2.0 1.0 1.0) (0.0 1.0 1.0))")
                "(setq o (vla-add3dface ms (vlax-3d-point 0 0 0) (vlax-3d-point 2 0 0) (vlax-3d-point 2 1 1) (vlax-3d-point 0 1 1))) (g '(10 11 12 13) (vla-mirror o (vlax-3d-point 0 0 0) (vlax-3d-point 0 1 0)))")
       (is-made '("(((-3.32742 2.0 0.0) (-1.07503 2.0 0.0)) ((-1.0 2.0 0.0) (3.50477 2.0 0.0)) ((-5.57981 0.0 0.0) (-5.57981 2.0 0.0)) ((-1.07503 1.0 0.0) (3.42974 2.0 0.0)))"
-                 "(((-3.25238740444183 2.0 0.0) (-1.0 2.0 0.0)) ((-1.12687584757805 2.0 0.0) (3.37789896130562 2.0 0.0)) ((-5.37789896130562 0.0 0.0) (-5.37789896130562 2.0 0.0)) ((-1.12687584757805 1.0 0.0) (3.37789896130562 2.0 0.0)))")
+                 "(((-3.25238744884038 2.0 0.0) (-1.0 2.0 0.0)) ((-1.1268758526603 2.0 0.0) (3.37789904502046 2.0 0.0)) ((-5.37789904502046 0.0 0.0) (-5.37789904502046 2.0 0.0)) ((-1.1268758526603 1.0 0.0) (3.37789904502046 2.0 0.0)))")
                "(defun tx (a r) (setq o (vla-addtext ms \"abc\" (vlax-3d-point 1 2 0) 2.0)) (vla-put-rotation o r) (if a (progn (vla-put-alignment o a) (vla-put-textalignmentpoint o (vlax-3d-point 1 2 0)))) o) (mapcar '(lambda (a) (g '(10 11) (vla-mirror (tx a 0.0) (vlax-3d-point 0 0 0) (vlax-3d-point 0 1 0)))) (list acalignmentcenter acalignmentright acalignmenttopleft acalignmentmiddleright))")
       (is-made '("(((3.57981 2.0 0.0) 3.14159) ((1.0 -0.0327422 0.0) 3.14159 0))"
-                 "(((3.37789896130562 2.0 0.0) 3.14159265358979) ((1.0 -2.0 0.0) 3.14159265358979 4))")
+                 "(((3.37789904502046 2.0 0.0) 3.14159265358979) ((1.0 -2.0 0.0) 3.14159265358979 4))")
                "(setq o (vla-addtext ms \"abc\" (vlax-3d-point 1 2 0) 2.0)) (vla-put-rotation o pi) (list (g '(10 50) (vla-mirror o (vlax-3d-point 0 0 0) (vlax-3d-point 0 1 0))) (g '(10 50 71) (vla-mirror3d o (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0) (vlax-3d-point 0 0 1))))"))))
 
 (test what-a-transformation-refuses-depends-on-the-product
@@ -6249,6 +6249,43 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (command \"_.CONVERTPOLY\" \"_H\" a b \"\") (setq r (list (sh a) (cdr (assoc 0 (entget (entnext a)))) (sh b)))
   (command \"_.CONVERTPOLY\" \"_L\" a b c d k \"\")
   (append r (mapcar 'sh (list a b c d k)) (list (equal last (entlast)) (cdr (assoc 38 (entget a))) (/= 0 (logand 3 (getvar \"CMDACTIVE\"))))))")))))
+
+(test textbox-of-leaning-letters
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-marked-questions-3.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((((\"-0.064120\" \"-0.293997\") (\"0.214188\" \"1.000000\")) ((\"-0.224731\" \"-0.293997\") (\"0.760491\" \"1.000000\")) ((\"-0.610423\" \"-0.293997\") (\"0.374800\" \"1.000000\"))) (((\"-0.002046\" \"-0.293997\") (\"1.145975\" \"1.000000\")) ((\"-0.162658\" \"-0.293997\") (\"1.692278\" \"1.000000\")) ((\"-0.548349\" \"-0.293997\") (\"1.306587\" \"1.000000\"))) (((\"0.032742\" \"0.000000\") (\"1.580491\" \"1.000000\")) ((\"0.032742\" \"0.000000\") (\"2.126794\" \"1.000000\")) ((\"-0.513560\" \"0.000000\") (\"1.580491\" \"1.000000\"))) (((\"0.045020\" \"-0.293997\") (\"0.683492\" \"0.740791\")) ((\"-0.115591\" \"-0.293997\") (\"1.088189\" \"0.740791\")) ((\"-0.359676\" \"-0.293997\") (\"0.844104\" \"0.740791\"))))")
+                                          (:bricscad-v27 "((((\"-0.064120\" \"-0.293997\") (\"0.214188\" \"1.000000\")) ((\"-0.224731\" \"-0.293997\") (\"0.760491\" \"1.000000\")) ((\"-0.332114\" \"-0.293997\") (\"0.096491\" \"1.000000\"))) (((\"-0.002046\" \"-0.293997\") (\"1.145975\" \"1.000000\")) ((\"-0.002046\" \"-0.293997\") (\"1.692278\" \"1.000000\")) ((\"-0.002046\" \"-0.293997\") (\"1.028279\" \"1.000000\"))) (((\"0.032742\" \"0.000000\") (\"1.580491\" \"1.000000\")) ((\"0.032742\" \"0.000000\") (\"2.126794\" \"1.000000\")) ((\"0.032742\" \"0.000000\") (\"1.034189\" \"1.000000\"))) (((\"0.000000\" \"-0.293997\") (\"1.071623\" \"0.740791\")) ((\"0.000000\" \"-0.293997\") (\"1.476320\" \"0.740791\")) ((\"0.000000\" \"-0.293997\") (\"0.666927\" \"0.740791\"))))")))
+        do (is (equal expected (%activex-print dialect "(setvar \"DIMZIN\" 0) (mapcar '(lambda (s) (mapcar '(lambda (a) (mapcar '(lambda (p) (list (rtos (car p) 2 6) (rtos (cadr p) 2 6))) (textbox (list (cons 1 s) '(40 . 1.0) (cons 51 a))))) '(0.0 0.5 -0.5))) '(\"j\" \"Aj\" \"TL\" \" g\"))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(nil ((0.0 0.0 0.0) (0.0 0.0 0.0)))")
+                                          (:bricscad-v27 "(((0.0 0.0 0.0) (0.0 0.0 0.0)) ((0.0 0.0 0.0) (0.0 0.0 0.0)))")))
+        do (is (equal expected (%activex-print dialect "(list (textbox '((40 . 1.0))) (textbox '((1 . \"\") (40 . 1.0))))")))))
+
+(test numbers-of-the-marked-questions
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-marked-questions.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(0 5 5.5 0 0 \"1E+16\" \"1.00E+16\" \"1.00E+16\" 2147483647 -2147483647 nil nil)")
+                                          (:bricscad-v27 "(0 5 5.5 -1 0 \"1E+16\" \"1.00E+16\" \"1.00E+16\" 99999999999 -99999999999 (1.0 2.0 3.0) (1.0 2.0 3.0))")))
+        do (is (equal expected (%activex-print dialect "(list (rem) (rem 5) (rem 5.5) (logand) (logior) (rtos 1e16 2 0) (rtos 1e16 4 2) (rtos 1e16 5 2) (atoi \"99999999999\") (atoi \"-99999999999\") (trans '(1.0 2.0 3.0) 2 3) (trans '(1.0 2.0 3.0) 3 2))")))))
+
+(test the-integer-variables-of-a-drawing-have-ranges
+  ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-integer-variables.lsp and probe-marked-questions.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(8 NO 64 NO NO 1 2 NO NO 32766 NO 1 200 NO 32767 NO NO 1 1 1 2 1 1 1 NO 90 NO)")
+                                          (:bricscad-v27 "(8 NO 64 NO NO 1 NO NO NO 32766 NO NO 200 NO 32767 NO NO NO NO NO NO 1 1 1 NO 90 NO)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0)
+  (defun try (name n / old r v) (setq old (getvar name) r (vl-catch-all-apply 'setvar (list name n)) v (getvar name)) (setvar name old) (if (vl-catch-all-error-p r) 'NO v))
+  (mapcar '(lambda (x) (try (car x) (cadr x)))
+   '((\"AUPREC\" 8) (\"AUPREC\" 9) (\"MAXACTVP\" 64) (\"MAXACTVP\" 65) (\"MAXACTVP\" 1) (\"SKPOLY\" 1) (\"SKPOLY\" 2) (\"SKPOLY\" 3) (\"SURFTAB1\" 1) (\"SURFTAB1\" 32766) (\"SURFTAB1\" 32767) (\"SURFU\" 1) (\"SURFU\" 200)
+     (\"SURFU\" 201) (\"TREEDEPTH\" 32767) (\"SPLFRAME\" 2) (\"DIMTIX\" -1) (\"DIMTOL\" 5) (\"GRIDMODE\" -3) (\"UCSFOLLOW\" 7) (\"SNAPMODE\" 2) (\"SUNSTATUS\" 9) (\"MSLTSCALE\" 1) (\"DIMSAH\" 1) (\"FILLMODE\" 2) (\"CETRANSPARENCY\" 90) (\"CETRANSPARENCY\" 91))))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(NO NO NO NO)")
+                                          (:bricscad-v27 "(8 4464 2 6)")))
+        do (is (equal expected (%activex-print dialect "(progn (defun try (name n / old r v) (setq old (getvar name) r (vl-catch-all-apply 'setvar (list name n)) v (getvar name)) (setvar name old) (if (vl-catch-all-error-p r) 'NO v))
+  (mapcar '(lambda (x) (try (car x) (cadr x))) '((\"SPLINESEGS\" 65544) (\"SPLINESEGS\" 70000) (\"AUPREC\" 65538) (\"SURFTAB1\" 65542))))")))))
+
+(test the-ucs-of-a-solid-a-face-and-a-note
+  ;; BricsCAD V25 and V27, AutoCAD 2022: probes/sunset/probe-marked-questions-2.lsp
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(((101.0 2.0 0.0) (0.6 0.8 0.0) (-0.8 0.6 0.0)) ((101.0 2.0 0.0) (0.6 0.8 0.0) (-0.566 0.424 0.707)))")
+                                          (:bricscad-v27 "(((101.0 2.0 0.0) (0.6 0.8 0.0) (-0.8 0.6 0.0)) ((101.0 2.0 0.0) (0.6 0.8 0.0) (-0.566 0.424 0.707)))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0)
+  (defun rd (x) (if (listp x) (mapcar 'rd x) (/ (fix (+ (* 1000.0 x) (if (< x 0) -0.5 0.5))) 1000.0)))
+  (mapcar '(lambda (d / e) (setq e (entmakex d)) (command \"_.UCS\" \"_W\") (command \"_.UCS\" \"_OB\" e) (setq r (rd (list (getvar \"UCSORG\") (getvar \"UCSXDIR\") (getvar \"UCSYDIR\")))) (command \"_.UCS\" \"_W\") r)
+   '(((0 . \"SOLID\") (10 101.0 2.0 0.0) (11 104.0 6.0 0.0) (12 97.0 5.0 0.0) (13 100.0 9.0 0.0))
+     ((0 . \"3DFACE\") (10 101.0 2.0 0.0) (11 104.0 6.0 0.0) (12 100.0 9.0 5.0) (13 97.0 5.0 5.0)))))")))))
 
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25

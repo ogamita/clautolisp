@@ -2040,8 +2040,9 @@ provides that surface through the host backend:
   history:
   - ~(vla-startundomark doc)~ / ~(vla-endundomark doc)~ and
     ~(command "._undo" "_begin")~ / ~"_end"~ open and close a group.
-    Groups nest by count: only the outermost pair counts, and ~UNDOCTL~
-    bit 8 is set while one is open.
+    Groups do not nest: a second ~_Begin~ ends the group that is open and
+    begins another, and an ~_End~ too many does nothing, as in AutoCAD and
+    BricsCAD. ~UNDOCTL~ bit 8 is set while one is open.
   - ~(command "._undo" "_mark")~ places a mark; ~UNDOMARKS~ counts them.
   - ~(command "._u")~ (or ~"._undo" "1"~, ~"._undo" n~) undoes the last
     step: a closed group, or else the last top-level command (the
@@ -2061,11 +2062,10 @@ provides that surface through the host backend:
 
   Each step holds a copy of the drawing, so a document keeps its last 50
   command or group steps. Marks and the open group are always kept.
-  SPEC-UNCERTAIN (not yet measured on the vendors): nested ~UNDO _Begin~
-  counts, where AutoCAD documents it as closing the open group and
-  opening a new one. Also unmeasured: what ~U~ does at a mark (cador steps
-  over it), and LISP changes made outside any command or group, which
-  belong to the previous command's step.
+  LISP changes made outside any command or group belong to the previous
+  command's step, as in both products.
+  SPEC-UNCERTAIN (not yet measured on the vendors): what ~U~ does at a mark
+  (cador steps over it).
 - Entity ActiveX *properties* read and write the entity's DXF groups:
   on an entity-backed VLA-object, ~TextString~ / ~TagString~ /
   ~Layer~ / ~Color~ / ~Height~ / ~Rotation~ (radians, the entget

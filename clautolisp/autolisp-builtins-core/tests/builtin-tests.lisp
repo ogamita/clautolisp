@@ -5295,7 +5295,8 @@ operand is refused by both products, a zero one by AutoCAD only."
 (test atoi-saturates-at-the-dialect-width
   "ATOI used to return an integer no AutoLISP operation could print."
   (is (eql 2147483647 (%int-width 'autocad-2026 "(atoi \"2147483648\")")))
-  (is (eql -2147483648 (%int-width 'autocad-2026 "(atoi \"-99999999999\")")))
+  ;; not -2147483648: AutoCAD 2022, probe-marked-questions.lsp, 2026-12-25
+  (is (eql -2147483647 (%int-width 'autocad-2026 "(atoi \"-99999999999\")")))
   (is (eql 2147483648 (%int-width 'bricscad-v26 "(atoi \"2147483648\")"))))
 
 (test m3a-vle-rounding
@@ -9005,18 +9006,14 @@ itself fails loudly."
              (%al-string-values
               (%call-acad-strlsort (%al-strings "b" "a" "b" "a" "b"))))))
 
-(test acad-strlsort-is-case-sensitive-ordinal
-  ;; ASCII ordinal: 'A'(65) 'B'(66) < 'a'(97) 'b'(98); upper before
-  ;; lower, NOT a case-folded collation.
-  (is (equal '("A" "B" "a" "b")
+(test acad-strlsort-goes-by-the-letter-then-by-its-case
+  ;; as AutoCAD 2022 and BricsCAD: probe-marked-questions.lsp, 2026-12-25
+  (is (equal '("a" "A" "b" "B")
              (%al-string-values
               (%call-acad-strlsort (%al-strings "a" "B" "A" "b"))))))
 
-(test acad-strlsort-accented-sort-after-ascii-by-code-point
-  ;; 'E'(69) 'e'(101) < 'É'(U+00C9=201) 'é'(U+00E9=233): accented
-  ;; Latin-1 letters land after the whole ASCII range, and order among
-  ;; themselves by code point — matching CP-1252 byte order.
-  (is (equal '("E" "e" "É" "é")
+(test acad-strlsort-has-accents-after-their-letter
+  (is (equal '("e" "E" "é" "É")
              (%al-string-values
               (%call-acad-strlsort (%al-strings "é" "e" "É" "E"))))))
 
@@ -10097,10 +10094,10 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
                                "(if (vl-catch-all-error-p (vl-catch-all-apply 'round '(2.567 2))) \"ERROR\" \"OK\")")))))
 
 (test acad-strlsort-bricscad-collation
-  "Under a BricsCAD dialect ACAD_STRLSORT sorts as BricsCAD V25.2 / V27.1
-Windows do (sr-probe.lsp section C, 2026-12-14, en_US and fr_FR alike):
-punctuation, digits, then letters by base letter, lower case first, an
-accented letter after its base. Other dialects keep the code-point order."
+  "ACAD_STRLSORT sorts as BricsCAD V25.2 / V27.1 Windows (sr-probe.lsp section
+C, 2026-12-14, en_US and fr_FR alike) and AutoCAD 2022 (probe-marked-questions.lsp,
+2026-12-25) do, in every dialect: punctuation, digits, then letters by base letter,
+lower case first, an accented letter after its base, a ligature after its two letters."
   (reset-autolisp-symbol-table)
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (install-core-builtins)
@@ -10124,8 +10121,10 @@ accented letter after its base. Other dialects keep the code-point order."
       (is (equal expected (sorted-codes "bricscad-v27" codes)))
       (is (equal expected (sorted-codes "bricscad-v25" codes)))
       (is (equal '((98) (98) (66)) (sorted-codes "bricscad" '((98) (66) (98)))))
-      ;; AutoCAD and clautolisp: the code-point order
-      (is (equal '((66) (98) (98)) (sorted-codes "autocad" '((98) (66) (98)))))
-      (is (equal '((66) (98) (98)) (sorted-codes "clautolisp" '((98) (66) (98))))))
+      (is (equal expected (sorted-codes "autocad-2022" codes)))
+      (is (equal expected (sorted-codes "clautolisp" codes)))
+      ;; ae, the ligature, af; oe, the ligature, of
+      (is (equal '((97 101) (230) (97 102) (111 101) (339) (111 102))
+                 (sorted-codes "autocad-2022" '((339) (111 102) (111 101) (230) (97 102) (97 101))))))
     (clautolisp.autolisp-runtime:set-runtime-session-dialect
      session (clautolisp.autolisp-reader:find-autolisp-dialect "clautolisp"))))

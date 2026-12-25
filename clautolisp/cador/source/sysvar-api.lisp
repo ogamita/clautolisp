@@ -118,8 +118,11 @@
 ;;; measured *SYSVAR-16-BIT-INTEGERS*, else 32; WARNINGMESSAGES is 64-bit
 ;;; on macOS. Every stored value that differs from the one given draws
 ;;; [setvar-readback-differs].
-;;; SPEC-UNCERTAIN: an unranged :INTEGER variable is taken as 32-bit; AUNITS
-;;;   and MAXSORT, typed :INTEGER, measured 16-bit, so others may be too.
+;;; Every integer variable that is saved in the drawing takes at most 16 bits on
+;;; both products, and most have a range that is not documented
+;;; (probe-integer-variables.lsp, 2026-12-25). A few take any 16-bit integer and
+;;; keep 0 or 1 of it: *SYSVAR-SWITCHES*. SETVAR returns the value given.
+;;; SPEC-UNCERTAIN: another unranged :INTEGER variable is taken as 32-bit.
 ;;;   HPMAXLINES ignores every SETVAR on V25, V26 and V27 (not modelled).
 
 (defvar *sysvar-range-table* nil
@@ -144,6 +147,17 @@ hash tables.")
   "NAME's (LO HI) under the product's rules, or NIL."
   (let ((tables (%sysvar-range-tables)))
     (values (gethash name (if bricscad-p (cdr tables) (car tables))))))
+
+(defun %sysvar-switch-value (name bricscad-p n)
+  "What NAME keeps of the integer N: 0 or 1 for a switch of the product, else N."
+  (let ((entry (find-if (lambda (entry)
+                          (and (string-equal name (first entry))
+                               (eq (second entry) (if bricscad-p :bricscad :autocad))))
+                        *sysvar-switches*)))
+    (case (third entry)
+      (:any (if (eql n 0) 0 1))
+      (:one (if (eql n 1) 1 0))
+      (t n))))
 
 (defun %wrap-16 (n)
   "N as a signed 16-bit integer (BricsCAD's SETVAR: 70000 -> 4464)."
@@ -222,7 +236,7 @@ leaving the product's ERRNO (see the table above)."
               (unless (= n given)
                 (clautolisp.autolisp-runtime:emit-setvar-readback-warning
                  name value n width)))))
-         n))
+         (%sysvar-switch-value name bricscad n)))
       ((:real)
        (if (realp value)
            (coerce value 'double-float)

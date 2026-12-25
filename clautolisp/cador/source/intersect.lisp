@@ -46,32 +46,22 @@
 ;;;;
 ;;;;   - the base's curves in order (span by span), for each the other's
 ;;;;     curves in order, the points of each pair in the pair's own order;
-;;;;   - line x CIRCLE entity, line x ellipse: the point FARTHER from the
-;;;;     line's start first (the numerically stable quadratic root);
-;;;;   - line x ARC (an ARC entity, extended or not, or a bulge span):
-;;;;     DESCENDING offset along the arc from its start, the start itself
-;;;;     counting as a whole turn. AutoCAD takes a bulge span as the
-;;;;     counter-clockwise arc it is stored as, BricsCAD in its travel
-;;;;     direction;
+;;;;   - line x circle, arc or ellipse: the point farther along the line first
+;;;;     when the centre is on the line or on its left, else the nearer one
+;;;;     (probe-marked-questions-3.lsp, 2026-12-25: 30 lines in every
+;;;;     direction, both products alike, whichever object is the base). A
+;;;;     clockwise arc -- an ARC whose normal is -Z, a bulge span on BricsCAD
+;;;;     -- gives them the other way round. AutoCAD takes a bulge span as the
+;;;;     counter-clockwise arc it is stored as;
 ;;;;   - circle/arc x circle/arc: mid + h perp first, perp the left normal
-;;;;     of the first centre -> second centre. The FIRST curve is the base's,
+;;;;     of the first centre -> second centre, seen against the first one's
+;;;;     normal: an arc whose normal is -Z gives the two the other way round
+;;;;     (probe-marked-questions-3.lsp). The FIRST curve is the base's,
 ;;;;     except that AutoCAD takes a polyline span as the second;
 ;;;;   - AutoCAD computes acExtendOtherEntity / acExtendBoth as the OTHER
 ;;;;     object's IntersectWith (its order follows the argument);
 ;;;;   - ellipse x circle/ellipse: AutoCAD along the ellipse's parameter;
 ;;;;     BricsCAD by ascending X, then descending Y (one measured pair).
-;;;;
-;;;;   - BricsCAD, a LINE or RAY entity x a CIRCLE entity: DESCENDING
-;;;;     parameter along the line (sr-probe.lsp section E on V25.2 / V27.1
-;;;;     Windows, 2026-12-14). It agrees with "farther first" for a line
-;;;;     starting outside the circle, not for one starting inside or beyond
-;;;;     it. Measured there too, and as the rules above already give:
-;;;;     an XLINE (y=3, from x=0) x circle, clockwise ARC entities, ellipse x
-;;;;     circle, and 3D polylines.
-;;;;
-;;;; SPEC-UNCERTAIN: AutoCAD on the cases section E measured on BricsCAD
-;;;; only (a line starting inside the circle, rays, xlines, clockwise arcs)
-;;;; follows its rules above by extension.
 
 (defparameter *intersect-tolerance* 1d-9
   "Distance (drawing units) under which two points, or a point and a curve,
@@ -111,9 +101,7 @@ are taken to coincide in IntersectWith.")
   extend-start   ; an arc extended backwards from its start
   extend-end     ; an arc extended forwards from its end
   (rank 0)       ; the span's index along its object
-  circle-entity  ; a CIRCLE entity (not an arc): its own line ordering rule
-  linear-entity  ; a LINE or RAY entity (not an XLINE, not a polyline span):
-                 ; BricsCAD's own order against a CIRCLE entity
+  turned         ; the normal of an ARC or CIRCLE entity is -Z
   span-p)        ; a polyline span
 
 (defun %iw-full-p (curve)
@@ -164,8 +152,10 @@ the arbitrary-axis algorithm gives Ax = -X, Ay = Y for -Z."
     (if (= sign 1)
         (%iw-arc-curve (%iw-ocs sign center) radius a0 sweep extend extend)
         ;; Mirrored in X: the angle a becomes pi - a, the sense reverses.
-        (%iw-arc-curve (%iw-ocs sign center) radius (- pi a0) (- sweep)
-                       extend extend))))
+        (let ((curve (%iw-arc-curve (%iw-ocs sign center) radius (- pi a0) (- sweep)
+                                    extend extend)))
+          (setf (iw-curve-turned curve) t)
+          curve))))
 
 (defun %iw-span (p q bulge rank extend-start extend-end)
   "The curve of a polyline span P -> Q (WCS, 3D) with BULGE (already in the
@@ -274,24 +264,18 @@ extended backwards and the last forwards when EXTEND and the polyline is open."
   (flet ((g (code) (%entity-group-value entity code)))
     (case (entity-handle-kind entity)
       (:line
-       (let ((c (%iw-line-curve (%iw-point (g 10)) (%iw-point (g 11))
-                                (if extend nil 0d0) (if extend nil 1d0))))
-         (setf (iw-curve-linear-entity c) t)
-         (list c)))
+       (list (%iw-line-curve (%iw-point (g 10)) (%iw-point (g 11))
+                             (if extend nil 0d0) (if extend nil 1d0))))
       (:ray
-       (let* ((o (%iw-point (g 10)))
-              (c (%iw-line-curve o (%iw+ o (%iw-point (g 11)))
-                                 (if extend nil 0d0) nil)))
-         (setf (iw-curve-linear-entity c) t)
-         (list c)))
+       (let ((o (%iw-point (g 10))))
+         (list (%iw-line-curve o (%iw+ o (%iw-point (g 11)))
+                               (if extend nil 0d0) nil))))
       (:xline
        (let ((o (%iw-point (g 10))))
          (list (%iw-line-curve o (%iw+ o (%iw-point (g 11))) nil nil))))
       (:circle
        (let ((sign (%iw-normal-sign entity)))
-         (let ((c (%iw-ocs-arc sign (g 10) (%num (g 40)) 0d0 +iw-2pi+ nil)))
-           (setf (iw-curve-circle-entity c) t)
-           (list c))))
+         (list (%iw-ocs-arc sign (g 10) (%num (g 40)) 0d0 +iw-2pi+ nil))))
       (:arc
        (let ((sign (%iw-normal-sign entity)))
          (list (%iw-ocs-arc sign (g 10) (%num (g 40))
@@ -432,7 +416,8 @@ the curve -- or NIL when P lies outside CURVE's range."
       (let* ((along (/ (+ (- (* r1 r1) (* r2 r2)) (* d d)) (* 2 d)))
              (h2 (- (* r1 r1) (* along along)))
              (unit (list (/ (first dv) d) (/ (second dv) d) 0d0))
-             (perp (list (- (second unit)) (first unit) 0d0))
+             (perp (%iw* (if (iw-curve-turned a) -1 1)
+                         (list (- (second unit)) (first unit) 0d0)))
              (mid (%iw+ c1 (%iw* along unit))))
         (setf (third mid) (third c1))
         (if (or (<= (abs (- d (+ r1 r2))) tol)
@@ -512,38 +497,20 @@ by bisection, each near-zero local minimum (a tangency) by golden section."
 
 ;;; --- the vendors' point order (measured) ------------------------------
 
-(defun %iw-farther-first (line points)
-  "POINTS on LINE, the one farther from the line's start first (the order of
-the numerically stable quadratic root)."
-  (let ((o (iw-curve-origin line)))
-    (stable-sort (copy-list points) #'> :key (lambda (p) (%iw-dist o p)))))
-
-(defun %iw-arc-offset (curve p)
-  "P's offset along the arc CURVE from its start, in (0, 2pi]: the start
-itself counts as a whole turn."
-  (let* ((c (iw-curve-center curve))
-         (angle (atan (- (second p) (second c)) (- (first p) (first c))))
-         (offset (mod (* (signum (iw-curve-sweep curve))
-                         (- angle (iw-curve-start curve)))
-                      +iw-2pi+)))
-    (if (or (< offset 1d-9) (> offset (- +iw-2pi+ 1d-9))) +iw-2pi+ offset)))
-
-(defun %iw-line-conic-order (line conic points vendor)
-  "LINE x CONIC's POINTS in VENDOR's order: along the arc for an arc; for a
-LINE or RAY entity x a CIRCLE entity on BricsCAD, the point farther along
-the line's direction first -- whether the line starts outside the circle,
-inside it, or beyond it (V25 / V27, sr-probe.lsp section E, 2026-12-14:
-ray (10,0)->+x and line (2,0)-(3,0) extended give (5 0) before (-5 0)); the
-point farther from the line's start first otherwise."
-  (cond
-    ((and (eq (iw-curve-shape conic) :circle)
-          (not (iw-curve-circle-entity conic)))
-     (stable-sort (copy-list points) #'> :key (lambda (p) (%iw-arc-offset conic p))))
-    ((and (eq vendor :bricscad)
-          (iw-curve-linear-entity line)
-          (iw-curve-circle-entity conic))
-     (stable-sort (copy-list points) #'> :key (lambda (p) (%iw-line-param line p))))
-    (t (%iw-farther-first line points))))
+(defun %iw-line-conic-order (line conic points)
+  "The POINTS where LINE meets CONIC, in the order of both products: the one
+farther along the line first when the conic's centre is on the line or on its
+left, the nearer one first when it is on its right -- so that turning the line
+round changes the order only of a line through the centre. A clockwise CONIC
+gives them the other way round."
+  (let* ((d (iw-curve-direction line))
+         (side (/ (%iw-cross2 d (%iw- (iw-curve-center conic) (iw-curve-origin line)))
+                  (max (%iw-len2 d) 1d-300)))
+         (nearer-first (if (minusp (or (iw-curve-sweep conic) 1))
+                           (>= side (- *intersect-tolerance*))
+                           (< side (- *intersect-tolerance*)))))
+    (stable-sort (copy-list points) (if nearer-first #'< #'>)
+                 :key (lambda (p) (%iw-line-param line p)))))
 
 (defun %iw-x-then-y-down (points)
   (stable-sort (copy-list points)
@@ -559,14 +526,14 @@ order VENDOR's solver yields them."
     (cond
       ((and (eq sa :line) (eq sb :line)) (%iw-line-line first second))
       ((and (eq sa :line) (eq sb :circle))
-       (%iw-line-conic-order first second (%iw-line-circle first second) vendor))
+       (%iw-line-conic-order first second (%iw-line-circle first second)))
       ((and (eq sa :circle) (eq sb :line))
-       (%iw-line-conic-order second first (%iw-line-circle second first) vendor))
+       (%iw-line-conic-order second first (%iw-line-circle second first)))
       ((and (eq sa :circle) (eq sb :circle)) (%iw-circle-circle first second))
       ((and (eq sa :line) (eq sb :ellipse))
-       (%iw-farther-first first (%iw-line-ellipse first second)))
+       (%iw-line-conic-order first second (%iw-line-ellipse first second)))
       ((and (eq sa :ellipse) (eq sb :line))
-       (%iw-farther-first second (%iw-line-ellipse second first)))
+       (%iw-line-conic-order second first (%iw-line-ellipse second first)))
       (t
        (let ((points (if (eq sa :ellipse)
                          (%iw-ellipse-conic first second)

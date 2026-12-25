@@ -4145,7 +4145,7 @@ is the least surprising guess."
         (cdr (assoc code *symbol-glyph-metrics*))
         (aref *standard-glyph-metrics* (char-code #\n)))))
 
-(defun text-ink-box (string height &key (width-factor 1.0d0) bricscad)
+(defun text-ink-box (string height &key (width-factor 1.0d0) (oblique 0d0) bricscad ignore-leading-spaces)
   "The TEXTBOX of STRING at HEIGHT and WIDTH-FACTOR, as (values X0 Y0 X1 Y1
 ADVANCE): the ink of its glyphs laid out by their advances, no kerning (the
 vendors apply none -- six pairs measured). ADVANCE is the pen's travel, what
@@ -4157,24 +4157,41 @@ Two reporting rules differ between the vendors, both measured:
   (0.646, 1.0); _ is (-0.278, 0), not (-0.278, -0.189);
 - spaces: AutoCAD gives them no ink (a string of spaces is a zero box),
   BricsCAD ink up to their advance on the baseline.
+  TEXTBOX passes IGNORE-LEADING-SPACES for AutoCAD, where the spaces before
+  the first letter don't move the box.
+So do the letters that lean by OBLIQUE radians: AutoCAD gives the box of the
+leaning box; BricsCAD moves the left side of each letter by its bottom and the
+right side by its top, whichever way it leans, and takes the box of the two (probe-marked-questions.lsp and
+-3.lsp, AutoCAD 2022, BricsCAD V25 and V27, 2026-12-25).
 BRICSCAD selects the BricsCAD rules."
-  (let ((pen 0d0) (x0 nil) (y0 0d0) (x1 0d0) (y1 0d0))
+  (let ((pen 0d0) (leading 0d0) (x0 nil) (y0 0d0) (x1 0d0) (y1 0d0)
+        ;; a letter is narrowed by the width factor, its lean is not
+        (lean (/ (tan oblique) (if (zerop width-factor) 1 width-factor))))
     (loop for char across string
           for m = (%glyph-metrics char)
           for space-p = (char= char #\Space)
+          when (and space-p (null x0) (not bricscad))
+            do (incf leading (aref m 2))
           do (when (or (not space-p) bricscad)
-               (let ((left (+ pen (aref m 0)))
-                     (right (+ pen (aref m 1))))
+               (let* ((one (+ pen (aref m 0) (if bricscad (* lean (aref m 3)) 0)))
+                      (other (+ pen (aref m 1) (if bricscad (* lean (aref m 4)) 0)))
+                      (left (min one other))
+                      (right (max one other)))
                  (if (null x0)
                      (setf x0 left x1 right y0 (aref m 3) y1 (aref m 4))
                      (setf x0 (min x0 left) x1 (max x1 right)
                            y0 (min y0 (aref m 3)) y1 (max y1 (aref m 4))))))
              (incf pen (aref m 2)))
     (unless x0
-      (setf x0 0d0 x1 0d0 y0 0d0 y1 0d0))
+      (setf x0 0d0 x1 0d0 y0 0d0 y1 0d0 leading 0d0))
     (unless bricscad
       (cond ((plusp y0) (setf y1 (- y1 y0) y0 0d0))
-            ((minusp y1) (setf y1 0d0))))
+            ((minusp y1) (setf y1 0d0)))
+      (let ((low (* lean y0)) (high (* lean y1)))
+        (setf x0 (+ x0 (min low high)) x1 (+ x1 (max low high)))))
+    (when ignore-leading-spaces
+      (decf x0 leading)
+      (decf x1 leading))
     (let ((h (coerce height 'double-float))
           (w (coerce width-factor 'double-float)))
       (values (* x0 h w) (* y0 h) (* x1 h w) (* y1 h) (* pen h w)))))
