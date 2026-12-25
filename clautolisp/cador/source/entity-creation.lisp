@@ -392,10 +392,13 @@ NIL when it is closed. NIL for a kind that makes no boundary here."
       (%sysvar-value host name default)))
 
 (defun %dimension-variable (host name default)
-  "The dimension variable NAME, times DIMSCALE when it is a size."
+  "The dimension variable NAME, times DIMSCALE when it is a size, and for the annotation scale."
   (let ((value (%dimension-setting host name default))
         (scale (%dimension-setting host "DIMSCALE" 1.0d0)))
-    (if (floatp value) (* value (if (and (realp scale) (plusp scale)) scale 1.0d0)) value)))
+    (if (floatp value)
+        (* value (if (and (realp scale) (plusp scale)) scale 1.0d0)
+           (funcall '%dimension-annotation-units host *dimension-data*))
+        value)))
 
 (defun %leader-hook (host note points)
   "Where the line of a leader ends for the MTEXT NOTE: under the text, a gap before it.

@@ -205,8 +205,8 @@ nil unless documented otherwise.
     and V27 (probes/sunset/probe-undo-annotative.lsp,
     probe-local-undo-2.lsp): one state only, that of the last PUSH.
   * VL-ANNOTATIVE-*: ADDSCALE/GET/GETSCALES/REMOVESCALE/SCALELIST/
-    SUPPORTED RESOLVED 2.6.131. SET/SETSCALES/REMOVE/RESET are left:
-    [[file:deferred-annotative-objects.issue][deferred-annotative-objects]].
+    SUPPORTED RESOLVED 2.6.131, SET/SETSCALES/REMOVE/RESET 2.6.136
+    ([[file:../closed/deferred-annotative-objects.issue][deferred-annotative-objects]]).
   * VL-SUBENT-* (5): RESOLVED 2.6.134, as measured on BricsCAD V25 and
     V27 (probes/sunset/probe-subentities.lsp, probe-subentities-2.lsp). Not measured: the numbers of the second and
     the fourth side of a 3DFACE (2 and 4 assumed), solids, meshes and

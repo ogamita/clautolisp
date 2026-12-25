@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: Annotation scales of objects: VL-ANNOTATIVE-SET, -SETSCALES, -REMOVE, -RESET
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P4
 #+TYPE: parity
 #+DEPENDS: -
@@ -43,3 +43,22 @@ these functions.
    may be refused by them.
 3. The commands that change an object (MOVE, SCALE, ERASE of a scale...) have to change its context data too.
 4. CANNOSCALE and ANNOAUTOSCALE: the size an object shows when the current scale changes.
+
+* Done (2.6.136)
+
+=cador/source/annotative-objects.lisp=. Measured with =probe-annotative-objects.lsp= (BricsCAD V25 and V27) and
+=probe-annotative-objects-file.lsp= (BricsCAD V26 on macOS, the DXF file); results beside them.
+
+- A context is the entity as another scale shows it: =%groups-in-context= and =%context-groups= go from one to the other,
+  so MOVE, SCALE, COPY, CANNOSCALE and the functions all work on the groups of the entity.
+- The rules measured are in the specification, at VL-ANNOTATIVE-SET and the three others.
+- DXF: BricsCAD V26 opens our file, gives the scales of each object, and writes the same contexts back; we read its file
+  and write the same.
+- DWG: [[file:../open/libredwg-empty-dwg-write-invalid.issue][libredwg-empty-dwg-write-invalid]].
+
+Different on purpose: the order of the names that GETSCALES gives (BricsCAD's has no visible rule and is not the same in
+V25, V26 and V27; ours is that of the contexts); the number of the first context after all were taken away (ours is 1
+again); after SCALE BricsCAD leaves the text sizes 42 and 43 of the contexts of an MTEXT as they were; at another scale
+than the default BricsCAD V27 shows a hatch without its loops, which come back with the default scale.
+
+What is left: [[file:../open/deferred-annotative-leftovers.issue][deferred-annotative-leftovers]].

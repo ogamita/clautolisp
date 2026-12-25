@@ -667,8 +667,11 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
               (document
                (clautolisp.autolisp-runtime:evaluation-context-current-document
                 (clautolisp.autolisp-runtime:current-evaluation-context)))
-              (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string)))
+              (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string))
+              (scale nil))
          (setf coerced (%checked-current-property host string coerced))
+         (when (string-equal string "CANNOSCALE")
+           (setf scale (funcall '%current-annotation-scale host)))
          (when (string-equal string "LASTPOINT")
            (funcall '%sync-last-point host)
            (setf (getf (cador-last-points host) :differs) nil))
@@ -693,6 +696,7 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
          ;; viewport current, as on AutoCAD and BricsCAD (probe-viewports).
          (when (and (string-equal string "CVPORT") (integerp coerced))
            (funcall 'cador-set-current-viewport host coerced))
+         (when (string-equal string "CANNOSCALE") (funcall '%note-current-scale host scale))
          ;; LOGFILEMODE / LOGFILEPATH open, close or move the logs.
          (funcall 'command-log-after-setvar host string coerced)
          (clautolisp.autolisp-runtime:signal-document-event

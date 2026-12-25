@@ -141,15 +141,21 @@ the text, on both of its sides."
   (loop for handle in (%block-entity-handles host name)
         collect (cador-find-entity-by-handle host handle)))
 
+(defun %copied-dimension-block (host old)
+  "The name of a copy of the block OLD of a dimension."
+  (let ((new (%new-dimension-block host)))
+    (dolist (part (%dimension-block-entities host old))
+      (clautolisp.drawing:add-entity (cador-active-drawing host)
+                                     (copy-tree (entity-handle-data part)) :block new))
+    new))
+
 (defun %copy-dimension-block (host entity)
-  "Give the dimension ENTITY, a copy, a block of its own."
+  "Give the dimension ENTITY, a copy, a block of its own, and one for each of its annotation scales."
   (let ((old (%entity-group-value entity 2)))
     (when (and (stringp old) (cador-find-table-record host :block-record old))
-      (let ((new (%new-dimension-block host)))
-        (dolist (part (%dimension-block-entities host old))
-          (clautolisp.drawing:add-entity (cador-active-drawing host)
-                                         (copy-tree (entity-handle-data part)) :block new))
-        (setf (entity-handle-data entity) (%put-group (entity-handle-data entity) 2 new))))))
+      (setf (entity-handle-data entity)
+            (%put-group (entity-handle-data entity) 2 (%copied-dimension-block host old)))
+      (funcall '%own-context-blocks host entity old))))
 
 (defparameter *definition-points-layer* "Defpoints"
   "The layer of the points a dimension is made of: the first dimension makes it.")

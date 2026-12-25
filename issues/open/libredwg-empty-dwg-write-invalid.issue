@@ -33,3 +33,23 @@ dwg_write limitation. Meanwhile the vendor probes use the runner's CAD-made
 empty.dwg + clean-slate (no generated DWG shipped).
 
 Status: OPEN (upstream report + minimal repro).
+
+Measured again, 2026-12-25 (clautolisp 2.6.136, BricsCAD V26 on macOS, Documents.Open)
+----------------------------------------------------------------------------------------
+
+Drawings of cador, each written from a DXF that BricsCAD V26 does open:
+
+| drawing            | R2000 (AC1015)                 | R2013 (AC1027), R2018 (AC1032)  |
+|--------------------+--------------------------------+---------------------------------|
+| new, empty         | refused                        | refused                         |
+| one dimension      | refused                        | refused                         |
+| one of eight kinds | refused                        | refused                         |
+| read back by us    | the entities that were counted | of the entities only the MTEXTs |
+
+So no DWG of the bundled libredwg opens in BricsCAD, whatever the entities. With R2013 and R2018 even our own reading
+loses the entities; SAVEAS to the current format writes R2018. DXF is the format to use for a CAD.
+
+pjb has a development branch of libredwg whose R2018 writer is said to be right. Whether to bundle it is a decision for
+pjb.
+
+To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open=.

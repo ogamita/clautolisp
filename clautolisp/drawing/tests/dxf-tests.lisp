@@ -1263,3 +1263,66 @@ entry reaches the xrecord, and none of them counts as an entity."
         (let ((d (make-drawing :version :ac1027)))
           (ensure-drawing-variable d "CECOLOR" :kind :string :value color)
           (is (equal color (drawing-variable (again d) "CECOLOR"))))))))
+
+(defun %written-and-read (&rest objects)
+  "(values DATA-LISTS LINES) of the non-graphical OBJECTS, groups, that were written to DXF: those of their types read
+back, and the file."
+  (let ((drawing (make-drawing)))
+    (setf (clautolisp.drawing:drawing-root-dictionary-handle drawing)
+          (entity-handle-id (add-entity drawing (list (cons 0 "DICTIONARY") (cons 330 "0") (cons 100 "AcDbDictionary"))
+                                        :object-p t)))
+    (dolist (object objects) (add-entity drawing (copy-tree object) :object-p t))
+    (let* ((text (with-output-to-string (s) (dxf-write-drawing-to-stream drawing s)))
+           (back (with-input-from-string (s text) (dxf-read-drawing-from-stream s)))
+           (found '()))
+      (map-entities (lambda (entity) (push (entity-handle-data entity) found)) back)
+      (values (loop for object in objects
+                    collect (find (cdr (assoc 0 object)) found :key (lambda (data) (cdr (assoc 0 data))) :test #'equal))
+              (split-dxf-lines text)))))
+
+(defun split-dxf-lines (text)
+  (with-input-from-string (s text)
+    (loop for line = (read-line s nil) while line collect (string-trim '(#\Space #\Return) line))))
+
+(test annotation-contexts-in-a-dxf-file
+  ;; as BricsCAD V26 writes them: angles in degrees, two numbers for some points, and a CLASS
+  (multiple-value-bind (objects lines)
+      (%written-and-read
+       '((0 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1)
+         (100 . "AcDbAnnotScaleObjectContextData") (340 . "0") (70 . 1) (50 . 0.5d0) (10 1.0d0 2.0d0 0.0d0)
+         (11 5.0d0 3.0d0 0.0d0))
+       '((0 . "ACDB_HATCHSCALECONTEXTDATA_CLASS") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (340 . "0")
+         (78 . 2) (53 . 0.5d0) (43 . 0.0d0) (53 . 1.0d0) (43 . 1.0d0)))
+    (destructuring-bind (text hatch) objects
+      (is (< (abs (- 0.5d0 (cdr (assoc 50 text)))) 1d-9))
+      (is (equalp '(1.0d0 2.0d0 0.0d0) (cdr (assoc 10 text))))
+      (is (= 2 (count 53 hatch :key #'car)))
+      (is (every (lambda (pair wanted) (< (abs (- wanted (cdr pair))) 1d-9))
+                 (remove 53 hatch :key #'car :test-not #'eql) '(0.5d0 1.0d0))))
+    (is (= 1 (count "AcDbTextObjectContextData" lines :test #'string=)))
+    (is (= 1 (count "AcDbHatchScaleContextData" lines :test #'string=)))
+    (is (= 2 (count "CLASS" lines :test #'string=)))
+    (let ((from (member "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" (rest (member "OBJECTS" lines :test #'string=)) :test #'string=)))
+      (is (not (member "30" (subseq from 0 (min 24 (length from))) :test #'string=))))))
+
+(test usual-groups-stay-out-of-a-dxf-file
+  ;; BricsCAD V26 does not open a drawing whose materials have all that its own ENTGET shows of them; libredwg writes
+  ;; no DWG with a dimension or a tolerance that says the usual things.
+  (let* ((all '((0 . "MATERIAL") (100 . "AcDbMaterial") (1 . "M") (2 . "") (70 . 0) (40 . 1.0d0) (71 . 1) (41 . 0.5d0)
+                (72 . 1) (74 . 1) (74 . 1) (270 . 1) (270 . 0) (272 . 1) (272 . 3) (94 . 127)))
+         (codes (lambda (data) (mapcar #'car (remove-if (lambda (pair) (member (car pair) '(5 100 330))) data)))))
+    (is (equal '(0 1 71 41 72 94) (funcall codes (clautolisp.drawing::dxf-entity-for-file all))))
+    ;; those of AutoCAD, with the matrices, as they are
+    (let ((matrix (append all '((43 . 1.0d0))))) (is (equal matrix (clautolisp.drawing::dxf-entity-for-file matrix)))))
+  (flet ((written (type class &rest pairs)
+           (mapcar #'car (clautolisp.drawing::dxf-entity-for-file (list* (cons 0 type) (cons 100 class) pairs))))
+         (point (code &optional (x 0.0d0)) (list code x 0.0d0 0.0d0)))
+    (is (equal '(0 100 42 10 13 14)
+               (written "DIMENSION" "AcDbAlignedDimension" (point 12) '(1 . "") '(72 . 1) '(41 . 1.0d0) '(42 . 10.0d0)
+                        '(210 0.0d0 0.0d0 1.0d0) (point 10 1.0d0) (point 13) (point 14) (point 15) (point 16)
+                        '(40 . 0.0d0) '(50 . 0.0d0))))
+    (is (equal '(0 100 1 210 15 50)
+               (written "DIMENSION" "AcDbRadialDimension" '(1 . "R") '(210 0.0d0 0.0d0 -1.0d0) (point 13) (point 14)
+                        (point 15 2.0d0) '(50 . 0.5d0))))
+    (is (equal '(0 100 11) (written "TOLERANCE" "AcDbFcf" '(210 0.0d0 0.0d0 1.0d0) (point 11 1.0d0))))
+    (is (equal '(0 100 210) (written "HATCH" "AcDbHatch" '(210 0.0d0 0.0d0 1.0d0))))))

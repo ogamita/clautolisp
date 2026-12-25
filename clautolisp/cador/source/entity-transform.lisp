@@ -564,7 +564,8 @@ VERTEX."
              (%map-groups (lambda (code value)
                             (case code
                               (10 (%move-point motion (%3d value)))
-                              (11 (%unit-vector (%move-vector motion (%3d value))))))
+                              (11 (let ((direction (%move-vector motion (%3d value))))
+                                    (if (%bricscad-p) direction (%unit-vector direction))))))
                           data))
             (t (%map-groups (lambda (code value)
                               (and (<= 10 code 13) (consp value)
@@ -582,11 +583,13 @@ VERTEX."
 
 (defun %move-entity (host entity motion &key (mirror-text t))
   "Apply MOTION to ENTITY and to its attributes or vertices."
-  (let ((polyline (entity-handle-data entity)))
+  (let ((polyline (entity-handle-data entity))
+        (finish (funcall '%moved-contexts host entity motion mirror-text)))
     (dolist (one (cons entity (%entity-parts host entity)))
       (setf (entity-handle-data one)
             (%moved-groups host (entity-handle-data one) motion
                            :polyline polyline :mirror-text mirror-text)))
+    (when finish (funcall finish))
     (%note-entity-modified entity)
     entity))
 

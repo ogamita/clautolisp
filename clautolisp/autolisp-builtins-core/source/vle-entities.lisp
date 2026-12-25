@@ -387,28 +387,45 @@ what was changed elsewhere as well."
    (current-evaluation-host) (autolisp-string-value (require-string name "VL-ANNOTATIVE-REMOVESCALE")))
   (autolisp-true))
 
-;;; STUB: the functions that give an object scales or take them away: nil, `not done'. See
-;;; deferred-annotative-objects.issue.
+(defun %annotative-ename (object operator-name)
+  (if (typep object 'autolisp-vla-object)
+      (host-vlax-vla-object->ename (current-evaluation-host) object)
+      (require-ename object operator-name)))
 
-(defun %annotative-change (object operator-name)
-  (%annotative-object object operator-name)
-  nil)
+(defun %annotative-change (function object names operator-name)
+  (if (funcall function (current-evaluation-host) (%annotative-ename object operator-name) names)
+      (autolisp-true)
+      nil))
+
+(defun %one-scale (scale operator-name)
+  (and scale (list (autolisp-string-value (require-string scale operator-name)))))
 
 (defun builtin-vl-annotative-set (object &optional scale)
-  (declare (ignore scale))
-  (%annotative-change object "VL-ANNOTATIVE-SET"))
+  "(vl-annotative-set object [scale]): give OBJECT the SCALE, by default the current one, and the current one first when
+it has none. T, or nil when that cannot be."
+  (%annotative-change #'clautolisp.autolisp-host:host-annotate-object object (%one-scale scale "VL-ANNOTATIVE-SET")
+                      "VL-ANNOTATIVE-SET"))
 
 (defun builtin-vl-annotative-setscales (object &optional scales)
-  (declare (ignore scales))
-  (%annotative-change object "VL-ANNOTATIVE-SETSCALES"))
+  "(vl-annotative-setscales object [scales]): give OBJECT the SCALES too; without them take all away."
+  (let ((name "VL-ANNOTATIVE-SETSCALES"))
+    (if scales
+        (%annotative-change #'clautolisp.autolisp-host:host-annotate-object object
+                            (mapcar (lambda (scale) (autolisp-string-value (require-string scale name)))
+                                    (require-proper-list scales name))
+                            name)
+        (%annotative-change #'clautolisp.autolisp-host:host-deannotate-object object :all name))))
 
 (defun builtin-vl-annotative-remove (object &optional scale)
-  (declare (ignore scale))
-  (%annotative-change object "VL-ANNOTATIVE-REMOVE"))
+  "(vl-annotative-remove object [scale]): take the SCALE, by default the current one, from OBJECT. nil when it has none."
+  (%annotative-change #'clautolisp.autolisp-host:host-deannotate-object object
+                      (%one-scale scale "VL-ANNOTATIVE-REMOVE") "VL-ANNOTATIVE-REMOVE"))
 
 (defun builtin-vl-annotative-reset (object)
-  "T for an object without scales."
-  (if (%annotative-object object "VL-ANNOTATIVE-RESET") nil (autolisp-true)))
+  "(vl-annotative-reset object): take all scales from OBJECT, but from an insert. T."
+  (clautolisp.autolisp-host:host-reset-annotations
+   (current-evaluation-host) (%annotative-ename object "VL-ANNOTATIVE-RESET"))
+  (autolisp-true))
 
 (defun builtin-vl-vector-project-pointtoentity (point direction object)
   "(vl-vector-project-pointtoentity point direction object): where the line through POINT, both ways, meets the area of

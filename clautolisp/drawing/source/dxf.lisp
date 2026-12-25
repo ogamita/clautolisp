@@ -183,6 +183,10 @@ into single entget-style point pairs (10 x y z)."
     ("VERTEX"    50)             ; curve-fit tangent direction
     ("VIEWPORT"  50 51)          ; snap angle, view twist angle
     ("MLINESTYLE" 51 52)         ; start angle, end angle
+    ;; what an object is at an annotation scale: rotation
+    ("ACDB_TEXTOBJECTCONTEXTDATA_CLASS" 50)
+    ("ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS" 50)
+    ("ACDB_BLKREFOBJECTCONTEXTDATA_CLASS" 50)
     ;; Symbol-table records (TABLES section), shown as stored by
     ;; tblsearch / tblnext:
     ("VPORT"     50 51)          ; snap rotation angle, view twist angle
@@ -196,7 +200,7 @@ ELLIPSE 41/42 (parameters, radians in the file too) and the 42 bulge of
 LWPOLYLINE / VERTEX. HATCH is in *DXF-REPEATED-DEGREE-GROUPS*.")
 
 (defparameter *dxf-repeated-degree-groups*
-  '(("HATCH" 50 51 52 53))
+  '(("HATCH" 50 51 52 53) ("ACDB_HATCHSCALECONTEXTDATA_CLASS" 53))
   "Types whose degree-valued groups REPEAT, so EVERY occurrence (up to a
 101 embedded object or 1001 XDATA) is converted. HATCH (DXF reference):
 52 pattern angle; 53 pattern line angle, once per pattern line (78
@@ -252,6 +256,51 @@ records, whose (0 . TYPE) names the record type."
                        (cons (car pair) (funcall function (cdr pair))))
                       (t pair)))
                   data)))))
+
+;;; --- What an object is at an annotation scale ---
+;;;
+;;; The file that BricsCAD V26 writes (probe-annotative-objects-file.lsp) has some of the points of these objects
+;;; without the third number, which ENTGET shows, and a CLASS for each kind of them.
+
+(defparameter *dxf-context-classes*
+  '(("ACDB_TEXTOBJECTCONTEXTDATA_CLASS" "AcDbTextObjectContextData" 10 11)
+    ("ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS" "AcDbMTextAttributeObjectContextData" 10 11)
+    ("ACDB_MTEXTOBJECTCONTEXTDATA_CLASS" "AcDbMTextObjectContextData")
+    ("ACDB_BLKREFOBJECTCONTEXTDATA_CLASS" "AcDbBlkRefObjectContextData")
+    ("ACDB_FCFOBJECTCONTEXTDATA_CLASS" "AcDbFcfObjectContextData")
+    ("ACDB_HATCHSCALECONTEXTDATA_CLASS" "AcDbHatchScaleContextData")
+    ("ACDB_ALDIMOBJECTCONTEXTDATA_CLASS" "AcDbAlignedDimensionObjectContextData" 10)
+    ("ACDB_RADIMOBJECTCONTEXTDATA_CLASS" "AcDbRadialDimensionObjectContextData" 10))
+  "(TYPE CLASS . CODES): CODES of the points that a file has with two numbers.")
+
+(defun %dxf-context-class (data)
+  (let ((type (cdr (assoc 0 data))))
+    (and (stringp type) (assoc type *dxf-context-classes* :test #'string-equal))))
+
+(defun %dxf-context-points (data function)
+  "DATA with FUNCTION of each point that a file has with two numbers."
+  (let ((codes (cddr (%dxf-context-class data))))
+    (if codes
+        (mapcar (lambda (pair)
+                  (if (and (consp pair) (member (car pair) codes) (consp (cdr pair)))
+                      (cons (car pair) (funcall function (cdr pair)))
+                      pair))
+                data)
+        data)))
+
+(defun dxf-missing-classes (drawing)
+  "The CLASS objects of the *DXF-CONTEXT-CLASSES* that DRAWING has objects of, and not the CLASS."
+  (let ((counts '()))
+    (map-entities (lambda (entity)
+                    (let ((class (and (not (graphical-entity-p entity))
+                                      (%dxf-context-class (entity-handle-data entity)))))
+                      (when class (incf (getf counts class 0)))))
+                  drawing)
+    (loop for (class count) on counts by #'cddr
+          unless (find (first class) (drawing-classes drawing)
+                       :key (lambda (object) (cdr (assoc 1 object))) :test #'equalp)
+            collect (list (cons 0 "CLASS") (cons 1 (first class)) (cons 2 (second class))
+                          (cons 3 "ObjectDBX Classes") (cons 90 1153) (cons 91 count) (cons 280 0) (cons 281 0)))))
 
 (defun dxf-degrees->radians (degrees)
   (* (coerce degrees 'double-float) (/ pi 180d0)))
@@ -343,16 +392,68 @@ without 50 gets the rotation of its 11 direction; the XData groups are
 folded into the trailing (-3 ...) cell (DXF-FOLD-XDATA) -- after the
 angle conversion, whose scan stops at the first 1001."
   (dxf-fold-xdata
-   (let ((data (dxf-convert-entity-angles data #'dxf-degrees->radians)))
+   (let ((data (%dxf-context-points (dxf-convert-entity-angles data #'dxf-degrees->radians)
+                                    (lambda (point) (if (cddr point) point (append point (list 0.0d0)))))))
      (if (and (%mtext-p data) (not (assoc 50 data)))
          (let ((angle (%mtext-direction-angle data)))
            (if angle (append data (list (cons 50 angle))) data))
          data))))
 
+;;; ENTGET of a MATERIAL shows more on BricsCAD than a file has: V26 writes only the groups that say something else
+;;; than usual, and does not open a drawing whose materials have them all (2026-12-24). The materials of AutoCAD, with
+;;; the matrices 43 of their maps, are the same in both.
+
+(defparameter *dxf-usual-material-groups*
+  '((2 "") (70 0) (40 1) (71 0) (41 1) (42 1) (3 "") (73 1) (74 1 1) (75 1) (44 1/2) (76 0) (45 1) (46 1) (77 1) (4 "")
+    (78 1) (79 1 1) (170 1) (48 1) (171 1) (6 "") (172 1) (173 1 1) (174 1) (140 1) (141 1) (175 1) (7 "") (176 1)
+    (177 1 1) (178 1) (143 1) (179 1) (8 "") (270 1 0) (271 1 1) (272 1 3) (145 1) (146 1) (273 0 3) (9 "") (274 1)
+    (275 1 1) (276 1) (148 0) (149 0) (468 0) (93 0) (282 0) (291 0) (460 100) (461 100) (462 100) (463 100) (290 1)
+    (464 0) (293 0))
+  "The groups that a BricsCAD file leaves out, each with its values in the order in which it comes.")
+
+(defparameter *dxf-usual-dimension-groups*
+  '((210 (0 0 1)) (12 (0 0 0)) (1 "") (72 1) (41 1) (52 0) (53 0) (54 0) (51 0) (15 (0 0 0)) (16 (0 0 0)) (40 0) (50 0))
+  "The groups with these values that the files of both products leave out of a dimension. With them, libredwg writes no
+DWG (2026-12-24).")
+
+(defun %dxf-same-value-p (value usual)
+  (if (consp usual)
+      (and (consp value) (= (length value) (length usual)) (every #'%dxf-same-value-p value usual))
+      (if (realp usual) (and (realp value) (= value usual)) (equal value usual))))
+
+(defun %dxf-without-usual-groups (data)
+  "DATA for a file: a dimension without its *DXF-USUAL-DIMENSION-GROUPS*, a TOLERANCE without the normal (0 0 1). What
+is in the other classes of an ARC_DIMENSION stays."
+  (let* ((type (cdr (assoc 0 data)))
+         (usual (cond ((equalp type "DIMENSION")
+                       (if (intersection '((100 . "AcDbRadialDimension") (100 . "AcDbDiametricDimension")) data
+                                         :test #'equal)
+                           (list* '(13 (0 0 0)) '(14 (0 0 0)) *dxf-usual-dimension-groups*)
+                           *dxf-usual-dimension-groups*))
+                      ((member type '("TOLERANCE" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'equalp)
+                       '((210 (0 0 1)))))))
+    (if usual
+        (remove-if (lambda (pair)
+                     (let ((entry (and (consp pair) (assoc (car pair) usual))))
+                       (and entry (%dxf-same-value-p (cdr pair) (second entry)))))
+                   data)
+        data)))
+
+(defun %dxf-material-for-file (data)
+  (if (or (not (equalp "MATERIAL" (cdr (assoc 0 data)))) (assoc 43 data))
+      data
+      (let ((usual (mapcar #'copy-list *dxf-usual-material-groups*)))
+        (remove-if (lambda (pair)
+                     (let ((entry (and (consp pair) (assoc (car pair) usual))))
+                       (and entry (rest entry) (%dxf-same-value-p (cdr pair) (pop (rest entry))))))
+                   data))))
+
 (defun dxf-entity-for-file (data)
   "Entity DATA in entget units -> DXF file units (degrees); an MTEXT that
 has an 11 direction is written without its 50."
-  (let ((data (dxf-convert-entity-angles data #'dxf-radians->degrees)))
+  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file data))
+                                                               #'dxf-radians->degrees)
+                                   (lambda (point) (list (first point) (second point))))))
     (if (and (%mtext-p data) (assoc 11 data))
         (remove 50 data :key (lambda (p) (and (consp p) (car p))))
         data)))
@@ -848,7 +949,10 @@ its BLOCK, but the table has BLOCK_RECORDs, whose 70 is the units: 0, none."
                 (list (cons 100 "AcDbSymbolTableRecord")
                       (cons 100 "AcDbBlockTableRecord")
                       (cons 2 (symbol-table-record-name record))
-                      (cons 70 0) (cons 280 1) (cons 281 0)))
+                      (cons 70 0) (cons 280 1) (cons 281 0))
+                ;; that the block is annotative
+                (let ((mark (assoc "AcadAnnotative" (rest (assoc -3 (remove-if-not #'consp data))) :test #'equalp)))
+                  (and mark (list (list -3 mark)))))
         (let ((zero (cons 0 (dxf-table-name (symbol-table-record-kind record)))))
           (if (assoc 0 data) data (cons zero data))))))
 
@@ -1189,9 +1293,9 @@ writing them would name a record that had already gone out without it."
 (defun dxf-write-sections (drawing)
   (dxf-write-header drawing)
   ;; without them AutoCAD drops the objects of the less usual classes
-  (when (drawing-classes drawing)
-    (dxf-write-section "CLASSES"
-                       (lambda () (mapc #'dxf-write-object (drawing-classes drawing)))))
+  (let ((classes (append (drawing-classes drawing) (dxf-missing-classes drawing))))
+    (when classes
+      (dxf-write-section "CLASSES" (lambda () (mapc #'dxf-write-object classes)))))
   (dxf-write-tables drawing)
   (dxf-write-blocks drawing)
   (dxf-write-entities drawing)

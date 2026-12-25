@@ -69,6 +69,9 @@
    #:host-add-annotation-scale
    #:host-remove-annotation-scale
    #:host-object-annotation-scales
+   #:host-annotate-object
+   #:host-deannotate-object
+   #:host-reset-annotations
    #:host-project-to-entity
    #:host-boundary-polyline
    #:host-subentities-at
