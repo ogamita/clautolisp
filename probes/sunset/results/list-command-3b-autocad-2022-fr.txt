@@ -1,0 +1,532 @@
+Redirect stdout (file: C:\msys64\home\USER\clal-cp-li3\accc113242).
+AcCoreConsole: StdOutConsoleMode: processed-output: disabled,auto
+AutoCAD Core Engine Console - Copyright 2021 Autodesk, Inc.  All rights reserved. (S.203.0.0)
+
+Execution Path:
+C:\Program Files\Autodesk\AutoCAD 2022\accoreconsole.exe
+Current Directory: C:\msys64\home\USER\clal-cp-li3
+
+Version Number: S.203.0.0 (UNICODE)
+LogFilePath has been set to the working folder.
+CoreHeartBeat
+Régénération du modèle.
+
+**** Variable système modifiée ****
+2 des variables système gérées ont été modifiées par rapport à la valeur préférée. Utilisez la commande MONITEURVARSYS pour afficher les modifications.
+
+
+Utilitaires de menu AutoCAD chargés.
+Commande:
+Commande:
+
+Commande:
+Commande: (setq okw-result-file "C:/msys64/home/USER/clal-cp-li3/results.txt")
+"C:/msys64/home/USER/clal-cp-li3/results.txt"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (setvar "QAFLAGS" 2)
+2
+
+Commande: (setvar "MEASUREMENT" 1)
+1
+
+Commande: (setvar "TEXTSIZE" 2.5)
+2.5
+
+Commande: (defun mk (l) (entmake (mapcar (function (lambda (g) g)) l)) (entlast))
+MK
+
+Commande: (defun li (n) (princ (strcat "\n@@@ " n "\n")) (command "_.LIST" (entlast) "") (princ "\n@@@ end\n") (princ))
+LI
+
+Commande: (command "_.ELLIPSE" "_C" "_non" "0,0" "_non" "5,0,1" 2)
+nil
+
+Commande: (li "ell-3d")
+
+@@@ ell-3d
+CoreHeartBeat
+
+                  ELLIPSE   Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f4
+                             Aire: 31.4159
+                    Circonférence: 23.0131
+                           Centre: X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                        Grand axe: X = 5.0000   , Y = 0.0000   , Z = 0.0000
+                        Petit axe: X = 0.0000   , Y = 2.0000   , Z = 0.0000
+                  Rapport des rayons: 0.4000
+
+@@@ end
+
+Commande: (entmake '((0 . "ARC") (10 1.0 2.0 0.0) (40 . 14.0) (50 . 0.0) (51 . 1.5)))
+((0 . "ARC") (10 1.0 2.0 0.0) (40 . 14.0) (50 . 0.0) (51 . 1.5))
+
+Commande: (setq ar (entlast))
+<Nom d'entité: 166d6508850>
+
+Commande: (command "_.DIMANGULAR" (list ar (quote (15.0 2.0 0.0))) "_non" "20,20")
+nil
+
+Commande: (li "dimang")
+
+@@@ dimang
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f6
+associative: oui
+type: arc
+1ère ligne d'attache point de définition: X=  15.0000  Y=   2.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=   1.9903  Y=  15.9649  Z=   0.0000
+centre de l'arc      point de définition: X=   1.0000  Y=   2.0000  Z=   0.0000
+cote de l'arc        point de définition: X=  23.9685  Y=  14.5478  Z=   0.0000
+défaut position du texte: X=  20.1501  Y=  19.8402  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMANGULAR" "" "_non" "0,0" "_non" "10,0" "_non" "0,10" "_non" "8,8")
+nil
+
+Commande: (li "dimang3")
+
+@@@ dimang3
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 113
+associative: non
+type: arc
+1ère ligne d'attache point de définition: X=  10.0000  Y=   0.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=   0.0000  Y=  10.0000  Z=   0.0000
+centre de l'arc      point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+cote de l'arc        point de définition: X=   9.7980  Y=   5.6569  Z=   0.0000
+défaut position du texte: X=   8.0000  Y=   8.0000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMARC" (list ar (quote (15.0 2.0 0.0))) "_non" "20,20")
+nil
+
+Commande: (li "dimarc")
+
+@@@ dimarc
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 122
+associative: oui
+type: arc
+1ère ligne d'attache point de définition: X=  15.0000  Y=   2.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=   1.9903  Y=  15.9649  Z=   0.0000
+centre de l'arc      point de définition: X=   1.0000  Y=   2.0000  Z=   0.0000
+cote de l'arc        point de définition: X=  22.2159  Y=  17.3260  Z=   0.0000
+défaut position du texte: X=  20.1501  Y=  19.8402  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMLINEAR" "_non" "0,0" "_non" "10,0" "_T" "abc <>" "_V" "_non" "5,8")
+nil
+
+Commande: (li "dimv-text")
+
+@@@ dimv-text
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 140
+associative: non
+type: vertical
+1ère ligne d'attache point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=  10.0000  Y=   0.0000  Z=   0.0000
+ligne de cote point de définition: X=   5.0000  Y=   0.0000  Z=   0.0000
+défaut position du texte: X=   3.9950  Y=  -0.3600  Z=   0.0000
+modificateur du texte de cote: abc <>
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMLINEAR" "_non" "0,0" "_non" "10,4" "_R" 30 "_non" "5,8")
+nil
+
+Commande: (li "dimrot")
+
+@@@ dimrot
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 14f
+associative: non
+type: tourne
+ rotation:     30
+1ère ligne d'attache point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=  10.0000  Y=   4.0000  Z=   0.0000
+ligne de cote point de définition: X=   7.0179  Y=   9.1651  Z=   0.0000
+défaut position du texte: X=   2.4019  Y=   6.5000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (setvar "DIMTXT" 0.5)
+0.5
+
+Commande: (setvar "DIMTOL" 1)
+1
+
+Commande: (setvar "DIMPOST" "<>mm")
+"<>mm"
+
+Commande: (setvar "DIMCLRT" 1)
+1
+
+Commande: (command "_.DIMLINEAR" "_non" "0,0" "_non" "10,0" "_non" "5,8")
+nil
+
+Commande: (li "dimover")
+
+@@@ dimover
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 15d
+associative: non
+type: horizontal
+1ère ligne d'attache point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+2ème ligne d'attache point de définition: X=  10.0000  Y=   0.0000  Z=   0.0000
+ligne de cote point de définition: X=  10.0000  Y=   8.0000  Z=   0.0000
+défaut position du texte: X=   5.0000  Y=   8.0000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Modifications du style de cote:
+ DIMCLRT     1 (rouge)
+ DIMPOST     <>mm
+ DIMTOL      Actif
+ DIMTXT      0.5000
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (command "_.DIMORDINATE" "_non" "3,4" "_Y" "_non" "15,5")
+nil
+
+Commande: (li "dimordy")
+
+@@@ dimordy
+
+                  COTE      Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 16b
+associative: non
+type: coordonnée Y
+fonction      point de définition: X=   3.0000  Y=   4.0000  Z=   0.0000
+premier      point de définition: X=  15.0000  Y=   5.0000  Z=   0.0000
+fonction SCU  point de définition: X=   0.0000  Y=   0.0000  Z=   0.0000
+défaut position du texte: X=  18.0483  Y=   5.0000  Z=   0.0000
+texte par défaut
+Style de cote: "Standard"
+Modifications du style de cote:
+ DIMCLRT     1 (rouge)
+ DIMPOST     <>mm
+ DIMTOL      Actif
+ DIMTXT      0.5000
+Annotatif: Non
+
+
+@@@ end
+
+Commande: (entmake '((0 . "LINE") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))
+((0 . "LINE") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0))
+
+Commande: (entmake '((0 . "CIRCLE") (10 50.0 0.0 0.0) (40 . 5.0)))
+((0 . "CIRCLE") (10 50.0 0.0 0.0) (40 . 5.0))
+
+Commande: (command "_.-HATCH" "_P" "ANSI31" 2.0 30.0 "_S" (entlast) "" "")
+nil
+
+Commande: (li "hatch-as")
+
+@@@ hatch-as
+
+                  HATCH     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 17a
+                 Motif de hachures ANSI31
+                 Annotatif: Non
+                 Echelle de hachures    2.0000
+                 Angle de hachures     30
+                 Associatif
+                 Aire      78.5398
+                 Origine    X=   0.0000  Y=   0.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (command "_.LEADER" "_non" "0,0" "_non" "10,5" "_F" "_S" "_non" "15,5" "" "" "_N")
+nil
+
+Commande: (li "leader-spl")
+
+@@@ leader-spl
+
+                  LEADER    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 17c
+associative: non
+Normal:               X=   0.0000  Y=   0.0000  Z=   1.0000
+Direction horizontale: X=   1.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=   0.0000  Y=   0.0000  Z=   0.0000
+Sommet:        X=  10.0000  Y=   5.0000  Z=   0.0000
+Sommet:        X=  15.0000  Y=   5.0000  Z=   0.0000
+Attache de ligne de repère: Inactif
+Flèche:    Actif
+Type de chemin: Spline
+Style de cote: "Standard"
+Modifications du style de cote:
+ DIMCLRT     1 (rouge)
+ DIMPOST     <>mm
+ DIMTOL      Actif
+ DIMTXT      0.5000
+        Annotatif: Non
+
+@@@ end
+
+Commande: (command "_.MLEADER" "_non" "0,0" "_non" "10,5" "abc" "")
+nil
+
+Commande: (li "mleader")
+
+@@@ mleader
+
+                  MULTILEADER  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 17d
+Type de la ligne de repère:        Droite
+Type du contenu:       Texte multiple
+Ligne de guidage:           Active
+Numéro de la ligne de repère:      0
+Sommet:             X =    0.0000, Y =    0.0000, Z =    0.0000
+Sommet:             X =   10.0000, Y =    5.0000, Z =    0.0000
+Style de la ligne de repère multiple:  Standard
+Annotatif:        NON
+
+@@@ end
+
+Commande: (command "_.RECTANG" "_non" "0,0" "_non" "4,4")
+nil
+
+Commande: (command "_.REGION" (entlast) "")
+
+1 boucle extraits.
+
+
+1 Région crées.
+nil
+
+Commande: (li "region")
+
+@@@ region
+
+                  REGION    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 181
+                             Aire: 16.0000
+                        Périmètre: 16.0000
+Zone de contour: Limite inférieure X = 0.0000   , Y = 0.0000   , Z = 0.0000
+                 Limite supérieure X = 4.0000   , Y = 4.0000   , Z = 0.0000
+
+@@@ end
+
+Commande: (command "_.BOX" "_non" "0,0" "_non" "4,4" 3)
+nil
+
+Commande: (li "box")
+
+@@@ box
+
+                  3DSOLID   Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 184
+      Historique = Aucune
+Afficher l'historique = Non
+  Type de solide = Boîte
+         Position, X = 2.0000    Y = 2.0000    Z = 0.0000
+         Longueur: 4.0000
+          Largeur: 4.0000
+          Hauteur: 3.0000
+         Rotation: 0
+
+@@@ end
+
+Commande: (command "_.-TABLE" 2 2 "_non" "0,0" "")
+Style de tableau courant: Standard  Largeur de cellule: 2.5000  Hauteur de cellule: 1 ligne(s)nil
+
+Commande: (command)
+nil
+
+Commande: (li "table")
+
+@@@ table
+
+                  ACAD_TABLE  Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 188
+
+Position:        X= 0.000000, Y= 0.000000, Z= 0.000000
+Normal:          X= 0.000000, Y= 0.000000, Z= 1.000000
+Dir. horizontale:  X= 1.000000, Y= 0.000000, Z= 0.000000
+Nombre de colonnes:  2
+Nombre de rangées:     4
+Style de tableau:     Standard
+
+@@@ end
+
+Commande: (command "_.MLINE" "_J" "_T" "_S" 3 "_non" "0,0" "_non" "10,5" "_non" "20,0" "_C")
+nil
+
+Commande: (li "mline-c")
+
+@@@ mline-c
+
+                  MLINE     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 195
+
+Justification = Dessus, Echelle = 3.00, Style = STANDARD
+Sommet 0: X=   0.0000  Y=   0.0000  Z=   0.0000
+
+Sommet 1: X=  10.0000  Y=   5.0000  Z=   0.0000
+
+Sommet 2: X=  20.0000  Y=   0.0000  Z=   0.0000
+
+@@@ end
+
+Commande: (command "_.HELIX" "_non" "0,0" 1 2 5)
+
+Nombre de tours = 3.0000    Basculement=Sens trigonométriquenil
+
+Commande: (li "helix")
+
+@@@ helix
+
+                  HELIX     Calque: "0"
+                            Espace: Espace objet
+                   Maintien = 196
+                  Position: X =    0.0000, Y =    0.0000, Z =    0.0000
+                  Longueur: 28.7478
+                  Rayon de base: 1.0000
+                  Rayon supérieur: 2.0000
+                  Tours: 3.0000
+                  Dist. pas: 1.6667
+                  Axe: X =    0.0000, Y =    0.0000, Z =    1.0000
+
+@@@ end
+
+Commande: (setvar "TILEMODE" 0)
+Régénération de la présentation.
+Régénération de la présentation.
+Régénération de l'objet - fenêtres en mémoire cache.
+0
+
+Commande: (li "last")
+
+@@@ last
+
+                  FENETRE   Calque: "0"
+                            Espace: Espace papier
+                           Présentation: Layout1
+                            Style visuel: Filaire 2D
+                   Maintien = 1a6
+                            Etat: AC et Actif
+                            Echelle relative à l'espace papier:    0.4927xp
+                            Echelle d'annotation: 1:1
+            centre point, X= 128.5000  Y=  97.5000  Z=   0.0000
+           largeur  205.6000
+           hauteur  156.0000
+
+@@@ end
+
+Commande: (entmake '((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0) (67 . 1)))
+((0 . "LINE") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0) (67 . 1))
+
+Commande: (li "ps-line")
+
+@@@ ps-line
+
+                  LIGNE     Calque: "0"
+                            Espace: Espace papier
+                           Présentation: Layout1
+                   Maintien = 1a9
+                de point, X=   1.0000  Y=   2.0000  Z=   0.0000
+              vers point, X=  11.0000  Y=   7.0000  Z=   0.0000
+          Longueur =  11.1803,   Angle dans le plan XY =     27
+                  Delta X =  10.0000, Delta Y =    5.0000, Delta Z =   0.0000
+
+@@@ end
+
+Commande: (command "_.MVIEW" "_non" "0,0" "_non" "5,4")
+nil
+
+Commande: (li "vport")
+
+@@@ vport
+
+                  FENETRE   Calque: "0"
+                            Espace: Espace papier
+                           Présentation: Layout1
+                            Style visuel: Filaire 2D
+                   Maintien = 1ab
+                            Etat: AC mais Inactif
+                            Echelle relative à l'espace papier:    0.0126xp
+                            Echelle d'annotation: 1:1
+            centre point, X=   2.5000  Y=   2.0000  Z=   0.0000
+           largeur    5.0000
+           hauteur    4.0000
+
+@@@ end
+
+Commande: (command "_.MVIEW" "_L" "_ON" (entlast) "")
+nil
+
+Commande: (li "vport-l")
+
+@@@ vport-l
+
+                  FENETRE   Calque: "0"
+                            Espace: Espace papier
+                           Présentation: Layout1
+                            Style visuel: Filaire 2D
+                   Maintien = 1ab
+                            Etat: AC mais Inactif
+                            Echelle relative à l'espace papier:    0.0126xp
+                            Echelle d'annotation: 1:1
+Verrou vue                             activé
+            centre point, X=   2.5000  Y=   2.0000  Z=   0.0000
+           largeur    5.0000
+           hauteur    4.0000
+
+@@@ end
+
+Commande: _.QUIT
+_Y
+Voulez-vous vraiment ignorer les modifications du dessin? <N> _Y
+
+LogFilePath has been restored to ''.

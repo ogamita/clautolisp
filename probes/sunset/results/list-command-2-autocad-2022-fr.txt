@@ -1,0 +1,345 @@
+Redirect stdout (file: C:\msys64\home\USER\clal-cp-li2\accc343442).
+AcCoreConsole: StdOutConsoleMode: processed-output: disabled,auto
+AutoCAD Core Engine Console - Copyright 2021 Autodesk, Inc.  All rights reserved. (S.203.0.0)
+
+Execution Path:
+C:\Program Files\Autodesk\AutoCAD 2022\accoreconsole.exe
+Current Directory: C:\msys64\home\USER\clal-cp-li2
+
+Version Number: S.203.0.0 (UNICODE)
+LogFilePath has been set to the working folder.
+CoreHeartBeat
+Régénération du modèle.
+
+**** Variable système modifiée ****
+2 des variables système gérées ont été modifiées par rapport à la valeur préférée. Utilisez la commande MONITEURVARSYS pour afficher les modifications.
+
+
+Utilitaires de menu AutoCAD chargés.
+Commande:
+Commande:
+
+Commande:
+Commande: (setq okw-result-file "C:/msys64/home/USER/clal-cp-li2/results.txt")
+"C:/msys64/home/USER/clal-cp-li2/results.txt"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (setvar "QAFLAGS" 2)
+2
+
+Commande: (setvar "MEASUREMENT" 1)
+1
+
+Commande: (setvar "TEXTSIZE" 2.5)
+2.5
+
+Commande: (defun mk (l) (entmake (mapcar (function (lambda (g) g)) l)) (entlast))
+MK
+
+Commande: (defun li (n) (princ (strcat "\n@@@ " n "\n")) (command "_.LIST" (entlast) "") (princ "\n@@@ end\n") (princ))
+LI
+
+Commande: (entmake '((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0)))
+((0 . "CIRCLE") (10 1.0 2.0 3.0) (40 . 4.0))
+
+Commande: (setq ci (entlast))
+<Nom d'entité: 1b885b8c040>
+
+Commande: (setvar "CMDECHO" 1)
+1
+
+Commande: (princ "\n@@@ id\n")
+
+@@@ id
+"\n@@@ id\n"
+
+Commande: (command "_.ID" "_non" "1,2,3")
+_.ID Spécifiez un point: _non 1,2,3  X = 1.0000     Y = 2.0000     Z = 3.0000
+
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ dist\n")
+
+@@@ dist
+"\n@@@ dist\n"
+
+Commande: (command "_.DIST" "_non" "0,0" "_non" "3,4,5")
+_.DIST
+Spécifiez le premier point: _non 0,0
+Spécifiez le second point ou [Plusieurs points]: _non 3,4,5
+Distance = 7.0711,  Angle dans le plan XY = 53,  Angle avec le plan XY = 45
+Delta X = 3.0000,  Delta Y = 4.0000,   Delta Z = 5.0000
+
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ area\n")
+
+@@@ area
+"\n@@@ area\n"
+
+Commande: (command "_.AREA" "_non" "0,0" "_non" "3,4" "_non" "5,0" "")
+_.AREA
+Spécifiez le premier coin ou [Objet/Ajouter une aire/Soustraire une aire] <Objet>: _non 0,0
+Spécifiez le point suivant ou [Arc/Longueur/annUler]: _non 3,4
+Spécifiez le point suivant ou [Arc/Longueur/annUler]: _non 5,0
+Spécifiez le point suivant ou [Arc/Longueur/annUler/Total] <Total>:
+
+Aire = 10.0000, Périmètre = 14.4721
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ area-o\n")
+
+@@@ area-o
+"\n@@@ area-o\n"
+
+Commande: (command "_.AREA" "_O" ci)
+_.AREA
+Spécifiez le premier coin ou [Objet/Ajouter une aire/Soustraire une aire] <Objet>: _O
+Choix des objets:
+
+Aire = 50.2655, Circonférence = 25.1327
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ area-add\n")
+
+@@@ area-add
+"\n@@@ area-add\n"
+
+Commande: (command "_.AREA" "_A" "_non" "0,0" "_non" "3,4" "_non" "5,0" "" "_S" "_O" ci "" "")
+_.AREA
+Spécifiez le premier coin ou [Objet/Ajouter une aire/Soustraire une aire] <Objet>: _A
+Spécifiez le premier coin ou [Objet/Soustraire une aire]: _non 0,0
+ (mode ADDITION)Spécifiez le point suivant ou [Arc/Longueur/annUler]: _non 3,4
+ (mode ADDITION)Spécifiez le point suivant ou [Arc/Longueur/annUler]: _non 5,0
+ (mode ADDITION)Spécifiez le point suivant ou [Arc/Longueur/annUler/Total] <Total>:
+
+Aire = 10.0000, Périmètre = 14.4721
+Aire totale = 10.0000
+Spécifiez le premier coin ou [Objet/Soustraire une aire]: _S
+Spécifiez le premier coin ou [Objet/Ajouter une aire]: _O
+(mode SOUSTRACTION) Choix des objets:
+
+Aire = 50.2655, Circonférence = 25.1327
+Aire totale = -40.2655
+(mode SOUSTRACTION) Choix des objets:
+
+Aire = 50.2655, Circonférence = 25.1327
+Aire totale = -40.2655
+Spécifiez le premier coin ou [Objet/Ajouter une aire]:
+Aire totale = -40.2655
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ area-line\n")
+
+@@@ area-line
+"\n@@@ area-line\n"
+
+Commande: (command "_.AREA" "_non" "0,0" "_non" "3,4" "_non" "5,0" "_non" "5,-5" "")
+_.AREA
+Spécifiez le premier coin ou [Objet/Ajouter une aire/Soustraire une aire] <Objet>: _non 0,0
+Spécifiez le point suivant ou [Arc/Longueur/annUler]: _non 3,4
+Spécifiez le point suivant ou [Arc/Longueur/annUler]: _non 5,0
+Spécifiez le point suivant ou [Arc/Longueur/annUler/Total] <Total>: _non 5,-5
+Spécifiez le point suivant ou [Arc/Longueur/annUler/Total] <Total>:
+
+Aire = 22.5000, Périmètre = 21.5432
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (entmake '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (10 0.0 0.0) (10 10.0 0.0) (10 10.0 5.0)))
+((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (10 0.0 0.0) (10 10.0 0.0) (10 10.0 5.0))
+
+Commande: (setq lw (entlast))
+<Nom d'entité: 1b885b8c050>
+
+Commande: (princ "\n@@@ area-open\n")
+
+@@@ area-open
+"\n@@@ area-open\n"
+
+Commande: (command "_.AREA" "_O" lw)
+_.AREA
+Spécifiez le premier coin ou [Objet/Ajouter une aire/Soustraire une aire] <Objet>: _O
+Choix des objets:
+
+Aire = 25.0000, Longueur = 15.0000
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ time\n")
+
+@@@ time
+"\n@@@ time\n"
+
+Commande: (command "_.TIME" "")
+_.TIME
+Date et heure actuelles:  vendredi 25 décembre 2026  17:47:21:000
+Dates et durées d'édition pour ce dessin:
+  Créé:                   vendredi 25 décembre 2026  17:47:19:000
+  Dernière mise à jour:   vendredi 25 décembre 2026  17:47:19:000
+  Durée d'édition totale: 0 jour(s) 00:00:02:000
+  Temps écoulé (actif):   0 jour(s) 00:00:02:000
+  Prochain enregistrement automatique dans: 0 jour(s) 00:09:59:929
+
+Entrez l'option [Visualiser/ACtif/INactif/Réinitialiser]:
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ list\n")
+
+@@@ list
+"\n@@@ list\n"
+
+Commande: (command "_.LIST" ci "")
+_.LIST
+Sélectionner des objets:   1 trouvé(s)
+
+CoreHeartBeat
+Sélectionner des objets:
+                  CERCLE    Calque: "0"
+                            Espace: Espace objet
+                   Maintien = f4
+            centre point, X=   1.0000  Y=   2.0000  Z=   3.0000
+             rayon    4.0000
+     circonférence   25.1327
+              aire   50.2655
+
+Commande: nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (setvar "CMDECHO" 0)
+0
+
+Commande: (princ "\n@@@ id0\n")
+
+@@@ id0
+"\n@@@ id0\n"
+
+Commande: (command "_.ID" "_non" "1,2,3")
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (command "_.-LAYER" "_N" "Walls,Doors" "_C" 1 "Walls" "_F" "Walls" "_LO" "Doors" "_LW" 0.5 "Doors" "_P" "_N" "Doors" "_C" "_T" "10,20,30" "Doors" "_D" "about doors" "Doors" "")
+nil
+
+Commande: (princ "\n@@@ layer\n")
+
+@@@ layer
+"\n@@@ layer\n"
+
+Commande: (command "_.-LAYER" "?" "" "")
+
+    Nom du calque       Etat          Couleur     Type de ligne Ep. de ligne
+------------------ ----------- ------------------ ------------ ------------
+"0"                actif    -T   7 (blanc)        "Continuous"   Par défaut
+"Doors"            actif  -V   10,20,30           "Continuous"  0.500 mm.
+"Walls"            Gelé     -T   1 (rouge)        "Continuous"   Par défaut
+
+Calque courant: "0"
+
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (princ "\n@@@ layer-w\n")
+
+@@@ layer-w
+"\n@@@ layer-w\n"
+
+Commande: (command "_.-LAYER" "?" "W*" "")
+
+    Nom du calque       Etat          Couleur     Type de ligne Ep. de ligne
+------------------ ----------- ------------------ ------------ ------------
+"Walls"            Gelé     -T   1 (rouge)        "Continuous"   Par défaut
+
+Calque courant: "0"
+
+nil
+
+Commande: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Commande: (command "_.UCS" "_O" "_non" "5,5")
+nil
+
+Commande: (command "_.UCS" "_NA" "_S" "uu")
+nil
+
+Commande: (command "_.UCS" "_W")
+nil
+
+Commande: (princ "\n@@@ ucs\n")
+
+@@@ ucs
+"\n@@@ ucs\n"
+
+Commande: (command "_.UCS" "_NA" "?" "*")
+
+Nom du SCU courant: *GENERAL*
+
+Systèmes de coordonnées enregistrés:
+
+"uu"
+     Origine = <5.0000,5.0000,0.0000>, Axe X   = <1.0000,0.0000,0.0000>
+     Axe Y   = <0.0000,1.0000,0.0000>, Axe Z   = <0.0000,0.0000,1.0000>
+nil
+
+Entrez une option [Restaurer/SAuver/SUpprimer/?]: (princ "\n@@@ end\n")
+
+@@@ end
+"\n@@@ end\n"
+
+Choix de l'option incorrect.
+

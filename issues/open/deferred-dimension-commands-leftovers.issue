@@ -48,6 +48,9 @@ Left, on AutoCAD:
 - a LEADER without a text lists =(340 . <Entity name: 0>)=.
 - -DIMSTYLE Save over a style that is there, -VIEW Orthographic and the standard views (it waits for more).
 - =prin1= of a string with =\\U+2205= writes one backslash.
+- DIMRADIUS and DIMDIAMETER with their text inside the circle in an imperial drawing: the text is at the point less the landing
+  and half the text (9.19 for 10), here at the point; and a dimension whose text the user placed gets DIMUPT (288 = 1) among its
+  overrides (=probes/sunset/list-command-1.scr=).
 - =DIMCENTER= while =DIMCEN= is 0 hangs AutoCAD 2022: not to be probed again.
 
 Not made: TOLERANCE. MLEADER: [[file:../closed/deferred-multileader-leftovers.issue][deferred-multileader-leftovers]].

@@ -210,7 +210,8 @@ nil unless documented otherwise.
   * VL-SUBENT-* (5): RESOLVED 2.6.134, as measured on BricsCAD V25 and
     V27 (probes/sunset/probe-subentities.lsp, probe-subentities-2.lsp). Not measured: the numbers of the second and
     the fourth side of a 3DFACE (2 and 4 assumed), solids, meshes and
-    regions (cador has no faces of them), and SELECT's object snaps.
+    regions (cador has no faces of them), and SELECT's object snaps
+    (OSNAP itself gives the points since 2.6.175).
   * SSNAMEX: RESOLVED 2.6.135, as measured on AutoCAD 2022, BricsCAD V25
     and V27 (probes/sunset/probe-ssnamex.lsp). Not done: AutoCAD's
     rectangles are about half a pixel larger than the points given, and

@@ -173,7 +173,12 @@ too short."
 (defun %meetings (one other)
   "The points where two of %PARALLELS meet."
   (cond
-    ((eq :line (first other)) (if (eq :line (first one)) '() (%meetings other one)))
+    ((and (eq :line (first other)) (eq :line (first one)))
+     (destructuring-bind ((p v) (q w)) (list (rest one) (rest other))
+       (let ((across (- (* (first v) (second w)) (* (second v) (first w)))) (gap (%v- q p)))
+         (unless (< (abs across) 1d-12)
+           (list (%v+ p (%v* (/ (- (* (first gap) (second w)) (* (second gap) (first w))) across) v)))))))
+    ((eq :line (first other)) (%meetings other one))
     (t (destructuring-bind (centre radius) (rest other)
          (multiple-value-bind (foot way reach)
              (if (eq :line (first one))
@@ -233,6 +238,30 @@ P2, of those FIT is true of, called with the points; or NIL."
       (destructuring-bind (centre t1 t2) best
         (when (%trims-p host) (%trim-toward e1 p1 t1) (%trim-toward e2 p2 t2))
         (%fillet-between host e1 e2 centre r t1 t2)))))
+
+(defun %circle-touching (host tokens)
+  "CIRCLE Ttr: a point on each of two objects, then the radius."
+  (let* ((frame (or *command-ucs* '((0.0d0 0.0d0 0.0d0) (1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0))))
+         (motion (%frame-motion frame)) (shapes '()) (picks '()))
+    (loop repeat 2
+          do (let ((point (%command-token-point (first tokens))))
+               (unless point (return-from %circle-touching tokens))
+               (pop tokens)
+               (let* ((point (%move-point motion point)) (shape (funcall '%shape-near host point)))
+                 (unless shape (return-from %circle-touching tokens))
+                 (push point picks) (push shape shapes))))
+    (let ((radius (or (%command-token-number (first tokens))
+                      (and (equal "" (first tokens)) (%num (%sysvar-value host "CIRCLERAD" 0.0d0))))))
+      (when radius
+        (pop tokens)
+        (let ((best (and (plusp radius)
+                         (%nearest-touch (second shapes) (first shapes) radius (second picks) (first picks)))))
+          (if best
+              (%command-entity host (list (cons 0 "CIRCLE") (cons 8 (%current-layer-name host))
+                                          (cons 10 (%move-point (%frame-inverse frame) (%3d (first best))))
+                                          (cons 40 radius)))
+              (%command-notice host "CIRCLE: no circle of this radius touches both objects")))))
+    tokens))
 
 ;;; --- polylines --------------------------------------------------------------------------------------------
 

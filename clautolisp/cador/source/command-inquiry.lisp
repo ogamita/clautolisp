@@ -3,29 +3,31 @@
 
 (in-package #:clautolisp.cador)
 
-(defun %say-measures (host &rest names-and-numbers)
-  "Print the measures of an inquiry, in decimal units, when the echo is on."
-  (when (%cador-cmdecho-on-p host)
-    (cador-console-write
-     host (cador-prompt-output host)
-     (format nil "~{~A = ~A~^, ~}~%"
-             (loop for (name number) on names-and-numbers by #'cddr
-                   collect name collect (format nil "~,vF" (%sysvar-value host "LUPREC" 4) number)))
-     :fresh-line t)))
+(defun %length-named (host value) (funcall '%length-text value host))
 
 (defun %cmd-id (host tokens)
   "ID: the point becomes LASTPOINT."
   (let ((point (%command-token-point (first tokens))))
-    (cond (point (%say-measures host "X" (first point) "Y" (second point) "Z" (third point))
+    (cond (point (when (%cador-cmdecho-on-p host)
+                   (%say "X = ~A     Y = ~A     Z = ~A" (%length-named host (first point)) (%length-named host (second point))
+                         (%length-named host (third point))))
                  (rest tokens))
           (t tokens))))
 
 (defun %cmd-dist (host tokens)
   "DIST: from a point to another one, or Multiple points; the distance is in DISTANCE."
   (let ((from (%command-token-point (pop tokens))) (total 0.0d0))
-    (flet ((done (&rest measures)
+    (flet ((done (&optional way)
              (host-set-derived-sysvar host "DISTANCE" total)
-             (apply #'%say-measures host "Distance" total measures)))
+             ;; whatever CMDECHO is
+             (if way
+                 (destructuring-bind (x y z) way
+                   (let ((flat (%vlen (list x y 0))))
+                     (%say "Distance = ~A,  Angle in XY Plane = ~A,  Angle from XY Plane = ~A" (%length-named host total)
+                           (funcall '%listed-angle (atan y x) host) (funcall '%listed-angle (atan z flat) host)))
+                   (%say "Delta X = ~A,  Delta Y = ~A,   Delta Z = ~A" (%length-named host x) (%length-named host y)
+                         (%length-named host z)))
+                 (%say "Distance = ~A" (%length-named host total)))))
       (cond
         ((null from) (%note-refused-input "the first point of DIST"))
         ((%command-option-p (first tokens) "m" "multiple")
@@ -46,7 +48,7 @@
            (cond (to (pop tokens)
                      (let ((way (%v- to from)))
                        (setf total (%vlen way))
-                       (done "Delta X" (first way) "Delta Y" (second way) "Delta Z" (third way))))
+                       (done way)))
                  (t (%note-refused-input "~A, for the second point of DIST" (first tokens))))))))
     tokens))
 
@@ -109,13 +111,24 @@ the perimeter leaves out. A line, an arc and a polyline in space have an area on
 (defun %cmd-area (host tokens)
   "AREA: points, or an Object (Entity on BricsCAD); Add and Subtract until RETURN. The total is in AREA,
 the last perimeter in PERIMETER."
-  (let ((total nil) (perimeter nil) (sign nil))
-    (labels ((note (area length)
+  (let ((total nil) (perimeter nil) (sign nil) (echo (%cador-cmdecho-on-p host)))
+    (labels ((note (area length &optional (name "Perimeter"))
                (when area (setf total (if sign (+ (or total 0.0d0) (* sign area)) area)))
-               (setf perimeter length))
+               (setf perimeter length)
+               (when echo
+                 (%say "Area = ~A, ~A = ~A" (%length-named host (or area 0)) name (%length-named host length))
+                 (when sign (%say "Total area = ~A" (%length-named host (or total 0))))))
+             (name-of-length (entity)
+               (case (entity-handle-kind entity)
+                 ((:circle :ellipse) "Circumference")
+                 ((:lwpolyline :polyline :spline)
+                  (if (logtest 1 (%group (entity-handle-data entity) 70 0)) "Perimeter" "Length"))
+                 (t "Length")))
              (measure (entity)
                (multiple-value-bind (area length) (%area-of-entity host entity)
-                 (if area (note area length) (%note-refused-input "an object without area"))))
+                 (if area
+                     (note area length (name-of-length entity))
+                     (%note-refused-input "an object without area"))))
              (objects ()
                ;; one object ends the command, but with Add or Subtract
                (loop
@@ -154,8 +167,7 @@ the last perimeter in PERIMETER."
             (t (%note-refused-input "~A, for AREA" token) (return))))))
     (when perimeter
       (when total (host-set-derived-sysvar host "AREA" total))
-      (host-set-derived-sysvar host "PERIMETER" perimeter)
-      (%say-measures host "Area" (or total 0) "Perimeter" perimeter))
+      (host-set-derived-sysvar host "PERIMETER" perimeter))
     tokens))
 
 (define-cador-command "ID" '%cmd-id)

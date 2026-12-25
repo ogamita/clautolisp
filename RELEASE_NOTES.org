@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.174 / alfe 2.6.174 /
-read-autolisp 2.6.174). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.175 / alfe 2.6.175 /
+read-autolisp 2.6.175). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1289,6 +1289,21 @@ a curve becomes a plain one when it is cut, and one with a spline curve is exten
 ENTGET lists each weight of a SPLINE after its point; under the AutoCAD dialects ENTMAKE drops them unless the flags have 4.
 The second part of an object cut in two had the handle of the first in its groups and in DXF files, fixed.
 ENTNEXT no longer finds the vertices and the attributes of an erased entity. ~(command nil)~ cancels in every dialect.
+
+*2.6.175*: *the words of the object snaps are read in the input of COMMAND*: =(command "_.LINE" "_non" p1 "_non" p2 "")= drew
+nothing before. =_non= leaves the point as it is; =_end=, =_mid=, =_cen=, =_nod=, =_qua=, =_int=, =_ins=, =_per=, =_tan= and
+=_nea= give the point of an object near it, also of one inside an insert; =_from=, =_m2p= and the filters =.x=, =.xy= ... work
+too. As on the products such a word wins over an option of the same beginning where a point is asked for: =_cen= in ARC is the
+snap, =_C= the option. OSNAP gives these points instead of nil. The snaps that OSMODE has running do not change the points of
+a program, on purpose. CIRCLE has Ttr, and TEXT takes a justification without Justify before it (=_C=, =_MR=): it was
+ignored.
+
+LIST, DBLIST, TIME, STATUS (new), DIST, ID, AREA and the option ? of -LAYER, -STYLE, -BLOCK, -GROUP, -VIEW, -XREF, UCS and
+SETVAR write on the console, in the lines and columns of AutoCAD 2022, with English words. What the products write even while
+CMDECHO is 0 (LIST, DIST, the ? lists) is written then too: a program that called LIST for nothing now shows it.
+
+ENTMAKE and ENTMOD give an aligned or fit text the height, the width and the rotation that its two points ask for. A leader
+whose note is erased loses its landing, and has it back with the note.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

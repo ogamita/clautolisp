@@ -33,6 +33,19 @@ selection set) as its printed form, anything else verbatim."
     ((string= token "\\") "<PAUSE>")
     (t token)))
 
+(defvar *command-text* '()
+  "The lines that the command that runs writes, the last one first. They are written when it has ended: a command given
+over several calls is run again from its start each time.")
+
+(defun %say (control &rest arguments)
+  "A line of the text of the command that runs."
+  (push (apply #'format nil control arguments) *command-text*))
+
+(defun %write-command-text (host)
+  (let ((lines (reverse (shiftf *command-text* '()))))
+    (when lines
+      (cador-console-write host (cador-prompt-output host) (format nil "~{~A~%~}" lines) :fresh-line t))))
+
 (defun %cador-cmdecho-on-p (host)
   "True unless CMDECHO is 0. CMDECHO governs whether (command ...) echoes
 the command line to the prompt output — its documented coupling (spec
@@ -370,6 +383,8 @@ cannot stay open."
   "Whether TOKEN is the name of a command. A keyboard alias is not: C, T or LA answer the open command."
   (let ((name (and (stringp token) (%command-name token))))
     (and name
+         ;; .x of a point is no command X
+         (not (funcall '%coordinate-filter token))
          (or (find #\. token)
              (%command-handler host name)
              (not (%command-alias-p host name)))
@@ -670,10 +685,12 @@ from the end of the last line or arc, and after an arc a length goes straight on
 
 (defun %cmd-circle (host tokens)
   "CIRCLE: center point, then radius or Diameter and its length; 2P and the ends of a diameter;
-3P and three points."
+3P and three points; Ttr, two objects that it touches and its radius."
   (let ((center (%command-token-point (first tokens)))
         (count (cond ((%command-option-p (first tokens) "2p" "2point") 2)
                      ((%command-option-p (first tokens) "3p" "3point") 3))))
+    (when (%command-option-p (first tokens) "t" "ttr")
+      (return-from %cmd-circle (funcall '%circle-touching host (rest tokens))))
     (when count
       (let ((points (loop for token in (rest tokens) repeat count
                           collect (%command-token-point token))))
@@ -720,6 +737,16 @@ from the end of the last line or arc, and after an arc a length goes straight on
   "The TEXT command's justification options mapped onto the DXF
 72 (horizontal) and 73 (vertical) group values.")
 
+(defun %text-justification (token)
+  "The justification that TOKEN names, a word or the beginning of one, or NIL."
+  (let ((word (and (stringp token) (string-left-trim "_" token))))
+    (and word (plusp (length word))
+         (cdr (or (assoc word *text-justifications* :test #'string-equal)
+                  (loop for (name . option) in '(("LEFT" . "L") ("CENTER" . "C") ("RIGHT" . "R") ("ALIGNED" . "A")
+                                                 ("MIDDLE" . "M") ("FIT" . "F"))
+                        when (eql 0 (search word name :test #'char-equal))
+                          return (assoc option *text-justifications* :test #'string=)))))))
+
 (defvar *text-second-point* nil "The other end of a text that is Aligned or Fit.")
 
 (defun %fitted-text (host string height style aligned)
@@ -749,9 +776,9 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
            (return-from %text-place (values nil tokens)))
           ((%command-option-p token "j" "justify")
            (pop tokens)
-           (let ((option (and (stringp (first tokens)) (string-left-trim "_" (pop tokens)))))
-             (setf justification (or (cdr (assoc option *text-justifications* :test #'equalp))
-                                     '(0 . 0)))))
+           ;; BricsCAD takes a point there for that of the text
+           (when (and (stringp (first tokens)) (not (%command-token-point (first tokens))))
+             (setf justification (or (%text-justification (pop tokens)) '(0 . 0)))))
           ((%command-option-p token "s" "style")
            (pop tokens)
            (when (%text-token (first tokens)) (setf style (pop tokens))))
@@ -770,6 +797,8 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
                  (values (list* (list (+ x (* down (sin rotation))) (- y (* down (cos rotation))) z)
                                 height rotation style justification)
                          tokens)))))
+          ;; without Justify before it
+          ((%text-justification token) (setf justification (%text-justification (pop tokens))))
           ((%explicit-command-token-p token) (return-from %text-place (values nil tokens)))
           (t (pop tokens)))))
     (let* ((style (or style (%current-text-style-name host)))
@@ -1119,6 +1148,7 @@ SEQEND) deleted."
   (dolist (handle (%entity-subentity-handles host entity))
     (let ((sub (cador-find-entity-by-handle host handle)))
       (when sub (setf (entity-handle-deleted-p sub) t))))
+  (funcall '%leaders-of-note host entity t)
   (%set-entity-erased entity t))
 
 (defun %cmd-erase (host tokens)
@@ -1213,6 +1243,9 @@ the vendor command contract. A same-name definition is redefined (its
 previous contents erased), which the SCHMS factory guarantees never
 happens (it purges beforehand)."
   (let ((name (first tokens)))
+    (when (and (equal name "?") (%text-token (second tokens)))
+      (funcall '%list-blocks host (second tokens))
+      (return-from %cmd-block (cddr tokens)))
     (unless (and (%text-token name)
                  (plusp (length name))
                  (not (%command-token-point name))
@@ -1259,6 +1292,7 @@ is NOT one. Used to find where a following command begins amid free-text input
 apart from otherwise."
   (and (stringp token)
        (>= (length token) 2)
+       (not (funcall '%coordinate-filter token))
        (or (char= (char token 0) #\.)                     ; ._CMD / .CMD
            (and (char= (char token 0) #\-)                ; -CMD dash form
                 (alpha-char-p (char token 1))))))
@@ -1918,6 +1952,7 @@ notice (subject to CMDECHO, as the echo is) instead of vanishing: either is
 clautolisp declining what the program asked for (cador-4 slice 4)."
   (loop with first = tokens
         with continued = *continued-tokens*
+        with *command-text* = '()
         while tokens
         do (let* ((refused (%bare-international-name host (first tokens)))
                   (name (%resolve-command-name host (%command-name (first tokens))))
@@ -1931,6 +1966,7 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                   (layers (and handler (zerop *cador-command-nesting*) (funcall '%layer-state host))))
              (cond (handler
                     (unless (and run (run-again-p run)) (%signal-command-event :vlr-commandwillstart name))
+                    (setf *command-text* '())
                     (multiple-value-bind (rest ok modified refused-input)
                         (let ((*pending-modified-entities* '())
                               (*command-run* run)
@@ -1945,12 +1981,13 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                                                             (1+ *cador-command-nesting*)))
                                                       (funcall '%call-in-ucs host name
                                                                (lambda ()
-                                                                 (prog1 (%rest-after-command
-                                                                         (funcall handler host
-                                                                                  (if run
-                                                                                      (append (rest tokens)
-                                                                                              (list +input-end+))
-                                                                                      (rest tokens))))
+                                                                 (prog1 (funcall '%call-without-snap-words host name (rest tokens)
+                                                                                 (lambda (given)
+                                                                                   (%rest-after-command
+                                                                                    (funcall handler host
+                                                                                             (if run
+                                                                                                 (append given (list +input-end+))
+                                                                                                 given)))))
                                                                    (when *command-copies*
                                                                      (funcall '%copy-groups host
                                                                               (reverse *command-copies*)))
@@ -1980,6 +2017,7 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                         (%signal-entity-modified entity))
                       (when layers (funcall '%note-layer-state host name layers))
                       (unless (and ok (%run-stays-open-p host run))
+                        (%write-command-text host)
                         (%signal-command-event (if ok :vlr-commandended :vlr-commandfailed) name))
                       ;; Cases 392, 397, 399: BricsCAD goes on and returns nil.
                       (when (and refused-input

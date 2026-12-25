@@ -132,6 +132,7 @@
    #:host-grvecs
    #:host-grclear
    #:host-grread
+   #:host-osnap
    #:host-redraw
    ;; --- COM / Visual LISP COM bridge (Phase 13) -----------------
    #:host-vlax-create-object
@@ -188,5 +189,9 @@
    #:ellipse-curve
    #:spline-curve
    #:curve-pieces
+   #:*linear-text-function*
+   #:*angular-text-function*
+   #:linear-text
+   #:angular-text
    #:curve-area-of-sides
    #:curve-area))

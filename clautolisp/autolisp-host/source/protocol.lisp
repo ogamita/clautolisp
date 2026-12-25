@@ -360,6 +360,9 @@ recent first.")
 (defgeneric host-grtext  (host kind text colour highlight)(:documentation "Display transient text."))
 (defgeneric host-grvecs  (host vectors transform)        (:documentation "Display a transient vector list."))
 (defgeneric host-grclear (host)                          (:documentation "Clear the transient graphics layer."))
+(defgeneric host-osnap (host point modes)
+  (:documentation "The point that the object snaps MODES, a string, give near POINT, in the current UCS, or NIL.")
+  (:method ((host t) point modes) (declare (ignore point modes)) nil))
 (defgeneric host-grread  (host track key-press cursor)   (:documentation "Read a graphics-input event."))
 (defgeneric host-redraw  (host ename mode)               (:documentation "Force a redraw of ENAME under the host's display mode."))
 
@@ -510,3 +513,19 @@ HOST-CFG-WRITE's default methods).")
 (defmethod host-vlax-remove-cmd           ((host host) global-name) (declare (ignore global-name)) (signal-host-not-supported host 'vlax-remove-cmd))
 (defmethod host-vlax-queueexpr            ((host host) string) (declare (ignore string)) (signal-host-not-supported host 'vlax-queueexpr))
 (defmethod host-vlax-collection-items     ((host host) vla-object) (declare (ignore vla-object)) (signal-host-not-supported host 'vlax-collection-items))
+
+;;; --- Texts of numbers in the units of the drawing ------------------------------------------------
+
+(defvar *linear-text-function* nil
+  "The function of a length, LUNITS and LUPREC that gives its text; autolisp-builtins-core sets it.")
+
+(defvar *angular-text-function* nil
+  "The function of an angle in radians, AUNITS and AUPREC that gives its text; autolisp-builtins-core sets it.")
+
+(defun linear-text (value mode precision)
+  "The text of the length VALUE with every zero, or NIL when no functions of AutoLISP are loaded."
+  (and *linear-text-function* (funcall *linear-text-function* value mode precision)))
+
+(defun angular-text (radians mode precision)
+  "The text of the angle RADIANS with every zero, or NIL when no functions of AutoLISP are loaded."
+  (and *angular-text-function* (funcall *angular-text-function* radians mode precision)))

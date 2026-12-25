@@ -527,7 +527,7 @@ and styles."
         ((or (null option) (%note-input-end option)) nil)
         ((or (equal option "") (is "a" "attach")) (%xref-attach host tokens nil))
         ((is "o" "overlay") (%xref-attach host tokens t))
-        ((is "?") (names) tokens)
+        ((is "?") (when (%text-token (first tokens)) (funcall '%list-references host (first tokens))) (rest tokens))
         ((is "b" "bind")
          (let ((merge (eql 1 (%sysvar-value host "BINDTYPE" 0))))
            (dolist (name (names) tokens) (when (%external-reference-p host name) (%bind-reference host name merge)))))

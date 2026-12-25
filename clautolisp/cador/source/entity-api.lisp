@@ -964,7 +964,10 @@ such entity exists or it has been deleted."
 ;;; given 10 is ignored --:
 ;;;   - left / baseline (72 0, 73 0): 10 kept, 11 stored as (0 0 Z), Z that
 ;;;     of the 10 (probe-ucs-command-2.lsp);
-;;;   - Aligned (72 3) and Fit (72 5): 10 and 11 kept as given;
+;;;   - Aligned (72 3) and Fit (72 5): 10 and 11 kept as given, the text goes from
+;;;     one to the other: 50 is that way, and the advance of the text fills it by
+;;;     its height 40 when Aligned -- BricsCAD puts the width factor back to 1 --,
+;;;     by its width factor 41 when Fit (probe-object-snaps.lsp);
 ;;;   - otherwise 10 = 11 + the offset below, turned by the rotation 50 (the
 ;;;     oblique angle 51 changes nothing). With L = min(0, ink left) and
 ;;;     R = max(advance, ink right) -- the extent of the line --:
@@ -1025,6 +1028,21 @@ the section comment)."
             (+ (second p11) (+ (* dx s) (* dy c)))
             (third p11)))))
 
+(defun %text-between-points (pure hj from to string height width-factor)
+  "PURE, a text aligned (HJ 3) or fit (5) between FROM and TO, with the rotation and the size that this gives it."
+  (let* ((bricscad (eq (%current-product) :bricscad))
+         (x (- (first to) (first from))) (y (- (second to) (second from))) (way (sqrt (+ (* x x) (* y y))))
+         (factor (if (and bricscad (eql hj 3)) 1d0 width-factor))
+         (advance (multiple-value-bind (x0 y0 x1 y1 advance)
+                      (clautolisp.autolisp-runtime:text-ink-box string 1d0 :width-factor (if (eql hj 3) factor 1d0) :bricscad bricscad)
+                    (declare (ignore x0 y0 y1))
+                    ;; as the command TEXT
+                    (if bricscad advance (max advance x1))))
+         (turned (%pure-set-group pure 50 (if (zerop way) 0d0 (mod (atan y x) (* 2 pi))))))
+    (cond ((or (not (plusp advance)) (not (plusp height)) (and (zerop way) (or bricscad (eql hj 5)))) turned)
+          ((eql hj 3) (%pure-set-group (%pure-set-group turned 40 (/ way advance)) 41 factor))
+          (t (%pure-set-group turned 41 (/ way (* height advance)))))))
+
 (defun %normalise-text-alignment (pure)
   "PURE, a TEXT / ATTDEF / ATTRIB group list, with its 10 and 11 as the
 products store them (see the section comment); any other data unchanged."
@@ -1055,6 +1073,9 @@ products store them (see the section comment); any other data unchanged."
                (if (%pure-group pure 11)
                    (%pure-set-group pure 11 (list 0d0 0d0 (third (point (%pure-group pure 10)))))
                    pure))
+              ((and (member hj '(3 5)) (%pure-group pure 11))
+               (%text-between-points pure hj (point (%pure-group pure 10)) (point (%pure-group pure 11))
+                             (text (if (equalp type "ATTDEF") 2 1)) (num 40 1d0) (num 41 1d0)))
               ((member hj '(3 5)) pure)
               (t
                (let ((p11 (point (%pure-group pure 11))))
@@ -3495,6 +3516,7 @@ XData cell if any (see above)."
                        (not (clautolisp.drawing:entity-deleted-status
                              drawing handle)))))
         (when now (funcall '%hatch-after-entdel host entity))
+        (funcall '%leaders-of-note host entity now t)
         (%signal-entity-changed entity (if now :erased :unerased)))
       ename)))
 

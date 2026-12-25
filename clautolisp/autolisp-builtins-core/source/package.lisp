@@ -207,6 +207,7 @@
                 #:host-getstring
                 #:host-getint
                 #:host-grread
+                #:host-osnap
                 #:host-getreal
                 #:host-getpoint
                 #:host-getcorner

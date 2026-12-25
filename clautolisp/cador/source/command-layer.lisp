@@ -237,7 +237,8 @@ Freeze, Thaw, LOck, Unlock and Description, until RETURN."
                  (when material (%set-layer-record-group host layer 347 material)))))
             ((%command-option-p token "?" "e" "reconcile")
              (pop tokens)
-             (when (stringp (first tokens)) (pop tokens)))
+             (when (stringp (first tokens))
+               (let ((names (pop tokens))) (when (equal token "?") (funcall '%list-layers host names)))))
             ;; a command that comes next; anything else is refused, and the option asked again
             ((or (not (stringp token)) (%explicit-command-token-p (string-left-trim "_" token)))
              (return))

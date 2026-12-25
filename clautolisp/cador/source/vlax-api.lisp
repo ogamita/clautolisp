@@ -528,6 +528,7 @@ BricsCAD it is not loaded yet."
   (dolist (handle (%entity-subentity-handles host entity))
     (let ((sub (cador-find-entity-by-handle host handle)))
       (when sub (setf (entity-handle-deleted-p sub) t))))
+  (funcall '%leaders-of-note host entity t)
   (%set-entity-erased entity t)
   nil)
 
