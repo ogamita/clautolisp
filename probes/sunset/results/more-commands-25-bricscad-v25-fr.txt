@@ -1,0 +1,52 @@
+product "BricsCAD" "25.0 BricsCAD"
+? fields C
+fields C inputs (4 OF 4 ENDED "")
+fields C => 0
+? fields S
+fields S inputs (4 OF 4 ENDED "")
+fields S => 0
+? numbers C
+numbers C inputs (4 OF 4 ENDED "")
+numbers C => 0
+  |'bolt', 0|
+  |'12345678',-1234567|
+  |' z ', 0|
+? numbers S
+numbers S inputs (4 OF 4 ENDED "")
+numbers S => 0
+  |bolt           0|
+  |12345678-1234567|
+  | z             0|
+? overflow S
+overflow S inputs (4 OF 4 ENDED "")
+overflow S => 0
+  |    0         0|
+  |-12341234567890|
+  |    0         0|
+? overflow C
+overflow C inputs (4 OF 4 ENDED "")
+overflow C => 0
+  | 0, 0|
+  |-1234, 1234567890|
+  | 0, 0|
+? small letters
+small letters inputs (4 OF 4 ENDED "")
+small letters => 0
+  |'bolt','ATX'|
+  |'12345678','ATX'|
+  |' z ','ATZ'|
+? level
+level inputs (4 OF 4 ENDED "")
+level => 0
+? Objects
+Objects inputs (7 OF 7 ENDED "")
+Objects => 0
+  |'12345678',-1234567|
+? over a file that is there
+over a file that is there inputs (4 OF 4 ENDED "")
+over a file that is there => 0
+  |'bolt', 0|
+  |'12345678',-1234567|
+  |' z ', 0|
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130))

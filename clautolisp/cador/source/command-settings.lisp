@@ -282,6 +282,10 @@ handle, does not."
       (%purge-dictionary host key wanted-p
                          (lambda (name handle)
                            (or (member name always :test #'string-equal)
+                               ;; AutoCAD 2022 keeps every visual style (probe-autocad-leftovers.lsp)
+                               (and (eq kind :visualstyles)
+                                    (progn (%report-edit-option "a visual style that nothing uses, for -PURGE" "it stays" "it goes")
+                                           (not (%command-bricscad-p))))
                                (equalp name current)
                                (gethash (princ-to-string handle) used)))))))
 

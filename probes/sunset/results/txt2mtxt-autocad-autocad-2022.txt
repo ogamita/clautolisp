@@ -1,0 +1,139 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? TXT2MTXT, one
+TXT2MTXT, one inputs (3 OF 3 ENDED "")
+TXT2MTXT, one => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 1.0 0.0) (40 . 1.0) (41 . 2.264) (46 . 0.0) (71 . 1) (72 . 5) (1 . "abc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.189) (43 . 1.016) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, one line
+TXT2MTXT, one line inputs (4 OF 4 ENDED "")
+TXT2MTXT, one line => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 1.0 0.0) (40 . 1.0) (41 . 7.025) (46 . 0.0) (71 . 1) (72 . 5) (1 . "abc def") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.58) (43 . 1.033) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, from below
+TXT2MTXT, from below inputs (4 OF 4 ENDED "")
+TXT2MTXT, from below => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.092 3.0 0.0) (40 . 1.0) (41 . 2.654) (46 . 0.0) (71 . 1) (72 . 5) (1 . "high \\C3;low") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.454) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, far apart
+TXT2MTXT, far apart inputs (4 OF 4 ENDED "")
+TXT2MTXT, far apart => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.781) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 2.683) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, heights
+TXT2MTXT, heights inputs (4 OF 4 ENDED "")
+TXT2MTXT, heights => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 1.562) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\H2.0000;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.256) (43 . 3.699) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, indented
+TXT2MTXT, indented inputs (4 OF 4 ENDED "")
+TXT2MTXT, indented => 1
+   ((0 . "MTEXT") (8 . "0") (10 3.05 10.0 0.0) (40 . 1.0) (41 . 4.577) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 3.388) (43 . 1.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, middle
+TXT2MTXT, middle inputs (4 OF 4 ENDED "")
+TXT2MTXT, middle => 1
+   ((0 . "MTEXT") (8 . "0") (10 4.996 10.0 0.0) (40 . 1.0) (41 . 3.123) (46 . 0.0) (71 . 2) (72 . 5) (1 . "aaaa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.998) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, turned
+TXT2MTXT, turned inputs (4 OF 4 ENDED "")
+TXT2MTXT, turned => 1
+   ((0 . "MTEXT") (8 . "0") (10 -0.435 9.902 0.0) (40 . 1.0) (41 . 4.048) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 0.878 0.479 0.0) (42 . 3.388) (43 . 1.016) (50 . 0.5) (73 . 1) (44 . 1.341))
+? TXT2MTXT, oblique, width, codes
+TXT2MTXT, oblique, width, codes inputs (4 OF 4 ENDED "")
+TXT2MTXT, oblique, width, codes => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.081 10.0 0.0) (40 . 1.0) (41 . 9.01) (46 . 0.0) (71 . 1) (72 . 5) (1 . "\\W2.0000;\\La\\l \\{b\\} \\\\c \\W1.0000;%%c5") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 8.573) (43 . 3.098) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, colour in the middle
+TXT2MTXT, colour in the middle inputs (5 OF 5 ENDED "")
+TXT2MTXT, colour in the middle => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 1.562) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\H2.0000;\\C1;b \\H1.0000;\\C256;c") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.256) (43 . 5.683) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, colour of the first
+TXT2MTXT, colour of the first inputs (4 OF 4 ENDED "")
+TXT2MTXT, colour of the first => 1
+   ((0 . "MTEXT") (8 . "MCL") (62 . 1) (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.781) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\C256;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, colour on one line
+TXT2MTXT, colour on one line inputs (5 OF 5 ENDED "")
+TXT2MTXT, colour on one line => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 4.722) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\C1;b c") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.965) (43 . 1.016) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, true colour
+TXT2MTXT, true colour inputs (4 OF 4 ENDED "")
+TXT2MTXT, true colour => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.781) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\C148;\\c5649426;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, style
+TXT2MTXT, style inputs (4 OF 4 ENDED "")
+TXT2MTXT, style => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.781) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\F;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, style of both
+TXT2MTXT, style of both inputs (4 OF 4 ENDED "")
+TXT2MTXT, style of both => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.0 10.0 0.0) (40 . 1.0) (41 . 0.67) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a b") (7 . "MCS") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.0) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, right
+TXT2MTXT, right inputs (4 OF 4 ENDED "")
+TXT2MTXT, right => 1
+   ((0 . "MTEXT") (8 . "0") (10 4.941 10.0 0.0) (40 . 1.0) (41 . 3.123) (46 . 0.0) (71 . 3) (72 . 5) (1 . "aaaa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.998) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, nearly a line
+TXT2MTXT, nearly a line inputs (5 OF 5 ENDED "")
+TXT2MTXT, nearly a line => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 4.722) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a b c") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.965) (43 . 1.016) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, widths
+TXT2MTXT, widths inputs (4 OF 4 ENDED "")
+TXT2MTXT, widths => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 1.562) (46 . 0.0) (71 . 1) (72 . 5) (1 . "\\W2.0000;a b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.334) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, one turned 0.5
+TXT2MTXT, one turned 0.5 inputs (3 OF 3 ENDED "")
+TXT2MTXT, one turned 0.5 => 1
+   ((0 . "MTEXT") (8 . "0") (10 -0.435 9.902 0.0) (40 . 1.0) (41 . 2.202) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa") (7 . "Standard") (210 0.0 0.0 1.0) (11 0.878 0.479 0.0) (42 . 1.444) (43 . 1.016) (50 . 0.5) (73 . 1) (44 . 1.0))
+? TXT2MTXT, one turned 0.5, H
+TXT2MTXT, one turned 0.5, H inputs (3 OF 3 ENDED "")
+TXT2MTXT, one turned 0.5, H => 1
+   ((0 . "MTEXT") (8 . "0") (10 -0.381 9.931 0.0) (40 . 1.0) (41 . 4.901) (46 . 0.0) (71 . 1) (72 . 5) (1 . "HHHH") (7 . "Standard") (210 0.0 0.0 1.0) (11 0.878 0.479 0.0) (42 . 3.811) (43 . 1.0) (50 . 0.5) (73 . 1) (44 . 1.0))
+? TXT2MTXT, one turned 90
+TXT2MTXT, one turned 90 inputs (3 OF 3 ENDED "")
+TXT2MTXT, one turned 90 => 1
+   ((0 . "MTEXT") (8 . "0") (10 -1.0 9.05 0.0) (40 . 1.0) (41 . 1.562) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa") (7 . "Standard") (210 0.0 0.0 1.0) (11 0.0 1.0 0.0) (42 . 1.444) (43 . 1.016) (50 . 1.571) (73 . 1) (44 . 1.0))
+? TXT2MTXT, one turned 30, height 2
+TXT2MTXT, one turned 30, height 2 inputs (3 OF 3 ENDED "")
+TXT2MTXT, one turned 30, height 2 => 1
+   ((0 . "MTEXT") (8 . "0") (10 -0.913 10.783 0.0) (40 . 2.0) (41 . 4.441) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa") (7 . "Standard") (210 0.0 0.0 1.0) (11 0.866 0.5 0.0) (42 . 2.888) (43 . 2.033) (50 . 0.524) (73 . 1) (44 . 1.0))
+? TXT2MTXT, one turned 180
+TXT2MTXT, one turned 180 inputs (3 OF 3 ENDED "")
+TXT2MTXT, one turned 180 => 1
+   ((0 . "MTEXT") (8 . "0") (10 -0.05 8.0 0.0) (40 . 1.0) (41 . 1.562) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aa") (7 . "Standard") (210 0.0 0.0 1.0) (11 -1.0 0.0 0.0) (42 . 1.444) (43 . 1.016) (50 . 3.142) (73 . 1) (44 . 1.0))
+? TXT2MTXT, two angles
+TXT2MTXT, two angles inputs (4 OF 4 ENDED "")
+TXT2MTXT, two angles => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.825 10.623 0.0) (40 . 1.0) (41 . 3.121) (46 . 0.0) (71 . 3) (72 . 5) (1 . "aa bb") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.444) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, width 1.5 of the style, oblique 0.3
+TXT2MTXT, width 1.5 of the style, oblique 0.3 inputs (4 OF 4 ENDED "")
+TXT2MTXT, width 1.5 of the style, oblique 0.3 => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 1.407) (46 . 0.0) (71 . 1) (72 . 5) (1 . "\\W1.5000;a \\W1.0000;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 1.001) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+? TXT2MTXT, height 1.23456789
+TXT2MTXT, height 1.23456789 inputs (4 OF 4 ENDED "")
+TXT2MTXT, height 1.23456789 => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.964) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\H1.2346;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.776) (43 . 2.921) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, other height, all in one
+TXT2MTXT, other height, all in one inputs (4 OF 4 ENDED "")
+TXT2MTXT, other height, all in one => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 0.872) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a \\H2.0000;\\C1;\\F;\\W0.5000;b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 3.699) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, vertical middle
+TXT2MTXT, vertical middle inputs (3 OF 3 ENDED "")
+TXT2MTXT, vertical middle => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 9.5 0.0) (40 . 1.0) (41 . 0.781) (46 . 0.0) (71 . 1) (72 . 5) (1 . "a") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.667) (43 . 1.016) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, an MTEXT and a text
+TXT2MTXT, an MTEXT and a text inputs (4 OF 4 ENDED "")
+TXT2MTXT, an MTEXT and a text => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.0 12.0 0.0) (40 . 1.0) (41 . 1.17) (46 . 0.0) (71 . 1) (72 . 5) (1 . "m n b") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.982) (43 . 4.35) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, an MTEXT
+TXT2MTXT, an MTEXT inputs (3 OF 3 ENDED "")
+TXT2MTXT, an MTEXT => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.0 13.333 0.0) (40 . 1.0) (41 . 1.17) (46 . 0.0) (71 . 2) (72 . 5) (1 . "m n") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 0.982) (43 . 2.667) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, three, a gap
+TXT2MTXT, three, a gap inputs (5 OF 5 ENDED "")
+TXT2MTXT, three, a gap => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.05 10.0 0.0) (40 . 1.0) (41 . 3.123) (46 . 0.0) (71 . 1) (72 . 5) (1 . "aaaa b cc") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 2.998) (43 . 2.683) (50 . 0.0) (73 . 1) (44 . 1.0))
+? TXT2MTXT, distances 1.5
+TXT2MTXT, distances 1.5 inputs (5 OF 5 ENDED "")
+TXT2MTXT, distances 1.5 => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.112 10.0 0.0) (40 . 1.0) (41 . 4.056) (46 . 0.0) (71 . 1) (72 . 5) (1 . "HHHH HHHH HHHH") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 3.811) (43 . 4.0) (50 . 0.0) (73 . 1) (44 . 0.9))
+? TXT2MTXT, distances 5, height 2
+TXT2MTXT, distances 5, height 2 inputs (4 OF 4 ENDED "")
+TXT2MTXT, distances 5, height 2 => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.224 11.0 0.0) (40 . 2.0) (41 . 8.111) (46 . 0.0) (71 . 1) (72 . 5) (1 . "HHHH HH") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 7.622) (43 . 7.0) (50 . 0.0) (73 . 1) (44 . 1.5))
+? TXT2MTXT, sentence
+TXT2MTXT, sentence inputs (4 OF 4 ENDED "")
+TXT2MTXT, sentence => 1
+   ((0 . "MTEXT") (8 . "0") (10 0.025 10.0 0.0) (40 . 1.0) (41 . 5.074) (46 . 0.0) (71 . 1) (72 . 5) (1 . "the end.  Next") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 4.903) (43 . 3.016) (50 . 0.0) (73 . 1) (44 . 1.2))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130))

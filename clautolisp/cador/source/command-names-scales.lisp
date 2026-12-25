@@ -1,6 +1,7 @@
 ;;;; command-names-scales.lisp -- -SCALELISTEDIT, UNDEFINE, REDEFINE, -XBIND, ATTREDEF, DIMREGEN and UPDATEFIELD.
 ;;;;
-;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-17.lsp, -18.lsp and -19.lsp.
+;;;; Measured on BricsCAD V25, V26 and V27 and AutoCAD 2022, 2026-12-25: probes/sunset/probe-more-commands-17.lsp, -18.lsp
+;;;; and -19.lsp; UNDEFINE and REDEFINE on V26 only.
 
 (in-package #:clautolisp.cador)
 
@@ -11,8 +12,11 @@
   "The scales after Reset, (PAPER DRAWING): those of a new drawing of AutoCAD 2022, metric or not.")
 
 (defun %scale-ratio (token)
-  "(PAPER DRAWING) of 1:20 or 1=20, both positive; or NIL."
+  "(PAPER DRAWING) of 1:20, or of 1=20 on BricsCAD, both positive; or NIL."
   (let ((at (and (stringp token) (position-if (lambda (char) (find char ":=")) token))))
+    (when (and at (char= #\= (char token at)))
+      (%report-edit-option "a scale with an equals sign, for -SCALELISTEDIT" "refused" "taken")
+      (unless (%command-bricscad-p) (setf at nil)))
     (when at
       (flet ((number (string)
                (let ((value (%command-token-number (string-trim " " string)))) (and (realp value) (plusp value) value))))
@@ -31,7 +35,8 @@
                 unless (member key keys :test #'string-equal) return key)))))
 
 (defun %reset-scales (host)
-  "Leave the scales of a new drawing, and the current one, with the keys A0, A1 and so on."
+  "Leave the scales of a new drawing, and the current one, with the keys A0, A1 and so on. AutoCAD puts the current one
+first."
   (let ((names (loop for (paper drawing) in *default-scales* collect (format nil "~D:~D" paper drawing))))
     (loop for (name) in (%annotation-scales host)
           unless (member name names :test #'string-equal)
@@ -42,7 +47,10 @@
     (let ((dictionary (%named-object-handle host "ACAD_SCALELIST")))
       (when dictionary
         (flet ((give-keys (prefix)
-                 (let ((scales (%annotation-scales host)) (keys '()))
+                 (let* ((scales (%annotation-scales host)) (keys '())
+                        (first (and (not (%command-bricscad-p))
+                                    (find (%com-string (%sysvar-value host "CANNOSCALE" "1:1")) names :test #'equalp)))
+                        (names (if first (cons first (remove first names :test #'equal)) names)))
                    (dolist (name (append names (set-difference (mapcar #'car scales) names :test #'string-equal)))
                      (let* ((handle (cdr (assoc name scales :test #'string-equal)))
                             (old (car (rassoc handle (%dictionary-entries host dictionary) :test #'equalp)))
@@ -160,7 +168,8 @@ SPEC-UNCERTAIN: that a block takes its layers, linetypes and styles along is fro
     (clautolisp.drawing:note-drawing-modified drawing)))
 
 (defun %cmd-xbind (host tokens)
-  "-XBIND: Block, Dimstyle, LAyer, LType or Style, and names with the one of their reference. A pattern takes none."
+  "-XBIND: Block, Dimstyle, LAyer, LType or Style, and names with the one of their reference. A pattern takes those that it
+matches on AutoCAD, none on BricsCAD."
   (with-answers (tokens)
     (let* ((kind (answer (lambda (token)
                            (cond ((%command-option-p token "b" "block") :block-record)
@@ -171,9 +180,16 @@ SPEC-UNCERTAIN: that a block takes its layers, linetypes and styles along is fro
            (names (and kind (answer #'%answer-text))))
       (when names
         (dolist (name (%split-string-on #\, names))
-          (let ((old (and (find #\| name)
-                          (find name (%table-names (cador-active-drawing host) kind) :test #'string-equal))))
-            (when old (%bind-names host kind old)))))))
+          (let ((pattern (and (find-if (lambda (char) (find char "*?")) name)
+                              (progn (%report-edit-option "a pattern of names, for -XBIND" "all that it matches" "none")
+                                     (not (%command-bricscad-p)))))
+                (known (remove-if-not (lambda (known) (find #\| known)) (%table-names (cador-active-drawing host) kind))))
+            (dolist (old (if pattern
+                             (remove-if-not (lambda (known) (simple-wildcard-match-p known name)) known)
+                             (remove name known :test-not #'string-equal)))
+              ;; one that a block took along is bound already
+              (when (find old (%table-names (cador-active-drawing host) kind) :test #'string-equal)
+                (%bind-names host kind old))))))))
   tokens)
 
 (define-cador-command "-XBIND" '%cmd-xbind)

@@ -243,7 +243,8 @@ measured on BricsCAD V26 for macOS only (probes/sunset/probe-layer-states.lsp,
   - LAYERSTATE-ADDLAYERS and LAYERSTATE-COMPARE, which V26 does not have, and
     what AutoCAD does otherwise, are from its documentation; it says that
     LAYERSTATE-RESTORE gives a list of layers;
-  - LAYERSTATE-IMPORTFROMDB reads a DXF here; on V26 it is an error for a
+  - LAYERSTATE-IMPORTFROMDB reads a DXF here, with the name first under
+    the AutoCAD dialects, as AutoCAD 2022 has it (2.6.167); on V26 it is an error for a
     DWG and a DXF alike (probe-more-commands-27.lsp), which is not followed;
   - states with a viewport are hardly measured, nor is the flag 4 of a restore;
   - ENTDEL of a layer does nothing here; V26 erases an unused one.

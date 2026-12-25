@@ -1,0 +1,131 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? BREAK by a line
+BREAK by a line inputs (3 OF 4 ENDED "")
+BREAK by a line => 0
+one
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0) nil nil nil)
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0) nil nil nil)
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+ (-1 . "<DIMENSION>")
+ (0 . "DIMENSION")
+ (330 . "<BLOCK_RECORD>")
+ (5 . "2AD")
+ (100 . "AcDbEntity")
+ (67 . 0)
+ (410 . "Model")
+ (8 . "0")
+ (100 . "AcDbDimension")
+ (280 . 0)
+ (2 . "*D1")
+ (10 20.0 -10.0 0.0)
+ (11 10.0 -8.099 0.0)
+ (12 0.0 0.0 0.0)
+ (70 . 32)
+ (1 . "")
+ (71 . 5)
+ (72 . 1)
+ (41 . 1.0)
+ (42 . 20.0)
+ (73 . 0)
+ (74 . 0)
+ (75 . 0)
+ (52 . 0.0)
+ (53 . 0.0)
+ (54 . 0.0)
+ (51 . 0.0)
+ (210 0.0 0.0 1.0)
+ (3 . "ISO-25")
+ (100 . "AcDbAlignedDimension")
+ (13 0.0 -20.0 0.0)
+ (14 20.0 -20.0 0.0)
+ (15 0.0 0.0 0.0)
+ (16 0.0 0.0 0.0)
+ (40 . 0.0)
+ (50 . 0.0)
+ (100 . "AcDbRotatedDimension")
+the line moved
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0) nil nil nil)
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0) nil nil nil)
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+? BREAK by a circle too
+BREAK by a circle too inputs (3 OF 4 ENDED "")
+BREAK by a circle too => 0
+two
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0) nil nil nil)
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0) nil nil nil)
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+the line erased
+   ("LINE" (0.0 -19.375 0.0) (0.0 -8.75 0.0) nil nil nil)
+   ("LINE" (20.0 -19.375 0.0) (20.0 -8.75 0.0) nil nil nil)
+   ("LINE" (2.5 -10.0 0.0) (17.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -9.583 0.0) (2.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -9.583 0.0) (17.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+? MOVE
+MOVE inputs (5 OF 5 ENDED "")
+MOVE => 0
+moved
+   ("LINE" (0.0 -18.375 0.0) (0.0 -7.75 0.0) nil nil nil)
+   ("LINE" (20.0 -18.375 0.0) (20.0 -7.75 0.0) nil nil nil)
+   ("LINE" (2.5 -9.0 0.0) (17.5 -9.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -8.583 0.0) (2.5 -9.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -8.583 0.0) (17.5 -9.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -7.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+? Remove
+Remove inputs (3 OF 3 ENDED "")
+Remove => 0
+removed
+   ("LINE" (0.0 -18.375 0.0) (0.0 -7.75 0.0) nil nil nil)
+   ("LINE" (20.0 -18.375 0.0) (20.0 -7.75 0.0) nil nil nil)
+   ("LINE" (2.5 -9.0 0.0) (17.5 -9.0 0.0) nil nil nil)
+   ("SOLID" (2.5 -8.583 0.0) (2.5 -9.417 0.0) nil nil nil)
+   ("SOLID" (17.5 -8.583 0.0) (17.5 -9.417 0.0) nil nil nil)
+   ("MTEXT" (10.0 -7.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+nil
+? Manual
+Manual inputs (5 OF 5 ENDED "")
+Manual => 0
+manual
+   ("LINE" (30.0 -19.375 0.0) (30.0 -8.75 0.0) nil nil nil)
+   ("LINE" (50.0 -19.375 0.0) (50.0 -8.75 0.0) nil nil nil)
+   ("LINE" (32.5 -10.0 0.0) (33.0 -10.0 0.0) nil nil nil)
+   ("LINE" (35.0 -10.0 0.0) (47.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (32.5 -9.583 0.0) (32.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (47.5 -9.583 0.0) (47.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (40.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+? Auto
+Auto inputs (3 OF 3 ENDED "")
+Auto => 0
+auto
+   ("LINE" (30.0 -19.375 0.0) (30.0 -8.75 0.0) nil nil nil)
+   ("LINE" (50.0 -19.375 0.0) (50.0 -8.75 0.0) nil nil nil)
+   ("LINE" (32.5 -10.0 0.0) (33.0 -10.0 0.0) nil nil nil)
+   ("LINE" (35.0 -10.0 0.0) (47.5 -10.0 0.0) nil nil nil)
+   ("SOLID" (32.5 -9.583 0.0) (32.5 -10.417 0.0) nil nil nil)
+   ("SOLID" (47.5 -9.583 0.0) (47.5 -10.417 0.0) nil nil nil)
+   ("MTEXT" (40.0 -8.099 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+radius
+   ("LINE" (108.608 0.0 0.0) (92.5 0.0 0.0) nil nil nil)
+   ("MTEXT" (105.0 1.901 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+   ("LINE" (80.0 0.0 0.0) (90.0 0.0 0.0) nil nil nil)
+   ("SOLID" (92.5 0.417 0.0) (92.5 -0.417 0.0) nil nil nil)
+? radius, Auto
+radius, Auto inputs (3 OF 3 ENDED "")
+radius, Auto => 0
+radius cut
+   ("LINE" (108.608 0.0 0.0) (92.5 0.0 0.0) nil nil nil)
+   ("MTEXT" (105.0 1.901 0.0) (1.0 0.0 0.0) 2.5 0.0 nil)
+   ("LINE" (80.0 0.0 0.0) (90.0 0.0 0.0) nil nil nil)
+   ("SOLID" (92.5 0.417 0.0) (92.5 -0.417 0.0) nil nil nil)
+the size nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

@@ -1,7 +1,8 @@
 ;;;; command-text-cloud.lisp -- TXT2MTXT, REVCLOUD, COPYTOLAYER and -COPYTOLAYER.
 ;;;;
-;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-8.lsp, -9.lsp and -10.lsp. Not
-;;;; measured on AutoCAD; what its documentation says otherwise is done with its dialects, where noted.
+;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-8.lsp, -9.lsp and -10.lsp. TXT2MTXT on
+;;;; AutoCAD 2022: probe-txt2mtxt-autocad.lsp; the others are not measured there, and what its documentation says otherwise is
+;;;; done with its dialects, where noted.
 
 (in-package #:clautolisp.cador)
 
@@ -138,12 +139,166 @@ keeps its own groups but for the contents."
                         (cons 11 (%tidy (%plane->world axes (%spatial (%direction (%num (%st-group first 50 0.0d0)))))))
                         (cons 73 (if (%command-bricscad-p) 2 1)) (cons 44 1.0d0)))))))
 
+;;; AutoCAD 2022 makes one paragraph of the texts, words that wrap at the width of what was selected, and says how a text
+;;; looks where that changes, without braces (probes/sunset/probe-txt2mtxt-autocad.lsp).
+
+(defun %autocad-text-as-mtext (string)
+  "The STRING of a TEXT as AutoCAD writes it in an MTEXT: its braces and backslashes behind a backslash, %%u, %%o and %%k
+as the codes of the MTEXT."
+  (let ((on '()) (i 0))
+    (with-output-to-string (out)
+      (loop while (< i (length string))
+            do (let* ((char (char string i))
+                      (code (and (char= char #\%) (< (+ i 2) (length string)) (char= #\% (char string (1+ i)))
+                                 (assoc (char string (+ i 2)) '((#\u . #\l) (#\o . #\o) (#\k . #\k)) :test #'char-equal))))
+                 (cond (code
+                        (let ((letter (cdr code)))
+                          (format out "\\~A" (if (member letter on) letter (char-upcase letter)))
+                          (setf on (if (member letter on) (remove letter on) (cons letter on))))
+                        (incf i 3))
+                       (t (when (find char "{}\\") (write-char #\\ out)) (write-char char out) (incf i))))))))
+
+(defun %autocad-contents (string)
+  "The contents STRING of an MTEXT with its paragraphs joined."
+  (with-output-to-string (out)
+    (loop with i = 0 while (< i (length string))
+          do (let ((code (and (char= #\\ (char string i)) (< (1+ i) (length string)) (char string (1+ i)))))
+               (cond ((eql code #\P) (write-char #\Space out) (incf i 2))
+                     (code (write-string string out :start i :end (+ i 2)) (incf i 2))
+                     (t (write-char (char string i) out) (incf i)))))))
+
+(defun %st-width (host text)
+  "The width factor of TEXT; that of its style when it is an MTEXT, whose 41 is the width of its box."
+  (let ((of-style (%num (%text-style-group host (%com-string (%st-group text 7 "Standard")) 41 1.0d0))))
+    (if (%st-mtext-p text) of-style (%num (%st-group text 41 of-style)))))
+
+(defun %autocad-font-code (host style)
+  "The font in STYLE for \\F; without a type AutoCAD gives no name."
+  (let ((font (%com-string (%text-style-group host style 3 "")))) (if (pathname-type font) font "")))
+
+(defun %autocad-joined-texts (host texts)
+  "The contents of AutoCAD's MTEXT for the sorted TEXTS."
+  (let* ((first (first texts)) (height (%num (%st-group first 40 1.0d0))) (color (list (%st-group first 62 256) (%st-group first 420 nil)))
+         (style (%com-string (%st-group first 7 "Standard"))) (width (%num (%text-style-group host style 41 1.0d0))) (sentence nil))
+    (with-output-to-string (out)
+      (dolist (text texts)
+        (let ((its-height (%num (%st-group text 40 1.0d0))) (its-color (list (%st-group text 62 256) (%st-group text 420 nil)))
+              (its-style (%com-string (%st-group text 7 "Standard"))) (its-width (%st-width host text))
+              (string (if (%st-mtext-p text)
+                          (%autocad-contents (%mtext-contents (st-data text)))
+                          (%autocad-text-as-mtext (%com-string (%st-group text 1 ""))))))
+          (unless (eq text first) (write-string (if sentence "  " " ") out))
+          (unless (= height its-height) (format out "\\H~,4F;" (setf height its-height)))
+          (unless (equal color its-color)
+            (setf color its-color)
+            (let ((true-color (second color)))
+              (if true-color
+                  (let ((red (ldb (byte 8 16) true-color)) (green (ldb (byte 8 8) true-color)) (blue (ldb (byte 8 0) true-color)))
+                    (format out "\\C~D;\\c~D;" (clautolisp.autolisp-runtime:aci-nearest-index red green blue)
+                            (logior (ash blue 16) (ash green 8) red)))
+                  (format out "\\C~D;" (first color)))))
+          (unless (string-equal style its-style)
+            (format out "\\F~A;" (%autocad-font-code host (setf style its-style))))
+          (unless (= width its-width) (format out "\\W~,4F;" (setf width its-width)))
+          (write-string string out)
+          (setf sentence (and (plusp (length string)) (char= #\. (char string (1- (length string)))))))))))
+
+(defun %lines-of-texts (texts)
+  "The sorted TEXTS line by line: one less than half its height lower than the one before is on the same line."
+  (let ((lines '()))
+    (dolist (text texts)
+      (let ((last (first (first lines))))
+        (if (and last (> (/ (%num (%st-group text 40 1.0d0)) 2) (- (st-down text) (st-down last))))
+            (push text (first lines))
+            (push (list text) lines))))
+    (loop for line in (reverse lines) collect (stable-sort (reverse line) #'< :key #'st-along))))
+
+(defun %box-of-text (host text)
+  "(values WIDTH LOW HIGH SLANTED) of TEXT, by the advances of its letters; an MTEXT is as wide as its widest paragraph.
+SLANTED is what its slant adds to the width."
+  (let ((height (%num (%st-group text 40 1.0d0))) (factor (%st-width host text)) (slant (tan (%num (%st-group text 51 0.0d0))))
+        (width 0.0d0) (low 0.0d0) (high 0.0d0))
+    (flet ((box (string)
+             (multiple-value-bind (x0 y0 x1 y1 advance)
+                 (clautolisp.autolisp-runtime:text-ink-box string height :width-factor factor)
+               (declare (ignore x0 x1))
+               (setf low (min low y0) high (max high y1))
+               advance)))
+      (if (%st-mtext-p text)
+          (loop for runs in (handler-case (%mtext-runs (%mtext-contents (st-data text)) height) (unknown-mtext-code () '()))
+                do (setf width (max width (loop for run in runs unless (third run) sum (box (second run))))))
+          (setf width (box (%shown-text (%com-string (%st-group text 1 "")))))))
+    (values width low high (if (%st-mtext-p text) 0.0d0 (* slant high)))))
+
+(defun %width-of-texts (host texts way)
+  "How wide AutoCAD makes the MTEXT of the sorted TEXTS: the box around them all along the axes, seen along the direction
+WAY of the text, and half a percent."
+  (let ((points '()))
+    (dolist (text texts)
+      (multiple-value-bind (width low high slanted) (%box-of-text host text)
+        (let ((its-way (%direction (if (%st-mtext-p text) 0.0d0 (%num (%st-group text 50 0.0d0)))))
+              (at (%group (st-data text) 10 '(0 0 0))))
+          (dolist (x (list 0.0d0 (+ width slanted)))
+            (dolist (y (list low high))
+              (push (list (+ (first at) (- (* x (first its-way)) (* y (second its-way))))
+                          (+ (second at) (* x (second its-way)) (* y (first its-way))))
+                    points))))))
+    (flet ((extent (key) (- (reduce #'max points :key key) (reduce #'min points :key key))))
+      (* 1.005d0 (+ (abs (* (extent #'first) (first way))) (abs (* (extent #'second) (second way))))))))
+
+(defun %autocad-line-spacing (lines)
+  "The factor of the line spacing of the MTEXT for LINES: that of the texts when they all have one height and one distance."
+  (let* ((texts (mapcar #'first lines)) (height (%num (%st-group (first texts) 40 1.0d0)))
+         (steps (loop for (one next) on texts while next collect (- (st-down next) (st-down one))))
+         (factor (if steps (/ (first steps) (* 5/3 height)) 1.0d0)))
+    (if (and (<= 1/4 factor 4)
+             (every (lambda (step) (> 1d-6 (abs (- step (first steps))))) steps)
+             (notany #'%st-mtext-p texts)
+             (every (lambda (text) (= height (%st-group text 40 1.0d0))) (apply #'append lines)))
+        factor 1.0d0)))
+
+(defun %autocad-text-corner (host data attachment)
+  "Where AutoCAD's MTEXT of the TEXT DATA has its point ATTACHMENT, 1, 2 or 3, in the plane of the text: at its height, by
+the ink of the string as it is written, whatever the width factor and the slant."
+  (let* ((style (%com-string (%group data 7 "Standard"))) (font (%com-string (%text-style-group host style 3 "")))
+         (height (%num (%group data 40 1.0d0))) (way (%direction (%num (%group data 50 0.0d0)))) (point (%3d (%group data 10 '(0 0 0)))))
+    (multiple-value-bind (left low right high)
+        (clautolisp.autolisp-runtime:text-ink-box (%com-string (%group data 1 "")) height)
+      (declare (ignore low high))
+      (when (and (string-not-equal "Standard" style) (member (pathname-type font) '(nil "shx") :test #'equalp)) (setf left 0.0d0))
+      (let ((aside (case attachment (1 left) (2 (/ (+ left right) 2)) (t right))))
+        (list (- (+ (first point) (* aside (first way))) (* height (second way)))
+              (+ (second point) (* aside (second way)) (* height (first way)))
+              (third point))))))
+
+(defun %autocad-mtext-of-texts (host texts)
+  "The groups of the MTEXT that AutoCAD puts in the place of the TEXTs and MTEXTs with the data TEXTS."
+  (let* ((lines (%lines-of-texts (%sorted-texts texts))) (sorted (apply #'append lines)) (first (first sorted)) (data (st-data first))
+         (height (%num (%st-group first 40 1.0d0))) (normal (%3d (%st-group first 210 '(0 0 1)))) (axes (%plane-axes normal))
+         (mtext (%st-mtext-p first)) (place (%st-group first 71 1))
+         (attachment (if mtext (1+ (mod (1- place) 3)) (case (%st-group first 72 0) ((1 4) 2) (2 3) (t 1))))
+         (way (if mtext (%text-direction-of data) (%direction (%num (%st-group first 50 0.0d0)))))
+         (width (%width-of-texts host sorted way))
+         (corner (if mtext
+                     ;; what is over the point of an MTEXT with a point at its middle or its foot
+                     (let* ((tall (or (nth-value 1 (%mtext-extents (%mtext-contents data) height (%num (%st-group first 41 0.0d0)))) 0))
+                            (over (* tall (floor (1- place) 3) 1/2)) (point (%3d (%st-group first 10 '(0 0 0)))))
+                       (list (- (first point) (* over (second way))) (+ (second point) (* over (first way))) (third point)))
+                     (%plane->world axes (%autocad-text-corner host data attachment)))))
+    (append (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText") (cons 8 (%st-group first 8 "0")))
+            (loop for code in '(6 62 420 370 440 48) for pair = (assoc code data) when pair collect pair)
+            (list (cons 10 corner) (cons 40 height) (cons 41 width) (cons 71 attachment) (cons 72 5)
+                  (cons 1 (%autocad-joined-texts host sorted)) (cons 7 (%st-group first 7 "Standard")) (cons 210 normal)
+                  (cons 11 (%tidy (if mtext (%spatial way) (%plane->world axes (%spatial way)))))
+                  (cons 73 1) (cons 44 (%autocad-line-spacing lines))))))
+
 (defun %cmd-txt2mtxt (host tokens)
   "TXT2MTXT: the TEXTs and MTEXTs selected become one MTEXT, from the top down."
   (multiple-value-bind (entities rest) (%command-selection host tokens)
     (let ((texts (remove-if-not (lambda (entity) (member (entity-handle-kind entity) '(:text :mtext))) entities)))
       (when (and texts (not (%input-ended-early-p)))
-        (let ((data (%mtext-of-texts host (mapcar #'entity-handle-data texts))) (*command-draws* nil))
+        (let ((data (funcall (if (%command-bricscad-p) #'%mtext-of-texts #'%autocad-mtext-of-texts) host (mapcar #'entity-handle-data texts)))
+              (*command-draws* nil))
           (dolist (text texts) (%erase-entity-and-run host text))
           (%command-entity host data))))
     rest))

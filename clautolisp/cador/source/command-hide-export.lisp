@@ -1,8 +1,8 @@
 ;;;; command-hide-export.lisp -- HIDEOBJECTS, ISOLATEOBJECTS, UNISOLATEOBJECTS, ATTDISP, -LWEIGHT, DXFOUT, and LIST,
 ;;;; DBLIST and TIME, which only show something.
 ;;;;
-;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-6.lsp and -7.lsp. Not measured on
-;;;; AutoCAD.
+;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-6.lsp and -7.lsp, and on
+;;;; AutoCAD 2022, BricsCAD V25 and V27: those, and probe-meshes-and-hidden.lsp.
 
 (in-package #:clautolisp.cador)
 
@@ -30,7 +30,11 @@
     rest))
 
 (defun %cmd-unisolateobjects (host tokens)
-  "What these commands hid shows again; what was hidden otherwise stays hidden."
+  "What these commands hid shows again; what was hidden otherwise stays hidden, but on BricsCAD V27."
+  (when (and (%command-bricscad-p) (<= 27 (or (%current-dialect-version) 27)))
+    (dolist (entity (%selectable-entities host))
+      (when (eql 1 (%entity-group-value entity 60))
+        (pushnew (entity-handle-id entity) (cador-hidden-objects host) :test #'equal))))
   (dolist (handle (shiftf (cador-hidden-objects host) '()))
     (let ((entity (safe-find-entity (cador-active-drawing host) handle)))
       (when entity
