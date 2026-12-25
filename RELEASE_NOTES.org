@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.157 / alfe 2.6.157 /
-read-autolisp 2.6.157). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.158 / alfe 2.6.158 /
+read-autolisp 2.6.158). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1170,6 +1170,11 @@ change the disk.
 functions of the Express Tools and of BricsCAD: errors (ACET-ERROR-INIT, ACET-ERROR-RESTORE), ACET-SAFE-COMMAND, loading
 (ACET-AUTOLOAD...), polylines taken apart (ACET-PLINES-EXPLODE, ACET-PLINES-REBUILD), ACET-EXPLODE, ACET-ROTATE-TEXT,
 ACET-SS-REMOVE-DUPS, ACAD-PUSH-DBMOD, ACAD-POP-DBMOD, VLR-REACTION-NAMES.
+
+*2.6.158*: 30 more functions of the Express Tools, which did nothing: the registry (ACET-REG-GET, ACET-REG-PUT, ACET-REG-DEL...),
+programs (ACET-SYS-COMMAND, ACET-SYS-SPAWN, ACET-SYS-WAIT, ACET-SYS-TERM, ACET-SYS-SLEEP) and questions (ACET-UI-GET-LONG-NAME,
+ACET-UI-M-GET-NAMES, ACET-UI-SINGLE-SELECT...). ACET-SYS-COMMAND and ACET-SYS-SPAWN do run the program. ACET-UI-MESSAGE prints its
+message and answers with its default button.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -8231,7 +8231,7 @@ the low half."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   ;; (ACET-STR-FORMAT is real since 2.6.19 -- measured in GUI AutoCAD --, ACET-LIST-SPLIT since 2.6.153)
-  (dolist (probe '(("ACET-UI-STATUS" "x" 42)
+  (dolist (probe '(("ACET-SPINNER" "x" 42)
                    ("DOS_POPUPMENU" "a" "b")
                    ("GRARC")))
     (let* ((name (first probe))
