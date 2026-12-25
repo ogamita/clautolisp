@@ -1,0 +1,44 @@
+("Standard" "." 1)
+defaults gives ""
+defaults gives ""
+defaults gives (10.0 100.0)
+defaults took 3, left 2, ended ("0" (10.0 100.0 0.0) 5 5 (152.0 152.0 152.0 152.0 152.0) (11.0 11.0))
+numbers gives 3
+numbers gives 2
+numbers gives (10.0 100.0)
+numbers took 3, left 2, ended ("0" (10.0 100.0 0.0) 4 3 (152.0 152.0 152.0) (11.0 11.0))
+width gives 3
+width gives 2
+width gives "_W"
+width gives 20.0
+width gives "_H"
+width gives 1
+width gives (10.0 100.0)
+width took 7, left 2, ended ("0" (10.0 100.0 0.0) 4 3 (20.0 20.0 20.0) (11.0 11.0))
+both auto gives "_A"
+both auto gives "_A"
+both auto gives (10.0 100.0)
+both auto gives (99.0 40.0)
+both auto took 4, left 2, ended ("0" (10.0 100.0 0.0) 5 4 (20.0 20.0 20.0 20.0) (11.0 11.0))
+rows auto gives 3
+rows auto gives "_A"
+rows auto gives (10.0 100.0)
+rows auto gives (110.0 40.0)
+rows auto took 4, left 2, ended ("0" (10.0 100.0 0.0) 5 3 (33.3333333333333 33.3333333333333 33.3333333333333) (11.0 11.0))
+columns auto gives "_A"
+columns auto gives 5
+columns auto gives (10.0 100.0)
+columns auto gives (119.0 40.0)
+columns auto took 4, left 2, ended ("0" (10.0 100.0 0.0) 7 5 (20.0 20.0 20.0 20.0 20.0) (11.0 11.0))
+style gives 3
+style gives 2
+style gives "_S"
+style gives "Standard"
+style gives (10.0 100.0)
+style took 5, left 2, ended ("0" (10.0 100.0 0.0) 4 3 (20.0 20.0 20.0) (11.0 11.0))
+last gives ""
+last gives ""
+last gives (10.0 100.0)
+last took 3, left 2, ended ("0" (10.0 100.0 0.0) 4 3 (20.0 20.0 20.0) (11.0 11.0))
+end
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

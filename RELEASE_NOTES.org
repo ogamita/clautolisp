@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.186 / alfe 2.6.186 /
-read-autolisp 2.6.186). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.187 / alfe 2.6.187 /
+read-autolisp 2.6.187). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1388,6 +1388,11 @@ files the dark shades of the colours 10 to 255 are lighter, as on AutoCAD's pape
 boundary follows =XCLIPFRAME= and =FRAME=. The texts of an MTEXT, and leaders, now have the colour of their entity in PDF files.
 /Fixed/: =ENTMOD= of a layout lost its block, after which the layout plotted empty; =ENTMOD= of a hatch with a gradient made a
 pattern of it under the AutoCAD dialects. =UCS= has the old option =New=.
+
+*2.6.187*: *The command =-TABLE=* makes tables: the number of columns and of rows (without the title and the header), the options
+Style, Width and Height, and a point; or Auto for one of the numbers, or both, and two corners. What it is told is kept for the
+next table. Its height is in lines of text under the AutoCAD dialects, a multiple of the height of a row under those of BricsCAD.
+BricsCAD V27 has the variable =TABLELAYER=, the layer of new tables; its dialect now has it too.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

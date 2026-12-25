@@ -29,6 +29,9 @@
 ;;;;
 ;;;; Provenance of *BRICSCAD-ABSENT-SYSVARS*
 ;;;; ---------------------------------------
+;;;; 2026-12-26: TABLELAYER too: V27 has it, V26 (macOS) and V25 do not
+;;;; (probe-table-command); *BRICSCAD-V26-ABSENT-SYSVARS*.
+;;;;
 ;;;; The 382 names below are the INTERSECTION of two independent sources:
 ;;;;   (a) the inventory's per-variable  :versions (… :bricscad nil)
 ;;;;       marker (autolisp-spec/.../system-variables-inventory.sexp);
@@ -149,7 +152,7 @@
     "STUDENTDRAWING" "STYLUSFORCETHRESHOLD" "SUBOBJSELECTIONMODE"
     "SUNPROPERTIESSTATE" "SURFACEASSOCIATIVITY" "SURFACEASSOCIATIVITYDRAG"
     "SURFACEAUTOTRIM" "SURFACEMODELINGMODE" "SYSFLOATING"
-    "SYSMON" "TABLEINDICATOR" "TABLELAYER"
+    "SYSMON" "TABLEINDICATOR"
     "TABLETOOLBAR" "TBCUSTOMIZE" "TBSHOWSHORTCUTS"
     "TEMPOVERRIDES" "TEXTALIGNMODE" "TEXTALIGNSPACING"
     "TEXTALLCAPS" "TEXTAUTOCORRECTCAPS" "TEXTGAPSELECTION"
@@ -207,7 +210,7 @@ returns nil. See the file header for provenance.")
 ;;;; classified and human-vetted for locale/template rows.
 
 (defparameter *bricscad-version-factory-defaults*
-  '((27 ("INETLOCATION" . "https://bricscad.octave.com")))
+  '((27 ("INETLOCATION" . "https://bricscad.octave.com") ("TABLELAYER" . ".")))
   "(SINCE (NAME . VALUE) ...): factory defaults that changed in BricsCAD
 version SINCE, laid over *BRICSCAD-FACTORY-DEFAULTS*. V27.1.05 and 27.1.07
 (Windows) give INETLOCATION https://bricscad.octave.com, V25 / V26
@@ -219,6 +222,10 @@ http://www.bricsys.com (probe-sysvar-flags, 2026-12-10).")
   "Sysvars BricsCAD V26 defines and V25 does not (V26 macOS harvest job
 16913315157 vs V25 Windows harvest job 16921381045): dropped under a BricsCAD
 dialect of version 25 or older, kept from V26.")
+
+(defparameter *bricscad-v26-absent-sysvars*
+  '("TABLELAYER")
+  "Sysvars BricsCAD V27 defines and V26 does not: dropped under a BricsCAD dialect of version 26 or older.")
 
 (defparameter *bricscad-factory-defaults*
   ;; ADOPTED 2026-10-03 from harvest:sysvars:bricscad:macos (job
@@ -380,6 +387,9 @@ cador only; no-ops on hosts without a sysvar table. Returns HOST."
     (let ((version (%current-dialect-version)))
       (when (and (integerp version) (<= version 25))
         (dolist (name *bricscad-v25-absent-sysvars*)
+          (clautolisp.autolisp-host:host-undefine-sysvar host name)))
+      (when (and (integerp version) (<= version 26))
+        (dolist (name *bricscad-v26-absent-sysvars*)
           (clautolisp.autolisp-host:host-undefine-sysvar host name))))
     (dolist (row *bricscad-factory-defaults*)
       ;; HOST-SET-DERIVED-SYSVAR coerces to the cell's kind, bypasses the

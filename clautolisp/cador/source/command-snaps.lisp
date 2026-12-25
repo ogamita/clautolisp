@@ -14,7 +14,7 @@
 
 (defparameter *commands-with-names*
   '("INSERT" "-INSERT" "MINSERT" "BLOCK" "-BLOCK" "WBLOCK" "-WBLOCK" "VIEW" "-VIEW" "TEXT" "-TEXT" "DTEXT" "MTEXT" "-MTEXT"
-    "ATTDEF" "-ATTDEF" "SHAPE" "-XREF" "-IMAGE" "-LAYER" "LAYER" "LEADER" "QLEADER" "MLEADER" "TOLERANCE")
+    "ATTDEF" "-ATTDEF" "SHAPE" "-XREF" "-IMAGE" "-LAYER" "LAYER" "LEADER" "QLEADER" "MLEADER" "TOLERANCE" "-TABLE")
   "The commands that read a name or a text: only a word after a _ is a snap there.")
 
 (defparameter *commands-without-snaps*

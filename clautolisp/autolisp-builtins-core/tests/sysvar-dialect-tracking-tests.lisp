@@ -119,6 +119,14 @@ the user-value memory this is exactly what a rebuild would throw away."
     (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'strict)")
     (is (eql 42 (%sdt-getvar context "USERI1")))))
 
+(test bricscad-v27-defines-tablelayer
+  "V27 has TABLELAYER, with \".\"; V26 and V25 do not (probe-table-command, 2026-12-26)."
+  (let ((context (%sdt-context)))
+    (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'bricscad-v27)")
+    (is (equal "." (%sdt-getvar context "TABLELAYER")))
+    (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'bricscad-v26)")
+    (is (null (%sdt-getvar context "TABLELAYER")))))
+
 (test bricscad-v26-defines-sysvars-v25-lacks
   "APPAUTOLOAD, CLAYOUT, PDFSHX*, SPLDEGREE / SPLKNOTS / SPLMETHOD: BricsCAD
 V26 defines them (macOS harvest 16913315157, probe-triage3 16931597044), V25

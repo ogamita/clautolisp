@@ -20,6 +20,18 @@ Tables were made in 2.6.180 (=clautolisp/cador/source/tables.lisp=), from =probe
 - BricsCAD V27 makes the title row of a scaled table 18.196 high where V25, and ours, have 22.
 - BricsCAD leaves what was in memory in the output arguments of IsMergedCell for a cell that is not merged; ours gives zeros.
 
+
+** The command -TABLE (made in 2.6.187)
+From =probes/sunset/probe-table-command.lsp=, =probe-table-command-2.lsp= (BricsCAD V27, V25) and =table-command-1.scr=, =-2.scr=
+(core console of AutoCAD 2022). Not followed:
+- BricsCAD V25 counts the title and the header among the rows that are asked for (2 rows are 2 rows in all); V27 and AutoCAD do not.
+  The dialects of BricsCAD do as V27. V25 also ends with nothing when RETURN is given for the rows after a table with Auto.
+- AutoCAD keeps the columns, the rows, the width and the height in its profile, BricsCAD for the session (not the height). Ours are
+  kept for the session.
+- The options "from Style" and Link of AutoCAD only say that there is nothing to start from.
+- Not measured: a turned UCS (ours turns the table with it), a table style without a title, AutoCAD's full program, TABLELAYER of
+  AutoCAD versions that have it (2022 has not; taken to work as in V27).
+
 ** Not measured
 - The layer of hidden lines (taken as Defpoints), tables that were mirrored, what the command EXPLODE makes (the method Explode is an
   error on both products), which cell owns an inner vertical line, GetCellDataType, setting a row type after its cells had their
@@ -28,7 +40,7 @@ Tables were made in 2.6.180 (=clautolisp/cador/source/tables.lisp=), from =probe
 ** Not there
 - Blocks and fields in cells (SetBlockTableRecordId, SetFieldId...), formats and data types, formulas, true colours, cell styles,
   breaks, manual heights and positions, sub-selections.
-- The commands TABLE, -TABLE, TABLEDIT, TABLEEXPORT, TABLESTYLE.
+- The commands TABLE, TABLEDIT, TABLEEXPORT, TABLESTYLE.
 
 Measurements can be made on pfenny with probes as the two above. The commands may open a dialog or the editor of cells: give them only
 in their form with a dash, one answer at a time.

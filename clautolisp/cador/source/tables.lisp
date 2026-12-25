@@ -639,13 +639,13 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 
 ;;; --- AddTable ------------------------------------------------------------------------------------------------------------
 
-(defun %add-table (host owner point rows columns height width)
+(defun %add-table (host owner point rows columns height width &optional style-name)
   (declare (ignore owner))
   (let ((point (%point-argument point "AddTable")) (rows (%com-plain rows)) (columns (%com-plain columns))
         (height (%number-argument height "AddTable")) (width (%number-argument width "AddTable")))
     (unless (and (integerp rows) (integerp columns) (plusp rows) (plusp columns) (plusp height) (plusp width))
       (%invalid-argument "AddTable" "size"))
-    (let* ((style (or (%table-style-handle host (or (%sysvar-value host "CTABLESTYLE" nil) "Standard"))
+    (let* ((style (or (%table-style-handle host (or style-name (%sysvar-value host "CTABLESTYLE" nil) "Standard"))
                       (%table-style-handle host "Standard")))
            (table (make-table
                    :head (append (%entity-head host "ACAD_TABLE" "AcDbBlockReference")

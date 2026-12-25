@@ -13992,11 +13992,6 @@
   '(type (getvar "TABLELAYER"))
   'str)
 
-(deftest "sysvar-tablelayer-getvar-default"
-  '((operator . "TABLELAYER") (area . "sysvar") (profile . STRICT))
-  '(getvar "TABLELAYER")
-  "\"use current\"")
-
 (deftest "sysvar-tabletoolbar-getvar-type"
   '((operator . "TABLETOOLBAR") (area . "sysvar") (profile . STRICT))
   '(type (getvar "TABLETOOLBAR"))

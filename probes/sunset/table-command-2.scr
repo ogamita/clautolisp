@@ -1,0 +1,48 @@
+; table-command-2.scr: -TABLE, the sizes and the settings that are kept.
+; Run on 2026-12-26 in the core console of AutoCAD 2022, each case in a new drawing, with (setq okw-result-file "DIR/results.txt")
+; put before it. AutoCAD keeps the columns, the rows, the width and the height in the profile: the last cases put them back
+; (2, 2, 63.5 and 1 line there). Results in DIR/results.txt: -TABLE asks for nothing after the point.
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(defun say (s / f) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun sho (n / e d) (setq e (entlast) d (if e (entget e))) (say (strcat n " " (vl-prin1-to-string (list (getvar "CMDACTIVE") (if (= "ACAD_TABLE" (cdr (assoc 0 d))) (vl-remove-if-not (function (lambda (g) (member (car g) (list 0 10 91 92 141 142 1 8)))) d) (cdr (assoc 0 d))))))))
+; case ra
+(progn (command "_.-TABLE") (foreach k (list 3 2 "_H" 1 "_W" 20.0 (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "ra"))
+; case rb
+(progn (command "_.-TABLE") (foreach k (list "_A" "_A" (list 10.0 100.0) (list 110.0 40.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "rb"))
+; case rc
+(progn (command "_.-TABLE") (foreach k (list "_A" "_A" (list 10.0 100.0) (list 99.0 95.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "rc"))
+; case rd
+(progn (command "_.-TABLE") (foreach k (list 3 "_A" (list 110.0 40.0) (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "rd"))
+; case re
+(progn (command "_.-TABLE") (foreach k (list "_A" 5 (list 10.0 100.0) (list 119.0 95.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "re"))
+; case rf
+(progn (command "_.-TABLE") (foreach k (list 3 "_A" "_H" 3 (list 10.0 100.0) (list 40.0 99.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "rf"))
+; case rg
+(progn (command "_.-TABLE") (foreach k (list "_A" 2 "_W" 7.0 (list 10.0 100.0) (list 11.0 99.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "rg"))
+; case rh
+(progn (command "_.-TABLE") (foreach k (list 1 1 "_H" 1 "_W" 0.5 (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "rh"))
+; case ri
+(progn (command "_.-TABLE") (foreach k (list 2 1 "_H" 1 "_W" 20.0 (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "ri"))
+(progn (setq e (entlast)) (command "_.TABLEEXPORT" (list e (list 10.5 99.9 0.0))) (setq i 0) (while (and (< (setq i (1+ i)) 4) (/= 0 (logand 3 (getvar "CMDACTIVE")))) (command (nth i (list 0 (strcat (vl-filename-directory okw-result-file) "/out.csv") "_Y" "")))) (say (strcat "export " (vl-prin1-to-string (list i (getvar "CMDACTIVE") (findfile (strcat (vl-filename-directory okw-result-file) "/out.csv")))))))
+; case sa
+(say (vl-prin1-to-string (list (getvar "TABLELAYER") (getvar "CTABLESTYLE") (getvar "MEASUREMENT"))))
+(setvar "TABLELAYER" "TLAY")
+(progn (command "_.-TABLE") (foreach k (list 2 1 (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "sa"))
+(say (vl-prin1-to-string (null (tblsearch "LAYER" "TLAY"))))
+; case sb
+(progn (command "_.-TABLE") (foreach k (list 3 "_A" (list 10.0 100.0) (list 11.0 99.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "sb"))
+; case sc
+(setvar "CLAYER" "0")
+(progn (command "_.-TABLE") (foreach k (list 3 "_A" (list 10.0 100.0) (list 10.2 99.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "sc"))
+; case sd
+(progn (command "_.-TABLE") (foreach k (list 2 1 "_H" 2.5) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "sd"))
+; case se
+(progn (command "_.-TABLE") (foreach k (list 0) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "se"))
+; case sx
+(progn (command "_.-TABLE") (foreach k (list 2 2 "_H" 1 "_W" 63.5 (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "sx"))
+; case sy
+(progn (command "_.-TABLE") (foreach k (list 2 2 (list 10.0 100.0)) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ (strcat "\n<<" (vl-prin1-to-string k) ">>")) (command k)))) (if (/= 0 (logand 3 (getvar "CMDACTIVE"))) (progn (princ "\n<<open>>") (command))) (sho "sy"))
+(command)
+_.QUIT
+_Y

@@ -1,0 +1,65 @@
+("Standard" NIL 1)
+defaults gives ""
+defaults gives ""
+defaults gives (10.0 100.0)
+defaults took 3, left 2, ended ("0" (10.0 100.0 0.0) 3 5 (152.0 152.0 152.0 152.0 152.0) (11.0 11.0))
+height 3 gives 3
+height 3 gives 2
+height 3 gives "_H"
+height 3 gives 3
+height 3 gives (10.0 100.0)
+height 3 took 5, left 2, ended ("0" (10.0 100.0 0.0) 2 3 (152.0 152.0 152.0) (33.0 33.0))
+height kept gives 3
+height kept gives 2
+height kept gives (10.0 100.0)
+height kept took 3, left 2, ended ("0" (10.0 100.0 0.0) 2 3 (152.0 152.0 152.0) (11.0 11.0))
+height 2.5 gives 3
+height 2.5 gives 2
+height 2.5 gives "_H"
+height 2.5 gives 2.5
+height 2.5 gives (10.0 100.0)
+height 2.5 gives ""
+height 2.5 gives ""
+height 2.5 took 7, left 0, open nothing
+rows auto, height gives 3
+rows auto, height gives "_A"
+rows auto, height gives "_H"
+rows auto, height gives 3
+rows auto, height gives (10.0 100.0)
+rows auto, height gives (110.0 0.0)
+rows auto, height took 6, left 2, ended ("0" (10.0 100.0 0.0) 3 3 (33.3333333333333 33.3333333333333 33.3333333333333) (33.0 33.0))
+columns auto, width gives "_A"
+columns auto, width gives 2
+columns auto, width gives "_W"
+columns auto, width gives 30.0
+columns auto, width gives (10.0 100.0)
+columns auto, width gives (110.0 0.0)
+columns auto, width took 6, left 2, ended ("0" (10.0 100.0 0.0) 2 3 (30.0 30.0 30.0) (50.0 50.0))
+small gives "_A"
+small gives "_A"
+small gives (10.0 100.0)
+small gives (15.0 99.0)
+small took 4, left 2, ended ("0" (10.0 100.0 0.0) 1 1 (30.0) (11.0 11.0))
+small, 3 gives 3
+small, 3 gives "_A"
+small, 3 gives (10.0 100.0)
+small, 3 gives (11.0 99.0)
+small, 3 took 4, left 2, ended ("0" (10.0 100.0 0.0) 1 3 (30.0 30.0 30.0) (11.0 11.0))
+upwards gives "_A"
+upwards gives "_A"
+upwards gives (110.0 40.0)
+upwards gives (10.0 100.0)
+upwards took 4, left 2, ended ("0" (110.0 40.0 0.0) 5 3 (30.0 30.0 30.0) (11.0 11.0))
+after auto gives ""
+after auto gives ""
+after auto took 2, left 3, ended nothing
+back gives 5
+back gives 3
+back gives "_H"
+back gives 1
+back gives "_W"
+back gives 152.0
+back gives (10.0 100.0)
+back took 7, left 2, ended ("0" (10.0 100.0 0.0) 3 5 (152.0 152.0 152.0 152.0 152.0) (11.0 11.0))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))
