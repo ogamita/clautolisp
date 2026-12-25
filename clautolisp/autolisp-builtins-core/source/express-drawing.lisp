@@ -29,6 +29,10 @@
 
 (defun %express-void () (builtin-princ))
 
+(defun %express-nothing ()
+  "What a function gives that has nothing to give: nil on AutoCAD, no value on BricsCAD."
+  (if (%bricscad-product-p) (%express-void) nil))
+
 (defun %express-normal (data) (or (%express-group 210 data) (list 0d0 0d0 1d0)))
 
 (defun %express-matches-p (data filter)
@@ -235,8 +239,11 @@
                              ((and (eql code 62) (eql value 256)) (make-autolisp-string "_bylayer"))
                              (t value))))))
  (("ACET-GENERAL-PROPS-SET") (set properties)
-  (apply #'%express-command "_.CHPROP" (require-pickset set operator) ""
-         (append (require-proper-list properties operator) (list ""))))
+  (let ((autocad (and (or (typep set 'autolisp-ename) (typep set 'autolisp-pickset))
+                      (%express-autocad-does-p operator "a selection" "gives T, and takes an entity name too" "gives nil"))))
+    (apply #'%express-command "_.CHPROP" (if (and autocad (typep set 'autolisp-ename)) set (require-pickset set operator)) ""
+           (append (require-proper-list properties operator) (list "")))
+    (%express-truth autocad)))
  (("ACET-GENERAL-PROPS-SET-PAIRS") (object properties)
   ;; the list alone changes on BricsCAD V26, against its documentation
   (let ((data (%express-data object operator)))
@@ -363,7 +370,7 @@
  (("ACET-GROUP-MAKE-ANON") (enames description)
   (%express-command "_.-GROUP" "_C" "*" (if description (require-string description operator) "")
                     (%express-set (require-proper-list enames operator)) "")
-  (autolisp-true))
+  (%express-truth (%bricscad-product-p)))
  (("ACET-GROUPS-SEL") (groups)
   (dolist (group (require-proper-list groups operator) (autolisp-true)) (%express-make-group-selectable group 1 operator)))
  (("ACET-GROUPS-UNSEL") ()
@@ -376,7 +383,9 @@
  (("ACET-TABLE-PURGE") (table entry flag)
   (declare (ignore flag))
   (%express-purge (concatenate 'string "_" (%express-text table operator)) (require-string entry operator))
-  (autolisp-true))
+  ;; on AutoCAD whether it is gone; a table that there is not is an error of TBLSEARCH
+  (%express-truth (or (not (%express-outcome #'builtin-tblsearch (list table entry)))
+                      (not (%express-autocad-does-p operator "an entry that stays" "nil" "T")))))
  (("ACET-SET-CMDECHO") (value)
   (let ((new (cond ((%express-autocad-does-p operator (lambda () (autolisp-value->string value nil))
                                              "the value of CMDECHO, a number" "whether to be silent, T or nil")
@@ -407,19 +416,14 @@
       (signal-builtin-argument-error :invalid-string-argument operator "~A does not know the justification ~S." operator name))
     (dolist (ename enames (length enames))
       (let ((data (builtin-entget ename)))
-        (unless (member (%express-kind data) '("TEXT" "MTEXT" "ATTRIB" "ATTDEF") :test #'string=)
-          (signal-builtin-argument-error :invalid-ename operator "~A expects texts, got ~S." operator ename))
-        (%express-justify ename data name)))))
+        (cond ((member (%express-kind data) '("TEXT" "MTEXT" "ATTRIB" "ATTDEF") :test #'string=)
+               (%express-justify ename data name))
+              ((not (%express-autocad-does-p operator "what is no text" "leaves it" "is an error"))
+               (signal-builtin-argument-error :invalid-ename operator "~A expects texts, got ~S." operator ename)))))))
  (("ACET-ELIST-ADD-DEFAULTS") (data)
-  ;; after the layer, or after the colour; on AutoCAD at the end, with the thickness and the scale
+  ;; after the layer, or after the colour
   (let ((data (require-proper-list data operator)))
     (flet ((missing (&rest groups) (remove-if (lambda (group) (assoc (car group) data)) groups)))
-      (when (%express-autocad-does-p operator "the groups of an entity" "adds the missing groups at the end, 39 and 48 too"
-                                     "adds them after the layer and the colour, without 39 and 48")
-        (unless (assoc 62 data)
-          (signal-builtin-argument-error :invalid-list-argument operator "~A expects a group 62 in ~S." operator data))
-        (return-from builtin-acet-elist-add-defaults
-          (append data (missing (cons 6 (make-autolisp-string "BYLAYER")) (cons 39 0d0) (cons 48 1d0) (cons 370 -1)))))
       (loop with layer = (assoc 8 data) and color = (assoc 62 data)
             with weight = (missing (cons 370 -1))
             for pair in data
@@ -431,7 +435,7 @@
  (("ACET-SS-REDRAW") (set mode)
   (declare (ignore mode))
   (when set (require-pickset set operator))
-  (%express-void))
+  (if (or (null set) (%bricscad-product-p)) (%express-nothing) (length (%express-members set operator))))
  (("ACET-SS-ZOOM-EXTENTS") (set)
   (let ((box (builtin-vl-getgeomextents (require-pickset set operator))))
     (when box (%express-zoom (first box) (second box) 1.05d0))
@@ -561,7 +565,7 @@
           (setf saved (apply #'append saved rest) rest '()))
         (loop for (name . value) in saved do (builtin-setvar name value))
         (clautolisp.autolisp-runtime:set-autolisp-symbol-value stack rest)))
-    (if (%bricscad-product-p) (%express-void) nil)))
+    (%express-nothing)))
  ;; coordinate systems
  (("ACET-UCS-GET") (&optional from)
   (when from (require-ename from operator))
@@ -573,16 +577,66 @@
   (when points
     (destructuring-bind (&optional origin x y) (require-proper-list points operator)
       (%express-command "_.UCS" "_3" origin x y)))
-  (%express-void))
+  (%express-nothing))
  (("ACET-UCS-SET-Z") (z)
   ;; of the world, at its origin
   (%express-command "_.UCS" "_W")
   (%express-command "_.UCS" "_ZA" '(0d0 0d0 0d0) z)
-  (%express-void))
- (("ACET-UCS-TO-OBJECT") (ename) (when ename (%express-command "_.UCS" "_OB" ename)) (%express-void))
- (("ACET-UCS-CMD") (answers) (apply #'%express-command "_.UCS" (require-proper-list answers operator)) (%express-void))
+  (%express-nothing))
+ (("ACET-UCS-TO-OBJECT") (ename)
+  (if (%express-autocad-does-p operator "an entity" "changes nothing; nil is an error" "sets the coordinate system of the entity")
+      (require-ename ename operator)
+      (when ename (%express-command "_.UCS" "_OB" ename)))
+  (%express-nothing))
+ (("ACET-UCS-CMD") (answers) (apply #'%express-command "_.UCS" (require-proper-list answers operator)) (%express-nothing))
  (("ACET-UNDO-BEGIN") () (%express-command "_.UNDO" "_Begin"))
  (("ACET-UNDO-END") () (%express-command "_.UNDO" "_End")))
+
+;;; Found on AutoCAD 2022 only, and documented nowhere: probes/sunset/probe-express-measured.lsp
+
+(%define-express-functions
+ (("ACET-LIST-INSERT-NTH") (item list index)
+  ;; before the element INDEX, with nil for those there are not
+  (let ((list (require-proper-list list operator)) (index (require-int32 index operator)))
+    (when (minusp index)
+      (signal-builtin-argument-error :invalid-integer-argument operator "~A expects no negative index, got ~A." operator index))
+    (if (<= index (length list))
+        (append (subseq list 0 index) (list item) (nthcdr index list))
+        (append list (make-list (- index (length list))) (list item)))))
+ (("ACET-IS-SYMBOL-TABLE") (name)
+  (%express-truth (member (%express-text name operator)
+                          '("APPID" "BLOCK" "DIMSTYLE" "LAYER" "LTYPE" "STYLE" "UCS" "VIEW" "VPORT") :test #'string-equal)))
+ (("ACET-STR-IS-PRINTABLE") (text)
+  ;; "" is not, a text that ends with a control character is: it seems to look at the first one
+  (let ((text (%express-text text operator))) (%express-truth (and (plusp (length text)) (graphic-char-p (char text 0))))))
+ (("ACET-STR-ENV-EXPAND") (text)
+  ;; in capitals; a variable that is not set gives its name
+  (let ((text (%express-text text operator)))
+    (make-autolisp-string
+     (string-upcase
+      (with-output-to-string (out)
+        (loop with start = 0
+              for from = (position #\% text :start start)
+              for to = (and from (position #\% text :start (1+ from)))
+              do (write-string text out :start start :end (if to from (length text)))
+              while to
+              do (let ((name (subseq text (1+ from) to))) (write-string (or (uiop:getenv name) name) out))
+                 (setf start (1+ to))))))))
+ (("ACET-GEOM-ARC-DELTA-ANGLE") (radius rise)
+  ;; the angle of the arc of RADIUS that rises by RISE over its chord
+  (let ((radius (%express-real radius operator)) (rise (%express-real rise operator)))
+    (unless (plusp radius)
+      (signal-builtin-argument-error :invalid-number-argument operator "~A expects a radius, got ~A." operator radius))
+    (* 2 (acos (max -1d0 (min 1d0 (- 1 (/ rise radius))))))))
+ (("ACET-TJUST-GROUP-CODES") (keyword)
+  ;; those of a TEXT, and that of an MTEXT
+  (let ((entry (find (%express-text keyword operator) +express-justifications+ :key #'third :test #'string-equal)))
+    (when entry
+      (destructuring-bind (across up name) entry
+        (list (cons 72 across) (cons 73 up)
+              (cons 71 (cond ((string= name "MIDDLE") 5)
+                             ((< 2 across) 1)
+                             (t (+ 1 across (* 3 (nth up '(0 2 1 0)))))))))))))
 
 (defun %express-same-direction-p (a b)
   (< (%express-length (%express-minus (%express-unit a) (%express-unit b))) 1d-9))

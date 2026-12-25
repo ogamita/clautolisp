@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.60
+#+VERSION: 0.14.61
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -78677,6 +78677,45 @@ Not documented in the current category page.
 
 #+LATEX: \newpage
 
+** Function Entry: ACET-GEOM-ARC-DELTA-ANGLE
+*** Name
+`acet-geom-arc-delta-angle`
+
+*** Class
+Express Tools Function
+
+*** Syntax
+#+begin_example
+(acet-geom-arc-delta-angle radius rise)
+#+end_example
+
+*** Description
+The angle, in radians, of the arc of the radius that rises by rise above its chord. Documented by neither vendor: the description is drawn from the measurements.
+
+*** Return Values
+Measured on AutoCAD 2022, 2026-12-25.
+#+begin_example
+(acet-geom-arc-delta-angle 2.0 1.0) => 2.0944
+(acet-geom-arc-delta-angle 1.0 2.0) => 6.28319
+#+end_example
+
+*** Side Effects
+None known.
+
+*** Examples
+See Return Values.
+
+*** Availability
+- AutoCAD 2026: present, undocumented (AutoCAD 2022, 2026-12-25).
+- BricsCAD V26: not present (no function definition on V25 and V27).
+- Status: AutoCAD-only.
+
+*** Source Notes
+- =probes/sunset/probe-express-measured.lsp= in the clautolisp repository.
+- Status: found by probing.
+
+#+LATEX: \newpage
+
 ** Function Entry: ACET-HELP
 *** Name
 `acet-help`
@@ -78827,6 +78866,46 @@ Not documented in the current category page.
 
 #+LATEX: \newpage
 
+** Function Entry: ACET-IS-SYMBOL-TABLE
+*** Name
+`acet-is-symbol-table`
+
+*** Class
+Express Tools Function
+
+*** Syntax
+#+begin_example
+(acet-is-symbol-table name)
+#+end_example
+
+*** Description
+Whether name is the name of a symbol table. Documented by neither vendor: the description is drawn from the measurements.
+
+*** Return Values
+Measured on AutoCAD 2022, 2026-12-25.
+#+begin_example
+(acet-is-symbol-table "LAYER") => T
+(acet-is-symbol-table "BLOCK_RECORD") => nil
+(acet-is-symbol-table "") => nil
+#+end_example
+
+*** Side Effects
+None known.
+
+*** Examples
+See Return Values.
+
+*** Availability
+- AutoCAD 2026: present, undocumented (AutoCAD 2022, 2026-12-25).
+- BricsCAD V26: present, undocumented (macOS; no function definition on V25 and V27).
+- Status: in both products, undocumented.
+
+*** Source Notes
+- =probes/sunset/probe-express-measured.lsp= in the clautolisp repository.
+- Status: found by probing.
+
+#+LATEX: \newpage
+
 ** Function Entry: ACET-LAYERP-MARK
 *** Name
 `acet-layerp-mark`
@@ -78929,6 +79008,45 @@ Not documented in the current category page.
 *** Source Notes
 - [acet-laytrans (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
 - Status: documented (Phase 3 body fill from the Express Tools category page).
+
+#+LATEX: \newpage
+
+** Function Entry: ACET-LIST-INSERT-NTH
+*** Name
+`acet-list-insert-nth`
+
+*** Class
+Express Tools Function
+
+*** Syntax
+#+begin_example
+(acet-list-insert-nth item list index)
+#+end_example
+
+*** Description
+The list with item before its element index, counted from 0. Beyond the end, nil for each element that is missing. Documented by neither vendor: the description is drawn from the measurements.
+
+*** Return Values
+Measured on AutoCAD 2022, 2026-12-25.
+#+begin_example
+(acet-list-insert-nth 'x '(a b c) 1) => (A X B C)
+(acet-list-insert-nth 'x '(a b c) 5) => (A B C nil nil X)
+#+end_example
+
+*** Side Effects
+None known.
+
+*** Examples
+See Return Values.
+
+*** Availability
+- AutoCAD 2026: present, undocumented (AutoCAD 2022, 2026-12-25).
+- BricsCAD V26: not present (no function definition on V25 and V27).
+- Status: AutoCAD-only.
+
+*** Source Notes
+- =probes/sunset/probe-express-measured.lsp= in the clautolisp repository.
+- Status: found by probing.
 
 #+LATEX: \newpage
 
@@ -79387,6 +79505,45 @@ Not documented in the current category page.
 
 #+LATEX: \newpage
 
+** Function Entry: ACET-STR-ENV-EXPAND
+*** Name
+`acet-str-env-expand`
+
+*** Class
+Express Tools Function
+
+*** Syntax
+#+begin_example
+(acet-str-env-expand string)
+#+end_example
+
+*** Description
+The string in capitals, each %NAME% replaced by the value of the environment variable, or by NAME when there is none. Documented by neither vendor: the description is drawn from the measurements.
+
+*** Return Values
+Measured on AutoCAD 2022, 2026-12-25.
+#+begin_example
+(acet-str-env-expand "%NOTHINGOFTHENAME%\\a") => "NOTHINGOFTHENAME\\A"
+(acet-str-env-expand "abc") => "ABC"
+#+end_example
+
+*** Side Effects
+None known.
+
+*** Examples
+See Return Values.
+
+*** Availability
+- AutoCAD 2026: present, undocumented (AutoCAD 2022, 2026-12-25).
+- BricsCAD V26: not present (no function definition on V25 and V27).
+- Status: AutoCAD-only.
+
+*** Source Notes
+- =probes/sunset/probe-express-measured.lsp= in the clautolisp repository.
+- Status: found by probing.
+
+#+LATEX: \newpage
+
 ** Function Entry: ACET-STR-EQUAL
 *** Name
 `acet-str-equal`
@@ -79489,6 +79646,46 @@ Not documented in the current category page.
 *** Source Notes
 - [acet-str-format (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-4CE7D81F-BFE6-4221-B9FE-EC7D7680546E.htm)
 - Status: documented (Phase 3 body fill from the Express Tools category page).
+
+#+LATEX: \newpage
+
+** Function Entry: ACET-STR-IS-PRINTABLE
+*** Name
+`acet-str-is-printable`
+
+*** Class
+Express Tools Function
+
+*** Syntax
+#+begin_example
+(acet-str-is-printable string)
+#+end_example
+
+*** Description
+Whether the string can be printed. A control character at the end does not matter; which characters do was not measured. Documented by neither vendor: the description is drawn from the measurements.
+
+*** Return Values
+Measured on AutoCAD 2022, 2026-12-25.
+#+begin_example
+(acet-str-is-printable "abc") => T
+(acet-str-is-printable "a\\010") => T
+(acet-str-is-printable "") => nil
+#+end_example
+
+*** Side Effects
+None known.
+
+*** Examples
+See Return Values.
+
+*** Availability
+- AutoCAD 2026: present, undocumented (AutoCAD 2022, 2026-12-25).
+- BricsCAD V26: not present (no function definition on V25 and V27).
+- Status: AutoCAD-only.
+
+*** Source Notes
+- =probes/sunset/probe-express-measured.lsp= in the clautolisp repository.
+- Status: found by probing.
 
 #+LATEX: \newpage
 
@@ -79909,6 +80106,46 @@ Not documented in the current category page.
 *** Source Notes
 - [acet-sys-wait (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6BCE925F-D717-4BCF-88F8-9F6FBBE7427A.htm)
 - Status: documented (Phase 3 body fill from the Express Tools category page).
+
+#+LATEX: \newpage
+
+** Function Entry: ACET-TJUST-GROUP-CODES
+*** Name
+`acet-tjust-group-codes`
+
+*** Class
+Express Tools Function
+
+*** Syntax
+#+begin_example
+(acet-tjust-group-codes keyword)
+#+end_example
+
+*** Description
+The groups 72 and 73 of a TEXT, and 71 of an MTEXT, for the justification that keyword names. Documented by neither vendor: the description is drawn from the measurements.
+
+*** Return Values
+Measured on AutoCAD 2022, 2026-12-25.
+#+begin_example
+(acet-tjust-group-codes "Center") => ((72 . 1) (73 . 0) (71 . 2))
+(acet-tjust-group-codes "Middle") => ((72 . 4) (73 . 0) (71 . 5))
+(acet-tjust-group-codes "TL") => ((72 . 0) (73 . 3) (71 . 1))
+#+end_example
+
+*** Side Effects
+None known.
+
+*** Examples
+See Return Values.
+
+*** Availability
+- AutoCAD 2026: present, undocumented (AutoCAD 2022, 2026-12-25).
+- BricsCAD V26: not present (no function definition on V25 and V27).
+- Status: AutoCAD-only.
+
+*** Source Notes
+- =probes/sunset/probe-express-measured.lsp= in the clautolisp repository.
+- Status: found by probing.
 
 #+LATEX: \newpage
 
