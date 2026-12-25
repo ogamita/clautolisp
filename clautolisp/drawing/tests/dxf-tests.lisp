@@ -250,6 +250,23 @@
                3.141592653589793d0 1234.5d0 1.0d300 -1.0d-300))
     (is (= x (bits->double (double->bits x))))))
 
+(test the-parts-of-an-old-file-get-their-owner
+  ;; release 12 names none, and a file may leave out the tables
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (with-open-file (out p :direction :output :if-exists :supersede)
+      (format out "~{~A~%~}"
+              '("0" "SECTION" "2" "ENTITIES" "0" "POLYLINE" "8" "WALLS" "66" "1"
+                "0" "VERTEX" "8" "WALLS" "10" "1.0" "20" "2.0" "0" "VERTEX" "8" "WALLS" "10" "3.0" "20" "2.0"
+                "0" "SEQEND" "8" "WALLS" "0" "LINE" "8" "0" "10" "0.0" "20" "0.0" "11" "1.0" "21" "0.0"
+                "0" "ENDSEC" "0" "EOF")))
+    (let* ((drawing (read-drawing p)) (entities '()))
+      (map-entities (lambda (entity) (push entity entities)) drawing)
+      (destructuring-bind (head one two end line) (reverse entities)
+        (dolist (part (list one two end))
+          (is (equal (entity-handle-id head) (cdr (assoc 330 (entity-dxf part))))))
+        (is (null (assoc 330 (entity-dxf line)))))
+      (is (eql 7 (cdr (assoc 62 (symbol-table-record-data (find-table-record drawing :layer "WALLS")))))))))
+
 (test dxf-binary-round-trip-via-file
   (uiop:with-temporary-file (:pathname p :type "dxf")
     (let ((original (build-drawing-with-block)))

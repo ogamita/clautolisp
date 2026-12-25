@@ -1,0 +1,28 @@
+product "BricsCAD" "25.0 BricsCAD"
+before: over LTSCALE 1.0 CLAYER 0 TEXTSIZE 2.0 entities 1
+before layer DIA ((62 . 1) (6 . "Continuous"))
+before layer DIB nil
+before layer NOTINTABLE nil
+before ltype nil style nil
+before block DIBL ((0 . "CIRCLE") (40 . 1.0))
+before block DIBN nil
+after: over LTSCALE 1.0 CLAYER 0 TEXTSIZE 2.0 entities 6
+after layer DIA ((62 . 1) (6 . "Continuous"))
+after layer DIB ((62 . 5) (6 . "DILT"))
+after layer NOTINTABLE ((62 . 7) (6 . "Continuous"))
+after ltype (3 . "of the file") style (41 . 0.7)
+after block DIBL ((0 . "CIRCLE") (40 . 1.0))
+after block DIBN ((0 . "CIRCLE") (40 . 3.0))
+  ((0 . "LINE") (8 . "DIA") (10 1.0 2.0 0.0) (11 5.0 2.0 0.0))
+  ((0 . "INSERT") (8 . "DIB") (2 . "DIBL") (10 9.0 0.0 0.0) (41 . 1.0))
+  ((0 . "INSERT") (8 . "NOTINTABLE") (2 . "DIBN") (10 19.0 0.0 0.0) (41 . 1.0))
+  ((0 . "LWPOLYLINE") (8 . "0") (10 0.0 0.0) (41 . 0.0))
+  ((0 . "TEXT") (8 . "0") (7 . "DIS") (10 0.0 7.0 0.0) (11 0.0 0.0 0.0) (1 . "abc") (41 . 1.0))
+handle 1F: ((0 . "BLOCK_RECORD"))
+? a file that is not there
+not there: over 0
+? without the type
+without type: over 5
+undone: 0
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))
