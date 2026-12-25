@@ -92,6 +92,19 @@ drawing object (the document's drawing was replaced) is dropped."
         (undo-state-entries state))
   (%undo-trim state))
 
+(defun %match-block-names (host snapshot)
+  "Before the active drawing of HOST goes back to the state of SNAPSHOT: the paper layout that is current has the block
+*Paper_Space, so the blocks get the names that they had, and everything stays in its layout."
+  (let ((records (cador-table host :block-record)))
+    (loop for then being the hash-values of (or (gethash :block-record (drawing-tables snapshot)) (make-hash-table))
+          for name = (symbol-table-record-name then)
+          for now = (and (%paper-block-name-p name)
+                         (loop for record being the hash-values of records
+                               when (equalp (symbol-table-record-id record) (symbol-table-record-id then)) return record))
+          for other = (and now (symbol-table-record-name now))
+          unless (or (null other) (string-equal name other))
+            do (%exchange-block-names host other name))))
+
 (defun %undo-restore-to (host state position)
   "Restore the snapshot of entry POSITION and drop it and every newer entry;
 an open group among them is closed."
@@ -101,6 +114,7 @@ an open group among them is closed."
       (setf (undo-state-depth state) 0))
     (setf (undo-state-entries state) (nthcdr (1+ position) entries))
     ;; a copy, for REDO keeps the entries
+    (%match-block-names host (cdr entry))
     (clautolisp.drawing:restore-drawing (cador-active-drawing host) (clautolisp.drawing:copy-drawing (cdr entry))
                                         :header-variable-p #'drawing-saved-sysvar-p)
     t))
@@ -190,6 +204,7 @@ open group, nothing happens."
            (when (rest (undo-state-redos state))
              (%report-edit-option "REDO after several undone steps" "the last U or UNDO" "one step"))
            (destructuring-bind (depth entries . snapshot) (pop (undo-state-redos state))
+             (%match-block-names host snapshot)
              (clautolisp.drawing:restore-drawing (cador-active-drawing host) snapshot
                                                  :header-variable-p #'drawing-saved-sysvar-p)
              (setf (undo-state-depth state) depth

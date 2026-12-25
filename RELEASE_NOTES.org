@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.180 / alfe 2.6.180 /
-read-autolisp 2.6.180). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.181 / alfe 2.6.181 /
+read-autolisp 2.6.181). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1352,6 +1352,13 @@ thirty properties read and change its cells, rows, columns, merged cells and lin
 =ENTMAKE=, copying, moving, scaling, =EXPLODE=, picks, boxes and DXF files know tables. AutoCAD drops the texts of cells that are
 merged into another, BricsCAD keeps them unseen: each dialect does as its product, and says so (warning =table=). Under the AutoCAD
 dialects =ENTGET= lists the groups 420, 430, 440, 48 and 60 of any entity before 370, as AutoCAD does.
+
+*2.6.181*: *-PLOT writes PDF files*: the model or a layout with its viewports, on every platform, without a CAD. The questions are
+those of AutoCAD and BricsCAD; the paper, its margins and direction, the scale, the widths, the dashes and the corners of wide
+polylines are as in the files of AutoCAD 2022, the texts are in Helvetica. =monochrome.ctb= and =grayscale.ctb= are known. A
+paper layout that already holds something and is shown for the first time gets no viewport of the model under the AutoCAD dialects,
+as on AutoCAD; under the BricsCAD dialects a layout gets its A4 sheet then. *Fixed*: =U= after a change of layout, and a command
+given over several calls that changes the layout, left the objects of one paper layout in another.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

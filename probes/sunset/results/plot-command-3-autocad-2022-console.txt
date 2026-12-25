@@ -1,0 +1,18 @@
+case ra
+ra left ("_N" "_Y") active 0 files nil
+case rb
+rb left nil active 0 files ("rb.pdf")
+case rc
+rc left nil active 0 files ("rb.pdf" "rc.pdf")
+case rd
+rd left nil active 0 files ("rb.pdf" "rc.pdf" "rd-Model.pdf")
+case re
+re left nil active 0 files ("rb.pdf" "rc.pdf" "rd-Model.pdf" "re.pdf")
+case rf
+rf left ("_L" "_N" "_W" "0,0" "40,30" "_F" "_C" "_Y" "." "_Y" "_A" "C:/msys64/home/USER/clal-cp-plt3/rf.pdf" "_N" "_Y") active 0 files ("rb.pdf" "rc.pdf" "rd-Model.pdf" "re.pdf")
+case rg
+rg left ("_Y" "_A" "C:/msys64/home/USER/clal-cp-plt3/rg.pdf" "_N" "_Y") active 0 files ("rb.pdf" "rc.pdf" "rd-Model.pdf" "re.pdf")
+case rh
+rh left nil active 0 files ("rb.pdf" "rc.pdf" "rd-Model.pdf" "re.pdf" "rh.pdf")
+case ri
+ri left nil active 1 files ("rb.pdf" "rc.pdf" "rd-Model.pdf" "re.pdf" "rh.pdf")
