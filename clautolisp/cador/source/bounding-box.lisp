@@ -122,8 +122,9 @@ the height, is left around it."
                           (list (+ (first at) (- (* x c) (* y s))) (+ (second at) (+ (* x s) (* y c)))
                                 (third at)))))))))
 
-(defun %mtext-corners (entity &key (margin 0) as-ink)
-  "The corners of an MTEXT: as wide as it was given, or as its ink. MARGIN, a part of the height, is left around it."
+(defun %mtext-corners (entity &key (margin 0) sides as-ink)
+  "The corners of an MTEXT: as wide as it was given, or as its ink. MARGIN, a part of the height, is left around it, and
+SIDES, lengths at its left, right, top and bottom."
   (let* ((height (%text-number entity 40 1.0d0))
          (given (%text-number entity 41 0.0d0))
          (attachment (or (%entity-group-value entity 71) 1))
@@ -144,10 +145,12 @@ the height, is left around it."
                     (%plane->world (%plane-axes normal) (list (cos turn) (sin turn) 0.0d0))))
              (v (%cross-product normal u)))
         (multiple-value-bind (row column) (floor (1- (if (<= 1 attachment 9) attachment 1)) 3)
-          (let ((left (- (* width (/ column 2)))) (top (* tall (/ row 2))))
-            (loop for (x y) in (list (list (- left gap) (+ top gap)) (list (+ left width gap) (+ top gap))
-                                     (list (- left gap) (- top tall gap)) (list (+ left width gap) (- top tall gap)))
-                  collect (%v+ at (%v+ (%v* x u) (%v* y v))))))))))
+          (destructuring-bind (&optional (more-left 0) (more-right 0) (above 0) (below 0)) sides
+            (let* ((left (- (* width (/ column 2)))) (top (* tall (/ row 2)))
+                   (right (+ left width gap more-right)) (low (- top tall gap below))
+                   (left (- left gap more-left)) (high (+ top gap above)))
+              (loop for (x y) in (list (list left high) (list right high) (list left low) (list right low))
+                    collect (%v+ at (%v+ (%v* x u) (%v* y v)))))))))))
 
 ;;; --- Hatches --------------------------------------------------------------------------------
 

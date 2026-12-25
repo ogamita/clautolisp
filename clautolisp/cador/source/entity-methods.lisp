@@ -300,8 +300,11 @@ was fitted to it."
 (defun %entity-offset (host entity distance)
   "Offset(Distance): a positive one goes to the left of a line, makes a circle or an arc
 bigger, and goes to the right along a polyline."
-  (let ((distance (%number-argument distance "Offset")) (type (%entity-type entity))
-        (data (entity-handle-data entity)))
+  (%entities-variant host (%offset-entities host entity (%number-argument distance "Offset"))))
+
+(defun %offset-entities (host entity distance &optional side)
+  "The new entities at DISTANCE from ENTITY, signed as for %ENTITY-OFFSET; with SIDE a curve's is one to the right."
+  (let ((type (%entity-type entity)) (data (entity-handle-data entity)))
     (flet ((fail (why) (%automation-error "Automation Error. Offset: ~A" why))
            (with (&rest changes)
              (let ((new (%clone-entity-with-run host entity :signal nil)))
@@ -313,24 +316,20 @@ bigger, and goes to the right along a polyline."
            (beside (point direction)
              (%v+ (%3d point) (%spatial (%v* distance (%left-of (%vunit (%flat direction))))))))
       (when (and (zerop distance) (%bricscad-p)) (fail "the distance is 0"))
-      (%entities-variant
-       host
-       (list
-        (cond ((string= type "LINE")
-               (let* ((p (%group data 10)) (q (%group data 11)) (direction (%v- (%3d q) (%3d p))))
-                 (with 10 (beside p direction) 11 (beside q direction))))
-              ((string= type "XLINE") (with 10 (beside (%group data 10) (%group data 11))))
-              ((member type '("CIRCLE" "ARC") :test #'string=)
-               (let ((radius (+ (%num (%group data 40)) distance)))
-                 (if (> radius 1d-9) (with 40 radius) (fail "nothing is left"))))
-              ((member type '("LWPOLYLINE" "POLYLINE") :test #'string=)
-               (or (%offset-polyline host entity distance) (fail "nothing is left")))
-              (t (let* ((groups (or (%offset-curve host entity distance)
-                                    (fail "the spline would turn back")))
-                        (new (clautolisp.drawing:add-entity (cador-active-drawing host) groups
-                                                            :block (entity-handle-block entity))))
-                   (%signal-entity-appended new)
-                   new))))))))
+      (cond ((string= type "LINE")
+             (let* ((p (%group data 10)) (q (%group data 11)) (direction (%v- (%3d q) (%3d p))))
+               (list (with 10 (beside p direction) 11 (beside q direction)))))
+            ((string= type "XLINE") (list (with 10 (beside (%group data 10) (%group data 11)))))
+            ((member type '("CIRCLE" "ARC") :test #'string=)
+             (let ((radius (+ (%num (%group data 40)) distance)))
+               (if (> radius 1d-9) (list (with 40 radius)) (fail "nothing is left"))))
+            ((member type '("LWPOLYLINE" "POLYLINE") :test #'string=)
+             (list (or (%offset-polyline host entity distance) (fail "nothing is left"))))
+            (t (loop for groups in (or (%offset-curve host entity distance side) (fail "nothing is left"))
+                     for new = (clautolisp.drawing:add-entity (cador-active-drawing host) groups
+                                                              :block (entity-handle-block entity))
+                     do (%signal-entity-appended new)
+                     collect new))))))
 
 ;;; --- Extended data and extension dictionary ------------------------------------------
 

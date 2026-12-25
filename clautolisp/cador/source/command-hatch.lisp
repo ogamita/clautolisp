@@ -374,9 +374,10 @@ SCALE ANGLE-RADIANS REMAINING)."
 
 ;;; -BOUNDARY / BOUNDARY: internal points until RETURN -> a closed LWPOLYLINE for each loop of the areas around them,
 ;;; the islands too (area-around.lisp). AutoCAD makes the last loop first. _Advanced options are skipped. For an area
-;;; with a part of an ellipse both products ask whether to make a region; cador makes none.
+;;; with a part of an ellipse or a spline both products ask whether to make a region instead, and make nothing before the
+;;; answer; cador has no regions.
 (defun %cmd-boundary (host tokens)
-  (let ((loops '()))
+  (let ((loops '()) (frames '()))
     (loop
       (let ((token (first tokens)))
         (cond ((null tokens) (return))
@@ -384,14 +385,20 @@ SCALE ANGLE-RADIANS REMAINING)."
               ((%command-token-point token)
                (pop tokens)
                (let ((found (%area-loops host (%xy (%command-token-point token)))))
+                 (let ((around (and found (%mtext-frames host found (%xy (%command-token-point token))))))
+                   (when around
+                     (%report-edit-option "an MTEXT in the area of -BOUNDARY" "a polyline is made around it" "nothing is made for it")
+                     (unless (%command-bricscad-p) (setf frames (append frames around)))))
                  (setf loops (append loops (if *outer-loop-only* (and found (list (first found))) found)))))
               ((%command-option-p token "a" "advanced") (pop tokens))
               (t (return)))))
+    (unless (every #'%area-loop-polyline-p loops) (setf loops '() frames '()))
+    (dolist (frame frames)
+      (%command-entity host (%polyline-from-pairs host frame)))
     (when loops
       (%report-edit-option "the polylines of -BOUNDARY" "the last loop is made first" "the first loop is made first"))
     (dolist (loop (if (%command-bricscad-p) loops (reverse loops)))
-      (when (%area-loop-polyline-p loop)
-        (%command-entity host (%polyline-from-pairs host (%area-loop-pairs loop))))))
+      (%command-entity host (%polyline-from-pairs host (%area-loop-pairs loop)))))
   tokens)
 
 (define-cador-command '("HATCH" "-HATCH") '%cmd-hatch)

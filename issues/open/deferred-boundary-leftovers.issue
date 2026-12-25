@@ -1,23 +1,28 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-boundary-leftovers -- small differences left in the areas of -BOUNDARY, -HATCH and BPOLY
-#+STATUS: TODO
+#+STATUS: DEFERRED
 #+PRIORITY: P4
 #+TYPE: cad-runtime
 #+DEPENDS: -
 #+BRANCH: -
 #+DATE: 2026-12-24
 
-Since 2.6.133 the area around a point may be bounded by several curves (=cador/source/area-around.lisp=), measured by
-=probes/sunset/probe-boundaries.lsp= (=results/boundaries-*=). Left:
+Since 2.6.133 the area around a point may be bounded by several curves, and since 2.6.170 the small gaps, the edges that are
+splines, curves on each other and the texts in the way are as in AutoCAD 2022 and BricsCAD V25 and V27
+(=cador/source/area-around.lisp=; probes =boundaries=, =-2= and =-3=).
 
-- AutoCAD 2022 also closes a gap of 0.1 between two ends in a view 90 units high, although HPGAPTOL is 0, and gives the
-  loop clockwise; BricsCAD makes nothing, nor does cador. Which gaps it closes at which zoom is not measured, nor a
-  HPGAPTOL that is not 0.
-- =-BOUNDARY= of an area with a part of an ellipse: both products ask whether to make a region instead. cador makes
-  nothing; it has no regions ([[file:deferred-commands-awaiting-models.issue][deferred-commands-awaiting-models]]).
-- A spline bounds an area as short lines; the products write an edge that is a spline (72 = 4), as they do for an
-  ellipse. Not measured.
-- Not measured: SOLIDs and TRACEs as boundaries (cador takes none), texts that cross a boundary (a text counts when its
-  middle is inside), the frames of MTEXTs, arcs of more than half a turn, wide polylines, curves that lie on each other,
-  HPISLANDDETECTION other than 0 on BricsCAD and 1 on AutoCAD, the options Advanced, the order of the sources (330).
-- The rule by which a loop starts at one vertex and not at another is read from 20 cases, not documented.
+* Seen, and not followed
+
+- =-BOUNDARY= of an area with a part of an ellipse or a spline: the products ask whether to make a region, and the command
+  stays active (=CMDACTIVE= 1). cador makes nothing and ends; it has no regions
+  ([[file:deferred-commands-awaiting-models.issue][deferred-commands-awaiting-models]]).
+- Two lines on each other that both go beyond the area: BricsCAD starts the loop at another vertex.
+- An arc on a circle, over the angle 0: AutoCAD keeps a part of the arc.
+- The box of a turned MTEXT differs in the fifth decimal.
+
+* Not measured
+
+- HPGAPTOL other than 0: it is kept in the registry on the machine of the probes;
+- SOLIDs and TRACEs as boundaries (cador takes none), wide polylines, the options Advanced;
+- HPISLANDDETECTION other than 0 and 1 on BricsCAD; on AutoCAD 0 and 2 gave the loops of 1.
+- The rule by which a loop starts at one vertex and not at another is read from the cases, not documented.

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.169 / alfe 2.6.169 /
-read-autolisp 2.6.169). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.170 / alfe 2.6.170 /
+read-autolisp 2.6.170). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1246,6 +1246,16 @@ properties do not make it follow, there neither. -HATCH takes lines, arcs, open 
 one boundary, and writes its loops in the direction and with the kinds of each product; a solid one has AutoCAD's groups 450 to
 470 under the AutoCAD dialects. MIRROR that deletes the source moves the entity itself, whose name stays. New under the
 AutoCAD dialects: the command -MLEDIT. CHPROP, CHANGE, STRETCH and REVERSE tell the reactors what they changed.
+
+*2.6.170*: -HATCH, -BOUNDARY and BPOLY find their areas as the products do in more cases. A small gap between two curves is
+closed, up to one pixel of the view under the AutoCAD dialects and an eighth of one under the BricsCAD dialects; a spline
+around the area is an edge of the hatch with its own knots; curves that lie on each other count once; the texts across a side,
+in an island, in a dimension or in an insert are left free, and the hatch follows them. -BOUNDARY makes nothing for an area with
+a spline or an ellipse, for which the products ask about a region. OFFSET and the method Offset of an ellipse or a spline no
+longer refuse a distance at which the curve would turn back: it is cut where it crosses itself, and a corner gets its arc, so
+that there may be several new objects; the offset of a round ellipse is an ellipse. ENTMAKE of a SPLINE repeats the knots at the
+ends, writes the flags that its points have, and refuses knots that do not go with them. The vlax-curve functions work on a
+LEADER.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

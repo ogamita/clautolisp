@@ -151,7 +151,11 @@ cut at its start how long it is."
 
 (defun %spline-form (entity)
   "The degree, the knots and the control points, (X Y Z W) with their weights, of a SPLINE; NIL without them."
-  (let* ((data (entity-handle-data entity)) (points (%group-values data 10)) (degree (%group data 71 3))
+  (%data-spline-form (entity-handle-data entity)))
+
+(defun %data-spline-form (data)
+  "%SPLINE-FORM of the groups DATA."
+  (let* ((points (%group-values data 10)) (degree (%group data 71 3))
          (weights (mapcar #'%num (%group-values data 41))) (knots (map 'vector #'%num (%group-values data 40)))
          (weights (if (= (length weights) (length points)) weights (make-list (length points) :initial-element 1.0d0))))
     (when (and points (< 0 degree (length points)) (= (length knots) (+ 1 degree (length points))))
@@ -224,6 +228,64 @@ cut at its start how long it is."
                   for middle = (/ (+ (aref knots k) (aref knots (1+ k))) 2)
                   collect (%blossom form (%spline-span form middle)
                                     (loop for j from 1 to degree collect (aref knots (+ i j))))))))
+
+;;; What ENTMAKE makes of the groups of a SPLINE: probes/sunset/probe-curves-offset.lsp, -2.lsp.
+
+(defun %as-made-spline (data)
+  "The groups DATA of a SPLINE given to ENTMAKE as the products keep them: the knots are repeated at the ends, and
+the flags say what the points are, not what was given. NIL when the points and the knots do not go together."
+  (let ((points (%group-values data 10)))
+    (if (null points)
+        data
+        (let ((form (%data-spline-form data)))
+          (when (and form (every #'<= (sf-knots form) (subseq (sf-knots form) 1)))
+            (multiple-value-bind (from to) (%spline-ends form)
+              (when (< from to)
+                (let* ((knots (coerce (sf-knots form) 'list)) (given (%group data 70 0))
+                       (clamped (and (= from (first knots)) (= to (first (last knots))))))
+                  (unless clamped
+                    (multiple-value-bind (new-knots controls) (%spline-piece form from to)
+                      (setf data (%with-spline-lists data new-knots
+                                                     (mapcar (lambda (c) (%v* (/ (fourth c)) (subseq c 0 3))) controls)
+                                                     (and (sf-rational form) (mapcar #'fourth controls))))
+                      (setf points (%group-values data 10))))
+                  (when (and (integerp given) (logtest 2 given) (not clamped))
+                    (clautolisp.autolisp-runtime:report-vendor-divergence
+                     "entity-group" nil "for a periodic SPLINE knots that are not repeated"
+                     "the flags stay 11" "the flags are 9"))
+                  (when (integerp given)
+                    (let ((points (mapcar #'%3d points)))
+                      (setf data
+                            (%put-group data 70
+                                        (logior (logandc2 given 31)
+                                                (if (< (%vlen (%v- (first points) (first (last points)))) 1d-9) 1 0)
+                                                (if (and (logtest 2 given) (not clamped) (not (%bricscad-p))) 2 0)
+                                                (if (sf-rational form) 4 0)
+                                                (%spline-plane-flags points))))))
+                    (if (and (integerp given) (not (logtest 8 (%group data 70 0))))
+                        (remove 210 data :key #'car)
+                        data)))))))))
+
+(defun %spline-plane-flags (points)
+  "8 for a SPLINE in a plane, and 16 for a straight one."
+  (cond ((%straight-points-p points) 24)
+        ((nth-value 2 (clautolisp.autolisp-host:spline-curve
+                       (append '((71 . 1)) (loop for i from -1 to (length points) collect (cons 40 (float i 1d0)))
+                               (mapcar (lambda (p) (cons 10 p)) points))))
+         8)
+        (t 0)))
+
+(defun %with-spline-lists (data knots controls weights)
+  "The groups DATA of a SPLINE with other KNOTS, CONTROLS and WEIGHTS."
+  (let ((rest (remove-if (lambda (pair) (member (car pair) '(40 41 10))) data))
+        (at (position-if (lambda (pair) (member (car pair) '(40 41 10))) data)))
+    (setf rest (%put-groups rest 72 (length knots) 73 (length controls)))
+    (let ((at (min (- at (count-if (lambda (pair) (member (car pair) '(40 41 10))) data :end at)) (length rest))))
+      (append (subseq rest 0 at)
+              (mapcar (lambda (knot) (cons 40 knot)) knots)
+              (mapcar (lambda (weight) (cons 41 weight)) weights)
+              (mapcar (lambda (point) (cons 10 point)) controls)
+              (nthcdr at rest)))))
 
 (defun %spline-tail (form at-end place)
   "The control points after the end of the spline, up to PLACE, going away from it."
@@ -350,12 +412,23 @@ cut at its start how long it is."
 
 ;;; --- the edges -----------------------------------------------------------------------------------------------
 
+(defvar *insert-parts* nil
+  "NIL when the frames of the texts in an insert are edges, :CURVES when not, :TEXTS for the texts themselves and nothing
+else.")
+
+(defun %insert-part-edges (host part)
+  (let ((kind (entity-handle-kind part)))
+    (cond ((or (null *insert-parts*) (eq :insert kind)) (%edge-curves host part))
+          ((member kind '(:text :mtext)) (and (eq :texts *insert-parts*) (list part)))
+          ((member kind '(:attdef)) '())
+          ((eq :curves *insert-parts*) (%edge-curves host part)))))
+
 (defun %insert-edges (host entity)
   "The curves of the block of the INSERT ENTITY where it shows them, in every row and column."
   (let* ((data (entity-handle-data entity)) (name (%group data 2)) (angle (%num (%group data 50 0.0d0)))
          (parts (loop for handle in (%block-entity-handles host name)
                       for part = (cador-find-entity-by-handle host handle)
-                      when part append (%edge-curves host part))))
+                      when part append (%insert-part-edges host part))))
     (loop for row from 0 below (max 1 (%group data 71 1))
           append (loop for column from 0 below (max 1 (%group data 70 1))
                        append (let* ((x (* column (%num (%group data 44 0.0d0)))) (y (* row (%num (%group data 45 0.0d0))))

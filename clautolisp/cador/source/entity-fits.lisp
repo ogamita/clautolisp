@@ -335,22 +335,234 @@ the offset turns back somewhere."
                    (t (push q controls) (setf knots (list* b b b knots)))))
     (values (nreverse knots) (nreverse controls))))
 
-(defun %offset-curve (host entity distance)
-  "The groups of the spline at DISTANCE on the right of the ellipse or the spline ENTITY, or NIL."
-  (let ((data (entity-handle-data entity)))
-    (multiple-value-bind (curve breaks normal closed)
-        (if (eq :ellipse (entity-handle-kind entity)) (clautolisp.autolisp-host:ellipse-curve data) (clautolisp.autolisp-host:spline-curve data))
-      (let ((pieces (and normal (%offset-pieces curve (clautolisp.autolisp-host:curve-pieces breaks) normal distance))))
-        (multiple-value-bind (knots controls) (and pieces (%joined-pieces pieces))
-          (when knots
-            (let ((closed (and closed (%same-point-p (first controls) (car (last controls))))))
-              (append (list (cons 0 "SPLINE") (cons 100 "AcDbEntity"))
-                      (loop for code in (cons 8 *property-codes*)
-                            for value = (%group data code)
-                            when value collect (cons code value))
-                      (list (cons 100 "AcDbSpline") (cons 210 normal)
-                            (cons 70 (cond ((not closed) 8) ((%bricscad-p) 9) (t 11)))
-                            (cons 71 3) (cons 72 (length knots)) (cons 73 (length controls))
-                            (cons 74 0) (cons 42 1d-9) (cons 43 1d-10))
-                      (mapcar (lambda (knot) (cons 40 knot)) knots)
-                      (mapcar (lambda (point) (cons 10 point)) controls)))))))))
+;;; Where the offset turns back or meets itself, both products cut it at the crossings and leave out what is
+;;; nearer to the curve than the distance; an arc fills the gap at a corner. A round ellipse stays an ellipse.
+;;; (probes/sunset/probe-curves-offset.lsp, -2.lsp: AutoCAD 2022, BricsCAD V25.2 and V27.1.)
+
+(defstruct (offset-place (:conc-name op-))
+  "The place of parameter U in piece PIECE, whose SPAN is that of the curve: the point AT of the offset, that of
+the SOURCE, both in the plane of the curve, the direction WAY of the offset and the FACTOR of its speed, which is
+negative where it goes back."
+  u piece at source way factor)
+
+(defun %offset-place (curve axes distance piece index u)
+  (multiple-value-bind (point first second) (funcall curve u (third piece))
+    (let ((speed (%vlen first)))
+      (when (>= speed 1d-12)
+        (let ((factor (+ 1 (* distance (/ (%dot-product (%cross-product first second) (third axes)) (expt speed 3))))))
+          (flet ((flat (v) (%flat (%world->plane axes v))))
+            (make-offset-place
+             :u u :piece index :source (flat point) :way (flat (%v* factor first)) :factor factor
+             :at (flat (%v+ point (%v* (/ distance speed) (%cross-product first (third axes))))))))))))
+
+(defparameter *offset-steps* 48 "The places looked at in each piece of a curve.")
+
+(defun %offset-places (curve axes distance pieces)
+  "The places along the offset, in order; NIL when the curve stands still somewhere."
+  (loop for piece in pieces
+        for index from 0
+        for (from to) = piece
+        append (loop for i to *offset-steps*
+                     collect (or (%offset-place curve axes distance piece index
+                                                (+ from (* (/ i *offset-steps*) (- to from))))
+                                 (return-from %offset-places nil)))))
+
+(defun %same-offset-place-p (a b) (< (%vlen (%v- a b)) 1d-7))
+
+(defun %offset-crossing (curve axes distance pieces a b s c d r)
+  "The parameters, near the part S of the places A to B and the part R of C to D, where the offset meets itself."
+  (let ((pa (nth (op-piece a) pieces)) (pc (nth (op-piece c) pieces))
+        (u (+ (op-u a) (* s (- (op-u b) (op-u a))))) (v (+ (op-u c) (* r (- (op-u d) (op-u c))))))
+    (loop repeat 20
+          for p = (%offset-place curve axes distance pa (op-piece a) u)
+          for q = (%offset-place curve axes distance pc (op-piece c) v)
+          for (x y) = (if (and p q) (%v- (op-at q) (op-at p)) (return nil))
+          do (when (< (abs x) 1d-10) (when (< (abs y) 1d-10) (return (and (> (abs (- v u)) 1d-7) (list u v)))))
+             (destructuring-bind ((a1 a2) (b1 b2)) (list (op-way p) (op-way q))
+               (let ((det (- (* a2 b1) (* a1 b2))))
+                 (when (< (abs det) 1d-14) (return nil))
+                 (setf u (max (first pa) (min (second pa) (+ u (/ (- (* b1 y) (* b2 x)) det))))
+                       v (max (first pc) (min (second pc) (+ v (/ (- (* a1 y) (* a2 x)) det))))))))))
+
+(defun %offset-crossings (curve axes distance pieces places)
+  "The parameters, in order, where the offset meets itself."
+  (let ((cuts '()) (steps (coerce (loop for (a b) on places
+                                        while b when (= (op-piece a) (op-piece b)) collect (list a b))
+                                  'vector)))
+    (flet ((apart-p (a b c d index)
+             (loop for (p q m n) = (list (nth index (op-at a)) (nth index (op-at b)) (nth index (op-at c)) (nth index (op-at d)))
+                   return (or (< (max p q) (- (min m n) 1d-9)) (< (max m n) (- (min p q) 1d-9))))))
+      (loop for i below (length steps)
+            for (a b) = (aref steps i)
+            do (loop for j from (+ i 2) below (length steps)
+                     for (c d) = (aref steps j)
+                     unless (or (apart-p a b c d 0) (apart-p a b c d 1))
+                       do (destructuring-bind ((x1 y1) (x2 y2) (x y))
+                              (list (%v- (op-at b) (op-at a)) (%v- (op-at d) (op-at c)) (%v- (op-at c) (op-at a)))
+                            (let ((det (- (* x1 y2) (* y1 x2))))
+                              (unless (< (abs det) 1d-300)
+                                (let ((s (/ (- (* x y2) (* y x2)) det)) (r (/ (- (* x y1) (* y x1)) det)))
+                                  (when (and (<= -0.05d0 s 1.05d0) (<= -0.05d0 r 1.05d0))
+                                    (setf cuts (append (%offset-crossing curve axes distance pieces a b s c d r)
+                                                       cuts))))))))))
+    (sort cuts #'<)))
+
+(defun %distance-to-steps (point places)
+  "The distance of POINT from the curve of the PLACES."
+  (loop for (a b) on places
+        while b
+        minimize (let* ((p (op-source a)) (way (%v- (op-source b) p)) (size (%dot-product way way))
+                        (s (if (< size 1d-300) 0 (max 0 (min 1 (/ (%dot-product (%v- point p) way) size))))))
+                   (%vlen (%v- point (%v+ p (%v* s way)))))))
+
+(defun %offset-runs (curve axes distance pieces places closed &optional stops)
+  "The parts (FROM TO) of the offset that stay, in order; (FROM TO SHIFT) for one that goes on from the end of the
+curve to its start; and between two of them that a corner separates, the corner (:CORNER P Q SOURCE). A part does not
+go over a parameter in STOPS."
+  (let* ((start (first (first pieces))) (end (second (first (last pieces))))
+         (corners (loop for (a b) on places
+                        while b
+                        unless (or (= (op-piece a) (op-piece b)) (%same-offset-place-p (op-at a) (op-at b)))
+                          collect (list (op-u a) (op-at a) (op-at b) (op-source a))))
+         (seam (let ((a (first (last places))) (b (first places)))
+                 (and closed (not (%same-offset-place-p (op-at a) (op-at b)))
+                      (list (op-at a) (op-at b) (op-source a)))))
+         (cuts (remove-duplicates
+                (sort (append (list start end) (copy-list stops) (mapcar #'first corners)
+                              (%offset-crossings curve axes distance pieces places))
+                      #'<)
+                :test (lambda (a b) (< (abs (- a b)) (* 1d-7 (- end start))))))
+         (runs '()))
+    (labels ((place (u)
+               (let ((index (or (position-if (lambda (piece) (<= (first piece) u (second piece))) pieces) 0)))
+                 (%offset-place curve axes distance (nth index pieces) index u)))
+             (stays-p (from to)
+               (and (loop for place in places
+                          never (and (< from (op-u place) to) (<= (op-factor place) 1d-9)))
+                    (loop for s in '(1/4 1/2 3/4)
+                          for place = (place (+ from (* s (- to from))))
+                          always (and place (> (op-factor place) 1d-9)
+                                      (>= (%distance-to-steps (op-at place) places) (* (abs distance) 0.999d0)))))))
+      (loop for (from to) on cuts
+            while to
+            when (stays-p from to)
+              do (let ((last (first runs)) (corner (assoc from corners :test (lambda (a b) (< (abs (- a b)) 1d-9)))))
+                   (cond ((not (and last (numberp (second last)) (= (second last) from))) (push (list from to) runs))
+                         (corner (push (cons :corner (rest corner)) runs) (push (list from to) runs))
+                         ((member from stops) (push (list from to) runs))
+                         (t (setf (second last) to)))))
+      (setf runs (nreverse runs))
+      (let* ((first (first runs)) (last (first (last runs)))
+             (over (and closed first (= start (first first)) (< (abs (- end (second last))) 1d-9))))
+        (cond ((and over seam) (append runs (list (cons :corner seam))))
+              ((and over (rest runs) (null stops))
+               ;; the seam is not a place to stop at
+               (append (butlast (rest runs)) (list (list (first last) (second first) (- end start)))))
+              (t runs))))))
+
+(defun %offset-run-pieces (pieces run)
+  "The PIECES of the curve in RUN, (FROM TO) or (FROM TO SHIFT)."
+  (destructuring-bind (from to &optional shift) run
+    (flet ((between (from to)
+             (loop for (a b span) in pieces
+                   for low = (max a from) and high = (min b to)
+                   when (> high (+ low 1d-12)) collect (list low high span))))
+      (if shift
+          (values (between from (second (first (last pieces)))) (between (first (first pieces)) to))
+          (between from to)))))
+
+(defun %offset-common-groups (data)
+  (loop for code in (cons 8 *property-codes*)
+        for value = (%group data code)
+        when value collect (cons code value)))
+
+(defun %offset-arc (data axes height corner)
+  "The groups of the arc around a CORNER, (P Q SOURCE), of an offset."
+  (destructuring-bind (p q center) corner
+    (let* ((from (%v- p center)) (to (%v- q center)) (left (- (* (first from) (second to)) (* (second from) (first to)))))
+      (when (minusp left) (rotatef from to))
+      (append (list (cons 0 "ARC") (cons 100 "AcDbEntity")) (%offset-common-groups data)
+              (list (cons 100 "AcDbCircle") (cons 10 (append center (list height)))
+                    (cons 40 (%vlen from)) (cons 210 (third axes)) (cons 100 "AcDbArc")
+                    (cons 50 (mod (%angle-of from) (* 2 pi))) (cons 51 (mod (%angle-of to) (* 2 pi))))))))
+
+(defun %straight-points-p (points)
+  (let* ((a (first points)) (way (%vunit (%v- (first (last points)) a))))
+    (and (plusp (%vlen way))
+         (loop for p in points always (< (%vlen (%cross-product way (%v- p a))) (* 1d-9 (+ 1 (%vlen p))))))))
+
+(defun %offset-spline (data curve normal distance pieces whole-p)
+  "The groups of the spline along PIECES, a list of lists of pieces, each after the end of the one before."
+  (let* ((shift 0)
+         (parts (loop for (some . more) on pieces
+                      append (loop for (from to . rest) in (or (%offset-pieces curve some normal distance)
+                                                               (return-from %offset-spline nil))
+                                   collect (list* (+ from shift) (+ to shift) rest))
+                      when more do (incf shift (- (second (first (last some))) (first (first (first more))))))))
+    (multiple-value-bind (knots controls) (%joined-pieces parts)
+      (when knots
+        (let ((closed (%same-point-p (first controls) (car (last controls)))))
+          (append (list (cons 0 "SPLINE") (cons 100 "AcDbEntity")) (%offset-common-groups data)
+                  (list (cons 100 "AcDbSpline") (cons 210 normal)
+                        (cons 70 (cond ((%straight-points-p controls) 24) ((not closed) 8)
+                                       ((or (%bricscad-p) (not whole-p)) 9) (t 11)))
+                        (cons 71 3) (cons 72 (length knots)) (cons 73 (length controls))
+                        (cons 74 0) (cons 42 1d-9) (cons 43 1d-10))
+                  (mapcar (lambda (knot) (cons 40 knot)) knots)
+                  (mapcar (lambda (point) (cons 10 point)) controls)))))))
+
+(defun %offset-round-ellipse (data distance)
+  "The groups of the offset of an ELLIPSE that is a circle, or NIL when nothing is left."
+  (let* ((major (%3d (%group data 11))) (radius (+ (%vlen major) distance)))
+    (when (> radius 1d-9)
+      (%put-group (remove-if (lambda (pair) (member (car pair) '(-1 5 330 102 360))) data)
+                  11 (%v* radius (%vunit major))))))
+
+(defun %full-knots (data)
+  "The parameters inside a SPLINE where its two sides are curves of their own."
+  (let ((knots (mapcar #'%num (%group-values data 40))) (degree (%group data 71 3)))
+    (when knots
+      (loop for knot in (remove-duplicates knots)
+            when (and (< (first knots) knot (first (last knots))) (>= (count knot knots) degree)) collect knot))))
+
+(defun %turns-left-p (places)
+  "True when the closed curve of the PLACES goes round its inside counterclockwise."
+  (plusp (loop for (a b) on places
+               while b
+               sum (- (* (first (op-source a)) (second (op-source b))) (* (second (op-source a)) (first (op-source b)))))))
+
+(defun %offset-curve (host entity distance &optional side)
+  "The groups of each of the objects at DISTANCE on the right of the ellipse or the spline ENTITY, or NIL.
+With SIDE the distance is always one to the right; without it BricsCAD goes out of a closed spline with a positive one."
+  (declare (ignore host))
+  (let ((data (entity-handle-data entity)) (ellipse (eq :ellipse (entity-handle-kind entity))))
+    (if (and ellipse (< (abs (- 1 (%num (%group data 40 1.0d0)))) 1d-9))
+        (let ((groups (%offset-round-ellipse data distance))) (and groups (list groups)))
+        (multiple-value-bind (curve breaks normal closed)
+            (if ellipse (clautolisp.autolisp-host:ellipse-curve data) (clautolisp.autolisp-host:spline-curve data))
+          (let* ((pieces (and normal (clautolisp.autolisp-host:curve-pieces breaks)))
+                 (axes (and normal (%plane-axes normal)))
+                 (places (and pieces (%offset-places curve axes distance pieces))))
+            (when places
+              (let* ((closed (or closed (%same-offset-place-p (op-source (first places)) (op-source (first (last places))))))
+                     (stops (and (not ellipse) (%bricscad-p) (%full-knots data)))
+                     (height (third (%world->plane axes (funcall curve (first (first pieces)) (third (first pieces))))))
+                     (runs (%offset-runs curve axes distance pieces places closed stops))
+                     (whole (and (null (rest runs)) runs (= (first (first runs)) (first (first pieces)))
+                                 (= (second (first runs)) (second (first (last pieces))))))
+                     (made (loop for run in runs
+                                 for groups = (if (eq :corner (first run))
+                                                  (%offset-arc data axes height (rest run))
+                                                  (%offset-spline data curve normal distance
+                                                                  (remove nil (multiple-value-list (%offset-run-pieces pieces run)))
+                                                                  whole))
+                                 when groups collect groups)))
+                (when (and closed (not ellipse) (not side) (not (%turns-left-p places)))
+                  (clautolisp.autolisp-runtime:report-vendor-divergence
+                   "edit-option" "OFFSET" "a closed spline that goes clockwise and a positive distance"
+                   "the offset is inside" "the offset is outside")
+                  (when (%bricscad-p) (return-from %offset-curve (%offset-curve host entity (- distance) t))))
+                ;; AutoCAD begins with the last part of a closed curve
+                (if (and closed (not (%bricscad-p)) (notany (lambda (run) (eq :corner (first run))) runs))
+                    (nreverse made)
+                    made))))))))

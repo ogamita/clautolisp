@@ -724,10 +724,18 @@ a mesh."
 (define-entity-property "Closed" (:spline)
   :get (or (%flag-value data 70 1)
            (let ((curve (%data-curve data))) (and curve (clautolisp.autolisp-host:curve-closed-p curve)))))
-(define-entity-property "IsPeriodic" (:spline) :get (%flag-value data 70 2))
+;; ENTMAKE repeats the knots at the ends, and the spline is not periodic any more, whatever its flags
+;; (probe-curves-offset.lsp); AutoCAD does not count the last point of a closed one.
+(define-entity-property "IsPeriodic" (:spline)
+  :get (let ((knots (%group-values data 40)))
+         (if (and (rest knots) (= (first knots) (second knots))) (%flag-value data 70 0) (%flag-value data 70 2))))
 (define-entity-property "IsRational" (:spline) :get (%flag-value data 70 4))
 (define-entity-property "IsPlanar" (:spline) :get (%flag-value data 70 8))
-(define-entity-property "NumberOfControlPoints" (:spline) :get (length (%group-values data 10)))
+(define-entity-property "NumberOfControlPoints" (:spline)
+  :get (let ((points (%group-values data 10)))
+         (if (and (rest points) (not (%bricscad-p)) (%same-point-p (%3d (first points)) (%3d (first (last points)))))
+             (1- (length points))
+             (length points))))
 (define-entity-property "NumberOfFitPoints" (:spline) :get (length (%group-values data 11)))
 
 (define-entity-property "FitTolerance" (:spline)
