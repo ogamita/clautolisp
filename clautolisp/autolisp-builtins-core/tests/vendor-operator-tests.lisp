@@ -849,13 +849,17 @@ a list of (EVENT ARGUMENT...), a string argument as STR and an object as VLA-OBJ
     (is (equal "NIL" (%reactor-events :bricscad-v27 "vlr-undo-reactor" events
                                       "(vla-startundomark doc) (vla-endundomark doc)")))))
 
+(defun %slashed-namestring (pathname)
+  "The name of PATHNAME for a string of AutoLISP source: a \\ of Windows would escape what follows it."
+  (substitute #\/ #\\ (uiop:native-namestring pathname)))
+
 (test a-save-gives-beginsave-then-savecomplete
   (uiop:with-temporary-file (:pathname file :type "dxf")
     (dolist (dialect '(:autocad-2022 :bricscad-v27))
       (dolist (source '("(vla-saveas doc \"~A\")" "(command \"_.SAVE\" \"~A\")"))
         (is (equal "((:VLR-BEGINSAVE VLA-OBJECT STR) (:VLR-SAVECOMPLETE VLA-OBJECT STR))"
                    (%reactor-events dialect "vlr-dwg-reactor" '(":vlr-beginsave" ":vlr-savecomplete")
-                                    (format nil source (uiop:native-namestring file))))
+                                    (format nil source (%slashed-namestring file))))
             "~A ~A" dialect source)))))
 
 (defparameter +property-objects+
@@ -3323,7 +3327,7 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
   ;; probes/sunset/probe-layout-template.lsp: AutoCAD 2022, BricsCAD V27
   (uiop:with-temporary-file (:pathname path :type "dxf")
     (let ((source (format nil "(defun ty (e) (if (and e (entget e)) (cdr (assoc 0 (entget e))))) (defun cl (e) (list (rnd (cdr (sh e))) (gr 90 e) (ty (gr 340 e)) (rnd (gr 17 e)))) (defun al () (mapcar (quote ty) (progn (setq s (ssget \"_X\" (list (cons 410 (getvar \"CTAB\")))) i -1 r nil) (repeat (sslength s) (setq r (cons (ssname s (setq i (1+ i))) r))) r))) (setq f \"~A\") (entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"USED\") (70 . 0) (62 . 3) (6 . \"Continuous\"))) (entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"IDLE\") (70 . 0) (62 . 4) (6 . \"Continuous\"))) (foreach n '(\"BB\" \"IDLE-BLOCK\") (entmake (list '(0 . \"BLOCK\") (cons 2 n) '(70 . 0) '(10 0.0 0.0 0.0))) (entmake '((0 . \"LINE\") (8 . \"USED\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0))) (entmake '((0 . \"ENDBLK\")))) (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 20.0 10.0 0.0))) (setvar \"TILEMODE\" 0) (entmake '((0 . \"INSERT\") (67 . 1) (2 . \"BB\") (10 5.0 5.0 0.0))) (setq c (entmakex '((0 . \"CIRCLE\") (67 . 1) (8 . \"USED\") (10 50.0 50.0 0.0) (40 . 10.0)))) (command \"_.MVIEW\" \"_O\" c) (command \"_.-LAYOUT\" \"_SA\" \"Layout1\" f) (command \"_.-LAYOUT\" \"_T\" f \"Layout1\") (command \"_.-LAYOUT\" \"_T\" f \"*\") (setq r (list (getvar \"CTAB\") (layoutlist))) (command \"_.-LAYOUT\" \"_S\" (last (layoutlist))) (list r (al) (mapcar (quote (lambda (e) (ty (gr 340 e)))) (vps)))"
-                          (uiop:native-namestring path))))
+                          (%slashed-namestring path))))
       (loop for (dialect expected) in '((:autocad-2022 "((\"Layout1\" (\"Layout1\" \"Layout2\" \"Layout2-Layout1\" \"Layout3-Layout1\")) (\"VIEWPORT\" \"VIEWPORT\" \"INSERT\" \"CIRCLE\" \"VIEWPORT\") (nil nil \"CIRCLE\"))")
                                         (:bricscad-v27 "((\"Layout1\" (\"Layout1\" \"Layout2\" \"Layout3-Layout1\")) (\"VIEWPORT\" \"VIEWPORT\" \"INSERT\" \"CIRCLE\" \"VIEWPORT\") (NIL NIL \"CIRCLE\"))"))
             for got = (%activex-print dialect (concatenate 'string +property-objects+ +viewport-helpers+ source))
@@ -4485,6 +4489,13 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
                           do (setf got (concatenate 'string (subseq got 0 at) "@D@" (subseq got (+ at (length directory))))))
                     (is (string-equal expected got) "SOURCE ~A ~A~% GIVES ~A~% END-GIVES" dialect source got))))))))
 
+(defun %with-slashes (printed)
+  "PRINTED, strings as AutoLISP prints them, with one / for each \\ of a path of Windows."
+  (loop for at = (search "\\\\" printed)
+        while at
+        do (setf printed (concatenate 'string (subseq printed 0 at) "/" (subseq printed (+ at 2)))))
+  printed)
+
 (test paths-of-references-and-images
   ;; AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-hatches-fence-xref-paths.lsp
   (%call-with-image-files
@@ -4504,7 +4515,7 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
                       "\"@D@ra.dxf\"")))
        (destructuring-bind (source autocad bricscad) case
          (loop for (dialect expected) in (list (list :autocad-2022 autocad) (list :bricscad-v27 bricscad))
-               do (let ((got (%activex-print dialect (%image-source source dialect directory))))
+               do (let ((got (%with-slashes (%activex-print dialect (%image-source source dialect directory)))))
                     ;; the directory goes out again
                     (loop for at = (search directory got) while at
                           do (setf got (concatenate 'string (subseq got 0 at) "@D@" (subseq got (+ at (length directory))))))
