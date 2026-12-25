@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.181 / alfe 2.6.181 /
-read-autolisp 2.6.181). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.182 / alfe 2.6.182 /
+read-autolisp 2.6.182). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1359,6 +1359,15 @@ polylines are as in the files of AutoCAD 2022, the texts are in Helvetica. =mono
 paper layout that already holds something and is shown for the first time gets no viewport of the model under the AutoCAD dialects,
 as on AutoCAD; under the BricsCAD dialects a layout gets its A4 sheet then. *Fixed*: =U= after a change of layout, and a command
 given over several calls that changes the layout, left the objects of one paper layout in another.
+
+*2.6.182*: *Plotting through ActiveX*: the object =Plot= of a document (=PlotToFile=, =PlotToDevice=, =SetLayoutsToPlot=,
+=NumberOfCopies=, =QuietErrorMode=...) writes the PDF files of -PLOT, and the layouts have all their plot settings: =ConfigName=,
+=CanonicalMediaName=, =PlotType=, =StandardScale=, =PlotOrigin=, =ViewToPlot= and the others refuse what AutoCAD 2022 and BricsCAD
+refuse and change what depends on them; =GetPaperSize=, =GetPaperMargins=, =GetCustomScale=, =SetCustomScale=, =SetWindowToPlot=,
+=GetCanonicalMediaNames=, =GetPlotDeviceNames=, =CopyFrom=... are there. A layout and its entity name give each other
+(=vlax-vla-object->ename=). *Changed*: under the BricsCAD dialects -PLOT uses the margins of its papers, and a size alone (=A4=) is
+the paper without margins; the largest papers exist only upright. *Fixed*: -PLOT kept a wrong number for the scales from 1:8 on
+(group 75 of the layout), which a CAD would have read as the next one.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

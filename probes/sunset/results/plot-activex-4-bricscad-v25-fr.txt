@@ -1,0 +1,139 @@
+product "25.0 BricsCAD"
+? layout first
+layout first => ((1 "") (2 "none_device") (4 "") (6 "") (40 0.0) (41 0.0) (42 0.0) (43 0.0) (44 0.0) (45 0.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 0.0) (141 0.0) (142 1.0) (143 1.0) (70 688) (72 1) (73 0) (74 5) (7 "") (75 16) (76 0) (77 2) (78 300) (147 1.0) (148 0.0) (149 0.0))
+? layout device
+layout device => ERROR Automation Error E_INVALIDARG; [IAcadLayout] invalid argument for [CONFIGNAME] property.
+
+? layout center
+layout center => ERROR Automation Error E_INVALIDARG; [IAcadLayout] invalid argument for [CENTERPLOT] property.
+
+? layout center gives
+layout center gives => (:VLAX-TRUE (0.0 0.0))
+? none Letter_(8.50_x_11.00_Inches)
+none Letter_(8.50_x_11.00_Inches) => (NIL (215.9 279.4) ((6.35 6.35) (6.35000508 6.35000508)) "Letter (8.50 x 11.00 Inches)")
+? none Legal_(8.50_x_14.0_Inches)
+none Legal_(8.50_x_14.0_Inches) => (NIL (215.9 355.6) ((6.35 6.35) (6.35000508 6.35000508)) "Legal (8.50 x 14.0 Inches)")
+? none ANSI_A_(8.50_x_11.00_Inches)
+none ANSI_A_(8.50_x_11.00_Inches) => (NIL (215.9 279.4) ((6.35 19.05) (6.35000508 19.0499873)) "ANSI A (8.50 x 11.00 Inches)")
+? none ANSI_A_(11.00_x_8.50_Inches)
+none ANSI_A_(11.00_x_8.50_Inches) => (NIL (279.4 215.9) ((6.35 19.05) (6.35000508 19.05000254)) "ANSI A (11.00 x 8.50 Inches)")
+? none ANSI_B_(11.00_x_17.00_Inches)
+none ANSI_B_(11.00_x_17.00_Inches) => (NIL (279.4 431.8) ((6.35 19.05) (6.35000508 19.0499873)) "ANSI B (11.00 x 17.00 Inches)")
+? none ANSI_B_(17.00_x_11.00_Inches)
+none ANSI_B_(17.00_x_11.00_Inches) => (NIL (431.8 279.4) ((6.35 19.05) (6.35000508 19.0499873)) "ANSI B (17.00 x 11.00 Inches)")
+? none ANSI_C_(17.00_x_22.00_Inches)
+none ANSI_C_(17.00_x_22.00_Inches) => (NIL (431.8 558.8) ((6.35 19.05) (6.35000508 19.0499873)) "ANSI C (17.00 x 22.00 Inches)")
+? none ANSI_C_(22.00_x_17.00_Inches)
+none ANSI_C_(22.00_x_17.00_Inches) => (NIL (558.8 431.8) ((6.35 19.05) (6.3499746 19.0499873)) "ANSI C (22.00 x 17.00 Inches)")
+? none ANSI_D_(22.00_x_34.00_Inches)
+none ANSI_D_(22.00_x_34.00_Inches) => (NIL (558.8 863.6) ((6.35 19.05) (6.3499746 19.0499873)) "ANSI D (22.00 x 34.00 Inches)")
+? none ANSI_D_(34.00_x_22.00_Inches)
+none ANSI_D_(34.00_x_22.00_Inches) => (NIL (863.6 558.8) ((6.35 19.05) (6.3499746 19.0499873)) "ANSI D (34.00 x 22.00 Inches)")
+? none ANSI_E_(34.00_x_44.00_Inches)
+none ANSI_E_(34.00_x_44.00_Inches) => (NIL (863.6 1117.6) ((6.35 19.05) (6.3499746 19.05004826)) "ANSI E (34.00 x 44.00 Inches)")
+? none ANSI_E_(44.00_x_34.00_Inches)
+none ANSI_E_(44.00_x_34.00_Inches) => (NIL (1117.6 863.6) ((6.35 19.05) (6.3499746 19.0499873)) "ANSI E (44.00 x 34.00 Inches)")
+? none ARCH_C_(18.00_x_24.00_Inches)
+none ARCH_C_(18.00_x_24.00_Inches) => (NIL (457.2 609.6) ((6.35 19.05) (6.35000508 19.0499873)) "ARCH C (18.00 x 24.00 Inches)")
+? none ARCH_C_(24.00_x_18.00_Inches)
+none ARCH_C_(24.00_x_18.00_Inches) => (NIL (609.6 457.2) ((6.35 19.05) (6.3499746 19.0499873)) "ARCH C (24.00 x 18.00 Inches)")
+? none ARCH_D_(24.00_x_36.00_Inches)
+none ARCH_D_(24.00_x_36.00_Inches) => (NIL (609.6 914.4) ((6.35 19.05) (6.3499746 19.0499873)) "ARCH D (24.00 x 36.00 Inches)")
+? none ARCH_D_(36.00_x_24.00_Inches)
+none ARCH_D_(36.00_x_24.00_Inches) => (NIL (914.4 609.6) ((6.35 19.05) (6.3499746 19.0499873)) "ARCH D (36.00 x 24.00 Inches)")
+? none ARCH_E_(36.00_x_48.00_Inches)
+none ARCH_E_(36.00_x_48.00_Inches) => (NIL (914.4 1219.2) ((6.35 19.05) (6.3499746 19.05004826)) "ARCH E (36.00 x 48.00 Inches)")
+? none ARCH_E_(48.00_x_36.00_Inches)
+none ARCH_E_(48.00_x_36.00_Inches) => (NIL (1219.2 914.4) ((6.35 19.05) (6.3499746 19.0499873)) "ARCH E (48.00 x 36.00 Inches)")
+? none ARCH_E1_(30.00_x_42.00_Inches)
+none ARCH_E1_(30.00_x_42.00_Inches) => (NIL (762.0 1066.8) ((6.35 19.05) (6.3499746 19.05004826)) "ARCH E1 (30.00 x 42.00 Inches)")
+? none ARCH_E1_(42.00_x_30.00_Inches)
+none ARCH_E1_(42.00_x_30.00_Inches) => (NIL (1066.8 762.0) ((6.35 19.05) (6.3499746 19.0499873)) "ARCH E1 (42.00 x 30.00 Inches)")
+? none ISO_A4_(210.00_x_297.00_MM)
+none ISO_A4_(210.00_x_297.00_MM) => (NIL (210.0 297.0) ((7.5 20.0) (7.5 20.0)) "ISO A4 (210.00 x 297.00 MM)")
+? none ISO_A4_(297.00_x_210.00_MM)
+none ISO_A4_(297.00_x_210.00_MM) => (NIL (297.0 210.0) ((7.5 20.0) (7.5 20.0)) "ISO A4 (297.00 x 210.00 MM)")
+? none ISO_A3_(297.00_x_420.00_MM)
+none ISO_A3_(297.00_x_420.00_MM) => (NIL (297.0 420.0) ((7.5 20.0) (7.5 20.0)) "ISO A3 (297.00 x 420.00 MM)")
+? none ISO_A3_(420.00_x_297.00_MM)
+none ISO_A3_(420.00_x_297.00_MM) => (NIL (420.0 297.0) ((7.5 20.0) (7.5 20.0)) "ISO A3 (420.00 x 297.00 MM)")
+? none ISO_A2_(420.00_x_594.00_MM)
+none ISO_A2_(420.00_x_594.00_MM) => (NIL (420.0 594.0) ((7.5 20.0) (7.5 20.0)) "ISO A2 (420.00 x 594.00 MM)")
+? none ISO_A2_(594.00_x_420.00_MM)
+none ISO_A2_(594.00_x_420.00_MM) => (NIL (594.0 420.0) ((7.5 20.0) (7.5 20.0)) "ISO A2 (594.00 x 420.00 MM)")
+? none ISO_A1_(594.00_x_841.00_MM)
+none ISO_A1_(594.00_x_841.00_MM) => (NIL (594.0 841.0) ((7.5 20.0) (7.5 20.0)) "ISO A1 (594.00 x 841.00 MM)")
+? none ISO_A1_(841.00_x_594.00_MM)
+none ISO_A1_(841.00_x_594.00_MM) => (NIL (841.0 594.0) ((7.5 20.0) (7.5 20.0)) "ISO A1 (841.00 x 594.00 MM)")
+? none ISO_A0_(841.00_x_1189.00_MM)
+none ISO_A0_(841.00_x_1189.00_MM) => (NIL (841.0 1189.0) ((7.5 20.0) (7.5 20.0)) "ISO A0 (841.00 x 1189.00 MM)")
+? none ISO_A0_(1189.00_x_841.00_MM)
+none ISO_A0_(1189.00_x_841.00_MM) => (NIL (1189.0 841.0) ((7.5 20.0) (7.5 20.0)) "ISO A0 (1189.00 x 841.00 MM)")
+? none ISO_B5_(182.00_x_237.00_MM)
+none ISO_B5_(182.00_x_237.00_MM) => (NIL (182.0 237.0) ((7.5 20.0) (7.5 20.0)) "ISO B5 (182.00 x 237.00 MM)")
+? none ISO_B5_(237.00_x_182.00_MM)
+none ISO_B5_(237.00_x_182.00_MM) => (NIL (237.0 182.0) ((7.5 20.0) (7.5 20.0)) "ISO B5 (237.00 x 182.00 MM)")
+? none ISO_B4_(250.00_x_354.00_MM)
+none ISO_B4_(250.00_x_354.00_MM) => (NIL (250.0 354.0) ((7.5 20.0) (7.5 20.0)) "ISO B4 (250.00 x 354.00 MM)")
+? none ISO_B4_(354.00_x_250.00_MM)
+none ISO_B4_(354.00_x_250.00_MM) => (NIL (354.0 250.0) ((7.5 20.0) (7.5 20.0)) "ISO B4 (354.00 x 250.00 MM)")
+? none ISO_B2_(500.00_x_707.00_MM)
+none ISO_B2_(500.00_x_707.00_MM) => (NIL (500.0 707.0) ((7.5 20.0) (7.5 20.0)) "ISO B2 (500.00 x 707.00 MM)")
+? none ISO_B2_(707.00_x_500.00_MM)
+none ISO_B2_(707.00_x_500.00_MM) => (NIL (707.0 500.0) ((7.5 20.0) (7.5 20.0)) "ISO B2 (707.00 x 500.00 MM)")
+? none ISO_B1_(707.00_x_1000.00_MM)
+none ISO_B1_(707.00_x_1000.00_MM) => (NIL (707.0 1000.0) ((7.5 20.0) (7.5 20.0)) "ISO B1 (707.00 x 1000.00 MM)")
+? none ISO_B1_(1000.00_x_707.00_MM)
+none ISO_B1_(1000.00_x_707.00_MM) => (NIL (1000.0 707.0) ((7.5 20.0) (7.5 20.0)) "ISO B1 (1000.00 x 707.00 MM)")
+? none ISO_C5_(229.00_x_162.00_MM)
+none ISO_C5_(229.00_x_162.00_MM) => (NIL (229.0 162.0) ((7.5 20.0) (7.5 20.0)) "ISO C5 (229.00 x 162.00 MM)")
+? none 700mm_(700.00_x_1000.00_MM)
+none 700mm_(700.00_x_1000.00_MM) => (NIL (700.0 1000.0) ((7.5 20.0) (7.5 20.0)) "700mm (700.00 x 1000.00 MM)")
+? none VGA_(480.00_x_640.00_Pixels)
+none VGA_(480.00_x_640.00_Pixels) => (NIL (480.0 640.0) ((0.0 0.0) (0.0 0.0)) "VGA (480.00 x 640.00 Pixels)")
+? none XGA_(768.00_x_1024.00_Pixels)
+none XGA_(768.00_x_1024.00_Pixels) => (NIL (768.0 1024.0) ((0.0 0.0) (0.0 0.0)) "XGA (768.00 x 1024.00 Pixels)")
+? none Super_VGA_(600.00_x_800.00_Pixels)
+none Super_VGA_(600.00_x_800.00_Pixels) => (NIL (600.0 800.0) ((0.0 0.0) (0.0 0.0)) "Super VGA (600.00 x 800.00 Pixels)")
+? none XGA_Hi-Res_(1200.00_x_1600.00_Pixels)
+none XGA_Hi-Res_(1200.00_x_1600.00_Pixels) => (NIL (1200.0 1600.0) ((0.0 0.0) (0.0 0.0)) "XGA Hi-Res (1200.00 x 1600.00 Pixels)")
+? none Sun_Hi-Res_(1280.00_x_1600.00_Pixels)
+none Sun_Hi-Res_(1280.00_x_1600.00_Pixels) => (NIL (1280.0 1600.0) ((0.0 0.0) (0.0 0.0)) "Sun Hi-Res (1280.00 x 1600.00 Pixels)")
+? none Sun_Standard_(900.00_x_1152.00_Pixels)
+none Sun_Standard_(900.00_x_1152.00_Pixels) => (NIL (900.0 1152.0) ((0.0 0.0) (0.0 0.0)) "Sun Standard (900.00 x 1152.00 Pixels)")
+? custom, then standard
+custom, then standard => (:VLAX-TRUE 18 (1.0 4.0))
+? no standard
+no standard => (:VLAX-FALSE 18 (1.0 4.0))
+? device
+device => (841.0 1189.0)
+? a3
+a3 => "ISO_A3_(420.00_x_297.00_MM)"
+? the same device
+the same device => ("ISO_A3_(420.00_x_297.00_MM)" 0)
+? a3 again
+a3 again => "ISO_A3_(420.00_x_297.00_MM)"
+? another device
+another device => ("ISO_A3_(420.00_x_297.00_MM)" (420.0 297.0) ((5.79374980926514 17.7937507629394) (5.79376220703125 17.7937622070312)))
+? its papers
+its papers => 115
+? center
+center => ((1 "") (2 "Print As PDF.pc3") (4 "ISO_A3_(420.00_x_297.00_MM)") (6 "") (40 5.79374980926514) (41 17.7937507629394) (42 5.79376220703125) (43 17.7937622070312) (44 420.0) (45 297.0) (46 0.0) (47 0.0) (48 0.0) (49 0.0) (140 40.0) (141 30.0) (142 1.0) (143 1.0) (70 1712) (72 1) (73 0) (74 4) (7 "") (75 16) (76 0) (77 2) (78 300) (147 1.0) (148 -344.18691588785) (149 -148.5))
+? center, rotation 0
+center, rotation 0 => (:VLAX-TRUE (184.206243991852 115.706243515015) (1.0 1.0))
+? center, rotation 1
+center, rotation 1 => (:VLAX-TRUE (189.206243991852 110.706243515015) (1.0 1.0))
+? center, rotation 2
+center, rotation 2 => (:VLAX-TRUE (184.206243991852 115.706243515015) (1.0 1.0))
+? center, rotation 3
+center, rotation 3 => (:VLAX-TRUE (189.206243991852 110.706243515015) (1.0 1.0))
+? center, 2:1
+center, 2:1 => (:VLAX-TRUE (174.206243991852 90.7062435150146) (2.0 1.0))
+? center, fit
+center, fit => (:VLAX-TRUE (106.176561355591 0.0) (1.0 0.153014878724615))
+? center, fit, inches
+center, fit, inches => (:VLAX-TRUE (106.176561355591 0.0) (1.0 3.88657791960523))
+? groups at the end
+groups at the end => ((1 "") (2 "Print As PDF.pc3") (4 "ISO_A3_(420.00_x_297.00_MM)") (6 "") (40 5.79374980926514) (41 17.7937507629394) (42 5.79376220703125) (43 17.7937622070312) (44 420.0) (45 297.0) (46 106.176561355591) (47 0.0) (48 0.0) (49 0.0) (140 40.0) (141 30.0) (142 1.0) (143 3.88657791960523) (70 1716) (72 0) (73 3) (74 4) (7 "") (75 0) (76 0) (77 2) (78 300) (147 0.257295754950816) (148 -8742.34766355139) (149 -3771.9))
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

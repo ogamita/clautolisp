@@ -1768,6 +1768,17 @@ provides that surface through the host backend:
   space first, hide its objects. Answers from the settings of the layout: ~(command "_.-PLOT" "_N" "Layout1" "" "DWG To PDF.pc3"
   file "_N" "_Y")~. The plotter is ~"Print As PDF.pc3"~ under the BricsCAD dialects. ~"monochrome.ctb"~ and ~"grayscale.ctb"~ are
   known; other tables change nothing. The texts are in Helvetica, images show their frame only.
+  Through ActiveX the settings are properties of the layout, and the object ~Plot~ writes the file:
+  #+BEGIN_SRC lisp
+  (setq doc (vla-get-activedocument (vlax-get-acad-object)) layout (vla-get-activelayout doc))
+  (vla-put-configname layout "DWG To PDF.pc3")
+  (vla-put-canonicalmedianame layout "ISO_A4_(210.00_x_297.00_MM)")
+  (vla-put-plottype layout acextents) (vla-put-standardscale layout acscaletofit)
+  (vla-put-centerplot layout :vlax-true)
+  (vla-plottofile (vla-get-plot doc) "/tmp/plan.pdf")
+  #+END_SRC
+  ~SetLayoutsToPlot~ names the layouts of the next plot; each then has a file of its own, with the names of the drawing and of the
+  layout. ~GetPlotDeviceNames~ gives only ~"None"~ and the plotters of PDF files.
 - *Materials.* ~vla-get-materials~ has ~Add~, ~Item~ and ~Count~; ~ActiveMaterial~ is ~CMATERIAL~, the
   material of the new entities made through ActiveX.
 - *Layers, linetypes, blocks and layouts.* A layer has ~Description~, ~Lineweight~, ~Material~,

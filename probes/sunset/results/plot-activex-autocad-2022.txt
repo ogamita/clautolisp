@@ -1,0 +1,199 @@
+product "24.1s (LMS Tech)"
+? model props
+model props => (("ConfigName" "Aucun(e)") ("CanonicalMediaName" "ISO_A4_(210.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 0) ("StandardScale" 0) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (11.55 -13.65)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? model size
+model size => (210.0 297.0)
+? model margins
+model margins => ((7.5 20.0) (7.5 20.0))
+? model scale
+model scale => (1.0 8.70408)
+? model window
+model window => ((0.0 0.0) (0.0 0.0))
+? early scale 1:2
+early scale 1:2 => nil
+? early center
+early center => nil
+? early no center
+early no center => nil
+? early mm
+early mm => nil
+? early extents
+early extents => nil
+? early props
+early props => (("ConfigName" "Aucun(e)") ("CanonicalMediaName" "ISO_A4_(210.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 1) ("StandardScale" 17) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? early size
+early size => (210.0 297.0)
+? early margins
+early margins => ((7.5 20.0) (7.5 20.0))
+? early scale
+early scale => (1.0 2.0)
+? early window
+early window => ((0.0 0.0) (0.0 0.0))
+? devices, ours in
+devices, ours in => T
+? devices, first
+devices, first => "Aucun(e)"
+? styles tables
+styles tables => ("acad.stb" "Autodesk-Color.stb" "Autodesk-MONO.stb" "monochrome.stb" "acad.ctb" "DWF Virtual Pens.ctb" "Fill Patterns.ctb" "Grayscale.ctb" "monochrome.ctb" "Screening 100%.ctb" "Screening 25%.ctb" "Screening 50%.ctb" "Screening 75%.ctb")
+? media of none
+media of none => 72
+? unknown device
+unknown device => ERROR Erreur Automation Entrée incorrecte
+? device
+device => nil
+? device props
+device props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ANSI_A_(11.00_x_8.50_Inches)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 1) ("StandardScale" 17) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? device size
+device size => (279.4 215.9)
+? device margins
+device margins => ((5.0 17.0) (5.0 17.0))
+? device scale
+device scale => (1.0 2.0)
+? device window
+device window => ((0.0 0.0) (0.0 0.0))
+? media
+media => ("ISO_full_bleed_B5_(250.00_x_176.00_MM)" "ISO_full_bleed_B5_(176.00_x_250.00_MM)" "ISO_full_bleed_B4_(353.00_x_250.00_MM)" "ISO_full_bleed_B4_(250.00_x_353.00_MM)" "ISO_full_bleed_B3_(500.00_x_353.00_MM)" "ISO_full_bleed_B3_(353.00_x_500.00_MM)" "ISO_full_bleed_B2_(707.00_x_500.00_MM)" "ISO_full_bleed_B2_(500.00_x_707.00_MM)" "ISO_full_bleed_B1_(1000.00_x_707.00_MM)" "ISO_full_bleed_B1_(707.00_x_1000.00_MM)" "ISO_full_bleed_B0_(1414.00_x_1000.00_MM)" "ISO_full_bleed_B0_(1000.00_x_1414.00_MM)" "ISO_full_bleed_A5_(210.00_x_148.00_MM)" "ISO_full_bleed_A5_(148.00_x_210.00_MM)" "ISO_full_bleed_2A0_(1189.00_x_1682.00_MM)" "ISO_full_bleed_4A0_(1682.00_x_2378.00_MM)" "ISO_full_bleed_A4_(297.00_x_210.00_MM)" "ISO_full_bleed_A4_(210.00_x_297.00_MM)" "ISO_full_bleed_A3_(420.00_x_297.00_MM)" "ISO_full_bleed_A3_(297.00_x_420.00_MM)" "ISO_full_bleed_A2_(594.00_x_420.00_MM)" "ISO_full_bleed_A2_(420.00_x_594.00_MM)" "ISO_full_bleed_A1_(841.00_x_594.00_MM)" "ISO_full_bleed_A1_(594.00_x_841.00_MM)" "ISO_full_bleed_A0_(841.00_x_1189.00_MM)" "ARCH_full_bleed_E1_(30.00_x_42.00_Inches)" "ARCH_full_bleed_E_(36.00_x_48.00_Inches)" "ARCH_full_bleed_D_(36.00_x_24.00_Inches)" "ARCH_full_bleed_D_(24.00_x_36.00_Inches)" "ARCH_full_bleed_C_(24.00_x_18.00_Inches)" "ARCH_full_bleed_C_(18.00_x_24.00_Inches)" "ARCH_full_bleed_B_(18.00_x_12.00_Inches)" "ARCH_full_bleed_B_(12.00_x_18.00_Inches)" "ARCH_full_bleed_A_(12.00_x_9.00_Inches)" "ARCH_full_bleed_A_(9.00_x_12.00_Inches)" "ANSI_full_bleed_F_(28.00_x_40.00_Inches)" "ANSI_full_bleed_E_(34.00_x_44.00_Inches)" "ANSI_full_bleed_D_(34.00_x_22.00_Inches)" "ANSI_full_bleed_D_(22.00_x_34.00_Inches)" "ANSI_full_bleed_C_(22.00_x_17.00_Inches)" "ANSI_full_bleed_C_(17.00_x_22.00_Inches)" "ANSI_full_bleed_B_(17.00_x_11.00_Inches)" "ANSI_full_bleed_B_(11.00_x_17.00_Inches)" "ANSI_full_bleed_A_(11.00_x_8.50_Inches)" "ANSI_full_bleed_A_(8.50_x_11.00_Inches)" "ISO_expand_A0_(841.00_x_1189.00_MM)" "ISO_A0_(841.00_x_1189.00_MM)" "ISO_expand_A1_(841.00_x_594.00_MM)" "ISO_expand_A1_(594.00_x_841.00_MM)" "ISO_A1_(841.00_x_594.00_MM)" "ISO_A1_(594.00_x_841.00_MM)" "ISO_expand_A2_(594.00_x_420.00_MM)" "ISO_expand_A2_(420.00_x_594.00_MM)" "ISO_A2_(594.00_x_420.00_MM)" "ISO_A2_(420.00_x_594.00_MM)" "ISO_expand_A3_(420.00_x_297.00_MM)" "ISO_expand_A3_(297.00_x_420.00_MM)" "ISO_A3_(420.00_x_297.00_MM)" "ISO_A3_(297.00_x_420.00_MM)" "ISO_expand_A4_(297.00_x_210.00_MM)" "ISO_expand_A4_(210.00_x_297.00_MM)" "ISO_A4_(297.00_x_210.00_MM)" "ISO_A4_(210.00_x_297.00_MM)" "ARCH_expand_E1_(30.00_x_42.00_Inches)" "ARCH_E1_(30.00_x_42.00_Inches)" "ARCH_expand_E_(36.00_x_48.00_Inches)" "ARCH_E_(36.00_x_48.00_Inches)" "ARCH_expand_D_(36.00_x_24.00_Inches)" "ARCH_expand_D_(24.00_x_36.00_Inches)" "ARCH_D_(36.00_x_24.00_Inches)" "ARCH_D_(24.00_x_36.00_Inches)" "ARCH_expand_C_(24.00_x_18.00_Inches)" "ARCH_expand_C_(18.00_x_24.00_Inches)" "ARCH_C_(24.00_x_18.00_Inches)" "ARCH_C_(18.00_x_24.00_Inches)" "ANSI_expand_E_(34.00_x_44.00_Inches)" "ANSI_E_(34.00_x_44.00_Inches)" "ANSI_expand_D_(34.00_x_22.00_Inches)" "ANSI_expand_D_(22.00_x_34.00_Inches)" "ANSI_D_(34.00_x_22.00_Inches)" "ANSI_D_(22.00_x_34.00_Inches)" "ANSI_expand_C_(22.00_x_17.00_Inches)" "ANSI_expand_C_(17.00_x_22.00_Inches)" "ANSI_C_(22.00_x_17.00_Inches)" "ANSI_C_(17.00_x_22.00_Inches)" "ANSI_expand_B_(17.00_x_11.00_Inches)" "ANSI_expand_B_(11.00_x_17.00_Inches)" "ANSI_B_(17.00_x_11.00_Inches)" "ANSI_B_(11.00_x_17.00_Inches)" "ANSI_expand_A_(11.00_x_8.50_Inches)" "ANSI_expand_A_(8.50_x_11.00_Inches)" "ANSI_A_(11.00_x_8.50_Inches)" "ANSI_A_(8.50_x_11.00_Inches)")
+? a paper
+a paper => "ISO_full_bleed_A3_(420.00_x_297.00_MM)"
+? local name
+local name => "ISO full bleed A3 (420.00 x 297.00 mm)"
+? unknown media
+unknown media => ERROR Erreur Automation Entrée incorrecte
+? put media
+put media => nil
+? media props
+media props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_full_bleed_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 0) ("PlotType" 1) ("StandardScale" 17) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? media size
+media size => (420.0 297.0)
+? media margins
+media margins => ((0.0 0.0) (0.0 0.0))
+? media scale
+media scale => (1.0 2.0)
+? media window
+media window => ((0.0 0.0) (0.0 0.0))
+? units mm
+units mm => nil
+? rotation 1
+rotation 1 => nil
+? units, rotation props
+units, rotation props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_full_bleed_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 1) ("StandardScale" 17) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? units, rotation size
+units, rotation size => (420.0 297.0)
+? units, rotation margins
+units, rotation margins => ((0.0 0.0) (0.0 0.0))
+? units, rotation scale
+units, rotation scale => (1.0 2.0)
+? units, rotation window
+units, rotation window => ((0.0 0.0) (0.0 0.0))
+? type window before its corners
+type window before its corners => ERROR Erreur Automation Entrée incorrecte
+? window
+window => nil
+? type window
+type window => nil
+? type layout in the model
+type layout in the model => ERROR Erreur Automation Entrée incorrecte
+? type view without one
+type view without one => ERROR Erreur Automation Entrée incorrecte
+? type 9
+type 9 => ERROR Erreur Automation Entrée incorrecte
+? window props
+window props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_full_bleed_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 4) ("StandardScale" 17) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? window size
+window size => (420.0 297.0)
+? window margins
+window margins => ((0.0 0.0) (0.0 0.0))
+? window scale
+window scale => (1.0 2.0)
+? window window
+window window => ((1.0 2.0) (41.0 32.0))
+? scale 1:2
+scale 1:2 => nil
+? standard scale props
+standard scale props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_full_bleed_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 4) ("StandardScale" 17) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? standard scale size
+standard scale size => (420.0 297.0)
+? standard scale margins
+standard scale margins => ((0.0 0.0) (0.0 0.0))
+? standard scale scale
+standard scale scale => (1.0 2.0)
+? standard scale window
+standard scale window => ((1.0 2.0) (41.0 32.0))
+? custom scale
+custom scale => nil
+? custom scale props
+custom scale props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_full_bleed_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 4) ("StandardScale" 17) ("UseStandardScale" :vlax-false) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? custom scale size
+custom scale size => (420.0 297.0)
+? custom scale margins
+custom scale margins => ((0.0 0.0) (0.0 0.0))
+? custom scale scale
+custom scale scale => (3.0 7.0)
+? custom scale window
+custom scale window => ((1.0 2.0) (41.0 32.0))
+? custom scale 0
+custom scale 0 => ERROR Erreur Automation Entrée incorrecte
+? use standard
+use standard => nil
+? use standard props
+use standard props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_full_bleed_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 4) ("StandardScale" 17) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (-1074.13 -371.788)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? use standard size
+use standard size => (420.0 297.0)
+? use standard margins
+use standard margins => ((0.0 0.0) (0.0 0.0))
+? use standard scale
+use standard scale => (1.0 2.0)
+? use standard window
+use standard window => ((1.0 2.0) (41.0 32.0))
+? fit
+fit => nil
+? center
+center => nil
+? origin
+origin => nil
+? fit, center, origin props
+fit, center, origin props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_full_bleed_A3_(420.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 4) ("StandardScale" 0) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (5.0 6.0)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? fit, center, origin size
+fit, center, origin size => (420.0 297.0)
+? fit, center, origin margins
+fit, center, origin margins => ((0.0 0.0) (0.0 0.0))
+? fit, center, origin scale
+fit, center, origin scale => (1.0 0.13468)
+? fit, center, origin window
+fit, center, origin window => ((1.0 2.0) (41.0 32.0))
+? sheet monochrome
+sheet monochrome => nil
+? sheet unknown
+sheet unknown => ERROR Erreur Automation Entrée incorrecte
+? sheet none
+sheet none => ""
+? paper layout center
+paper layout center => ERROR Erreur Automation Entrée incorrecte
+? paper layout limits
+paper layout limits => ERROR Erreur Automation Entrée incorrecte
+? paper layout props
+paper layout props => (("ConfigName" "DWG To PDF.pc3") ("CanonicalMediaName" "ISO_A4_(210.00_x_297.00_MM)") ("PaperUnits" 1) ("PlotRotation" 1) ("PlotType" 5) ("StandardScale" 16) ("UseStandardScale" :vlax-true) ("CenterPlot" :vlax-false) ("PlotOrigin" (0.0 0.0)) ("StyleSheet" "") ("PlotWithLineweights" :vlax-true) ("PlotWithPlotStyles" :vlax-true) ("ScaleLineweights" :vlax-false) ("PlotHidden" :vlax-false) ("PlotViewportBorders" :vlax-false) ("PlotViewportsFirst" :vlax-true) ("ShowPlotStyles" :vlax-false) ("ViewToPlot" ""))
+? paper layout size
+paper layout size => (210.0 297.0)
+? paper layout margins
+paper layout margins => ((5.0 17.0) (5.0 17.0))
+? paper layout scale
+paper layout scale => (1.0 1.0)
+? paper layout window
+paper layout window => ((0.0 0.0) (0.0 0.0))
+? plot object
+plot object => (T T T T T T T T)
+? copies
+copies => (1 nil 2 nil)
+? copies 0
+copies 0 => ERROR Erreur Automation. Aucune description n'a été entrée.
+? quiet
+quiet => (:vlax-false nil :vlax-true nil)
+? layouts to plot
+layouts to plot => nil
+? layouts to plot, unknown
+layouts to plot, unknown => nil
+? refresh
+refresh => nil
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

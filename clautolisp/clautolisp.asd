@@ -335,6 +335,7 @@
    (:file "cador/source/command-text-cloud")
    (:file "cador/source/plot-page")
    (:file "cador/source/command-plot")
+   (:file "cador/source/plot-activex")
    (:file "cador/source/command-spacing-similar")
    (:file "cador/source/command-names-scales")
    (:file "cador/source/command-script")

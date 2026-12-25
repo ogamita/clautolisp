@@ -473,8 +473,9 @@ always here."
   "True for a property every entity and table object has here."
   (or (and (member name '("Document" "Database" "Application") :test #'string-equal)
            (or (cador-com-object-backing-ename object) (%object-table-kind object)
-               (%object-block-name object))
+               (%object-block-name object) (equal "AutoCAD.Layout" (cador-com-object-progid object)))
            t)
+      (and (equal "AutoCAD.Plot" (cador-com-object-progid object)) (string-equal name "Application"))
       (and (string-equal name "OwnerID") (cador-com-object-backing-ename object) t)
       (and (member name '("ObjectID" "HasExtensionDictionary") :test #'string-equal)
            (or (cador-com-object-backing-ename object) (%object-table-kind object)

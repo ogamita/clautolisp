@@ -1276,7 +1276,7 @@ and ActiveX read back the same value. Returns VALUE."
     "AltToleranceSuppressZeroFeet" "AltToleranceSuppressZeroInches"
     "AltUnits" "DimLine1Suppress" "DimLine2Suppress" "ExtLine1Suppress" "ExtLine2Suppress"
     "ExtLineFixedLenSuppress" "ForceLineInside" "TextFill" "TextInside" "TextInsideAlign"
-    "TextOutsideAlign" "MClose" "NClose" "Used" "ViewportDefault" "CenterPlot" "PlotHidden"
+    "TextOutsideAlign" "MClose" "NClose" "Used" "ViewportDefault" "CenterPlot" "PlotHidden" "PlotWithLineweights" "QuietErrorMode" "BatchPlotProgress"
     "PlotViewportBorders" "PlotViewportsFirst" "PlotWithPlotStyles" "ScaleLineweights"
     "ShowPlotStyles" "UseStandardScale" "Constant" "Invisible" "Verify" "Preset"
     "LockPosition" "MTextAttribute" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency"
@@ -2240,9 +2240,15 @@ document. Repeated calls return the same application object."
 round-trips and vlax-curve-* can recover the entity."
   (let* ((handle (ename->handle ename 'vlax-ename->vla-object host))
          (cached-id (gethash handle (cador-entity-vla-map host)))
-         (cached (and cached-id (cador-find-com-object host cached-id))))
-    (if (and cached (not (cador-com-object-released-p cached)))
-        (com-object->vla cached)
+         (cached (and cached-id (cador-find-com-object host cached-id)))
+         (entity (safe-find-entity (cador-active-drawing host) handle))
+         (layout (and entity (equal "LAYOUT" (%entity-type entity))
+                      (find entity (funcall '%layouts host) :key 'layout-entity))))
+    (cond
+      (layout (com-object->vla (%layout-object host (funcall 'layout-name layout))))
+      ((and cached (not (cador-com-object-released-p cached)))
+       (com-object->vla cached))
+      (t
         (let ((obj (%register-cador-com-object
                     host (make-cador-com-object :progid "AutoCAD.Entity"
                                                :backing-ename handle)))
@@ -2251,11 +2257,13 @@ round-trips and vlax-curve-* can recover the entity."
                 (cador-com-object-collection-p obj) (consp kind))
           (setf (gethash handle (cador-entity-vla-map host))
                 (cador-com-object-id obj))
-          (com-object->vla obj)))))
+          (com-object->vla obj))))))
 
 (defmethod host-vlax-vla-object->ename ((host cador) vla)
   (let* ((obj (resolve-vla-object host vla 'vlax-vla-object->ename))
-         (handle (cador-com-object-backing-ename obj)))
+         (handle (or (cador-com-object-backing-ename obj)
+                     (and (equal "AutoCAD.Layout" (cador-com-object-progid obj))
+                          (entity-handle-id (%layout-entity host (%table-object-name obj)))))))
     (if handle
         (handle->ename host handle)
         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error

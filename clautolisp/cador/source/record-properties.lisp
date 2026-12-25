@@ -30,7 +30,8 @@ NAME and, in PUT, VALUE are bound."
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :com-read-only-property "VLA-OBJECT property ~A is read-only." name))
   (funcall (second row) host object (%table-object-name object) value)
-  (clautolisp.drawing:note-drawing-modified (cador-active-drawing host))
+  (unless (equal "AutoCAD.Plot" (cador-com-object-progid object))
+    (clautolisp.drawing:note-drawing-modified (cador-active-drawing host)))
   nil)
 
 (defparameter *read-only-table-properties*
@@ -205,50 +206,6 @@ NAME and, in PUT, VALUE are bound."
                        (%named-object-handle host "ACAD_LAYOUT" record))))
     (or (and handle (safe-find-entity (cador-active-drawing host) handle))
         (%automation-error "Automation Error. The layout ~A has no plot settings here" record))))
-
-(defun %plot-group (host record code)
-  "The group CODE of the plot settings, the first part of a LAYOUT."
-  (%group (entity-handle-data (%layout-entity host record)) code))
-
-(defun %put-plot-group (host record code value)
-  (let ((entity (%layout-entity host record)))
-    (setf (entity-handle-data entity)
-          (substitute-if (cons code value) (lambda (pair) (eql code (car pair)))
-                         (entity-handle-data entity) :count 1))))
-
-(define-table-property "ConfigName" "AutoCAD.Layout"
-  :get (let ((device (or (%plot-group host record 2) "none_device")))
-         (%al-string (if (string-equal device "none_device") "None" device)))
-  :put (let ((device (%string-value value name)))
-         (%put-plot-group host record 2 (if (string-equal device "None") "none_device" device))))
-
-(macrolet
-    ((strings (&rest rows)
-       `(progn ,@(loop for (name code) in rows
-                       collect `(define-table-property ,name "AutoCAD.Layout"
-                                  :get (%al-string (or (%plot-group host record ,code) ""))
-                                  :put (%put-plot-group host record ,code
-                                                        (%string-value value name))))))
-     (numbers (&rest rows)
-       `(progn ,@(loop for (name code most) in rows
-                       collect `(define-table-property ,name "AutoCAD.Layout"
-                                  :get (or (%plot-group host record ,code) 0)
-                                  :put (%put-plot-group host record ,code
-                                                        (%integer-value value name 0 ,most))))))
-     (flags (&rest rows)
-       `(progn ,@(loop for (name bit) in rows
-                       collect `(define-table-property ,name "AutoCAD.Layout"
-                                  :get (logtest ,bit (or (%plot-group host record 70) 0))
-                                  :put (let ((flags (or (%plot-group host record 70) 0)))
-                                         (%put-plot-group host record 70
-                                                          (if value
-                                                              (logior flags ,bit)
-                                                              (logandc2 flags ,bit)))))))))
-  (strings ("CanonicalMediaName" 4) ("StyleSheet" 7))
-  (numbers ("PaperUnits" 72 2) ("PlotRotation" 73 3) ("PlotType" 74 5) ("StandardScale" 75 32))
-  (flags ("PlotViewportBorders" 1) ("ShowPlotStyles" 2) ("CenterPlot" 4) ("PlotHidden" 8)
-         ("UseStandardScale" 16) ("PlotWithPlotStyles" 32) ("ScaleLineweights" 64)
-         ("PlotViewportsFirst" 512)))
 
 ;;; --- Materials --------------------------------------------------------------------------------------
 
