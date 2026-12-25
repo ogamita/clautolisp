@@ -647,7 +647,7 @@ an object a dictionary owns."
   (and (consp pair) (%group-code-integer (car pair))))
 
 (defparameter *entget-types-as-stored*
-  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
+  '("HATCH" "LEADER" "MULTILEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
     "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME" "MESH" "HELIX" "3DSOLID" "REGION" "BODY" "SURFACE"
     "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
   "Types without an entity family listed with the common groups first, then as they are
@@ -2242,7 +2242,7 @@ writes nothing, :UNKNOWN when that was not measured (nothing is written).")
     (if family
         (and (clautolisp.drawing:entity-family-graphical-p family)
              (not (clautolisp.drawing:entity-family-subentity-p family)))
-        (and (member type '("DIMENSION" "LEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION"
+        (and (member type '("DIMENSION" "LEADER" "MULTILEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION"
                             "LARGE_RADIAL_DIMENSION" "WIPEOUT" "IMAGE" "MPOLYGON" "VIEWPORT" "LIGHT"
                             "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX" "MESH" "3DSOLID" "REGION"
                             "BODY" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE"
@@ -3269,6 +3269,8 @@ XData cell if any (see above)."
               (if (eq :hatch (entity-handle-kind old))
                   (or (%entmodded-hatch host old pure) (return-from host-entmod nil))
                   (%entmod-merged-groups old (%normalise-mtext-direction host pure old))))
+        (when (equalp "MULTILEADER" (%data-type-string pure))
+          (setf pure (funcall '%with-landing-at-text pure)))
         (when (equalp "DIMENSION" (%data-type-string pure))
           (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
         (unless (%object-data-p pure) (%ensure-entity-layer host pure))))

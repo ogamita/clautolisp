@@ -174,7 +174,8 @@ layer and property groups."
   (multiple-value-bind (entities rest) (%command-selection host tokens)
     (dolist (e entities)
       (case (entity-handle-kind e)
-        (:lwpolyline (%explode-lwpolyline host e))))
+        (:lwpolyline (%explode-lwpolyline host e))
+        (:multileader (funcall '%explode-multileader host e))))
     rest))
 
 ;;; --- STRETCH: crossing window(s), RETURN, base point, second point ----

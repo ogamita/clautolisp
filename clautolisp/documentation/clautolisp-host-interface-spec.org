@@ -500,8 +500,8 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.126) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 200 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+*As built* (clautolisp 2.6.140) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 201 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -ARRAY, -ATTDEF, -BLOCK, -BOUNDARY, -COLOR, -DIMSTYLE, -GROUP, -HATCH, -HATCHEDIT, -IMAGE, -IMAGEADJUST,
 -IMAGEATTACH, -INSERT, -LAYDEL, -LAYER, -LAYMRG, -LAYOUT, -LINETYPE, -MTEXT, -OSNAP, -OVERKILL, -PAN,
 -PURGE, -RENAME, -STYLE, -TEXT, -UNITS, -VIEW, -VPOINT, -VPORTS, -WBLOCK, -XREF, 3DARRAY, 3DFACE, 3DMESH,
@@ -513,7 +513,7 @@ DIVIDE, DONUT, DRAWORDER, DTEXT, ELEV, ELLIPSE, ERASE, EXPLODE, EXTEND, FILL, FI
 GRID, GROUP, HATCH, HATCHEDIT, HATCHGENERATEBOUNDARY, HATCHTOBACK, HELIX, ID, IMAGECLIP, INSERT, JOIN,
 JUSTIFYTEXT, LAYCUR, LAYER, LAYERP, LAYFRZ, LAYISO, LAYLCK, LAYMCH, LAYMCUR, LAYOFF, LAYON, LAYOUT, LAYTHW,
 LAYULK, LAYUNISO, LAYVPI, LEADER, LENGTHEN, LIMITS, LINE, LINETYPE, MATCHPROP, MEASURE, MENULOAD, MIRROR,
-MLINE, MOVE, MSPACE, MTEXT, MVIEW, NEW, OFFSET, OOPS, OPEN, ORTHO, OSNAP, OVERKILL, PEDIT, PLAN, PLINE,
+MLEADER, MLINE, MOVE, MSPACE, MTEXT, MVIEW, NEW, OFFSET, OOPS, OPEN, ORTHO, OSNAP, OVERKILL, PEDIT, PLAN, PLINE,
 POINT, POLYGON, PSPACE, PURGE, QDIM, QLEADER, QSAVE, QTEXT, RAY, RECTANG, REDO, REDRAW, REDRAWALL, REGEN,
 REGENALL, REGENAUTO, RENAME, REVERSE, ROTATE, ROTATE3D, SAVE, SAVEAS, SCALE, SCALETEXT, SELECT, SETBYLAYER,
 SETVAR, SNAP, SOLID, SPLINE, SPLINEDIT, STRETCH, STYLE, TEXT, TEXTSCR, TEXTTOFRONT, TRACE, TRANSPARENCY,

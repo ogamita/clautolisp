@@ -1,5 +1,5 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: Annotation scales: multileaders, AutoCAD
+#+TITLE: Annotation scales: annotative styles, AutoCAD
 #+STATUS: DEFERRED
 #+PRIORITY: P4
 #+TYPE: parity
@@ -12,12 +12,11 @@ Done in 2.6.138 (BricsCAD V26, =probe-annotative-objects-2.lsp=, =-3.lsp= and =-
 dimensions, the first scale given while another one than 1:1 is current, attributes, ANNOAUTOSCALE, annotative text
 styles, dimension styles and blocks.
 
+Done in 2.6.140 (=probe-multileader-2.lsp=): multileaders.
+
 What is left:
 
-1. MULTILEADER: VL-ANNOTATIVE-SUPPORTED says T, -SET gives nil, not done. Its context,
-   =ACDB_MLEADEROBJECTCONTEXTDATA_CLASS=, is a copy of its =CONTEXT_DATA{= ... =}=, with the sizes (40 41 140 145, the
-   landing) times the scale and the places from the end of the landing; the answer of the third probe has one at 1:1 and
-   1:2. We also have no AddMLeader.
+1. A multileader of an annotative multileader style: not measured, it gets no scale.
 2. MTEXT of an annotative text style gets the current scale, as TEXT does: not measured. AddText, AddMText and LEADER
    with an annotative style: not measured, they give none.
 3. ANNOAUTOSCALE 1, 2 and 3: which layers are left out is from the documentation.
