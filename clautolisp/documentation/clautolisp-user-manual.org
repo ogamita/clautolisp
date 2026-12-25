@@ -1758,12 +1758,22 @@ provides that surface through the host backend:
   ~SetAlignment~... (1 data, 2 title, 4 header, or their sum). A row grows with its texts. While ~RegenerateTableSuppressed~ is true
   nothing is drawn again: a large table is filled faster. Not there: blocks, fields and formats in cells, breaks and cell
   styles, and the command ~TABLE~.
+- *Plotting.* The command ~-PLOT~ writes a layout, or the model, in a PDF file, with the questions of AutoCAD:
+  #+BEGIN_SRC lisp
+  (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N"
+           "_E" "_F" "_C" "_Y" "." "_Y" "_A" "/tmp/plan.pdf" "_N" "_Y")
+  #+END_SRC
+  (detailed, layout, plotter, paper, millimetres, landscape, not upside down, extents, to fit, centred, plot styles, no table, line
+  weights, as displayed, file, keep the settings, go on). For a paper layout the questions after the line weights are: scale them, paper
+  space first, hide its objects. Answers from the settings of the layout: ~(command "_.-PLOT" "_N" "Layout1" "" "DWG To PDF.pc3"
+  file "_N" "_Y")~. The plotter is ~"Print As PDF.pc3"~ under the BricsCAD dialects. ~"monochrome.ctb"~ and ~"grayscale.ctb"~ are
+  known; other tables change nothing. The texts are in Helvetica, images show their frame only.
 - *Materials.* ~vla-get-materials~ has ~Add~, ~Item~ and ~Count~; ~ActiveMaterial~ is ~CMATERIAL~, the
   material of the new entities made through ActiveX.
 - *Layers, linetypes, blocks and layouts.* A layer has ~Description~, ~Lineweight~, ~Material~,
   ~Used~ and ~ViewportDefault~; a linetype ~Description~; a block ~Origin~, ~Units~, ~BlockScaling~,
   ~Explodable~ and ~Comments~; a layout its plot settings (~CanonicalMediaName~, ~PlotRotation~,
-  ~CenterPlot~, ~StyleSheet~...), which are kept but do not plot.
+  ~CenterPlot~, ~StyleSheet~...), which ~-PLOT~ uses.
 - Not there: solids, regions, plot configurations and menus.
   ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
   and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.

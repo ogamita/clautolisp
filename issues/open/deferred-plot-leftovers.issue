@@ -1,0 +1,35 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-plot-leftovers -- what -PLOT still leaves out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+-PLOT writes PDF files since 2.6.181 (=clautolisp/cador/source/command-plot.lisp= and =plot-page.lisp=), as measured in the core
+console of AutoCAD 2022 (=probes/sunset/plot-command-1.scr= to =-5.scr=). BricsCAD V25 and V27 were only asked for their questions
+(=probe-plot-prompts.lsp=, always with No to the last one).
+
+** Differences that were measured and are not followed
+- The texts are in Helvetica; AutoCAD draws those of an SHX font with lines, which are wider, so that an MTEXT may be wrapped
+  elsewhere.
+- AutoCAD takes only plot style tables that are installed; ours takes any name ending in .ctb or .stb. Only monochrome and
+  grayscale have an effect.
+- BricsCAD refuses the canonical name of a paper (with underscores); ours takes it under every dialect.
+- AutoCAD gives a layout that is shown for the first time the paper of its default plotter, Letter in the core console here; ours leaves
+  the groups at 0 under its dialects.
+
+** Not measured
+- The files of BricsCAD: its margins, its first paper, how it turns the page, its dashes.
+- The paper that AutoCAD proposes in a metric drawing (taken as in an imperial one: that of the plotter).
+- Center for the area Layout on BricsCAD (accepted here; AutoCAD refuses it).
+- Curved polylines with a linetype; dots only; a linetype that begins with a gap; the line through a text (%%k).
+
+** Not there
+- PLOT, PAGESETUP, EXPORTPDF, PUBLISH, and the methods PlotToFile and PlotToDevice of ActiveX; other plotters than those of PDF files.
+- What the files of plot styles say; screening; transparency; the pictures of images (only their frame); hatches with gradients (one
+  colour); shapes and texts in linetypes; the clip of an insert (XCLIP); hidden lines and shades.
+- Several pages, layers and links in the PDF file.
+
+The scripts can be run on pfenny in the core console. In the programs with windows the last question must have No: they might
+open the file.

@@ -1,0 +1,24 @@
+case qa
+qa left nil active 0 files ("qa.pdf")
+case qb
+qb left nil active 0 files ("qa.pdf" "qb.pdf")
+case qc
+qc left nil active 0 files ("qa.pdf" "qb.pdf" "qc.pdf")
+case qd
+qd left nil active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf")
+case qe
+qe left nil active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf" "qe.pdf")
+case qf
+qf left nil active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf" "qe.pdf" "qf.pdf")
+layout Model ((1 . "") (2 . "DWG To PDF.pc3") (4 . "ISO_A4_(210.00_x_297.00_MM)") (40 . 5.0) (41 . 17.0) (42 . 5.0) (43 . 17.0) (44 . 210.0) (45 . 297.0) (46 . 20.0) (47 . 10.0) (48 . 0.0) (49 . 0.0) (140 . 40.0) (141 . 30.0) (142 . 1.0) (143 . 2.0) (70 . 11920) (72 . 1) (73 . 1) (74 . 4) (7 . "") (75 . 17) (147 . 0.5) (76 . 0) (77 . 2) (78 . 300) (148 . 0.0) (149 . 0.0) (1 . "Model") (70 . 1) (76 . 0))
+case qf2
+qf2 left ("_N" "_Y") active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf" "qe.pdf" "qf.pdf")
+layout Model ((1 . "") (2 . "DWG To PDF.pc3") (4 . "ISO_A4_(210.00_x_297.00_MM)") (40 . 5.0) (41 . 17.0) (42 . 5.0) (43 . 17.0) (44 . 210.0) (45 . 297.0) (46 . 20.0) (47 . 10.0) (48 . 0.0) (49 . 0.0) (140 . 40.0) (141 . 30.0) (142 . 1.0) (143 . 2.0) (70 . 11920) (72 . 1) (73 . 1) (74 . 4) (7 . "") (75 . 17) (147 . 0.5) (76 . 0) (77 . 2) (78 . 300) (148 . 0.0) (149 . 0.0) (1 . "Model") (70 . 1) (76 . 0))
+case qg
+qg left nil active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf" "qe.pdf" "qf.pdf" "qg.pdf")
+case qh
+qh left ("_M" "_P" "_N" "_W" "0,0" "40,30" "_F" "_C" "_Y" "." "_Y" "_A" "C:/msys64/home/USER/clal-cp-plt2/qh.pdf" "_N" "_Y") active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf" "qe.pdf" "qf.pdf" "qg.pdf")
+case qi
+qi left nil active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf" "qe.pdf" "qf.pdf" "qg.pdf" "qi.pdf")
+case qj
+qj left ("" "" "" "_E" "_F" "_C" "_Y" "." "_Y" "_A" "C:/msys64/home/USER/clal-cp-plt2/qj" "_N" "_Y") active 0 files ("qa.pdf" "qb.pdf" "qc.pdf" "qd.pdf" "qe.pdf" "qf.pdf" "qg.pdf" "qi.pdf")

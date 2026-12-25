@@ -1,0 +1,12 @@
+case sa
+sa left ("_Y" "." "_Y" "_N" "_N" "_N" "C:/msys64/home/USER/clal-cp-plu/sa.pdf" "_N" "_Y") active 0 files nil
+case sb
+sb left nil active 0 files ("sb.pdf")
+case sc
+sc left nil active 0 files ("sb.pdf" "sc.pdf")
+case sd
+sd left nil active 0 files ("sb.pdf" "sc.pdf" "sd.pdf")
+case se
+se left nil active 0 files ("sb.pdf" "sc.pdf" "sd.pdf" "se.pdf")
+case sf
+sf left nil active 0 files ("sb.pdf" "sc.pdf" "sd.pdf" "se.pdf" "sf.pdf")

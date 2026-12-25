@@ -21,6 +21,7 @@
                                          :state (clautolisp.drawing:copy-drawing drawing)))))
            (go-back ()
              ;; this uses the state up
+             (%match-block-names host (local-undo-state kept))
              (clautolisp.drawing:restore-drawing drawing (local-undo-state kept)
                                                  :header-variable-p #'drawing-saved-sysvar-p)))
       (ecase operation

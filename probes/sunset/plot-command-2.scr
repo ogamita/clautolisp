@@ -1,0 +1,162 @@
+;;;; plot-command-2.scr -- -PLOT to a PDF file, in the core console of AutoCAD 2022. (2026-12-25)
+;;;; Every part below was run by itself, in a drawing of its own; okw-result-file is the file of the results.
+
+;;; --- qa ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qa" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (297.00 x 210.00 MM)" "_M" "_P" "_N" "_W" "0,0" "40,30" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "qa.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qb ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qb" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (297.00 x 210.00 MM)" "_M" "_L" "_Y" "_W" "0,0" "40,30" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "qb.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qc ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qc" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_Y" "_W" "0,0" "40,30" "_F" "_C" "_Y" "." "_N" "_A" (strcat pd "qc.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qd ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qd" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO full bleed A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_W" "0,0" "40,30" "_F" "_C" "_Y" "monochrome.ctb" "_Y" "_A" (strcat pd "qd.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qe ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qe" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO expand A4 (210.00 x 297.00 MM)" "_M" "_P" "_N" "_W" "0,0" "40,30" "_F" "0,0" "_Y" "." "_Y" "_A" (strcat pd "qe.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qf ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qf" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_W" "0,0" "40,30" "1=2" "10,20" "_Y" "." "_Y" "_A" (strcat pd "qf.pdf") "_Y" "_Y")) (lay "Model") (tr "qf2" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "" "" "" "" "" "" "" "" "" "" "" (strcat pd "qf2.pdf") "_N" "_Y")) (lay "Model")  (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qg ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qg" (list "_.-PLOT" "_Y" "Layout1" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N" "_E" "_F" "_C" "_Y" "." "_Y" "_N" "_N" "_N" (strcat pd "qg.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qh ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qh" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "ANSI A (8.50 x 11.00 Inches)" "_M" "_P" "_N" "_W" "0,0" "40,30" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "qh.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qi ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qi" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "" "_I" "" "_N" "_W" "0,0" "40,30" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "qi.pdf") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y
+
+;;; --- qj ---
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(setq pd (strcat (vl-filename-directory okw-result-file) "/"))
+(defun say (s / f) (princ (strcat "\n@@@ " s "\n")) (setq f (open okw-result-file "a")) (write-line s f) (close f))
+(defun tr (n l / k) (say (strcat "case " n)) (command (car l)) (setq l (cdr l)) (while (and l (/= 0 (logand 3 (getvar "CMDACTIVE")))) (princ (strcat "\n@@@ give " (car l) "\n")) (command (car l)) (setq l (cdr l))) (say (strcat n " left " (vl-prin1-to-string l) " active " (itoa (logand 3 (getvar "CMDACTIVE"))) " files " (vl-prin1-to-string (vl-directory-files pd "*.pdf" 1)))) (command) (princ))
+(defun lay (n / d) (say (strcat "layout " n " " (vl-prin1-to-string (vl-remove-if-not (function (lambda (g) (member (car g) (quote (1 2 4 6 7 40 41 42 43 44 45 46 47 48 49 140 141 142 143 70 72 73 74 75 76 77 78 147 148 149))))) (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_LAYOUT"))) n))))))
+(entmake (list (quote (0 . "TEXT")) (list 10 5.0 5.0 0.0) (cons 40 2.0) (cons 1 "Abc")))
+(setq e1 (entmakex (list (quote (0 . "LWPOLYLINE")) (quote (100 . "AcDbEntity")) (quote (62 . 1)) (quote (370 . 50)) (quote (100 . "AcDbPolyline")) (quote (90 . 2)) (quote (70 . 0)) (list 10 0.0 0.0) (list 10 40.0 30.0))))
+(entmake (list (quote (0 . "CIRCLE")) (cons 62 3) (list 10 20.0 15.0 0.0) (cons 40 5.0)))
+(entmake (list (quote (0 . "LINE")) (cons 62 7) (cons 370 -3) (list 10 0.0 30.0 0.0) (list 11 40.0 30.0 0.0)))
+(progn (tr "qj" (list "_.-PLOT" "_Y" "" "DWG To PDF.pc3" "A4" "" "" "" "_E" "_F" "_C" "_Y" "." "_Y" "_A" (strcat pd "qj") "_N" "_Y")) (princ))
+(command)
+_.QUIT
+_Y

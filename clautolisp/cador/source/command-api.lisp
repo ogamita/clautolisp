@@ -236,6 +236,7 @@ entities that the command itself made, as they are now."
   (flet ((restored-p (name)
            (and (drawing-saved-sysvar-p name)
                 (not (member name (run-variables run) :test #'string-equal)))))
+    (funcall '%match-block-names host (run-base run))
     (clautolisp.drawing:restore-drawing (run-drawing run) (clautolisp.drawing:copy-drawing (run-base run))
                                         :header-variable-p #'restored-p)
     (dolist (change (run-changes run))

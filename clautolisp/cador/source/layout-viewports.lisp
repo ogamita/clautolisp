@@ -179,12 +179,34 @@ on BricsCAD, with 6 pixels of its window on AutoCAD."
       (%place-viewports (remove-if (lambda (entity) (logtest #x20000 (or (%entity-group-value entity 90) 0)))
                                    viewports)))))
 
+(defun %first-settings (host settings filled)
+  "SETTINGS, the groups of a layout, as the products write them when it is shown for the first time; FILLED: there is something in
+it. Measured by probes/sunset/probe-layout-first-shown.lsp, and in the core console of AutoCAD (plot-command-5.scr)."
+  (loop for (code value) in (cond ((null settings) '())
+                                  ((and (%bricscad-p) (%metric-drawing-p host) (zerop (%num (%group settings 44 0.0d0))))
+                                   ;; A4, lying
+                                   '((4 "ISO_A4_(210.00_x_297.00_MM)") (40 7.5d0) (41 20.0d0) (42 7.5d0) (43 20.0d0) (44 210.0d0)
+                                     (45 297.0d0) (73 1)))
+                                  ;; the extents, which fit
+                                  ((and filled (not (%bricscad-p)) (%group settings 74)) '((74 1) (75 0))))
+        do (setf settings (%put-group settings code value)))
+  settings)
+
+(defun %put-first-settings (host layout filled)
+  (let* ((entity (layout-entity layout)) (rest (and entity (%layout-groups entity))))
+    (when entity
+      (setf (entity-handle-data entity) (append (%first-settings host (ldiff (entity-handle-data entity) rest) filled) rest)))))
+
 (defun %show-layout (host)
   "The paper layout that gets current for the first time gets two viewports: that of the sheet, and one that shows
-the model on 80 % of what can be printed."
+the model on 80 % of what can be printed. AutoCAD makes only the first when something is in the layout."
   (%number-viewports host)
-  (let ((layout (%layout-of-block host "*Paper_Space")))
+  (let ((layout (%layout-of-block host "*Paper_Space")) (filled (funcall '%drawn-order host "*Paper_Space")))
     (when (and layout (null (%sheet-viewports host)))
+      (when filled
+        (%report-layout-divergence "CTAB" (format nil "~A, shown for the first time, with something in it" (layout-name layout))
+                                   "it gets no viewport of the model, and its plot shows the extents" "it gets one, like an empty one"))
+      (%put-first-settings host layout filled)
       (destructuring-bind (width height left bottom right top) (%page host layout)
         (let* ((centre (list (- (/ width 2) left) (- (/ height 2) bottom) 0.0d0))
                (shown (* *sheet-margin* height))
@@ -195,7 +217,8 @@ the model on 80 % of what can be printed."
             (multiple-value-bind (view-centre view-height) (%fitted-view host w h)
               (let ((sheet (add (%viewport-data "0" centre sheet-width shown 1 1 centre shown :sheet)))
                     (entity (layout-entity layout)))
-                (add (%new-viewport-layers host (%viewport-data "0" at w h 2 2 view-centre view-height :view)))
+                (when (or (%bricscad-p) (not filled))
+                  (add (%new-viewport-layers host (%viewport-data "0" at w h 2 2 view-centre view-height :view))))
                 (when entity
                   (flet ((put (code x y) (%put-layout-group entity code (list (%num x) (%num y) 0.0d0))))
                     (put 10 (- left) (- bottom))

@@ -202,7 +202,7 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
 - QUIT and EXIT, WCLOSE, NETLOAD, VSLIDE, CUIUNLOAD and MENUUNLOAD are done in 2.6.176, not measured: they would end the CAD or
   change its profile. That Yes of QUIT saves and that both answers end the program is known from
   [[file:../closed/alfe-cad-quit-saves-modified-drawing.issue][alfe-cad-quit-saves-modified-drawing]]. Not done: the slides (MSLIDE,
-  VSLIDE shows nothing), -PLOT and PLOT;
+  VSLIDE shows nothing), and PLOT; -PLOT is done in 2.6.181, see [[file:deferred-plot-leftovers.issue][deferred-plot-leftovers]];
 - LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
 - in a drawing without a name AutoCAD writes the path of a reference relative to its own directory; here it is kept, as on
   BricsCAD. The values 0 and 2 of REFPATHTYPE are as documented, not measured; nor is what SAVEAS elsewhere does;

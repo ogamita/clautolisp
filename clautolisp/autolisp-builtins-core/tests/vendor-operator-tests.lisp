@@ -2894,9 +2894,9 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
                   ("(do '(\"_N\" \"LX\")) (do '(\"_S\" \"LX\")) (setq r (list (getvar \"CTAB\") (getvar \"TILEMODE\") (tabs) (ln nil))) (command \"_.CIRCLE\" '(0.0 0.0) 1.0) (setq r (cons (in (entlast)) r) b (vla-get-block (vla-item (vla-get-layouts doc) \"LX\"))) (list r (setvar \"CTAB\" \"layout1\") (getvar \"CTAB\") (vla-get-name b) (vla-get-count b) (n410 \"LX\") (vla-get-name (vla-get-layout (vla-get-paperspace doc))) (progn (setvar \"TILEMODE\" 1) (getvar \"CTAB\")) (progn (setvar \"TILEMODE\" 0) (getvar \"CTAB\")) (err 'setvar '(\"CTAB\" \"NOPE\")))"
                    "(((1 \"LX\") \"LX\" 0 ((0 \"Model\" \"*Model_Space\") (1 \"Layout1\" \"*Paper_Space2\") (2 \"Layout2\" \"*Paper_Space0\") (3 \"LX\" \"*Paper_Space\")) (1 \"LX\")) \"layout1\" \"Layout1\" \"*Paper_Space2\" 4 4 \"Layout1\" \"Model\" \"Layout1\" ERROR)"
                    "(((1 \"LX\") \"LX\" 0 ((0 \"Model\" \"*Model_Space\") (1 \"LX\" \"*Paper_Space\") (2 \"Layout1\" \"*Paper_Space2\") (3 \"Layout2\" \"*Paper_Space0\")) (1 \"LX\")) \"layout1\" \"Layout1\" \"*Paper_Space2\" 4 4 \"Layout1\" \"Model\" \"Layout1\" ERROR)")
-                  ;; where ENTMAKE puts an entity
+                  ;; where ENTMAKE puts an entity; how many are in Layout1 then: probe-layout-first-shown.lsp
                   ("(do '(\"_N\" \"LX\")) (list (ln nil) (ln '((67 . 1))) (ln '((67 . 1) (410 . \"LX\"))) (ln '((410 . \"Model\"))) (ln '((67 . 1) (410 . \"NOPE\"))) (progn (setvar \"TILEMODE\" 0) (ln nil)) (ln '((410 . \"Model\"))) (n410 \"LX\") (n410 \"Layout1\") (sslength (ssget \"_X\" '((67 . 1)))))"
-                   "((0 \"Model\") (1 \"Layout1\") (1 \"LX\") (0 \"Model\") (1 \"Layout1\") (1 \"Layout1\") (0 \"Model\") 1 5 6)"
+                   "((0 \"Model\") (1 \"Layout1\") (1 \"LX\") (0 \"Model\") (1 \"Layout1\") (1 \"Layout1\") (0 \"Model\") 1 4 5)"
                    "((0 \"Model\") (1 \"Layout1\") (1 \"LX\") (0 \"Model\") (1 \"Layout1\") (1 \"Layout1\") (0 \"Model\") 1 5 6)")
                   ;; copied with its contents, renamed and deleted
                   ("(do '(\"_N\" \"LX\")) (setvar \"CTAB\" \"LX\") (ln nil) (do '(\"_C\" \"LX\" \"LC\")) (do '(\"_R\" \"LX\" \"LZ\")) (setq r (list (n410 \"LC\") (n410 \"LX\") (n410 \"LZ\") (getvar \"CTAB\"))) (do '(\"_D\" \"\")) (setq r (list r (tabs) (getvar \"CTAB\") (n410 \"LZ\"))) (do '(\"_R\" \"LC\" \"lc\")) (list r (layoutlist) (progn (command \"_.UNDO\" 2) (layoutlist)))"
@@ -6364,6 +6364,84 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (vla-settext tb 0 0 \"Title\") (setq l (entget te) n (entmakex (subst '(2 . \"*T99\") (assoc 2 l) l)))
   (setq a (list (= (bl te) (bl n)) (equal (parts (bl te)) (parts (bl n))) (equal (all 1 te) (all 1 n))))
   (command \"_.EXPLODE\" te \"\") (list a (entget te) (cdr (assoc 0 (entget (entlast)))) (cdr (assoc 1 (entget (cdr (assoc -2 (tblsearch \"BLOCK\" (bl n)))))))))")))))
+
+(test a-layout-is-plotted-in-a-pdf-file
+  ;; the pages and the dashes: AutoCAD 2022, probes/sunset/plot-command-1.scr and the following
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 270 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\" \"18.071 48.189 m\" \"577.205 48.189 l\" \"577.205 793.701 l\" \"18.071 793.701 l\" \"1 0 0 RG\" \"1.417 w\" \"18.071 793.701 m\" \"577.205 48.189 l\") (\"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 180 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\" \"496.063 694.488 m\" \"552.756 694.488 l\" \"552.756 737.008 l\" \"496.063 737.008 l\" \"0 0 0 RG\" \"0 w\" \"552.756 737.008 m\" \"496.063 694.488 l\") ((4 . \"ISO_A4_(210.00_x_297.00_MM)\") (44 . 210.0) (46 . 10.0) (47 . 20.0) (49 . 0.0) (140 . 40.0) (142 . 1.0) (143 . 2.0) (72 . 1) (73 . 2) (74 . 4) (75 . 17)))")
+                                          (:bricscad-v27 "((\"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 270 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\" \"18.071 48.189 m\" \"577.205 48.189 l\" \"577.205 793.701 l\" \"18.071 793.701 l\" \"1 0 0 RG\" \"1.417 w\" \"18.071 793.701 m\" \"577.205 48.189 l\") (\"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 180 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\" \"496.063 694.488 m\" \"552.756 694.488 l\" \"552.756 737.008 l\" \"496.063 737.008 l\" \"0 0 0 RG\" \"0 w\" \"552.756 737.008 m\" \"496.063 694.488 l\") ((4 . \"ISO_A4_(210.00_x_297.00_MM)\") (44 . 210.0) (46 . 10.0) (47 . 20.0) (49 . 0.0) (140 . 40.0) (142 . 1.0) (143 . 2.0) (72 . 1) (73 . 2) (74 . 4) (75 . 17)))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"FILLMODE\" 1) (setvar \"LTSCALE\" 1.0) (setq f (vl-filename-mktemp \"plt\" nil \".pdf\"))
+  (defun lines (p / h l r) (if (setq h (open f \"r\")) (progn (while (setq l (read-line h)) (if (wcmatch l p) (setq r (cons l r)))) (close h) (vl-file-delete f))) (reverse r))
+  (defun active () (/= 0 (logand 3 (getvar \"CMDACTIVE\"))))
+  (defun give (l) (command (car l)) (while (and (setq l (cdr l)) (active)) (command (car l))) (if (active) (command)) (length l))
+  (defun plot (l) (foreach d (list \"DWG To PDF.pc3\" \"Print As PDF.pc3\") (if (not (findfile f)) (give (subst d 'd l)))))
+  (defun sets (n / r) (foreach g (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_LAYOUT\"))) n) (if (member (car g) '(4 44 46 47 49 140 142 143 72 73 74 75)) (setq r (cons g r)))) (reverse r))
+  (defun vps (n / s) (if (setq s (ssget \"_X\" (list (cons 0 \"VIEWPORT\") (cons 410 n)))) (sslength s) 0))
+  (setq a4 \"ISO A4 (210.00 x 297.00 MM)\")
+  (entmake '((0 . \"LINE\") (100 . \"AcDbEntity\") (62 . 1) (370 . 50) (100 . \"AcDbLine\") (10 0.0 0.0 0.0) (11 40.0 30.0 0.0)))
+  (plot (list \"_.-PLOT\" \"_Y\" \"\" 'd a4 \"_M\" \"_L\" \"_N\" \"_W\" \"0,0\" \"40,30\" \"_F\" \"_C\" \"_Y\" \".\" \"_Y\" \"_A\" f \"_N\" \"_Y\")) (setq a (lines \"* [mlw],* RG,*MediaBox*\"))
+  (plot (list \"_.-PLOT\" \"_Y\" \"\" 'd a4 \"_M\" \"_P\" \"_Y\" \"_W\" \"0,0\" \"40,30\" \"1=2\" \"10,20\" \"_Y\" \"monochrome.ctb\" \"_N\" \"_A\" f \"_Y\" \"_Y\")) (list a (lines \"* [mlw],* RG,*MediaBox*\") (sets \"Model\")))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(nil nil 2 3 nil)")
+                                          (:bricscad-v27 "(NIL NIL 2 0 (\"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 270 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\"))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"FILLMODE\" 1) (setvar \"LTSCALE\" 1.0) (setq f (vl-filename-mktemp \"plt\" nil \".pdf\"))
+  (defun lines (p / h l r) (if (setq h (open f \"r\")) (progn (while (setq l (read-line h)) (if (wcmatch l p) (setq r (cons l r)))) (close h) (vl-file-delete f))) (reverse r))
+  (defun active () (/= 0 (logand 3 (getvar \"CMDACTIVE\"))))
+  (defun give (l) (command (car l)) (while (and (setq l (cdr l)) (active)) (command (car l))) (if (active) (command)) (length l))
+  (defun plot (l) (foreach d (list \"DWG To PDF.pc3\" \"Print As PDF.pc3\") (if (not (findfile f)) (give (subst d 'd l)))))
+  (defun sets (n / r) (foreach g (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_LAYOUT\"))) n) (if (member (car g) '(4 44 46 47 49 140 142 143 72 73 74 75)) (setq r (cons g r)))) (reverse r))
+  (defun vps (n / s) (if (setq s (ssget \"_X\" (list (cons 0 \"VIEWPORT\") (cons 410 n)))) (sslength s) 0))
+  (setq a4 \"ISO A4 (210.00 x 297.00 MM)\")
+  (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 40.0 30.0 0.0)))
+  (setq all (list \"_.-PLOT\" \"_Y\" \"\" 'd a4 \"_M\" \"_L\" \"_N\" \"_E\" \"_F\" \"_C\" \"_Y\" \".\" \"_Y\" \"_A\" f \"_N\"))
+  (plot all) (setq a (findfile f)) (plot (append all (list \"_N\"))) (setq b (findfile f)) (plot (append all (list \"\"))) (setq c (length (lines \"* m\")))
+  (list a b c (give (list \"_.-PLOT\" \"_Y\" \"Nowhere\" \"\" \"\" \"\")) (progn (plot (subst \"A4\" a4 (append all (list \"_Y\")))) (lines \"*MediaBox*\"))))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(2 2 1 1 1 \"Model\")")
+                                          (:bricscad-v27 "(2 2 2 2 5 \"Model\")")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"FILLMODE\" 1) (setvar \"LTSCALE\" 1.0) (setq f (vl-filename-mktemp \"plt\" nil \".pdf\"))
+  (defun lines (p / h l r) (if (setq h (open f \"r\")) (progn (while (setq l (read-line h)) (if (wcmatch l p) (setq r (cons l r)))) (close h) (vl-file-delete f))) (reverse r))
+  (defun active () (/= 0 (logand 3 (getvar \"CMDACTIVE\"))))
+  (defun give (l) (command (car l)) (while (and (setq l (cdr l)) (active)) (command (car l))) (if (active) (command)) (length l))
+  (defun plot (l) (foreach d (list \"DWG To PDF.pc3\" \"Print As PDF.pc3\") (if (not (findfile f)) (give (subst d 'd l)))))
+  (defun sets (n / r) (foreach g (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_LAYOUT\"))) n) (if (member (car g) '(4 44 46 47 49 140 142 143 72 73 74 75)) (setq r (cons g r)))) (reverse r))
+  (defun vps (n / s) (if (setq s (ssget \"_X\" (list (cons 0 \"VIEWPORT\") (cons 410 n)))) (sslength s) 0))
+  (setq a4 \"ISO A4 (210.00 x 297.00 MM)\")
+  (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 40.0 30.0 0.0)))
+  (entmake '((0 . \"LINE\") (100 . \"AcDbEntity\") (67 . 1) (410 . \"Layout2\") (100 . \"AcDbLine\") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))
+  (plot (list \"_.-PLOT\" \"_N\" \"Layout1\" \"\" 'd f \"_N\" \"_Y\")) (setq a (length (lines \"* W n\")) b (vps \"Layout1\"))
+  (plot (list \"_.-PLOT\" \"_N\" \"Layout2\" \"\" 'd f \"_N\" \"_Y\")) (list a b (length (lines \"* W n\")) (vps \"Layout2\") (cdr (assoc 74 (sets \"Layout2\"))) (getvar \"CTAB\")))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"[5.669 2.835 0 2.835] 1.417 d\") (\"[] 0 d\") (\"[7.795 2.835 0 2.835 7.795 1] 0 d\") (\"[5.566 2.783 0 2.783] 0 d\") (\"14.173 48.189 m\" \"581.102 48.189 l\" \"581.102 793.701 l\" \"14.173 793.701 l\" \"43.937 765.354 m\" \"43.937 738.425 l\" \"41.102 735.591 l\" \"41.102 765.354 l\" \"43.937 738.425 m\" \"70.866 738.425 l\" \"70.866 735.591 l\" \"41.102 735.591 l\") (\"0 -19.8 19.8 0 42.52 765.354 Tm\" \"(a\\\\(b\\\\)\\\\260) Tj\") (\"14.173 48.189 m\" \"581.102 48.189 l\" \"581.102 793.701 l\" \"14.173 793.701 l\" \"14.173 765.354 m\" \"42.52 765.354 l\" \"42.52 793.701 m\" \"14.173 793.701 l\") (\"14.173 48.189 m\" \"581.102 48.189 l\" \"581.102 793.701 l\" \"14.173 793.701 l\" \"0 0 1 rg\" \"14.173 793.701 m\" \"14.173 765.354 l\" \"42.52 765.354 l\" \"42.52 793.701 l\" \"f*\" \"xref\" \"0000000000 65535 f \" \"<< /Size 7 /Root 1 0 R /Info 6 0 R >>\" \"startxref\"))")
+                                          (:bricscad-v27 "((\"[5.669 2.835 0 2.835] 1.417 d\") (\"[] 0 d\") (\"[7.795 2.835 0 2.835 7.795 1] 0 d\") (\"[5.566 2.783 0 2.783] 0 d\") (\"14.173 48.189 m\" \"581.102 48.189 l\" \"581.102 793.701 l\" \"14.173 793.701 l\" \"43.937 765.354 m\" \"43.937 738.425 l\" \"41.102 735.591 l\" \"41.102 765.354 l\" \"43.937 738.425 m\" \"70.866 738.425 l\" \"70.866 735.591 l\" \"41.102 735.591 l\") (\"0 -19.8 19.8 0 42.52 765.354 Tm\" \"(a\\\\(b\\\\)\\\\260) Tj\") (\"14.173 48.189 m\" \"581.102 48.189 l\" \"581.102 793.701 l\" \"14.173 793.701 l\" \"14.173 765.354 m\" \"42.52 765.354 l\" \"42.52 793.701 m\" \"14.173 793.701 l\") (\"14.173 48.189 m\" \"581.102 48.189 l\" \"581.102 793.701 l\" \"14.173 793.701 l\" \"0 0 1 rg\" \"14.173 793.701 m\" \"14.173 765.354 l\" \"42.52 765.354 l\" \"42.52 793.701 l\" \"f*\" \"xref\" \"0000000000 65535 f \" \"<< /Size 7 /Root 1 0 R /Info 6 0 R >>\" \"startxref\"))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setvar \"OSMODE\" 0) (setvar \"FILLMODE\" 1) (setvar \"LTSCALE\" 1.0) (setq f (vl-filename-mktemp \"plt\" nil \".pdf\"))
+  (defun lines (p / h l r) (if (setq h (open f \"r\")) (progn (while (setq l (read-line h)) (if (wcmatch l p) (setq r (cons l r)))) (close h) (vl-file-delete f))) (reverse r))
+  (defun active () (/= 0 (logand 3 (getvar \"CMDACTIVE\"))))
+  (defun give (l) (command (car l)) (while (and (setq l (cdr l)) (active)) (command (car l))) (if (active) (command)) (length l))
+  (defun plot (l) (foreach d (list \"DWG To PDF.pc3\" \"Print As PDF.pc3\") (if (not (findfile f)) (give (subst d 'd l)))))
+  (defun sets (n / r) (foreach g (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_LAYOUT\"))) n) (if (member (car g) '(4 44 46 47 49 140 142 143 72 73 74 75)) (setq r (cons g r)))) (reverse r))
+  (defun vps (n / s) (if (setq s (ssget \"_X\" (list (cons 0 \"VIEWPORT\") (cons 410 n)))) (sslength s) 0))
+  (setq a4 \"ISO A4 (210.00 x 297.00 MM)\")
+  (setq pl (list \"_.-PLOT\" \"_Y\" \"\" 'd a4 \"_M\" \"_L\" \"_N\" \"_W\" \"0,0\" \"263,200\" \"1=1\" \"0,0\" \"_Y\" \".\" \"_Y\" \"_A\" f \"_N\" \"_Y\"))
+  (defun look (l p) (entmake l) (plot pl) (entdel (entlast)) (lines p))
+  (entmake '((0 . \"LTYPE\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLinetypeTableRecord\") (2 . \"DD\") (70 . 0) (3 . \"\") (72 . 65) (73 . 4) (40 . 4.0) (49 . 2.0) (74 . 0) (49 . -1.0) (74 . 0) (49 . 0.0) (74 . 0) (49 . -1.0) (74 . 0)))
+  (list (look '((0 . \"LINE\") (6 . \"DD\") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0)) \"* d\") (look '((0 . \"LINE\") (6 . \"DD\") (10 0.0 0.0 0.0) (11 3.9 0.0 0.0)) \"* d\") (look '((0 . \"LINE\") (6 . \"DD\") (10 0.0 0.0 0.0) (11 7.5 0.0 0.0)) \"* d\")
+    (look '((0 . \"CIRCLE\") (6 . \"DD\") (10 20.0 20.0 0.0) (40 . 5.0)) \"* d\")
+    (look '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 0) (43 . 1.0) (10 10.0 10.0) (10 20.0 10.0) (10 20.0 20.0)) \"* [ml]\")
+    (look '((0 . \"TEXT\") (10 10.0 10.0 0.0) (40 . 5.0) (1 . \"a(b)%%d\")) \"* T[mj]\")
+    (look '((0 . \"3DFACE\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (12 10.0 10.0 0.0) (13 0.0 10.0 0.0) (70 . 5)) \"* [ml]\")
+    (look '((0 . \"SOLID\") (62 . 5) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (12 0.0 10.0 0.0) (13 10.0 10.0 0.0)) \"* [ml],* rg,*f*\")))")))))
+
+(test an-undo-keeps-the-objects-in-their-layout
+  ;; the block names that the current layout exchanges; not measured
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"Layout2\" \"Layout2\") (\"Model\" \"Layout2\") \"Layout2\")")
+                                          (:bricscad-v27 "((\"Layout2\" \"Layout2\") (\"Model\" \"Layout2\") \"Layout2\")")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"CMDECHO\" 0) (setq e (entmakex '((0 . \"LINE\") (100 . \"AcDbEntity\") (67 . 1) (410 . \"Layout2\") (100 . \"AcDbLine\") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0))))
+  (defun la () (cdr (assoc 410 (entget e))))
+  (command \"_.-LAYOUT\" \"_S\" \"Layout2\") (setq a (list (getvar \"CTAB\") (la))) (command \"_.U\") (setq b (list (getvar \"CTAB\") (la)))
+  (command \"_.REDO\") (list a b (la)))")))))
+
+(test a-layout-with-something-in-it-is-shown-for-the-first-time
+  ;; probes/sunset/probe-layout-first-shown.lsp; AutoCAD: plot-command-5.scr
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(1 1 2 5)")
+                                          (:bricscad-v27 "(2 5 2 5)")))
+        do (is (equal expected (%activex-print dialect "(progn (entmake '((0 . \"LINE\") (100 . \"AcDbEntity\") (67 . 1) (410 . \"Layout1\") (100 . \"AcDbLine\") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))
+  (defun vps (n / s) (if (setq s (ssget \"_X\" (list (cons 0 \"VIEWPORT\") (cons 410 n)))) (sslength s) 0))
+  (defun area (n) (cdr (assoc 74 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_LAYOUT\"))) n))))
+  (setvar \"CTAB\" \"Layout1\") (setvar \"CTAB\" \"Layout2\") (list (vps \"Layout1\") (area \"Layout1\") (vps \"Layout2\") (area \"Layout2\")))")))))
 
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
