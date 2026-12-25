@@ -1653,7 +1653,8 @@ and the point. Each product's dialects do as it does; clautolisp and lax give th
 unknown linetype, a TEXT of an unknown style, an invalid layer name, a HATCH without 91,
 an XRECORD with the marker AcDbEntity, and some orders of the groups of an ATTDEF, which
 BricsCAD V25 / V27 accept; BricsCAD refuses an ARC whose centre and radius follow the
-marker AcDbArc. ENTMOD: AutoCAD refuses such a colour, a 40 for a LINE and an
+marker AcDbArc, and gives an entity made from the list of a member of groups the
+reactors of that list. ENTMOD: AutoCAD refuses such a colour, a 40 for a LINE and an
 LWPOLYLINE without the marker AcDbEntity; BricsCAD ignores the groups of the class
 (10, 11, 40, ...) that no subclass marker precedes, and AutoCAD every group of an
 LWPOLYLINE without the marker AcDbPolyline. Each product's dialects do as it does; the

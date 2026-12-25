@@ -2428,6 +2428,8 @@ and bricscad additionally warn."
                   (when (and (member operator-name '(entmake entmakex)) (%bricscad-p)
                              (equalp "IMAGE" (%data-type-string normalised)))
                     (funcall '%note-copied-image host entity))
+                  (when (and (member operator-name '(entmake entmakex)) (not (%object-data-p normalised)))
+                    (%note-given-groups host entity data))
                   (%signal-entity-appended entity)
                   (values entity ename))))))))
 
@@ -2881,7 +2883,34 @@ then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmake)
          (declare (ignore ename))
+         (when entity (%note-new-group host entity))
          (and entity (entity->al-view host entity)))))))
+
+(defun %note-given-groups (host entity data)
+  "ENTITY is made from DATA, that may list groups in its {ACAD_REACTORS: BricsCAD keeps them there, although the entity is
+in none of them, AutoCAD does not (probe-group-reactors.lsp)."
+  (let ((groups
+          (loop with inside = nil
+                for pair in data
+                until (%subclass-marker-p pair)
+                if (%reactor-group-start-p pair)
+                  do (setf inside (equalp "{ACAD_REACTORS" (al->pure-value (cdr pair))))
+                else if (%reactor-group-end-p pair)
+                  do (setf inside nil)
+                else if (and inside (consp pair) (group-code-equal-p (car pair) 330))
+                  append (let* ((handle (al->pure-value (cdr pair)))
+                                (group (and (stringp handle)
+                                            (safe-find-entity (cador-active-drawing host) handle))))
+                           (when (and group (eq :group (entity-handle-kind group))) (list handle))))))
+    (when groups
+      (funcall '%report-entity-group (%data-type-string (entity-handle-data entity)) "the groups of another entity as reactors"
+               "the new entity has no reactors" "it has them, without being in the groups")
+      (when (%bricscad-p) (funcall '%put-reactors entity groups)))))
+
+(defun %note-new-group (host entity)
+  "The entities of ENTITY, when it is a group, have it among their reactors."
+  (when (eq :group (entity-handle-kind entity))
+    (funcall '%note-group-members host (entity-handle-id entity) '() (funcall '%members-of-group (entity-handle-data entity)))))
 
 (defmethod host-entmakex :around ((host cador) data)
   "An entity refused inside a block definition loses the definition: ENDBLK is
@@ -2926,7 +2955,7 @@ then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
          (and record (table-record->ename host record))))
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmakex)
-         (declare (ignore entity))
+         (when entity (%note-new-group host entity))
          ename)))))
 
 (defun %bricscad-dialect-for-entmakex-p ()
@@ -3372,6 +3401,8 @@ XData cell if any (see above)."
         (unless (%object-data-p pure) (%ensure-entity-layer host pure))))
     (let* ((old (safe-find-entity drawing handle))
            (reactors (and old (funcall '%reactors-of old)))
+           (groupp (and old (eq :group (entity-handle-kind old))))
+           (members (and groupp (funcall '%members-of-group (entity-handle-data old))))
            (dictionary (and old (%extension-dictionary-run (entity-handle-data old))))
            (entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                      (clautolisp.drawing:drawing-error () nil))))
@@ -3381,6 +3412,9 @@ XData cell if any (see above)."
           (let ((data (entity-handle-data entity)))
             (setf (entity-handle-data entity) (list* (first data) (append dictionary (rest data))))))
         (when reactors (funcall '%put-reactors entity reactors))
+        (when groupp
+          (funcall '%note-group-members host (entity-handle-id entity) members
+                   (funcall '%members-of-group (entity-handle-data entity))))
         (%follow-layer host entity)
         ;; BricsCAD says that the extended data changed on every ENTMOD, AutoCAD
         ;; when the list has some.

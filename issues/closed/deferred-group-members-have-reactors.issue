@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: The entities of a group have no reactors
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: parity
 #+DEPENDS: -
@@ -17,3 +17,14 @@ the handle. =%set-group-handles= (cador) is where the entities of a group change
 
 To measure first: an entity of two groups; Remove, Explode and UNGROUP; a copy of the entity; ERASE and U of it; a group made with
 ENTMAKE or AppendItems; and what ENTMOD does with these groups.
+
+* Done (2.6.166)
+
+=probes/sunset/probe-group-reactors.lsp= on AutoCAD 2022 and BricsCAD V27 (2026-12-25). Each group that an entity joins comes after
+those it had, in the order of joining, and goes when the entity leaves it (Remove, Explode). A copy has none. ENTMOD does not change
+them, whatever its list says. Erasing the entity and taking it back keeps them. Groups made with ENTMAKE and AppendItems give them
+too. The one difference: ENTMAKE of the list of a member keeps the groups among the reactors of the new entity on BricsCAD, although
+it is in none of them, and drops them on AutoCAD; the dialects follow, with the warning =entity-group=.
+
+=%note-group-members= (=document-collections.lisp=) does it, for every way of changing a group; =%note-given-groups=
+(=entity-api.lisp=) is for ENTMAKE. Test ENTITIES-OF-GROUPS-HAVE-THEM-AMONG-THEIR-REACTORS.

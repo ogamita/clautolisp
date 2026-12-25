@@ -151,6 +151,8 @@ there is one of the same type."
           (dolist (entry (%dictionary-entries host handle))
             (%erase-dictionary-object host (cdr entry))))
         (when owner (clautolisp.drawing:dictionary-remove-entry drawing owner key))
+        (when (eq :group (entity-handle-kind entity))
+          (%note-group-members host handle (%members-of-group (entity-handle-data entity)) '()))
         (%forget-extension-dictionary host handle)
         (%entity-delete host entity))))
   nil)
@@ -247,8 +249,28 @@ BricsCAD."
         when (and (eql code 340) (stringp value) (%live-handle-p host value))
           collect value))
 
+(defun %members-of-group (data)
+  "The handles in the groups 340 of DATA, those of erased entities too."
+  (loop for pair in data
+        when (and (consp pair) (eql 340 (car pair))) collect (princ-to-string (cdr pair))))
+
+(defun %note-group-members (host group before after)
+  "The entities of the group with the handle GROUP were BEFORE, and are AFTER: each has the group among its reactors, after
+those it had, and loses it when it leaves (probe-group-reactors.lsp)."
+  (flet ((entities (handles others)
+           (loop for handle in (remove-duplicates (set-difference handles others :test #'equalp) :test #'equalp)
+                 for entity = (safe-find-entity (cador-active-drawing host) handle :include-deleted t)
+                 when entity collect entity)))
+    (dolist (entity (entities before after))
+      (setf (entity-handle-data entity) (funcall '%without-reactor (entity-handle-data entity) group)))
+    (dolist (entity (entities after before))
+      (let ((present (funcall '%reactors-of entity)))
+        (unless (member group present :test #'equalp)
+          (funcall '%put-reactors entity (append present (list group))))))))
+
 (defun %set-group-handles (host handle handles)
   (let ((entity (safe-find-entity (cador-active-drawing host) handle)))
+    (%note-group-members host handle (%members-of-group (entity-handle-data entity)) handles)
     (setf (entity-handle-data entity)
           (append (remove 340 (entity-handle-data entity) :key #'car)
                   (mapcar (lambda (member) (cons 340 member)) handles)))
