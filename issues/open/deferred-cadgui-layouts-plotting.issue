@@ -142,10 +142,23 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    not pinned by probe -- my -B script-mode invocation left 170 unchanged, a localized-prompt
    issue -- but cador uses its own command parser and the stored representation is common.)
    Visual-styles / Rendering-presets sub-modes deferred (extra group codes).
+   MVIEW Restore is DONE (2.5.292): Restore <config-name> <corner1> <corner2> recreates a saved
+   VPORTS configuration (from -VPORTS Save) as floating viewports -- each saved tile's
+   normalised [0,1] rectangle scaled into the region. Reuses the measured saved-config model
+   (%cador-viewport-configurations / viewports.lisp) and the measured floating-viewport
+   primitive (%mview-create-viewport). %mview-restore-config + the Restore branch in %cmd-mview;
+   test command-mview-restore-recreates-a-saved-vports-config-as-floating-viewports (single-tile
+   deterministic mapping + a 2-tile coverage case). The normalised-rect-into-region mapping is
+   the documented geometry; an end-to-end vendor confirmation of Restore remains a nice-to-have
+   probe. STILL DEFERRED (each a slice of its own, vendor-probe- or subsystem-gated): MVIEW
+   LAyer (per-viewport layer property overrides -- a subsystem), the viewport 340 -> model-view
+   wiring (links a floating viewport to a named VIEW; needs a probe of how the viewport
+   references the view), and AutoCAD's richer MVIEW XData block + the boundary's ACAD_REACTORS
+   back-pointer (AutoCAD-only richness; BricsCAD V26 does not emit it).
    Incidental finding filed: the hard-coded rect base flag 819808 (AutoCAD) vs 819296
    (BricsCAD) is almost certainly a GRIDMODE artifact (#x200) -- both vendors measured 819296
    grid-off on 2026-12-25 -- not a true vendor divergence
-   ([[deferred-cadgui-viewport-flag-grid-artifact]]). Also still deferred: Restore / LAyer
+   ([[deferred-cadgui-viewport-flag-grid-artifact]]). Also still deferred: the Fit / LAyer
    options, the Shadeplot Visual-styles / Rendering-presets sub-modes (extra group codes),
    AutoCAD's richer MVIEW XData block + the boundary's ACAD_REACTORS back-pointer, the
    viewport's 340 -> model view wiring, and modelling the sheet (1) and auto floating viewport

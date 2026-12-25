@@ -618,6 +618,12 @@ refactors with no user-visible effect do not require an entry.
   and carried by BricsCAD V26 (thalassa, same day: a fresh viewport reports (170 . 0)); a fresh
   cador viewport now likewise carries (170 . 0). Part of Phase 3 (2D parity) of the cadgui
   release-3.0 epic (deferred-cadgui-layouts-plotting item 4).
+- *Layouts: MVIEW Restore* (2.5.292). =MVIEW Restore= <config-name> <corner1> <corner2>
+  recreates a saved VPORTS configuration (from =-VPORTS Save=) as floating viewports in the
+  current layout: each saved tile's normalised [0,1] rectangle is scaled into the region
+  between the two corner points, producing one floating viewport per tile. Reuses the measured
+  saved-config model and the measured floating-viewport primitive. Part of Phase 3 (2D parity)
+  of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting item 4).
 - *Layouts: MVIEW ON / OFF / Lock* (2.5.248). =MVIEW ON= / =OFF= <selection> turn the
   selected floating viewports' model-space display on or off (an off viewport drops out of
   =(vports)=), and =MVIEW Lock ON= / =OFF= <selection> set or clear their display lock. The

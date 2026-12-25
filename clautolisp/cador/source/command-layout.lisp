@@ -433,6 +433,29 @@ viewport's 340 hard-points it (same non-rectangular-clip flag as Object)."
       (when boundary
         (%mview-create-clipped-viewport host paper-block boundary)))))
 
+(defun %mview-restore-config (host paper-block name p1 p2)
+  "MVIEW Restore <name>: recreate the saved viewport configuration NAME (from VPORTS Save) as
+floating viewports in PAPER-BLOCK -- each saved tile's normalised [0,1] rectangle scaled into
+the region between corner points P1 and P2. Returns the number of viewports created, or NIL
+when no configuration NAME exists. The saved-config model (normalised tile rectangles) and the
+floating-viewport primitive are both measured (viewports.lisp / %mview-create-viewport); the
+normalised-rect-into-region mapping is the documented Restore geometry (an end-to-end vendor
+confirmation of Restore is noted in deferred-cadgui-layouts-plotting item 4)."
+  (let ((saved (gethash name (%cador-viewport-configurations host))))
+    (when saved
+      (let* ((x0 (min (float (first p1) 1.0d0) (float (first p2) 1.0d0)))
+             (x1 (max (float (first p1) 1.0d0) (float (first p2) 1.0d0)))
+             (y0 (min (float (second p1) 1.0d0) (float (second p2) 1.0d0)))
+             (y1 (max (float (second p1) 1.0d0) (float (second p2) 1.0d0)))
+             (w (- x1 x0)) (h (- y1 y0)) (n 0))
+        (dolist (tile saved n)
+          (destructuring-bind (id llx lly urx ury) tile
+            (declare (ignore id))
+            (%mview-create-viewport host paper-block
+                                    (list (+ x0 (* llx w)) (+ y0 (* lly h)))
+                                    (list (+ x0 (* urx w)) (+ y0 (* ury h))))
+            (incf n)))))))
+
 (defun %viewport-set-on (host entity on-p)
   "Turn AcDbViewport ENTITY on (ON-P true) or off. MVIEW ON / OFF toggles the group-90 OFF
 bit (#x20000 = 131072) and the group-68 status: OFF sets the bit and 68 = 0 (and the
@@ -559,9 +582,10 @@ entity> converts a picked closed object (circle / ellipse / closed polyline) int
 non-rectangular viewport clipped to it; Polygonal <points...> [Close] builds a closed
 LWPOLYLINE boundary through the picked points and clips a viewport to it; Shadeplot <mode>
 <selection> sets the selected viewports' shade-plot mode (group 170 = the ACSHADEPLOT enum:
-As-displayed / Wireframe / Hidden / Rendered). Meaningful only in a layout (TILEMODE 0); a
-no-op on the Model tab. The remaining options (Fit, Restore, LAyer) are accepted but deferred
-(consumed). Returns the unconsumed tokens."
+As-displayed / Wireframe / Hidden / Rendered); Restore <config-name> <corner1> <corner2>
+recreates a saved VPORTS configuration as floating viewports scaled into the region.
+Meaningful only in a layout (TILEMODE 0); a no-op on the Model tab. The remaining options (Fit,
+LAyer) are accepted but deferred (consumed). Returns the unconsumed tokens."
   (when (zerop (cador-tilemode host))
     (let ((paper (%current-paper-space-block host))
           (count nil) (arr nil) (p1 nil) (p2 nil))
@@ -645,7 +669,24 @@ no-op on the Model tab. The remaining options (Fit, Restore, LAyer) are accepted
                      (when (eq (entity-handle-kind e) :viewport)
                        (%viewport-set-shadeplot e mode))))))
              (return))
-            ((%command-option-p token "f" "fit" "r" "restore" "la" "layer")
+            ;; Restore <config-name> <corner1> <corner2>: recreate a saved VPORTS
+            ;; configuration as floating viewports scaled into the region.
+            ((and (null count) (%command-option-p token "r" "restore"))
+             (pop tokens)
+             (let* ((name (when (and (stringp (first tokens))
+                                     (not (equal (first tokens) ""))
+                                     (not (%command-token-point (first tokens))))
+                            (pop tokens)))
+                    (rp1 (when (and (stringp (first tokens))
+                                    (%command-token-point (first tokens)))
+                           (%command-token-point (pop tokens))))
+                    (rp2 (when (and (stringp (first tokens))
+                                    (%command-token-point (first tokens)))
+                           (%command-token-point (pop tokens)))))
+               (when (and paper name rp1 rp2)
+                 (%mview-restore-config host paper name rp1 rp2)))
+             (return))
+            ((%command-option-p token "f" "fit" "la" "layer")
              (pop tokens) (return))
             (t (return)))))
       (when (and paper p1 p2)

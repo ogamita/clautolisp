@@ -4418,6 +4418,57 @@ on the default layer 0, for the dependent-symbol namespacing test."
          mock (list "._mview" "_shadeplot" "_rendered" (clautolisp.cador::handle->ename mock vh) ""))
         (is (eql 3 (g vp 170)))))))                  ; Rendered
 
+(test command-mview-restore-recreates-a-saved-vports-config-as-floating-viewports
+  ;; deferred-cadgui-layouts-plotting item 4: MVIEW Restore <config> <corner1> <corner2>
+  ;; recreates a saved VPORTS configuration (from -VPORTS Save) as floating viewports, each
+  ;; saved tile's normalised [0,1] rectangle scaled into the region. The saved-config model
+  ;; and the floating-viewport primitive are both measured (viewports.lisp /
+  ;; %mview-create-viewport); this exercises the region mapping.
+  (labels ((vps (mock)                              ; (cx cy w h) per paper-space viewport entity
+             (let ((blk (clautolisp.cador::%current-paper-space-block mock)))
+               (loop for h in (clautolisp.cador::%block-entity-handles mock blk)
+                     for e = (clautolisp.cador::cador-find-entity-by-handle mock h)
+                     when (and e (eq (clautolisp.cador::entity-handle-kind e) :viewport))
+                       collect (let ((c (clautolisp.cador::%entity-group-value e 10)))
+                                 (list (first c) (second c)
+                                       (clautolisp.cador::%entity-group-value e 40)
+                                       (clautolisp.cador::%entity-group-value e 41)))))))
+    ;; (a) single-tile config: deterministic region mapping. The default model config is one
+    ;; viewport over the normalised [0,1] square, so Restore into (2,2)-(18,12) gives one
+    ;; floating viewport centred (10,7), 16 x 10.
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._-vports" "_S" "CFG1"))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._pspace"))
+      (clautolisp.autolisp-host:host-command mock '("._mview" "_restore" "CFG1" "2,2" "18,12"))
+      (let ((v (vps mock)))
+        (is (= 1 (length v)))
+        (destructuring-bind (cx cy w h) (first v)
+          (is (< (abs (- 10.0d0 cx)) 1d-6))
+          (is (< (abs (- 7.0d0 cy)) 1d-6))
+          (is (< (abs (- 16.0d0 w)) 1d-6))
+          (is (< (abs (- 10.0d0 h)) 1d-6)))))
+    ;; (b) two-tile config (a -VPORTS 2 Vertical split): two floating viewports whose union
+    ;; fills the region (0,0)-(20,10), whatever the per-vendor split orientation.
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._-vports" "2" "_V"))
+      (clautolisp.autolisp-host:host-command mock '("._-vports" "_S" "CFG2"))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._pspace"))
+      (clautolisp.autolisp-host:host-command mock '("._mview" "_restore" "CFG2" "0,0" "20,10"))
+      (let ((v (vps mock)))
+        (is (= 2 (length v)))
+        (let ((minx (reduce #'min v :key (lambda (r) (- (first r) (/ (third r) 2.0d0)))))
+              (maxx (reduce #'max v :key (lambda (r) (+ (first r) (/ (third r) 2.0d0)))))
+              (miny (reduce #'min v :key (lambda (r) (- (second r) (/ (fourth r) 2.0d0)))))
+              (maxy (reduce #'max v :key (lambda (r) (+ (second r) (/ (fourth r) 2.0d0))))))
+          (is (< (abs (- 0.0d0 minx)) 1d-6))
+          (is (< (abs (- 20.0d0 maxx)) 1d-6))
+          (is (< (abs (- 0.0d0 miny)) 1d-6))
+          (is (< (abs (- 10.0d0 maxy)) 1d-6)))))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears
