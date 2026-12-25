@@ -1,0 +1,59 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Associative dimensions -- deferred follow-ups (radial/entmod auto-recompute, jogged regen, docs)
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-25
+#+PARENT: deferred-cadgui-dimension-associativity
+
+* Context
+
+Split out of [[deferred-cadgui-dimension-associativity]] when that issue was closed
+(clautolisp 2.5.288). The associative-dimension feature itself is done -- all families
+associate, the point families auto-recompute on transform, and associations persist across
+save / reopen. These three remnants are genuinely deferred or blocked and are tracked here so
+the parent could close.
+
+* Items
+
+1. *Auto-recompute for the radius / diameter / arc families and the entmod / grip path.*
+   Auto-recompute (clautolisp 2.5.287) fires only for the point-picking families: a transform
+   command calls =cador-notify-entities-modified= -> =%dim-regen-dependents=, and
+   =%dim-dependents-of-handles= deliberately returns ONLY :point-refs dimensions. The radius /
+   diameter / arc families (associated whole-object via :defining) and the =entmod= / grip
+   path (the =host-entmod= object-modified hook was removed) are excluded because their regen
+   rebuilds the anonymous =*D= block destructively (=%erase-entity-and-run= on each member,
+   then re-add), which corrupts the dimension -- the dimension is LOST -- when driven
+   synchronously mid-transform / mid-entmod. They recompute correctly on an explicit DIMREGEN.
+   Upgrade path: a POST-commit deferred-regen queue -- collect the dirty object handles during
+   the command / entmod, and run =%dim-regen-dependents= once, after the surrounding mutation
+   has fully committed (so the block erase / re-add is a standalone operation, as it is under
+   =%cmd-dimregen= where it works). Then widen =%dim-dependents-of-handles= back to :defining
+   and restore a (deferred) =host-entmod= hook. Evidence the synchronous path corrupts:
+   command-scale-does-not-auto-recompute-a-radius-dimension-but-dimregen-does documents the
+   current boundary.
+
+2. *Jogged-dimension regen.* A jogged radius dimension (group-70 type 4,
+   AcDbRadialDimensionLarge) is the one dimension type =%regen-dimension= leaves unchanged: its
+   leader / jog definition points are deliberately NOT stored (to avoid picking a vendor side
+   on group 14, per the =%build-jogged-dimension= note), so it is not regenerable. Making it
+   regenerable needs a vendor probe for the group-14 jog point (AutoCAD 2022 + BricsCAD V26)
+   plus the representation change to store it. Blocked on CAD-runner access.
+   Test command-dimregen-leaves-a-jogged-dimension-unchanged pins the current behaviour.
+
+3. *Documentation pass.* The whole DIMASSOC / DIMREGEN / associativity area shipped its
+   behaviour across clautolisp 2.5.201-288 without the autolisp-spec or the clautolisp user
+   manual catching up. Needs: a System Variable Entry for DIMASSOC and a Command Entry for
+   DIMREGEN in =autolisp-spec= (with the per-dialect classification of the associativity
+   behaviour), a =*** clautolisp= note documenting the =CLAL_DIMASSOC= persistence XData (the
+   CLAL_ namespace exception), and the matching user-facing section in
+   =clautolisp/documentation/clautolisp-user-manual.org=. Remember the spec document-version
+   bump on any spec edit.
+
+* References
+
+- The dimension pipeline: =clautolisp/cador/source/command-dimension.lisp=; the mutation
+  sites and the =*cador-object-modified-hook*= in =clautolisp/cador/source/model.lisp=.
+- Parent: [[deferred-cadgui-dimension-associativity]]; [[cadgui-release-3.0-epic]].

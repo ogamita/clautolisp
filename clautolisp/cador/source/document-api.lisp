@@ -148,6 +148,9 @@ read. Returns the document KEY (the file's name)."
     (setf (cador-documents host) (list (cons key drawing))
           (cador-active-drawing host) drawing
           (cador-active-document-key host) key)
+    ;; rebuild the associative-dimension map from the CLAL_DIMASSOC XData the file carries
+    (when (fboundp '%dim-restore-associations)
+      (funcall '%dim-restore-associations host key drawing))
     key))
 
 (defmethod host-open-document-from-file ((host cador) path &key format read-only)
@@ -165,6 +168,9 @@ read-only. An unreadable file signals BACKEND-ERROR."
           (append (cador-documents host) (list (cons key drawing))))
     (when read-only
       (setf (doc-session-read-only (cador-document-session host key)) t))
+    ;; rebuild the associative-dimension map from the CLAL_DIMASSOC XData the file carries
+    (when (fboundp '%dim-restore-associations)
+      (funcall '%dim-restore-associations host key drawing))
     (when (fboundp '%notify-ui) (funcall '%notify-ui host :document-opened key))
     key))
 

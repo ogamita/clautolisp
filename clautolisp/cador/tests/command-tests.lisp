@@ -1940,6 +1940,49 @@ the extension-line origins' x (the paired stations)."
       (clautolisp.cador::%cmd-dimregen mock nil)
       (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
 
+(test dimension-association-persists-across-dxf-save-and-reopen
+  ;; Persistence (deferred-cadgui-dimension-associativity item a): an associative dimension
+  ;; mirrors its association onto its entity as CLAL_DIMASSOC XData, which rides DXF / DWG
+  ;; serialisation; on open %dim-restore-associations rebuilds the session map. End-to-end:
+  ;; create a DIMLINEAR on a line, save to DXF, reopen, and the restored association still
+  ;; drives auto-recompute -- scaling the live line x2 makes the dimension read 20.
+  (let ((mock (make-cador))
+        (path (namestring (merge-pathnames "clal-dimassoc-roundtrip.dxf"
+                                           (uiop:temporary-directory)))))
+    (unwind-protect
+         (progn
+           (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+           (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+           ;; the association is recorded in the session map before saving
+           (is (plusp (hash-table-count (clautolisp.cador::cador-dimension-associations mock))))
+           (clautolisp.cador::cador-save-drawing
+            mock (clautolisp.cador::cador-active-drawing mock) path)
+           ;; reopen the file as the active document -- a fresh session whose map starts empty
+           (clautolisp.autolisp-host:host-open-startup-drawing mock path)
+           (is (= 1 (length (clautolisp.cador::%all-dimensions mock))))
+           ;; restored from the file's XData, not carried over in memory
+           (is (plusp (hash-table-count (clautolisp.cador::cador-dimension-associations mock))))
+           ;; and it still works: scale the live line x2 about the origin -> dimension reads 20
+           (let ((ss (host-ssget mock '((0 . "LINE")) :mode "X")))
+             (clautolisp.autolisp-host:host-command mock (list "._scale" ss "" "0,0" "2"))
+             (is (< (abs (- 20.0d0 (clautolisp.cador::%entity-group-value
+                                    (first (clautolisp.cador::%all-dimensions mock)) 42)))
+                    1d-9))))
+      (ignore-errors (delete-file path)))))
+
+(test dimension-association-xdata-pairs-round-trip
+  ;; Unit round-trip of the serialiser / parser for both association shapes.
+  (let ((defassoc (list :kind :radial :defining (list "1A")))
+        (ptassoc (list :kind :linear
+                       :point-refs (list (list 13 "2B" :line-start)
+                                         (list 14 "2B" :line-end)))))
+    (let ((r1 (clautolisp.cador::%dim-xdata-pairs->association
+               (clautolisp.cador::%dim-association->xdata-pairs defassoc)))
+          (r2 (clautolisp.cador::%dim-xdata-pairs->association
+               (clautolisp.cador::%dim-association->xdata-pairs ptassoc))))
+      (is (equal defassoc r1))
+      (is (equal ptassoc r2)))))
+
 (test command-dimregen-does-nothing-with-dimassoc-zero
   ;; DIMREGEN honours DIMASSOC: with DIMASSOC 0 (dimensions non-associative) it leaves
   ;; the stored measurement alone even after a defining point moves.

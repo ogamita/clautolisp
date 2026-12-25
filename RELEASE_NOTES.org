@@ -519,6 +519,13 @@ refactors with no user-visible effect do not require an entry.
   = 0), where before both were accepted but only consumed -- so =vlax= LineWeight and
   IsPlottable now reflect them. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
   (deferred-cadgui-app-shell-palettes).
+- *Associative dimensions survive save and reopen* (2.5.288). A dimension's association
+  (which object / defpoints it measures) is now persisted on the dimension itself as
+  =CLAL_DIMASSOC= extended data (XData), which rides DXF and DWG files unchanged; reopening
+  the drawing rebuilds the association and the dimension stays live -- edit the object and
+  it still recomputes. Previously associations were session-only and lost on save. Completes
+  the associative-dimension feature (families 2.5.284-286, auto-recompute 2.5.287). Part of
+  Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-dimension-associativity).
 - *Dimensions recompute automatically when you edit their geometry* (2.5.287). A point-
   picking associative dimension (linear / aligned / ordinate / angular) now updates on its
   own when the object it measures is edited by a transform command -- =MOVE=, =ROTATE=,

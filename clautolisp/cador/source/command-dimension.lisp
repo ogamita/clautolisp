@@ -530,6 +530,88 @@ dimension-line location -> a DIMENSION parallel to the two origins."
   "The stable handle of a cador ENTITY object, or NIL."
   (and entity (clautolisp.drawing:entity-handle-id entity)))
 
+;;; Persistence. The association map (cador-dimension-associations) is session-scoped, so an
+;;; association would be lost on save / reopen. To persist it, each associative dimension
+;;; mirrors its own record onto its entity as XData under +dim-assoc-appid+, which rides the
+;;; existing entity serialisation through DXF and (via libredwg) DWG unchanged. On open,
+;;; %dim-restore-associations rebuilds the map from that XData. It is a clautolisp extension,
+;;; NOT a vendor AcDbDimAssoc object -- hence the CLAL_ namespace.
+
+(defparameter +dim-assoc-appid+ "CLAL_DIMASSOC"
+  "XData application id under which an associative dimension persists its association record.")
+
+(defun %dim-association->xdata-pairs (assoc)
+  "Serialise an association plist (:kind K [:defining (H...)] [:point-refs ((GROUP H ROLE)...)])
+to the flat XData pair list persisted under +dim-assoc-appid+: the kind and role keywords and
+the handles (already hex strings) as 1000 strings, defpoint groups as 1070 ints, with DEF /
+PTS markers separating the two association shapes."
+  (let ((out (list (cons 1000 (string (getf assoc :kind))))))
+    (let ((defs (getf assoc :defining)))
+      (when defs
+        (push (cons 1000 "DEF") out)
+        (dolist (h defs) (push (cons 1000 (princ-to-string h)) out))))
+    (let ((refs (getf assoc :point-refs)))
+      (when refs
+        (push (cons 1000 "PTS") out)
+        (dolist (r refs)
+          (destructuring-bind (group handle role) r
+            (push (cons 1070 group) out)
+            (push (cons 1000 (princ-to-string handle)) out)
+            (push (cons 1000 (string role)) out)))))
+    (nreverse out)))
+
+(defun %dim-xdata-pairs->association (pairs)
+  "Inverse of %dim-association->xdata-pairs: parse persisted XData PAIRS back to an association
+plist, or NIL when they are not a well-formed record."
+  (when (and (consp pairs) (consp (first pairs))
+             (eql 1000 (%group-code-integer (car (first pairs)))) (stringp (cdr (first pairs))))
+    (let ((kind (intern (string-upcase (cdr (first pairs))) :keyword))
+          (defining '()) (pts '()) (mode nil))
+      (dolist (p (rest pairs))
+        (let ((code (%group-code-integer (car p))) (val (cdr p)))
+          (cond ((and (eql code 1000) (equal val "DEF")) (setf mode :def))
+                ((and (eql code 1000) (equal val "PTS")) (setf mode :pts))
+                ((eq mode :def) (when (eql code 1000) (push val defining)))
+                ((eq mode :pts) (push p pts)))))
+      (let ((point-refs '()))
+        (loop for (gp hp rp) on (nreverse pts) by #'cdddr
+              when (and gp hp rp
+                        (eql 1070 (%group-code-integer (car gp)))
+                        (stringp (cdr hp)) (stringp (cdr rp)))
+                do (push (list (round (cdr gp)) (cdr hp)
+                               (intern (string-upcase (cdr rp)) :keyword))
+                         point-refs))
+        (let ((result (list :kind kind)))
+          (when defining (setf result (append result (list :defining (nreverse defining)))))
+          (when point-refs (setf result (append result (list :point-refs (nreverse point-refs)))))
+          result)))))
+
+(defun %dim-persist-association (host dim-entity assoc)
+  "Mirror ASSOC onto DIM-ENTITY's +dim-assoc-appid+ XData so it survives save / load (the
+runtime map is session-scoped). Registers the appid first. Returns DIM-ENTITY."
+  (ignore-errors (host-regapp host +dim-assoc-appid+))
+  (%entity-set-xdata-app dim-entity +dim-assoc-appid+ (%dim-association->xdata-pairs assoc))
+  dim-entity)
+
+(defun %dim-restore-associations (host key drawing)
+  "After DRAWING is opened as document KEY, rebuild KEY's dimension-association map from the
++dim-assoc-appid+ XData persisted on each dimension (the session map is otherwise empty on
+open). Returns the number of associations restored."
+  (let ((session (cador-document-session host key)) (n 0))
+    (maphash (lambda (dh entity)
+               (declare (ignore dh))
+               (when (and entity (eq (entity-handle-kind entity) :dimension))
+                 (let ((pairs (%entity-xdata-app-pairs entity +dim-assoc-appid+)))
+                   (when pairs
+                     (let ((assoc (%dim-xdata-pairs->association pairs)))
+                       (when assoc
+                         (setf (gethash (%dim-entity-handle entity)
+                                        (doc-session-dimension-associations session))
+                               assoc)
+                         (incf n)))))))
+             (clautolisp.drawing:drawing-entities drawing))
+    n))
+
 (defun %dim-associate (host dim-entity defining-entities kind)
   "Record that DIM-ENTITY is an associative dimension of association KIND defined by
 DEFINING-ENTITIES (a list of entity objects), so DIMREGEN recomputes it from their live
@@ -540,8 +622,9 @@ nothing. Returns DIM-ENTITY."
       (let ((dh (%dim-entity-handle dim-entity))
             (defs (remove nil (mapcar #'%dim-entity-handle defining-entities))))
         (when (and dh defs)
-          (setf (gethash dh (cador-dimension-associations host))
-                (list :kind kind :defining defs))))))
+          (let ((record (list :kind kind :defining defs)))
+            (setf (gethash dh (cador-dimension-associations host)) record)
+            (%dim-persist-association host dim-entity record))))))
   dim-entity)
 
 (defun %dim-associated-defining-entity (host dim-entity)
@@ -618,8 +701,9 @@ DIMASSOC = 2 and at least one point resolved. Returns DIM-ENTITY."
           (multiple-value-bind (handle role) (%dim-resolve-point host (cdr gp))
             (when handle (push (list (car gp) handle role) refs))))
         (when (and dh refs)
-          (setf (gethash dh (cador-dimension-associations host))
-                (list :kind kind :point-refs (nreverse refs)))))))
+          (let ((record (list :kind kind :point-refs (nreverse refs))))
+            (setf (gethash dh (cador-dimension-associations host)) record)
+            (%dim-persist-association host dim-entity record))))))
   dim-entity)
 
 (defun %dim-apply-point-associativity (host entity)

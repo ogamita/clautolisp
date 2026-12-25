@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: Associative dimensions -- live recompute, AcDbDimAssoc, DIMREGEN / DIMASSOC
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-3-2d-parity
@@ -74,9 +74,18 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
    families in 2.5.285: =%build-arc-dimension= associates the picked arc and
    =%regen-arc-dimension= recomputes the centre + measured-arc endpoints from the live arc
    (test command-dimregen-recomputes-an-arc-length-from-its-live-arc; its stored-defpoint
-   test pins DIMASSOC 1). STILL OPEN on this item: (a) persist the
-   association as a DWG =AcDbDimAssoc= object in the dimension's extension dictionary
-   (today's map is session-scoped) with the osnap reference / defpoint role. (b) DONE in
+   test pins DIMASSOC 1). (a) DONE in 2.5.288: the association is persisted -- each
+   associative dimension mirrors its record onto its own entity as =CLAL_DIMASSOC= XData
+   (=%dim-persist-association=, called from =%dim-associate= / =%dim-associate-points=),
+   which rides the existing DXF / DWG entity serialisation unchanged; on open,
+   =%dim-restore-associations= (wired into =host-open-startup-drawing= /
+   =host-open-document-from-file=) rebuilds the session map from that XData. Serialiser pair
+   =%dim-association->xdata-pairs= / =%dim-xdata-pairs->association= (handles are already hex
+   strings, stable across round-trip). It is a clautolisp extension, NOT a vendor
+   =AcDbDimAssoc= object -- hence the CLAL_ namespace. Tests
+   dimension-association-persists-across-dxf-save-and-reopen (end-to-end: save, reopen, the
+   restored association still drives auto-recompute) and dimension-association-xdata-pairs-
+   round-trip. (b) DONE in
    2.5.286: the point-picking linear / aligned / ordinate / angular families associate by
    osnap back-resolution -- at creation each picked point coincident with a model object's
    definition point (line end, circle / arc centre, arc end) records (defpoint-group object
@@ -143,3 +152,24 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
 - The dimension pipeline: =clautolisp/cador/source/command-dimension.lisp=.
 - [[deferred-cadgui-dimensioning-depth]] (the omnibus parent),
   [[cadgui-release-3.0-epic]].
+
+* Resolved (clautolisp 2.5.288, 2026-12-25)
+
+The associative-dimension feature is complete: the regen engine (2.5.201-247), true
+associativity for every family -- radius / diameter (2.5.284), arc-length (2.5.285), and the
+point-picking linear / aligned / ordinate / angular families by osnap back-resolution
+(2.5.286) -- automatic recompute on transform for the point families (2.5.287), and
+persistence across save / reopen via =CLAL_DIMASSOC= XData (2.5.288). Both acceptance
+criteria are met and the Scope's three bullets (track the defining objects, recompute on
+change, DIMREGEN + DIMASSOC) are satisfied.
+
+Two genuinely-deferred remnants are split into their own issue,
+[[deferred-cadgui-dimension-associativity-followups]]:
+1. Auto-recompute for the radius / diameter / arc families and the =entmod= / grip path
+   (their destructive block rebuild corrupts the dimension when driven mid-mutation; needs a
+   post-commit deferred-regen queue). They recompute on an explicit DIMREGEN meanwhile.
+2. Jogged-dimension regen (its leader / jog defpoints are deliberately not stored; needs a
+   vendor probe for the group-14 jog point plus a representation change).
+3. A consolidated autolisp-spec + clautolisp-user-manual pass documenting DIMASSOC / DIMREGEN,
+   associativity behaviour, and the CLAL_DIMASSOC persistence XData (the whole area shipped
+   its behaviour across 2.5.201-288 without the spec / manual catching up).
