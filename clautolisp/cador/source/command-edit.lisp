@@ -1,6 +1,6 @@
 (in-package #:clautolisp.cador)
 
-;;;; What the editing commands share -- the pick of an object, the ends of a line -- and -OVERKILL.
+;;;; What the editing commands share: the pick of an object, the ends of a line.
 ;;;; TRIM, EXTEND and BREAK are in command-trim.lisp, FILLET and CHAMFER in command-fillet.lisp, OFFSET and
 ;;;; others in command-edit-options.lisp, PEDIT in command-pedit.lisp.
 
@@ -37,37 +37,3 @@ NIL when the first token is not a pick."
   (let ((d (%v- b a)))
     (/ (reduce #'+ (mapcar #'* (%v- p a) d))
        (max 1d-300 (reduce #'+ (mapcar #'* d d))))))
-
-;;; --- -OVERKILL (Express Tools): exact duplicates erased -----------------
-;;; Selection, RETURN, then the options line (RETURN for the defaults).
-;;; Two objects are duplicates when kind, layer and every geometry group
-;;; agree; the first created is kept.
-(defun %entity-signature (e)
-  (cons (entity-handle-kind e)
-        (loop for pair in (entity-handle-data e)
-              when (and (consp pair) (integerp (car pair))
-                        (or (member (car pair) '(8 62 6 40 41 42 50 51 70 90))
-                            (<= 10 (car pair) 18)))
-                collect (cons (car pair)
-                              (if (consp (cdr pair))
-                                  (mapcar (lambda (x) (if (realp x) (/ (round (* x 1d6)) 1d6) x))
-                                          (cdr pair))
-                                  (cdr pair))))))
-
-(defun %cmd-overkill (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (loop while (equal (first rest) "") do (pop rest) (return))
-    (let ((seen (make-hash-table :test #'equal)))
-      (dolist (e (sort (copy-list entities) #'<
-                       :key (lambda (e) (or (position (entity-handle-id e)
-                                                      (reverse (clautolisp.drawing:drawing-creation-order
-                                                                (cador-active-drawing host)))
-                                                      :test #'equal)
-                                            0))))
-        (let ((sig (%entity-signature e)))
-          (if (gethash sig seen)
-              (%erase-entity-and-run host e)
-              (setf (gethash sig seen) t)))))
-    rest))
-
-(define-cador-command '("-OVERKILL" "OVERKILL") '%cmd-overkill)

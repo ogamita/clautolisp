@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.206 / alfe 2.6.206 /
-read-autolisp 2.6.206). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.207 / alfe 2.6.207 /
+read-autolisp 2.6.207). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1543,6 +1543,15 @@ of these cases give a warning (=edit-option=). Each object has the window that s
 also that of SSGET, now meets an insert or a dimension by its parts, a multiline text by its letters and a leader or a multiline by
 its lines, not by the box around them; the box of a text of the kind =Aligned= or =Fit= was beside the text. On Windows SETENV and
 the environment of WScript.Shell write letters outside ASCII as they are; they were changed before.
+
+*2.6.207*: *-OVERKILL joins what lies on each other.* Until now it only erased exact duplicates. Now lines, arcs and the sides of
+polylines that overlap, or that follow each other in one direction, become one; what is inside another goes; arcs that make a whole
+become a circle; a polyline loses its superfluous vertices and, when a side of it goes, is divided. What a dimension, a hatch or a
+group holds stays. The options of AutoCAD 2022 are there: =Ignore= a property, =tOlerance=, =Polylines= (with =Width= and =Break=),
+=parTial= overlap, =Endtoend= and =Associativity=, kept for the session. The rules are those measured on AutoCAD 2022 and on
+BricsCAD V25 and V27; where the products differ (which of several objects stays, whether a lengthened side leaves its polyline,
+donuts, equal outlines with another first vertex), each dialect does as its product. On purpose, a donut stays whole under the
+AutoCAD dialects, where AutoCAD loses half of it.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
