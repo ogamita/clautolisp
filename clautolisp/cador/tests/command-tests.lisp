@@ -5496,6 +5496,52 @@ to the ellipse equals R (dense sampling)."
         (clautolisp.autolisp-host:host-command mock '("._-tabledit" "40,-10" "9" "9" "X"))
         (is (cl:equal "Total" (clautolisp.cador::%table-get-cell tbl 1 0)))))))
 
+(test command-table-merges-and-unmerges-cells
+  ;; CLAL-TABLEMERGE merges a cell range (clautolisp extension): the grid edges interior
+  ;; to the merge are dropped and the merged region draws only its anchor cell's text.
+  ;; A 2x2 table at (0,0) cw40 rh10 spans X [0,80] Y [0,-20]; (40,-10) is its centre.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._table" "2" "2" "40" "10" "0" "0"))
+    (let ((tbl (%find-table-entity mock)))
+      (is (not (null tbl)))
+      (when tbl
+        (clautolisp.cador::%table-set-cell mock tbl 0 0 "M")
+        (let ((blk (clautolisp.cador::%table-blockname
+                    (clautolisp.drawing:entity-handle-data tbl))))
+          (flet ((count-kind (k)
+                   (count k (clautolisp.drawing:block-entities
+                             (clautolisp.cador::cador-active-drawing mock) blk)
+                          :key (lambda (e) (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e))))
+                          :test #'string-equal)))
+            ;; a plain 2x2: 3+3 = 6 grid lines, one anchor text
+            (is (= 6 (count-kind "LINE")))
+            (is (= 1 (count-kind "TEXT")))
+            ;; merge the whole 2x2 through the command (the point selects the table)
+            (setf (clautolisp.cador::cador-last-pick mock) tbl)
+            (clautolisp.autolisp-host:host-command
+             mock '("._clal-tablemerge" "40,-10" "0" "0" "1" "1"))
+            ;; group 301 records the normalised range
+            (is (cl:equal '((0 0 1 1))
+                          (clautolisp.cador::%table-merges
+                           (clautolisp.drawing:entity-handle-data tbl))))
+            ;; the two interior grid boundaries are gone -> only the 4 outer lines
+            (is (= 4 (count-kind "LINE")))
+            ;; text in a covered (non-anchor) cell does not draw; only the anchor shows
+            (clautolisp.cador::%table-set-cell mock tbl 1 1 "X")
+            (is (= 1 (count-kind "TEXT")))
+            ;; a single-cell range is rejected (no-op)
+            (clautolisp.autolisp-host:host-command
+             mock '("._clal-tablemerge" "40,-10" "0" "0" "0" "0"))
+            (is (= 1 (length (clautolisp.cador::%table-merges
+                              (clautolisp.drawing:entity-handle-data tbl)))))
+            ;; unmerge through the command restores the full grid and both texts
+            (clautolisp.autolisp-host:host-command
+             mock '("._clal-tableunmerge" "40,-10" "0" "0"))
+            (is (null (clautolisp.cador::%table-merges
+                       (clautolisp.drawing:entity-handle-data tbl))))
+            (is (= 6 (count-kind "LINE")))
+            (is (= 2 (count-kind "TEXT")))))))))
+
 (test command-table-round-trips-through-dxf
   ;; The ACAD_TABLE entity and its cell data survive a DXF write/read.
   (let ((mock (make-cador)))

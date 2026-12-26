@@ -10,16 +10,18 @@
 ;;;; entity; %TABLE-REGENERATE derives the block from it.
 ;;;;
 ;;;; SCOPE (this increment): headless creation (the TABLE command), the cell grid,
-;;;; cell text get/set, and DXF round-trip. Deferred to the cadgui / vlax layers
-;;;; (deferred-acad-table-and-field): TABLESTYLE cell formatting (fonts, alignment,
-;;;; colours, borders), merged cells, the interactive TABLEEDIT command and the
-;;;; vla table cell API, canvas rendering of the grid, and the entire FIELD /
-;;;; FIELDEVAL subsystem.
+;;;; cell text get/set, merged cells (CLAL-TABLEMERGE / CLAL-TABLEUNMERGE), and DXF
+;;;; round-trip. Deferred to the cadgui / vlax layers (deferred-acad-table-and-field):
+;;;; TABLESTYLE cell formatting (fonts, alignment, colours, borders), the vla table
+;;;; cell API, canvas rendering of the grid, and the entire FIELD / FIELDEVAL
+;;;; subsystem.
 ;;;;
 ;;;; Cells are stored on the entity under a clautolisp-reserved group 300 as a
 ;;;; length-prefixed row-major encoding ("<len>:<text>" per cell) -- unambiguous
 ;;;; for any text content and a plain string on disk; it is NOT the vendors'
-;;;; structured AcDbTable cell encoding (that faithful form is deferred).
+;;;; structured AcDbTable cell encoding (that faithful form is deferred). Merged cell
+;;;; ranges live on a clautolisp-reserved group 301 as "r1,c1,r2,c2;..." -- again a
+;;;; stand-in for the vendors' structured merge encoding.
 
 (defun %table-encode-cells (cells)
   "Encode CELLS (a row-major list of strings) as \"<len>:<text>\"..., which
@@ -69,10 +71,112 @@ Missing / short data yields empty cells, so a truncated string never errors."
         (setf (entity-handle-data entity) (append data (list (cons 300 encoded)))))
     cells))
 
+;;; --- merged cells -----------------------------------------------------------
+;;; A merge is a 0-based inclusive rectangle (R1 C1 R2 C2). The grid LINEs that
+;;; fall INSIDE a merged region are not drawn, so the merged cells read as one; the
+;;; merged cell's text is the top-left (anchor) cell's.
+
+(defun %table-encode-merges (merges)
+  "Encode MERGES (a list of (R1 C1 R2 C2)) as \"r1,c1,r2,c2;...\"."
+  (with-output-to-string (s)
+    (loop for m in merges for first = t then nil
+          do (unless first (write-char #\; s))
+             (format s "~D,~D,~D,~D" (first m) (second m) (third m) (fourth m)))))
+
+(defun %table-decode-merges (string)
+  "Decode the %TABLE-ENCODE-MERGES form back to a list of (R1 C1 R2 C2); malformed
+parts are dropped, so a truncated / empty string yields what it can without error."
+  (let ((out '()) (len (length (or string ""))) (pos 0))
+    (when (and (stringp string) (plusp len))
+      (loop while (< pos len) do
+        (let* ((semi (or (position #\; string :start pos) len))
+               (part (subseq string pos semi))
+               (plen (length part)) (ppos 0) (nums '()))
+          (dotimes (k 4)
+            (declare (ignore k))
+            (let* ((comma (or (position #\, part :start ppos) plen))
+                   (n (ignore-errors (parse-integer part :start ppos :end comma))))
+              (push n nums)
+              (setf ppos (min plen (1+ comma)))))
+          (setf nums (nreverse nums))
+          (when (and (= 4 (length nums)) (every #'integerp nums))
+            (push nums out))
+          (setf pos (1+ semi)))))
+    (nreverse out)))
+
+(defun %table-merges (data)
+  "The merged cell ranges (R1 C1 R2 C2) of a table ENTITY's DATA (group 301)."
+  (%table-decode-merges (or (%table-group data 301 "") "")))
+
+(defun %table-put-merges (entity merges)
+  "Store MERGES back on ENTITY under group 301 (removed when empty)."
+  (let* ((data (entity-handle-data entity))
+         (cell (assoc 301 data :test #'group-code-equal-p)))
+    (cond ((null merges)
+           (when cell (setf (entity-handle-data entity) (remove cell data))))
+          (cell (setf (cdr cell) (%table-encode-merges merges)))
+          (t (setf (entity-handle-data entity)
+                   (append data (list (cons 301 (%table-encode-merges merges)))))))
+    merges))
+
+(defun %cell-covering-merge (r c merges)
+  "The merge (R1 C1 R2 C2) covering the 0-based cell (R C), or NIL."
+  (find-if (lambda (m) (destructuring-bind (r1 c1 r2 c2) m
+                         (and (<= r1 r r2) (<= c1 c c2))))
+           merges))
+
+(defun %h-edge-interior-p (i c merges)
+  "True when the horizontal grid edge at row-boundary I, over cell column C, is
+interior to a merged region (a boundary strictly between two merged rows, within the
+merge's columns), so it must not be drawn."
+  (some (lambda (m) (destructuring-bind (r1 c1 r2 c2) m
+                      (and (< r1 i) (<= i r2) (<= c1 c) (<= c c2))))
+        merges))
+
+(defun %v-edge-interior-p (j r merges)
+  "True when the vertical grid edge at column-boundary J, over cell row R, is interior
+to a merged region, so it must not be drawn."
+  (some (lambda (m) (destructuring-bind (r1 c1 r2 c2) m
+                      (and (< c1 j) (<= j c2) (<= r1 r) (<= r r2))))
+        merges))
+
+(defun %table-emit-hruns (drawing blk layer merges i ncols cw y)
+  "Emit boundary I's horizontal grid as maximal runs, skipping columns whose edge is
+interior to a merge. With no merge the boundary is one full-width LINE (so a table
+without merges draws exactly as before)."
+  (let ((start nil))
+    (flet ((emit (a b) (clautolisp.drawing:add-entity
+                        drawing (list (cons 0 "LINE") (cons 8 layer)
+                                      (cons 10 (list (* a cw) y 0d0))
+                                      (cons 11 (list (* b cw) y 0d0)))
+                        :block blk)))
+      (dotimes (c ncols)
+        (if (%h-edge-interior-p i c merges)
+            (when start (emit start c) (setf start nil))
+            (unless start (setf start c))))
+      (when start (emit start ncols)))))
+
+(defun %table-emit-vruns (drawing blk layer merges j nrows rh x)
+  "Emit boundary J's vertical grid as maximal runs, skipping rows whose edge is
+interior to a merge (one full-height LINE when no merge touches it)."
+  (let ((start nil))
+    (flet ((emit (a b) (clautolisp.drawing:add-entity
+                        drawing (list (cons 0 "LINE") (cons 8 layer)
+                                      (cons 10 (list x (- (* a rh)) 0d0))
+                                      (cons 11 (list x (- (* b rh)) 0d0)))
+                        :block blk)))
+      (dotimes (r nrows)
+        (if (%v-edge-interior-p j r merges)
+            (when start (emit start r) (setf start nil))
+            (unless start (setf start r))))
+      (when start (emit start nrows)))))
+
 (defun %table-regenerate (host entity)
-  "Rebuild ENTITY's backing block from its grid dimensions and cell texts: the
-horizontal / vertical grid LINEs plus a TEXT per non-empty cell, in block-local
-coordinates (origin at the table's top-left corner, rows descending in -Y)."
+  "Rebuild ENTITY's backing block from its grid dimensions, cell texts and merged
+ranges: the horizontal / vertical grid LINEs (grid edges interior to a merge are
+dropped) plus a TEXT per non-empty cell (a merged region draws only its anchor
+cell's text), in block-local coordinates (origin at the table's top-left corner,
+rows descending in -Y)."
   (let* ((data (entity-handle-data entity))
          (blk (%table-blockname data)))
     (when blk
@@ -80,30 +184,23 @@ coordinates (origin at the table's top-left corner, rows descending in -Y)."
              (rh (%table-rowheight data)) (cw (%table-colwidth data))
              (layer (or (%table-group data 8 nil) (%current-layer-name host)))
              (cells (%table-cells data))
-             (drawing (cador-active-drawing host))
-             (w (* ncols cw)) (h (* nrows rh)))
+             (merges (%table-merges data))
+             (drawing (cador-active-drawing host)))
         ;; clear the block's current members
         (dolist (e (%block-member-entities host blk))
           (%erase-entity-and-run host e))
-        ;; horizontal grid lines
+        ;; horizontal / vertical grid lines, split around merge interiors
         (loop for i from 0 to nrows
-              for y = (- (* i rh))
-              do (clautolisp.drawing:add-entity
-                  drawing (list (cons 0 "LINE") (cons 8 layer)
-                                (cons 10 (list 0d0 y 0d0)) (cons 11 (list w y 0d0)))
-                  :block blk))
-        ;; vertical grid lines
+              do (%table-emit-hruns drawing blk layer merges i ncols cw (- (* i rh))))
         (loop for j from 0 to ncols
-              for x = (* j cw)
-              do (clautolisp.drawing:add-entity
-                  drawing (list (cons 0 "LINE") (cons 8 layer)
-                                (cons 10 (list x 0d0 0d0)) (cons 11 (list x (- h) 0d0)))
-                  :block blk))
-        ;; a TEXT per non-empty cell, inset into the cell
+              do (%table-emit-vruns drawing blk layer merges j nrows rh (* j cw)))
+        ;; a TEXT per non-empty cell (merged region: its anchor cell only), inset
         (loop for r from 0 below nrows do
           (loop for c from 0 below ncols
+                for mg = (%cell-covering-merge r c merges)
                 for text = (nth (+ (* r ncols) c) cells)
-                when (and (stringp text) (plusp (length text)))
+                when (and (stringp text) (plusp (length text))
+                          (or (null mg) (and (= r (first mg)) (= c (second mg)))))
                   do (clautolisp.drawing:add-entity
                       drawing (list (cons 0 "TEXT") (cons 8 layer)
                                     (cons 10 (list (+ (* c cw) (* cw 0.1d0))
@@ -219,3 +316,77 @@ no-op. Returns the unconsumed tokens."
   tokens)
 
 (define-cador-command '("TABLEDIT" "-TABLEDIT") '%cmd-tabledit)
+
+(defun %table-merge-cells (host entity r1 c1 r2 c2)
+  "Merge the 0-based inclusive cell range (R1 C1)-(R2 C2) of table ENTITY into one
+cell and regenerate. The range is normalised (min/max); it must be in range and cover
+at least two cells. Any existing merge that intersects it is dropped first. The merged
+cell shows the top-left (anchor) cell's text. Returns the normalised range, else NIL."
+  (let* ((data (entity-handle-data entity))
+         (nrows (%table-nrows data)) (ncols (%table-ncols data))
+         (lr1 (min r1 r2)) (lr2 (max r1 r2))
+         (lc1 (min c1 c2)) (lc2 (max c1 c2)))
+    (when (and (<= 0 lr1) (< lr2 nrows) (<= 0 lc1) (< lc2 ncols)
+               (or (< lr1 lr2) (< lc1 lc2)))              ; >= 2 cells
+      (let* ((merges (%table-merges data))
+             (kept (remove-if (lambda (m)
+                                (destructuring-bind (mr1 mc1 mr2 mc2) m
+                                  (and (<= lr1 mr2) (<= mr1 lr2)   ; row overlap
+                                       (<= lc1 mc2) (<= mc1 lc2)))) ; col overlap
+                              merges)))
+        (%table-put-merges entity (append kept (list (list lr1 lc1 lr2 lc2))))
+        (%table-regenerate host entity)
+        (list lr1 lc1 lr2 lc2)))))
+
+(defun %table-unmerge-cell (host entity row col)
+  "Remove the merge covering the 0-based cell (ROW COL) of table ENTITY and
+regenerate. Returns the removed range, or NIL when the cell is in no merge."
+  (let* ((data (entity-handle-data entity))
+         (merges (%table-merges data))
+         (mg (%cell-covering-merge row col merges)))
+    (when mg
+      (%table-put-merges entity (remove mg merges :test #'equal))
+      (%table-regenerate host entity)
+      mg)))
+
+(defun %cmd-clal-tablemerge (host tokens)
+  "CLAL-TABLEMERGE <point> <r1> <c1> <r2> <c2>: merge the 0-based inclusive cell range
+(R1 C1)-(R2 C2) of the ACAD_TABLE at <point> into one cell. This is a clautolisp
+extension -- AutoCAD and BricsCAD merge cells only through the in-place cell editor (a
+GUI action with no command), so the capability is exposed here as an explicit command.
+<point> selects the table (canvas pick / cador-last-pick). An out-of-range or
+single-cell range, or a point that selects no table, is a no-op. Returns the
+unconsumed tokens."
+  (let ((p (%command-token-point (first tokens))))
+    (when p
+      (pop tokens)
+      (let ((entity (%table-entity-at host p)))
+        (when entity
+          (let ((nums (loop repeat 4
+                            for n = (%command-token-number (first tokens))
+                            while n collect (progn (pop tokens) (truncate n)))))
+            (when (= 4 (length nums))
+              (apply #'%table-merge-cells host entity nums)))))))
+  tokens)
+
+(define-cador-command "CLAL-TABLEMERGE" '%cmd-clal-tablemerge)
+
+(defun %cmd-clal-tableunmerge (host tokens)
+  "CLAL-TABLEUNMERGE <point> <row> <col>: remove the merge covering the 0-based cell
+(ROW COL) of the ACAD_TABLE at <point> (clautolisp extension, the inverse of
+CLAL-TABLEMERGE). A cell in no merge, or a point that selects no table, is a no-op.
+Returns the unconsumed tokens."
+  (let ((p (%command-token-point (first tokens))))
+    (when p
+      (pop tokens)
+      (let ((entity (%table-entity-at host p))
+            (row (%command-token-number (first tokens))))
+        (when (and entity row)
+          (pop tokens)
+          (let ((col (%command-token-number (first tokens))))
+            (when col
+              (pop tokens)
+              (%table-unmerge-cell host entity (truncate row) (truncate col))))))))
+  tokens)
+
+(define-cador-command "CLAL-TABLEUNMERGE" '%cmd-clal-tableunmerge)

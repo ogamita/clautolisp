@@ -54,8 +54,20 @@ backing anonymous block holds the grid LINEs and a TEXT per non-empty cell.
 
 * Remaining (keeps this issue open)
 
-- *TABLE depth*: TABLESTYLE cell formatting (fonts, alignment, colours, borders),
-  merged cells, the structured AcDbTable cell encoding (the group-300 codec is a
+- *Merged cells*: DONE (clautolisp 2.5.321). A merge is a 0-based inclusive rectangle
+  stored on a clautolisp-reserved group 301 ("r1,c1,r2,c2;..."); =%table-regenerate= now
+  emits the grid as maximal horizontal/vertical runs (=%table-emit-hruns= /
+  =%table-emit-vruns= with =%h-edge-interior-p= / =%v-edge-interior-p=), dropping the
+  grid edges interior to a merge, and draws only the anchor (top-left) cell's text for a
+  merged region (=%cell-covering-merge=); with no merge the grid is byte-for-byte as
+  before (one LINE per boundary). Two clautolisp-only commands reach it (the vendors
+  merge cells only through the GUI cell editor): =CLAL-TABLEMERGE <point> <r1> <c1> <r2>
+  <c2>= (=%table-merge-cells=, normalises the range, drops intersecting merges, needs
+  >= 2 cells) and =CLAL-TABLEUNMERGE <point> <row> <col>= (=%table-unmerge-cell=). The
+  merge ranges round-trip through DXF with the table. Test
+  command-table-merges-and-unmerges-cells; documented in the user manual (Tables).
+- *TABLE depth (remaining)*: TABLESTYLE cell formatting (fonts, alignment, colours,
+  borders), the structured AcDbTable cell encoding (the group-300/301 codec is a
   clautolisp-private stand-in), and canvas grid rendering. The cell-edit command
   TABLEDIT / -TABLEDIT is DONE (clautolisp 2.5.314): =%cmd-tabledit=
   (command-table.lisp) selects the ACAD_TABLE at a point (pick / cador-last-pick)

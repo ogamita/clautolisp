@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Merged table cells (CLAL-TABLEMERGE / CLAL-TABLEUNMERGE)* (2.5.321). Two
+  clautolisp-only commands merge and unmerge a rectangular cell range of an
+  =ACAD_TABLE=: =CLAL-TABLEMERGE <point> <r1> <c1> <r2> <c2>= drops the grid lines
+  interior to the range and draws only the top-left cell's text; =CLAL-TABLEUNMERGE
+  <point> <row> <col>= reverses it. The =CLAL-= prefix marks the clautolisp extension --
+  AutoCAD and BricsCAD merge cells only through the GUI cell editor. The merge ranges
+  round-trip through DXF. See the Tables note in the user manual
+  (deferred-acad-table-and-field).
 - *cadgui default text strokes, matching the vendors* (2.5.320). The canvas now treats a
   text style whose font (STYLE group 3) carries no extension -- a bare name such as =txt=,
   =romans= or =simplex= -- as a stroke (SHX) font, the same as a =.shx= file name; only an

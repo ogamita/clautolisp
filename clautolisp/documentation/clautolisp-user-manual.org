@@ -2259,9 +2259,19 @@ and draws through the normal block path. ~TABLEDIT~ (and the dash alias
 ~-TABLEDIT~) edits a cell's text headlessly: ~TABLEDIT <point> <row> <col> <text>~
 selects the table at ~<point>~ (the canvas click sets the current pick), sets its
 0-based ~(row col)~ cell to the given text and regenerates the grid and cell text.
+Cells are merged with ~CLAL-TABLEMERGE <point> <r1> <c1> <r2> <c2>~ and unmerged with
+~CLAL-TABLEUNMERGE <point> <row> <col>~ -- clautolisp extensions (the ~CLAL-~ prefix
+marks a command with no AutoCAD / BricsCAD counterpart; the vendors merge cells only
+through the in-place cell editor, a GUI action with no command). ~CLAL-TABLEMERGE~
+merges the rectangular 0-based cell range ~(r1 c1)~--~(r2 c2)~ of the table at
+~<point>~ into one cell: the grid lines interior to the merged region are dropped and
+the merged cell shows the top-left (anchor) cell's text. The range is normalised and
+must cover at least two cells; a single-cell range, an out-of-range range, or a point
+that selects no table is a no-op. ~CLAL-TABLEUNMERGE~ removes the merge covering the
+given cell. The merge ranges round-trip through DXF with the table.
 Deferred: cell formatting (fonts, alignment, colours, borders) from the table style,
-merged cells, the in-place MTEXT cell editor and the vla table-cell API, FIELD
-content inside cells, and the graphical Insert Table dialog.
+the in-place MTEXT cell editor and the vla table-cell API, FIELD content inside cells,
+and the graphical Insert Table dialog.
 
 *Block editor.* ~BEDIT <name>~ (and the dash alias ~-BEDIT~) opens a block
 definition for editing: the subsequent draw commands append to that block instead of
