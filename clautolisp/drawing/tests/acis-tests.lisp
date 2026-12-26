@@ -110,3 +110,85 @@
       (map-entities (lambda (entity) (push (entity-handle-data entity) found)) read)
       (is (equal text (cdr (assoc 1 (first found)))))
       (is (null (assoc 3 (first found)))))))
+
+(test control-characters-are-written-with-a-caret
+  "A tab is ^I in a DXF file, and a caret a caret and a space, as AutoCAD 2022 and BricsCAD V27 write them; a binary
+file has them as they are (2026-12-26)."
+  (is (equal "a^Ib^ c^M^J" (clautolisp.drawing::dxf-text-for-file (format nil "a~Cb^c~C~C" #\Tab #\Return #\Newline))))
+  (loop for (text in-file) in '(("a^b" "a^ b") ("a^ b" "a^  b") ("a^Ib" "a^ Ib") ("a^^b" "a^ ^ b") ("a^" "a^ "))
+        do (is (equal in-file (clautolisp.drawing::dxf-text-for-file text)))
+           (is (equal text (clautolisp.drawing::dxf-text-from-file in-file))))
+  ;; what stands for nothing stays
+  (is (equal "a^b" (clautolisp.drawing::dxf-text-from-file "a^b")))
+  (is (equal "a^" (clautolisp.drawing::dxf-text-from-file "a^")))
+  ;; libredwg knows only the ends of lines
+  (let ((clautolisp.drawing::*dxf-carets* :lines))
+    (is (equal "a^b^J" (clautolisp.drawing::dxf-text-for-file (format nil "a^b~C" #\Newline))))
+    (is (equal (format nil "a^ b~C^I" #\Newline) (clautolisp.drawing::dxf-text-from-file "a^ b^J^I"))))
+  (dolist (format '(:dxf-ascii :dxf-binary))
+    (let ((drawing (make-drawing :version :ac1032)) (text (format nil "1~C2^3~C4" #\Tab #\Newline)))
+      (add-entity drawing (list (cons 0 "TEXT") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbText")
+                                (list 10 0d0 0d0 0d0) (cons 40 1d0) (cons 1 text)))
+      (uiop:with-temporary-file (:pathname file :type "dxf")
+        (write-drawing drawing file :format format)
+        (let ((texts '()))
+          (map-entities (lambda (entity)
+                          (let ((data (entity-handle-data entity)))
+                            (when (equal "TEXT" (cdr (assoc 0 data))) (push (cdr (assoc 1 data)) texts))))
+                        (read-drawing file))
+          (is (equal (list text) texts)))))))
+
+(test the-properties-of-a-drawing-are-in-its-file
+  (let ((drawing (make-drawing :version :ac1032)))
+    (setf (clautolisp.drawing:drawing-property drawing "Title") "The title"
+          (clautolisp.drawing:drawing-property drawing "Comments") (format nil "One~C~Ctwo" #\Return #\Newline)
+          (clautolisp.drawing:drawing-custom-properties drawing) (list (list "Zone" "North") (list "Area" "")))
+    (flet ((saved (version)
+             (uiop:with-temporary-file (:pathname file :type "dxf")
+               (write-drawing drawing file :format :dxf-ascii :version version)
+               (read-drawing file))))
+      (let ((read (saved :ac1032)))
+        (is (equal "The title" (clautolisp.drawing:drawing-property read "TITLE")))
+        (is (equal (format nil "One~C~Ctwo" #\Return #\Newline) (clautolisp.drawing:drawing-property read "COMMENTS")))
+        (is (equal "" (clautolisp.drawing:drawing-property read "AUTHOR")))
+        (is (equal '(("Zone" "North") ("Area" "")) (clautolisp.drawing:drawing-custom-properties read)))
+        ;; they are no system variables
+        (is (null (clautolisp.drawing:drawing-variable-cell read "TITLE")))
+        (is (equal "The title" (clautolisp.drawing:drawing-property (copy-drawing read) "TITLE"))))
+      ;; files before 2013 have none
+      (is (equal "The title" (clautolisp.drawing:drawing-property (saved :ac1027) "TITLE")))
+      (is (equal "" (clautolisp.drawing:drawing-property (saved :ac1024) "TITLE"))))))
+
+(test the-handles-of-a-sortentstable-are-kept
+  "Its groups 5 say in which order the entities are drawn: they were taken for its own handle, and lost."
+  (let* ((drawing (make-drawing :version :ac1032))
+         (data '((0 . "SORTENTSTABLE") (5 . "ABC") (330 . "1F") (100 . "AcDbSortentsTable") (330 . "1F")
+                 (331 . "20") (5 . "21") (331 . "21") (5 . "20")))
+         (table (add-entity drawing data :handle "ABC" :object-p t)))
+    (flet ((handles () (loop for (code . value) in (entity-handle-data table) when (eql code 5) collect value)))
+      (is (equal '("ABC" "21" "20") (handles)))
+      (modify-entity drawing "ABC" (subst '(331 . "22") '(331 . "20") data :test #'equal))
+      (is (equal '("ABC" "21" "20") (handles))))))
+
+(test texts-of-a-binary-file-are-in-utf-8
+  "From 2007 on, as AutoCAD 2022 writes them (2026-12-26); before, with \\U+XXXX."
+  (let ((text (map 'string #'code-char '(97 #xE9 #x416 #x20AC 98))))
+    (loop for (version bytes) in '((:ac1032 (97 #xC3 #xA9 #xD0 #x96 #xE2 #x82 #xAC 98 0))
+                                   (:ac1015 (97 #xE9 92 85 43 48 52 49 54 92 85 43 50 48 65 67 98 0)))
+          do (let ((drawing (make-drawing :version version)))
+               (add-entity drawing (list (cons 0 "TEXT") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbText")
+                                         (list 10 0d0 0d0 0d0) (cons 40 1d0) (cons 1 text)))
+               (uiop:with-temporary-file (:pathname file :type "dxf")
+                 (write-drawing drawing file :format :dxf-binary)
+                 (with-open-file (stream file :element-type '(unsigned-byte 8))
+                   (let ((all (make-array (file-length stream) :element-type '(unsigned-byte 8))))
+                     (read-sequence all stream)
+                     (is (search bytes all))))
+                 (let ((texts '()))
+                   (map-entities (lambda (entity)
+                                   (let ((data (entity-handle-data entity)))
+                                     (when (equal "TEXT" (cdr (assoc 0 data))) (push (cdr (assoc 1 data)) texts))))
+                                 (read-drawing file))
+                   (is (equal (list text) texts))))))
+    ;; what is not in UTF-8 has one byte for each character
+    (is (equal (map 'string #'code-char '(97 #xE9 98)) (clautolisp.drawing::%dxf-text-of-bytes '(97 #xE9 98))))))

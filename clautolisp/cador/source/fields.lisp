@@ -549,7 +549,7 @@
           ((is "Filename") (%drawing-file-name host format))
           ((and (is "RevisionNumber") (not (%bricscad-p))) (%no-value))
           ((member name *summary-properties* :test #'string-equal)
-           (or (%com-string (gethash (%summary-key name) (cador-live-collection-ids host))) ""))
+           (%summary-value host name))
           ((is "DeviceName") (layout "ConfigName")) ((is "PaperSize") (substitute #\Space #\_ (layout "CanonicalMediaName")))
           ((is "PlotStyleTable") (layout "StyleSheet"))
           ((is "PlotOrientation") (if (member (layout "PlotRotation") '(1 3)) "Landscape" "Portrait"))

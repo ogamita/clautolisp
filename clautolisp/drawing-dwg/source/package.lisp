@@ -1,6 +1,7 @@
 (defpackage #:clautolisp.drawing.dwg
   (:use #:cl)
   (:import-from #:clautolisp.drawing
+                #:*dxf-carets*
                 #:register-drawing-codec
                 #:drawing-format
                 #:drawing-path

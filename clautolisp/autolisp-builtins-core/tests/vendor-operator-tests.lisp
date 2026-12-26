@@ -7477,6 +7477,33 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (mt (list (cons 1 w6))) (mt (list (cons 1 (substr w3 1 250)))) (mt '((1 . \"n0000 short\")))
   (mapcar '(lambda (c p / s) (setq s (ssget \"_X\" (list '(0 . \"MTEXT\") (cons c p)))) (if s (sslength s) 0)) '(1 1 1 3 3) '(\"n0000*\" \"*n0099*\" \"*n0010*\" \"n0000*\" \"*n0050*\")))")))))
 
+(test the-properties-of-a-drawing-are-saved
+  ;; As AutoCAD 2022, BricsCAD V25 and V27: probe-saved-properties.lsp.
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"The title\" \"First line\\r\\nsecond ^ line\" \"\" \"base/dir\" 2) \"base/dir\" \"other\" nil ((\"The title\" \"First line\\r\\nsecond ^ line\" \"\" \"other\" 2)))")
+                                          (:bricscad-v27 "((\"The title\" \"First line\\r\\nsecond ^ line\" \"\" \"base/dir\" 2) \"\" \"base/dir\" NIL ((\"The title\" \"First line\\r\\nsecond ^ line\" \"\" \"other\" 2)))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) si (vla-get-summaryinfo dc) f (vl-filename-mktemp \"prop\" nil \".dxf\"))
+  (defun say (i) (list (vla-get-title i) (vla-get-comments i) (vla-get-author i) (vla-get-hyperlinkbase i) (vla-numcustominfo i)))
+  (defun back (/ d r) (vla-saveas dc f 65) (vla-saveas dc (setq g (vl-filename-mktemp \"prop\" nil \".dxf\")) 65)
+    (setq d (vla-open (vla-get-documents (vlax-get-acad-object)) f) r (list (say (vla-get-summaryinfo d))))
+    (vlax-for e (vla-get-modelspace d) (setq r (cons (vla-get-textstring e) r)))
+    (vla-close d :vlax-false) (vl-file-delete f) (vl-file-delete g) (reverse r))
+
+  (vla-put-title si \"The title\") (vla-put-comments si \"First line\\r\\nsecond ^ line\") (vla-put-hyperlinkbase si \"base/dir\")
+  (vla-addcustominfo si \"Zone\" \"North\") (vla-addcustominfo si \"Area\" \"\")
+  (list (say si) (getvar \"HYPERLINKBASE\") (progn (setvar \"HYPERLINKBASE\" \"other\") (vla-get-hyperlinkbase si)) (getvar \"TITLE\") (back)))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"\" \"\" \"\" \"\" 0) \"a\\tb\" \"a^Ib\" \"a^b\" \"a^\" \"1^ 2\")")
+                                          (:bricscad-v27 "((\"\" \"\" \"\" \"\" 0) \"a\\tb\" \"a^Ib\" \"a^b\" \"a^\" \"1^ 2\")")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) si (vla-get-summaryinfo dc) f (vl-filename-mktemp \"prop\" nil \".dxf\"))
+  (defun say (i) (list (vla-get-title i) (vla-get-comments i) (vla-get-author i) (vla-get-hyperlinkbase i) (vla-numcustominfo i)))
+  (defun back (/ d r) (vla-saveas dc f 65) (vla-saveas dc (setq g (vl-filename-mktemp \"prop\" nil \".dxf\")) 65)
+    (setq d (vla-open (vla-get-documents (vlax-get-acad-object)) f) r (list (say (vla-get-summaryinfo d))))
+    (vlax-for e (vla-get-modelspace d) (setq r (cons (vla-get-textstring e) r)))
+    (vla-close d :vlax-false) (vl-file-delete f) (vl-file-delete g) (reverse r))
+
+  (foreach x (list \"a\\tb\" \"a^Ib\" \"a^b\" \"a^\" \"1^ 2\") (entmake (list '(0 . \"TEXT\") '(10 0.0 0.0 0.0) '(40 . 1.0) (cons 1 x))))
+  (back))")))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

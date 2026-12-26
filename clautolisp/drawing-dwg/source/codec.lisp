@@ -17,7 +17,7 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
         (error 'drawing-error
                :format-control "libredwg failed to read ~S: ~A (code ~D)"
                :format-arguments (list source (dwg-error-text rc) rc)))
-      (let ((drawing (dxf-read-drawing dxf)))
+      (let ((drawing (let ((*dxf-carets* :lines)) (dxf-read-drawing dxf))))
         (setf (drawing-format drawing) :dwg
               (drawing-path drawing) (or (ignore-errors (truename source))
                                          (pathname source)))
@@ -39,7 +39,8 @@ libredwg's default; the requested version is still recorded on the drawing."
   (when (probe-file destination)
     (delete-file destination))
   (uiop:with-temporary-file (:pathname dxf :type "dxf")
-    (dxf-write-drawing drawing dxf :version (or version (drawing-version drawing)))
+    (let ((*dxf-carets* :lines))
+      (dxf-write-drawing drawing dxf :version (or version (drawing-version drawing))))
     (let ((rc (%dxf-to-dwg (uiop:native-namestring dxf)
                            (uiop:native-namestring destination))))
       (when (>= rc +dwg-err-critical+)

@@ -107,7 +107,9 @@ does not affect the original."
           (%copy-dictionary-tree (drawing-named-object-dictionary drawing)))
     (setf (drawing-root-dictionary-handle new)
           (drawing-root-dictionary-handle drawing))
-    (setf (drawing-classes new) (copy-tree (drawing-classes drawing)))
+    (setf (drawing-classes new) (copy-tree (drawing-classes drawing))
+          (drawing-properties new) (copy-tree (drawing-properties drawing))
+          (drawing-custom-properties new) (copy-tree (drawing-custom-properties drawing)))
     (maphash (lambda (name header)
                (setf (gethash name (drawing-blocks new)) (copy-tree header)))
              (drawing-blocks drawing))
@@ -349,6 +351,15 @@ or (values INTEGER ENTITY-HANDLE), the second one being the object to use again 
                     (member (car pair) codes :test #'%group-code=)))
              data))
 
+(defun %strip-own-handle (data)
+  "DATA without its -1 and its 5. The groups 5 among the data of a SORTENTSTABLE -- the handles that say the order
+in which its entities are drawn -- and of an XRECORD are not the handle of the object: they stay."
+  (let ((own (member-if (lambda (pair)
+                          (and (consp pair) (eql 100 (car pair))
+                               (member (cdr pair) '("AcDbSortentsTable" "AcDbXrecord") :test #'equalp)))
+                        data)))
+    (append (%strip-codes (ldiff data own) '(-1 5)) (%strip-codes own '(-1)))))
+
 (defun %entity-kind-from-data (data)
   "The kind keyword from the (0 . \"TYPE\") marker in DATA, or signal."
   (dolist (pair data)
@@ -391,7 +402,7 @@ OBJECTS section. Returns the new ENTITY-HANDLE."
                           (setf again object)
                           (%note-handle (or integer (%next-handle drawing)) t)))))
          (key  (format nil "~X" int))
-         (data (cons (cons 5 key) (%strip-codes dxf '(-1 5))))
+         (data (cons (cons 5 key) (%strip-own-handle dxf)))
          (entity (make-entity-handle :id key :kind kind :data data :block block
                                      :object-p object-p)))
     (when again (%assign-entity again entity) (setf entity again))
@@ -491,7 +502,7 @@ ENTITY-HANDLE."
       (let* ((old-data      (entity-handle-data entity))
              (old-xdata     (%xdata-cell old-data))
              (new-xdata     (%xdata-cell dxf))
-             (new-ordinary  (%strip-codes (remove-if #'%xdata-cell-p dxf) '(-1 5)))
+             (new-ordinary  (%strip-own-handle (remove-if #'%xdata-cell-p dxf)))
              (merged-groups (if new-xdata
                                 (%merge-xdata (and old-xdata (cdr old-xdata))
                                               (cdr new-xdata))
