@@ -137,13 +137,28 @@ EQUAL."
   (and (consp pair) (group-code-equal-p (car pair) -4)
        (cador-string-value (cdr pair))))
 
+(defun %long-text-values (entity code)
+  "What the groups CODE, 1 or 3, of an MTEXT with a long text are for a filter; NIL for others (probe-long-texts.lsp)."
+  (let* ((data (and (eq :mtext (entity-handle-kind entity)) (or (group-code-equal-p code 1) (group-code-equal-p code 3))
+                    (entity-handle-data entity)))
+         (text (cdr (assoc 1 data))))
+    (when (and (stringp text) (<= 250 (length text)))
+      (let ((parts (clautolisp.drawing:mtext-parts text)) (one-p (group-code-equal-p code 1)))
+        (%report-entity-group "SSGET" "the group 1 or 3 of an MTEXT with a long text" "1 is its last part, no 3 is found"
+                              "1 is the whole text, 3 each part of 250 characters")
+        (values (cond ((not (%bricscad-p)) (and one-p (last parts)))
+                      (one-p (list text))
+                      (t (remove 250 parts :key #'length :test-not #'eql)))
+                t)))))
+
 (defun %entity-values-for-code (entity code)
   "All values the entity carries under group CODE, in order (a code may
 repeat, e.g. multiple 10 vertices). One without a group 60, which shows, has the
 value 0 for it on the three products (probe-meshes-and-hidden.lsp)."
   (let ((layout (and (or (group-code-equal-p code 410) (group-code-equal-p code 67))
                      (%entity-layout-name entity))))
-    (cond ((null layout)
+    (cond ((nth-value 1 (%long-text-values entity code)) (values (%long-text-values entity code)))
+          ((null layout)
            (or (loop for pair in (entity-handle-data entity)
                      when (and (consp pair) (group-code-equal-p code (car pair)))
                        collect (cdr pair))
