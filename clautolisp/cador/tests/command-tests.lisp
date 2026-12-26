@@ -3812,6 +3812,49 @@ the dimstyle dependent-symbol namespacing / XBIND test."
                       (and (stringp n) (string-equal n name)))))
              (clautolisp.cador::%selectable-entities mock)))))))
 
+(test command-xref-bind-renames-dependent-symbols
+  ;; A whole-xref -XREF Bind renames the xref's dependent symbols the way per-symbol XBIND
+  ;; does: xrefname|WALLS / xrefname|DOORS become xrefname$0$WALLS / $0$DOORS with the
+  ;; externally-dependent bit cleared, their block members are rewritten, and the reserved
+  ;; layer 0 is left alone.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-two-layers p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep-walls (clautolisp.cador::%xref-dependent-name name "WALLS"))
+             (dep-doors (clautolisp.cador::%xref-dependent-name name "DOORS"))
+             (bound-walls (format nil "~A$0$WALLS" name))
+             (bound-doors (format nil "~A$0$DOORS" name))
+             (drawing (clautolisp.cador::cador-active-drawing mock)))
+        ;; precondition: both dependent layers exist before the bind
+        (is (not (null (clautolisp.cador::cador-find-table-record mock :layer dep-walls))))
+        (is (not (null (clautolisp.cador::cador-find-table-record mock :layer dep-doors))))
+        (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Bind" name))
+        ;; the block is now plain and both dependent layers are bound (dependent gone)
+        (is (not (clautolisp.cador::%block-record-xref-p mock name)))
+        (is (null (clautolisp.cador::cador-find-table-record mock :layer dep-walls)))
+        (is (null (clautolisp.cador::cador-find-table-record mock :layer dep-doors)))
+        (let ((rw (clautolisp.cador::cador-find-table-record mock :layer bound-walls))
+              (rd (clautolisp.cador::cador-find-table-record mock :layer bound-doors)))
+          (is (not (null rw)))
+          (is (not (null rd)))
+          (dolist (rec (list rw rd))
+            (let ((flags (cdr (assoc 70 (clautolisp.drawing:table-record-dxf rec) :test #'eql))))
+              (is (or (null flags) (not (logtest (truncate flags) 16)))))))
+        ;; the block members are rewritten to the bound names; the reserved layer 0 stays
+        (let ((layers (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 8))
+                              (clautolisp.drawing:block-entities drawing name))))
+          (is (member bound-walls layers :test #'string-equal))
+          (is (member bound-doors layers :test #'string-equal))
+          (is (member "0" layers :test #'string-equal))
+          (is (not (member dep-walls layers :test #'string-equal)))
+          (is (not (member dep-doors layers :test #'string-equal))))
+        ;; the reserved layer 0 was neither namespaced nor bound
+        (is (null (clautolisp.cador::cador-find-table-record
+                   mock :layer (format nil "~A$0$0" name))))))))
+
 
 ;;; --- block editor: BEDIT / BCLOSE / BSAVE / REFEDIT / REFCLOSE --------------
 

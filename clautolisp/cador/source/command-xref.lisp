@@ -16,9 +16,12 @@
 ;;;; (%xref-namespace-entity-data) rather than merging them, with the reserved symbols
 ;;;; (layer 0, BYLAYER / BYBLOCK / Continuous, Standard) shared. Done (clautolisp 2.5.280):
 ;;;; -XBIND / XBIND -- bind an individual dependent layer / linetype / text style
-;;;; (xrefname|symbol -> xrefname$N$symbol, clear bit 16, rewrite references). Deferred (see
-;;;; the issue): XCLIP, XOPEN, binding Block (group 2) and Dimstyle (group 3), the whole-xref
-;;;; -XREF Bind renaming its dependent symbols too, and overlay-vs-attach nesting semantics.
+;;;; (xrefname|symbol -> xrefname$N$symbol, clear bit 16, rewrite references); Dimstyle
+;;;; (group 3) and '*' bind-all followed (clautolisp 2.5.297). Done (clautolisp 2.5.301):
+;;;; the whole-xref -XREF Bind now renames its dependent symbols too
+;;;; (%xref-bind-dependent-symbols), the way per-symbol XBIND does. Deferred (see the issue):
+;;;; XCLIP, XOPEN, binding Block (group 2, the nested-block splice), and overlay-vs-attach
+;;;; nesting semantics.
 ;;;; cador has no UCS, so the splice is in world coordinates.
 
 (defun %xref-block-name (path)
@@ -230,9 +233,9 @@ NAME; only the file it points at changes, as the vendors' -XREF Path does."
 the external-reference flags (BLOCK group-70 bits 4 and 16) and drops the group-1 external
 path on both the block record and the live block header, so IsXRef becomes false and the
 block no longer resolves to a file; its members and every INSERT of it stay as a plain
-block. Returns T when NAME was an xref, else NIL. (The dependent-symbol renaming the
-vendors do -- xref|layer -> xref$0$layer -- is not modelled; cador's spliced symbols
-already live in the host tables.)"
+block. Returns T when NAME was an xref, else NIL. This converts the block only; the
+-XREF Bind handler then renames NAME's dependent symbols (xref|sym -> xref$N$sym) with
+%xref-bind-dependent-symbols, the whole-xref equivalent of XBIND."
   (when (%block-record-xref-p host name)
     (let* ((drawing (cador-active-drawing host))
            (record (cador-find-table-record host :block-record name))
@@ -330,6 +333,24 @@ set. Sorted, so a bind-all is deterministic."
   (let ((n 0))
     (dolist (name (%xref-dependent-records-of-kind host kind) n)
       (when (%xref-bind-symbol host kind codes name) (incf n)))))
+
+(defun %xref-bind-dependent-symbols (host xref)
+  "Bind every loaded dependent symbol brought by the one xref XREF: for each -XBIND
+symbol kind (layer / linetype / style / dimstyle) rename this xref's XREF|sym records
+to XREF$N$sym, clear the externally-dependent bit (group-70 bit 16) and rewrite the
+entity references, exactly as binding each with XBIND would. This is the symbol half of
+a whole-xref -XREF Bind (%xref-bind converts the block itself). Only records whose
+dependent prefix equals XREF are bound, so other loaded xrefs' symbols are left alone.
+Returns the number bound."
+  (let ((n 0))
+    (dolist (spec *xbind-symbol-kinds* n)
+      (destructuring-bind (short long kind codes) spec
+        (declare (ignore short long))
+        (dolist (name (%xref-dependent-records-of-kind host kind))
+          (let ((bar (position #\| name)))
+            (when (and bar (string-equal (subseq name 0 bar) xref)
+                       (%xref-bind-symbol host kind codes name))
+              (incf n))))))))
 
 (defun %cmd-xbind (host tokens)
   "-XBIND / XBIND: bind individual dependent symbols of a loaded xref into the drawing.
@@ -474,7 +495,8 @@ implemented (see command-xref.lisp header)."
        (let ((name (%plain-string-token (first tokens))))
          (when (and name (plusp (length name)))
            (pop tokens)
-           (%xref-bind host name))))
+           (when (%xref-bind host name)
+             (%xref-bind-dependent-symbols host name)))))
       ((%command-option-p opt "?")
        (pop tokens))                    ; listing: accepted, not yet implemented
       (t nil)))

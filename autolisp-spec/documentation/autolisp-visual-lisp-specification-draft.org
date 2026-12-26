@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.68
+#+VERSION: 0.14.69
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.68*.
+The current document version is *0.14.69*.
 
 Any modification of this document must increment its version number.
 
@@ -105222,7 +105222,7 @@ block
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Implemented for Layer / Linetype / Style / Dimstyle (Layer / Linetype / Style since clautolisp 2.5.280; Dimstyle since 2.5.297): a dependent symbol xrefname|symbol (created by XATTACH's dependent-symbol namespacing) is bound into the drawing -- renamed xrefname$N$symbol (the lowest free N, the pipe replaced by a dollar-wrapped number as the normative Description specifies), its externally-dependent flag (table-record group-70 bit 16) cleared, and every entity reference rewritten. The * (bind-all) option binds every loaded dependent symbol of the named type at once (since 2.5.297). Block (nested block names) is not yet implemented, and the whole-xref -XREF Bind does not yet rename its dependent symbols this way.
+Implemented for Layer / Linetype / Style / Dimstyle (Layer / Linetype / Style since clautolisp 2.5.280; Dimstyle since 2.5.297): a dependent symbol xrefname|symbol (created by XATTACH's dependent-symbol namespacing) is bound into the drawing -- renamed xrefname$N$symbol (the lowest free N, the pipe replaced by a dollar-wrapped number as the normative Description specifies), its externally-dependent flag (table-record group-70 bit 16) cleared, and every entity reference rewritten. The * (bind-all) option binds every loaded dependent symbol of the named type at once (since 2.5.297). Block (nested block names) is not yet implemented. The whole-xref -XREF Bind renames this xref's dependent symbols the same way since clautolisp 2.5.301 (see the -XREF Command Entry).
 Support tier: partial -- per-symbol binding (layer / linetype / style / dimstyle) and bind-all are implemented; only nested-block binding remains.
 
 *** Source Notes
@@ -105316,8 +105316,9 @@ xref's dependent symbols (xrefname|symbol) since clautolisp 2.5.279 -- layers, l
 and text styles, and a DIMENSION's dimension style (group 3) since 2.5.297 -- and the
 separate -XBIND / XBIND command binds them per symbol (Layer / Linetype / Style since
 2.5.280, Dimstyle and the * bind-all option since 2.5.297; see its Command Entry);
-whole-xref -XREF Bind does not yet rename its dependent symbols that way, and
-overlay-vs-attach nesting is not modelled.
+whole-xref -XREF Bind renames this xref's dependent symbols the same way since clautolisp
+2.5.301 (the block it leaves behind references the bound xrefname$N$symbol names). Binding
+nested block names (group 2) and overlay-vs-attach nesting are not modelled.
 Support tier: partial -- the common attach/detach/reload/bind lifecycle is implemented.
 
 *** Source Notes

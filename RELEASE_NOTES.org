@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Whole-xref =-XREF Bind= renames its dependent symbols* (2.5.301). Binding a whole
+  xref into the drawing now renames that xref's dependent symbols the way per-symbol
+  =-XBIND= does -- =xrefname|layer= becomes =xrefname$N$layer= (likewise linetypes, text
+  styles and dimension styles), the externally-dependent flag cleared and every reference
+  rewritten -- so the bound block references permanent local names instead of leaving them
+  under the =|= dependent spelling. Nested block names (group 2) are still not bound. See
+  the autolisp-spec -XREF / -XBIND Command Entries. Part of Phase 3 (2D parity) of the
+  cadgui release-3.0 epic (deferred-cadgui-xrefs).
 - *XBIND Dimstyle and the * bind-all option; xref dimension styles namespaced*
   (2.5.297). XATTACH now namespaces a dimension's dimension style (group 3 on a
   DIMENSION) the way it already namespaces layers / linetypes / text styles, and

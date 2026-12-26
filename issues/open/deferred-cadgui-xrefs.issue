@@ -152,9 +152,12 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
 - =XBIND= Block (nested block names, group 2) -- needs the recursive nested-block splice
   first (copy the referenced block definition and its own members, namespacing them);
   Layer / Linetype / Style (2.5.280), Dimstyle and =*= bind-all (2.5.297) are done.
-- Whole-xref =-XREF Bind= does not yet rename its dependent symbols (=xrefname|symbol= ->
-  =xrefname$N$symbol=) the way per-symbol XBIND does; it leaves them under the dependent
-  name.
+- Whole-xref =-XREF Bind= renaming its dependent symbols: DONE (clautolisp 2.5.301). After
+  =%xref-bind= converts the block, the Bind handler calls =%xref-bind-dependent-symbols=,
+  which binds every =xrefname|symbol= record of THIS xref (layer / linetype / style /
+  dimstyle) to =xrefname$N$symbol= by reusing the per-symbol =%xref-bind-symbol= path, so the
+  bound block references the local names. Nested block names (group 2) still need the
+  recursive splice (above). Test: command-xref-bind-renames-dependent-symbols (cador).
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
 - Nested-block (group 2) dependent-symbol namespacing at XATTACH -- the splice now
