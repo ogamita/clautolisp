@@ -3936,6 +3936,16 @@ file or COM), and forwards the workload.
 
 * autolisp-spec — language reference (=autolisp-spec/documentation/autolisp-spec-user-manual.org=)
 
+- *Dialect portability-warning rules revised* (spec 0.14.81; chapter 25,
+  per pjb's section 7 of error-processing-per-dialect). Every dialect but
+  ~lax~ now warns on ANY divergence of a common operator -- including the
+  vendor dialect producing its own variant; a dialect is silent only on
+  common behaviour and the extensions it OWNS, and ~clautolisp~ is a dialect
+  on that same footing (no "adopted vendor is silent" privilege). Warn
+  versus error is the dynamic ~*autolisp-portability-warning-mode*~ control
+  (CLI / environment / dynamic binding), defaulting to ~warn~ except under
+  ~strict~, which defaults to ~error~. (Runtime implementation lands in the
+  following clautolisp releases.)
 - 957 named operators documented (938 ~Function Entry~ + 19
   ~Special Form Entry~), one per spec section. Includes vendor
   divergence notes, source URLs, and ~Source Notes~ provenance.

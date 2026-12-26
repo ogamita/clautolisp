@@ -1,19 +1,154 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-dialect-warning-rules-section-7 -- what MR !509 left undone, and where section 7 disagrees with the existing rules
-#+STATUS: DRAFT
+#+STATUS: TODO
 #+PRIORITY: P2
 #+TYPE: design
 #+DEPENDS: error-processing-per-dialect
 #+BRANCH: -
 #+DATE: 2026-11-04
 
-DRAFT for pjb to revise. It was written while finishing
-encoding-replacement-character-option (MR !509, clautolisp / alfe 2.3.89). It
-collects (A) what that MR did not implement and (B) where pjb's section 7 of
-error-processing-per-dialect.issue ("Reminder for dialect warning rules and
-clautolisp behavior") disagrees with section 4 of the same issue, with
-AGENTS.md, or with the warnings clautolisp already emits. Section 7 is on
-pjb's local master only (commit 9cf7f953, not pushed at the time of writing).
+Was a DRAFT for pjb to revise; pjb RESOLVED it on 2026-12-26 (see * RESOLUTION
+below). It was written while finishing encoding-replacement-character-option
+(MR !509, clautolisp / alfe 2.3.89). It collects (A) what that MR did not
+implement and (B) where pjb's section 7 of error-processing-per-dialect.issue
+("Reminder for dialect warning rules and clautolisp behavior") disagrees with
+section 4 of the same issue, with AGENTS.md, or with the warnings clautolisp
+already emits. Section 7 is on pjb's local master only (commit 9cf7f953, not
+pushed at the time of writing).
+
+* RESOLUTION (pjb, 2026-12-26)
+
+Section 7 OVERRIDES the existing rules. The AGENTS.md "Dialect Divergence and
+Warnings" case-2 / case-3 taxonomy (adopted-vendor-plus-clautolisp silent) is
+dropped: AGENTS.md and autolisp-spec chapter 25 are to be rewritten to the
+model below, and all documentation updated.
+
+** The normative model
+
+"Normative" is the =autolisp-spec=, NOT any single vendor. The spec is a draft
+elaborated from vendor documentation and implementation probing, so it may be
+incomplete or even inconsistent; that is why clautolisp (a new implementation)
+still specifies some clautolisp-specific behaviours and why the spec documents
+the vendor variability. clautolisp with its dialects aims to CLONE each
+dialect's behaviour; its own "native" dialect is =clautolisp=, itself somewhat
+specific, so it gets a parallel treatment -- it is a dialect among the others,
+with its own operators and behaviours, and is NOT silent where a divergence
+exists.
+
+For each evaluated (operator | system variable | argument-shape) under dialect
+D with the dynamic =*autolisp-portability-warning-mode*= M (one of =warn= /
+=error=):
+
+#+begin_example
+  if D is lax
+     or the behaviour is COMMON to all dialects
+     or the behaviour is SPECIFIC to the current dialect D (D owns it)
+  then execute, no warning
+  else                                        ; divergent / foreign to D
+     if M == warn  then emit a dialect warning and execute (selected behaviour)
+     else (M == error) signal a dialect error ; the divergent behaviour does NOT run
+#+end_example
+
+- =--lax= allows code from any dialect, and mixing dialects, to execute with no
+  warning.
+- =--strict= prevents code diverging from the common behaviour from executing:
+  it sets =*autolisp-portability-warning-mode* = error= BY DEFAULT (so a
+  divergent expression signals an error). The user may override the mode to
+  =warn= (explicit option, environment variable, or by binding
+  =*autolisp-portability-warning-mode*= dynamically / temporarily), and then a
+  divergent expression only warns and execution continues.
+- Every other dialect (=--autocad=, =--bricscad=, =--clautolisp=) defaults the
+  mode to =warn=.
+
+** B.1 -- the selected behaviour under M == warn
+
+The behaviour executed after the warning is:
+- a dialect-SPECIFIC operator / argument -> the behaviour of the dialect that
+  owns / imposes it (=(bricscad-specific-operator a b)= -> bricscad behaviour;
+  =(common-operator arg-that-imposes-a-dialect b)= -> that dialect's behaviour);
+- a COMMON operator with diverging behaviour and NO dialect imposed by an
+  argument -> fall back to =clautolisp='s behaviour (the "most common / most
+  useful").
+The selected behaviour MAY itself be the signalling of an error, when that is
+the selected dialect's behaviour.
+
+Under M == error a divergence signals a dialect error instead of running. When
+one dialect would return a value and another would signal, only the
+divergence error is signalled; its message MAY describe what each dialect would
+have returned / signalled (or defer that to a user-manual error-description
+annex).
+
+Mode sources & precedence: =--strict= -> error by default; overridden by an
+explicit option, an environment variable, or a dynamic binding of
+=*autolisp-portability-warning-mode*=.
+
+** B.2 -- who is silent
+
+RESOLVED: section 7 overrides. =--dialect clautolisp= behaves like =--bricscad=
+/ =--autocad= -- it warns (under =warn=) or errors (under =error=) on a
+divergence; it is NOT silent as an "adopted vendor". The spec adopts no vendor
+as normative (the SPEC is normative). Encoding was case-3 either way, so
+MR !509 is already correct; the ruling fixes every other family.
+
+** B.3 -- dedup / warn-policy unification
+
+One warning per SOURCE FORM per LAUNCH ("launch" = the whole process / image:
+do NOT re-warn once per loaded document / session). Purpose: locate every
+source expression that has (or GENERATES) dialect-specific behaviour, by (file,
+line). When a dialect-specific form is generated and then evaluated, report the
+GENERATING source location (file, line) in preference to the generated form
+itself (reporting both is also good). Align all 32 registered warnings onto one
+helper with this policy.
+
+** B.4 -- the vendor-crash cases
+
+Do NOT replicate a vendor's crash / exit. Unless a crash or exit is SPECIFIED
+by autolisp-spec (not the general case), clautolisp just continues with the
+behaviour the dialect should produce -- i.e. the B.2 rule applies (warn +
+execute the selected behaviour, or error under M == error), never a replicated
+crash.
+
+** B.5 -- stale docs
+
+Update them (section 2.7 and the rest).
+
+** B.6
+
+Re-read the already-decided section-4 divergence issues once B.1-B.3 land.
+
+** Part-A deferred encoding work -- IMPLEMENT
+
+- CHR / ASCII internal conversions: as long as Unicode is active (> 8 bits per
+  character), =(chr #xFFFF)= -> ="\U+FFFF"= and =(ascii "\U+FFFF")= -> =#xFFFF=
+  are internal conversions and can be implemented.
+- At the I/O boundary a code point the external encoding cannot represent is
+  handled by the replacement options, NOT silently: READing U+FFFF (a byte the
+  encoding cannot decode) uses =-Ereplacement-in= (substitute another character
+  or signal an error, per the option); WRITing U+FFFF uses =-Ereplacement-out=
+  (write the substitution character or signal an error).
+- The remaining A.1 vendor-narrowing (e.g. =(ascii (chr 300))= = 44 under
+  autocad) is a divergence and now falls under the B.2 rule.
+
+** Implementation plan (ordered slices)
+
+1. DOCS / design foundation (this slice): rewrite AGENTS.md "Dialect Divergence
+   and Warnings" to the model above; rewrite autolisp-spec chapter 25 normative
+   rules (bump the spec version); fix stale section 2.7 (B.5); record this
+   resolution. (issues/docs/spec only -- no clautolisp version bump; spec
+   version bumps.)
+2. CORE: introduce =*autolisp-portability-warning-mode*= (=:warn= / =:error=)
+   with a CLI option + environment variable + dynamic binding; =--strict=
+   defaults it to =:error=, the other dialects to =:warn=. One unified helper
+   (warn-or-signal) with once-per-source-form-per-launch dedup keyed on (file,
+   line), preferring the generating location. Tests.
+3. MIGRATE the 32 emitters ([errno-setvar], [vendor-operator],
+   [version-operator], [encoding-replacement], [printer-nil-file], ...) onto the
+   unified helper; remove each one's ad-hoc policy; retire / fold
+   =*AUTOLISP-WARN-OUT-OF-DIALECT*= into the mode.
+4. B.4: implement the spec behaviour instead of a vendor crash, under the mode.
+5. ENCODING deferred (Part A): CHR/ASCII U+FFFF internal conversions;
+   -Ereplacement-in on decode; the A.1 vendor-narrowing as a divergence.
+6. B.6: re-read and reconcile the section-4 issues.
 
 * A. Not implemented by MR !509
 
