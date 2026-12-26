@@ -4659,6 +4659,34 @@ block NESTBLK (one circle), so attaching it exercises the nested-block splice at
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
        session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
 
+(test command-mview-fit-covers-the-printable-area
+  ;; deferred-cadgui-layouts-plotting item 4: MVIEW Fit creates one viewport covering the
+  ;; current layout's PRINTABLE AREA -- the paper size (plot-settings 44/45) inset by the
+  ;; unprintable margins (40 left / 41 bottom / 42 right / 43 top). With paper 200x100 and
+  ;; margins L10 B5 R10 T5 the printable rect is (10,5)-(190,95): width 180, height 90,
+  ;; centre (100,50).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plan"))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "Plan"))
+    ;; a known paper + margins on the layout's live plot settings
+    (clautolisp.cador::%layout-set-plot-setting mock "Plan" 44 200d0)
+    (clautolisp.cador::%layout-set-plot-setting mock "Plan" 45 100d0)
+    (clautolisp.cador::%layout-set-plot-setting mock "Plan" 40 10d0)
+    (clautolisp.cador::%layout-set-plot-setting mock "Plan" 41 5d0)
+    (clautolisp.cador::%layout-set-plot-setting mock "Plan" 42 10d0)
+    (clautolisp.cador::%layout-set-plot-setting mock "Plan" 43 5d0)
+    (clautolisp.autolisp-host:host-command mock '("._mview" "_f"))
+    (let ((members (clautolisp.drawing:block-entities
+                    (clautolisp.cador::cador-active-drawing mock) "*Paper_Space0")))
+      (is (= 1 (length members)))
+      (let ((vp (first members)))
+        (is (eq :viewport (clautolisp.drawing:entity-handle-kind vp)))
+        (is (< (abs (- 180d0 (clautolisp.cador::%entity-group-value vp 40))) 1d-6))  ; width
+        (is (< (abs (- 90d0 (clautolisp.cador::%entity-group-value vp 41))) 1d-6))   ; height
+        (let ((c (clautolisp.cador::%entity-group-value vp 10)))
+          (is (< (abs (- 100d0 (first c))) 1d-6))      ; centre x
+          (is (< (abs (- 50d0 (second c))) 1d-6)))))))   ; centre y
+
 (test command-mview-tiling-splits-the-region-per-vendor
   ;; MVIEW 2/3/4 tile a region into that many viewports. The piece geometry is COMMON to both
   ;; vendors; the numbering order diverges for 3 Left/Above/Below and for 4. Measured AutoCAD
@@ -5158,7 +5186,8 @@ block NESTBLK (one circle), so attaching it exercises the nested-block splice at
 
 (test tangent-target-polyline-straight-span-reduces-to-a-line
   ;; %tangent-target on an LWPOLYLINE reduces the span nearest the pick: a straight span
-  ;; becomes a :LINE target (its infinite line, as a standalone LINE does).
+  ;; becomes a FINITE :LINE target (an 8th element marks it finite, so the tangent contact
+  ;; is clipped to the segment -- unlike a standalone LINE's infinite line).
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._pline" "0,0" "10,0" ""))
     (let* ((e (clautolisp.cador::cador-find-entity-by-handle
@@ -5169,7 +5198,30 @@ block NESTBLK (one circle), so attaching it exercises the nested-block splice at
       (is (< (abs (- (nth 1 target) 0.0d0)) 1d-9))     ; span start (0,0)
       (is (< (abs (- (nth 2 target) 0.0d0)) 1d-9))
       (is (< (abs (- (nth 3 target) 10.0d0)) 1d-9))    ; span end (10,0)
-      (is (< (abs (- (nth 4 target) 0.0d0)) 1d-9)))))
+      (is (< (abs (- (nth 4 target) 0.0d0)) 1d-9))
+      (is (not (null (nth 7 target)))))))               ; marked finite (clips to the span)
+
+(test circle-ttr-polyline-span-clips-the-tangent-to-the-finite-segment
+  ;; A straight polyline span is a FINITE line: a tangent circle whose contact point
+  ;; falls on the span's EXTENSION is rejected (the standalone infinite line accepts it).
+  ;; Span / line (0,0)-(10,0); a target circle at (30,5) r2; radius-3 tangent circles sit
+  ;; at centre y=3 with foot x ~ 25.4 / 34.6 -- both OUTSIDE [0,10].
+  (let ((infinite (list :line 0d0 0d0 10d0 0d0 5d0 0d0))          ; standalone LINE: infinite
+        (finite   (list :line 0d0 0d0 10d0 0d0 5d0 0d0 t))        ; polyline span: finite
+        (circ     (list :circle 30d0 5d0 2d0 30d0 5d0)))
+    ;; the infinite line admits a solution (foot on the line's extension is fine)
+    (is (not (null (clautolisp.cador::circle-ttr infinite circ 3d0))))
+    ;; the finite span clips it away -> no in-span tangent
+    (is (null (clautolisp.cador::circle-ttr finite circ 3d0))))
+  ;; and when the contact DOES fall within the span, the finite target keeps the solution:
+  ;; target circle at (5,8) r2 -> the radius-3 tangent circle sits at (5,3), foot (5,0).
+  (let ((finite (list :line 0d0 0d0 10d0 0d0 5d0 0d0 t))
+        (circ   (list :circle 5d0 8d0 2d0 5d0 8d0)))
+    (let ((sol (clautolisp.cador::circle-ttr finite circ 3d0)))
+      (is (not (null sol)))
+      (when sol
+        (is (< (abs (- (first sol) 5d0)) 1d-4))          ; centre x = 5 (foot in [0,10])
+        (is (< (abs (- (second sol) 3d0)) 1d-4))))))      ; centre y = r = 3
 
 (test tangent-target-polyline-bulged-span-reduces-to-an-arc
   ;; A bulged LWPOLYLINE span becomes an :ARC target: a quarter-circle span (1,0)->(0,1)

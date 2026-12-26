@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *CIRCLE tangent clips to a polyline's finite span; MVIEW Fit* (2.5.322). Two layout /
+  geometry refinements. (1) A straight span of a polyline is now a FINITE tangent target:
+  =CLAL-CIRCLE-TTR= / =CLAL-CIRCLE-TTT= reject a tangent circle whose contact point falls
+  on the span's extension (a standalone LINE stays its infinite line), exactly as a bulged
+  span's contact is already clipped to the drawn arc sweep (deferred-cadgui-circle-tangent-curved).
+  (2) =MVIEW Fit= creates one floating viewport covering the current layout's printable
+  area -- the paper size inset by the page setup's unprintable margins
+  (deferred-cadgui-layouts-plotting item 4; unblocked now that PAGESETUP, item 6, models
+  the plot settings).
 - *Merged table cells (CLAL-TABLEMERGE / CLAL-TABLEUNMERGE)* (2.5.321). Two
   clautolisp-only commands merge and unmerge a rectangular cell range of an
   =ACAD_TABLE=: =CLAL-TABLEMERGE <point> <r1> <c1> <r2> <c2>= drops the grid lines

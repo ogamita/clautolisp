@@ -17,15 +17,17 @@
 ;;;; and a pick with no on-sweep solution is reported, not faked. Each construction
 ;;;; offers several solutions; the one nearest the pick points is chosen, as the
 ;;;; vendors do. Geometry is planar (the z of the result is 0). An LWPOLYLINE is
-;;;; tangent along the span nearest the pick: a bulged span reduces to an :ARC
-;;;; (sweep-constrained like a standalone ARC), a straight span to a :LINE (its
-;;;; infinite line, as a standalone LINE). An ELLIPSE is tangent in Ttr: its
-;;;; parallel offset is not a conic, so one-ellipse Ttr is solved numerically over
-;;;; the ellipse parameter (circle-ttr-ellipse), the touch constrained to the drawn
-;;;; sweep. Still deferred (deferred-cadgui-circle-tangent-curved): ELLIPSE in Ttt
-;;;; and ellipse+ellipse Ttr (both -> NIL today), old-style (VERTEX-run) POLYLINE
-;;;; spans, clipping a straight span's tangent to the finite segment, and pick-side
-;;;; refinement for near-symmetric configurations (needs a vendor probe).
+;;;; tangent along the span nearest the pick (LWPOLYLINE and old-style VERTEX-run
+;;;; POLYLINE alike): a bulged span reduces to an :ARC (sweep-constrained like a
+;;;; standalone ARC), a straight span to a FINITE :LINE segment -- its tangent
+;;;; contact point must lie within the span, exactly as a bulged span's must lie on
+;;;; the drawn arc sweep (%candidate-valid-p enforces both). A standalone LINE stays
+;;;; its infinite line. An ELLIPSE is tangent in Ttr and (single ellipse) Ttt: its
+;;;; parallel offset is not a conic, so it is solved numerically over the ellipse
+;;;; parameter (circle-ttr-ellipse / circle-ttt-ellipse), the touch constrained to
+;;;; the drawn sweep. Still deferred (deferred-cadgui-circle-tangent-curved): two or
+;;;; more ellipses in Ttt and ellipse+ellipse Ttr, and pick-side refinement for
+;;;; near-symmetric configurations (needs a vendor probe).
 
 ;;; --- tangent targets: the selected object reduced to its tangency geometry ---
 
@@ -85,9 +87,10 @@ for a bulged span. Used to pick the span the user selected."
 
 (defun %spans-tangent-target (spans px py)
   "The span (AX AY BX BY BULGE) nearest the pick (PX PY) reduced to a tangency
-target: an :ARC target (sweep-constrained) for a bulged span, else a :LINE target
-(its infinite line, as for a standalone LINE). NIL when SPANS is empty. Shared by
-the LWPOLYLINE and old-style POLYLINE paths."
+target: an :ARC target (sweep-constrained) for a bulged span, else a FINITE :LINE
+target -- an 8th element T marks it finite, so its tangent contact point is clipped
+to the segment (%candidate-valid-p), unlike a standalone LINE's infinite line. NIL
+when SPANS is empty. Shared by the LWPOLYLINE and old-style POLYLINE paths."
   (let ((best (when spans
                 (first (stable-sort (copy-list spans) #'<
                                     :key (lambda (s) (%span-distance s px py)))))))
@@ -97,7 +100,7 @@ the LWPOLYLINE and old-style POLYLINE paths."
           (if arc
               (destructuring-bind (cx cy r sa ea) arc
                 (list :arc cx cy r sa ea px py))
-              (list :line ax ay bx by px py)))))))
+              (list :line ax ay bx by px py t)))))))
 
 (defun %lwpolyline-tangent-target (entity px py)
   "The LWPOLYLINE span nearest the pick (PX PY) reduced to a tangency target."
@@ -186,8 +189,8 @@ through HOST. NIL for an unsupported kind."
 the perpendicular from CENTER to a line, or the point on a circle in CENTER's
 direction. Used to pick the solution nearest the pick points."
   (ecase (first target)
-    (:line (destructuring-bind (k ax ay bx by px py) target
-             (declare (ignore k px py))
+    (:line (destructuring-bind (k ax ay bx by px py &optional finite) target
+             (declare (ignore k px py finite))
              (let* ((dx (- bx ax)) (dy (- by ay))
                     (len2 (+ (* dx dx) (* dy dy)))
                     (tt (if (zerop len2) 0d0
@@ -270,8 +273,8 @@ loci -- (:LINE PX PY DX DY) point+direction, or (:CIRCLE CX CY R). A line yields
 its two parallels offset +/-RADIUS; a circle yields the concentric circles of
 radius R+RADIUS and |R-RADIUS| (the inner one dropped when it collapses)."
   (ecase (first target)
-    (:line (destructuring-bind (k ax ay bx by px py) target
-             (declare (ignore k px py))
+    (:line (destructuring-bind (k ax ay bx by px py &optional finite) target
+             (declare (ignore k px py finite))
              (let* ((dx (- bx ax)) (dy (- by ay))
                     (len (sqrt (+ (* dx dx) (* dy dy))))
                     (ux (/ dx len)) (uy (/ dy len))
@@ -356,13 +359,39 @@ intersection of the centre-line with that circle that lies on the solution circl
                 (atan (- p+y cy) (- p+x cx))
                 (atan (- p-y cy) (- p-x cx))))))))
 
+(defun %target-finite-p (target)
+  "True when TARGET is a FINITE :LINE segment -- a polyline straight span (marked by
+the 8th element) whose tangent contact point must lie within the segment, unlike a
+standalone LINE's infinite line."
+  (and (eq (first target) :line) (nth 7 target)))
+
+(defun %segment-contains-foot-p (target center)
+  "True when the foot of the perpendicular from CENTER (x y) to the finite :LINE
+segment TARGET (AX AY)-(BX BY) -- the point where a tangent circle touches the line --
+lies within the segment (parameter in [0,1], small tolerance). A zero-length segment
+imposes no constraint."
+  (destructuring-bind (k ax ay bx by px py &optional finite) target
+    (declare (ignore k px py finite))
+    (let* ((dx (- bx ax)) (dy (- by ay))
+           (len2 (+ (* dx dx) (* dy dy))))
+      (or (< len2 *tangent-eps*)
+          (let ((tt (/ (+ (* (- (first center) ax) dx)
+                          (* (- (second center) ay) dy))
+                       len2)))
+            (and (>= tt (- *tangent-eps*)) (<= tt (+ 1d0 *tangent-eps*))))))))
+
 (defun %candidate-valid-p (center radius targets)
   "True iff a solution circle of RADIUS at CENTER touches every :ARC target on its
-drawn sweep. Non-arc targets impose no sweep constraint."
+drawn sweep AND every FINITE :LINE target (a polyline straight span) within its
+segment. A standalone (infinite) line and a circle impose no such constraint."
   (every (lambda (target)
-           (or (not (eq (first target) :arc))
-               (%ccw-between-p (nth 4 target) (nth 5 target)
-                               (%arc-touch-angle target center radius))))
+           (cond
+             ((eq (first target) :arc)
+              (%ccw-between-p (nth 4 target) (nth 5 target)
+                              (%arc-touch-angle target center radius)))
+             ((%target-finite-p target)
+              (%segment-contains-foot-p target center))
+             (t t)))
          targets))
 
 ;;; --- ellipse tangents (numerical; deferred-cadgui-circle-tangent-curved) ----
@@ -425,8 +454,8 @@ line. Returns (values RESIDUAL CENTRE-X CENTRE-Y)."
     (let ((ccx (+ (first p) (* sgn radius (first n))))
           (ccy (+ (second p) (* sgn radius (second n)))))
       (ecase (first other)
-        (:line (destructuring-bind (k ax ay bx by opx opy) other
-                 (declare (ignore k opx opy))
+        (:line (destructuring-bind (k ax ay bx by opx opy &optional finite) other
+                 (declare (ignore k opx opy finite))
                  (let* ((dx (- bx ax)) (dy (- by ay))
                         (len (sqrt (+ (* dx dx) (* dy dy))))
                         (nx (/ (- dy) len)) (ny (/ dx len))
@@ -648,8 +677,8 @@ ellipse+ellipse numerical solver."
 
 (defun %line-normal (target)
   "(values P0x P0y Nx Ny) for a :LINE TARGET: a point on it and its unit normal."
-  (destructuring-bind (k ax ay bx by px py) target
-    (declare (ignore k px py))
+  (destructuring-bind (k ax ay bx by px py &optional finite) target
+    (declare (ignore k px py finite))
     (let* ((dx (- bx ax)) (dy (- by ay))
            (len (sqrt (+ (* dx dx) (* dy dy)))))
       (values ax ay (/ (- dy) len) (/ dx len)))))
@@ -677,9 +706,15 @@ sign combinations enumerate them."
                     (let ((r (abs (- (+ (* n1x (first k)) (* n1y (second k))) c1))))
                       (when (> r *tangent-eps*)
                         (push (cons k r) cands)))))))
-            (let ((best (%tangent-choose (mapcar #'car cands) (list t1 t2 t3))))
+            ;; drop any tritangent circle whose touch falls outside a finite span
+            ;; (a standalone line imposes no such clip -- %candidate-valid-p)
+            (let* ((valid (remove-if-not
+                           (lambda (cr) (%candidate-valid-p (car cr) (cdr cr)
+                                                            (list t1 t2 t3)))
+                           cands))
+                   (best (%tangent-choose (mapcar #'car valid) (list t1 t2 t3))))
               (when best
-                (assoc best cands :test #'equal)))))))))
+                (assoc best valid :test #'equal)))))))))
 
 ;;; --- general Apollonius (any line / circle / arc mix) -----------------------
 ;;;

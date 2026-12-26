@@ -162,6 +162,24 @@ spec change (the CIRCLE Command Entry does not enumerate the tangent objects, as
 centre (an external and an internal tangency), the centre-based pick heuristic cannot
 separate them.
 
+* Progress -- finite-segment clip for polyline straight spans (clautolisp 2.5.322, 2026-12-26)
+
+=command-tangent.lisp=: a straight span of a polyline is now a FINITE :LINE tangent target
+(=%spans-tangent-target= appends an 8th element T), so a tangent circle whose contact point
+falls on the span's EXTENSION is rejected -- exactly as a bulged span's contact is already
+clipped to the drawn arc sweep. A standalone LINE entity stays its infinite line (no flag),
+matching the vendors. =%candidate-valid-p= gained the clause: for a finite :LINE target, the
+foot of the perpendicular from the solution centre (parameter t = ((C-A).(B-A))/|B-A|^2) must
+lie in [0,1]. New helpers =%target-finite-p= / =%segment-contains-foot-p=; the four 7-element
+:LINE destructuring sites (=%tangent-point-on=, =%target-loci=, =%ttt-ellipse=, =%line-normal=)
+take an &optional ignored finite flag; the pure-LLL path (=circle-ttt-lines=) filters its
+tritangent candidates through =%candidate-valid-p= too. Test
+circle-ttr-polyline-span-clips-the-tangent-to-the-finite-segment (an infinite line admits a
+solution whose foot is off the segment; the finite span clips it to NIL; an in-span contact is
+kept) + the finite-flag assertion in tangent-target-polyline-straight-span-reduces-to-a-line.
+cador 116745 pass, 0 fail. RELEASE_NOTES updated; no spec change (the CIRCLE Command Entry does
+not enumerate tangent-object shapes, as with the 2.5.157/208/250/271/278/300/316 increments).
+
 * Remaining (keeps this issue open)
 
 - ELLIPSE in Ttt with TWO or THREE ellipses -- still returns NIL. The two-non-driver-ellipse
@@ -171,9 +189,6 @@ separate them.
 - Old-style (VERTEX-run) 3D POLYLINE and spline/curve-fit vertices -- the 2.5.278 increment
   takes each VERTEX's (X Y) (the solver is 2D) and handles straight + bulge spans; a genuine
   3D polyline is reduced in the XY plane and fit/spline frame vertices are skipped, not traced.
-- Clipping a straight span's tangent to the FINITE segment (it is treated as an infinite
-  line now, as a standalone LINE is); whether the vendors clip is part of the pick-side
-  probe below.
 - Pick-side refinement for near-symmetric configurations: the nearest-pick-point
   heuristic matches the vendors for the common cases, but the ambiguous ones want
   an AutoCAD / BricsCAD probe to confirm (record per the dialect-divergence

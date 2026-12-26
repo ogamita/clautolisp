@@ -117,10 +117,16 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    sets #x20000 / 68=0 / drops from (vports); ON clears it and restores 68 (2 AutoCAD, own id
    BricsCAD); Lock sets #x4000. Selection uses %command-selection (the viewport is picked, not
    (entlast) -- a paper-space viewport is not a main-space entity).
-   STILL DEFERRED: MVIEW Fit -- measured as a viewport covering the layout's PRINTABLE AREA
-   (AutoCAD 256.997 x 194.998 centred 128.5,97.5; BricsCAD 257 x 195; both 2026-12-23), which
-   needs the plot-settings / printable-area model (item 6) before it can be faithful, so it is
-   deferred to land with item 6. MVIEW Object (2.5.289) and Polygonal (2.5.290) are DONE:
+   MVIEW Fit is DONE (clautolisp 2.5.322): it creates one viewport covering the current
+   layout's PRINTABLE AREA -- the paper size (AcDbPlotSettings groups 44 / 45) inset by the
+   unprintable margins (40 left / 41 bottom / 42 right / 43 top), i.e. the paper-space
+   rectangle (40 41)-(44-42 45-43), matching the vendors' measured Fit (both a viewport over
+   the printable area: AutoCAD 256.997 x 194.998 centred 128.5,97.5; BricsCAD 257 x 195; both
+   2026-12-23 -- the exact numbers follow from each vendor's paper + margins). Unblocked now
+   that item 6 (PAGESETUP) models the plot settings; =%mview-fit= reads them through
+   =%layout-plot-settings= and calls =%mview-create-viewport= on the printable corners. Test
+   command-mview-fit-covers-the-printable-area (paper 200x100, margins L10 B5 R10 T5 ->
+   viewport 180 x 90 centred 100,50). MVIEW Object (2.5.289) and Polygonal (2.5.290) are DONE:
    Object clips a viewport to a picked closed object (circle / ellipse / closed polyline,
    kept); Polygonal builds a closed LWPOLYLINE boundary through the picked points and clips to
    it. The viewport spans the boundary's bounding box and hard-points it through group 340 with
@@ -158,8 +164,9 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    Incidental finding filed: the hard-coded rect base flag 819808 (AutoCAD) vs 819296
    (BricsCAD) is almost certainly a GRIDMODE artifact (#x200) -- both vendors measured 819296
    grid-off on 2026-12-25 -- not a true vendor divergence
-   ([[deferred-cadgui-viewport-flag-grid-artifact]]). Also still deferred: the Fit / LAyer
-   options, the Shadeplot Visual-styles / Rendering-presets sub-modes (extra group codes),
+   ([[deferred-cadgui-viewport-flag-grid-artifact]]). (Fit is DONE in 2.5.322, above.) Also
+   still deferred: the LAyer (per-viewport layer overrides) option, the Shadeplot
+   Visual-styles / Rendering-presets sub-modes (extra group codes),
    AutoCAD's richer MVIEW XData block + the boundary's ACAD_REACTORS back-pointer, the
    viewport's 340 -> model view wiring, and modelling the sheet (1) and auto floating viewport
    (2) as real entities rather than the measured hard-coded pair.

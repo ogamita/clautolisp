@@ -574,6 +574,23 @@ arrangement ARR, creating each with %mview-create-viewport in the vendor's numbe
                 (%mview-create-viewport host paper-block (list llx lly) (list urx ury))))
             pieces)))
 
+(defun %mview-fit (host paper-block layout-name)
+  "MVIEW Fit: one floating viewport covering the current layout's PRINTABLE AREA -- the
+paper size (AcDbPlotSettings groups 44 / 45) inset by the unprintable margins (40 left,
+41 bottom, 42 right, 43 top), i.e. the paper-space rectangle (40 41)-(44-42 45-43), as
+AutoCAD / BricsCAD's Fit does (both measured 2026-12-23: the Fit viewport is the printable
+area). Returns the viewport's ename, or NIL when the layout has no usable plot settings
+(paper width / height absent or zero -- item 6 PAGESETUP populates them)."
+  (let ((ps (%layout-plot-settings host layout-name)))
+    (when ps
+      (flet ((g (code) (let ((c (assoc code ps :test #'eql))) (and c (%num (cdr c))))))
+        (let ((ml (or (g 40) 0d0)) (mb (or (g 41) 0d0))
+              (mr (or (g 42) 0d0)) (mt (or (g 43) 0d0))
+              (pw (or (g 44) 0d0)) (ph (or (g 45) 0d0)))
+          (when (and (> pw 1d-6) (> ph 1d-6))
+            (%mview-create-viewport host paper-block
+                                    (list ml mb) (list (- pw mr) (- ph mt)))))))))
+
 (defun %cmd-mview (host tokens)
   "MVIEW: create and control floating viewport(s) in the current layout's paper space. Two
 corner points make one rectangular viewport. A 2 / 3 / 4 option -- optionally followed, for 2
@@ -587,9 +604,12 @@ non-rectangular viewport clipped to it; Polygonal <points...> [Close] builds a c
 LWPOLYLINE boundary through the picked points and clips a viewport to it; Shadeplot <mode>
 <selection> sets the selected viewports' shade-plot mode (group 170 = the ACSHADEPLOT enum:
 As-displayed / Wireframe / Hidden / Rendered); Restore <config-name> <corner1> <corner2>
-recreates a saved VPORTS configuration as floating viewports scaled into the region.
-Meaningful only in a layout (TILEMODE 0); a no-op on the Model tab. The remaining options (Fit,
-LAyer) are accepted but deferred (consumed). Returns the unconsumed tokens."
+recreates a saved VPORTS configuration as floating viewports scaled into the region. Fit
+creates one viewport covering the current layout's printable area (the paper size inset by
+the unprintable margins, from the layout's page setup -- %mview-fit).
+Meaningful only in a layout (TILEMODE 0); a no-op on the Model tab. The remaining option
+(LAyer, per-viewport layer overrides) is accepted but deferred (consumed). Returns the
+unconsumed tokens."
   (when (zerop (cador-tilemode host))
     (let ((paper (%current-paper-space-block host))
           (count nil) (arr nil) (p1 nil) (p2 nil))
@@ -690,7 +710,13 @@ LAyer) are accepted but deferred (consumed). Returns the unconsumed tokens."
                (when (and paper name rp1 rp2)
                  (%mview-restore-config host paper name rp1 rp2)))
              (return))
-            ((%command-option-p token "f" "fit" "la" "layer")
+            ;; Fit: one viewport covering the current layout's printable area.
+            ((%command-option-p token "f" "fit")
+             (pop tokens)
+             (when paper (%mview-fit host paper (%layout-ctab host)))
+             (return))
+            ;; LAyer (per-viewport layer overrides) stays deferred (consumed).
+            ((%command-option-p token "la" "layer")
              (pop tokens) (return))
             (t (return)))))
       (when (and paper p1 p2)
