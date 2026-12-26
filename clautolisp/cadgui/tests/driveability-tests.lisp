@@ -109,3 +109,88 @@
                                        (eq :clal-guard-no-submit (getf x :id))))
                       v)))
     (remhash :clal-guard-no-submit *cadgui-dialogs*)))
+
+;;; --- MENULOAD / CUILOAD -> menu model + action routing (app-shell item 4) ---
+
+(defparameter +cadgui-menu-test-forms+
+  '((:band "Draw" (:button "Line" :action "LINE"))
+    (:menu-bar (:menu "File" (:item "New" :action "NEW"))))
+  "The sample customisation forms cador's MENULOAD parses (band + menu-bar).")
+
+(test cadgui-command-action-resolves-draw-else-eval
+  ;; A command the draw/dim action map knows -> that interactive action; any
+  ;; other command name -> :eval-command (run on the command text).
+  (is (eq :draw-lines (cadgui-command-action "LINE")))
+  (is (eq :draw-lines (cadgui-command-action "line")))   ; case-insensitive
+  (is (eq :eval-command (cadgui-command-action "NEW")))
+  (is (eq :eval-command (cadgui-command-action ""))))
+
+(test cadgui-build-menu-model-walks-bands-and-menu-bars
+  ;; The flat ordered model: one entry per band button / menu item, each with its
+  ;; path, resolved action and GUI-binding signal.
+  (let ((entries (cadgui-build-menu-model +cadgui-menu-test-forms+)))
+    (is (= 2 (length entries)))
+    (let ((line (first entries)) (new (second entries)))
+      (is (eq :band (menu-entry-kind line)))
+      (is (equal '("Draw" "Line") (menu-entry-path line)))
+      (is (string= "Line" (menu-entry-label line)))
+      (is (string= "LINE" (menu-entry-command line)))
+      (is (eq :draw-lines (menu-entry-action line)))
+      (is (string= "band:Draw>Line" (menu-entry-signal line)))
+      (is (eq :menu-bar (menu-entry-kind new)))
+      (is (equal '("File" "New") (menu-entry-path new)))
+      (is (eq :eval-command (menu-entry-action new)))
+      (is (string= "menu:File>New" (menu-entry-signal new))))))
+
+(test cadgui-install-menu-forms-registers-a-binding-per-entry
+  ;; Installing stores the model and declares a GUI binding (signal -> action)
+  ;; for every entry, so each routes through cadgui-invoke-action. Rebind the
+  ;; binding table + model so the global registry is not perturbed.
+  (let ((*cadgui-gui-bindings* (make-hash-table :test 'equal))
+        (*cadgui-menu-model* nil))
+    (let ((entries (cadgui-install-menu-forms +cadgui-menu-test-forms+)))
+      (is (= 2 (length entries)))
+      (is (eq entries *cadgui-menu-model*))
+      (let ((bindings (cadgui-gui-bindings)))
+        (is (eql :draw-lines (cdr (assoc "band:Draw>Line" bindings :test #'string=))))
+        (is (eql :eval-command (cdr (assoc "menu:File>New" bindings :test #'string=))))))))
+
+(test cadgui-menu-ui-hook-populates-on-menu-loaded-only
+  ;; The *cador-command-ui-hook* consumer builds the model on :menu-loaded and
+  ;; ignores other events.
+  (let ((*cadgui-gui-bindings* (make-hash-table :test 'equal))
+        (*cadgui-menu-model* nil))
+    (cadgui-menu-ui-hook nil :document-opened :doc1)
+    (is (null *cadgui-menu-model*))
+    (cadgui-menu-ui-hook nil :menu-loaded +cadgui-menu-test-forms+ "test.mnu")
+    (is (= 2 (length *cadgui-menu-model*)))))
+
+(test cadgui-invoke-menu-entry-routes-through-invoke-action
+  ;; Dispatching a menu entry goes through cadgui-invoke-action (nothing mutates
+  ;; by another route): a stub action records its call and its return reaches the
+  ;; caller. Uses a private command->action map + registry so no engine runs.
+  (let ((*cadgui-actions* (make-hash-table :test 'eq))
+        (*cadgui-command-actions* '(("ZAP" . :clal-menu-test-zap)))
+        (hits '()))
+    (cadgui-register-action :clal-menu-test-zap :doc "test" :params '()
+                            :fn (lambda () (push :zap hits) 42))
+    (let ((entries (cadgui-build-menu-model '((:band "T" (:button "Zap" :action "ZAP"))))))
+      (is (eq :clal-menu-test-zap (menu-entry-action (first entries))))
+      (is (eql 42 (cadgui-invoke-menu-entry (first entries))))
+      (is (equal '(:zap) hits)))))
+
+(test cadgui-install-menu-ui-hook-chains-a-prior-hook
+  ;; Installing the menu hook over an existing hook runs both (prior first).
+  (let ((clautolisp.cador:*cador-command-ui-hook* nil)
+        (*cadgui-gui-bindings* (make-hash-table :test 'equal))
+        (*cadgui-menu-model* nil)
+        (prior-calls '()))
+    (setf clautolisp.cador:*cador-command-ui-hook*
+          (lambda (host event &rest args)
+            (declare (ignore host args))
+            (push event prior-calls)))
+    (cadgui-install-menu-ui-hook)
+    (funcall clautolisp.cador:*cador-command-ui-hook*
+             nil :menu-loaded +cadgui-menu-test-forms+ "test.mnu")
+    (is (equal '(:menu-loaded) prior-calls))       ; the prior hook still ran
+    (is (= 2 (length *cadgui-menu-model*)))))       ; and the menu consumer ran

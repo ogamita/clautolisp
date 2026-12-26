@@ -96,6 +96,24 @@
    #:cadgui-run-driveability-check
    #:cadgui-driveability-report
    #:*cadgui-action-coverage*
+   ;; MENULOAD / CUILOAD -> menu model + action routing (app-shell item 4):
+   ;; the :menu-bar / :band customisation forms become a menu model whose every
+   ;; entry routes through cadgui-invoke-action.
+   #:cadgui-menu-entry
+   #:cadgui-menu-entry-p
+   #:menu-entry-kind
+   #:menu-entry-path
+   #:menu-entry-label
+   #:menu-entry-command
+   #:menu-entry-action
+   #:menu-entry-signal
+   #:*cadgui-menu-model*
+   #:cadgui-command-action
+   #:cadgui-build-menu-model
+   #:cadgui-install-menu-forms
+   #:cadgui-invoke-menu-entry
+   #:cadgui-menu-ui-hook
+   #:cadgui-install-menu-ui-hook
    ;; Record / replay (slice E): a session as a transcript of invoke-action calls.
    #:*cadgui-transcript*
    #:cadgui-recording-transcript

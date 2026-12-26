@@ -69,10 +69,21 @@ remainder, lightest -> heaviest.
 
 ** Medium (cadgui side, model-testable)
 
-4. *MENULOAD / CUILOAD -> cadgui menu population.* The engine parses the
-   simplified (:menu-bar ...) / (:band ...) forms and fires the :menu-loaded UI
-   hook (command-file.lisp), but nothing in cadgui consumes it; the Qt menu is
-   hand-built. Install a *cador-command-ui-hook* consumer that builds menu
+4. *MENULOAD / CUILOAD -> cadgui menu population.* DONE (clautolisp 2.5.310).
+   The cadgui action layer now consumes the =:menu-loaded= hook: =cadgui-build-menu-model=
+   turns the =(:menu-bar ...)= / =(:band ...)= forms into a flat ordered
+   =cadgui-menu-entry= list (path + resolved action + GUI signal);
+   =cadgui-command-action= resolves each entry's command name to the interactive
+   draw/dim action (=*cadgui-command-actions*=) or =:eval-command=;
+   =cadgui-install-menu-forms= stores the model in =*cadgui-menu-model*= and declares
+   a =cadgui-register-gui-binding= per entry; =cadgui-menu-ui-hook= /
+   =cadgui-install-menu-ui-hook= wire it as the =*cador-command-ui-hook*= consumer
+   (chaining any existing hook). The shell can now build its menu bar from the model and
+   every entry routes through =cadgui-invoke-action=. (driveability.lisp; tests
+   cadgui-build-menu-model-walks-bands-and-menu-bars et al.) The original request:
+   The engine parses the simplified (:menu-bar ...) / (:band ...) forms and fires the
+   :menu-loaded UI hook (command-file.lisp), but nothing in cadgui consumes it; the Qt
+   menu is hand-built. Install a *cador-command-ui-hook* consumer that builds menu
    entries from those forms and routes each to cadgui-invoke-action.
 
 5. *Generate the static Qt menu from the action registry.* cadgui-list-actions
@@ -108,6 +119,8 @@ the new host property protocol, including the ispropertyvalid / ispropertyreadon
 predicates since 2.5.304). Item 3's only residue is geometry / type-specific
 properties, which want a vendor probe for their names and read-only status. Item
 1's remaining LAYER sub-options are vendor-gated (TRansparency) or niche stubs,
-and items 4-6 (which extend the cadgui Action-Layer and are model-testable without
-Qt) are the next bounded increments. Items 7-8 are a real UI subsystem and
-should become their own issue when the cadgui palette framework is scheduled.
+Items 4 and 6 are now DONE (4: the MENULOAD/CUILOAD menu-model consumer, clautolisp
+2.5.310; 6: the per-alias define API). Item 5 (generate the static Qt menu FROM the
+action registry rather than hand-maintaining the QMenuBar) is cadgui-shell.cpp work --
+the menu model from item 4 is the data it would read. Items 7-8 are a real UI subsystem
+and should become their own issue when the cadgui palette framework is scheduled.

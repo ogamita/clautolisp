@@ -47,6 +47,12 @@
                 #:cadgui-eval-command #:cadgui-eval-command*
                 #:cadgui-translate-input-line #:cadgui-report-unknown-command
                 #:*cadgui-command-actions*
+                #:cadgui-command-action #:cadgui-build-menu-model
+                #:cadgui-install-menu-forms #:cadgui-invoke-menu-entry
+                #:cadgui-menu-ui-hook #:cadgui-install-menu-ui-hook
+                #:*cadgui-menu-model*
+                #:menu-entry-kind #:menu-entry-path #:menu-entry-label
+                #:menu-entry-command #:menu-entry-action #:menu-entry-signal
                 #:*cadgui-console-hook* #:cadgui-console-emit #:cadgui-result-string
                 #:cadgui-repl-transcript #:cadgui-run-command-line)
   (:import-from #:clautolisp.autolisp-host

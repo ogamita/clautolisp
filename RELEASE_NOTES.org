@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui menu population from MENULOAD / CUILOAD* (2.5.310). The engine already parsed a
+  customisation file's =(:menu-bar ...)= / =(:band ...)= forms and fired the =:menu-loaded=
+  hook, but nothing consumed it. The cadgui action layer now builds a menu model from those
+  forms -- one entry per menu item / band button, each routed to a cadgui action
+  (the interactive draw/dim action for a known command, else the command line) -- and
+  declares a GUI binding per entry, so the shell can build its menu bar from the model and
+  every entry dispatches through the single action entry point. Part of the cadgui
+  release-3.0 epic (deferred-cadgui-app-shell-palettes, item 4).
 - *Raster / OLE entity families registered* (2.5.309). ENTMAKE/ENTMAKEX now validate
   IMAGE (AcDbRasterImage: 10 insertion, 13 image size, 340 imagedef), WIPEOUT
   (AcDbWipeout boundary polygon: 90 count + 10 vertices), OLE2FRAME (AcDbOle2Frame), and

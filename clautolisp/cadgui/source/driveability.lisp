@@ -588,3 +588,125 @@ number of violations (0 = green). The runner exits with this as its status."
               (getf v :kind) (getf v :id) (getf v :detail)))
     (format stream "DRIVEABILITY-VIOLATIONS ~D~%" (length violations))
     (length violations)))
+
+;;; --- MENULOAD / CUILOAD -> menu model + action routing ----------------------
+;;;
+;;; app-shell item 4 (deferred-cadgui-app-shell-palettes). The engine's MENULOAD /
+;;; CUILOAD parses a simplified customisation file into
+;;;   (:menu-bar (:menu LABEL (:item LABEL :action CMD) ...) ...)
+;;;   (:band LABEL (:button LABEL :action CMD) ...)
+;;; forms and fires the :menu-loaded UI hook (cador command-file.lisp). Nothing
+;;; consumed it; the Qt menu bar was hand-built. This consumer turns those forms
+;;; into a flat, ordered menu MODEL -- one entry per item/button carrying its path
+;;; and the cadgui ACTION it dispatches -- and declares a GUI binding for each, so
+;;; the shell builds its menu bar / bands from the model and every entry routes
+;;; through CADGUI-INVOKE-ACTION (nothing mutates state by another route). The
+;;; :action token in the file is a command NAME: it resolves to the interactive
+;;; draw/dim action registered for that command (*cadgui-command-actions*), else to
+;;; :eval-command run on the command text.
+
+(defstruct (cadgui-menu-entry (:conc-name menu-entry-))
+  (kind   nil :type symbol)   ; :menu-bar or :band (the surface it came from)
+  (path   nil)                ; (GROUP-LABEL ITEM-LABEL), e.g. ("File" "New")
+  (label  ""  :type string)   ; the item / button label (last of PATH)
+  (command "" :type string)   ; the :action command NAME from the file
+  (action nil :type symbol)   ; the cadgui action id it dispatches
+  (signal ""  :type string))  ; the GUI-binding signal registered for it
+
+(defvar *cadgui-menu-model* nil
+  "The cadgui-menu-entry list built from the last MENULOAD / CUILOAD, in file
+order, newest load replacing the previous -- the model the Qt shell builds its
+menu bar and bands from. NIL until a customisation file is loaded.")
+
+(defun cadgui-command-action (command)
+  "The cadgui action id a menu / band entry naming COMMAND (a command-name string)
+dispatches: the interactive draw/dim action registered for that command name
+(*cadgui-command-actions*) when there is one, else :eval-command (run on the
+command text)."
+  (or (cdr (assoc (string-upcase (string command)) *cadgui-command-actions*
+                  :test #'string=))
+      :eval-command))
+
+(defun %cadgui-menu-signal (kind path)
+  "The GUI-binding signal string for a menu entry: \"menu:File>New\" /
+\"band:Draw>Line\"."
+  (format nil "~A:~{~A~^>~}" (if (eq kind :band) "band" "menu") path))
+
+(defun %cadgui-make-menu-entry (kind path command)
+  (let ((cmd (if (stringp command) command "")))
+    (make-cadgui-menu-entry
+     :kind kind :path path :label (or (car (last path)) "")
+     :command cmd :action (cadgui-command-action cmd)
+     :signal (%cadgui-menu-signal kind path))))
+
+(defun %cadgui-parse-menu-form (form)
+  "One (:menu-bar ...) / (:band ...) FORM -> its list of cadgui-menu-entry, in
+order. Malformed sub-forms are skipped."
+  (case (first form)
+    (:menu-bar
+     (loop for menu in (rest form)
+           when (and (consp menu) (eq (first menu) :menu) (stringp (second menu)))
+             append (loop with group = (second menu)
+                          for item in (cddr menu)
+                          when (and (consp item) (eq (first item) :item)
+                                    (stringp (second item)))
+                            collect (%cadgui-make-menu-entry
+                                     :menu-bar (list group (second item))
+                                     (getf (cddr item) :action)))))
+    (:band
+     (when (stringp (second form))
+       (loop with group = (second form)
+             for button in (cddr form)
+             when (and (consp button) (eq (first button) :button)
+                       (stringp (second button)))
+               collect (%cadgui-make-menu-entry
+                        :band (list group (second button))
+                        (getf (cddr button) :action)))))))
+
+(defun cadgui-build-menu-model (forms)
+  "FORMS (the :menu-bar / :band forms MENULOAD parsed) -> the flat ordered
+cadgui-menu-entry list."
+  (loop for form in forms
+        when (and (consp form) (member (first form) '(:menu-bar :band)))
+          append (%cadgui-parse-menu-form form)))
+
+(defun cadgui-install-menu-forms (forms)
+  "Build the menu model from FORMS, store it in *CADGUI-MENU-MODEL*, and declare a
+GUI binding (signal -> action) for every entry so each routes through
+CADGUI-INVOKE-ACTION. Returns the entry list."
+  (let ((entries (cadgui-build-menu-model forms)))
+    (setf *cadgui-menu-model* entries)
+    (dolist (e entries)
+      (cadgui-register-gui-binding (menu-entry-signal e) (menu-entry-action e)))
+    entries))
+
+(defun cadgui-invoke-menu-entry (entry)
+  "Dispatch ENTRY through CADGUI-INVOKE-ACTION. An entry resolving to :eval-command
+runs its command NAME as a command line; a specific draw/dim action is invoked with
+no args (it reads its geometry interactively). Returns the action's value."
+  (if (eq (menu-entry-action entry) :eval-command)
+      (cadgui-invoke-action :eval-command (menu-entry-command entry))
+      (cadgui-invoke-action (menu-entry-action entry))))
+
+(defun cadgui-menu-ui-hook (host event &rest args)
+  "A *CADOR-COMMAND-UI-HOOK* consumer: on :MENU-LOADED (FORMS PATH), build the
+cadgui menu model + GUI bindings from FORMS; other events are ignored."
+  (declare (ignore host))
+  (when (eq event :menu-loaded)
+    (cadgui-install-menu-forms (first args)))
+  (values))
+
+(defun cadgui-install-menu-ui-hook ()
+  "Install CADGUI-MENU-UI-HOOK as the cador command UI hook, CHAINING any hook
+already installed (the prior hook runs first, then the menu consumer). When no
+other hook is present this is idempotent (re-installing does not stack the
+consumer twice). Returns the new hook."
+  (let ((prior clautolisp.cador:*cador-command-ui-hook*))
+    (if (eq prior #'cadgui-menu-ui-hook)
+        prior
+        (setf clautolisp.cador:*cador-command-ui-hook*
+              (if prior
+                  (lambda (host event &rest args)
+                    (apply prior host event args)
+                    (apply #'cadgui-menu-ui-hook host event args))
+                  #'cadgui-menu-ui-hook)))))
