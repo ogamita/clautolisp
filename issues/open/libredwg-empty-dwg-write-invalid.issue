@@ -67,6 +67,10 @@ dimension; =vla-open= in BricsCAD, the core console and AUDIT in AutoCAD):
 | R2007          | opens, empty (as R2010) | refused            | all 7 objects           | all 7 objects, 16 errors   |
 | R2010 to R2018 | opens, empty            | refused            | all 7 objects           | all 7 objects, 16 errors   |
 
+On Windows 0.15 crashed at every DWG it wrote (job =verify:packaged-dwg:windows=): =add_xdata= in =in_dxf.c= makes a null pointer
+of an empty string and measures it with =bit_wcs2len=, which on Windows is =wcslen=. =build-libredwg.sh= patches that macro since
+2.6.212; upstream has mended =add_xdata= after 0.15, so the patch goes with the next stable release.
+
 Left:
 - R2000 and R2004 for AutoCAD, to be reported upstream with these files;
 - the 16 errors of AUDIT (8, each counted twice). Most are values that our intermediate DXF leaves out and LibreDWG takes as 0:
