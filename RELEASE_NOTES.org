@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.214 / alfe 2.6.214 /
-read-autolisp 2.6.214). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.215 / alfe 2.6.215 /
+read-autolisp 2.6.215). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1603,6 +1603,12 @@ expression, as on AutoCAD and BricsCAD, and is no error any more. Under the Auto
 forms before the error evaluated, as AutoCAD does; under the others, as before and as BricsCAD does, none. BricsCAD has the function
 =funcall=, although it is not documented: here too now, with a warning that AutoCAD has not. =ENTMAKE= of an ATTRIB without its
 INSERT gives nil, as on both, where it left a stray object in the drawing.
+
+*2.6.215*: *Which product has which function, corrected.* The complete lists of functions of AutoCAD 2022, BricsCAD V25 and V27 were
+compared with what clautolisp said. 21 functions were reported as missing on a product that has them, although it does not document
+them, among them =vmon=, =xstrcase=, =fnsplitl=, =ads= and =vl-init= on AutoCAD, and =arx=, =acad_colordlg=, =acad_truecolordlg= and
+=acad_helpdlg= on BricsCAD: no warning any more, and =--dialect strict= has them. =gc= and =showHTMLModalWindow= are not in
+BricsCAD, and a call of them under its dialects now warns.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

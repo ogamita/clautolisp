@@ -74,7 +74,7 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ;; the operators of the other vendor stay: only strict is their absence
     (is (equal '(:error :non-portable-construct)
                (if (eq dialect :bricscad-v26)
-                   (%rules-run dialect "(acad-push-dbmod)" :error)
+                   (%rules-run dialect "(gc)" :error)
                    (%rules-run dialect "(vle-nth0 '(1))" :error)))
         "~S" dialect))
   (multiple-value-bind (result stderr) (%rules-run :lax +rules-divergence+ :error)
