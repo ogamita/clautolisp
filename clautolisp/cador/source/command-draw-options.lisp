@@ -103,9 +103,10 @@
                 append (list (cons 10 (%pt2 (pv-point v))) (cons 40 (pv-from-width v)) (cons 41 (pv-to-width v))
                              (cons 42 (pv-bulge v))))))
 
-(defun %cmd-pline (host tokens)
-  "PLINE: points until Close or RETURN -> one LWPOLYLINE, with the arcs of Arc and its options, Width,
-Halfwidth, Length and Undo. The first arc starts in the direction LASTANGLE."
+(defun %take-pline (host tokens name draw)
+  "Read what PLINE and, but for the widths, POLYSOLID read: points until Close or RETURN, with the arcs of Arc and its options,
+Width, Halfwidth, Length and Undo. The first arc starts in the direction LASTANGLE. DRAW gets the vertices, whether they close and
+the last width. The value is the tokens left."
   (let* ((vertices '()) (arcs nil) (closed nil) (tail 0.0d0)
          (width (%num (%sysvar-value host "PLINEWID" 0))) (to-width width)
          (way (%num (%sysvar-value host "LASTANGLE" 0))))
@@ -125,7 +126,7 @@ Halfwidth, Length and Undo. The first arc starts in the direction LASTANGLE."
                          tail (%num bulge))
                    (push (make-pline-vertex :point end) vertices)
                    (setf *command-last-point* end))))
-             (refuse () (%note-refused-input "~A, for PLINE" (first tokens)))
+             (refuse () (%note-refused-input "~A, for ~A" (first tokens) name))
              (angle (&optional from)
                (let ((angle (%command-token-angle (first tokens) from))) (if angle (pop tokens) (refuse)) angle))
              (place () (let ((point (%command-token-point (first tokens)))) (if point (pop tokens) (refuse)) point))
@@ -205,7 +206,7 @@ Halfwidth, Length and Undo. The first arc starts in the direction LASTANGLE."
                                    (t (let ((size (size (here)))) (and size (* factor size)))))))
                      (setf width from to-width (or to from)))))))
       (let ((start (%command-token-point (first tokens))))
-        (unless start (return-from %cmd-pline tokens))
+        (unless start (return-from %take-pline tokens))
         (pop tokens)
         (push (make-pline-vertex :point (%3d start)) vertices))
       (loop
@@ -218,11 +219,11 @@ Halfwidth, Length and Undo. The first arc starts in the direction LASTANGLE."
              (let* ((end (%command-token-point (pop tokens)))
                     (bulge (if arcs (%bulge-by-tangent (here) way end) 0)))
                (if (and arcs (or (< (abs bulge) 1d-12) (< 1d12 (abs bulge))))
-                   (progn (%note-refused-input "an arc that goes straight on, for PLINE")
+                   (progn (%note-refused-input "an arc that goes straight on, for ~A" name)
                           (setf tail 0.0d0 *command-last-point* (here)))
                    (add end bulge))))
-            ((option "w" "width") (widths 1))
-            ((option "h" "halfwidth") (widths 2))
+            ((and (string= name "PLINE") (option "w" "width")) (widths 1))
+            ((and (string= name "PLINE") (option "h" "halfwidth")) (widths 2))
             ((option "u" "undo")
              (when (rest vertices)
                (pop vertices)
@@ -232,15 +233,23 @@ Halfwidth, Length and Undo. The first arc starts in the direction LASTANGLE."
                  (unless (%command-bricscad-p) (setf arcs (pv-arcs (second vertices)))))
                (setf tail 0.0d0 way (pv-way (first vertices)) *command-last-point* (here))))
             ((if arcs (arc-option) (line-option)))
-            (t (%note-refused-input "~A, for PLINE" token) (return)))))
+            (t (%note-refused-input "~A, for ~A" token name) (return)))))
       (when (rest vertices)
         (let ((last (first vertices)))
           (setf (pv-from-width last) width (pv-to-width last) to-width)
           ;; the last vertex of an open polyline has the bulge of the arc that ends there
           (when (and arcs (not closed)) (setf (pv-bulge last) tail)))
-        (cador-set-sysvar host "PLINEWID" to-width)
-        (%command-entity host (%pline-data host (reverse vertices) closed))))
+        (setf tokens (or (funcall draw (reverse vertices) closed to-width tokens) tokens))))
     tokens))
+
+(defun %cmd-pline (host tokens)
+  "PLINE: points until Close or RETURN -> one LWPOLYLINE, with the arcs of Arc and its options, Width,
+Halfwidth, Length and Undo. The first arc starts in the direction LASTANGLE."
+  (%take-pline host tokens "PLINE"
+               (lambda (vertices closed width tokens)
+                 (cador-set-sysvar host "PLINEWID" width)
+                 (%command-entity host (%pline-data host vertices closed))
+                 tokens)))
 
 ;;; --- RECTANG -------------------------------------------------------------------------------------------
 

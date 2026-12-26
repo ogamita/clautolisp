@@ -669,21 +669,23 @@ on. A piece that leads nowhere is left out."
 
 ;;; --- a region of curves -------------------------------------------------------------------------------------------
 
+(defun %redges-of-spans (vertices closed axes normal)
+  "The edges between VERTICES, each ((X Y Z) . BULGE) in the plane of AXES, whose normal is NORMAL."
+  (loop for ((from . bulge) (to)) on (if closed (append vertices (list (first vertices))) vertices)
+        while to
+        unless (< (%vlen (%v- to from)) 1d-12)
+          collect (if (zerop bulge)
+                      (%line-redge (%plane->world axes from) (%plane->world axes to))
+                      (let* ((centre (%span-centre (%flat from) (%flat to) bulge)) (out (%v- (%flat from) centre))
+                             (middle (append centre (list (third from)))))
+                        (%conic-redge (%plane->world axes middle) (%plane->world axes (append out (list 0))) 1
+                                      (%v* (signum bulge) normal) 0 (abs (* 4 (atan bulge))))))))
+
 (defun %redges-of-curve (host entity)
   "(values EDGES NORMAL) of the curve ENTITY, or NIL for what makes no region. A spline is not known here."
   (let* ((data (entity-handle-data entity)) (normal (%vunit (%3d (or (%group data 210) '(0 0 1))))) (axes (%plane-axes normal)))
     (flet ((place (point) (%plane->world axes point))
-           (spans (vertices closed)
-             ;; ((X Y Z) . BULGE) in the plane
-             (loop for ((from . bulge) (to)) on (if closed (append vertices (list (first vertices))) vertices)
-                   while to
-                   unless (< (%vlen (%v- to from)) 1d-12)
-                     collect (if (zerop bulge)
-                                 (%line-redge (%plane->world axes from) (%plane->world axes to))
-                                 (let* ((centre (%span-centre (%flat from) (%flat to) bulge)) (out (%v- (%flat from) centre))
-                                        (middle (append centre (list (third from)))))
-                                   (%conic-redge (%plane->world axes middle) (%plane->world axes (append out (list 0))) 1
-                                                 (%v* (signum bulge) normal) 0 (abs (* 4 (atan bulge)))))))))
+           (spans (vertices closed) (%redges-of-spans vertices closed axes normal)))
       (case (entity-handle-kind entity)
         (:line (let ((from (%3d (%group data 10))) (to (%3d (%group data 11))))
                  (unless (< (%vlen (%v- to from)) 1d-12) (list (%line-redge from to)))))

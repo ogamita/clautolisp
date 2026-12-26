@@ -11,6 +11,12 @@ Since 2.6.209 =UNION=, =SUBTRACT=, =INTERSECT= and =Boolean= work on solids too,
 =SliceSolid=, =SectionSolid= and =CheckInterference= (=cador/source/solid-booleans.lisp=, =command-solid-booleans.lisp=; probes
 =solid-booleans= and =solid-booleans-2= on the three products, =probes/sunset/solid-booleans-1.scr= to =-3.scr= in the core console).
 
+Since 2.6.210 =SWEEP=, the option Path of =EXTRUDE=, =AddExtrudedSolidAlongPath= and =POLYSOLID= make solids along lines and arcs of
+circles (=cador/source/command-solid-paths.lisp=; probes =solids-along-paths= to =-4= on the three products). Measured there: the
+point of an outline that =SWEEP= (and =EXTRUDE= along a path) puts on the path is on AutoCAD 2022 the mean of twenty points along the
+outline, as far from one another, from its beginning to its end (a closed one counts its first point twice), and on BricsCAD the
+centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their centroid on both.
+
 * Not done
 
 - Solids whose sides meet in a curve other than lines, circles and ellipses (two cylinders of different radius that cross, a ball beside
@@ -24,13 +30,21 @@ Since 2.6.209 =UNION=, =SUBTRACT=, =INTERSECT= and =Boolean= work on solids too,
 - Not to be probed again: =-INTERFERE= in the core console of AutoCAD, which it ends. BricsCAD V25 and V27 move a point given to
   =SLICE= or =SECTION= that lies on an edge to its end or middle, even while OSMODE is 0: give points away from the objects.
 
-- =SOLIDEDIT=, =LOFT=, =SWEEP=, =PRESSPULL=.
+- Paths: a corner between a line and an arc, or between two arcs, in =SWEEP= and =EXTRUDE= (the products mitre it); an arc that does not
+  start square to an outline that is not turned; splines, ellipses and helices; the options Scale and Twist of =SWEEP=; =SWEEP= and
+  =EXTRUDE= of open curves, which make surfaces. All these are left as they are, with a message.
+- =POLYSOLID=: the option Separate Off of BricsCAD (one solid); a 3D polyline as the object, of which BricsCAD makes a wall in a strange
+  plane; after an object that crosses itself the products ask for another, here the command ends.
+- BricsCAD V25 and V27 move a point given by =COMMAND= to =POLYSOLID=, =3DPOLY= and the like to a near end, middle or centre even while
+  OSMODE is 0: in probes zoom to each case and keep the cases apart. The results of =solids-along-paths= and =-2= on them hold some
+  such points; =-3= does not, but for "EXTRUDE a leaning one" on V25.
+- =SOLIDEDIT=, =LOFT=, =PRESSPULL=.
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.
 - =EXTRUDE= and =REVOLVE= of open curves and of splines (AutoCAD makes surfaces of the open ones), of leaning, tapered or revolved
-  parts of ellipses, and a taper of an outline with an arc that does not go on smoothly into the next side; the options Path and
-  Expression, =AddExtrudedSolidAlongPath=; =CYLINDER= and =CONE= with 3P work, with Ttr not.
+  parts of ellipses, and a taper of an outline with an arc that does not go on smoothly into the next side; the option
+  Expression; =CYLINDER= and =CONE= with 3P work, with Ttr not.
 - RETURN for a size does not take the one of the last solid.
 - Solids of opened files with an edge or a surface other than planes, cylinders, cones, spheres and tori, lines, circles and
   ellipses: they are kept and moved, but have no numbers, no box and no picture.
