@@ -91,7 +91,12 @@ the height, is left around it."
          (justified (or (/= 0 across) (/= 0 up)))
          (at (%3d (or (and justified (%entity-group-value entity 11)) (%entity-group-value entity 10)
                       '(0 0 0)))))
-    (unless (string= string "")
+    (cond
+      ((string= string "") '())
+      ;; blanks have no ink: no box in BricsCAD, in AutoCAD the insertion point (probe-extents.lsp)
+      ((every (lambda (char) (member char (list #\Space #\Tab (code-char 160)))) string)
+       (unless bricscad (list at)))
+      (t
       (multiple-value-bind (x0 y0 x1 y1 advance)
           (clautolisp.autolisp-runtime:text-ink-box string height :width-factor (%text-number entity 41 1.0d0)
                                                                   :bricscad bricscad)
@@ -120,7 +125,7 @@ the height, is left around it."
                           (when (logtest 2 flags) (setf x (if bricscad (- (* 2 (+ left dx)) x) (- x))))
                           (when (logtest 4 flags) (setf y (if bricscad (- (* 2 (+ low dy)) y) (- y))))
                           (list (+ (first at) (- (* x c) (* y s))) (+ (second at) (+ (* x s) (* y c)))
-                                (third at)))))))))
+                                (third at))))))))))
 
 (defun %mtext-corners (entity &key (margin 0) sides as-ink)
   "The corners of an MTEXT: as wide as it was given, or as its ink. MARGIN, a part of the height, is left around it, and
@@ -137,7 +142,7 @@ SIDES, lengths at its left, right, top and bottom."
                                                                            (%entity-groups entity 1))))
                         height given
                         :exact (eql 2 (%entity-group-value entity 73)) :factor (%text-number entity 44 1.0d0))
-      (let* ((width (if (and (plusp given) (not as-ink)) given (or width 0.0d0)))
+      (let* ((width (if (and (plusp given) (not (and as-ink width))) given (or width 0.0d0)))
              (gap (* margin height))
              (tall (if (and tall (plusp tall)) tall height))
              (u (if (and (consp axis) (/= 0 (%vlen (%3d axis))))

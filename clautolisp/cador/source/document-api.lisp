@@ -133,12 +133,14 @@ of its variables their values."
 path's extension, and as a last resort the dialect's default (SAVEFORMAT /
 CLAUTOLISPDEFAULTDRAWINGFORMAT) -- and name it after the file, as AutoCAD's
 DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
-  ;; the viewport sysvars go into the VPORT *Active record, as both CADs
-  ;; write them (viewports.lisp)
-  (when (eq drawing (cador-active-drawing host))
-    (funcall 'cador-sync-active-vport host))
-  ;; and a file has the objects that every drawing has
-  (%ensure-default-objects host drawing)
+  (let ((changed-p (plusp (clautolisp.drawing:drawing-dbmod drawing))))
+    ;; the viewport sysvars go into the VPORT *Active record, as both CADs
+    ;; write them (viewports.lisp)
+    (when (eq drawing (cador-active-drawing host))
+      (funcall 'cador-sync-active-vport host))
+    ;; and a file has the objects that every drawing has
+    (%ensure-default-objects host drawing)
+    (funcall '%put-extents host drawing changed-p))
   (multiple-value-bind (container default-version) (cador-default-drawing-format
                                                host :quietly (or format (clautolisp.drawing:drawing-format drawing)
                                                                  (clautolisp.drawing:probe-drawing-format path)))

@@ -400,21 +400,6 @@ clock."
 (defun live-sysvar-name-p (string)
   (and (stringp string) (member string *live-sysvar-names* :test #'string-equal)))
 
-(defun %drawing-extents (host)
-  ;; of the active space: the viewport of the paper layout is not in the model's
-  (let ((boxes (with-block-boxes ()
-                 (loop for e in (%selectable-entities host)
-                       for box = (and (%in-active-space-p host e)
-                                      (not (funcall '%sheet-viewport-p e))
-                                      (ignore-errors (%entity-bounding-box host e)))
-                       when box collect box))))
-    (if (null boxes)
-        (values (list 1d20 1d20 1d20) (list -1d20 -1d20 -1d20))
-        (values (loop for i below 3
-                      collect (%num (reduce #'min (mapcar (lambda (b) (or (nth i (first b)) 0)) boxes))))
-                (loop for i below 3
-                      collect (%num (reduce #'max (mapcar (lambda (b) (or (nth i (second b)) 0)) boxes))))))))
-
 (defun %locale-language-territory ()
   "\"fr_FR\" from the locale (LC_ALL, LC_MESSAGES, LANG), or NIL."
   (let ((locale (loop for var in '("LC_ALL" "LC_MESSAGES" "LANG")
@@ -477,8 +462,8 @@ where the session cannot say."
       (cond
         ((string-equal string "DIMANNO")
          (if (funcall '%annotative-record-p host :dimstyle (%current-dimstyle-name host)) 1 0))
-        ((string-equal string "EXTMIN") (nth-value 0 (%drawing-extents host)))
-        ((string-equal string "EXTMAX") (nth-value 1 (%drawing-extents host)))
+        ((string-equal string "EXTMIN") (nth-value 0 (funcall '%drawing-extents host)))
+        ((string-equal string "EXTMAX") (nth-value 1 (funcall '%drawing-extents host)))
         ((member string '("TDINDWG" "TDUSRTIMER") :test #'string-equal)
          (let ((open (or (gethash drawing *drawing-open-julian*)
                          (setf (gethash drawing *drawing-open-julian*) now))))
