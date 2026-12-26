@@ -13,8 +13,9 @@
 ;;; --- The groups --------------------------------------------------------------------------------------------------
 
 (defstruct cell
-  "LOOK: the groups from 171 to 92; VALUE: those from 301 to 304."
-  look value)
+  "LOOK: the groups from 171 to 92; BLOCK: among them those of the block it shows, from 340 on, or NIL; VALUE: those from
+301 to 304."
+  look block value)
 
 (defstruct (table (:conc-name table-))
   "HEAD: the groups before the own ones of the table; OWN: these, (KEY . VALUE); ROWS: the lists of the cells;
@@ -69,13 +70,29 @@ that says so."
             (when cells (setf (first cells) (ldiff last end)))
             (let ((columns (length widths))
                   (cells (mapcar (lambda (groups)
-                                   (multiple-value-bind (look value) (%split-at-code groups 301 1 2 3 340 344)
-                                     (make-cell :look look :value value)))
+                                   (if (eql 2 (cdr (assoc 171 groups)))
+                                       (%block-cell-of groups)
+                                       (multiple-value-bind (look value) (%split-at-code groups 301 1 2 3 340 344)
+                                         (make-cell :look look :value value))))
                                  (reverse cells))))
               (make-table :head (append head words) :own (reverse found) :heights heights :widths widths
                           :rows (loop repeat (length heights)
                                       collect (loop repeat columns collect (or (pop cells) (%empty-cell))))
                           :tail (append end rest)))))))))
+
+(defun %block-cell-of (groups)
+  "The cell of GROUPS, that shows a block."
+  (multiple-value-bind (look rest) (%split-at-code groups 340 301)
+    (let* ((end (or (member-if-not (lambda (pair) (member (car pair) '(340 144 179 331 300))) rest)))
+           (block (ldiff rest end)))
+      (multiple-value-bind (more value) (%split-at-code end 301)
+        (make-cell :look (append look more) :block block :value value)))))
+
+(defun %cell-groups (cell)
+  "The groups of CELL: those of its block come before what it has of its own."
+  (multiple-value-bind (look own)
+      (if (cell-block cell) (apply #'%split-at-code (cell-look cell) 92 (%cell-code-order)) (values (cell-look cell) nil))
+    (append look (cell-block cell) own (cell-value cell))))
 
 (defun %table-groups (table)
   "The groups of TABLE."
@@ -93,7 +110,7 @@ that says so."
               (loop for height in (table-heights table) collect (cons 141 height))
               (loop for width in (table-widths table) collect (cons 142 width))
               (loop for row in (table-rows table)
-                    append (loop for cell in row append (append (cell-look cell) (cell-value cell))))
+                    append (loop for cell in row append (%cell-groups cell)))
               (table-tail table)))))
 
 (defun %own (table key) (cdr (assoc key (table-own table) :test #'equal)))
@@ -239,6 +256,13 @@ that says so."
                          (cons 178 0) (cons 145 0.0d0) (cons 92 0))
              :value (%empty-value)))
 
+(defun %drop-cell-block (cell)
+  "Make CELL one of text."
+  (when (cell-block cell)
+    (setf (cell-block cell) nil)
+    (%put-cell-place cell 171 1)
+    (%put-cell-place cell 174 0)))
+
 (defun %cell-text (cell)
   "The text CELL shows."
   (let ((value (cell-value cell)))
@@ -248,14 +272,15 @@ that says so."
                      append (loop for pair in value when (eql code (car pair)) collect (%com-string (cdr pair))))))))
 
 (defun %put-cell-content (cell value)
-  "Put VALUE, a string or a number, in CELL."
-  (let ((flags (%cell-flags cell)))
+  "Put VALUE, a string or a number, in CELL. A block that was there goes."
+  (%drop-cell-block cell)
+  (let ((flags (%cell-flags cell)) (kind (if (and (%bricscad-p) (eql 4 (%group (cell-value cell) 93))) 4 6)))
     (cond ((and (equal value "") (not (%bricscad-p)))
            (setf (cell-value cell) (%empty-value 7))
            (%put-cell-place cell 91 (logandc2 flags +cell-has-content+)))
           (t (setf (cell-value cell)
                    (etypecase value
-                     (string (%value-groups 6 4 (list (cons 1 value)) value))
+                     (string (%value-groups kind 4 (list (cons 1 value)) value))
                      (integer (%value-groups 6 1 (list (cons 91 value)) (princ-to-string value)))
                      (real (let ((value (%num value)))
                              (%value-groups 6 2 (list (cons 140 value)) (%fixed-text value 6))))))
@@ -311,7 +336,14 @@ that says so."
 
 (defun %text-rotation (cell) (%num (%group (cell-look cell) 145 0.0d0)))
 
-(defun %upright-p (cell) (> 0.1d0 (abs (sin (%text-rotation cell)))))
+(defun %upright-p (cell)
+  "Does the text of CELL have the width of the cell for its lines? Not when it goes up or down."
+  (< 1d-3 (abs (cos (%text-rotation cell)))))
+
+(defun %turned-size (cell width height)
+  "(values WIDE TALL) of the box around WIDTH and HEIGHT turned as the text of CELL is."
+  (let* ((angle (%text-rotation cell)) (c (abs (cos angle))) (s (abs (sin angle))))
+    (values (+ (* c width) (* s height)) (+ (* s width) (* c height)))))
 
 (defun %minimum-height (host table row)
   "The least height of ROW: that of its texts in the width of their cells, and the margins."
@@ -324,7 +356,12 @@ that says so."
                       (line (* 4/3 height))
                       (tall (if (or (string= text "") (not (%upright-p cell)))
                                 line
-                                (nth-value 1 (%cell-text-size text height (- wide (* 2 margin)))))))
+                                (multiple-value-bind (width height) (%cell-text-size text height (- wide (* 2 margin)))
+                                  (nth-value 1 (%turned-size cell width height)))))
+                      ;; a block that is fitted takes the room there is
+                      (tall (if (and (cell-block cell) (not (%fitted-block-p cell)))
+                                (max tall (%block-cell-height host cell))
+                                tall)))
                  (setf least (max least (if (and (%bricscad-p) (string/= text "")) tall (max line tall))))))
     (+ least (* 2 (%table-value host table :vertical-margin)))))
 
@@ -347,6 +384,7 @@ or where they begin with :FIRST."
           (loop for width in (table-widths table) for c from 0 collect (max width (%minimum-width host table c))))
     (setf (table-heights table)
           (loop for height in (table-heights table) for r from 0 collect (max height (%minimum-height host table r)))))
+  (%fit-cell-blocks host table)
   table)
 
 (defun %total (numbers) (reduce #'+ numbers :initial-value 0.0d0))
@@ -502,17 +540,17 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
            (if (zerop angle)
                (list (between left right across) (between top bottom down) 0.0d0)
                ;; the turned box of the text goes to its side of the cell, and the point is at a side of the text
-               (let* ((wide (if upright width height)) (tall (if upright height width))
-                      (x (between (+ left (/ wide 2)) (- right (/ wide 2)) across))
+               (multiple-value-bind (wide tall) (%turned-size cell width height)
+                (let* ((x (between (+ left (/ wide 2)) (- right (/ wide 2)) across))
                       (y (between (- top (/ tall 2)) (+ bottom (/ tall 2)) down))
                       (u (* (/ width 2) (1- across))) (v (* (/ height 2) (- 1 down))) (c (cos angle)) (s (sin angle)))
-                 (list (+ x (- (* c u) (* s v))) (+ y (* s u) (* c v)) 0.0d0)))
+                 (list (+ x (- (* c u) (* s v))) (+ y (* s u) (* c v)) 0.0d0))))
            room width height))))))
 
 (defun %table-parts (host table)
   "The groups of the entities that show TABLE, from its insertion point: the grounds, the texts, the lines."
   (let ((bricscad (%bricscad-p)) (up (list 0.0d0 0.0d0 1.0d0)) (grounds '()) (texts '())
-        (ys (%row-lines host table)) (xs (%column-lines table)))
+        (ys (%row-lines host table)) (xs (%column-lines table)) (blocks '()))
     (labels ((entity (type marker common groups)
                (append (list (cons 0 type) (cons 100 "AcDbEntity")) common (list (cons 100 marker)) groups))
              (common (color)
@@ -542,6 +580,9 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
                                                  (cons 50 angle) (cons 73 1) (cons 44 1.0d0))
                                            (and bricscad (list (cons 75 0)))))))
                        (if bricscad (push made grounds) (push made texts)))))))
+             (block-of (row column cell)
+               (dolist (part (and (cell-block cell) (%cell-insert-parts host table row column cell (common (%cell-value host table row cell :color)))))
+                 (if bricscad (push part grounds) (push part blocks))))
              (line (from to look)
                (destructuring-bind (color weight hidden) look
                  (entity "LINE" "AcDbLine"
@@ -554,9 +595,9 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
       (loop for row in (table-rows table) for r from 0
             do (loop for cell in row for c from 0
                      when (eql 0 (%group (cell-look cell) 173 0))
-                       do (ground r c cell) (text r c cell)))
+                       do (ground r c cell) (text r c cell) (block-of r c cell)))
       (multiple-value-bind (across down) (if (and (table-rows table) (table-widths table)) (%table-lines host table) (values nil nil))
-        (append (reverse grounds) (reverse texts)
+        (append (reverse grounds) (reverse texts) (reverse blocks)
                 (loop for (line from to look) in across
                       for y = (nth line ys)
                       collect (line (list (nth from xs) y 0.0d0) (list (nth to xs) y 0.0d0) look))
@@ -575,22 +616,38 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 (defun %new-table-block (host)
   (%new-dimension-block host nil "*T"))
 
+(defun %table-block-entities (host name)
+  "What is in the block NAME of a table, the attributes and the SEQEND of an INSERT after it."
+  (loop for entity in (%dimension-block-entities host name)
+        when entity
+          append (cons entity (loop for handle in (and (eq :insert (entity-handle-kind entity)) (%entity-subentity-handles host entity))
+                                    for part = (cador-find-entity-by-handle host handle)
+                                    when part collect part))))
+
 (defun %draw-table (host table)
   "Draw TABLE in its block, a new one when it has none. TABLE."
   (let* ((name (%com-string (%group (table-head table) 2)))
          (name (if (and name (cador-find-table-record host :block-record name)) name (%new-table-block host)))
-         (parts (with-table-facts (%table-parts host table))) (old (%dimension-block-entities host name))
+         (parts (with-table-facts (%table-parts host table))) (old (%table-block-entities host name))
          (record (cador-find-table-record host :block-record name)))
     (setf (table-head table) (%put-group (%put-group (table-head table) 2 name) 343 (symbol-table-record-id record)))
     (when (some (lambda (part) (equal *definition-points-layer* (%group part 8))) parts)
       (%ensure-layer host *definition-points-layer*))
     ;; what is there stays the same entity when it is of the same type
-    (if (and (= (length old) (length parts))
-             (every (lambda (entity part) (equalp (%entity-type entity) (%group part 0))) old parts))
-        (loop for entity in old for part in parts do (setf (entity-handle-data entity) (cons (cons 5 (entity-handle-id entity)) part)))
-        (progn (dolist (entity old) (setf (entity-handle-deleted-p entity) t))
-               (dolist (part parts)
-                 (clautolisp.drawing:add-entity (cador-active-drawing host) part :block name))))
+    (let ((kept (and (= (length old) (length parts))
+                     (every (lambda (entity part) (equalp (%entity-type entity) (%group part 0))) old parts)))
+          (insert nil))
+      (unless kept (dolist (entity old) (setf (entity-handle-deleted-p entity) t)))
+      (loop for part in parts
+            for data = (if (member (%group part 0) '("ATTRIB" "SEQEND") :test #'equal)
+                           (append part (list (cons 330 (entity-handle-id insert))))
+                           part)
+            for entity = (if kept
+                             (let ((entity (pop old)))
+                               (setf (entity-handle-data entity) (cons (cons 5 (entity-handle-id entity)) data))
+                               entity)
+                             (clautolisp.drawing:add-entity (cador-active-drawing host) data :block name))
+            when (equal "INSERT" (%group part 0)) do (setf insert entity)))
     table))
 
 (defvar *tables-not-regenerated* (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
@@ -703,6 +760,7 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
             (%put-own table name (* scale (%table-value host table name))))
           (loop for row in (table-rows table) for r from 0
                 do (dolist (cell row)
+                     (when (cell-block cell) (%put-block-scale cell (* scale (%cell-block-scale cell))))
                      (%put-cell-value cell :text-height (* scale (%num (%cell-value host table r cell :text-height))))))
           (unless (%bricscad-p)
             (dolist (type *row-types*)
@@ -754,7 +812,8 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 (defun %table-get-value (host entity row column)
   (declare (ignore host))
   (let ((value (cell-value (%cell-argument (%entity-table entity) row column "GetCellValue"))))
-    (case (%group value 90 0)
+    ;; an empty cell may have a type
+    (case (if (or (assoc 91 value) (assoc 140 value) (assoc 1 value)) (%group value 90 0) 0)
       (1 (%com-variant :long (%group value 91 0)))
       (2 (%com-variant :double (%num (%group value 140 0.0d0))))
       (4 (%com-variant :string (%al-string (%com-string (%group value 1 "")))))
@@ -763,12 +822,13 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 (defun %table-set-value (host entity row column value)
   (with-changed-table (table)
     (let ((plain (%com-plain value)))
+      (when (realp plain) (%check-number-fits (%cell-argument table row column "SetCellValue")))
       (unless (or (stringp plain) (realp plain)) (%invalid-argument "SetCellValue" "value"))
       (%put-cell-content (%cell-argument table row column "SetCellValue") plain))))
 
 (defun %table-cell-type (host entity row column)
   (declare (ignore host))
-  (cond ((%cell-or-nil entity row column) 1)
+  (cond ((%cell-or-nil entity row column) (if (cell-block (%cell-or-nil entity row column)) 2 1))
         (t (%table-divergence "GetCellType of a cell that is not there" "0" "an error")
            (if (%bricscad-p) (%index-error "GetCellType" row) 0))))
 
@@ -829,7 +889,8 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 (defun %cell-rotation (host entity row column)
   (declare (ignore host))
   (let ((angle (%text-rotation (%cell-argument (%entity-table entity) row column "GetTextRotation"))))
-    (or (position angle *text-turns* :test (lambda (a b) (< (abs (- a b)) 1d-3))) 0)))
+    (or (position angle *text-turns* :test (lambda (a b) (< (abs (- a b)) 1d-3)))
+        (progn (%table-divergence "GetTextRotation of another angle" "-1" "0") (if (%bricscad-p) 0 -1)))))
 
 (defun %cell-set-rotation (host entity row column turn)
   (let ((turn (%com-plain turn)))
@@ -951,6 +1012,8 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
   "A cell that looks like CELL, empty."
   (let ((new (make-cell :look (copy-tree (cell-look cell)) :value (%empty-value))))
     (%put-cell-place new 91 (logandc2 (%cell-flags new) +cell-has-content+))
+    (%put-cell-place new 171 1)
+    (%put-cell-place new 174 0)
     new))
 
 (defun %shifted-range (range at count axis size)
@@ -1231,13 +1294,12 @@ go on on AutoCAD when it is after the last one."
       '("GetCellGridVisibility" 3 %edge-shown)
       (list "SetCellGridVisibility" 4 (%edge-writer "SetCellGridVisibility" :hidden #'%hidden-argument))
       '("GetCellExtents" 3 %cell-extents) '("GetAttachmentPoint" 2 %attachment-point) '("HitTest" 2 %hit-test)
-      ;; no cell has a format, a style, a state or a formula of its own here
+      ;; no cell has a style, a state or a formula of its own here
       (list "GetCellStyle" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "GetCellStyle") (%al-string "")))
-      (list "GetCellFormat" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "GetCellFormat") (%al-string "")))
       (list "GetCellState" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "GetCellState") 0))
       (list "GetHasFormula" 3 (lambda (host entity row column content) (declare (ignore host content)) (%cell-argument (%entity-table entity) row column "GetHasFormula") (%vlax-boolean nil)))
       (list "IsContentEditable" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "IsContentEditable") (%vlax-boolean t)))
-      (list "IsEmpty" 2 (lambda (host entity row column) (declare (ignore host)) (%vlax-boolean (string= "" (%cell-text (%cell-argument (%entity-table entity) row column "IsEmpty"))))))
+      (list "IsEmpty" 2 (lambda (host entity row column) (declare (ignore host)) (let ((cell (%cell-argument (%entity-table entity) row column "IsEmpty"))) (%vlax-boolean (and (null (cell-block cell)) (string= "" (%cell-text cell)))))))
       (list "ClearSubSelection" 0 (lambda (host entity) (declare (ignore host entity)) nil))
       '("GetRowHeight" 1 %table-row-height) '("SetRowHeight" 2 %table-set-row-height)
       '("GetMinimumRowHeight" 1 %table-least-row-height) '("GetColumnWidth" 1 %table-column-width)

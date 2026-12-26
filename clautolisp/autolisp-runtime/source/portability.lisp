@@ -1394,7 +1394,10 @@ point as the place of a text while nothing was put in the table. BricsCAD V25 / 
 keep the texts, accept the alignment, signal an error for the cell and for the columns,
 call a hidden line visible, draw the lines so, and give the place of the text. A new style
 brings its margins on AutoCAD only. The height of the command -TABLE is in lines of text on AutoCAD, a multiple of
-the height of a row on BricsCAD; two near corners give a row of data at least on AutoCAD, one row in all on BricsCAD. The BricsCAD dialects do as BricsCAD, the others as
+the height of a row on BricsCAD; two near corners give a row of data at least on AutoCAD, one row in all on BricsCAD. In a
+cell, BricsCAD refuses a number where a text or a block is, shows integers in a format and
+reads a format of angles, and does not know GetCellDataType nor SetBlockTableRecordId2;
+AutoCAD puts the number, shows the integer as it is and has both functions. The BricsCAD dialects do as BricsCAD, the others as
 AutoCAD."
  :rationale
  "The table has not the same texts, lines or sizes on the two products."

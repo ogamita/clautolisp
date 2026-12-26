@@ -32,14 +32,28 @@ From =probes/sunset/probe-table-command.lsp=, =probe-table-command-2.lsp= (Brics
 - Not measured: a turned UCS (ours turns the table with it), a table style without a title, AutoCAD's full program, TABLELAYER of
   AutoCAD versions that have it (2022 has not; taken to work as in V27).
 
+** Blocks, formats and types of values (made in 2.6.190)
+From =probes/sunset/probe-table-contents.lsp= and =probe-table-contents-2.lsp= (AutoCAD 2022, BricsCAD V27, V25). AutoCAD 2022 opens
+our DXF files with such cells without an audit error. Not followed:
+- AutoCAD puts a block turned by 90 degrees and aligned at the bottom lower than the cell, by its height; BricsCAD, and ours, in it.
+- A row with a text turned by 0.5 is 0.05 higher on both products.
+- A format given to an empty cell is kept by GetCellFormat on BricsCAD, without effect on the text; =SetCellType= 2 makes GetCellType
+  say 2 there for a cell that has no block. A format without any code is itself the text there, and =%pr3= alone gives nonsense.
+- The unit "distance" of SetCellDataType has the decimal separator of the language on AutoCAD ("%lu6%ds[\\,]" in French); here "%lu6".
+- SetToolTip does nothing and SetCustomData fails to be read back on both; here they are errors.
+- Formulas: AutoCAD computes "=A3+B3" of SetFormula and "=Sum(A3:B3)" of SetText in a FIELD object (344) and shows "5.5000"; BricsCAD
+  shows "####" for the first and leaves the text of the second.
+Not measured: the types date and point, a unit of angles, GetContentType of a block (taken as 4), a block of a layout or of a table
+(refused here), attributes that are not in the block (an error here).
+
 ** Not measured
 - The layer of hidden lines (taken as Defpoints), tables that were mirrored, what the command EXPLODE makes (the method Explode is an
   error on both products), which cell owns an inner vertical line, GetCellDataType, setting a row type after its cells had their
   own look, ENTMAKE of a table whose block is missing (ours draws it in a new one).
 
 ** Not there
-- Blocks and fields in cells (SetBlockTableRecordId, SetFieldId...), formats and data types, formulas, true colours, cell styles,
-  breaks, manual heights and positions, sub-selections.
+- Fields and formulas in cells (SetFieldId, SetFormula, a text that begins with "="), tool tips, custom data, several contents in a
+  cell, true colours, cell styles, breaks, manual heights and positions, sub-selections.
 - The commands TABLE, TABLEDIT, TABLEEXPORT, TABLESTYLE.
 
 Measurements can be made on pfenny with probes as the two above. The commands may open a dialog or the editor of cells: give them only

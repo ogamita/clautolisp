@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.189 / alfe 2.6.189 /
-read-autolisp 2.6.189). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.190 / alfe 2.6.190 /
+read-autolisp 2.6.190). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1407,6 +1407,13 @@ direction. =ANNOUPDATE= gives texts the height of their style, and makes them an
 at its other scales where it is at the current one. /Fixed/: a mirrored =MTEXT= that ran from right to left was turned to be
 readable; it now stays as it was, as on both products, and so does one that =Mirror3D= mirrors under the BricsCAD dialects while
 =MIRRTEXT= is 0.
+
+*2.6.190*: *Blocks and formats in the cells of tables.* A cell of a table shows a block (=SetBlockTableRecordId=), fitted to the cell or
+with its own scale and angle, with its attributes; a number has a format (=SetCellFormat=, the codes of fields as =%lu2%pr2%ps[$, EUR]=)
+and a type (=SetCellDataType=); =DeleteCellContent=, =GetValue=, =SetValue= and the other functions of the contents of a cell are there.
+/Changed/: under the BricsCAD dialects =SetCellValue= of a number in a cell that has a text or a block is an error, as on BricsCAD.
+/Fixed/: a text turned by another angle than 90 degrees had the height of the cell for its width; the rest of a word that is cut in a
+cell goes on with the next word.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

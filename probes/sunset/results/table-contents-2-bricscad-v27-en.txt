@@ -1,0 +1,262 @@
+product "BricsCAD" "27.0 BricsCAD"
+---- groups
+(vlax-invoke-method ta 'setblocktablerecordid 2 0 tb-id :vlax-true) => nil
+(vlax-invoke-method ta 'setblocktablerecordid 2 2 tb-id :vlax-false) => nil
+(vlax-invoke-method ta 'settextrotation 2 2 1) => nil
+(vlax-invoke-method ta 'getblockrotation 2 2) => 1.5708
+(vlax-invoke-method ta 'setcellalignment 2 2 9) => nil
+text cell 7 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . "abc") (94 . 0) (300 . "") (302 . "abc") (304 . "ACVALUE_END")
+fit cell 6 (171 . 2) (172 . 0) (173 . 0) (174 . 1) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (340 . "BLOCK_RECORD") (144 . 6.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+free cell 8 (171 . 2) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 1) (178 . 0) (145 . 1.5708) (340 . "BLOCK_RECORD") (144 . 1.0) (170 . 9) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+empty cell 9 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+groups block "*T3"
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -5.5 0.0) (40 . 6.0) (41 . 87.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 18.59345) (43 . 6.09823) (50 . 0.0) (75 . 0))
+  ((1000 . "MTEXT") (62 . 0) (10 15.0 -15.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 7.32401) (43 . 4.57367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 9.0 -27.5 0.0) (41 . 6.0) (42 . 6.0) (43 . 6.0) (50 . 0.0) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -21.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "abc") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 9.85027) (43 . 4.57367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 88.5 -27.5 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 1.5708) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 90.0 -11.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -20.0 0.0) (11 90.0 -20.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -29.0 0.0) (11 90.0 -29.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -38.0 0.0) (11 90.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 90.0 0.0 0.0) (11 90.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 60.0 -11.0 0.0) (11 60.0 -38.0 0.0))
+(vlax-invoke-method ta 'setblockrotation 2 0 0.5) => nil
+(vlax-invoke-method ta 'getblockscale 2 0) => 3.2672
+(vlax-invoke-method ta 'setcellalignment 2 0 1) => nil
+(vlax-invoke-method ta 'setcolumnwidth 0 8.0) => nil
+(vlax-invoke-method ta 'getblockscale 2 0) => 2.23755
+turned cell 6 (171 . 2) (172 . 0) (173 . 0) (174 . 1) (175 . 1) (176 . 1) (91 . 1) (178 . 0) (145 . 0.5) (340 . "BLOCK_RECORD") (144 . 2.23755) (170 . 1) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+turned block "*T3"
+  ((1000 . "MTEXT") (62 . 0) (10 34.0 -5.5 0.0) (40 . 6.0) (41 . 65.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 18.59345) (43 . 6.09823) (50 . 0.0) (75 . 0))
+  ((1000 . "MTEXT") (62 . 0) (10 4.0 -18.53683 0.0) (40 . 4.5) (41 . 5.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 3.54536) (43 . 12.07367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 2.57274 -31.68278 0.0) (41 . 2.23755) (42 . 2.23755) (43 . 2.23755) (50 . 0.5) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 23.0 -27.57367 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "abc") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 9.85027) (43 . 4.57367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 66.5 -33.57367 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 1.5708) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 68.0 0.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 68.0 -11.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -26.07367 0.0) (11 68.0 -26.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -35.07367 0.0) (11 68.0 -35.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -44.07367 0.0) (11 68.0 -44.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -44.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 68.0 0.0 0.0) (11 68.0 -44.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 8.0 -11.0 0.0) (11 8.0 -44.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 38.0 -11.0 0.0) (11 38.0 -44.07367 0.0))
+(vlax-invoke-method ta 'setblockscale 2 2 20.0) => nil
+(vlax-invoke-method ta 'getrowheight 2) => 43.0
+(vlax-invoke-method ta 'getminimumrowheight 2) => 43.0
+(vlax-invoke-method ta 'setrowheight 2 40.0) => nil
+(vlax-invoke-method ta 'getblockscale 2 0) => 2.23755
+(vlax-invoke-method ta 'setautoscale 2 2 :vlax-true) => nil
+(vlax-invoke-method ta 'getblockscale 2 2) => 20.0
+(vlax-invoke-method ta 'setblockrotation 2 2 1.0) => nil
+(vlax-invoke-method ta 'getblockscale 2 2) => 14.04731
+tall cell 8 (171 . 2) (172 . 0) (173 . 0) (174 . 1) (175 . 1) (176 . 1) (91 . 1) (178 . 0) (145 . 1.0) (340 . "BLOCK_RECORD") (144 . 14.04731) (170 . 9) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+tall block "*T3"
+  ((1000 . "MTEXT") (62 . 0) (10 34.0 -5.5 0.0) (40 . 6.0) (41 . 65.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 18.59345) (43 . 6.09823) (50 . 0.0) (75 . 0))
+  ((1000 . "MTEXT") (62 . 0) (10 4.0 -18.53683 0.0) (40 . 4.5) (41 . 5.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 3.54536) (43 . 12.07367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 2.57274 -31.68278 0.0) (41 . 2.23755) (42 . 2.23755) (43 . 2.23755) (50 . 0.5) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "MTEXT") (62 . 0) (10 23.0 -27.57367 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "abc") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 9.85027) (43 . 4.57367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 51.32041 -67.57367 0.0) (41 . 14.04731) (42 . 14.04731) (43 . 14.04731) (50 . 1.0) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 68.0 0.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 68.0 -11.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -26.07367 0.0) (11 68.0 -26.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -69.07367 0.0) (11 68.0 -69.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -78.07367 0.0) (11 68.0 -78.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -78.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 68.0 0.0 0.0) (11 68.0 -78.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 8.0 -11.0 0.0) (11 8.0 -78.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 38.0 -11.0 0.0) (11 38.0 -78.07367 0.0))
+(vlax-invoke-method ta 'mergecells 2 3 0 1) => nil
+(vlax-invoke-method ta 'getblockscale 2 0) => 15.66282
+(vlax-invoke-method ta 'getcelltype 2 0) => 2
+(vlax-invoke-method ta 'getcelltype 3 1) => 1
+merged block "*T3"
+  ((1000 . "MTEXT") (62 . 0) (10 34.0 -5.5 0.0) (40 . 6.0) (41 . 65.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 18.59345) (43 . 6.09823) (50 . 0.0) (75 . 0))
+  ((1000 . "MTEXT") (62 . 0) (10 4.0 -18.53683 0.0) (40 . 4.5) (41 . 5.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 3.54536) (43 . 12.07367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 9.00916 -56.33741 0.0) (41 . 15.66282) (42 . 15.66282) (43 . 15.66282) (50 . 0.5) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "INSERT") (62 . 0) (2 . "TBK") (10 51.32041 -67.57367 0.0) (41 . 14.04731) (42 . 14.04731) (43 . 14.04731) (50 . 1.0) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 68.0 0.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 68.0 -11.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -26.07367 0.0) (11 68.0 -26.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 38.0 -69.07367 0.0) (11 68.0 -69.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -78.07367 0.0) (11 68.0 -78.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -78.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 68.0 0.0 0.0) (11 68.0 -78.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 8.0 -11.0 0.0) (11 8.0 -26.07367 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 38.0 -11.0 0.0) (11 38.0 -78.07367 0.0))
+---- formats
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu1%pr3") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1.235E+03"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr0") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1235"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1234.5678"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%pr3") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "40934A456D5CFAADr3"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu3%pr2") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "102'-10.57\""
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu5%pr4") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1234 9/16"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu6") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1234.5678"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr4%zs8") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1234.5678"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr4%ds44") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1234,5678"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr1%th32") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1 234.6"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr2%ct8[0.01]") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "12.35"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr0%ps[,%]") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1235%"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr2%ps[(,)]%zs4") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "(1234.57)"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%au0%pr2") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "175.52"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%au1%pr2") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "175d31'"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "abc") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "abc"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 1234.5678)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "1234.567800"
+(vlax-invoke-method ta 'setcellvalue 3 0 (vlax-make-variant 0.256)) => nil
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr2%zs4") => nil
+(vlax-invoke-method ta 'gettext 3 0) => ".26"
+(vlax-invoke-method ta 'setcellformat 3 0 "%lu2%pr1") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "0.3"
+(vlax-invoke-method ta 'getcellvalue 3 0) => V5:0.256
+(vlax-invoke-method ta 'settext 3 0 "3.75") => nil
+(vlax-invoke-method ta 'gettext 3 0) => "3.75"
+(vlax-invoke-method ta 'getcellvalue 3 0) => V8:"3.75"
+(vlax-invoke-method ta 'getcellformat 3 0) => ""
+text after a format cell 9 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 4) (90 . 4) (1 . "3.75") (94 . 0) (300 . "") (302 . "3.75") (304 . "ACVALUE_END")
+(vlax-invoke-method ta 'setcellformat 3 1 "%lu2%pr1") => nil
+(vlax-invoke-method ta 'getcellformat 3 1) => "%lu2%pr1"
+(vlax-invoke-method ta 'setcellvalue 3 1 (vlax-make-variant 2.25)) => nil
+(vlax-invoke-method ta 'gettext 3 1) => "2.250000"
+(vlax-invoke-method ta 'getcellformat 3 1) => "%lu2%pr1"
+(vlax-invoke-method ta 'setcellvalue 2 1 (vlax-make-variant 3.5)) => ERR
+(vlax-invoke-method ta 'gettext 2 1) => "abc"
+(vlax-invoke-method ta 'setcellvalue 2 1 (vlax-make-variant "s")) => nil
+(vlax-invoke-method ta 'gettext 2 1) => "s"
+(vlax-invoke-method ta 'setcellvalue 2 1 (vlax-make-variant 4 vlax-vblong)) => ERR
+(vlax-invoke-method ta 'gettext 2 1) => "s"
+(vlax-invoke-method ta 'setcellformat 3 1 "%lu2%pr1") => nil
+(vlax-invoke-method ta 'setdataformat 3 1 0 "") => nil
+(vlax-invoke-method ta 'gettext 3 1) => "2.250000"
+(vlax-invoke-method ta 'getcellformat 3 1) => ""
+---- types
+(vlax-invoke-method ta 'setcelldatatype 3 0 1 0) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+(vlax-invoke-method ta 'setcelldatatype 3 0 2 0) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+(vlax-invoke-method ta 'setcelldatatype 3 0 2 1) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+(vlax-invoke-method ta 'setcelldatatype 3 0 2 2) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+(vlax-invoke-method ta 'setcelldatatype 3 0 4 0) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+(vlax-invoke-method ta 'setcelldatatype 3 0 8 0) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+(vlax-invoke-method ta 'setcelldatatype 3 0 16 0) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+(vlax-invoke-method ta 'setcelldatatype 3 0 0 0) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 0 'dt 'ut) (list dt ut)) => ERR
+typed cell 9 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+(vlax-invoke-method ta 'setcellvalue 3 1 (vlax-make-variant 1.5)) => nil
+(vlax-invoke-method ta 'setcelldatatype 3 1 1 0) => nil
+(vlax-invoke-method ta 'gettext 3 1) => "1"
+(vlax-invoke-method ta 'getcellvalue 3 1) => V3:1
+(vlax-invoke-method ta 'setcelldatatype 3 1 4 0) => nil
+(vlax-invoke-method ta 'gettext 3 1) => "1"
+(vlax-invoke-method ta 'getcellvalue 3 1) => V8:"1"
+(vlax-invoke-method ta 'setcelldatatype 3 1 2 1) => nil
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 3 1 'dt 'ut) (list dt ut)) => ERR
+(progn (setq dt nil ut nil) (vlax-invoke-method ta 'getcelldatatype 0 1 'dt 'ut) (list dt ut)) => ERR
+typed value cell 10 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 262144) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 4) (90 . 2) (140 . 1.0) (94 . 1) (300 . "%lu6") (302 . "1.0000") (304 . "ACVALUE_END")
+---- wrong
+(vlax-invoke-method ta 'getblockscale 9 0) => ERR
+(vlax-invoke-method ta 'getblocktablerecordid 9 0) => 0
+(vlax-invoke-method ta 'setblockscale 9 0 2.0) => ERR
+(vlax-invoke-method ta 'setcelltype 9 0 2) => ERR
+(vlax-invoke-method ta 'setcelltype 3 0 7) => ERR
+(vlax-invoke-method ta 'getautoscale 3 0) => :VLAX-FALSE
+(vlax-invoke-method ta 'setautoscale 3 0 :vlax-true) => nil
+(vlax-invoke-method ta 'setblockrotation 3 0 0.5) => nil
+(vlax-invoke-method ta 'getblockrotation 3 0) => 0.5
+(vlax-invoke-method ta 'gettextrotation 3 0) => 0
+(vlax-invoke-method ta 'getcellformat 9 0) => ""
+(vlax-invoke-method ta 'setcellformat 9 0 "%lu2") => ERR
+(vlax-invoke-method ta 'getcontenttype 9 0) => 0
+(vlax-invoke-method ta 'deletecellcontent 9 0) => ERR
+(vlax-invoke-method ta 'getscale 3 0 0) => 1.0
+(vlax-invoke-method ta 'setcelltype 3 2 2) => nil
+(vlax-invoke-method ta 'getcelltype 3 2) => 2
+(vlax-invoke-method ta 'getblocktablerecordid 3 2) => 0
+wrong cell 9 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.5) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+made a block cell 11 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+(vlax-invoke-method ta 'settext 2 0 "x") => nil
+(vlax-invoke-method ta 'setblocktablerecordid 2 0 tb-id :vlax-true) => nil
+(vlax-invoke-method ta 'settextstring 2 0 0 "y") => nil
+(vlax-invoke-method ta 'getcelltype 2 0) => 1
+(vlax-invoke-method ta 'gettext 2 0) => "y"
+(vlax-invoke-method ta 'setblocktablerecordid 2 0 tb-id :vlax-true) => nil
+(vlax-invoke-method ta 'setcellvalue 2 0 (vlax-make-variant 3.0)) => ERR
+(vlax-invoke-method ta 'getcelltype 2 0) => 2
+(vlax-invoke-method ta 'gettext 2 0) => ""
+(vlax-invoke-method ta 'setblocktablerecordid 2 0 tb-id :vlax-true) => nil
+(vlax-invoke-method ta 'settext 2 0 "") => nil
+(vlax-invoke-method ta 'getcelltype 2 0) => 1
+(vlax-invoke-method ta 'setblocktablerecordid 2 0 tb-id :vlax-true) => nil
+(vlax-invoke-method ta 'deletecellcontent 2 0) => nil
+(vlax-invoke-method ta 'getcelltype 2 0) => 1
+deleted cell 6 (171 . 1) (172 . 0) (173 . 0) (174 . 0) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+---- attributes
+(vlax-invoke-method ta 'setblocktablerecordid 2 0 tb-bid :vlax-true) => nil
+(vlax-invoke-method ta 'getblockscale 2 0) => 2.98726
+(vlax-invoke-method ta 'getblockattributevalue 2 0 tb-aid) => "def"
+(vlax-invoke-method ta 'setblockattributevalue 2 0 tb-aid "longer") => nil
+(vlax-invoke-method ta 'getblockattributevalue 2 0 tb-aid) => "longer"
+(vlax-invoke-method ta 'getblockscale 2 0) => 3.0
+attribute cell 6 (171 . 2) (172 . 0) (173 . 0) (174 . 1) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (340 . "BLOCK_RECORD") (144 . 3.0) (179 . 1) (331 . "ATTDEF") (300 . "longer") (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+attribute block "*T7"
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -5.5 0.0) (40 . 6.0) (41 . 87.0) (71 . 5) (1 . "Parts") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 18.59345) (43 . 6.09823) (50 . 0.0) (75 . 0))
+  ((1000 . "MTEXT") (62 . 0) (10 15.0 -15.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 5) (1 . "No") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 7.32401) (43 . 4.57367) (50 . 0.0) (75 . 0))
+  ((1000 . "INSERT") (62 . 0) (66 . 1) (2 . "TBA") (10 12.0 -27.5 0.0) (41 . 3.0) (42 . 3.0) (43 . 3.0) (50 . 0.0) (70 . 0) (71 . 0) (45 . 0.0))
+  ((1000 . "ATTRIB") (10 12.0 -23.0 0.0) (40 . 1.5) (1 . "longer") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (11 0.0 0.0 0.0) (2 . "TAGA") (70 . 0) (74 . 0) (280 . 0))
+  ((1000 . "SEQEND") (62 . 0) (-2 . "INSERT"))
+  ((1000 . "MTEXT") (62 . 0) (10 45.0 -21.5 0.0) (40 . 4.5) (41 . 27.0) (71 . 2) (1 . "abc") (7 . "Standard") (11 1.0 0.0 0.0) (42 . 9.85027) (43 . 4.57367) (50 . 0.0) (75 . 0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 90.0 0.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -11.0 0.0) (11 90.0 -11.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -20.0 0.0) (11 90.0 -20.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -29.0 0.0) (11 90.0 -29.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 -38.0 0.0) (11 90.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 0.0 0.0 0.0) (11 0.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 90.0 0.0 0.0) (11 90.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 30.0 -11.0 0.0) (11 30.0 -38.0 0.0))
+  ((1000 . "LINE") (6 . "ByBlock") (62 . 0) (370 . -2) (10 60.0 -11.0 0.0) (11 60.0 -38.0 0.0))
+(vlax-invoke-method ta 'setblocktablerecordid 2 0 tb-id :vlax-true) => nil
+(vlax-invoke-method ta 'getblockattributevalue 2 0 tb-aid) => ""
+other block cell 6 (171 . 2) (172 . 0) (173 . 0) (174 . 1) (175 . 1) (176 . 1) (91 . 0) (178 . 0) (145 . 0.0) (340 . "BLOCK_RECORD") (144 . 6.0) (92 . 0) (301 . "CELL_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))
