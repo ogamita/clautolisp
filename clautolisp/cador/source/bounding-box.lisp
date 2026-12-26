@@ -89,7 +89,8 @@ the height, is left around it."
          (across (or (%entity-group-value entity 72) 0))
          (up (or (%entity-group-value entity (%text-vertical-code entity)) 0))
          (justified (or (/= 0 across) (/= 0 up)))
-         (at (%3d (or (and justified (%entity-group-value entity 11)) (%entity-group-value entity 10)
+         ;; one between two points begins at the first
+         (at (%3d (or (and justified (not (member across '(3 5))) (%entity-group-value entity 11)) (%entity-group-value entity 10)
                       '(0 0 0)))))
     (cond
       ((string= string "") '())

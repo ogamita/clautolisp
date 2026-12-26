@@ -996,6 +996,17 @@ a corner of a 3DFACE, is for the edge that starts there. (BricsCAD V26, probe-ev
            host (clautolisp.autolisp-runtime:autolisp-ename-value (first token)))
           (second token)))
 
+(defvar *selection-ways* nil
+  "While STRETCH selects, a list whose rest has what was selected and how: :WHOLE for what was picked, (:WINDOW CORNER CORNER)
+or (:POLYGON . POINTS), and :NONE for the last entity and for all of them, which AutoCAD leaves where they are.")
+
+(defun %note-selection-ways (entities way)
+  "The first window counts; what was selected without one can still get one."
+  (dolist (entity entities)
+    (let ((known (assoc entity (rest *selection-ways*))))
+      (cond ((null known) (push (cons entity way) (rest *selection-ways*)))
+            ((eq :none (cdr known)) (setf (cdr known) way))))))
+
 (defun %command-selection (host tokens &key (groups t) single)
   "Consume object-selection input: live selection sets, entity-handle tokens, points and the
 options, up to the closing RETURN. With GROUPS, what selects an entity selects its groups
@@ -1008,6 +1019,8 @@ for what is reported."
         (history '())
         ;; whether a point on nothing starts a window
         (automatic (%command-bricscad-p)) (asked nil)
+        ;; how the last token selected
+        (way :whole)
         (before *command-last-point*)
         (*command-first-point* *command-first-point*) (*command-keeps-point* nil)
         (*command-in-words* (and *command-in-words* "SELECT")))
@@ -1018,11 +1031,13 @@ for what is reported."
           (when groups (setf given (funcall '%with-boundaries host (funcall '%with-groups host given))))
           (setf given (remove-if '%sheet-viewport-p given))
           (setf entities '())
+          (when *selection-ways* (%note-selection-ways given way))
           (push kept history)
           (if removing
               (setf kept (remove-if (lambda (entity) (member entity given)) kept))
               (dolist (entity given) (pushnew entity kept)))
           (when single (return))))
+      (setf way :whole)
       (let ((token (first tokens)))
         (cond
           ((null tokens) (return))
@@ -1065,7 +1080,8 @@ for what is reported."
           ((%command-option-p token "r" "remove") (setf removing t) (pop tokens))
           ;; what is in the current space, also what is not on the screen
           ((%command-option-p token "all")
-           (setf entities (remove-if-not (lambda (entity) (%in-active-space-p host entity))
+           (setf way :none
+                 entities (remove-if-not (lambda (entity) (%in-active-space-p host entity))
                                          (%selectable-entities host)))
            (%report-edit-option "All in a selection" "the newest entity first" "the oldest first")
            (unless (%command-bricscad-p) (setf entities (reverse entities)))
@@ -1096,6 +1112,7 @@ for what is reported."
                                                (or (%command-option-p token "c" "crossing")
                                                    (and (%command-option-p token "box")
                                                         (%leftwards-p host from to))))
+                   way (list :window from to)
                    tokens (cdddr tokens))))
           ;; the corners of a polygon, or of a fence, until RETURN
           ((and (or (%command-option-p token "wp" "wpolygon" "cp" "cpolygon")
@@ -1108,6 +1125,7 @@ for what is reported."
                                       collect (%command-token-point (pop tokens))))))
              (when (equal (first tokens) "") (pop tokens))
              (when (rest points)
+               (unless (%command-option-p token "f" "fence") (setf way (cons :polygon points)))
                (setf entities (%chain-selection host points
                                                 (cond ((%command-option-p token "wp" "wpolygon") "WP")
                                                       ((%command-option-p token "cp" "cpolygon") "CP")
@@ -1123,8 +1141,10 @@ for what is reported."
                       (%report-edit-option "a point on nothing in a selection" "nothing" "the first corner of a window"))
                     (when (and automatic (not multiple) (%command-token-point (first tokens)))
                       (let ((to (%command-token-point (pop tokens))))
-                        (setf entities (%window-selection host from to (%leftwards-p host from to)))))))))
+                        (setf way (list :window from to)
+                              entities (%window-selection host from to (%leftwards-p host from to)))))))))
           ((%command-option-p token "l" "last")
+           (setf way :none)
            (let* ((ename (host-entlast host))
                   (entity
                     (and ename

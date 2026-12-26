@@ -136,6 +136,9 @@ will grow a set of open drawings with this as the active pointer.")
    (table-answers            :initform nil
                              :accessor cador-table-answers
                              :documentation "What -TABLE was told last, or NIL.")
+   (overkill-answers         :initform nil
+                             :accessor cador-overkill-answers
+                             :documentation "What -OVERKILL was told last, or NIL.")
    (blend-smooth-p           :initform nil
                              :accessor cador-blend-smooth-p
                              :documentation "Whether the Continuity of BLEND is Smooth; Tangent otherwise.")

@@ -240,61 +240,6 @@ layer and property groups."
   "EXPLODE: an object selection."
   (funcall '%explode-selection host tokens))
 
-;;; --- STRETCH: crossing window(s), RETURN, base point, second point ----
-;;; Measured on BricsCAD: (0,0)-(4,0), crossing (3,-1)-(5,1), (4,0)->(6,1)
-;;; moves the end INSIDE the window to (6,1); the other end stays. An
-;;; object wholly inside moves whole. (A headless AutoCAD selects nothing
-;;; by window -- it has no view.)
-(defun %cmd-stretch (host tokens)
-  (let ((windows '()) (entities '()))
-    (loop
-      (let ((token (first tokens)))
-        (cond ((null tokens) (return))
-              ((equal token "") (pop tokens) (return))
-              ((and (%command-option-p token "c" "crossing")
-                    (%command-token-point (second tokens))
-                    (%command-token-point (third tokens)))
-               (let ((p1 (%command-token-point (second tokens)))
-                     (p2 (%command-token-point (third tokens))))
-                 (push (list p1 p2) windows)
-                 (dolist (e (%window-selection host p1 p2 t)) (pushnew e entities))
-                 (setf tokens (cdddr tokens))))
-              (t (multiple-value-bind (more rest) (%command-selection host (list token))
-                   (unless more (return))
-                   (dolist (e more) (pushnew e entities))
-                   (setf tokens (append rest (rest tokens))))))))
-    (multiple-value-bind (d rest) (%take-displacement tokens)
-      (setf tokens rest)
-      (when d
-        (progn
-          (flet ((inside-p (p)
-                   (some (lambda (w) (multiple-value-bind (x0 y0 x1 y1)
-                                         (%rect-corners (first w) (second w))
-                                       (%point-in-rect-p (%xy p) x0 y0 x1 y1)))
-                         windows))
-                 (moved (p) (if (cddr p)
-                                (list (+ (first p) (first d)) (+ (second p) (second d))
-                                      (+ (third p) (or (third d) 0.0d0)))
-                                (list (+ (first p) (first d)) (+ (second p) (second d))))))
-            (dolist (e entities)
-              (if (and windows
-                       (some (lambda (w) (%outline-in-window-p (%entity-outline host e)
-                                                               (first w) (second w)))
-                             windows))
-                  (%entity-translate host e (first d) (second d) (or (third d) 0.0d0))
-                  (case (entity-handle-kind e)
-                    ((:line :lwpolyline :solid :trace)
-                     (dolist (pair (entity-handle-data e))
-                       (when (and (consp pair)
-                                  (member (car pair) '(10 11 12 13) :test #'group-code-equal-p)
-                                  (inside-p (cdr pair)))
-                         (setf (cdr pair) (moved (cdr pair)))
-                         (%note-entity-modified e))))
-                    (t (when (inside-p (%entity-group-value e 10))
-                         (%entity-translate host e (first d) (second d)
-                                            (or (third d) 0.0d0))))))))))
-      tokens)))
-
 ;;; --- LENGTHEN: _DElta / _Total / _Percent, then picks until RETURN ----
 ;;; Measured on BricsCAD: _DE 1, pick (4,0) on (0,0)-(4,0) -> (0,0)-(5,0):
 ;;; the end NEAREST the pick moves along the line.

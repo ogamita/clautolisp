@@ -448,6 +448,9 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
               (points (%ss-in-rect-p (first (first points)) (second (first points)) rect))
               ((eq :multileader (entity-handle-kind entity))
                (funcall '%multileader-meets-rect-p host entity rect))
+              ((member (entity-handle-kind entity) (symbol-value '*kinds-in-parts*))
+               (destructuring-bind (x0 y0 x1 y1) rect
+                 (funcall '%shown-in-window-p host entity (list x0 y0) (list x1 y1))))
               (t (let ((box (%ss-entity-box host entity)))
                    (and box
                         (destructuring-bind (x0 y0 x1 y1) rect
@@ -533,7 +536,10 @@ or NIL when there are none."
              (funcall (if every #'every #'some)
                       (lambda (segment) (%ss-in-polygon-p (first segment) chain)) outline)))
       (remove-if-not (lambda (entity)
-                       (let ((outline (funcall '%entity-outline host entity)))
+                       (let ((outline (if (and (not (equal method "WP"))
+                                               (member (entity-handle-kind entity) (symbol-value '*kinds-in-parts*)))
+                                          (funcall '%shown-segments host entity)
+                                          (funcall '%entity-outline host entity))))
                          (cond ((null outline) nil)
                                ((equal method "WP") (and (inside-p outline t)
                                                          (not (meets-p outline))))

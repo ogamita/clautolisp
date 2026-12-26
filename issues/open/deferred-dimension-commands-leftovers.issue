@@ -68,4 +68,5 @@ Not made: TOLERANCE. MLEADER: [[file:../closed/deferred-multileader-leftovers.is
   =-26.scr=, in the core console of AutoCAD 2022; =probe-dimension-marks.lsp= on BricsCAD). Not done: a factor of the height of the
   jog in the overrides of one dimension, which stopped DIMJOGLINE there; the user's own shapes of the dialog DIMINSPECT. Not
   measured: a jog between two lines of which one is under the text, that of a line that is cut by DIMBREAK, a text of several
-  lines with inspection data.
+  lines with inspection data. BricsCAD V25 and V27 draw the same jogs and frames in dimensions that have the data, but
+  the lines in another order, and the upper line of the frame 0.08 higher.

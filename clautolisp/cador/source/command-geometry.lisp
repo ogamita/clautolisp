@@ -331,10 +331,80 @@ pick the topmost of objects under the pick point."
   (find-if (lambda (e) (<= (%entity-point-distance host e point) *pick-tolerance*))
            (%selectable-entities host)))
 
+;;; What a crossing window meets: the parts of an insert or a dimension, the letters of a text, not the box around
+;;; them (AutoCAD 2022, probe-stretch-2.lsp and probe-stretch-3.lsp).
+
+(defparameter *kinds-in-parts*
+  '(:insert :dimension :arc_dimension :large_radial_dimension :text :mtext :attrib :attdef :leader :mline)
+  "What shows less than its box.")
+
+(defun %rows-of-letters (corners rows)
+  "Lines along the text with these CORNERS, lower and upper ones in either order: four in each of its ROWS."
+  (when corners
+    (destructuring-bind (a b c d) (mapcar #'%xy corners)
+      (let ((n (* 4 rows)))
+        (loop for i from 0 to n
+              for part = (/ i n)
+              collect (list (%v+ a (%v* part (%v- c a))) (%v+ b (%v* part (%v- d b)))))))))
+
+(defun %shown-segments (host entity &optional (depth 0))
+  "The 2D segments ENTITY shows, seen from above."
+  (labels ((mapped (segments affine)
+             (flet ((at (p) (%xy (%apply-affine affine (list (first p) (second p) 0.0d0)))))
+               (loop for (a b) in segments collect (list (at a) (at b)))))
+           (block-parts (name affines)
+             (let ((segments (loop for handle in (and name (%block-entity-handles host name))
+                                   for part = (cador-find-entity-by-handle host handle)
+                                   when (and part (not (entity-handle-deleted-p part))
+                                             (not (member (entity-handle-kind part) '(:attrib :vertex :seqend)))
+                                             (or (not (eq :attdef (entity-handle-kind part))) (%constant-attdef-p part)))
+                                     append (%shown-segments host part (1+ depth)))))
+               (loop for affine in affines append (mapped segments affine)))))
+    (let ((data (entity-handle-data entity)))
+      (case (and (< depth 32) (entity-handle-kind entity))
+        (:insert
+         (append (loop for attribute in (%entity-parts host entity)
+                       when (and (eq :attrib (entity-handle-kind attribute))
+                                 (not (logtest 1 (or (%entity-group-value attribute 70) 0))))
+                         append (%shown-segments host attribute (1+ depth)))
+                 (block-parts (%com-string (%group data 2)) (%insert-affines host data))))
+        ((:dimension :arc_dimension :large_radial_dimension)
+         (block-parts (%com-string (%group data 2)) (list (%motion-affine (%translation 0 0 0)))))
+        ((:text :attrib :attdef)
+         (let ((corners (%text-corners entity)))
+           (if (fourth corners) (%rows-of-letters corners 1) (%entity-outline host entity))))
+        (:mtext
+         (let* ((corners (%mtext-corners entity :as-ink t)) (height (%text-number entity 40 1.0d0))
+                (tall (if corners (%vlen (%v- (third corners) (first corners))) 0)))
+           (%rows-of-letters corners (if (plusp height) (max 1 (min 100 (ceiling tall height))) 1))))
+        (:leader (%chain->segments (mapcar #'%xy (%group-points data 10))))
+        (:mline (or (ignore-errors
+                     (loop for part in (%mline-parts-lines host data)
+                           for from = (%group part 10) for to = (%group part 11)
+                           when (and from to) collect (list (%xy from) (%xy to))))
+                    (%entity-outline host entity)))
+        (t (%entity-outline host entity))))))
+
+(defun %crosses-window-p (host entity p1 p2)
+  "Whether ENTITY shows something in the window with the corners P1 and P2, or on its edge."
+  (if (member (entity-handle-kind entity) *kinds-in-parts*)
+      (%shown-in-window-p host entity p1 p2)
+      (%outline-crosses-window-p (%entity-outline host entity) p1 p2)))
+
+(defun %shown-in-window-p (host entity p1 p2)
+  "The parts are looked at only when the box does not tell."
+  (let ((box (%entity-bounding-box host entity)))
+    (and box
+         (multiple-value-bind (x0 y0 x1 y1) (%rect-corners p1 p2)
+           (destructuring-bind ((bx0 by0 &rest r0) (bx1 by1 &rest r1)) box
+             (declare (ignore r0 r1))
+             (cond ((or (< x1 bx0) (< bx1 x0) (< y1 by0) (< by1 y0)) nil)
+                   ((and (<= x0 bx0) (<= bx1 x1) (<= y0 by0) (<= by1 y1)) t)
+                   (t (%outline-crosses-window-p (%shown-segments host entity) p1 p2))))))))
+
 (defun %window-selection (host p1 p2 crossing)
   (remove-if-not (lambda (e)
-                   (let ((outline (%entity-outline host e)))
-                     (if crossing
-                         (%outline-crosses-window-p outline p1 p2)
-                         (%outline-in-window-p outline p1 p2))))
+                   (if crossing
+                       (%crosses-window-p host e p1 p2)
+                       (%outline-in-window-p (%entity-outline host e) p1 p2)))
                  (reverse (%selectable-entities host))))

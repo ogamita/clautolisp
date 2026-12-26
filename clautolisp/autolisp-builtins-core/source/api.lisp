@@ -12213,9 +12213,22 @@ defvar so the value survives multiple test-image reloads.")
         (make-autolisp-string value)
         nil)))
 
+(defun %set-environment-variable (name value)
+  "Give the variable NAME of this process the string VALUE. On Windows SBCL's own function writes UTF-8 as if it were in
+the code page of Windows: a multiplication sign became two characters."
+  #+(and sbcl win32)
+  (unless (string= value "")
+    (return-from %set-environment-variable
+      (sb-alien:alien-funcall
+       (sb-alien:extern-alien "SetEnvironmentVariableW"
+                              (function sb-alien:int (sb-alien:c-string :external-format :utf-16le)
+                                        (sb-alien:c-string :external-format :utf-16le)))
+       name value)))
+  (setf (uiop:getenv name) value))
+
 (defun builtin-setenv (name value)
   ;; (setenv "VAR" "VALUE") -> "VALUE". Writes the process
-  ;; environment via (setf uiop:getenv). VALUE nil deletes the
+  ;; environment. VALUE nil deletes the
   ;; variable on hosts that support it; otherwise sets it to "".
   ;; Returns the new value (or nil if value was nil).
   (let* ((var (autolisp-string-value (require-string name "SETENV")))
@@ -12224,7 +12237,7 @@ defvar so the value survives multiple test-image reloads.")
     (if (string-equal var "ACAD")
         ;; The support path (see BUILTIN-GETENV).
         (clautolisp.autolisp-runtime:set-autolisp-support-path-string new)
-        (setf (uiop:getenv var) new))
+        (%set-environment-variable var new))
     (if value (make-autolisp-string new) nil)))
 
 (defun builtin-getpid ()
