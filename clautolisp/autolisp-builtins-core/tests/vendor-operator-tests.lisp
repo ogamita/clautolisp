@@ -7851,6 +7851,18 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (vla-close d :vlax-false))
   (reverse r))")))))
 
+(test tables-and-fields-of-files-before-2007
+  ;; The cells and the fields have another form there: the texts, the formula and what a cell has of its own come back.
+  (uiop:with-temporary-file (:pathname file :type "dxf")
+    (dolist (case '((13 "autocad-2022") (25 "autocad-2022") (25 "bricscad-v27") (37 "autocad-2022") (49 "bricscad-v27")))
+      (destructuring-bind (type dialect) case
+        ;; "=1+2" is a formula under the AutoCAD dialects only
+        (is (equal (format nil "(\"Title\" \"over\" ~S 9 3.5 \"AcDbTable\")" (if (eql 0 (search "autocad" dialect)) "3" "0"))
+                   (%activex-print dialect
+                                   (format nil "(setq tt (vla-addtable ms (vlax-3d-point 0. 0. 0.) 4 3 9. 40.)) (vla-settext tt 0 0 \"Title\") (vla-settext tt 2 0 \"over\") (vla-settext tt 2 1 \"=1+2\") (vla-setcellalignment tt 2 0 9) (vla-setcelltextheight tt 2 0 3.5) (vla-regen doc 1) (vla-saveas doc ~S ~D) (setq dd (vla-open (vla-get-documents (vlax-get-acad-object)) ~S) uu nil) (vlax-for oo (vla-get-modelspace dd) (if (= \"AcDbTable\" (vla-get-objectname oo)) (setq uu oo))) (list (vla-gettext uu 0 0) (vla-gettext uu 2 0) (itoa (fix (atof (vla-gettext uu 2 1)))) (vla-getcellalignment uu 2 0) (vla-getcelltextheight uu 2 0) (vla-get-objectname uu))"
+                                           (substitute #\/ #\\ (uiop:native-namestring file)) type (substitute #\/ #\\ (uiop:native-namestring file)))))
+            "~A ~A" type dialect)))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(
