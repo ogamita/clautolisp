@@ -7447,6 +7447,36 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (progn (setq a (rg (rt 450.0 0.0 20.0 20.0))) (mapcar 'vla-get-objectname (vlax-safearray->list (vlax-variant-value (vla-explode (ob a)))))) (kd a)
     (rd (vlax-invoke (ob a) 'IntersectWith (ob (li 440.0 10.0 480.0 10.0)) 0)) (ar (vlax-vla-object->ename (vla-copy (ob a))))))")))))
 
+(test long-mtexts-are-in-parts
+  ;; As AutoCAD 2022, BricsCAD V25 and V27: probe-long-texts.lsp.
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((((3 . 250) (1 . 50)) 300 \"n0000 n0001 \") T (((1 . 12)) 12 \"abc def ghi \") (((1 . 8)) 8 \"ghi abc \") (((1 . 4)) 4 \"abc \") (((3 . 250) (3 . 250) (1 . 100)) 600 \"n0000 n0001 \") (((1 . 250)) 250 \"n0000 n0001 \") (((3 . 250) (1 . 2)) 252 \"n0000 n0001 \") (((1 . 7)) 7 \"  a b  \") (((3 . 250) (1 . 50)) 300 \"n0000 n0001 \") (((3 . 250) (1 . 50)) 300 \"n0000 n0001 \"))")
+                                          (:bricscad-v27 "((((3 . 250) (1 . 50)) 300 \"n0000 n0001 \") T (((1 . 12)) 12 \"abc def ghi \") (((1 . 8)) 8 \"ghi abc \") (((1 . 4)) 4 \"abc \") (((3 . 250) (3 . 250) (1 . 100)) 600 \"n0000 n0001 \") (((3 . 250)) 250 \"n0000 n0001 \") (((3 . 250) (1 . 2)) 252 \"n0000 n0001 \") (((1 . 7)) 7 \"  a b  \") (((3 . 250) (1 . 50)) 300 \"n0000 n0001 \") (((3 . 250) (1 . 50)) 300 \"n0000 n0001 \"))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (defun wd (n / s i) (setq s \"\" i 0) (repeat n (setq s (strcat s \"n\" (substr (itoa (+ 10000 i)) 2) \" \") i (1+ i))) s)
+  (defun sh (e / s) (setq s (vla-get-textstring (vlax-ename->vla-object e))) (list (mapcar '(lambda (g) (cons (car g) (strlen (cdr g)))) (vl-remove-if-not '(lambda (g) (member (car g) '(1 3))) (entget e))) (strlen s) (substr s 1 12)))
+  (defun mt (l) (entmakex (append '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbMText\") (10 0.0 0.0 0.0) (40 . 2.5) (41 . 200.0)) l)))
+  (setq w3 (wd 50) w6 (wd 100))
+  (list (sh (setq e (mt (list (cons 3 (substr w3 1 250)) (cons 1 (substr w3 251)))))) (= w3 (vla-get-textstring (vlax-ename->vla-object e)))
+    (sh (mt (list '(3 . \"abc \") '(3 . \"def \") '(1 . \"ghi \")))) (sh (mt (list '(1 . \"ghi \") '(3 . \"abc \")))) (sh (mt (list '(3 . \"abc \")))) (sh (mt (list (cons 1 w6)))) (sh (mt (list (cons 1 (substr w3 1 250)))))
+    (sh (mt (list (cons 1 (substr w3 1 252))))) (sh (mt (list '(1 . \"  a b  \")))) (sh (setq c (vlax-vla-object->ename (vla-copy (vlax-ename->vla-object e))))) (progn (command \"_.-MTEXT\" '(0.0 100.0 0.0) '(200.0 90.0 0.0) w3 \"\") (sh (entlast)))))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "((((3 . 250) (1 . 3)) 253 \"n0000 n0001 \") (((1 . 9)) 9 \"START end\") ((3 . 250) (3 . 250) (1 . 109)) 109 (((1 . 5)) 5 \"short\") (((3 . 250) (3 . 250) (1 . 100)) 600 \"n0000 n0001 \"))")
+                                          (:bricscad-v27 "((((3 . 250) (1 . 3)) 253 \"n0000 n0001 \") (((1 . 9)) 9 \"START end\") ((3 . 250) (3 . 250) (1 . 109)) 109 (((1 . 5)) 5 \"short\") (((3 . 250) (3 . 250) (1 . 100)) 600 \"n0000 n0001 \"))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (defun wd (n / s i) (setq s \"\" i 0) (repeat n (setq s (strcat s \"n\" (substr (itoa (+ 10000 i)) 2) \" \") i (1+ i))) s)
+  (defun sh (e / s) (setq s (vla-get-textstring (vlax-ename->vla-object e))) (list (mapcar '(lambda (g) (cons (car g) (strlen (cdr g)))) (vl-remove-if-not '(lambda (g) (member (car g) '(1 3))) (entget e))) (strlen s) (substr s 1 12)))
+  (defun mt (l) (entmakex (append '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbMText\") (10 0.0 0.0 0.0) (40 . 2.5) (41 . 200.0)) l)))
+  (setq w3 (wd 50) w6 (wd 100))
+  (setq e (mt (list (cons 1 w3))) d (entget e) o (vlax-ename->vla-object e))
+  (list (progn (entmod (subst (cons 1 \"end\") (assoc 1 d) d)) (sh e)) (progn (entmod (subst (cons 3 \"START \") (assoc 3 d) (entget e))) (sh e)) (progn (entmod (append (entget e) (list (cons 1 w6)))) (car (sh e)))
+    (progn (entmod (vl-remove-if '(lambda (q) (= 3 (car q))) (entget e))) (cadr (sh e))) (progn (vla-put-textstring o \"short\") (sh e)) (progn (vla-put-textstring o w6) (sh e))))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(2 1 1 0 0)")
+                                          (:bricscad-v27 "(3 1 2 2 1)")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (defun wd (n / s i) (setq s \"\" i 0) (repeat n (setq s (strcat s \"n\" (substr (itoa (+ 10000 i)) 2) \" \") i (1+ i))) s)
+  (defun sh (e / s) (setq s (vla-get-textstring (vlax-ename->vla-object e))) (list (mapcar '(lambda (g) (cons (car g) (strlen (cdr g)))) (vl-remove-if-not '(lambda (g) (member (car g) '(1 3))) (entget e))) (strlen s) (substr s 1 12)))
+  (defun mt (l) (entmakex (append '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbMText\") (10 0.0 0.0 0.0) (40 . 2.5) (41 . 200.0)) l)))
+  (setq w3 (wd 50) w6 (wd 100))
+  (mt (list (cons 1 w6))) (mt (list (cons 1 (substr w3 1 250)))) (mt '((1 . \"n0000 short\")))
+  (mapcar '(lambda (c p / s) (setq s (ssget \"_X\" (list '(0 . \"MTEXT\") (cons c p)))) (if s (sslength s) 0)) '(1 1 1 3 3) '(\"n0000*\" \"*n0099*\" \"*n0010*\" \"n0000*\" \"*n0050*\")))")))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

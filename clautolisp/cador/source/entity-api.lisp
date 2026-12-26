@@ -256,11 +256,29 @@ lets the view-only groups be recognised (%DROP-VIEW-ONLY-GROUPS)."
      :invalid-entity-data
      "~A expects a DXF group-code list, got ~S."
      operator-name data))
-  (mapcar (lambda (pair)
-            (if (consp pair)
-                (cons (car pair) (al->pure-value (cdr pair)))
-                pair))
-          (%drop-view-only-groups data host)))
+  (clautolisp.drawing:with-one-text
+   (mapcar (lambda (pair)
+             (if (consp pair)
+                 (cons (car pair) (al->pure-value (cdr pair)))
+                 pair))
+           (%drop-view-only-groups data host))))
+
+(defun %with-long-text (entity view)
+  "The list VIEW of ENTITY as ENTGET shows it: a long text of an MTEXT is in groups 3 of 250 characters, and the last part
+in a group 1 (probe-long-texts.lsp)."
+  (let* ((pair (and (eq :mtext (entity-handle-kind entity))
+                    (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) 1))) view)))
+         (text (and pair (%com-string (cdr pair)))))
+    (if (or (null text) (< (length text) 250))
+        view
+        (let ((fullp (zerop (mod (length text) 250))) (parts (clautolisp.drawing:mtext-parts text)))
+          (when fullp
+            (%report-entity-group "ENTGET" "an MTEXT whose text fills its last part of 250 characters" "that part is a group 1"
+                                  "it is a group 3, and there is no group 1"))
+          (append (ldiff view (member pair view))
+                  (loop for (part . more) on parts
+                        collect (cons (if (or more (and fullp (%bricscad-p))) 3 1) (%al-string part)))
+                  (rest (member pair view)))))))
 
 (defun %drop-view-only-groups (data &optional host)
   "DATA (an entmake / entmod list) without the groups ENTGET synthesizes
@@ -387,7 +405,7 @@ supplies the ename intern cache for the (-1 . ename) head."
                     (%filter-xdata-groups (cdr xdata-cell) names))))
     (append
      (list (cons -1 (handle->ename host (entity-handle-id entity))))
-     (%vendor-header-order host entity (pure-data->al-view host ordinary))
+     (%with-long-text entity (%vendor-header-order host entity (pure-data->al-view host ordinary)))
      (when kept
        (list (cons -3 (pure->al-value kept)))))))
 

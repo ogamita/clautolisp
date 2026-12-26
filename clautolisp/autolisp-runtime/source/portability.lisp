@@ -1778,7 +1778,9 @@ LWPOLYLINE without the marker AcDbEntity; BricsCAD ignores the groups of the cla
 (10, 11, 40, ...) that no subclass marker precedes, and AutoCAD every group of an
 LWPOLYLINE without the marker AcDbPolyline. Each product's dialects do as it does; the
 others accept. ENTMAKE of a
-SPLINE with weights (41) whose flags (70) lack 4: AutoCAD drops the weights."
+SPLINE with weights (41) whose flags (70) lack 4: AutoCAD drops the weights. The text of an MTEXT is in
+groups 3 of 250 characters and a last group 1, but when it fills the last part, a group 3 too on BricsCAD;
+for a filter of SSGET the group 1 is the last part on AutoCAD, which finds no 3, and the whole text on BricsCAD."
  :rationale
  "The entity is not made, or not changed, on one of the products, and nothing says it.
 Pass the whole list of ENTGET with its markers."

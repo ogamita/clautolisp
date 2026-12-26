@@ -85,8 +85,7 @@
     (add-entity drawing (list '(0 . "MTEXT") '(100 . "AcDbEntity") '(8 . "0") '(100 . "AcDbMText") '(10 0.0d0 0.0d0 0.0d0) '(40 . 2.5d0)
                               (cons 3 long) '(1 . " end ")))
     (map-entities (lambda (entity) (push (entity-handle-data entity) found)) (nth-value 1 (%text-round-trip drawing)))
-    (is (equal long (cdr (assoc 3 (first found)))))
-    (is (equal " end " (cdr (assoc 1 (first found)))))))
+    (is (equal (concatenate 'string long " end ") (cdr (assoc 1 (first found)))))))
 
 (test the-header-suits-the-version
   (loop for (version code) in '((:ac1024 70) (:ac1032 90))
@@ -99,3 +98,15 @@
                           (mapcar (lambda (line) (string-trim " " line)) (subseq (member name lines :test #'equal) 1 (1+ count))))))
                  (is (equal (list (format nil "~D" code) "50") (after "$ACADMAINTVER" 2)))
                  (is (equal '("3" "ANSI_1252") (after "$DWGCODEPAGE" 2))))))))
+
+(test a-long-mtext-is-one-text-in-parts-in-the-file
+  (let ((drawing (make-drawing :version :ac1032)) (text (format nil "~{~A ~}" (loop for i from 1000 to 1123 collect i))) (found '()))
+    (is (equal '(250 250 120) (mapcar #'length (mtext-parts text))))
+    (is (equal '(250) (mapcar #'length (mtext-parts (subseq text 0 250)))))
+    (is (equal '("") (mtext-parts "")))
+    (add-entity drawing (list '(0 . "MTEXT") '(100 . "AcDbEntity") '(8 . "0") '(100 . "AcDbMText") '(10 0.0d0 0.0d0 0.0d0) '(40 . 2.5d0) (cons 1 text)))
+    (multiple-value-bind (file read) (%text-round-trip drawing)
+      (is (every (lambda (line) (<= (length line) 251)) (uiop:split-string file :separator '(#\Newline))))
+      (map-entities (lambda (entity) (push (entity-handle-data entity) found)) read)
+      (is (equal text (cdr (assoc 1 (first found)))))
+      (is (null (assoc 3 (first found)))))))

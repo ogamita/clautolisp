@@ -146,6 +146,10 @@ from the cador package before the Phase-17a extraction.")
    #:acis-lines
    #:acis-groups
    #:with-acis-lines
+   ;; the text of an MTEXT
+   #:mtext-parts
+   #:with-one-text
+   #:with-text-parts
    #:acis-number-text
    #:acis-typed-records
    #:acis-bytes

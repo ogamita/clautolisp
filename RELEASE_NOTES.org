@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.194 / alfe 2.6.194 /
-read-autolisp 2.6.194). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.195 / alfe 2.6.195 /
+read-autolisp 2.6.195). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1447,6 +1447,11 @@ region yet. Documents have the method =AuditInfo=. /Fixed/: the bodies of the re
 later were lost when it was saved; a DXF file of 2010 with solids, opened and saved again, ended AutoCAD, since the groups in braces
 among the data of an =XRECORD= were moved to its front; the texts of an opened DXF file lost the spaces around them, and a long
 =MTEXT= those between its parts.
+
+*2.6.195*: *Long MTEXTs.* The text of an =MTEXT= of more than 250 characters is one text, as on AutoCAD 2022 and BricsCAD V25 and V27:
+=TextString= gives all of it, not its last part only, and replaces all of it; =ENTMAKE= and =ENTMOD= join the groups 3 and 1 in the order
+given; =ENTGET= and DXF files have it in parts of 250 characters, the groups 3 before the group 1; the filters of =SSGET= see what each
+product sees.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

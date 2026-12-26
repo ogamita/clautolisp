@@ -545,10 +545,37 @@ and a 50 there, and AutoCAD 2022 refuses a file that has them."
                        (and entry (rest entry) (%dxf-same-value-p (cdr pair) (pop (rest entry))))))
                    data))))
 
+(defun mtext-parts (text)
+  "TEXT, that of an MTEXT, in the parts of a list or a file: 250 characters each, and what is left, never empty."
+  (loop for start from 0 by 250
+        collect (subseq text start (min (length text) (+ start 250)))
+        while (< (+ start 250) (length text))))
+
+(defun with-one-text (data)
+  "The groups DATA of an MTEXT with its text, the groups 3 and 1 in their order, in one group 1; others as they are."
+  (flet ((part-p (pair) (and (consp pair) (member (car pair) '(1 3)) (stringp (cdr pair)))))
+    (let ((parts (and (%mtext-p data) (remove-if-not #'part-p data))))
+      (if (or (null parts) (and (null (rest parts)) (eql 1 (car (first parts)))))
+          data
+          (loop with one = (cons 1 (format nil "~{~A~}" (mapcar #'cdr parts)))
+                for pair in data
+                if (not (part-p pair)) collect pair
+                else if one collect (shiftf one nil))))))
+
+(defun with-text-parts (data)
+  "The groups DATA of an MTEXT with a long text in groups 3 and, the last part, 1."
+  (if (not (%mtext-p data))
+      data
+      (loop for pair in data
+            if (and (consp pair) (eql 1 (car pair)) (stringp (cdr pair)) (< 250 (length (cdr pair))))
+              append (loop for (part . more) on (mtext-parts (cdr pair))
+                           collect (cons (if more 3 1) part))
+            else collect pair)))
+
 (defun dxf-entity-for-file (data)
   "Entity DATA in entget units -> DXF file units (degrees); an MTEXT that
 has an 11 direction is written without its 50."
-  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers (%acis-for-file data))))
+  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers (%acis-for-file (with-text-parts data)))))
                                                                #'dxf-radians->degrees)
                                    (lambda (point) (list (first point) (second point))))))
     (if (and (%mtext-p data) (assoc 11 data))
@@ -780,7 +807,11 @@ whatever tokeniser (ASCII or binary) produced them."
       (let ((b (section "BLOCKS")))   (when b (dxf-load-blocks   drawing b)))
       (let ((b (section "ENTITIES"))) (when b (dxf-load-entities drawing b)))
       (let ((b (section "OBJECTS")))  (when b (dxf-load-objects  drawing b)))
-      (%load-acis-data drawing (section "ACDSDATA")))
+      (%load-acis-data drawing (section "ACDSDATA"))
+      (map-entities (lambda (entity)
+                      (when (eq :mtext (entity-handle-kind entity))
+                        (setf (entity-handle-data entity) (with-one-text (entity-handle-data entity)))))
+                    drawing))
     drawing))
 
 (defun dxf-read-drawing-from-stream (stream)
