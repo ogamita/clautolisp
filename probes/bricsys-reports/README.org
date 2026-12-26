@@ -22,3 +22,6 @@ comes back writes no such file: those are reported as hangs.
 | 13 | MVIEW given by COMMAND in the Model tab never comes back | V27 | to be repeated |
 | 14 | AddLeader with nil for the annotation ends the program | V25 | to be repeated |
 | 15 | SetXData by VLAX-INVOKE with plain lists ends the program | V25 | to be repeated |
+| 16 | REVERSE of a dotted pair ends the program, at once or a few evaluations later | V25, V26 (macOS) | to be repeated |
+| 17 | nil among the points given to LINE by COMMAND ends the program | V27 | to be repeated |
+| 18 | after a LOAD that fails on the token .5, though it is caught, Documents.Add ends the program | V26 (macOS) | to be repeated |
