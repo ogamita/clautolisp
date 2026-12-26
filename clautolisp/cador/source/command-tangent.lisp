@@ -484,23 +484,150 @@ construction (the root parameter lies in the scanned range)."
   "The centre (x y) of a circle of RADIUS tangent to the :ELLIPSE TE and to OTHER
 (:LINE / :CIRCLE / :ARC), chosen by the pick points, or NIL. Solved numerically
 over TE's parameter (deferred-cadgui-circle-tangent-curved). OTHER must not itself
-be an ellipse (ellipse+ellipse Ttr is not yet handled)."
+be an ellipse -- two ellipses route to CIRCLE-TTR-ELLIPSE-ELLIPSE."
   (when (and te other (plusp radius)
              (eq (first te) :ellipse)
              (not (eq (first other) :ellipse)))
     (%tangent-choose (%ellipse-tangent-centers te other radius)
                      (list te other))))
 
+;;; --- ellipse + ellipse Ttr (both offsets non-conic; numerical) --------------
+;;;
+;;; Neither ellipse's parallel offset is a conic, so the offset-locus path and the
+;;; Apollonius path both fail. A radius-R circle tangent to ELLIPSE TE at parameter
+;;; t has its centre on TE's normal there, C(t) = P(t) +/- R n(t); such a centre is
+;;; also tangent to the second ellipse when the second ellipse's nearest
+;;; perpendicular foot to C is at distance R. We scan TE1's sweep (both normal
+;;; sides), bracket that residual, and refine. The common nearest-foot tangency is
+;;; covered; a circle large enough to ENCLOSE an ellipse (far-side tangency) is not.
+
+(defparameter *ellipse-ellipse-inner-samples* 360
+  "Samples across the second ellipse's sweep when locating the nearest
+perpendicular foot of a trial centre in the ellipse+ellipse Ttr solve; the
+bracketed foot is refined to a genuine perpendicular foot.")
+
+(defun %ellipse-tangent-vec (target th)
+  "The (un-normalised) tangent vector dP/dTH of an :ELLIPSE TARGET at TH."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) target
+    (declare (ignore k cx cy s sw px py))
+    (let ((ct (cos th)) (st (sin th)))
+      (list (+ (* (- mjx) st) (* mnx ct))
+            (+ (* (- mjy) st) (* mny ct))))))
+
+(defun %ellipse-foot-g (target th center)
+  "g(TH) = (P(TH) - CENTER) . P'(TH): zero at a perpendicular foot (a local
+distance extremum) of CENTER on the :ELLIPSE TARGET."
+  (let ((p (%ellipse-point target th))
+        (d (%ellipse-tangent-vec target th)))
+    (+ (* (- (first p) (first center)) (first d))
+       (* (- (second p) (second center)) (second d)))))
+
+(defun %ellipse-nearest-foot (target center)
+  "The sweep point of :ELLIPSE TARGET nearest CENTER, as (values DISTANCE TH
+INTERIOR-P). INTERIOR-P is true when the nearest point is a genuine perpendicular
+foot strictly inside the drawn sweep (CENTER then lies on the ellipse normal
+there), false when the nearest point is a clipped sweep endpoint. TH is refined to
+a root of %ELLIPSE-FOOT-G by bisection when interior."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) target
+    (declare (ignore k cx cy mjx mjy mnx mny px py))
+    (let ((n *ellipse-ellipse-inner-samples*) (best-i 0) (best-d2 nil))
+      (dotimes (i (1+ n))
+        (let* ((th (+ s (* sw (/ i (float n 1d0)))))
+               (p (%ellipse-point target th))
+               (ex (- (first p) (first center))) (ey (- (second p) (second center)))
+               (d2 (+ (* ex ex) (* ey ey))))
+          (when (or (null best-d2) (< d2 best-d2))
+            (setf best-d2 d2 best-i i))))
+      (let* ((step (/ sw (float n 1d0)))
+             (th0 (+ s (* best-i step)))
+             (lo (max s (- th0 step))) (hi (min (+ s sw) (+ th0 step)))
+             (th th0) (interior nil))
+        (when (and (> best-i 0) (< best-i n)
+                   (minusp (* (%ellipse-foot-g target lo center)
+                              (%ellipse-foot-g target hi center))))
+          (setf th (%ellipse-bisect (lambda (x) (%ellipse-foot-g target x center)) lo hi)
+                interior t))
+        (let* ((p (%ellipse-point target th))
+               (dx (- (first center) (first p))) (dy (- (second center) (second p))))
+          (values (sqrt (+ (* dx dx) (* dy dy))) th interior))))))
+
+(defun %ellipse-ellipse-residual (te1 th1 te2 radius sgn1)
+  "Residual whose zero in TH1 places a radius-RADIUS circle tangent to :ELLIPSE TE1
+at TH1 (normal side SGN1 = +/-1) and tangent to :ELLIPSE TE2: the centre is
+C = P1 +/- RADIUS n1, and the residual is TE2's nearest-foot distance to C minus
+RADIUS. Returns (values RESIDUAL CX CY)."
+  (let* ((p (%ellipse-point te1 th1))
+         (nn (%ellipse-normal te1 th1))
+         (ccx (+ (first p) (* sgn1 radius (first nn))))
+         (ccy (+ (second p) (* sgn1 radius (second nn)))))
+    (values (- (%ellipse-nearest-foot te2 (list ccx ccy)) radius) ccx ccy)))
+
+(defun %ellipse-ellipse-touch-valid-p (te2 center radius)
+  "True iff CENTER is a genuine radius-RADIUS tangent centre for :ELLIPSE TE2: its
+nearest sweep point is a perpendicular foot strictly inside the sweep and at
+RADIUS. (TE1's touch is a foot on its sweep by construction of CENTER.)"
+  (multiple-value-bind (d th interior) (%ellipse-nearest-foot te2 center)
+    (declare (ignore th))
+    (and interior (<= (abs (- d radius)) 1d-6))))
+
+(defun %ellipse-ellipse-centers-driven (te1 te2 radius)
+  "Centres of radius-RADIUS circles tangent to :ELLIPSE TE1 (scanned over its sweep,
+both normal sides) and to :ELLIPSE TE2 (nearest perpendicular foot), each validated
+so both touch points are genuine on-sweep tangencies."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) te1
+    (declare (ignore k cx cy mjx mjy mnx mny px py))
+    (let ((centers '()) (n *ellipse-tangent-samples*))
+      (dolist (sgn '(1d0 -1d0))
+        (flet ((resid (th) (%ellipse-ellipse-residual te1 th te2 radius sgn)))
+          (let ((prev-th s) (prev-f (nth-value 0 (resid s))))
+            (loop for i from 1 to n
+                  for th = (+ s (* sw (/ i (float n 1d0))))
+                  for f = (nth-value 0 (resid th))
+                  do (when (or (<= (abs f) 1d-12) (minusp (* prev-f f)))
+                       (let ((root (if (<= (abs f) 1d-12) th
+                                       (%ellipse-bisect #'resid prev-th th))))
+                         (multiple-value-bind (rf ccx ccy) (resid root)
+                           (declare (ignore rf))
+                           (let ((c (list ccx ccy)))
+                             (when (%ellipse-ellipse-touch-valid-p te2 c radius)
+                               (push c centers))))))
+                     (setf prev-th th prev-f f)))))
+      centers)))
+
+(defun %dedup-centers (centers)
+  "CENTERS ((x y) ...) with near-duplicates (within *TANGENT-EPS*) removed."
+  (let ((out '()))
+    (dolist (c centers (nreverse out))
+      (unless (find-if (lambda (o) (and (< (abs (- (first c) (first o))) *tangent-eps*)
+                                        (< (abs (- (second c) (second o))) *tangent-eps*)))
+                       out)
+        (push c out)))))
+
+(defun circle-ttr-ellipse-ellipse (te1 te2 radius)
+  "The centre (x y) of a radius-RADIUS circle tangent to the two :ELLIPSE targets
+TE1 and TE2, chosen by the pick points, or NIL. Solved numerically by scanning each
+ellipse's sweep (both normal sides) for a trial centre and requiring the other
+ellipse's nearest perpendicular foot to be at RADIUS
+(deferred-cadgui-circle-tangent-curved). The common nearest-foot tangency is
+covered; a circle that ENCLOSES an ellipse (far-side tangency) is not."
+  (when (and te1 te2 (plusp radius)
+             (eq (first te1) :ellipse) (eq (first te2) :ellipse))
+    (%tangent-choose
+     (%dedup-centers (append (%ellipse-ellipse-centers-driven te1 te2 radius)
+                             (%ellipse-ellipse-centers-driven te2 te1 radius)))
+     (list te1 te2))))
+
 (defun circle-ttr (t1 t2 radius)
   "The centre (x y) of the circle of RADIUS tangent to targets T1 and T2, chosen
 by their pick points, or NIL when none exists (e.g. parallel lines farther apart
 than 2*RADIUS, or no solution whose touch lies on an arc's sweep). T1/T2 are
 %TANGENT-TARGETs (:LINE / :CIRCLE / :ARC / :ELLIPSE); RADIUS > 0. A single
-:ELLIPSE target routes to the numerical ellipse solver; two ellipses are not yet
-handled (NIL)."
+:ELLIPSE target routes to the numerical ellipse solver; two ellipses route to the
+ellipse+ellipse numerical solver."
   (when (and t1 t2 (plusp radius))
     (cond
-      ((and (eq (first t1) :ellipse) (eq (first t2) :ellipse)) nil)
+      ((and (eq (first t1) :ellipse) (eq (first t2) :ellipse))
+       (circle-ttr-ellipse-ellipse t1 t2 radius))
       ((eq (first t1) :ellipse) (circle-ttr-ellipse t1 t2 radius))
       ((eq (first t2) :ellipse) (circle-ttr-ellipse t2 t1 radius))
       (t

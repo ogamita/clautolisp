@@ -479,6 +479,14 @@ refactors with no user-visible effect do not require an entry.
   span along its line), the VERTEX run walked through the host. Previously only LWPOLYLINE
   was recognised. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
   (deferred-cadgui-circle-tangent-curved).
+- *CIRCLE Ttr tangent to two ellipses* (2.5.300). =CLAL-CIRCLE-TTR= (the cadgui CIRCLE
+  =Ttr= keyword) now accepts an ELLIPSE for BOTH tangent objects. Neither ellipse's parallel
+  offset is a conic, so the radius-R circle is found numerically: a trial centre on one
+  ellipse's normal is accepted when the other ellipse's nearest perpendicular foot lies at R,
+  each touch constrained to its drawn sweep; previously two ellipses drew nothing. The common
+  nearest-foot tangency is covered; ellipse-in-Ttt (the harder multi-parameter case) remains
+  deferred. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  (deferred-cadgui-circle-tangent-curved).
 - *Automatic dimension style-override capture* (2.5.272). A dimension drawn while a DIM*
   variable differs from the value stored in its current (Saved) dimension style now records
   that difference as a per-dimension override automatically -- the ACAD DSTYLE XData AutoCAD

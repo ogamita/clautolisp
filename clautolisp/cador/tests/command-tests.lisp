@@ -4982,13 +4982,13 @@ to the ellipse equals R (dense sampling)."
       (is (null c2)))))
 
 (test circle-ttt-with-an-ellipse-is-not-yet-supported
-  ;; Ellipse-in-Ttt and ellipse+ellipse Ttr are deferred: both return NIL (the
-  ;; command then reports "no tangent circle" rather than erroring).
+  ;; Ellipse-in-Ttt is still deferred: it returns NIL (the command then reports
+  ;; "no tangent circle" rather than erroring). Ellipse+ellipse Ttr IS supported
+  ;; now -- see circle-ttr-two-ellipses-*.
   (let ((ell (list :ellipse 0d0 0d0 20d0 0d0 0d0 10d0 0d0 (* 2d0 pi) 0d0 10d0))
         (l1 (list :line 0d0 0d0 10d0 0d0 5d0 -1d0))
         (l2 (list :line 0d0 0d0 0d0 10d0 -1d0 5d0)))
-    (is (null (clautolisp.cador::circle-ttt ell l1 l2)))
-    (is (null (clautolisp.cador::circle-ttr ell ell 5d0)))))
+    (is (null (clautolisp.cador::circle-ttt ell l1 l2)))))
 
 (test command-circle-ttr-tangent-to-an-ellipse
   ;; End to end: an ELLIPSE entity (centre origin, major (20,0), ratio 0.5) and the
@@ -5007,6 +5007,59 @@ to the ellipse equals R (dense sampling)."
         (is (< (abs (first c)) 1d-3))
         (is (< (abs (- (second c) 15.0d0)) 1d-3)))
       (is (< (abs (- 5.0d0 (%ct-group data 40))) 1d-3)))))
+
+(test circle-ttr-two-ellipses-circular-case-matches-known-circle
+  ;; Two ellipse-circles (ratio 1) r3 at (0,0) and (10,0); a radius-4 circle
+  ;; externally tangent to both is centred (5, +/-sqrt(24)). Picks near the tops
+  ;; choose the +y one. Cross-checks the ellipse+ellipse solver on a configuration
+  ;; whose answer a circle+circle solve also gives.
+  (let* ((e1 (list :ellipse 0d0 0d0 3d0 0d0 0d0 3d0 0d0 (* 2d0 pi) 0d0 3d0))
+         (e2 (list :ellipse 10d0 0d0 3d0 0d0 0d0 3d0 0d0 (* 2d0 pi) 10d0 3d0))
+         (c (clautolisp.cador::circle-ttr e1 e2 4d0)))
+    (is (not (null c)))
+    (when c
+      (is (< (abs (- (first c) 5d0)) 1d-3))
+      (is (< (abs (- (second c) (sqrt 24d0))) 1d-3))
+      (is (%ct-tangent-to-ellipse-p c 4d0 0d0 0d0 3d0 0d0 0d0 3d0))
+      (is (%ct-tangent-to-ellipse-p c 4d0 10d0 0d0 3d0 0d0 0d0 3d0)))))
+
+(test circle-ttr-two-ellipses-generic-is-tangent-to-both
+  ;; Two wide flat ellipses stacked with an 18-unit vertical gap (facing vertices
+  ;; at y=6 and y=24); a radius-9 circle fits between, centred (0,15), tangent to
+  ;; each at its facing vertex. Picks in the gap choose it.
+  (let* ((e1 (list :ellipse 0d0 0d0 16d0 0d0 0d0 6d0 0d0 (* 2d0 pi) 0d0 6d0))
+         (e2 (list :ellipse 0d0 30d0 16d0 0d0 0d0 6d0 0d0 (* 2d0 pi) 0d0 24d0))
+         (c (clautolisp.cador::circle-ttr e1 e2 9d0)))
+    (is (not (null c)))
+    (when c
+      (is (< (abs (first c)) 1d-2))
+      (is (< (abs (- (second c) 15d0)) 1d-2))
+      (is (%ct-tangent-to-ellipse-p c 9d0 0d0 0d0 16d0 0d0 0d0 6d0))
+      (is (%ct-tangent-to-ellipse-p c 9d0 0d0 30d0 16d0 0d0 0d0 6d0)))))
+
+(test circle-ttr-two-ellipses-far-apart-returns-nil
+  ;; No radius-1 circle can touch two ellipses 1000 apart: NIL, not an error.
+  (let ((e1 (list :ellipse 0d0 0d0 5d0 0d0 0d0 3d0 0d0 (* 2d0 pi) 0d0 3d0))
+        (e2 (list :ellipse 1000d0 0d0 5d0 0d0 0d0 3d0 0d0 (* 2d0 pi) 1000d0 3d0)))
+    (is (null (clautolisp.cador::circle-ttr e1 e2 1d0)))))
+
+(test command-circle-ttr-tangent-to-two-ellipses
+  ;; End to end: two ELLIPSE entities (wide flat, ratio 0.375, centres (0,0) and
+  ;; (0,30)); a radius-9 circle tangent to both in the gap, centred (0,15).
+  (let ((mock (make-cador)))
+    (dolist (cen '((0.0d0 0.0d0 0.0d0) (0.0d0 30.0d0 0.0d0)))
+      (clautolisp.cador::%command-entity
+       mock (list (cons 0 "ELLIPSE") (cons 100 "AcDbEntity") (cons 100 "AcDbEllipse")
+                  (cons 8 "0") (cons 10 cen)
+                  (cons 11 (list 16.0d0 0.0d0 0.0d0)) (cons 40 0.375d0)
+                  (cons 41 0.0d0) (cons 42 (* 2d0 pi)))))
+    (clautolisp.autolisp-host:host-command mock '("._clal-circle-ttr" "0,6" "0,24" "9"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (first c)) 1d-2))
+        (is (< (abs (- (second c) 15.0d0)) 1d-2)))
+      (is (< (abs (- 9.0d0 (%ct-group data 40))) 1d-2)))))
 
 ;;; --- ACAD_TABLE entities (deferred-acad-table-and-field) --------------------
 

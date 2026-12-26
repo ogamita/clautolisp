@@ -123,11 +123,31 @@ command-circle-ttr-tangent-to-an-old-style-polyline-span (end to end through
 CIRCLE Command Entry does not enumerate the tangent objects, as with the
 2.5.157/208/250/271 increments).
 
+* Progress -- ellipse + ellipse Ttr (clautolisp 2.5.300, 2026-12-26)
+
+=command-tangent.lisp=: Ttr now accepts TWO ELLIPSE targets. Neither ellipse's parallel offset
+is a conic, so both the offset-locus Ttr path and the Apollonius Ttt path fail; the case is
+solved numerically. A radius-R circle tangent to ellipse 1 at parameter t has its centre on
+that ellipse's normal, C(t) = P(t) +/- R n(t); such a centre is tangent to ellipse 2 when
+ellipse 2's nearest perpendicular foot to C is at distance R. =circle-ttr-ellipse-ellipse= /
+=%ellipse-ellipse-centers-driven= scan ellipse 1's sweep (both normal sides), bracket that
+residual (=%ellipse-ellipse-residual=) and refine by bisection, scanning each ellipse as the
+driver and de-duplicating (=%dedup-centers=). The nearest perpendicular foot is found by
+=%ellipse-nearest-foot= -- a coarse scan (=*ellipse-ellipse-inner-samples*=) refined to a true
+foot (a root of =%ellipse-foot-g=, the tangent-dot residual) when it lies strictly inside the
+drawn sweep; =%ellipse-ellipse-touch-valid-p= rejects a sweep-clipped endpoint nearest point,
+so a circle whose touch would fall off ellipse 2's sweep is not faked. =circle-ttr= routes two
+:ellipse targets here. Four cador tests (circular case cross-check, a generic stacked-ellipse
+tangency, a too-far-apart NIL, an end-to-end two-ELLIPSE-entity command); cador 116629 pass,
+0 fail. RELEASE_NOTES updated; no spec change (the CIRCLE Command Entry does not enumerate the
+tangent objects, as with the 2.5.157/208/250/271/278 increments). The common nearest-foot
+tangency is covered; a circle large enough to ENCLOSE an ellipse (far-side tangency) is not.
+
 * Remaining (keeps this issue open)
 
-- ELLIPSE in Ttt, and ellipse+ellipse Ttr -- both return NIL today. Ttt with an ellipse is a
-  multi-parameter numerical problem (the Apollonius linearisation does not apply); two ellipses
-  in Ttr is a two-parameter solve. Deferred as the harder conic cases.
+- ELLIPSE in Ttt -- returns NIL today. Ttt with an ellipse is a multi-parameter numerical
+  problem (the Apollonius linearisation does not apply). Deferred as the harder conic case.
+  (ellipse+ellipse Ttr: DONE 2.5.300, above.)
 - Old-style (VERTEX-run) 3D POLYLINE and spline/curve-fit vertices -- the 2.5.278 increment
   takes each VERTEX's (X Y) (the solver is 2D) and handles straight + bulge spans; a genuine
   3D polyline is reduced in the XY plane and fit/spline frame vertices are skipped, not traced.
