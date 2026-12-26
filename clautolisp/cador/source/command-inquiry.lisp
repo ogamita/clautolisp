@@ -72,6 +72,9 @@ the perimeter leaves out. A line, an arc and a polyline in space have an area on
          (row (%entity-property entity "Area"))
          (open (member type '("ARC" "LINE") :test #'string=))
          (spatial (and (string= type "POLYLINE") (logtest 8 (%group data 70 0)))))
+    (when (string= type "REGION")
+      (return-from %area-of-entity
+        (values (%get-entity-property host entity row) (%get-entity-property host entity (%entity-property entity "Perimeter")))))
     (when open
       (%report-inquiry-divergence (format nil "AREA of the ~A" type) "it has none" "its area and its length"))
     (when spatial
@@ -121,6 +124,7 @@ the last perimeter in PERIMETER."
              (name-of-length (entity)
                (case (entity-handle-kind entity)
                  ((:circle :ellipse) "Circumference")
+                 (:region "Perimeter")
                  ((:lwpolyline :polyline :spline)
                   (if (logtest 1 (%group (entity-handle-data entity) 70 0)) "Perimeter" "Length"))
                  (t "Length")))

@@ -138,6 +138,18 @@ from the cador package before the Phase-17a extraction.")
    #:dxf-code-type
    #:dxf-binary-value-kind
    #:double->bits
+   ;; ACIS data (acis.lisp)
+   #:acis-entity-p
+   #:acis-turned-line
+   #:acis-plain-p
+   #:acis-plain-lines
+   #:acis-lines
+   #:acis-groups
+   #:with-acis-lines
+   #:acis-number-text
+   #:acis-typed-records
+   #:acis-bytes
+   #:acis-lines-of-bytes
    #:bits->double
    ;; Entity introspection.
    #:find-entity

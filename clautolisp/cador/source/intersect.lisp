@@ -283,6 +283,8 @@ extended backwards and the last forwards when EXTEND and the polyline is open."
       (:ellipse (list (%iw-ellipse-curve entity extend)))
       (:lwpolyline (%iw-lwpolyline-curves entity extend))
       (:polyline (%iw-polyline-curves-of host entity extend))
+      (:region (loop for groups in (funcall '%region-curves (entity-handle-data entity))
+                     append (entity-intersection-curves host (funcall '%part-entity groups) nil)))
       (t (%iw-unsupported entity "is not a curve IntersectWith handles")))))
 
 ;;; --- where a point sits on a curve ----------------------------------

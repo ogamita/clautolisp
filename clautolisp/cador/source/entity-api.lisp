@@ -373,6 +373,14 @@ supplies the ename intern cache for the (-1 . ename) head."
                        (remove-if (lambda (pair) (and (consp pair) (eql 60 (car pair)))) ordinary)
                        ordinary))
          (ordinary (%with-weights-after-points entity ordinary))
+         ;; AutoCAD shows the ACIS data enciphered
+         (ordinary (if (and (clautolisp.drawing:acis-entity-p ordinary) (eq :autocad (%current-product)))
+                       (mapcar (lambda (pair)
+                                 (if (and (consp pair) (member (car pair) '(1 3)) (stringp (cdr pair)))
+                                     (cons (car pair) (clautolisp.drawing:acis-turned-line (cdr pair)))
+                                     pair))
+                               ordinary)
+                       ordinary))
          (xdata-cell (find-if #'xdata-cell-p data))
          (names (%applist-names applist))
          (kept (and xdata-cell names

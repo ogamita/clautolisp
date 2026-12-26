@@ -375,7 +375,7 @@ SCALE ANGLE-RADIANS REMAINING)."
 ;;; -BOUNDARY / BOUNDARY: internal points until RETURN -> a closed LWPOLYLINE for each loop of the areas around them,
 ;;; the islands too (area-around.lisp). AutoCAD makes the last loop first. _Advanced options are skipped. For an area
 ;;; with a part of an ellipse or a spline both products ask whether to make a region instead, and make nothing before the
-;;; answer; cador has no regions.
+;;; answer; cador makes nothing.
 (defun %cmd-boundary (host tokens)
   (let ((loops '()) (frames '()))
     (loop

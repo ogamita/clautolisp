@@ -23,7 +23,7 @@
     "RAY" "XLINE" "ELLIPSE" "POLYGON" "RECTANG" "TRACE" "3DPOLY" "SPLINE" "MLINE" "SHAPE" "HATCH"
     "-HATCH" "BOUNDARY" "-BOUNDARY" "HELIX" "3DMESH" "PFACE" "RULESURF" "TABSURF" "REVSURF" "EDGESURF" "MINSERT" "REVCLOUD" "WIPEOUT" "DIVIDE" "MEASURE"
     "DIMLINEAR" "DIMALIGNED" "DIMRADIUS" "DIMDIAMETER" "DIMJOGGED" "DIMARC" "DIMCENTER"
-    "DIMANGULAR" "DIMORDINATE" "DIMCONTINUE" "DIMBASELINE" "LEADER" "MLEADER" "-TABLE"))
+    "DIMANGULAR" "DIMORDINATE" "DIMCONTINUE" "DIMBASELINE" "LEADER" "MLEADER" "-TABLE" "REGION"))
 
 (defparameter *autocad-types-with-thickness* '("TEXT" "POINT" "ATTRIB" "ATTDEF")
   "Those that take the thickness in ENTMAKE on AutoCAD alone.")
@@ -135,8 +135,11 @@ and an index that of the true one. Alike on AutoCAD 2022, BricsCAD V25 and V26
 
 (defun %copied-data (host data)
   "The groups DATA of an entity for its copy, without its reactors: on AutoCAD it takes the current transparency
-when it has none."
-  (append (funcall '%without-reactor (copy-tree data))
+when it has none. A region gets a name of its own."
+  (append (let ((copy (funcall '%without-reactor (copy-tree data))))
+            (when (equal "REGION" (cdr (assoc 0 copy)))
+              (let ((name (assoc 2 copy))) (when name (setf (cdr name) (funcall '%region-guid)))))
+            copy)
           (and (eq (%current-product) :autocad) (not (%data-has-code-p data 440))
                (%current-transparency-groups host))))
 

@@ -1,0 +1,37 @@
+#+TITLE: Regions: what is left
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+DATE: 2026-12-26
+
+Since 2.6.194 regions are made, joined, cut, measured, exploded, plotted and written as by AutoCAD 2022 and BricsCAD V25 and V27
+(=cador/source/regions.lisp=, =drawing/source/acis.lisp=; probes =regions=, =regions-2=, =regions-3=, =regions-file= and
+=regions-file-2=). AutoCAD 2022 opens the DXF files of clautolisp with regions without an error for AUDIT, V25 and V27 with the
+right areas.
+
+* Not done
+
+- Splines, open or closed, as edges of a region: =REGION= says so and leaves them. The same goes for the regions of an opened file
+  that have an edge or a surface other than lines, circles and ellipses in a plane: they are kept as they are, without numbers;
+  =MOVE=, =ROTATE= ... change nothing in them, nor in solids.
+- Regions as boundaries: of =-HATCH= and =-BOUNDARY=, as edges of =TRIM= and =EXTEND=, as the clip of a viewport.
+- =-BOUNDARY= of an area with a part of an ellipse or a spline asks on both products whether to make a region
+  ([[file:deferred-boundary-leftovers.issue][deferred-boundary-leftovers]]).
+- =VL-SUBENT-...= and =VL-VECTOR-PROJECT-POINTTOENTITY= of regions.
+- Solids: the commands =BOX=, =EXTRUDE=, =REVOLVE= ... could use the same writer.
+- An ACIS text made under one product's dialects and given to =ENTMAKE= under the other's is kept; the DXF file has it in the
+  form of its version, =ENTGET= as it was given.
+
+* Seen, and not followed
+
+- After =UNION=, =INTERSECT= or =SUBTRACT= the products start the outline at another edge in some cases (=INTERSECT= on AutoCAD,
+  =UNION= of three on all): the pieces of =EXPLODE= come in another order. No rule was found.
+- The origin of the plane in the ACIS text of a region with an arc or of a triangle is another point there; the vertex of a hole
+  that is a circle has the number 0 on AutoCAD, 2 here; V27 adds a record =material-adesk-attrib=.
+- The product named in the header of the ACIS text is clautolisp.
+
+* Not measured
+
+- =MASSPROP= and the listing of =LIST= on BricsCAD: the wording is that of AutoCAD, translated from the French one of the core
+  console into English.
+- =STRETCH= of a region by a part of it: it stays as it is here.
+- =MASSPROPACCURACY=, and =MASSPROP= writing its file.

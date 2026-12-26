@@ -100,7 +100,8 @@ to the last class. A type that is not here has all its groups in its last class.
 (defun %split-dxf-header (data)
   "The groups of DATA before the classes -- 0, 5, those in braces, 330 --, and the others.
 A 330 before the first group of a class is the owner; in what is part of another entity,
-any 330 is."
+any 330 is. Braces of another kind after the marker of a class are among its data, like all
+those of an XRECORD."
   (let ((zero nil) (five nil) (braces '()) (owner nil) (rest '()) (insidep nil) (markerp nil) (classp nil)
         (partp (member (cdr (assoc 0 data)) '("ATTRIB" "VERTEX" "SEQEND") :test #'equalp)))
     (dolist (pair data)
@@ -111,7 +112,10 @@ any 330 is."
               ((and (eql code 0) (null zero)) (setf zero pair))
               ((and (eql code 5) (null five)) (setf five pair))
               ((and (eql code 102) (stringp (cdr pair)) (< 1 (length (cdr pair)))
-                    (char= #\{ (char (cdr pair) 0)))
+                    (char= #\{ (char (cdr pair) 0))
+                    (or (not markerp)
+                        (and (not (equalp "XRECORD" (cdr zero)))
+                             (member (cdr pair) '("{ACAD_REACTORS" "{ACAD_XDICTIONARY" "{BLKREFS") :test #'string-equal))))
                (setf insidep t)
                (push pair braces))
               ((and (eql code 330) (null owner) (or partp (not classp))) (setf owner pair))

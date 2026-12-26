@@ -111,7 +111,8 @@ treated as a continuation of that value (re-joined with newlines)."
                              (setf raw (concatenate 'string raw
                                                     (string #\Newline)
                                                     (string-right-trim '(#\Return) la))))))
-              (let ((value (string-trim '(#\Space #\Tab) raw)))
+              ;; the spaces around a text are part of it
+              (let ((value (if (or (member code '(1 3 1000)) (<= 300 code 309)) raw (string-trim '(#\Space #\Tab) raw))))
                 (unless (= code 999)
                   (push (cons code (dxf-parse-value code value)) pairs))
                 (when (and (= code 0) (string-equal value "EOF"))
@@ -547,7 +548,7 @@ and a 50 there, and AutoCAD 2022 refuses a file that has them."
 (defun dxf-entity-for-file (data)
   "Entity DATA in entget units -> DXF file units (degrees); an MTEXT that
 has an 11 direction is written without its 50."
-  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers data)))
+  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers (%acis-for-file data))))
                                                                #'dxf-radians->degrees)
                                    (lambda (point) (list (first point) (second point))))))
     (if (and (%mtext-p data) (assoc 11 data))
@@ -778,7 +779,8 @@ whatever tokeniser (ASCII or binary) produced them."
       (let ((b (section "TABLES")))   (when b (dxf-load-tables   drawing b)))
       (let ((b (section "BLOCKS")))   (when b (dxf-load-blocks   drawing b)))
       (let ((b (section "ENTITIES"))) (when b (dxf-load-entities drawing b)))
-      (let ((b (section "OBJECTS")))  (when b (dxf-load-objects  drawing b))))
+      (let ((b (section "OBJECTS")))  (when b (dxf-load-objects  drawing b)))
+      (%load-acis-data drawing (section "ACDSDATA")))
     drawing))
 
 (defun dxf-read-drawing-from-stream (stream)
@@ -956,10 +958,9 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
 (defun dxf-write-header (drawing)
   (dxf-write-section
    "HEADER"
-   (lambda ()
+   (lambda (&aux (version (%dxf-acadver-string (or *dxf-output-version* (drawing-version drawing)))))
      (dxf-emit 9 "$ACADVER")
-     (dxf-emit 1 (%dxf-acadver-string
-                  (or *dxf-output-version* (drawing-version drawing))))
+     (dxf-emit 1 version)
      (dxf-emit 9 "$HANDSEED")
      (dxf-emit 5 (format nil "~X" (drawing-handle-seed drawing)))
      ;; In the header ACADVER is the version of the format, as a sysvar that of
@@ -973,10 +974,13 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
                ;; session's "UTF-8": say so with the codepage the CADs write
                ;; (ANSI_1252, which ISO-8859-1 matches but for #x80-#x9F).
                (pair (dxf-header-pair name
-                                      (if (and *dxf-unicode-escapes*
-                                               (string-equal name "DWGCODEPAGE"))
+                                      (if (and (string-equal name "DWGCODEPAGE")
+                                               (or *dxf-unicode-escapes* (equal value "")))
                                           "ANSI_1252"
                                           value))))
+          ;; a number of 32 bits only in the files of 2018
+          (when (and pair (string-equal name "ACADMAINTVER") (string< version "AC1032"))
+            (setf pair (and (typep (cdr pair) '(signed-byte 16)) (cons 70 (cdr pair)))))
           (when pair
             (dxf-emit 9 (format nil "$~A" (string-upcase name)))
             (dxf-write-data-pair pair))))
@@ -1457,6 +1461,9 @@ writing them would name a record that had already gone out without it."
   (dxf-write-blocks drawing)
   (dxf-write-entities drawing)
   (dxf-write-objects drawing)
+  (when (%acis-in-section-p)
+    (let ((bodies (%acis-bodies-of drawing)))
+      (when bodies (dxf-write-section "ACDSDATA" (lambda () (dxf-write-object (acds-records bodies)))))))
   (dxf-emit 0 "EOF"))
 
 (defun dxf-write-drawing-to-stream (drawing stream)
@@ -1489,33 +1496,6 @@ writing them would name a record that had already gone out without it."
          ((or (<= 90 code 99) (<= 420 code 429) (<= 440 code 459) (= code 1071))
           :int32)
          (t :int16)))))
-
-;; Portable IEEE-754 double <-> 64-bit integer (no external deps;
-;; exact for finite normal/zero values, which is all DXF carries).
-
-(defun double->bits (x)
-  (let ((x (coerce x 'double-float)))
-    (if (zerop x)
-        (if (minusp (float-sign x)) #x8000000000000000 0)
-        (multiple-value-bind (m e s) (integer-decode-float (abs x))
-          (declare (ignore s))
-          (let ((sign (if (minusp x) 1 0))
-                (biased (+ e 1075)))
-            (cond
-              ((>= biased 2047) (logior (ash sign 63) (ash 2047 52)))
-              ((<= biased 0)
-               (logior (ash sign 63) (ldb (byte 52 0) (ash m (1- biased)))))
-              (t (logior (ash sign 63) (ash biased 52) (ldb (byte 52 0) m)))))))))
-
-(defun bits->double (bits)
-  (let ((sign (if (logbitp 63 bits) -1d0 1d0))
-        (exp (ldb (byte 11 52) bits))
-        (frac (ldb (byte 52 0) bits)))
-    (cond
-      ((= exp 2047) (if (zerop frac) (* sign most-positive-double-float) 0d0))
-      ((zerop exp) (* sign (scale-float (coerce frac 'double-float) -1074)))
-      (t (* sign (scale-float (coerce (logior frac (ash 1 52)) 'double-float)
-                              (- exp 1075)))))))
 
 (defun dxf-write-uint (stream value n)
   (dotimes (i n) (write-byte (ldb (byte 8 (* 8 i)) value) stream)))
