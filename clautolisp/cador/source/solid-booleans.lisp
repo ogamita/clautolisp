@@ -1,0 +1,689 @@
+;;;; solid-booleans.lisp -- solids together, less each other, in common, and cut by a plane.
+;;;;
+;;;; All edges of the solids and all curves where a surface of the one meets one of the other are cut where they meet each
+;;;; other. A piece of them stays when, on a surface it lies on, what is above and below that surface is not the same at
+;;;; its left and at its right. So sides in one plane become one side, and nothing depends on the kinds of the surfaces
+;;;; but where they meet: lines, circles and ellipses are known. Two surfaces that meet otherwise are told to the caller.
+
+(in-package #:clautolisp.cador)
+
+(defvar *solid-size* 1.0d0 "How large the solids are that are put together.")
+
+(define-condition unknown-meeting (error) () (:documentation "Two surfaces meet in a curve that is not known here."))
+
+;;; --- one surface --------------------------------------------------------------------------------------------------
+
+(defun %surface-normal (face point)
+  "The normal to the outside of the surface of FACE at POINT on it."
+  (ecase (sface-kind face)
+    (:plane (sface-axis face))
+    (:cone (multiple-value-bind (u v a b across) (%face-place face point)
+             (declare (ignore u v))
+             (let* ((major (sface-major face)) (minor (%sface-across face)) (across (max across 1d-300))
+                    (away (%v+ (%v* (/ a across (%dot-product major major)) major) (%v* (/ b across (%dot-product minor minor)) minor))))
+               (%v* (if (minusp (sface-cosine face)) -1 1) (%vunit (%v- away (%v* (%cone-slope face) (sface-axis face))))))))
+    (:round (let* ((out (%v- point (sface-centre face))) (axis (sface-axis face)) (flat (%v- out (%v* (%dot-product out axis) axis)))
+                   (ring (if (or (zerop (sface-ring face)) (< (%vlen flat) 1d-12)) '(0.0d0 0.0d0 0.0d0) (%v* (sface-ring face) (%vunit flat)))))
+              (%v* (if (minusp (sface-radius face)) -1 1) (%vunit (%v- out ring)))))))
+
+(defun %surface-distance (face point)
+  "How far POINT is above the surface of FACE, away from its axis or on the side of a plane's normal; for a cone of an ellipse
+only near the surface."
+  (ecase (sface-kind face)
+    (:plane (%dot-product (sface-axis face) (%v- point (sface-centre face))))
+    (:cone (multiple-value-bind (u v a b across height) (%face-place face point)
+             (declare (ignore u v a b))
+             (* (%vlen (sface-major face)) (min 1 (sface-ratio face)) (abs (sface-cosine face)) (- across (+ 1 (* height (%cone-slope face)))))))
+    (:round (let* ((out (%v- point (sface-centre face))) (height (%dot-product out (sface-axis face)))
+                   (flat (%vlen (%v- out (%v* height (sface-axis face))))) (wide (- flat (sface-ring face))))
+              (- (sqrt (+ (* wide wide) (* height height))) (abs (sface-radius face)))))))
+
+(defun %on-surface (face point)
+  "The point of the surface of FACE near to POINT."
+  (if (eq :plane (sface-kind face))
+      (%v- point (%v* (%surface-distance face point) (sface-axis face)))
+      (multiple-value-bind (u v) (%face-place face point) (values (%face-point face u v)))))
+
+(defun %same-surface-p (one other)
+  (flet ((near (p q) (< (%vlen (%v- p q)) (* 10 +region-gap+))) (along (a b) (< (%vlen (%cross-product a b)) 1d-9)))
+    (and (eq (sface-kind one) (sface-kind other))
+         (ecase (sface-kind one)
+           (:plane (and (along (sface-axis one) (sface-axis other)) (< (abs (%surface-distance one (sface-centre other))) (* 10 +region-gap+))))
+           (:cone (and (along (sface-axis one) (sface-axis other))
+                       (loop for i below 8
+                             always (loop for v in '(0.0d0 1.0d0)
+                                          always (< (abs (%surface-distance one (%face-point other (* i 0.8d0) v))) (* 10 +region-gap+))))))
+           (:round (and (near (sface-centre one) (sface-centre other)) (< (abs (- (abs (sface-radius one)) (abs (sface-radius other)))) (* 10 +region-gap+))
+                        (< (abs (- (sface-ring one) (sface-ring other))) (* 10 +region-gap+))
+                        (or (zerop (sface-ring one)) (along (sface-axis one) (sface-axis other)))))))))
+
+(defun %other-side (face)
+  "The surface of FACE with its normal the other way, without loops."
+  (let ((new (copy-solid-face face)))
+    (setf (sface-loops new) '())
+    (ecase (sface-kind face)
+      (:plane (setf (sface-axis new) (%v* -1 (sface-axis face))))
+      (:cone (setf (sface-sine new) (- (sface-sine face)) (sface-cosine new) (- (sface-cosine face))))
+      (:round (setf (sface-radius new) (- (sface-radius face)))))
+    new))
+
+;;; --- where a point is ---------------------------------------------------------------------------------------------
+
+(defun %nearest-part (edge point)
+  "(values PART DISTANCE): where EDGE comes nearest to POINT."
+  (flet ((far (part) (%vlen (%v- (%redge-at edge part) point))))
+    (if (null (redge-centre edge))
+        (let* ((way (%v- (redge-to edge) (redge-from edge))) (square (%dot-product way way))
+               (part (if (zerop square) 0 (max 0 (min 1 (/ (%dot-product (%v- point (redge-from edge)) way) square))))))
+          (values part (far part)))
+        (let* ((count (max 4 (ceiling (redge-sweep edge) 0.2d0))) (best 0) (least (far 0)))
+          (loop for i from 1 to count for distance = (far (/ i count)) when (< distance least) do (setf least distance best i))
+          (let ((low (float (max 0 (/ (1- best) count)) 1.0d0)) (high (float (min 1 (/ (1+ best) count)) 1.0d0)))
+            ;; the way is square to the line to POINT where it is nearest
+            (flet ((slope (part) (%dot-product (%redge-way edge part) (%v- (%redge-at edge part) point))))
+              (cond ((plusp (slope low)) (setf high low))
+                    ((minusp (slope high)) (setf low high))
+                    (t (loop repeat 60 for middle = (/ (+ low high) 2)
+                             while (< 1d-16 (- high low))
+                             do (if (plusp (slope middle)) (setf high middle) (setf low middle))))))
+            (let ((part (/ (+ low high) 2))) (if (< (far part) least) (values part (far part)) (values (/ best count) least))))))))
+
+(defun %turned-by (from to normal)
+  "The angle from FROM to TO around NORMAL, from 0 to a whole turn."
+  (mod (atan (%dot-product normal (%cross-product from to))
+             (- (%dot-product from to) (* (%dot-product from normal) (%dot-product to normal))))
+       +turn+))
+
+(defun %leaving (edge length)
+  "Where EDGE goes in its first LENGTH: not its tangent, since two edges may leave a corner along one."
+  (%v- (%redge-at edge (min 1/2 (/ length (max 1d-300 (%redge-length edge))))) (redge-from edge)))
+
+(defun %coming-from (edge length)
+  "The way back along the last LENGTH of EDGE."
+  (%v- (%redge-at edge (max 1/2 (- 1 (/ length (max 1d-300 (%redge-length edge)))))) (redge-to edge)))
+
+(defun %in-loops-p (loops point normal)
+  "(values INSIDE DISTANCE LOOP): whether POINT is in what LOOPS go around on a surface, by the edge that is nearest. NORMAL is the
+function that gives the normal to the outside at a point."
+  (let ((found '()) (least nil))
+    (dolist (loop loops)
+      (unless (%point-loop-p loop)
+        (loop for edge in loop for at from 0
+              do (multiple-value-bind (part distance) (%nearest-part edge point)
+                   (cond ((or (null least) (< distance (- least 1d-9))) (setf least distance found (list (list loop at part))))
+                         ((< distance (+ least 1d-9)) (push (list loop at part) found)))))))
+    (if (null found)
+        (values t nil nil)
+        (values
+         (loop for (loop at part) in found
+               thereis
+               (let* ((edge (nth at loop)) (place (%redge-at edge part)) (up (funcall normal place)) (out (%v- point place)))
+                 (if (< 1d-9 part (- 1 1d-9))
+                     (plusp (%dot-product out (%cross-product up (%redge-way edge part))))
+                     ;; at a corner: between the edge that leaves it and the one that comes there
+                     (let* ((count (length loop)) (next (if (< part 1/2) edge (nth (mod (1+ at) count) loop)))
+                            (last (if (< part 1/2) (nth (mod (1- at) count) loop) edge)) 
+                            (length (* 1d-3 (min (%redge-length next) (%redge-length last)))) (away (%leaving next length)))
+                       (< (%turned-by away out up) (%turned-by away (%coming-from last length) up))))))
+         least (first (first found))))))
+
+(defun %in-face-p (face point)
+  "(values INSIDE DISTANCE): whether POINT on the surface of FACE is in FACE, and how far its edge is."
+  (%in-loops-p (sface-loops face) point (lambda (place) (%surface-normal face place))))
+
+(defun %quadratic-roots (a b c)
+  (if (< (abs a) 1d-14)
+      (if (< (abs b) 1d-14) '() (list (- (/ c b))))
+      (let ((square (- (* b b) (* 4 a c))))
+        (when (plusp square) (list (/ (- (- b) (sqrt square)) 2 a) (/ (+ (- b) (sqrt square)) 2 a))))))
+
+(defun %line-hits (face from way)
+  "The distances where the line of the unit vector WAY from FROM on meets the surface of FACE."
+  (let ((out (%v- from (sface-centre face))) (axis (sface-axis face)))
+    (ecase (sface-kind face)
+      (:plane (let ((rise (%dot-product way axis))) (if (< (abs rise) 1d-12) '() (list (/ (- (%dot-product out axis)) rise)))))
+      (:cone (let* ((major (sface-major face)) (minor (%sface-across face)) (mm (%dot-product major major)) (nn (%dot-product minor minor)) (slope (%cone-slope face))
+                    (a (/ (%dot-product out major) mm)) (da (/ (%dot-product way major) mm)) (b (/ (%dot-product out minor) nn)) (db (/ (%dot-product way minor) nn))
+                    (size (+ 1 (* slope (%dot-product out axis)))) (dsize (* slope (%dot-product way axis))))
+               (remove-if-not (lambda (at) (plusp (+ size (* at dsize))))
+                              (%quadratic-roots (- (+ (* da da) (* db db)) (* dsize dsize)) (* 2 (- (+ (* a da) (* b db)) (* size dsize)))
+                                                (- (+ (* a a) (* b b)) (* size size))))))
+      (:round
+       (if (zerop (sface-ring face))
+           (%quadratic-roots 1.0d0 (* 2 (%dot-product out way)) (- (%dot-product out out) (expt (sface-radius face) 2)))
+           ;; a torus: where the distance changes its sign
+           (let* ((reach (+ (sface-ring face) (abs (sface-radius face)))) (middle (- (%dot-product out way)))
+                  (step (/ (abs (sface-radius face)) 16)) (hits '()))
+             (flet ((above (at) (%surface-distance face (%v+ from (%v* at way)))))
+               (loop with at = (- middle reach step) and value = nil
+                     while (< at (+ middle reach step step))
+                     do (let ((new (above at)))
+                          (when (and value (minusp (* value new)))
+                            (let ((low (- at step)) (high at))
+                              (loop repeat 60 for between = (/ (+ low high) 2)
+                                    do (if (plusp (* value (above between))) (setf low between) (setf high between)))
+                              (push (/ (+ low high) 2) hits)))
+                          (setf value new) (incf at step)))
+               hits)))))))
+
+(defparameter *ray-ways*
+  (mapcar (lambda (way) (%v* (/ (sqrt (reduce #'+ (mapcar #'* way way)))) way))
+          '((0.5377d0 0.3291d0 0.7763d0) (-0.4127d0 0.8119d0 -0.4135d0) (0.7071d0 -0.6523d0 -0.2719d0) (-0.6113d0 -0.5471d0 0.5719d0)
+            (0.1931d0 0.4177d0 -0.8879d0) (-0.8713d0 0.2239d0 0.4367d0) (0.3119d0 -0.9241d0 0.2207d0)))
+  "Ways that lie along no side of an ordinary solid.")
+
+(defun %in-solid-p (faces point)
+  "Whether POINT, on no face, is in the solid of FACES."
+  (let ((yes 0) (no 0))
+    (dolist (way *ray-ways* (> yes no))
+      (let ((count 0))
+        (when (block clear
+                (dolist (face faces t)
+                (dolist (at (%line-hits face point way))
+                  (when (plusp at)
+                    (multiple-value-bind (inside distance) (%in-face-p face (%v+ point (%v* at way)))
+                      ;; too near to an edge to tell
+                      (when (and distance (< distance (* 1d-9 *solid-size*)) (< (* 1d-7 *solid-size*) at)) (return-from clear nil))
+                      (when inside (incf count)))))))
+          (if (oddp count) (incf yes) (incf no))
+          (when (or (= yes 2) (= no 2)) (return (> yes no))))))))
+
+;;; --- where two surfaces meet --------------------------------------------------------------------------------------
+
+(defun %ellipse-of-diameters (centre one two)
+  "The whole ellipse around CENTRE with ONE and TWO as halves of conjugate diameters."
+  (let* ((angle (/ (atan (* 2 (%dot-product one two)) (- (%dot-product one one) (%dot-product two two))) 2))
+         (p (%v+ (%v* (cos angle) one) (%v* (sin angle) two))) (q (%v- (%v* (cos angle) two) (%v* (sin angle) one)))
+         (axis (%vunit (%cross-product one two))))
+    (when (< (%vlen p) (%vlen q)) (rotatef p q))
+    (%conic-redge centre p (/ (%vlen q) (%vlen p)) axis 0.0d0 +turn+)))
+
+(defun %circle-of (centre axis radius) (%conic-redge centre (%v* radius (%plane-u axis)) 1.0d0 axis 0.0d0 +turn+))
+
+(defun %long-line (point way)
+  "The line through POINT as long as the solids need."
+  (%line-redge (%v- point (%v* (* 4 *solid-size*) way)) (%v+ point (%v* (* 4 *solid-size*) way))))
+
+(defun %circular-p (face) (or (not (eq :cone (sface-kind face))) (< (abs (- 1 (sface-ratio face))) 1d-9)))
+
+(defun %plane-meets-cone (plane cone)
+  (let* ((normal (sface-axis plane)) (axis (sface-axis cone)) (major (sface-major cone)) (minor (%sface-across cone)) (slope (%cone-slope cone))
+         (rise (%dot-product normal axis)) (down (- (%surface-distance plane (sface-centre cone)))))
+    (cond
+      ((< (abs slope) 1d-12)
+       (if (< (abs rise) 1d-9)
+           ;; along the cylinder
+           (let* ((p (%dot-product normal major)) (q (%dot-product normal minor)) (size (sqrt (+ (* p p) (* q q)))) (part (/ down size)))
+             (cond ((< (- 1 1d-12) (abs part) (+ 1 1d-9)) (list (%long-line (%face-point cone (+ (atan q p) (if (minusp part) +half-turn+ 0)) 0.0d0) axis)))
+                   ((< (abs part) 1)
+                    (loop for sign in '(1 -1) collect (%long-line (%face-point cone (+ (atan q p) (* sign (acos part))) 0.0d0) axis)))))
+           (flet ((leaning (v) (%v- v (%v* (/ (%dot-product normal v) rise) axis))))
+             (list (%ellipse-of-diameters (%v+ (sface-centre cone) (%v* (/ down rise) axis)) (leaning major) (leaning minor))))))
+      (t
+       (let* ((apex (%v- (sface-centre cone) (%v* (/ slope) axis))) (deep (- (%surface-distance plane apex)))
+              (way (%v* (/ slope) axis)) (n0 (%dot-product normal way)) (p (%dot-product normal major)) (q (%dot-product normal minor)) (r (sqrt (+ (* p p) (* q q))))
+              (phi (if (< r 1d-14) 0.0d0 (atan q p))))
+         ;; the points of the cone are APEX + t (WAY + cos u MAJOR + sin u MINOR) for t over 0
+         (flet ((ray (u) (%v+ way (%v+ (%v* (cos u) major) (%v* (sin u) minor)))))
+           (cond
+             ((< (abs deep) +region-gap+)
+              (when (and (< 1d-14 r) (< (abs n0) (* r (+ 1 1d-12))))
+                (let ((angle (acos (max -1 (min 1 (- (/ n0 r)))))))
+                  (loop for sign in (if (< angle 1d-9) '(1) '(1 -1))
+                        collect (let ((way (%vunit (ray (+ phi (* sign angle)))))) (%line-redge apex (%v+ apex (%v* (* 6 *solid-size*) way))))))))
+             ((< (abs n0) (* r (+ 1 1d-9)))
+              ;; a parabola or one branch of a hyperbola
+              (error 'unknown-meeting))
+             ((minusp (* deep n0)) '())
+             (t (flet ((at (u) (%v+ apex (%v* (/ deep (+ n0 (* r (cos (- u phi))))) (ray u)))))
+                  (let* ((one (at phi)) (two (at (+ phi +half-turn+))) (centre (%v* 1/2 (%v+ one two))) (half (%v- one centre))
+                         (other (%v- (at (+ phi (/ +half-turn+ 2))) centre)) (turn (%v- (%v* (cos phi) minor) (%v* (sin phi) major)))
+                         ;; OTHER is c HALF + s times the other half diameter, which lies along TURN
+                         (up (%cross-product half turn)) (c (/ (%dot-product (%cross-product other turn) up) (%dot-product up up)))
+                         (rest (%v- other (%v* c half))))
+                    (list (%ellipse-of-diameters centre half (%v* (/ (sqrt (max 1d-300 (- 1 (* c c))))) rest)))))))))))))
+
+(defun %plane-meets-round (plane round)
+  (let* ((normal (sface-axis plane)) (axis (sface-axis round)) (radius (abs (sface-radius round))) (ring (sface-ring round)) (centre (sface-centre round))
+         (up (%surface-distance plane centre)) (along (abs (%dot-product normal axis))))
+    (flet ((circle-of (centre up) (let ((square (- (* radius radius) (* up up))))
+                                    (when (< (* +region-gap+ radius) square) (list (%circle-of (%v- centre (%v* up normal)) normal (sqrt square)))))))
+      (cond ((zerop ring) (circle-of centre up))
+            ((< (- 1 along) 1d-12)
+             (let ((square (- (* radius radius) (* up up))))
+               (cond ((< square (- (* +region-gap+ radius))) '())
+                     ((< square (* +region-gap+ radius)) (list (%circle-of (%v- centre (%v* up normal)) normal ring)))
+                     (t (loop for sign in '(1 -1) for size = (+ ring (* sign (sqrt square)))
+                              when (< +region-gap+ size) collect (%circle-of (%v- centre (%v* up normal)) normal size))))))
+            ((and (< along 1d-9) (< (abs up) +region-gap+))
+             (let ((out (%vunit (%cross-product axis normal))))
+               (loop for sign in '(1 -1) collect (%circle-of (%v+ centre (%v* (* sign ring) out)) normal radius))))
+            ;; away from it: the torus reaches as far as this along the normal
+            ((< (+ radius (* ring (sqrt (max 0 (- 1 (* along along)))))) (abs up)) '())
+            (t (error 'unknown-meeting))))))
+
+(defun %meridian (face axis base)
+  "The line (:LINE RADIUS SLOPE) or the circle (:CIRCLE HEIGHT RING RADIUS) whose turning around AXIS from BASE on makes FACE, or NIL."
+  (flet ((height (point) (%dot-product axis (%v- point base)))
+         (off (point) (%vlen (%cross-product axis (%v- point base)))))
+    (when (and (%circular-p face) (< (off (sface-centre face)) +region-gap+))
+      (cond ((and (eq :round (sface-kind face)) (zerop (sface-ring face))) (list :circle (height (sface-centre face)) 0.0d0 (abs (sface-radius face))))
+            ((< 1d-9 (%vlen (%cross-product axis (sface-axis face)))) nil)
+            ((eq :round (sface-kind face)) (list :circle (height (sface-centre face)) (sface-ring face) (abs (sface-radius face))))
+            (t (let* ((radius (%vlen (sface-major face))) (slope (* radius (%cone-slope face) (if (plusp (%dot-product axis (sface-axis face))) 1 -1))))
+                 (list :line (- radius (* slope (height (sface-centre face)))) slope)))))))
+
+(defun %meridians-meet (one other)
+  "((HEIGHT RADIUS) ...) where the meridians ONE and OTHER meet."
+  (when (and (eq :circle (first one)) (eq :line (first other))) (rotatef one other))
+  (remove-if-not
+   (lambda (place) (< +region-gap+ (second place)))
+   (cond ((eq :line (first other))
+          (destructuring-bind ((r1 s1) (r2 s2)) (list (rest one) (rest other))
+            (unless (< (abs (- s1 s2)) 1d-12) (let ((height (/ (- r2 r1) (- s1 s2)))) (list (list height (+ r1 (* s1 height))))))))
+         ((eq :line (first one))
+          (destructuring-bind ((r s) (height ring radius)) (list (rest one) (rest other))
+            ;; (h - HEIGHT)^2 + (r + s h - RING)^2 = RADIUS^2
+            (let* ((c (- r ring)) (a (+ 1 (* s s))) (b (* 2 (- (* s c) height))) (d (- (+ (* height height) (* c c)) (* radius radius)))
+                   (square (- (* b b) (* 4 a d))))
+              (cond ((< (abs square) (* 1d-9 radius radius)) (let ((h (/ (- b) 2 a))) (list (list h (+ r (* s h))))))
+                    (t (loop for h in (%quadratic-roots a b d) collect (list h (+ r (* s h)))))))))
+         (t (destructuring-bind ((h1 c1 r1) (h2 c2 r2)) (list (rest one) (rest other))
+              (loop for (h c) in (%circles-meet h1 c1 r1 h2 c2 r2) collect (list h c)))))))
+
+(defun %circles-meet (x1 y1 r1 x2 y2 r2)
+  "The points where two circles of a plane meet; one where they touch."
+  (let* ((dx (- x2 x1)) (dy (- y2 y1)) (d (sqrt (+ (* dx dx) (* dy dy)))))
+    (unless (< d 1d-12)
+      (let* ((a (/ (+ (* d d) (* r1 r1) (- (* r2 r2))) 2 d)) (square (- (* r1 r1) (* a a))) (x (+ x1 (* a (/ dx d)))) (y (+ y1 (* a (/ dy d)))))
+        (cond ((< (abs square) (* 1d-7 r1)) (list (list x y)))
+              ((plusp square)
+               (let ((h (/ (sqrt square) d))) (list (list (- x (* h dy)) (+ y (* h dx))) (list (+ x (* h dy)) (- y (* h dx)))))))))))
+
+(defun %surfaces-meet (one other)
+  "The whole lines, circles and ellipses where the surfaces of ONE and OTHER, not the same one, meet; UNKNOWN-MEETING otherwise."
+  (when (eq :plane (sface-kind other)) (rotatef one other))
+  (let ((axis-1 (sface-axis one)) (axis-2 (sface-axis other)) (centre-1 (sface-centre one)) (centre-2 (sface-centre other)))
+    (flet ((cylinder-p (face) (and (eq :cone (sface-kind face)) (< (abs (%cone-slope face)) 1d-12)))
+           (sphere-p (face) (and (eq :round (sface-kind face)) (zerop (sface-ring face)))))
+      (case (sface-kind one)
+        (:plane
+         (ecase (sface-kind other)
+           (:plane (let ((way (%cross-product axis-1 axis-2)))
+                     (unless (< (%vlen way) 1d-9)
+                       (let* ((d1 (%dot-product axis-1 centre-1)) (d2 (%dot-product axis-2 centre-2)) (square (%dot-product way way)))
+                         (list (%long-line (%near-size (%v* (/ square) (%v+ (%v* d1 (%cross-product axis-2 way)) (%v* d2 (%cross-product way axis-1)))) (%vunit way) centre-1)
+                                           (%vunit way)))))))
+           (:cone (%plane-meets-cone one other))
+           (:round (%plane-meets-round one other))))
+        (t
+         ;; around one axis: circles
+         (let* ((axis (cond ((and (sphere-p one) (sphere-p other))
+                             (if (< (%vlen (%v- centre-2 centre-1)) +region-gap+) axis-1 (%vunit (%v- centre-2 centre-1))))
+                            ((sphere-p one) axis-2)
+                            (t axis-1)))
+                (base (if (sphere-p one) (if (sphere-p other) centre-1 centre-2) centre-1))
+                (first (%meridian one axis base)) (second (%meridian other axis base)))
+           (cond
+             ((and first second)
+              (loop for (height radius) in (%meridians-meet first second) collect (%circle-of (%v+ base (%v* height axis)) axis radius)))
+             ((and (cylinder-p one) (cylinder-p other) (%circular-p one) (%circular-p other))
+              (let ((r1 (%vlen (sface-major one))) (r2 (%vlen (sface-major other))) (across (%cross-product axis-1 axis-2)))
+                (cond
+                  ((< (%vlen across) 1d-9)
+                   (let* ((axes (%plane-axes axis-1)) (p (%world->plane axes centre-1)) (q (%world->plane axes centre-2)))
+                     (loop for (x y) in (%circles-meet (first p) (second p) r1 (first q) (second q) r2)
+                           collect (%long-line (%plane->world axes (list x y (third p))) axis-1))))
+                  ((and (< (abs (- r1 r2)) +region-gap+) (< (abs (%dot-product (%vunit across) (%v- centre-2 centre-1))) +region-gap+))
+                   ;; two ellipses, in the planes between the axes
+                   (let* ((square (%dot-product across across))
+                          (at (%v+ centre-1 (%v* (/ (%dot-product (%cross-product (%v- centre-2 centre-1) axis-2) across) square) axis-1))))
+                     (loop for way in (list (%v+ axis-1 axis-2) (%v- axis-1 axis-2))
+                           append (%plane-meets-cone (%plane-face at (%vunit way) '()) one))))
+                  ;; past each other
+                  ((< (+ r1 r2) (abs (%dot-product (%vunit across) (%v- centre-2 centre-1)))) '())
+                  (t (error 'unknown-meeting)))))
+             (t (error 'unknown-meeting)))))))))
+
+(defun %near-size (point way to)
+  "The point of the line through POINT along WAY that is nearest to TO."
+  (%v+ point (%v* (%dot-product way (%v- to point)) way)))
+
+(defun %face-box (face)
+  "((LOW HIGH) ...) of FACE along the three axes."
+  (let ((points (%sface-box-points face)))
+    (loop for at below 3
+          collect (list (reduce #'min points :key (lambda (p) (nth at p))) (reduce #'max points :key (lambda (p) (nth at p)))))))
+
+(defun %apart-p (one other)
+  "Whether the boxes of the faces ONE and OTHER are apart."
+  (loop for (low high) in (%face-box one) for (down up) in (%face-box other) thereis (or (< (+ high 1d-6) down) (< (+ up 1d-6) low))))
+
+(defun %really-apart-p (one other)
+  "Whether the surfaces of ONE and OTHER surely do not meet where both faces are: ONE, not a plane, is cut into ever smaller parts,
+and a part goes when it is farther from the other surface, or from one of the boxes, than it is large."
+  (let* ((boxes (list (%face-box one) (%face-box other))) (cone (eq :cone (sface-kind one))) (budget 20000)
+         (heights (when cone (loop for loop in (sface-loops one) append (loop for edge in loop append (mapcar (lambda (point) (nth-value 1 (%face-place one point))) (%redge-box-points edge))))))
+         (low (if cone (reduce #'min heights) (/ +turn+ -2))) (high (if cone (reduce #'max heights) (/ +turn+ 2)))
+         ;; how fast a point goes along the two coordinates at most
+         (along-u (if cone
+                      (* (%vlen (sface-major one)) (max 1 (sface-ratio one)) (loop for v in (list low high) maximize (abs (+ 1 (* v (%cone-slope one))))))
+                      (+ (sface-ring one) (abs (sface-radius one)))))
+         (along-v (if cone (+ 1 (abs (* (%cone-slope one) (%vlen (sface-major one))))) (abs (sface-radius one)))))
+    (labels ((far-p (point reach)
+               (or (< reach (abs (%surface-distance other point)))
+                   (loop for box in boxes thereis (loop for x in point for (a b) in box thereis (or (< (+ x reach) a) (< (+ b reach) x))))))
+             (free-p (u v du dv)
+               (let ((reach (+ (* du along-u) (* dv along-v))))
+                 (cond ((far-p (values (%face-point one u v)) reach) t)
+                       ((or (minusp (decf budget)) (< reach (* 1d-4 *solid-size*))) nil)
+                       ((> (* du along-u) (* dv along-v))
+                        (let ((du (/ du 2))) (and (free-p (- u du) v du dv) (free-p (+ u du) v du dv))))
+                       (t (let ((dv (/ dv 2))) (and (free-p u (- v dv) du dv) (free-p u (+ v dv) du dv))))))))
+      (free-p 0.0d0 (/ (+ low high) 2) (/ +turn+ 2) (/ (- high low) 2)))))
+
+;;; --- where two edges meet -----------------------------------------------------------------------------------------
+
+(defun %redges-cross (a b)
+  "The points of space where the edges A and B meet, and the ends of those that lie on each other."
+  (let ((ends (append (loop for end in (list (redge-from a) (redge-to a)) when (%place-on-redge b end) collect end)
+                      (loop for end in (list (redge-from b) (redge-to b)) when (%place-on-redge a end) collect end))))
+    (flet ((line-in-plane (line conic)
+             ;; where a line goes through the plane of an ellipse
+             (let* ((way (%redge-way line 0)) (rise (%dot-product way (redge-axis conic)))
+                    (up (%dot-product (redge-axis conic) (%v- (redge-centre conic) (redge-from line)))))
+               (if (< (abs rise) (* 1d-9 (%vlen way)))
+                   (when (< (abs up) +region-gap+) :in)
+                   (list (%v+ (redge-from line) (%v* (/ up rise) way))))))
+           (on-both (points) (remove-if-not (lambda (point) (and (%place-on-redge a point) (%place-on-redge b point))) points))
+           (in-plane (axis at)
+             (let* ((axes (%plane-axes axis)) (height (third (%world->plane axes at))))
+               (flet ((flat (edge) (%mapped-redge edge (lambda (point) (%v- (%world->plane axes point) (list 0 0 height))) (lambda (vector) (%world->plane axes vector)))))
+                 (mapcar (lambda (point) (%plane->world axes (%v+ (%3d point) (list 0 0 height)))) (%redges-meet (flat a) (flat b)))))))
+      (append
+       ends
+       (cond
+         ((and (null (redge-centre a)) (null (redge-centre b)))
+          (let* ((p (%redge-way a 0)) (q (%redge-way b 0)) (across (%cross-product p q)) (square (%dot-product across across)))
+            (unless (< square (* 1d-18 (%dot-product p p) (%dot-product q q)))
+              (on-both (list (%v+ (redge-from a) (%v* (/ (%dot-product (%cross-product (%v- (redge-from b) (redge-from a)) q) across) square) p)))))))
+         ((and (redge-centre a) (redge-centre b))
+          (let ((across (%cross-product (redge-axis a) (redge-axis b))))
+            (if (< (%vlen across) 1d-9)
+                (when (< (abs (%dot-product (redge-axis a) (%v- (redge-centre b) (redge-centre a)))) +region-gap+)
+                  (in-plane (redge-axis a) (redge-centre a)))
+                ;; on the line that their planes have
+                (let* ((way (%vunit across)) (d1 (%dot-product (redge-axis a) (redge-centre a))) (d2 (%dot-product (redge-axis b) (redge-centre b)))
+                       (point (%near-size (%v* (/ (%dot-product across across)) (%v+ (%v* d1 (%cross-product (redge-axis b) across)) (%v* d2 (%cross-product across (redge-axis a)))))
+                                          way (redge-centre a)))
+                       (major (redge-major a)) (minor (%redge-minor a)) (out (%v- point (redge-centre a)))
+                       (m (/ (%dot-product out major) (%dot-product major major))) (n (/ (%dot-product out minor) (%dot-product minor minor)))
+                       (dm (/ (%dot-product way major) (%dot-product major major))) (dn (/ (%dot-product way minor) (%dot-product minor minor)))
+                       (qa (+ (* dm dm) (* dn dn))) (qb (* 2 (+ (* m dm) (* n dn)))) (qc (- (+ (* m m) (* n n)) 1)) (middle (/ (- qb) 2 qa)))
+                  (on-both (mapcar (lambda (at) (%v+ point (%v* at way)))
+                                   (if (< (abs (- (* qb qb) (* 4 qa qc))) (* 1d-9 qa)) (list middle) (%quadratic-roots qa qb qc))))))))
+         (t (multiple-value-bind (line conic) (if (redge-centre a) (values b a) (values a b))
+              (let ((points (line-in-plane line conic)))
+                (if (eq :in points) (in-plane (redge-axis conic) (redge-centre conic)) (on-both points))))))))))
+
+;;; --- the pieces and the faces -------------------------------------------------------------------------------------
+
+(defun %distinct-pieces (pieces)
+  "PIECES without those that go where another one does, one way or the other."
+  (let ((kept '()))
+    (dolist (piece pieces (nreverse kept))
+      (let ((middle (%redge-at piece 1/2)))
+        (unless (find-if (lambda (other)
+                           (and (< (%vlen (%v- middle (%redge-at other 1/2))) (* 10 +region-gap+))
+                                (flet ((ends (p q) (and (< (%vlen (%v- p (redge-from piece))) (* 10 +region-gap+)) (< (%vlen (%v- q (redge-to piece))) (* 10 +region-gap+)))))
+                                  (or (ends (redge-from other) (redge-to other)) (ends (redge-to other) (redge-from other))
+                                      (and (%whole-redge-p piece) (%whole-redge-p other))))
+                                (%place-on-redge other (%redge-at piece 1/3))))
+                         kept)
+          (push piece kept))))))
+
+(defun %chained-on-surface (pieces normal)
+  "The loops that PIECES make on a surface, the material at their left; NORMAL as in %IN-LOOPS-P."
+  (let ((left (copy-list pieces)) (loops '()))
+    (flet ((near (p q) (< (%vlen (%v- p q)) (* 100 +region-gap+))))
+      (loop while left
+            do (let* ((first (pop left)) (chain (list first)))
+                 (loop
+                   (let ((end (redge-to (first chain))))
+                     (when (near end (redge-from first)) (push (nreverse chain) loops) (return))
+                     (let* ((next nil) (least nil) (up (funcall normal end))
+                         (length (* 1d-3 (reduce #'min (mapcar #'%redge-length (cons (first chain) (remove-if-not (lambda (piece) (near end (redge-from piece))) left))))))
+                         (back (%coming-from (first chain) length)))
+                       (dolist (piece left)
+                         (when (near end (redge-from piece))
+                           ;; the first one from the way back, turning to the right
+                           (let ((angle (- +turn+ (%turned-by back (%leaving piece length) up))))
+                             (when (or (null least) (< angle least)) (setf next piece least angle)))))
+                       (unless next (return-from %chained-on-surface nil))
+                       (setf left (remove next left :test #'eq))
+                       (push next chain)))))))
+    (nreverse loops)))
+
+(defun %faces-on-surface (surface loops)
+  "The faces that LOOPS go around on SURFACE: those with a way between them that crosses none belong together."
+  (let ((groups (mapcar #'list loops)) (starts '()) (plane (eq :plane (sface-kind surface))))
+    (labels ((normal (place) (%surface-normal surface place))
+             (group-of (loop) (find-if (lambda (group) (member loop group :test #'eq)) groups))
+             (together (a b)
+               (let ((one (group-of a)) (two (group-of b)))
+                 (unless (eq one two) (setf groups (cons (append one two) (remove one (remove two groups :test #'eq) :test #'eq))))))
+             (start (loop)
+               (let* ((edge (first loop)) (place (%redge-at edge 1/2)) (left (%vunit (%cross-product (normal place) (%redge-way edge 1/2)))))
+                 (loop for step = (/ (%redge-length edge) 16) then (/ step 4) repeat 8
+                       for point = (%on-surface surface (%v+ place (%v* step left)))
+                       when (multiple-value-bind (inside distance near) (%in-loops-p loops point #'normal) (declare (ignore distance)) (and inside (eq near loop)))
+                         do (return point)
+                       finally (return point)))))
+      (when (rest loops)
+        (setf starts (mapcar #'start loops))
+        (loop for (from . others) on starts
+              do (dolist (to others)
+                   (multiple-value-bind (u0 v0) (unless plane (%face-place surface from))
+                     (multiple-value-bind (u1 v1) (unless plane (%face-place surface to))
+                       (unless plane
+                         (setf u1 (%past u1 (- u0 +half-turn+)))
+                         (when (eq :round (sface-kind surface)) (when (plusp (sface-ring surface)) (setf v1 (%past v1 (- v0 +half-turn+))))))
+                       (flet ((at (part) (if plane (%v+ from (%v* part (%v- to from)))
+                                             (values (%face-point surface (+ u0 (* part (- u1 u0))) (+ v0 (* part (- v1 v0))))))))
+                         ;; as far at a time as no edge can be reached; at an edge the way is cut
+                         (let ((last nil) (part 0.0d0)
+                               (speed (* 72 (loop for i below 64 maximize (%vlen (%v- (at (/ (1+ i) 64.0d0)) (at (/ i 64.0d0))))))))
+                           (loop
+                             (multiple-value-bind (inside distance near) (%in-loops-p loops (at part) #'normal)
+                               (cond ((or (not inside) (< (* 0.9d0 distance) (* 1d-5 speed))) (setf last nil))
+                                     (t (when (and last (not (eq last near))) (together last near)) (setf last near)))
+                               (when (>= part 1) (return))
+                               (setf part (min 1.0d0 (+ part (max 1d-5 (/ (* 0.9d0 distance) (max speed 1d-300)))))))))))))))
+      (loop for group in groups
+            collect (let ((face (copy-solid-face surface)) (apex (%cone-apex surface)))
+                      (setf (sface-loops face)
+                            ;; the holes first, as in what was there
+                            (append (remove-if-not (lambda (loop) (member loop group :test #'eq)) loops)
+                                    (when (and apex (%in-loops-p group (%v+ apex (%v* (* -1d-6 *solid-size* (signum (%cone-slope surface))) (%v* -1 (sface-axis surface)))) #'normal))
+                                      (list (list (%line-redge apex apex))))))
+                      face)))))
+
+(defun %cone-apex (surface)
+  (when (and (eq :cone (sface-kind surface)) (< 1d-12 (abs (%cone-slope surface))))
+    (%v- (sface-centre surface) (%v* (/ (%cone-slope surface)) (sface-axis surface)))))
+
+(defun %first-in-order (points)
+  "The one of POINTS with the largest coordinates, X before Y before Z."
+  (first (sort (copy-list points)
+               (lambda (a b) (loop for x in a for y in b do (cond ((< (+ y 1d-6) x) (return t)) ((< (+ x 1d-6) y) (return nil))))))))
+
+(defun %whole-from-its-place (edge)
+  "The whole circle or ellipse EDGE from a point on that depends on where it is alone: the faces on its two sides have the same."
+  (let* ((minor (%redge-minor edge)) (major (redge-major edge))
+         (point (%v+ (redge-centre edge)
+                     (if (< (abs (- 1 (redge-ratio edge))) 1d-9)
+                         (let ((u (%v* (%vlen major) (%plane-u (redge-axis edge))))) (%first-in-order (list u (%v* -1 u))))
+                         (%first-in-order (list major (%v* -1 major))))))
+         (out (%v- point (redge-centre edge)))
+         (angle (atan (/ (%dot-product out minor) (%dot-product minor minor)) (/ (%dot-product out major) (%dot-product major major)))))
+    (%conic-redge (redge-centre edge) major (redge-ratio edge) (redge-axis edge) angle +turn+)))
+
+(defun %joined-everywhere (faces)
+  "FACES with two edges that go on with each other made one where no third edge ends."
+  (let ((corners '()))
+    (flet ((corner (point) (or (find-if (lambda (corner) (< (%vlen (%v- (first corner) point)) (* 100 +region-gap+))) corners)
+                               (first (push (list point 0) corners)))))
+      (dolist (face faces)
+        (dolist (loop (sface-loops face))
+          (unless (%point-loop-p loop)
+            (dolist (edge loop) (incf (second (corner (redge-from edge)))) (incf (second (corner (redge-to edge))))))))
+      (flet ((through-p (point) (= 4 (second (corner point)))))
+        (dolist (face faces faces)
+          (setf (sface-loops face)
+                (loop for loop in (sface-loops face)
+                      collect (let ((edges '()))
+                                (dolist (edge loop)
+                                  (let ((joined (and edges (through-p (redge-from edge)) (%joined-redges (first edges) edge))))
+                                    (if joined (setf (first edges) joined) (push edge edges))))
+                                (setf edges (nreverse edges))
+                                (loop while (rest edges)
+                                      do (let ((joined (and (through-p (redge-from (first edges))) (%joined-redges (first (last edges)) (first edges)))))
+                                           (if joined (setf edges (cons joined (butlast (rest edges)))) (return))))
+                                (when (and (null (rest edges)) (%whole-redge-p (first edges)) (through-p (redge-from (first edges))))
+                                  (setf edges (list (%whole-from-its-place (first edges)))))
+                                edges))))))))
+
+(defun %closed-faces-p (faces)
+  "Whether each edge of FACES has one that goes the other way."
+  (let ((edges (loop for face in faces append (loop for loop in (sface-loops face) unless (%point-loop-p loop) append loop))) (gap (* 100 +region-gap+)))
+    (flet ((near (p q) (< (%vlen (%v- p q)) gap)))
+      (loop while edges
+            always (let* ((edge (pop edges)) (middle (%redge-at edge 1/2))
+                          (other (find-if (lambda (other) (and (near (redge-from edge) (redge-to other)) (near (redge-to edge) (redge-from other)) (near middle (%redge-at other 1/2)))) edges)))
+                     (when other (setf edges (remove other edges :test #'eq :count 1)) t))))))
+
+(defun %combined-solids (one other operation)
+  "The faces of the solids ONE and OTHER, lists of faces, together by OPERATION, :UNION, :INTERSECT or :SUBTRACT; (values NIL T) when
+nothing is left, NIL when it cannot be told."
+  (let* ((all (append one other)) (points (mapcan #'%sface-box-points (copy-list all)))
+         (middle (loop for at below 3 collect (/ (+ (reduce #'min points :key (lambda (p) (nth at p))) (reduce #'max points :key (lambda (p) (nth at p)))) 2)))
+         (*solid-size* (loop for point in points maximize (%vlen (%v- point middle))))
+         (surfaces '()) (curves '()) (uses '()) (made '()))
+    (flet ((state (point)
+             (let ((in-one (%in-solid-p one point)) (in-other (%in-solid-p other point)))
+               (ecase operation (:union (or in-one in-other)) (:intersect (and in-one in-other)) (:subtract (and in-one (not in-other)))))))
+      (dolist (face all)
+        (let ((known (find-if (lambda (group) (%same-surface-p (first group) face)) surfaces))) (if known (push face (rest known)) (push (list face face) surfaces))))
+      ;; the curves: the edges, and where the surfaces of the two meet
+      (dolist (face all) (dolist (loop (sface-loops face)) (unless (%point-loop-p loop) (dolist (edge loop) (push edge curves)))))
+      (setf curves (%distinct-pieces curves))
+      (dolist (a one)
+        (dolist (b other)
+          (unless (or (%same-surface-p a b) (%apart-p a b)) (setf curves (append (handler-case (%surfaces-meet a b)
+                                                                                              (unknown-meeting ()
+                                                                                                (if (if (eq :plane (sface-kind a)) (%really-apart-p b a) (%really-apart-p a b)) '() (error 'unknown-meeting))))
+                                                                                            curves)))))
+      (setf curves (%distinct-pieces curves))
+      ;; cut
+      (let ((pieces (%distinct-pieces
+                     (loop for curve in curves
+                           append (%redge-pieces curve (loop for other in curves unless (eq curve other) append (%redges-cross curve other)))))))
+        (loop for (surface . faces) in surfaces
+              do (let* ((here (remove-if-not (lambda (piece) (loop for part in '(0.0d0 0.29d0 0.5d0 0.83d0) always (< (abs (%surface-distance surface (%redge-at piece part))) 1d-6)))
+                                             pieces))
+                        (kept (list '() '())))
+                   (flet ((side (piece sign)
+                            ;; 1 when the solid is under the surface at that side of PIECE, -1 when it is above it, 0 when both or neither
+                            (let* ((place (%redge-at piece 0.47d0)) (up (%surface-normal surface place)) (left (%vunit (%cross-product up (%redge-way piece 0.47d0))))
+                                   (free (loop for other in here unless (eq other piece) minimize (nth-value 1 (%nearest-part other place))))
+                                   (step (min (* 1d-2 *solid-size*) (/ (%redge-length piece) 20) (if (plusp free) (/ free 3) 1d99)))
+                                   ;; beside a line where another surface touches this one the gap grows with the square
+                                   (rise (/ (* step step) 100 *solid-size*))
+                                   (point (%on-surface surface (%v+ place (%v* (* sign step) left)))) (up (%surface-normal surface point))
+                                   (above (state (%v+ point (%v* rise up)))) (below (state (%v- point (%v* rise up)))))
+                              (cond ((eq above below) 0) (below 1) (t -1)))))
+                     (dolist (piece here)
+                       (let ((left (side piece 1)) (right (side piece -1)))
+                         (unless (= left right)
+                           (flet ((keep (which edge) (push edge (nth which kept)) (push edge uses)))
+                             (case left (1 (keep 0 piece)) (-1 (keep 1 (%reversed-redge piece))))
+                             (case right (1 (keep 0 (%reversed-redge piece))) (-1 (keep 1 piece))))))))
+                   (loop for pieces in kept for own in (list (let ((face (copy-solid-face surface))) (setf (sface-loops face) '()) face) (%other-side surface))
+                         do (when pieces
+                              (let ((loops (%chained-on-surface pieces (lambda (place) (%surface-normal own place)))))
+                                (unless loops (return-from %combined-solids nil))
+                                (setf made (append (%faces-on-surface own loops) made)))))
+                   ;; a whole sphere or torus that nothing cuts
+                   (when (and (eq :round (sface-kind surface)) (every #'null kept) (some (lambda (face) (null (sface-loops face))) faces))
+                     (let* ((point (%face-point surface 0.3d0 0.2d0)) (up (%surface-normal surface point)) (step (* 1d-5 *solid-size*))
+                            (above (state (%v+ point (%v* step up)))) (below (state (%v- point (%v* step up)))))
+                       (unless (eq above below)
+                         (push (if below (let ((face (copy-solid-face surface))) (setf (sface-loops face) '()) face) (%other-side surface)) made)))))))
+      ;; each edge goes between two faces
+      (cond ((null made) (values nil t))
+            ;; a check on what comes before
+            ((loop for edge in uses always (evenp (count-if (lambda (other) (and (< (%vlen (%v- (%redge-at edge 1/2) (%redge-at other 1/2))) (* 100 +region-gap+))
+                                                                                  (%place-on-redge other (%redge-at edge 1/3)))) uses)))
+             (let ((faces (%joined-everywhere (nreverse made)))) (and (%closed-faces-p faces) faces)))
+            (t nil)))))
+
+;;; --- lumps and shells ---------------------------------------------------------------------------------------------
+
+(defun %shells-of-faces (faces)
+  "FACES in groups that hang together at edges, each in the order of FACES."
+  (let ((groups '()) (known '()))
+    (flet ((joined (a b) (unless (eq a b)
+                           (setf (rest a) (append (rest a) (rest b)) groups (remove b groups :test #'eq))
+                           (dolist (entry known) (when (eq (second entry) b) (setf (second entry) a))))))
+      (dolist (face faces)
+        (let ((group (list :group face)))
+          (push group groups)
+          (dolist (loop (sface-loops face))
+            (unless (%point-loop-p loop)
+              (dolist (edge loop)
+                (let* ((middle (%redge-at edge 1/2)) (other (find-if (lambda (entry) (< (%vlen (%v- (first entry) middle)) (* 10 +region-gap+))) known)))
+                  (cond (other (let ((old (second other))) (joined old group) (setf group old)))
+                        (t (push (list middle group) known))))))))))
+    (sort (mapcar (lambda (group) (remove-if-not (lambda (face) (member face (rest group) :test #'eq)) faces)) groups)
+          #'< :key (lambda (part) (position (first part) faces)))))
+
+(defun %lumps-of-faces (faces)
+  "((SHELL VOID ...) ...): FACES as lumps, each a list of lists of faces."
+  (let ((shells (%shells-of-faces faces)))
+    (if (null (rest shells))
+        (list shells)
+        (let* ((*solid-size* (reduce #'max (mapcar #'%vlen (mapcan #'%sface-box-points (copy-list faces))))) (outer '()) (voids '()))
+          (dolist (shell shells)
+            (let ((volume (snumbers-volume (%numbers-of-solid shell)))) (if (minusp volume) (push shell voids) (push (list volume shell) outer))))
+          (setf outer (nreverse outer))
+          (dolist (void voids)
+            (let* ((face (first void)) (edge (first (first (remove-if #'%point-loop-p (sface-loops face))))) (point (if edge (%redge-at edge 0.37d0) (%face-point face 0.3d0 0.2d0)))
+                   (around (sort (remove-if-not (lambda (entry) (%in-solid-p (second entry) point)) outer) #'< :key #'first)) (owner (or (first around) (first outer))))
+              (when owner (setf (cddr owner) (append (cddr owner) (list void))))))
+          (mapcar #'rest outer)))))
+
+;;; --- with a plane -------------------------------------------------------------------------------------------------
+
+(defun %beyond-plane (origin normal faces)
+  "The faces of a box on the side of NORMAL of the plane through ORIGIN that goes past the solid of FACES."
+  (let* ((points (mapcan #'%sface-box-points (copy-list faces))) (box (%box-of-points points)) (middle (%v* 1/2 (%v+ (first box) (second box))))
+         (radius (+ (* 0.55d0 (%vlen (%v- (second box) (first box)))) 1d-3)) (up (%dot-product normal (%v- middle origin)))
+         (foot (%v- middle (%v* up normal))) (x (%plane-u normal)) (y (%cross-product normal x)) (height (max (+ radius up) radius)))
+    (flet ((corner (a b h) (%v+ foot (%v+ (%v* (* a radius) x) (%v+ (%v* (* b radius) y) (%v* h normal))))))
+      (flet ((polygon (h) (list (corner -1 -1 h) (corner 1 -1 h) (corner 1 1 h) (corner -1 1 h))))
+        (%between-polygons (polygon 0) (polygon height))))))
+
+(defun %solid-beside-plane (faces origin normal)
+  "What the solid of FACES has on the side of NORMAL of the plane through ORIGIN, as %COMBINED-SOLIDS."
+  (%combined-solids faces (%beyond-plane origin normal faces) :intersect))
+
+(defun %solid-section (faces origin normal)
+  "The faces of the region that the solid of FACES has in the plane through ORIGIN; (values NIL T) when there is nothing."
+  (multiple-value-bind (part none) (%solid-beside-plane faces origin normal)
+    (if (null part)
+        (values nil none)
+        (let ((cut (loop for face in part
+                         when (and (eq :plane (sface-kind face)) (< (%vlen (%v+ (sface-axis face) normal)) 1d-6)
+                                   (< (abs (%dot-product normal (%v- (sface-centre face) origin))) (* 10 +region-gap+)))
+                           collect (make-region-face :normal normal :loops (mapcar #'%reversed-loop (sface-loops face))))))
+          (values cut (null cut))))))

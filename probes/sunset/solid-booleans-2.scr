@@ -1,0 +1,19 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun two () (setvar "CMDECHO" 0) (command "_.ERASE" "_ALL" "") (command "_.BOX" (list 0.0 0.0 0.0) (list 10.0 10.0 10.0)) (setq e1 (entlast)) (command "_.BOX" (list 5.0 5.0 5.0) (list 15.0 15.0 15.0)) (setq e2 (entlast)) (setvar "CMDECHO" 1))
+(defun one () (setvar "CMDECHO" 0) (command "_.ERASE" "_ALL" "") (command "_.BOX" (list 0.0 0.0 0.0) (list 10.0 8.0 6.0)) (setq e1 (entlast)) (setvar "CMDECHO" 1))
+(defun apa () (setvar "CMDECHO" 0) (command "_.ERASE" "_ALL" "") (command "_.BOX" (list 0.0 0.0 0.0) (list 10.0 10.0 10.0)) (setq e1 (entlast)) (command "_.BOX" (list 20.0 0.0 0.0) (list 30.0 10.0 10.0)) (setq e2 (entlast)) (setvar "CMDECHO" 1))
+(defun ma (k) (princ (strcat "\n=== " k "\n")) (princ))
+(progn (command "_.ZOOM" "_W" (list -20.0 -20.0) (list 60.0 60.0)) (princ))
+(progn
+(one) (ma "slice both") (command "_.SLICE" e1 "" "_XY" (list 0.0 0.0 2.0) "_B") (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(one) (ma "slice one") (command "_.SLICE" e1 "" "_XY" (list 0.0 0.0 2.0) (list 0.0 0.0 5.0)) (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(one) (ma "slice beside") (command "_.SLICE" e1 "" "_XY" (list 0.0 0.0 20.0) "_B") (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(one) (ma "slice points") (command "_.SLICE" e1 "" (list 3.0 0.0 0.0) (list 7.0 8.0 0.0) "_B") (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(one) (ma "slice 3") (command "_.SLICE" e1 "" "_3" (list 0.0 0.0 1.0) (list 10.0 0.0 5.0) (list 0.0 8.0 1.0) "_B") (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(one) (ma "slice z") (command "_.SLICE" e1 "" "_Z" (list 4.0 4.0 3.0) (list 5.0 4.0 4.0) "_B") (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(one) (ma "slice view") (command "_.SLICE" e1 "" "_V" (list 4.0 4.0 3.0) "_B") (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(one) (ma "slice on plane") (command "_.SLICE" e1 "" "_XY" (list 0.0 0.0 2.0) (list 1.0 1.0 2.0)) (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command))
+(princ))
+(command)
+_.QUIT
+_Y

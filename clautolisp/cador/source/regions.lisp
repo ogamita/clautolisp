@@ -858,6 +858,11 @@ BricsCAD writes the last edge first."
         for faces = (and (%region-p entity) (%region-faces (entity-handle-data entity)))
         when faces collect (cons entity faces)))
 
+(defun %without-own-colour (data)
+  "DATA without a colour: that of a solid or a region goes to its faces when it is put together with another one (measured on
+2026-12-26, probe-solid-booleans-2.lsp)."
+  (%drop-groups data 62 420 430))
+
 (defun %combine-regions (host regions others operation)
   "Make the first of REGIONS what all of them, less or in common with OTHERS, are; the rest go away. A NIL result: it too."
   (let* ((first (first regions)) (faces (rest first)))
@@ -867,40 +872,11 @@ BricsCAD writes the last edge first."
     (loop for (nil . more) in others while faces do (setf faces (%combined-faces faces more :subtract)))
     (loop for (entity) in (append (rest regions) others) do (%erase-entity-and-run host entity))
     (cond (faces
-           (setf (entity-handle-data (first first)) (%put-region-faces (entity-handle-data (first first)) faces))
+           (setf (entity-handle-data (first first)) (%put-region-faces (%without-own-colour (entity-handle-data (first first))) faces))
            (%note-entity-modified (first first)))
           (t (%region-notice host "Null region created - deleted.")
              (%erase-entity-and-run host (first first))))
     faces))
-
-(defun %cmd-combine (host tokens operation)
-  (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
-    (let* ((regions (%regions-in entities)) (plane (rest (first regions)))
-           (same (remove-if-not (lambda (region) (%coplanar-p plane (rest region))) regions)))
-      (cond ((%input-ended-early-p))
-            ((or (null (rest same)) (and (eq operation :intersect) (rest regions) (/= (length same) (length regions))))
-             (%region-notice host "At least 2 solids, surfaces, or coplanar regions must be selected."))
-            (t (%combine-regions host same '() operation))))
-    rest))
-
-(defun %cmd-union (host tokens) (%cmd-combine host tokens :union))
-(defun %cmd-intersect (host tokens) (%cmd-combine host tokens :intersect))
-
-(defun %cmd-subtract (host tokens)
-  "SUBTRACT: the regions to subtract from, then those to subtract."
-  (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
-    (let ((from (%regions-in entities)))
-      (cond ((%input-ended-early-p) rest)
-            ((null from) (%region-notice host "No solids, surfaces, or regions selected.") rest)
-            (t (multiple-value-bind (more rest) (%command-selection host rest :groups :single)
-                 (let* ((plane (rest (first from)))
-                        (off (remove-if-not (lambda (region) (and (not (assoc (first region) from)) (%coplanar-p plane (rest region))))
-                                            (%regions-in more)))
-                        (from (remove-if-not (lambda (region) (%coplanar-p plane (rest region))) from)))
-                   (cond ((%input-ended-early-p))
-                         ((null off) (%region-notice host "No solids, surfaces, or regions selected."))
-                         (t (%combine-regions host from off :subtract))))
-                 rest))))))
 
 (defun %massprop-lines (host faces)
   "The lines that MASSPROP writes about FACES."
@@ -949,9 +925,6 @@ BricsCAD writes the last edge first."
     rest))
 
 (define-cador-command "REGION" '%cmd-region)
-(define-cador-command "UNION" '%cmd-union)
-(define-cador-command "INTERSECT" '%cmd-intersect)
-(define-cador-command "SUBTRACT" '%cmd-subtract)
 (define-cador-command "MASSPROP" '%cmd-massprop)
 
 ;;; --- what it falls apart into -------------------------------------------------------------------------------------
@@ -1011,19 +984,6 @@ BricsCAD writes the last edge first."
                       collect (cador-find-entity-by-handle
                                host (ename->handle (%create-entity host owner (%region-data host faces) "AddRegion") "AddRegion" host)))))
       (%entities-variant host made))))
-
-(defun %region-boolean (host entity operation other)
-  "Boolean: OPERATION is 0 a union, 1 what is in both, 2 a subtraction. OTHER goes away."
-  (let* ((kind (or (cdr (assoc (%com-integer-argument operation "Boolean") '((0 . :union) (1 . :intersect) (2 . :subtract))))
-                   (%invalid-argument "Boolean" "operation")))
-         (handle (ignore-errors (%vla-handle host other))) (second (and handle (cador-find-entity-by-handle host handle)))
-         (one (first (%regions-in (list entity)))) (two (and second (first (%regions-in (list second))))))
-    (unless (and one two (not (eq entity second)) (%coplanar-p (rest one) (rest two)))
-      (%automation-error "Automation Error. Boolean: two regions in one plane are needed"))
-    (if (eq kind :subtract)
-        (%combine-regions host (list one) (list two) kind)
-        (%combine-regions host (list one two) '() kind))
-    nil))
 
 (defun %region-explode (host entity)
   "The method Explode of a region, which stays."
