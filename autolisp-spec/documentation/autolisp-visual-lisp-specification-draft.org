@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.79
+#+VERSION: 0.14.80
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -32196,6 +32196,10 @@ drawing; saved in drawing
 *** Description
 Stores the upper-right point of the drawing extents.
 
+Only what is drawn counts: neither hidden objects (group 60), those on frozen layers, also inside of blocks, texts of
+blanks only, nor rays and construction lines; objects on layers that are off do count. Without any the value is
+(-1e20 -1e20 -1e20). (Measured on AutoCAD 2022 and BricsCAD V27 and V25. In AutoCAD the box only grows until =ZOOM= Extents.)
+
 *** Compatibility
 AutoCAD and BricsCAD. AutoCAD all; BricsCAD V20+.
 
@@ -32223,6 +32227,10 @@ drawing; saved in drawing
 
 *** Description
 Stores the lower-left point of the drawing extents.
+
+Only what is drawn counts: neither hidden objects (group 60), those on frozen layers, also inside of blocks, texts of
+blanks only, nor rays and construction lines; objects on layers that are off do count. Without any the value is
+(1e20 1e20 1e20). (Measured on AutoCAD 2022 and BricsCAD V27 and V25. In AutoCAD the box only grows until =ZOOM= Extents.)
 
 *** Compatibility
 AutoCAD and BricsCAD. AutoCAD all; BricsCAD V20+.

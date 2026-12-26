@@ -3960,8 +3960,8 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
                    "(((0.0 -2.0 0.0) (4.0 0.0 0.0)) ((3.0 5.0 0.0) (7.0 7.0 0.0)))")
                   ;; an image, and one that is clipped; what has no box
                   ("(vl-load-com) (defun rd (x) (if (listp x) (mapcar 'rd x) (/ (fix (+ (* 1000.0 x) (if (minusp x) -0.5 0.5))) 1000.0))) (defun bx (e / a b r) (if e (if (vl-catch-all-error-p (setq r (vl-catch-all-apply (function (lambda () (vla-getboundingbox (vlax-ename->vla-object e) 'a 'b)))))) (vl-catch-all-error-message r) (rd (list (vlax-safearray->list a) (vlax-safearray->list b)))) \"not made\")) (defun mk (l) (bx (entmakex l))) (defun bk (n l) (entmake (list '(0 . \"BLOCK\") (cons 2 n) '(70 . 0) '(10 0.0 0.0 0.0))) (foreach e l (entmake e)) (entmake '((0 . \"ENDBLK\")))) (defun in (n xs ys r) (entmakex (list '(0 . \"INSERT\") (cons 2 n) '(10 100.0 50.0 0.0) (cons 41 xs) (cons 42 ys) (cons 43 1.0) (cons 50 r)))) (setq li '((0 . \"LINE\") (10 1.0 1.0 0.0) (11 4.0 2.0 0.0)) ci '((0 . \"CIRCLE\") (10 5.0 5.0 0.0) (40 . 2.0)) ar '((0 . \"ARC\") (10 5.0 5.0 0.0) (40 . 2.0) (50 . 0.5) (51 . 2.5)) pw '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 1) (10 0.0 0.0) (42 . 1.0) (10 4.0 0.0) (42 . 0.0) (10 4.0 3.0) (42 . 0.5)) xl '((0 . \"XLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbXline\") (10 1.0 1.0 0.0) (11 1.0 0.0 0.0)) up '(210 0.0 0.0 -1.0)) (defun tx (l) (mk (append '((0 . \"TEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (40 . 2.5) (1 . \"Hxg\")) l))) (defun mt (w at s l) (mk (append (list '(0 . \"MTEXT\") '(100 . \"AcDbEntity\") '(100 . \"AcDbMText\") '(10 1.0 10.0 0.0) '(40 . 2.5) (cons 41 w) (cons 71 at) (cons 1 s)) l))) (defun ha (l) (mk (append '((0 . \"HATCH\") (100 . \"AcDbEntity\") (100 . \"AcDbHatch\") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (2 . \"SOLID\") (70 . 1) (71 . 0) (91 . 1)) l '((75 . 0) (76 . 1) (98 . 0))))) (defun pl (h vs) (entmake (append '((0 . \"POLYLINE\") (66 . 1)) h)) (foreach v vs (entmake (cons '(0 . \"VERTEX\") v))) (entmake '((0 . \"SEQEND\"))) (bx (entlast))) (progn (setq dr (entmakex '((0 . \"IMAGEDEF\") (100 . \"AcDbRasterImageDef\") (90 . 0) (1 . \"none.png\") (10 200.0 100.0) (11 1.0 1.0) (280 . 1) (281 . 0)))) (defun im (l) (mk (append (list '(0 . \"IMAGE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbRasterImage\") '(90 . 0) '(10 10.0 20.0 0.0) '(11 0.05 0.0 0.0) '(12 0.0 0.05 0.0) '(13 200.0 100.0) (cons 340 dr) '(70 . 7)) l))) (list (im '((280 . 0) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (91 . 2) (14 -0.5 -0.5) (14 199.5 99.5))) (im '((280 . 1) (281 . 50) (282 . 50) (283 . 0) (71 . 1) (91 . 2) (14 19.5 19.5) (14 99.5 59.5))) (rd (getvar \"EXTMAX\")) (sslength (ssget \"_X\"))))"
-                   "(((10.0 20.0 0.0) (20.0 25.0 0.0)) ((11.0 22.0 0.0) (15.0 24.0 0.0)) (21.0 25.0 0.0) 10)"
-                   "(((10.0 20.0 0.0) (20.0 25.0 0.0)) ((11.0 22.0 0.0) (15.0 24.0 0.0)) (21.0 25.0 0.0) 10)")
+                   "(((10.0 20.0 0.0) (20.0 25.0 0.0)) ((11.0 22.0 0.0) (15.0 24.0 0.0)) (20.0 25.0 0.0) 10)"
+                   "(((10.0 20.0 0.0) (20.0 25.0 0.0)) ((11.0 22.0 0.0) (15.0 24.0 0.0)) (20.0 25.0 0.0) 10)")
                   ("(vl-load-com) (defun rd (x) (if (listp x) (mapcar 'rd x) (/ (fix (+ (* 1000.0 x) (if (minusp x) -0.5 0.5))) 1000.0))) (defun bx (e / a b r) (if e (if (vl-catch-all-error-p (setq r (vl-catch-all-apply (function (lambda () (vla-getboundingbox (vlax-ename->vla-object e) 'a 'b)))))) (vl-catch-all-error-message r) (rd (list (vlax-safearray->list a) (vlax-safearray->list b)))) \"not made\")) (defun mk (l) (bx (entmakex l))) (defun bk (n l) (entmake (list '(0 . \"BLOCK\") (cons 2 n) '(70 . 0) '(10 0.0 0.0 0.0))) (foreach e l (entmake e)) (entmake '((0 . \"ENDBLK\")))) (defun in (n xs ys r) (entmakex (list '(0 . \"INSERT\") (cons 2 n) '(10 100.0 50.0 0.0) (cons 41 xs) (cons 42 ys) (cons 43 1.0) (cons 50 r)))) (setq li '((0 . \"LINE\") (10 1.0 1.0 0.0) (11 4.0 2.0 0.0)) ci '((0 . \"CIRCLE\") (10 5.0 5.0 0.0) (40 . 2.0)) ar '((0 . \"ARC\") (10 5.0 5.0 0.0) (40 . 2.0) (50 . 0.5) (51 . 2.5)) pw '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 1) (10 0.0 0.0) (42 . 1.0) (10 4.0 0.0) (42 . 0.0) (10 4.0 3.0) (42 . 0.5)) xl '((0 . \"XLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbXline\") (10 1.0 1.0 0.0) (11 1.0 0.0 0.0)) up '(210 0.0 0.0 -1.0)) (defun tx (l) (mk (append '((0 . \"TEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (40 . 2.5) (1 . \"Hxg\")) l))) (defun mt (w at s l) (mk (append (list '(0 . \"MTEXT\") '(100 . \"AcDbEntity\") '(100 . \"AcDbMText\") '(10 1.0 10.0 0.0) '(40 . 2.5) (cons 41 w) (cons 71 at) (cons 1 s)) l))) (defun ha (l) (mk (append '((0 . \"HATCH\") (100 . \"AcDbEntity\") (100 . \"AcDbHatch\") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (2 . \"SOLID\") (70 . 1) (71 . 0) (91 . 1)) l '((75 . 0) (76 . 1) (98 . 0))))) (defun pl (h vs) (entmake (append '((0 . \"POLYLINE\") (66 . 1)) h)) (foreach v vs (entmake (cons '(0 . \"VERTEX\") v))) (entmake '((0 . \"SEQEND\"))) (bx (entlast))) (list (mk xl) (mk '((0 . \"RAY\") (100 . \"AcDbEntity\") (100 . \"AcDbRay\") (10 1.0 1.0 0.0) (11 1.0 0.0 0.0))))"
                    "(\"Automation Error. Invalid extents\" \"Automation Error. Invalid extents\")"
                    "(((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)) ((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)))")))
@@ -7588,6 +7588,71 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
                    (read-sequence all in)
                    (is (search bytes all) "~A" dialect)
                    (is (search (map 'list #'char-code page) all) "~A" dialect)))))))
+
+(test the-extents-are-those-of-what-is-drawn
+  ;; Measured: probe-extents.lsp.
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"0.000\" \"0.000\" \"0.000\") (\"10.000\" \"5.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"0.000\" \"0.000\" \"0.000\") (\"10.000\" \"5.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"20.000\" \"18.000\" \"0.000\") (\"26.563\" \"20.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")))")
+                                          (:bricscad-v27 "(((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"0.000\" \"0.000\" \"0.000\") (\"10.000\" \"5.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"0.000\" \"0.000\" \"0.000\") (\"10.000\" \"5.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"20.000\" \"18.000\" \"0.000\") (\"26.563\" \"20.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"DIMZIN\" 0) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) f (vl-filename-mktemp \"ext\" nil \".dxf\") r nil)
+  (defun rnd (p) (mapcar '(lambda (c) (rtos c 2 3)) p))
+  (defun ext () (list (rnd (getvar \"EXTMIN\")) (rnd (getvar \"EXTMAX\"))))
+  (foreach y '((\"Cold\" 1 7) (\"Dark\" 0 -7))
+    (entmake (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\") '(100 . \"AcDbLayerTableRecord\") (cons 2 (car y)) (cons 70 (cadr y)) (cons 62 (caddr y)) '(6 . \"Continuous\"))))
+  (defun lin (more x y u v) (append '((0 . \"LINE\")) more (list (list 10 x y 0.0) (list 11 u v 0.0))))
+  (defun bl (n parts) (entmake (list '(0 . \"BLOCK\") (cons 2 n) '(70 . 0) '(10 0.0 0.0 0.0))) (foreach y parts (entmake y)) (entmake '((0 . \"ENDBLK\"))))
+  (defun ins (n more) (entmake (append '((0 . \"INSERT\")) more (list (cons 2 n) '(10 0.0 0.0 0.0)))))
+  (defun only (x / s i) (setq s (ssget \"_X\") i 0) (if s (repeat (sslength s) (entdel (ssname s i)) (setq i (1+ i)))) (eval x) (setq r (cons (ext) r)))
+
+  (only nil)
+  (foreach y '(((8 . \"0\")) ((8 . \"0\") (60 . 1)) ((8 . \"Cold\")) ((8 . \"Dark\"))) (only '(entmake (lin y 0.0 0.0 10.0 5.0))))
+  (only '(entmake '((0 . \"TEXT\") (10 20.0 20.0 0.0) (40 . 2.0) (1 . \"  \"))))
+  (only '(entmake '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbMText\") (10 20.0 20.0 0.0) (40 . 2.0) (41 . 40.0) (71 . 1) (1 . \"\\\\A1; \"))))
+  (only '(entmake '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbMText\") (10 20.0 20.0 0.0) (40 . 2.0) (41 . 40.0) (71 . 1) (1 . \"MMM\"))))
+  (only '(entmake '((0 . \"XLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbXline\") (10 0.0 1.0 0.0) (11 1.0 0.0 0.0))))
+  (reverse r))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(((\"1.000\" \"1.000\" \"0.000\") (\"2.000\" \"2.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000\" \"1.000\" \"0.000\") (\"2.000\" \"2.000\" \"0.000\")) ((\"0.000\" \"1.414\" \"0.000\") (\"0.000\" \"2.828\" \"0.000\")) ((\"1.000\" \"1.000\" \"0.000\") (\"22.000\" \"22.000\" \"0.000\")) ((\"6.000\" \"1.000\" \"0.000\") (\"7.000\" \"2.000\" \"0.000\")))")
+                                          (:bricscad-v27 "(((\"1.000\" \"1.000\" \"0.000\") (\"2.000\" \"2.000\" \"0.000\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000E+20\" \"1.000E+20\" \"1.000E+20\") (\"-1.000E+20\" \"-1.000E+20\" \"-1.000E+20\")) ((\"1.000\" \"1.000\" \"0.000\") (\"2.000\" \"2.000\" \"0.000\")) ((\"0.000\" \"1.414\" \"0.000\") (\"0.000\" \"2.828\" \"0.000\")) ((\"1.000\" \"1.000\" \"0.000\") (\"22.000\" \"22.000\" \"0.000\")) ((\"6.000\" \"1.000\" \"0.000\") (\"7.000\" \"2.000\" \"0.000\")))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"DIMZIN\" 0) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) f (vl-filename-mktemp \"ext\" nil \".dxf\") r nil)
+  (defun rnd (p) (mapcar '(lambda (c) (rtos c 2 3)) p))
+  (defun ext () (list (rnd (getvar \"EXTMIN\")) (rnd (getvar \"EXTMAX\"))))
+  (foreach y '((\"Cold\" 1 7) (\"Dark\" 0 -7))
+    (entmake (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\") '(100 . \"AcDbLayerTableRecord\") (cons 2 (car y)) (cons 70 (cadr y)) (cons 62 (caddr y)) '(6 . \"Continuous\"))))
+  (defun lin (more x y u v) (append '((0 . \"LINE\")) more (list (list 10 x y 0.0) (list 11 u v 0.0))))
+  (defun bl (n parts) (entmake (list '(0 . \"BLOCK\") (cons 2 n) '(70 . 0) '(10 0.0 0.0 0.0))) (foreach y parts (entmake y)) (entmake '((0 . \"ENDBLK\"))))
+  (defun ins (n more) (entmake (append '((0 . \"INSERT\")) more (list (cons 2 n) '(10 0.0 0.0 0.0)))))
+  (defun only (x / s i) (setq s (ssget \"_X\") i 0) (if s (repeat (sslength s) (entdel (ssname s i)) (setq i (1+ i)))) (eval x) (setq r (cons (ext) r)))
+
+  (bl \"Part\" (list (lin '((8 . \"0\")) 1.0 1.0 2.0 2.0) (lin '((8 . \"0\") (60 . 1)) 0.0 0.0 30.0 40.0) (lin '((8 . \"Cold\")) 0.0 0.0 50.0 40.0)))
+  (bl \"Outer\" '(((0 . \"INSERT\") (8 . \"0\") (2 . \"Part\") (10 5.0 0.0 0.0))))
+  (foreach y '(((8 . \"0\")) ((8 . \"0\") (60 . 1)) ((8 . \"Cold\")) ((8 . \"Dark\"))) (only '(ins \"Part\" y)))
+  (only '(ins \"Part\" (list (cons 50 (/ pi 4)))))
+  (only '(entmake '((0 . \"INSERT\") (100 . \"AcDbEntity\") (100 . \"AcDbMInsertBlock\") (2 . \"Part\") (10 0.0 0.0 0.0) (70 . 3) (71 . 2) (44 . 10.0) (45 . 20.0))))
+  (only '(ins \"Outer\" nil))
+  (reverse r))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(((\"$EXTMAX\" \"5.000\") (\"$EXTMIN\" \"1.000\") (\"$PEXTMAX\" \"6.000\") (\"$PEXTMIN\" \"2.000\")) ((\"$EXTMAX\" \"8.000\") (\"$EXTMIN\" \"1.000\") (\"$PEXTMAX\" \"-1.000E+20\") (\"$PEXTMIN\" \"1.000E+20\")))")
+                                          (:bricscad-v27 "(((\"$EXTMAX\" \"5.000\") (\"$EXTMIN\" \"1.000\") (\"$PEXTMAX\" \"6.000\") (\"$PEXTMIN\" \"2.000\")) ((\"$EXTMAX\" \"8.000\") (\"$EXTMIN\" \"1.000\") (\"$PEXTMAX\" \"-1.000E+20\") (\"$PEXTMIN\" \"1.000E+20\")))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"DIMZIN\" 0) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) f (vl-filename-mktemp \"ext\" nil \".dxf\") r nil)
+  (defun rnd (p) (mapcar '(lambda (c) (rtos c 2 3)) p))
+  (defun ext () (list (rnd (getvar \"EXTMIN\")) (rnd (getvar \"EXTMAX\"))))
+  (foreach y '((\"Cold\" 1 7) (\"Dark\" 0 -7))
+    (entmake (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\") '(100 . \"AcDbLayerTableRecord\") (cons 2 (car y)) (cons 70 (cadr y)) (cons 62 (caddr y)) '(6 . \"Continuous\"))))
+  (defun lin (more x y u v) (append '((0 . \"LINE\")) more (list (list 10 x y 0.0) (list 11 u v 0.0))))
+  (defun bl (n parts) (entmake (list '(0 . \"BLOCK\") (cons 2 n) '(70 . 0) '(10 0.0 0.0 0.0))) (foreach y parts (entmake y)) (entmake '((0 . \"ENDBLK\"))))
+  (defun ins (n more) (entmake (append '((0 . \"INSERT\")) more (list (cons 2 n) '(10 0.0 0.0 0.0)))))
+  (defun only (x / s i) (setq s (ssget \"_X\") i 0) (if s (repeat (sslength s) (entdel (ssname s i)) (setq i (1+ i)))) (eval x) (setq r (cons (ext) r)))
+
+  (defun head (/ h c l) (setq h (open f \"r\"))
+    (while (/= \"ENDSEC\" (setq c (read-line h)))
+      (if (member c '(\"$EXTMIN\" \"$EXTMAX\" \"$PEXTMIN\" \"$PEXTMAX\")) (progn (read-line h) (setq l (cons (list c (rtos (atof (read-line h)) 2 3)) l)))))
+    (close h) (vl-sort l '(lambda (a b) (< (car a) (car b)))))
+  (entmake (lin '((60 . 1)) -9.0 0.0 90.0 5.0)) (entmake (lin nil 1.0 2.0 5.0 7.0))
+  (entmake '((0 . \"CIRCLE\") (67 . 1) (10 4.0 4.0 0.0) (40 . 2.0)))
+  (setq e (entlast))
+  (vla-saveas dc f 61) (setq r (list (head)))
+  (entdel e) (entmake (lin nil 1.0 2.0 8.0 7.0))
+  (vla-saveas dc f 61) (setq r (list (car r) (head)))
+  (vl-file-delete f) r)")))))
 
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
