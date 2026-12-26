@@ -2,6 +2,7 @@
   (:use #:cl)
   (:import-from #:clautolisp.drawing
                 #:*dxf-carets*
+                #:*dxf-defaults-written*
                 #:register-drawing-codec
                 #:drawing-format
                 #:drawing-path

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.212 / alfe 2.6.212 /
-read-autolisp 2.6.212). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.213 / alfe 2.6.213 /
+read-autolisp 2.6.213). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1589,6 +1589,12 @@ is now really written; 0.14 wrote that of 2010 instead.
 
 *2.6.212*: *Writing DWG files on Windows works again.* Since 2.6.211 every attempt to save a DWG file on Windows failed with a
 memory fault inside LibreDWG 0.15, which cannot take an empty string in an XRECORD there. Our build of LibreDWG mends that line.
+
+*2.6.213*: *DWG files without errors in AutoCAD.* The dimension styles of the DWG files had lost the values that are at their
+default: texts and arrows of size 0. They are written now. A drawing with a spline was refused by AutoCAD as a whole; it opens now.
+AUDIT of AutoCAD 2022, which found 16 errors in our DWG files, finds none in the drawings we tried, with dimensions, a hatch, a
+leader, attributes, an ellipse and a spline. AutoCAD still refuses a DWG file with a solid, and those of the formats of 2000 and
+2004; BricsCAD opens them. For these, use DXF.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -71,11 +71,21 @@ On Windows 0.15 crashed at every DWG it wrote (job =verify:packaged-dwg:windows=
 of an empty string and measures it with =bit_wcs2len=, which on Windows is =wcslen=. =build-libredwg.sh= patches that macro since
 2.6.212; upstream has mended =add_xdata= after 0.15, so the patch goes with the next stable release.
 
-Left:
-- R2000 and R2004 for AutoCAD, to be reported upstream with these files;
-- the 16 errors of AUDIT (8, each counted twice). Most are values that our intermediate DXF leaves out and LibreDWG takes as 0:
-  DIMTXT and DIMALTF of the style Standard, the X and Y axes of the UCS of the viewport *Active, UXLENI and UXLENO. The others are
-  an MTEXT and the anonymous block of the dimension, whose name AutoCAD finds wrong;
+Since 2.6.213 AUDIT of AutoCAD 2022 finds nothing in the DWG files of a drawing with lines, texts, four dimensions, an associative
+hatch, a leader, an insert with an attribute, an ellipse, a spline and a group, in the formats of 2007 to 2018 (it was run on those
+of 2007, 2010 and 2018; the hatch in 2018 only). libredwg takes 0 for what a DXF file may leave out, and its DXF reader misses some
+things that a DWG needs:
+- the defaults of DIMSTYLE, VPORT, VIEWPORT and MTEXT, and the axes of the UCS, are written in the DXF that goes to libredwg
+  (=*dxf-defaults-written*= in =drawing/source/dxf.lisp=); master of libredwg has those of DIMSTYLE since 2026-12-25 (a533a0db4);
+- =complete_dwg= in =drawing-dwg/source/clal_dwg.c= sets the factors of the units in the header (AUDIT: UXAREA, UXDWG, UXLENI, UXLENO),
+  the name =*D= and the flag of anonymous blocks, the way a SPLINE is made (without it AutoCAD refuses the whole file), the end
+  mark of solids, and absolute handles for the boundaries of a hatch.
+
+Left, all in the writer of libredwg 0.15 (and of its master of 2026-12-26, which was tried too):
+- a drawing with a 3DSOLID is refused by AutoCAD (ErrorStatus 53) in every format; BricsCAD V27 opens it with all its objects;
+- R2000 is refused and R2004 crashes AutoCAD, whatever they hold;
+- the samples example_2007, _2010, _2013 and _2018 of libredwg, in which AutoCAD finds no error, are refused once
+  =dwg_read_file= and =dwg_write_file= have read and written them: the simplest case to report upstream;
 - the repetition of the first case of this issue (=make-empty-dwg.sh=) with 0.15.
 
 To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open=.

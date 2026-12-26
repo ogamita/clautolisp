@@ -39,7 +39,7 @@ libredwg's default; the requested version is still recorded on the drawing."
   (when (probe-file destination)
     (delete-file destination))
   (uiop:with-temporary-file (:pathname dxf :type "dxf")
-    (let ((*dxf-carets* :lines))
+    (let ((*dxf-carets* :lines) (*dxf-defaults-written* t))
       (dxf-write-drawing drawing dxf :version (or version (drawing-version drawing))))
     (let ((rc (%dxf-to-dwg (uiop:native-namestring dxf)
                            (uiop:native-namestring destination))))
