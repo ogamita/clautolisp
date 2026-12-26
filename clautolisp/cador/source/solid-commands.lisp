@@ -241,8 +241,9 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
           (with-solid-input (tokens)
             (loop while (option "t" "taper") do (setf taper (given (%command-token-angle (first tokens)))))
             (cond ((option "d" "direction") (setf way (two-points)))
-                  ((or (%command-option-p (first tokens) "p" "path") (%command-option-p (first tokens) "x" "expression"))
-                   (%command-notice host "EXTRUDE: the options Path and Expression are not supported")
+                  ((option "p" "path") (setf tokens (funcall '%extrude-by-path host tokens outlines)) (stop))
+                  ((%command-option-p (first tokens) "x" "expression")
+                   (%command-notice host "EXTRUDE: the option Expression is not supported")
                    (stop))
                   (t (setf height (height '(0.0d0 0.0d0 0.0d0)))))
             (%make-solids host "EXTRUDE" outlines

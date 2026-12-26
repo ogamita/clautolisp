@@ -586,6 +586,7 @@ error when they do not meet."
     ("AddSphere" 2 2 %add-sphere) ("AddTorus" 3 3 %add-torus) ("AddEllipticalCylinder" 4 4 %add-elliptical-cylinder)
     ("AddEllipticalCone" 4 4 %add-elliptical-cone) ("AddExtrudedSolid" 3 3 %add-extruded-solid)
     ("AddRevolvedSolid" 4 4 %add-revolved-solid)
+    ("AddExtrudedSolidAlongPath" 2 2 %add-extruded-solid-along-path)
     ("AddPViewport" 3 3 %add-paper-viewport))
   "(METHOD FEWEST MOST FUNCTION): FUNCTION takes the host, the block that owns the entity, and
 the arguments, and returns the groups of the entity, or its ename when it made it.")

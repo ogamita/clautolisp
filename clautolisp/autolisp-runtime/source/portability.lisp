@@ -1600,12 +1600,15 @@ cross of the size 0, or no linetype, later."
  :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
  :example ": [solid] in C:DEMO: COMMAND given the radius of the PYRAMID to a corner: to the middle of a side on AutoCAD, to a corner on BricsCAD"
  :dialects
- "PYRAMID measures as the product of the dialect does. AddBox and the others refuse a size of 0 or less in every dialect."
+ "PYRAMID, SWEEP and POLYSOLID do as the product of the dialect. AddBox and the others refuse a size of 0 or less in every dialect."
  :rationale
  "PYRAMID measures the radius of its base to the middle of a side on AutoCAD and to a corner on BricsCAD unless it is told Inscribed
 or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that is not positive on AutoCAD; BricsCAD makes a
-solid with nothing in it."
- :references '(("probe-solids.lsp" . "probes/sunset/probe-solids.lsp")))
+solid with nothing in it. SWEEP puts the outline on the path by its centroid on BricsCAD and by the mean of twenty points along it on
+AutoCAD, and the two turn it otherwise: the option Base point and an outline that is alike on all sides avoid that. POLYSOLID makes
+one solid on AutoCAD and one of each side on BricsCAD, which also asks for the height at the end."
+ :references '(("probe-solids.lsp" . "probes/sunset/probe-solids.lsp")
+               ("probe-solids-along-paths-3.lsp" . "probes/sunset/probe-solids-along-paths-3.lsp")))
 
 (register-dialect-warning
  :tag "edit-option"

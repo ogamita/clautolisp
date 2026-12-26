@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.209 / alfe 2.6.209 /
-read-autolisp 2.6.209). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.210 / alfe 2.6.210 /
+read-autolisp 2.6.210). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1571,6 +1571,14 @@ dialect as its product. AutoCAD opens the DXF files of the results without an er
 meet in a curve other than lines, circles and ellipses, such as two crossing cylinders of different radius, are left unchanged, with
 a message. As in the products, a region or solid loses its own colour in such an operation. Solids of several parts and solids with
 a hollow inside are now written and read. The volume of a ball cut so that a pole lies inside a side or on an edge was wrong: fixed.
+
+*2.6.210*: *Solids along a path.* =POLYSOLID= makes walls (Height, Width, Justify, Object, Arc, Close, Undo) and keeps their sizes
+in PSOLWIDTH and PSOLHEIGHT; =SWEEP= takes an outline along a path (Alignment, Base point); =EXTRUDE= has its option Path, and there
+is the method =AddExtrudedSolidAlongPath=. Paths are lines, arcs, circles and polylines, also 3D ones and closed ones. Each dialect
+does as its product, as measured on AutoCAD 2022 and BricsCAD V25 and V27: how =SWEEP= places and turns the outline, whether the
+path is erased, and one solid of a =POLYSOLID= (AutoCAD) or one of each side (BricsCAD); a warning =[solid]= says where they differ.
+A corner between a line and an arc in =SWEEP= and =EXTRUDE=, splines and ellipses as paths, and the options Scale and Twist are not
+made: the drawing is left as it is, with a message.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
