@@ -697,15 +697,17 @@
 ;;; Under --dialect autocad (or strict) a clautolisp engine gives a
 ;;; [vendor-operator] notice for ERROR. alfe-error's call is the RUNTIME's
 ;;; portable raise, not a use of ERROR by the user, so it must not earn that
-;;; notice: the local *AUTOLISP-WARN-OUT-OF-DIALECT* (nil, dynamically
-;;; bound) silences it for this call only (clautolisp-error-silent-under-autocad).
+;;; notice: the local *AUTOLISP-PORTABILITY-WARNING-MODE* (nil, dynamically
+;;; bound) is the :disable mode -- a bound nil turns every portability
+;;; diagnostic off for this call only (clautolisp-error-silent-under-autocad;
+;;; it replaced the retired *AUTOLISP-WARN-OUT-OF-DIALECT* in section-7 slice 3b).
 ;;; Elsewhere it is an ordinary unused local.
 ;;;
 ;;; The statements after make the abort certain even on a host that would
 ;;; tolerate all of the above: the last is an undefined function, which no
 ;;; host survives. They are unreachable on every host we know. alfe-error
 ;;; never returns.
-(defun alfe-error (alfe--msg / *AUTOLISP-WARN-OUT-OF-DIALECT*)
+(defun alfe-error (alfe--msg / *AUTOLISP-PORTABILITY-WARNING-MODE*)
   (setq alfe--msg (autolisp-str alfe--msg))
   (if (and (= (type error) 'SUBR)
            (= (vl-catch-all-error-message

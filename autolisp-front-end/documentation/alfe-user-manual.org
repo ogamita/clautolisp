@@ -292,8 +292,9 @@ Out-of-dialect operators get a diagnostic at use time: under the
 =clautolisp= backend, an operator only one vendor provides (BricsCAD's
 =vle-*= family, AutoCAD's =acad_*= functions, …) prints one
 =[vendor-operator]= notice per session at its first call, unless the
-dialect is that vendor's or =lax=. =(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)=
-silences it. Under =--autocad= and =--bricscad= the CAD itself decides:
+dialect is that vendor's or =lax=. =(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)=
+silences it (a bound =nil= means disable too; it replaced the retired
+=*AUTOLISP-WARN-OUT-OF-DIALECT*=). Under =--autocad= and =--bricscad= the CAD itself decides:
 an operator it lacks is simply undefined there.
 
 The selected dialect applies to /your/ code, not to alfe's own
@@ -311,13 +312,14 @@ products, or an operator only one of them provides) is refused with a
 completes under =alfe --strict= uses only the portable AutoCAD ∩ BricsCAD
 subset. Every other dialect defaults to warn-and-run.
 
-=--portability-warning-mode warn= or =--portability-warning-mode error=
-overrides that default per run. alfe forwards it to the =--clautolisp=
+=--portability-warning-mode warn=, =error= or =disable= overrides that
+default per run. alfe forwards it to the =--clautolisp=
 engine (as the =*AUTOLISP-PORTABILITY-WARNING-MODE*= global a running
 program may itself rebind), so =alfe --portability-warning-mode error=
 turns every portability divergence in your code into an error whatever
-the dialect, and =--portability-warning-mode warn= relaxes =--strict= to
-warn-and-run. The environment spellings are
+the dialect, =--portability-warning-mode warn= relaxes =--strict= to
+warn-and-run, and =--portability-warning-mode disable= turns the
+diagnostics off entirely. The environment spellings are
 =$AUTOLISP_PORTABILITY_WARNING_MODE= and the alfe override
 =$ALFE_PORTABILITY_WARNING_MODE=. Like the dialect gate it judges your
 code, not alfe's runtime; see the clautolisp user manual, /Turning them

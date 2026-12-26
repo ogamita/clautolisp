@@ -3250,11 +3250,15 @@ dialects or strict.\" So clautolisp always honours the form; only this
 advisory varies: [enc-foreign-dialect] under the vendor dialects,
 [enc-extension-used] under strict, nothing under clautolisp and lax.
 Through SIGNAL-ENCODING-DIAGNOSTIC (per call, pragma-suppressible) and
-silenced by (setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)."
+silenced by the :disable portability-warning mode
+ ((setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable), which replaced the retired
+*AUTOLISP-WARN-OUT-OF-DIALECT*)."
   (let ((dialect (ignore-errors (current-evaluation-dialect))))
     (when (and dialect
-               (clautolisp.autolisp-runtime::%warn-out-of-dialect-p
-                (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-context))))
+               (not (eq :disable
+                        (ignore-errors
+                         (clautolisp.autolisp-runtime::current-portability-warning-mode
+                          dialect)))))
       (multiple-value-bind (code message)
           (%open-encoding-divergence
            (if (eq form :ccs-suffix) :ccs-suffix :positional)

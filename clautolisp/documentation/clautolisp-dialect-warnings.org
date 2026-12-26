@@ -545,8 +545,10 @@ and AutoCAD lacks): they keep their vendor owner, and are silent under
 vendor's dialects -- and under strict.
 
 Once per operator per session, at its first CALL (interpreted or
-compiled), never at read time. (setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)
-silences it; portability-warning-mode :error makes it an error instead.
+compiled), never at read time. (setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)
+-- or a bound nil, which means disable too -- silences it;
+portability-warning-mode :error makes it an error instead. (The disable mode
+replaced the retired *AUTOLISP-WARN-OUT-OF-DIALECT*.)
 
 *** Why it matters
 
@@ -583,8 +585,8 @@ operator under a dialect of that product whose version lacks it warns;
 dialects without a version (strict, clautolisp, lax) never do.
 
 Once per operator per session, at its first CALL. (setq
-*AUTOLISP-WARN-OUT-OF-DIALECT* nil) silences it; portability-warning-mode
-:error makes it an error instead.
+*AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) -- or a bound nil -- silences
+it; portability-warning-mode :error makes it an error instead.
 
 *** Why it matters
 
@@ -894,9 +896,9 @@ specifier, so a program whose output depends on it is not portable.
 The notice fires, under every dialect but lax, the first time a printed
 real is one the two products spell differently -- more than six significant
 digits, or outside the range where both print it plainly. Once per session.
-(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil) silences it; portability-warning-
-mode :error makes it an error instead. RTOS and COMMAND tokens are not
-concerned: they keep the full value.
+(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) -- or a bound nil --
+silences it; portability-warning-mode :error makes it an error instead. RTOS
+and COMMAND tokens are not concerned: they keep the full value.
 
 *** Why it matters
 

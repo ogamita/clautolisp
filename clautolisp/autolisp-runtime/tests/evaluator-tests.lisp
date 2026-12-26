@@ -592,19 +592,41 @@ override is what escalates &rest to an error."
         "Expected the override to escalate &rest to an error; got: ~S"
         signalled-code)))
 
-(test portability-warning-mode-override-nil-restores-dialect-default
-  "Setting *AUTOLISP-PORTABILITY-WARNING-MODE* back to nil hands the decision to the
-dialect: under a :warn dialect (--autocad) &rest stays advisory (warns, program runs).
-Run under --autocad, not --strict, since --strict now defaults to :error."
+(test portability-warning-mode-override-bound-nil-is-disable
+  "section-7 slice 3b / pjb 2026-12-26: a BOUND nil value of
+*AUTOLISP-PORTABILITY-WARNING-MODE* means :disable -- it turns the portability
+diagnostics off, the replacement for the retired *AUTOLISP-WARN-OUT-OF-DIALECT*. So
+under --strict (whose default mode is :error) a bound nil keeps &rest from escalating
+AND from warning: the program runs and nothing is printed."
   (reset-autolisp-symbol-table)
   (let ((*error-output* (make-string-output-stream)))
-    (is (equal '(2 3)
-               (run-autolisp-string
-                "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"error\")
-                 (setq *AUTOLISP-PORTABILITY-WARNING-MODE* nil)
-                 (defun okov (a &rest r) r) (okov 1 2 3)"
-                :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
-                          :autocad))))))
+    (let ((result (run-autolisp-string
+                   "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* nil)
+                    (defun okov (a &rest r) r) (okov 1 2 3)"
+                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
+                             :strict)))
+          (printed (get-output-stream-string *error-output*)))
+      (is (equal '(2 3) result))
+      (is (not (search "lambda-list-extension" printed))
+          "bound nil (:disable) must silence the notice; got: ~S" printed))))
+
+(test portability-warning-mode-override-disable-value-silences-under-strict
+  "The explicit \"disable\" value does the same as a bound nil: under --strict the
+&rest extension neither errors nor warns."
+  (reset-autolisp-symbol-table)
+  ;; unset baseline: no override, so strict's own slot (:error) stands
+  (is (eq :error (clautolisp.autolisp-runtime::current-portability-warning-mode
+                  (clautolisp.autolisp-reader:find-autolisp-dialect :strict))))
+  (let ((*error-output* (make-string-output-stream)))
+    (let ((result (run-autolisp-string
+                   "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"disable\")
+                    (defun okov2 (a &rest r) r) (okov2 1 2 3)"
+                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
+                             :strict)))
+          (printed (get-output-stream-string *error-output*)))
+      (is (equal '(2 3) result))
+      (is (not (search "lambda-list-extension" printed))
+          "\"disable\" must silence the notice; got: ~S" printed))))
 
 (test eval-set-form-with-quoted-symbol
   "(set 'foo 99) binds FOO to 99 and returns 99 — the canonical

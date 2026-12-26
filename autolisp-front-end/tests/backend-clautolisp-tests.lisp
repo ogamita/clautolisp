@@ -854,6 +854,35 @@ before the actions; with none given it is absent (section-7 slice 2b)."
       (is (not (member "--portability-warning-mode" (argv-for nil)
                        :test #'equal))))))
 
+(test clautolisp-subprocess-plain-launch-still-warns-disable-silences
+  "section-7 slice 3b regression guard. A plain subprocess launch (no
+--portability-warning-mode) must STILL emit the [vendor-operator] portability
+warning: the engine leaves *AUTOLISP-PORTABILITY-WARNING-MODE* UNBOUND when the
+option is unset, so the dialect default (autocad => warn) stands. Binding it to
+nil now means :disable, so the engine must not bind it on a plain launch -- else
+every diagnostic would be silenced. --portability-warning-mode disable turns the
+warning off. Needs a built clautolisp-sbcl (the subprocess variant)."
+  (if (not (subprocess-binary-available-p))
+      (is (not (clautolisp-binary-required-p))
+          "clautolisp-sbcl not present; subprocess disable-mode guard skipped.")
+      (let ((plain (%run-alfe-variant
+                    :subprocess
+                    '("--dialect" "autocad"
+                      "-x" "(princ (vle-nth0 (list 10 20)))")))
+            (disabled (%run-alfe-variant
+                       :subprocess
+                       '("--dialect" "autocad"
+                         "--portability-warning-mode" "disable"
+                         "-x" "(princ (vle-nth0 (list 10 20)))"))))
+        ;; plain launch: warning fires, program still runs
+        (is (search "[vendor-operator]" (getf plain :stderr))
+            "plain launch must still warn; stderr was ~S" (getf plain :stderr))
+        (is (search "10" (getf plain :stdout)))
+        ;; disable: no portability notice, program still runs
+        (is (not (search "[vendor-operator]" (getf disabled :stderr)))
+            "disable must silence the notice; stderr was ~S" (getf disabled :stderr))
+        (is (search "10" (getf disabled :stdout))))))
+
 (test clautolisp-subprocess-argv-stops-at-quit-and-forwards-the-boundaries
   "The child is handed the actions before the plan's first :QUIT only (the
 in-process engine stops there; clautolisp has no --quit), the no-op -x \" \"

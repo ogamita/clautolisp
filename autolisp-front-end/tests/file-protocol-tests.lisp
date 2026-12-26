@@ -1905,7 +1905,7 @@ function (alfe-runtime-raise-says-division-by-zero)."
                        (alfe.protocol.file:protocol-session-bootstrap-lsp-staged
                         session))))
             (is (search "(defun autolisp-raise (alfe--msg)" boot))
-            (is (search "(defun alfe-error (alfe--msg / *AUTOLISP-WARN-OUT-OF-DIALECT*)" boot))
+            (is (search "(defun alfe-error (alfe--msg / *AUTOLISP-PORTABILITY-WARNING-MODE*)" boot))
             ;; ... and its one ERROR call is the guarded one.
             (is (search "(if (and (= (type error) 'SUBR)
            (= (vl-catch-all-error-message
@@ -3085,14 +3085,16 @@ is not on disk."
 variable of alfe's CAD-side runtime must carry.")
 
 (defparameter *alfe-runtime-binding-allow-list*
-  '(;; alfe-error binds it nil around its own (error MSG), so the
-    ;; runtime's raise earns no [vendor-operator] notice on a clautolisp
-    ;; engine (clautolisp-error-silent-under-autocad). The NAME is the point:
-    ;; it is the variable clautolisp reads. No user code runs while it is
-    ;; bound: before the call only (type error) runs, and clautolisp unwinds
-    ;; the binding before a *error* handler or a vl-catch-all-apply caller
-    ;; gets control. The vendors do not read the variable at all.
-    "*AUTOLISP-WARN-OUT-OF-DIALECT*")
+  '(;; alfe-error binds it nil around its own (error MSG); a bound nil is the
+    ;; :disable portability-warning mode (section-7 slice 3b, which retired
+    ;; *AUTOLISP-WARN-OUT-OF-DIALECT*), so the runtime's raise earns no
+    ;; [vendor-operator] notice on a clautolisp engine
+    ;; (clautolisp-error-silent-under-autocad). The NAME is the point: it is the
+    ;; variable clautolisp reads. No user code runs while it is bound: before the
+    ;; call only (type error) runs, and clautolisp unwinds the binding before a
+    ;; *error* handler or a vl-catch-all-apply caller gets control. The vendors
+    ;; do not read the variable at all.
+    "*AUTOLISP-PORTABILITY-WARNING-MODE*")
   "Names alfe's CAD-side runtime may bind WITHOUT the alfe-- prefix, as
 case-insensitive strings. A name belongs here only with a comment saying
 why no user code can ever run while it is bound.")

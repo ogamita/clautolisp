@@ -80,18 +80,25 @@ STDERR)."
       (is (equal '("a" "b") (mapcar #'autolisp-string-value result)))
       (is (not (search "[vendor-operator]" stderr)) "~A: ~S" dialect stderr))))
 
-(test vendor-operator-silenced-by-the-variable
-  ;; Run under --autocad, a :warn dialect: *AUTOLISP-WARN-OUT-OF-DIALECT* governs
-  ;; whether the advisory is EMITTED. Under --strict (now :error by default) a
-  ;; non-nil value would SIGNAL rather than warn, which is a separate axis tested
-  ;; by vendor-operator-error-mode-signals; here we exercise the silencing knob.
+(test vendor-operator-silenced-by-the-mode
+  ;; Run under --autocad, a :warn dialect: the :disable portability-warning mode
+  ;; governs whether the advisory is EMITTED. Section-7 slice 3b retired
+  ;; *AUTOLISP-WARN-OUT-OF-DIALECT*; its silencing is now
+  ;; (setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) -- and a bound nil value
+  ;; means disable too. Under --strict (now :error by default) warn mode would
+  ;; SIGNAL, a separate axis tested by vendor-operator-error-mode-signals.
   (multiple-value-bind (result stderr)
-      (%vendor-run :autocad (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil) ~A" +bricscad-call+))
+      (%vendor-run :autocad (format nil "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) ~A" +bricscad-call+))
     (is (eql 1 result))
     (is (not (search "[vendor-operator]" stderr)) "~S" stderr))
-  ;; any non-nil value keeps it on
+  ;; a bound nil value is disable as well
   (multiple-value-bind (result stderr)
-      (%vendor-run :autocad (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* T) ~A" +bricscad-call+))
+      (%vendor-run :autocad (format nil "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* nil) ~A" +bricscad-call+))
+    (is (eql 1 result))
+    (is (not (search "[vendor-operator]" stderr)) "~S" stderr))
+  ;; left at its default (warn under --autocad) the advisory is on
+  (multiple-value-bind (result stderr)
+      (%vendor-run :autocad +bricscad-call+)
     (declare (ignore result))
     (is (search "[vendor-operator]" stderr))))
 

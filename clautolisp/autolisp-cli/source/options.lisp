@@ -322,11 +322,12 @@ ignored (debugger-public-interface-and-on-error.issue Part B)."
 
 (defun parse-portability-warning-mode (value option)
   "The --portability-warning-mode policy: warn (emit a dialect portability
-warning and execute the selected behaviour) or error (signal a
-:non-portable-construct error so the divergent construct does not run). It
-overrides the active dialect's default (strict => error, every other dialect
-=> warn). Section-7 rework."
-  (%parse-event-policy value option '(:warn :error)))
+warning and execute the selected behaviour), error (signal a
+:non-portable-construct error so the divergent construct does not run), or
+disable (turn every portability diagnostic off -- it replaced the retired
+*AUTOLISP-WARN-OUT-OF-DIALECT*). It overrides the active dialect's default
+(strict => error, every other dialect => warn). Section-7 rework."
+  (%parse-event-policy value option '(:warn :error :disable)))
 
 (defun parse-aldb-listen (value option)
   "Parse the --aldb-listen [HOST:]PORT value into (values HOST PORT): a bare

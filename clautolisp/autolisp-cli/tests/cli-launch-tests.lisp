@@ -215,12 +215,14 @@ sexp file (UNIX backend), so registry reads/writes stay hermetic."
   ;; a product with an unparseable suffix is still rejected
   (signals cli-usage-error (parse-dialect "autocad-nonsense" "--dialect")))
 
-(test parse-portability-warning-mode-accepts-warn-error-only
-  ;; section-7 slice 2b: --portability-warning-mode warn|error.
+(test parse-portability-warning-mode-accepts-warn-error-disable-only
+  ;; section-7 slice 2b + 3b: --portability-warning-mode warn|error|disable.
   (is (eq :warn  (clautolisp.autolisp-cli:parse-portability-warning-mode
                   "warn" "--portability-warning-mode")))
   (is (eq :error (clautolisp.autolisp-cli:parse-portability-warning-mode
                   "error" "--portability-warning-mode")))
+  (is (eq :disable (clautolisp.autolisp-cli:parse-portability-warning-mode
+                    "disable" "--portability-warning-mode")))
   ;; case-insensitive, like the other event-policy parsers
   (is (eq :error (clautolisp.autolisp-cli:parse-portability-warning-mode
                   "ERROR" "--portability-warning-mode")))

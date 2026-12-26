@@ -666,11 +666,15 @@ caller falls back to the session dialect."
                (clautolisp.autolisp-reader:find-autolisp-dialect name)))))))))
 
 (defun %parse-portability-warning-mode (value)
-  "Map an AutoLISP VALUE to the mode keyword :WARN / :ERROR, or NIL when it names no
-mode. Accepts the strings \"warn\" / \"error\" (case-insensitive) and the AutoLISP
-symbols WARN / ERROR (by name) -- the same string-or-symbol convention as the encoding
-and dialect policy variables (AutoLISP has no self-evaluating keywords). An AutoLISP
-string is the wrapper type AUTOLISP-STRING, not a CL string, so it is unwrapped here."
+  "Map an AutoLISP VALUE to the mode keyword :WARN / :ERROR / :DISABLE, or NIL when it
+names no mode. Accepts the strings \"warn\" / \"error\" / \"disable\" (case-insensitive)
+and the AutoLISP symbols WARN / ERROR / DISABLE (by name) -- the same string-or-symbol
+convention as the encoding and dialect policy variables (AutoLISP has no self-evaluating
+keywords). An AutoLISP string is the wrapper type AUTOLISP-STRING, not a CL string, so it
+is unwrapped here. DISABLE turns every portability diagnostic off (it replaces the
+retired *AUTOLISP-WARN-OUT-OF-DIALECT* nil); a bound NIL value means DISABLE too, but
+that is decided by the caller %PORTABILITY-WARNING-MODE-OVERRIDE, which alone can tell a
+bound NIL from an unset variable."
   (let ((name (typecase value
                 (string value)
                 (autolisp-string (autolisp-string-value value))
@@ -678,25 +682,36 @@ string is the wrapper type AUTOLISP-STRING, not a CL string, so it is unwrapped 
     (when (stringp name)
       (cond ((string-equal name "warn") :warn)
             ((string-equal name "error") :error)
+            ((string-equal name "disable") :disable)
             (t nil)))))
 
 (defun %portability-warning-mode-override (&optional (context (current-evaluation-context)))
-  "The mode named by the AutoLISP variable *AUTOLISP-PORTABILITY-WARNING-MODE* when it
-is BOUND to a non-NIL value naming a mode (:WARN / :ERROR), else NIL. A variable nobody
-set reads as NIL, so an unset one never overrides. Re-read at each decision, like
-*AUTOLISP-DIALECT* and *AUTOLISP-WARN-OUT-OF-DIALECT*, so a program may set it
-dynamically and temporarily."
+  "The mode the AutoLISP variable *AUTOLISP-PORTABILITY-WARNING-MODE* names (:WARN /
+:ERROR / :DISABLE), or NIL when it does not override. The rules, re-read at each
+decision so a program may set it dynamically and temporarily:
+
+  - BOUND to \"warn\" / \"error\" / \"disable\" (or the symbols) -> that mode.
+  - BOUND to NIL -> :DISABLE. This is the variable's replacement for the retired
+    (setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil): a program that sets the variable to nil
+    turns every portability diagnostic off. Only the BOUND case means disable -- an
+    UNSET variable also reads as NIL in AutoLISP, which is why this consults BOUNDP.
+  - UNBOUND (never set) -> NIL: no override, the dialect's own slot decides.
+  - BOUND to anything else -> NIL: an unparseable value does not override."
   (ignore-errors
    (let ((sym (find-autolisp-symbol "*AUTOLISP-PORTABILITY-WARNING-MODE*")))
      (when sym
        (multiple-value-bind (value boundp) (lookup-variable sym context)
-         (when (and boundp value)
-           (%parse-portability-warning-mode value)))))))
+         (when boundp
+           (if (null value)
+               :disable
+               (%parse-portability-warning-mode value))))))))
 
 (defvar *portability-advisory-only* nil
-  "When true, CURRENT-PORTABILITY-WARNING-MODE forces :WARN, so a portability
-diagnostic stays advisory and never escalates to a :non-portable-construct error --
-whatever the dialect or the *AUTOLISP-PORTABILITY-WARNING-MODE* override would say.
+  "When true, CURRENT-PORTABILITY-WARNING-MODE caps the mode at :WARN -- an :ERROR
+becomes :WARN -- so a portability diagnostic stays advisory and never escalates to a
+:non-portable-construct error, whatever the dialect or the
+*AUTOLISP-PORTABILITY-WARNING-MODE* override would say. A :DISABLE override still passes
+through (if the user turned diagnostics off, even an internal advisory is silent).
 
 The portability diagnostic exists to flag a non-portable SOURCE form the user wrote.
 Some RUNTIME MACHINERY, though, emits the same courtesy notice for its OWN internal
@@ -708,19 +723,23 @@ still prints, but it can never become an error. User source constructs never bin
 so --strict still refuses the ones the user actually wrote.")
 
 (defun current-portability-warning-mode (dialect)
-  "The effective portability-warning mode (:WARN or :ERROR), consulted by every
-portability-warning emitter. When *PORTABILITY-ADVISORY-ONLY* is true the answer is
-always :WARN (see that variable). Otherwise the AutoLISP variable
-*AUTOLISP-PORTABILITY-WARNING-MODE*, when bound to a mode name, OVERRIDES the dialect's
-own PORTABILITY-WARNING-MODE slot; otherwise DIALECT's slot decides (strict defaults to
-:ERROR, every other dialect to :WARN). Returns NIL when DIALECT is NIL and no override
-is set, so the callers' outer `(or ... :warn)' still defaults to :WARN."
-  (if *portability-advisory-only*
-      :warn
-      (or (%portability-warning-mode-override)
-          (and dialect
-               (ignore-errors
-                (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode dialect))))))
+  "The effective portability-warning mode (:WARN, :ERROR or :DISABLE), consulted by
+every portability-warning emitter (through %EMIT-PORTABILITY-DIAGNOSTIC). The AutoLISP
+variable *AUTOLISP-PORTABILITY-WARNING-MODE*, when it overrides (see
+%PORTABILITY-WARNING-MODE-OVERRIDE: a mode name, or a bound NIL meaning :DISABLE),
+wins over the dialect's own PORTABILITY-WARNING-MODE slot; otherwise DIALECT's slot
+decides (strict defaults to :ERROR, every other dialect to :WARN). When
+*PORTABILITY-ADVISORY-ONLY* is true an :ERROR result is capped to :WARN (see that
+variable); :DISABLE and :WARN pass through. Returns NIL when DIALECT is NIL and no
+override is set, so the callers' outer `(or ... :warn)' still defaults to :WARN."
+  (let ((mode (or (%portability-warning-mode-override)
+                  (and dialect
+                       (ignore-errors
+                        (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         dialect))))))
+    (if (and *portability-advisory-only* (eq mode :error))
+        :warn
+        mode)))
 
 (defun current-evaluation-dialect (&optional (context (current-evaluation-context)))
   "Return the active dialect. Precedence: the runtime *AUTOLISP-DIALECT*
@@ -3397,17 +3416,24 @@ effect is preserved exactly; a true return suppresses the print.
 
 ESCALATE NIL is for a courtesy advisory on behaviour COMMON to every product that must
 never become an error whatever the mode -- e.g. [errno-setvar], whose write both vendors
-accept and which --strict must keep doing. Returns NIL."
+accept and which --strict must keep doing.
+
+A :DISABLE mode does nothing at all -- neither signal nor print. That is the single
+off-switch for every portability diagnostic (it replaces the retired
+*AUTOLISP-WARN-OUT-OF-DIALECT* nil); the user reaches it with
+(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable) or the --portability-warning-mode
+disable option. Returns NIL."
   (when message
     (let ((mode (or mode
                     (and dialect (ignore-errors (current-portability-warning-mode dialect)))
                     :warn)))
-      (when (and escalate (eq mode :error))
-        ;; "~A" and not MESSAGE as the control: a path or token could carry a
-        ;; tilde and would then be reprocessed as FORMAT directives.
-        (signal-autolisp-runtime-error :non-portable-construct "~A" message))
-      (unless (and seen-p-fn (funcall seen-p-fn))
-        (format *error-output* "~&~A~%" message))))
+      (unless (eq mode :disable)
+        (when (and escalate (eq mode :error))
+          ;; "~A" and not MESSAGE as the control: a path or token could carry a
+          ;; tilde and would then be reprocessed as FORMAT directives.
+          (signal-autolisp-runtime-error :non-portable-construct "~A" message))
+        (unless (and seen-p-fn (funcall seen-p-fn))
+          (format *error-output* "~&~A~%" message)))))
   nil)
 
 (defun emit-lambda-list-extension-warning (spelling who &optional occurrence
@@ -3711,10 +3737,9 @@ contract; it does not stop the write."
 (defun emit-error-message-lost-warning (message)
   "Emit `[error-message-lost]' for (error MESSAGE) under a dialect where ERROR
 drops its message (BricsCAD): once per run. Honours the dialect's
-PORTABILITY-WARNING-MODE: `:error' signals instead of printing. Silenced by
-*AUTOLISP-WARN-OUT-OF-DIALECT* = NIL (alfe's portable raise binds it)."
-  (unless (%warn-out-of-dialect-p (ignore-errors (current-evaluation-context)))
-    (return-from emit-error-message-lost-warning nil))
+PORTABILITY-WARNING-MODE: `:error' signals instead of printing, `:disable' is silent.
+alfe's portable raise (alfe-error) binds *AUTOLISP-PORTABILITY-WARNING-MODE* to NIL,
+which is :disable, so its own internal ERROR call earns no notice."
   (let ((dialect (ignore-errors (current-evaluation-dialect))))
     (%emit-portability-diagnostic
      (%portability-diagnostic
@@ -4097,19 +4122,9 @@ dialect notices do. Warnings go to *ERROR-OUTPUT*; the operation proceeds."
 ;;; --- vendor-only operators out of their dialect --------------------------
 ;;; deferred-clautolisp-out-of-dialect-warnings; the register entry
 ;;; "vendor-operator" (portability.lisp) is the specification of this notice.
-
-(defun %warn-out-of-dialect-p (context)
-  "False only when the AutoLISP variable *AUTOLISP-WARN-OUT-OF-DIALECT* is
-BOUND to NIL -- (setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil). Unbound means the
-default, on: an AutoLISP variable nobody set reads as NIL, so an unset one
-cannot be what silences. Re-read at each decision, like
-*AUTOLISP-FILE-ENCODING*, so setting it takes effect at once."
-  (let ((symbol (ignore-errors (find-autolisp-symbol "*AUTOLISP-WARN-OUT-OF-DIALECT*"))))
-    (if (null symbol)
-        t
-        (multiple-value-bind (value boundp)
-            (ignore-errors (lookup-variable symbol context))
-          (or (not boundp) value)))))
+;;; Silencing is no longer a gate here: it is the central :disable mode of
+;;; *AUTOLISP-PORTABILITY-WARNING-MODE*, applied by %EMIT-PORTABILITY-DIAGNOSTIC
+;;; (section-7 slice 3b; the old *AUTOLISP-WARN-OUT-OF-DIALECT* is retired).
 
 (defun %vendor-operator-silent-p (owner dialect &optional name)
   "True when a call to an operator OWNER alone provides is silent under
@@ -4150,26 +4165,24 @@ seen (always emit)."
 OWNER (:AUTOCAD / :BRICSCAD) provides, when the active dialect is not the
 owner's. Once per operator per session on *ERROR-OUTPUT*; the call proceeds.
 Under PORTABILITY-WARNING-MODE :error it signals :non-portable-construct
-instead, at every call. Silenced by *AUTOLISP-WARN-OUT-OF-DIALECT* = NIL."
+instead, at every call; :disable is silent."
   (let ((dialect (ignore-errors (current-evaluation-dialect))))
     (unless (%vendor-operator-silent-p owner dialect (autolisp-subr-name subr))
-      (let ((context (ignore-errors (current-evaluation-context))))
-        (when (%warn-out-of-dialect-p context)
-          (let ((name (autolisp-subr-name subr)))
-            (%emit-portability-diagnostic
-             (%portability-diagnostic
-              "vendor-operator" (%portability-warning-location nil)
-              name
-              (ecase owner (:autocad "AutoCAD") (:bricscad "BricsCAD"))
-              (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
-             :dialect dialect
-             :seen-p-fn (lambda () (%vendor-operator-warning-seen-p name)))))))))
+      (let ((name (autolisp-subr-name subr)))
+        (%emit-portability-diagnostic
+         (%portability-diagnostic
+          "vendor-operator" (%portability-warning-location nil)
+          name
+          (ecase owner (:autocad "AutoCAD") (:bricscad "BricsCAD"))
+          (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
+         :dialect dialect
+         :seen-p-fn (lambda () (%vendor-operator-warning-seen-p name)))))))
 
 (defun emit-version-operator-warning (subr gates)
   "The `[version-operator]' notice for a call of SUBR when the active
 dialect's product version lacks it (GATES from operator-versions.lisp).
-Once per operator per session; :error mode signals :non-portable-construct.
-Silenced by *AUTOLISP-WARN-OUT-OF-DIALECT* = NIL."
+Once per operator per session; :error mode signals :non-portable-construct,
+:disable is silent."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
          (product (and dialect (ignore-errors
                                 (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
@@ -4177,27 +4190,25 @@ Silenced by *AUTOLISP-WARN-OUT-OF-DIALECT* = NIL."
                                 (clautolisp.autolisp-reader:autolisp-dialect-version dialect))))
          (gate (%version-gate-violation gates product version)))
     (when gate
-      (let ((context (ignore-errors (current-evaluation-context))))
-        (when (%warn-out-of-dialect-p context)
-          (destructuring-bind (gate-product since until) gate
-            (let* ((name (autolisp-subr-name subr))
-                   (vendor (ecase gate-product (:autocad "AutoCAD") (:bricscad "BricsCAD")))
-                   (when-text (if (and since (< version since))
-                                  (format nil "added in ~A ~A~D" vendor
-                                          (if (eq gate-product :bricscad) "V" "") since)
-                                  (format nil "removed in ~A ~A~D" vendor
-                                          (if (eq gate-product :bricscad) "V" "") until)))
-                   (message (%portability-diagnostic
-                             "version-operator"
-                             (%portability-warning-location nil)
-                             name
-                             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
-                             when-text)))
-              (%emit-portability-diagnostic
-               message :dialect dialect
-               :seen-p-fn (lambda ()
-                            (%vendor-operator-warning-seen-p
-                             (concatenate 'string "v:" name)))))))))))
+      (destructuring-bind (gate-product since until) gate
+        (let* ((name (autolisp-subr-name subr))
+               (vendor (ecase gate-product (:autocad "AutoCAD") (:bricscad "BricsCAD")))
+               (when-text (if (and since (< version since))
+                              (format nil "added in ~A ~A~D" vendor
+                                      (if (eq gate-product :bricscad) "V" "") since)
+                              (format nil "removed in ~A ~A~D" vendor
+                                      (if (eq gate-product :bricscad) "V" "") until)))
+               (message (%portability-diagnostic
+                         "version-operator"
+                         (%portability-warning-location nil)
+                         name
+                         (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
+                         when-text)))
+          (%emit-portability-diagnostic
+           message :dialect dialect
+           :seen-p-fn (lambda ()
+                        (%vendor-operator-warning-seen-p
+                         (concatenate 'string "v:" name)))))))))
 
 ;;; --- feet / inch / fraction distance input (DISTOF, GETDIST) -------------
 ;;; system-variables.issue: DISTOF ignored its MODE and GETDIST read only
@@ -5212,16 +5223,15 @@ here: they keep AUTOLISP-FORMAT-REAL's full precision."
   "The `[real-format]' notice: printing VALUE, which AutoCAD and BricsCAD
 spell differently (0.333333 / 0.333333333333333, 1.0e+06 / 1000000.0 ...).
 Once per session; silent under lax; :error mode signals
-:non-portable-construct; *AUTOLISP-WARN-OUT-OF-DIALECT* = NIL silences it."
+:non-portable-construct; :disable mode silences it."
   (let ((autocad (autolisp-format-real-as value :autocad))
         (bricscad (autolisp-format-real-as value :bricscad)))
     (unless (string= autocad bricscad)
       (let* ((dialect (ignore-errors (current-evaluation-dialect)))
              (name (and dialect (ignore-errors
                                  (clautolisp.autolisp-reader:autolisp-dialect-template-name
-                                  (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
-             (context (ignore-errors (current-evaluation-context))))
-        (when (and dialect (not (eq name :lax)) (%warn-out-of-dialect-p context))
+                                  (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))))
+        (when (and dialect (not (eq name :lax)))
           (%emit-portability-diagnostic
            (%portability-diagnostic
             "real-format" (%portability-warning-location nil)

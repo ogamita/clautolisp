@@ -183,7 +183,8 @@ only BricsCAD provides, per the spec's Availability sections (compiled into
 ~autolisp-runtime/source/operator-availability.lisp~), warns once per
 session at its first call under any dialect but its owner's product and
 ~lax~, strict and clautolisp included (autolisp-spec ch.25, case 1).
-~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~ silences it;
+~(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)~ -- or a bound nil, the
+replacement for the retired ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ -- silences it;
 ~portability-warning-mode :error~ makes it an error. clautolisp's own
 extensions have their own notices (the dialect-warnings annex).
 

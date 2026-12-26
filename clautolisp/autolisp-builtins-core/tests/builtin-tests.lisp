@@ -9575,11 +9575,13 @@ OPEN diagnostic lines and the file's first octets (up to 6)."
     (is (search "is unmeasured there" (diag "bricscad-v25" nil "\"w,ccs=ISO-8859-1\"")))
     (is (string= "" (diag "bricscad-v25" nil "\"w,ccs=UTF-16LE\"")))
     (is (search "[enc-extension-used]" (diag "strict" nil "\"w\" \"utf8\"")))
-    ;; Silenced by *AUTOLISP-WARN-OUT-OF-DIALECT* = nil -- a global the
-    ;; symbol table keeps, so put it back for the tests that follow.
+    ;; Silenced by the :disable portability-warning mode (section-7 slice 3b
+    ;; retired *AUTOLISP-WARN-OUT-OF-DIALECT*; a bound nil value is disable too)
+    ;; -- a global the symbol table keeps, so put it back for the tests that
+    ;; follow.
     (unwind-protect
          (is (string= "" (diag "autocad-2022" 0 "\"w\" \"utf8\""
-                               "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)")))
+                               "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)")))
       (reset-autolisp-symbol-table))))
 
 ;;; --- vlax-boolean-properties-return-t (triage round 3, point 1) ---------

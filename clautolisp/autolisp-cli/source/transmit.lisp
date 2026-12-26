@@ -486,7 +486,17 @@ Side effects:
   (dolist (binding bindings)
     (let ((name (first binding))
           (value (second binding)))
-      (set-variable (intern-autolisp-symbol name) value context)
+      ;; *AUTOLISP-PORTABILITY-WARNING-MODE* must stay UNBOUND when the
+      ;; option/env was not given: section-7 slice 3b makes a BOUND nil mean
+      ;; :disable (the single off-switch replacing *AUTOLISP-WARN-OUT-OF-DIALECT*),
+      ;; so binding it to nil here would silence every portability diagnostic
+      ;; on a plain launch. The override consults boundp; leaving it unset lets
+      ;; the dialect's own default stand (strict => error, else warn). An
+      ;; explicit --portability-warning-mode disable transmits the string
+      ;; "disable", not nil, and is set normally.
+      (unless (and (string= name "*AUTOLISP-PORTABILITY-WARNING-MODE*")
+                   (null value))
+        (set-variable (intern-autolisp-symbol name) value context))
       (when (string= name "*AUTOLISP-FILE-ENCODING*")
         (apply-launch-codepage-to-sysvars
          context (%autolisp-string->plain value)))))

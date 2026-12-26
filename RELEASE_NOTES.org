@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *disable portability-warning mode replaces =*AUTOLISP-WARN-OUT-OF-DIALECT*=* (2.5.327).
+  The portability-warning mode gains a third value, =disable=, that turns every
+  portability diagnostic off. =(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)=
+  -- or a bound =nil= value, which means =disable= too -- is the single off-switch,
+  replacing the retired =*AUTOLISP-WARN-OUT-OF-DIALECT*=; =--portability-warning-mode
+  disable= and =$AUTOLISP_PORTABILITY_WARNING_MODE=disable= are its CLI and
+  environment spellings. See /Turning them into errors/ in the user manual.
+
 - *--portability-warning-mode CLI option and environment variable* (2.5.325). The
   portability-warning mode (warn / error) is now settable from the command line
   (=--portability-warning-mode warn|error=) and the environment

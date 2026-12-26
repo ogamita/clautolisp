@@ -72,7 +72,9 @@ is treated:
 .B warn
 emits an advisory on standard error and runs the selected behaviour,
 .B error
-signals a non-portable-construct error instead and does not run it.
+signals a non-portable-construct error instead and does not run it,
+.B disable
+turns the portability diagnostics off entirely.
 The default is
 .B warn
 under every dialect except
@@ -82,7 +84,11 @@ which defaults to
 Also set by
 .B $AUTOLISP_PORTABILITY_WARNING_MODE
 or the AutoLISP variable
-.BR *AUTOLISP-PORTABILITY-WARNING-MODE* .
+.BR *AUTOLISP-PORTABILITY-WARNING-MODE* ,
+which also takes
+.B disable
+(or a bound nil value); it replaces the retired
+.BR *AUTOLISP-WARN-OUT-OF-DIALECT* .
 .SS Host (HAL backend)
 .TP
 .BR \-\-host " " \fIBACKEND\fR

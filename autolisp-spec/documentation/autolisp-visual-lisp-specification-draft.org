@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.81
+#+VERSION: 0.14.82
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.81*.
+The current document version is *0.14.82*.
 
 Any modification of this document must increment its version number.
 
@@ -8003,8 +8003,10 @@ above:
   silent.
 
 The warning is printed at each call, through the encoding-diagnostic channel
-(pragma-suppressible; ~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~ silences
-it); ~clal-lint-encoding-extensions~ reports the same forms statically.
+(pragma-suppressible; ~(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)~,
+or a bound nil, silences it -- the replacement for the retired
+~*AUTOLISP-WARN-OUT-OF-DIALECT*~); ~clal-lint-encoding-extensions~ reports the
+same forms statically.
 
 *AutoCAD dialects: the encoding AutoCAD uses* (clautolisp 2.2.222,
 =autocad-open-encoding-lispsys-divergence=; clautolisp implementation
