@@ -56,8 +56,14 @@ backing anonymous block holds the grid LINEs and a TEXT per non-empty cell.
 
 - *TABLE depth*: TABLESTYLE cell formatting (fonts, alignment, colours, borders),
   merged cells, the structured AcDbTable cell encoding (the group-300 codec is a
-  clautolisp-private stand-in), the interactive TABLEEDIT / -TABLEDIT command and
-  the vla table-cell API, and canvas grid rendering.
+  clautolisp-private stand-in), and canvas grid rendering. The cell-edit command
+  TABLEDIT / -TABLEDIT is DONE (clautolisp 2.5.314): =%cmd-tabledit=
+  (command-table.lisp) selects the ACAD_TABLE at a point (pick / cador-last-pick)
+  and sets a 0-based cell's text via the existing =%table-set-cell=, regenerating
+  the block; headless positional form =TABLEDIT <point> <row> <col> <text>=, no
+  in-place MTEXT editor. Test command-tabledit-edits-a-cell-of-the-picked-table.
+  STILL REMAINING here: the vla table-cell API (GetText / SetText / Rows / Columns on
+  the AcDbTable object -- needs a vlax COM table object, none exists yet).
 - *FIELD / FIELDEVAL* (untouched): field codes embedded in MTEXT/TEXT that
   evaluate to a live value (object property, formula, date, sheet-set datum), the
   field update model, and the FIELDEVAL sysvar. A whole subsystem; it is the

@@ -185,3 +185,37 @@ dialog; clautolisp is headless and takes this positional prompt sequence."
   tokens)
 
 (define-cador-command '("TABLE" "-TABLE") '%cmd-table)
+
+(defun %table-entity-at (host point)
+  "The ACAD_TABLE entity selected by POINT -- the entity %pick-entity hits there,
+else the current pick (cador-last-pick) -- or NIL when neither is an ACAD_TABLE."
+  (let ((e (and point (or (%pick-entity host point) (cador-last-pick host)))))
+    (when e
+      (let ((ty (cdr (assoc 0 (entity-handle-data e) :test #'eql))))
+        (and (stringp ty) (string-equal ty "ACAD_TABLE") e)))))
+
+(defun %cmd-tabledit (host tokens)
+  "TABLEDIT / -TABLEDIT <point> <row> <col> <text>: set the 0-based (ROW COL) cell of the
+ACAD_TABLE at <point> to TEXT and regenerate its backing block (the backing grid + cell
+TEXT are rebuilt). The vendors' TABLEDIT opens an in-place cell editor on the picked cell;
+clautolisp is headless, so the cell address and new text are given positionally and <point>
+only selects the table (the canvas click sets the current pick; a headless caller relies on
+that pick / cador-last-pick). A point that selects no table, or an out-of-range cell, is a
+no-op. Returns the unconsumed tokens."
+  (let ((p (%command-token-point (first tokens))))
+    (when p
+      (pop tokens)
+      (let ((entity (%table-entity-at host p))
+            (row (%command-token-number (first tokens))))
+        (when (and entity row)
+          (pop tokens)
+          (let ((col (%command-token-number (first tokens))))
+            (when col
+              (pop tokens)
+              (let ((text (first tokens)))
+                (when (stringp text)
+                  (pop tokens)
+                  (%table-set-cell host entity (truncate row) (truncate col) text)))))))))
+  tokens)
+
+(define-cador-command '("TABLEDIT" "-TABLEDIT") '%cmd-tabledit)

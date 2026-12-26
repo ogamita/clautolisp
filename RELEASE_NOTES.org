@@ -299,6 +299,12 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *TABLEDIT edits a table cell* (2.5.314). The =TABLEDIT= command (and the dash alias
+  =-TABLEDIT=) now edits an ACAD_TABLE cell headlessly: =TABLEDIT <point> <row> <col> <text>=
+  selects the table at =<point>=, sets its 0-based cell text and regenerates the backing grid
+  + cell text. No in-place MTEXT editor or cell formatting yet (text content only). See the
+  autolisp-spec TABLEDIT clautolisp note and the clautolisp user manual Tables section. Part
+  of the cadgui release-3.0 epic (deferred-acad-table-and-field).
 - *Xref overlay-vs-attach nesting* (2.5.313). When an attached drawing itself references
   other xrefs, a nested ATTACH now rides in but a nested OVERLAY is dropped -- its insert is
   skipped and its dependent block is not carried -- matching the vendors (attachments nest,

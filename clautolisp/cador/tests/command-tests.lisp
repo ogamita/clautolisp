@@ -5336,6 +5336,34 @@ to the ellipse equals R (dense sampling)."
                            (clautolisp.cador::cador-active-drawing mock) blk)
                           :key (lambda (e) (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e)))) :test #'string-equal))))))))
 
+(test command-tabledit-edits-a-cell-of-the-picked-table
+  ;; -TABLEDIT <point> <row> <col> <text> selects the ACAD_TABLE at <point> and sets the
+  ;; 0-based cell, regenerating the block.  A 2x2 table at (0,0) cw40 rh10 spans
+  ;; X [0,80] Y [0,-20]; (40,-10) is its centre, on the inner grid lines.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._table" "2" "2" "40" "10" "0" "0"))
+    (let ((tbl (%find-table-entity mock)))
+      (is (not (null tbl)))
+      (when tbl
+        ;; the canvas click selects the table (pixel pick tolerance); headless we set
+        ;; the current pick directly, which the command falls back to
+        (setf (clautolisp.cador::cador-last-pick mock) tbl)
+        (clautolisp.autolisp-host:host-command mock '("._-tabledit" "40,-10" "1" "0" "Total"))
+        (is (cl:equal "Total" (clautolisp.cador::%table-get-cell tbl 1 0)))
+        (let* ((data (clautolisp.drawing:entity-handle-data tbl))
+               (blk (clautolisp.cador::%table-blockname data)))
+          (is (= 1 (count "TEXT"
+                          (clautolisp.drawing:block-entities
+                           (clautolisp.cador::cador-active-drawing mock) blk)
+                          :key (lambda (e) (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e))))
+                          :test #'string-equal))))
+        ;; TABLEDIT (no dash) is the same command
+        (clautolisp.autolisp-host:host-command mock '("._tabledit" "40,-10" "0" "1" "Hdr"))
+        (is (cl:equal "Hdr" (clautolisp.cador::%table-get-cell tbl 0 1)))
+        ;; an out-of-range cell is a no-op (leaves the table unchanged)
+        (clautolisp.autolisp-host:host-command mock '("._-tabledit" "40,-10" "9" "9" "X"))
+        (is (cl:equal "Total" (clautolisp.cador::%table-get-cell tbl 1 0)))))))
+
 (test command-table-round-trips-through-dxf
   ;; The ACAD_TABLE entity and its cell data survive a DXF write/read.
   (let ((mock (make-cador)))

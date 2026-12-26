@@ -2255,9 +2255,13 @@ row height default to 40 and 10, the insertion point (the table's top-left
 corner) to ~0,0~; the optional ~Data~ keyword fills the cells row-major from the
 tokens that follow. As AutoCAD does, the table is a block reference: the grid
 lines and cell text live in a backing block, so the table round-trips through DXF
-and draws through the normal block path. Deferred: cell formatting (fonts,
-alignment, colours, borders) from the table style, merged cells, interactive cell
-editing, FIELD content inside cells, and the graphical Insert Table dialog.
+and draws through the normal block path. ~TABLEDIT~ (and the dash alias
+~-TABLEDIT~) edits a cell's text headlessly: ~TABLEDIT <point> <row> <col> <text>~
+selects the table at ~<point>~ (the canvas click sets the current pick), sets its
+0-based ~(row col)~ cell to the given text and regenerates the grid and cell text.
+Deferred: cell formatting (fonts, alignment, colours, borders) from the table style,
+merged cells, the in-place MTEXT cell editor and the vla table-cell API, FIELD
+content inside cells, and the graphical Insert Table dialog.
 
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
