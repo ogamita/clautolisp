@@ -31,3 +31,21 @@ Register descriptors + dependent style/object records, honour the
 VIEWPORT ENTMOD restriction, add tests.
 
 Reference: AutoCAD DXF reference, ACAD_TABLE/VIEWPORT/SHAPE/LIGHT/SUN.
+
+Progress
+--------
+
+- SHAPE (AcDbShape: required 10 insertion, 40 size, 2 name) registered
+  in the entity-family registry (clautolisp 2.5.308); ENTMAKE/ENTMAKEX
+  now validate it and stamp its subclass markers. Test
+  ~validate-shape-family~ (drawing suite).
+- VIEWPORT ENTMOD restriction honoured (2.5.308): ~entmod~ on a VIEWPORT
+  is a no-op returning nil in every dialect (~%entmod-target-viewport-p~
+  in cador entity-api.lisp). Test ~dd-viewport-entmod-is-a-noop~
+  (autolisp-builtins-core suite). Spec ENTMOD clautolisp note updated.
+- ACAD_TABLE / TABLE + TABLESTYLE: registered earlier (2.5.211).
+- VIEWPORT descriptor: already registered (required 10 40 41).
+
+Still open: LIGHT / SUN / GEOPOSITIONMARKER / SECTIONOBJECT / CAMERA,
+and the ATTDEF/ATTRIB advanced codes (71/72/74 MTEXT-attribute
+alignment, 340/70 multiline-attribute).

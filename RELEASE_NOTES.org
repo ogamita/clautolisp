@@ -299,6 +299,11 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *SHAPE entity family + VIEWPORT entmod restriction* (2.5.308). ENTMAKE/ENTMAKEX now
+  validate SHAPE (AcDbShape) with its required group codes (10 insertion, 40 size, 2
+  name) and stamp its subclass markers. =(entmod ...)= on a VIEWPORT entity is now a
+  no-op returning nil in every dialect, matching Autodesk's documented restriction (see
+  the autolisp-spec ENTMOD note).
 - *OSNAP returns a snap point* (2.5.305 - 2.5.307). The =(osnap pt mode)= function is no
   longer a nil stub: for the discrete snap modes (=end=, =mid=, =cen=, =nod=, =qua=,
   =ins=, comma/space-separated) it returns the matching object-snap point nearest =pt=

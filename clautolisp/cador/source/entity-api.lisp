@@ -1742,6 +1742,16 @@ name group is absent or empty -- a row has no identity without it."
 ;;; (autocad, clautolisp, strict) no-op; deviant/lenient (bricscad, lax)
 ;;; apply; strict and bricscad warn.
 
+(defun %entmod-target-viewport-p (host handle)
+  "True iff HANDLE names a live VIEWPORT entity. Autodesk documents that
+viewport entities cannot be modified with entmod (autolisp-spec ENTMOD
+Notes); clautolisp models the restriction as a no-op returning nil in every
+dialect (the restriction is longstanding and both products enforce it, so it
+is treated as common, not a divergence)."
+  (let* ((entity (safe-find-entity (cador-active-drawing host) handle))
+         (type   (and entity (%data-type-string (entity-handle-data entity)))))
+    (and type (string-equal type "VIEWPORT"))))
+
 (defun %entmod-target-nongraphical-p (host handle)
   "True iff HANDLE names a live NON-GRAPHICAL object (XRECORD /
 DICTIONARY — graphical-p nil in the entity-family registry). The D3
@@ -1887,6 +1897,11 @@ RECORD."
         ;; dictionary and left it unchanged (sunset campaign B9, 2026-11-16).
         (when (eq action :normative)
           (return-from host-entmod data))))       ; no-op
+    ;; Autodesk documents that a VIEWPORT entity cannot be modified with
+    ;; entmod (autolisp-spec ENTMOD Notes). clautolisp models it as a no-op
+    ;; returning nil, in every dialect.
+    (when (%entmod-target-viewport-p host handle)
+      (return-from host-entmod nil))
     ;; A symbol-table record (an ename from TBLOBJNAME): its own groups
     ;; change, as AutoCAD 2022 does -- (entmod (subst '(70 . 4) ...)) locks
     ;; the layer (layer-record-entmod-and-layer-lock). It returned nil.

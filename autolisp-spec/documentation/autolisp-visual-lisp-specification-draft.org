@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.75
+#+VERSION: 0.14.76
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.75*.
+The current document version is *0.14.76*.
 
 Any modification of this document must increment its version number.
 
@@ -67049,7 +67049,18 @@ Per dialect (chapter 25, resolved divergence):
   deviant dialect).
 - ~--lax~ — applies the change, silently.
 
-~entmod~ on a graphical entity is unaffected under every dialect.
+~entmod~ on a graphical entity is unaffected under every dialect, with the
+one documented exception below.
+
+**** Viewport entities
+
+Autodesk documents that a ~VIEWPORT~ entity cannot be modified with
+~entmod~ (Notes, above). clautolisp models this restriction as a *no-op
+returning ~nil~* in every dialect (the restriction is longstanding and
+both products enforce it, so it is treated as common, not a divergence):
+the viewport's groups are left unchanged and ~ERRNO~ is set as for any
+list naming a target ~entmod~ will not modify. All other graphical
+entities are modified normally.
 
 #+LATEX: \newpage
 

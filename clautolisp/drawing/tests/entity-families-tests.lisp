@@ -11,7 +11,7 @@
   (dolist (name '("LINE" "POINT" "CIRCLE" "ARC" "ELLIPSE" "LWPOLYLINE"
                   "POLYLINE" "VERTEX" "SEQEND" "SPLINE" "TEXT" "MTEXT"
                   "ATTDEF" "ATTRIB" "INSERT" "3DFACE" "SOLID" "TRACE"
-                  "RAY" "XLINE" "XRECORD"))
+                  "SHAPE" "VIEWPORT" "RAY" "XLINE" "XRECORD"))
     (is (not (null (find-entity-family name)))
         "family ~A should be registered" name))
   ;; Case-insensitive lookup.
@@ -44,6 +44,24 @@
   (is (not (null (validate-entity-dxf
                   '((0 . "ARC") (10 0.0d0 0.0d0 0.0d0) (40 . 1.0d0)
                     (50 . 0.0d0) (51 . 1.5d0)))))))
+
+(test validate-shape-family
+  ;; SHAPE (AcDbShape): a graphical entity requiring 10 insertion, 40 size,
+  ;; 2 name. A complete create validates and is stamped with its subclass
+  ;; markers; one missing the name is refused.
+  (let ((family (find-entity-family "SHAPE")))
+    (is (not (null family)))
+    (is (entity-family-graphical-p family))
+    (is (equal '(10 40 2) (entity-family-required family))))
+  (is (null (validate-entity-dxf '((0 . "SHAPE") (10 0.0d0 0.0d0 0.0d0) (40 . 1.0d0)))))
+  (multiple-value-bind (data reason)
+      (validate-entity-dxf '((0 . "SHAPE") (10 0.0d0 0.0d0 0.0d0) (40 . 1.0d0) (2 . "CIRC1")))
+    (is (null reason))
+    (is (equal "0" (cdr (assoc 8 data))))
+    (let ((markers (loop for (code . val) in data
+                         when (and (numberp code) (= code 100)) collect val)))
+      (is (member "AcDbEntity" markers :test #'string=))
+      (is (member "AcDbShape" markers :test #'string=)))))
 
 (test validate-defaults-layer-and-stamps-subclasses
   (multiple-value-bind (data reason)

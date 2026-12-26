@@ -225,6 +225,12 @@ A type here without a family is accepted unchanged, as before.")
   (register-entity-family "TRACE"
     :required '(10 11 12 13)
     :subclasses '("AcDbTrace"))
+  ;; --- Shape (a compiled-SHX shape reference) ---
+  (register-entity-family "SHAPE"
+    ;; 10 insertion point, 40 size, 2 shape name. 50 rotation, 41 relative
+    ;; X scale, 51 oblique angle and 39 thickness are accepted but optional.
+    :required '(10 40 2)
+    :subclasses '("AcDbShape"))
   ;; --- Paper-space floating viewport (MVIEW) ---
   (register-entity-family "VIEWPORT"
     ;; 10 center in paper space, 40 width, 41 height, 68 status, 69 viewport id.

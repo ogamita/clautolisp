@@ -243,6 +243,22 @@ data, as a successful ENTMOD does."
       (is (and (numberp r) (= r 2.0)) "CIRCLE entmod should apply under ~S (got ~S)" d r)
       (is (string= "" w) "no warning expected for a graphical entmod under ~S; got: ~S" d w))))
 
+(test dd-viewport-entmod-is-a-noop
+  ;; Autodesk documents that a VIEWPORT entity cannot be modified with entmod
+  ;; (autolisp-spec ENTMOD Notes). clautolisp models it as a no-op returning
+  ;; nil in every dialect; the viewport's groups are left unchanged.
+  (dolist (d '(:autocad-2026 :strict :bricscad-v26 :clautolisp :lax))
+    (multiple-value-bind (r w)
+        (%d1-run "
+  (setq e (entmakex (list (cons 0 \"VIEWPORT\") (cons 10 (list 5.0 5.0 0.0)) (cons 40 4.0) (cons 41 3.0))))
+  (setq ret (entmod (list (cons -1 e) (cons 0 \"VIEWPORT\") (cons 10 (list 5.0 5.0 0.0)) (cons 40 9.0) (cons 41 3.0))))
+  (list ret (cdr (assoc 40 (entget e))))" d)
+      (declare (ignore w))
+      (is (and (consp r) (null (first r)))
+          "VIEWPORT entmod should return nil under ~S (got ~S)" d r)
+      (is (and (consp r) (numberp (second r)) (= (second r) 4.0))
+          "VIEWPORT 40 width should be unchanged under ~S (got ~S)" d r))))
+
 ;;; --- XData round-trip with the full group-code set ---------------
 
 (test dd-xdata-full-codeset-round-trips-through-entmod
