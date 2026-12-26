@@ -119,6 +119,7 @@ ON the object -- what a driven command supplies -- is within this.")
          (or (%chain->segments (mapcar #'%xy (%curve-points host entity)))
              (%box-outline host entity)))
         (:acad_table (or (funcall '%table-segments host data) (%box-outline host entity)))
+        (:tolerance (or (funcall '%tolerance-outline host data) (%box-outline host entity)))
         (:multileader (or (funcall '%multileader-outline host data) (%box-outline host entity)))
         (t (%box-outline host entity))))))
 

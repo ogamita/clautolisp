@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.200 / alfe 2.6.200 /
-read-autolisp 2.6.200). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.201 / alfe 2.6.201 /
+read-autolisp 2.6.201). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1496,6 +1496,11 @@ what AutoCAD 2022 and BricsCAD V27 and V25 do. =GetBoundingBox= counts them as b
 its insertion point under the AutoCAD dialects and none under the BricsCAD dialects. A saved drawing now has the extents of the
 model and of the current layout in its header; an opened one that was not changed keeps those of its file, and they also count where
 a solid is, whose size clautolisp does not know.
+*2.6.201*: *What tolerances show.* A =TOLERANCE= had no picture: =GetBoundingBox= gave its point only, it could not be picked on its
+frames, and =-PLOT= and =ZOOM Extents= passed over it. It now has its frames, texts and the signs of the font =gdt.shx=, with the
+sizes that AutoCAD 2022 and BricsCAD V27 and V25 give them: rows twice as high as the letters, one frame for two rows that begin
+with the same sign. A DXF file of release 12 has them as a block under the BricsCAD dialects; under the AutoCAD dialects they are
+left out, as AutoCAD does. =EXPLODE= leaves a tolerance as it is, as on all of them.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

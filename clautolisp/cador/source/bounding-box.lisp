@@ -316,7 +316,8 @@ miter 13."
       (:mline (%mline-points entity))
       ;; they have no end
       ((:ray :xline) '())
-      ((:leader :tolerance) (%all-group-points entity '(10)))
+      (:leader (%all-group-points entity '(10)))
+      (:tolerance (funcall '%tolerance-points host data))
       (:region (funcall '%region-box-points entity))
       (:multileader (funcall '%multileader-points host data))
       (:acad_table (funcall '%table-points host data))

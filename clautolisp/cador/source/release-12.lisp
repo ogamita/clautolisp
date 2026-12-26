@@ -149,6 +149,8 @@
                   ;; the triangles of a solid one
                   (%become-parts host entity "*U" (let ((*hatch-chords* 64)) (%hatch-parts data)))
                   (%become-parts host entity "*X" (%hatch-parts data))))
+      ;; AutoCAD leaves it out
+      (:tolerance (when (%bricscad-p) (%become-parts host entity "*X" (funcall '%tolerance-parts host data))))
       (:region (%become-parts host entity "*U" (%region-parts host data)))
       (:multileader (%become-parts host entity "*U" (%multileader-parts host data)))
       ;; their block has what they show
