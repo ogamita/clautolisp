@@ -13,6 +13,16 @@
   (message "" :type string)
   (span nil :type (or null source-span)))
 
+(defmethod print-object ((diagnostic diagnostic) stream)
+  "With PRINC, as in the message of an error: the text and the place. With PRIN1 the structure."
+  (if *print-escape*
+      (call-next-method)
+      (let ((span (diagnostic-span diagnostic)))
+        (write-string (string-right-trim "." (diagnostic-message diagnostic)) stream)
+        (when span
+          (format stream ", at line ~D, column ~D~@[ of ~A~]"
+                  (source-span-start-line span) (source-span-start-column span) (source-span-source-name span))))))
+
 (defstruct (reader-options
             (:constructor make-reader-options
                 (&key

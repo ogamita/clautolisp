@@ -2051,8 +2051,8 @@ whose reader is the one that counts."
     (simple-error (condition)
       (let ((first (first (simple-condition-format-arguments condition))))
         (if (and (typep first 'clautolisp.autolisp-reader:diagnostic)
-                 (eq :unexpected-eof
-                     (clautolisp.autolisp-reader:diagnostic-code first)))
+                 (member (clautolisp.autolisp-reader:diagnostic-code first)
+                         '(:unexpected-eof :unterminated-string)))
             (error condition)
             t)))))
 

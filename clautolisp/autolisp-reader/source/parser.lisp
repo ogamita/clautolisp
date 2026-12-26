@@ -42,8 +42,16 @@
    :lexeme (token-lexeme token)
    :span (token-span token)))
 
+(define-condition syntax-error (simple-error)
+  ((objects-before :initform '() :accessor syntax-error-objects-before))
+  (:documentation "A text that is no expression. Its first format argument is the DIAGNOSTIC. OBJECTS-BEFORE: the top-level forms
+that were read before it, which AutoCAD has evaluated by then."))
+
+(defvar *first-form-only* nil
+  "True for READ, which takes the first expression of a string and does not look at what follows it.")
+
 (defun parser-error (token code message)
-  (error 'simple-error
+  (error 'syntax-error
          :format-control "~A"
          :format-arguments
          (list (make-diagnostic
@@ -83,6 +91,7 @@ block-comment lexeme per BLOCK-COMMENT-LEXEME-P."
   ;; autolisp-runtime/source/api.lisp (see *preceding-docs* and the
   ;; defun / setq handlers).
   (let ((items tokens)
+        (outermost nil)                 ; the parenthesis of the top-level form being read
         (pending-doc nil))
     (labels ((peek () (first items))
              (advance () (prog1 (first items) (setf items (rest items))))
@@ -134,10 +143,12 @@ block-comment lexeme per BLOCK-COMMENT-LEXEME-P."
                     (parser-error token :unexpected-token
                                   "Unexpected token.")))))
              (parse-list ()
-               (let ((open-token (advance))
-                     (elements '())
-                     (tail nil)
-                     (dotted-p nil))
+               (let* ((open-token (advance))
+                      (outermost-p (null outermost))
+                      (elements '())
+                      (tail nil)
+                      (dotted-p nil))
+                 (when outermost-p (setf outermost open-token))
                  (loop
                    (consume-comments-tracking-doc)
                    (let ((token (peek)))
@@ -148,6 +159,7 @@ block-comment lexeme per BLOCK-COMMENT-LEXEME-P."
                         ;; attach to — drop it.
                         (take-pending-doc)
                         (advance)
+                        (when outermost-p (setf outermost nil))
                         (return
                           (make-cons-object
                            :elements (nreverse elements)
@@ -171,7 +183,9 @@ block-comment lexeme per BLOCK-COMMENT-LEXEME-P."
                         nil)
                        (:eof
                         (parser-error token :unexpected-eof
-                                      "Unexpected end of input inside list."))
+                                      (let ((span (token-span outermost)))
+                                        (format nil "Unexpected end of input inside list (the form that begins at line ~D, column ~D, is not closed)."
+                                                (source-span-start-line span) (source-span-start-column span)))))
                        (otherwise
                         (when dotted-p
                           (parser-error token :dotted-tail-extra
@@ -191,9 +205,10 @@ block-comment lexeme per BLOCK-COMMENT-LEXEME-P."
                  (t nil))))
       (let ((objects '()))
         (consume-comments-tracking-doc)
-        (loop until (eq (token-kind (peek)) :eof)
-              do (push (parse-form) objects)
-                 (consume-comments-tracking-doc))
+        (handler-bind ((syntax-error (lambda (condition) (setf (syntax-error-objects-before condition) (reverse objects)))))
+          (loop until (or (eq (token-kind (peek)) :eof) (and *first-form-only* objects))
+                do (push (parse-form) objects)
+                   (consume-comments-tracking-doc)))
         ;; Trailing block comments at end of file with no following
         ;; form are dropped.
         (take-pending-doc)

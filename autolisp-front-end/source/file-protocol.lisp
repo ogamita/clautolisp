@@ -893,7 +893,7 @@ to ask the line-source for another continuation."
   (let* ((arguments (simple-condition-format-arguments condition))
          (first (and arguments (first arguments))))
     (and (typep first 'diagnostic)
-         (eq :unexpected-eof (diagnostic-code first)))))
+         (member (diagnostic-code first) '(:unexpected-eof :unterminated-string)))))
 
 (defun read-balanced-form-from-lines (line-source
                                       &key (dialect (autolisp-dialect-strict))

@@ -110,6 +110,10 @@
                     (%count-faces host head))
                   data)))
         ((is "SEQEND") (and (cador-open-complex-handle host) data))
+        ;; an attribute is made only behind its INSERT (probe-entmakex-of-complex)
+        ((is "ATTRIB")
+         (let ((insert (and (cador-open-complex-handle host) (cador-find-entity-by-handle host (cador-open-complex-handle host)))))
+           (and insert (eq :insert (entity-handle-kind insert)) data)))
         ((or (null head) (%object-data-p data)) data)
         ;; another entity: AutoCAD goes on waiting for the SEQEND, BricsCAD ends the run
         (t (when (%bricscad-p) (%abandon-polyline host head))

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.85
+#+VERSION: 0.14.86
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -83955,6 +83955,46 @@ alternative : (command "_-boundary"
 *** Source Notes
 - [bpoly (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/bpoly.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+
+#+LATEX: \newpage
+
+** Function Entry: FUNCALL
+*** Name
+`funcall`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(funcall function [argument ...])
+#+end_example
+
+*** Description
+Calls =function= with the arguments, and returns its value: =(funcall f a b)= is =(apply f (list a b))=, which both products
+have. BricsCAD has it without documenting it: use =apply= in a portable program.
+
+*** Return Values
+The value of the function.
+
+*** Side Effects
+Those of the function.
+
+*** Examples
+#+begin_example
+(funcall 'car '(1 2))                          ; 1
+(funcall car '(1 2))                           ; 1
+(funcall '(lambda (x y) (+ x y)) 3 4)          ; 7
+(funcall 'quote 1)                             ; an error: a special form is no function
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type funcall)= is nil.
+- BricsCAD V27: available, not documented.
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured on AutoCAD 2022, BricsCAD V25 and V27 on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 #+LATEX: \newpage
 
