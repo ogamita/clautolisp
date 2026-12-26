@@ -12215,15 +12215,14 @@ defvar so the value survives multiple test-image reloads.")
 
 (defun %set-environment-variable (name value)
   "Give the variable NAME of this process the string VALUE. On Windows SBCL's own function writes UTF-8 as if it were in
-the code page of Windows: a multiplication sign became two characters."
+the code page of Windows: a multiplication sign became two characters; and there an empty variable is none."
   #+(and sbcl win32)
-  (unless (string= value "")
-    (return-from %set-environment-variable
-      (sb-alien:alien-funcall
-       (sb-alien:extern-alien "SetEnvironmentVariableW"
-                              (function sb-alien:int (sb-alien:c-string :external-format :utf-16le)
-                                        (sb-alien:c-string :external-format :utf-16le)))
-       name value)))
+  (sb-alien:alien-funcall
+   (sb-alien:extern-alien "SetEnvironmentVariableW"
+                          (function sb-alien:int (sb-alien:c-string :external-format :utf-16le)
+                                    (sb-alien:c-string :external-format :utf-16le)))
+   name (if (string= value "") nil value))
+  #-(and sbcl win32)
   (setf (uiop:getenv name) value))
 
 (defun builtin-setenv (name value)

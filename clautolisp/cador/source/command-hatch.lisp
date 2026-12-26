@@ -131,13 +131,28 @@ are counted clockwise (probe-hatches-frames-overrides.lsp)."
     (463 . 0.0d0) (63 . 5) (421 . 255) (463 . 1.0d0) (63 . 2) (421 . 16776960) (470 . "LINEAR"))
   "What AutoCAD's -HATCH writes after a solid hatch: a gradient that is not used.")
 
-(defun %hatch-tail-groups (host name scale angle &optional seeds)
-  "From 75 on: style, pattern type, pattern lines, seed points; SEEDS are the internal points of the loops."
-  (let ((solid (%solid-pattern-p name)))
-    (append (list (cons 75 (if (%command-bricscad-p) 0 1)) (cons 76 1))
-            (unless solid
-              (let ((lines (%hatch-pattern-lines host name)))
-                (%hatch-pattern-groups (if (eq lines :unknown) '() lines) scale angle)))
+(defun %user-pattern-p (name) (member (string-left-trim "_" name) '("U" "USER") :test #'string-equal))
+
+(defvar *hatch-style* nil "The style of islands that the running -HATCH was given for itself, or NIL.")
+
+(defun %hatch-style (host)
+  "V27 has the style Normal whatever HPISLANDDETECTION says."
+  (cond (*hatch-style*)
+        ((and (%command-bricscad-p) (<= 27 (or (%current-dialect-version) 27))) 0)
+        (t (%sysvar-value host "HPISLANDDETECTION" (if (%command-bricscad-p) 0 1)))))
+
+(defun %hatch-tail-groups (host name scale angle &optional seeds (style (%hatch-style host)))
+  "From 75 on: STYLE, pattern type, pattern lines, seed points; SEEDS are the internal points of the loops."
+  (let ((solid (%solid-pattern-p name)) (user (%user-pattern-p name)))
+    (append (list (cons 75 style) (cons 76 (if user 0 1)))
+            (cond (solid '())
+                  (user (let ((double (%sysvar-value host "HPDOUBLE" 0)))
+                          (substitute (cons 77 double) 77
+                                      (%hatch-pattern-groups (if (eql 0 double) '((0 0 0 0 1)) '((0 0 0 0 1) (90 0 0 0 1)))
+                                                             (%num (%sysvar-value host "HPSPACE" 1.0d0)) angle)
+                                      :key #'car)))
+                  (t (let ((lines (%hatch-pattern-lines host name)))
+                       (%hatch-pattern-groups (if (eq lines :unknown) '() lines) scale angle))))
             (cond (seeds
                    (let ((pixel (%pixel-size host)))
                      (append (and pixel (list (cons 47 pixel)))
@@ -180,31 +195,12 @@ points (area-around.lisp)."
             (%num (%sysvar-value host "HPSCALE" 1.0d0))
             (%num (%sysvar-value host "HPANG" 0.0d0)))))
 
-(defun %set-hatch-settings (host name scale angle)
-  (ignore-errors (host-setvar host "HPNAME" name))
-  (ignore-errors (host-setvar host "HPSCALE" scale))
-  (ignore-errors (host-setvar host "HPANG" angle)))
+(defun %set-hatch-variable (host name value) (ignore-errors (host-setvar host name value)))
 
-(defun %take-pattern (host tokens)
-  "After _Properties: a pattern name, then (not for SOLID) its scale and
-angle (degrees); RETURN keeps the current value. Returns (values NAME
-SCALE ANGLE-RADIANS REMAINING)."
-  (multiple-value-bind (name scale angle) (%hatch-settings host)
-    (let ((token (pop tokens)))
-      (cond ((%command-option-p token "s" "solid")
-             (setf name "SOLID")
-             (when (and (stringp token) (%string-prefix-p "_" token))
-               (%report-edit-option "_S for the pattern of -HATCH" "it is named _SOLID" "it is named SOLID")
-               (unless (%command-bricscad-p) (setf name "_SOLID"))))
-            ((and (stringp token) (string/= token "")) (setf name (string-upcase token)))))
-    (unless (%solid-pattern-p name)
-      (let ((s (%command-token-number (first tokens))))
-        (when (or s (equal (first tokens) "")) (pop tokens))
-        (when s (setf scale (%num s))))
-      (let ((a (%command-token-number (first tokens))))
-        (when (or a (equal (first tokens) "")) (pop tokens))
-        (when a (setf angle (* (%num a) (/ pi 180))))))
-    (values name scale angle tokens)))
+(defun %set-hatch-settings (host name scale angle)
+  (%set-hatch-variable host "HPNAME" name)
+  (%set-hatch-variable host "HPSCALE" scale)
+  (%set-hatch-variable host "HPANG" angle))
 
 (defun %point-inside-outline-p (p segments)
   "Even-odd test of P against the closed outline SEGMENTS."
@@ -214,61 +210,6 @@ SCALE ANGLE-RADIANS REMAINING)."
         (when (and (not (eq (> y1 y) (> y2 y)))
                    (< x (+ x1 (/ (* (- y y1) (- x2 x1)) (- y2 y1)))))
           (setf inside (not inside)))))))
-
-;;; -HATCH / HATCH: options until the closing RETURN; _Properties sets the
-;;; pattern, _Select objects (or an internal point) adds boundaries.
-(defun %cmd-hatch (host tokens)
-  (multiple-value-bind (name scale angle) (%hatch-settings host)
-    (let ((objects '()) (areas '()) (drawn nil) (temporary '()) (seeds '()))
-      (loop
-        (let ((token (first tokens)))
-          (cond ((null tokens) (return))
-                ((equal token "") (pop tokens) (return))
-                ((%command-option-p token "p" "properties")
-                 (pop tokens)
-                 (multiple-value-setq (name scale angle tokens) (%take-pattern host tokens))
-                 ;; they stay, also when no hatch is made
-                 (%set-hatch-settings host name scale angle))
-                ((%command-option-p token "s" "select" "selectobjects")
-                 (pop tokens)
-                 (multiple-value-bind (entities rest) (%command-selection host tokens)
-                   (setf tokens rest)
-                   (dolist (e entities) (pushnew e objects))))
-                ((%command-option-p token "w" "draw" "drawboundary")
-                 (%report-edit-option "draW boundary of -HATCH" "the boundary is drawn with the options of PLINE"
-                                      "there is no such option")
-                 (when (%command-bricscad-p) (return))
-                 (pop tokens)
-                 (let ((retained (and (not (%note-input-end (first tokens))) (%yes-answer-p (pop tokens)))))
-                   (loop
-                     (cond ((or (null tokens) (%note-input-end (first tokens))) (return))
-                           ((%command-token-point (first tokens))
-                            (let ((before (host-entlast host)))
-                              (setf tokens (%cmd-pline host tokens))
-                              (let ((entity (%entlast-entity host)))
-                                (unless (or (equal before (host-entlast host)) (null entity))
-                                  (setf drawn t)
-                                  (unless retained (push entity temporary))
-                                  (when (%closed-boundary-p entity) (push entity objects))))))
-                           (t (when (equal (first tokens) "") (pop tokens)) (return))))))
-                ((%command-token-point token)
-                 (pop tokens)
-                 (let* ((point (%xy (%command-token-point token))) (loops (%area-loops host point)))
-                   ;; one seed for each loop, but for those around texts
-                   (dolist (loop loops) (push loop areas) (push point seeds))
-                   (dolist (loop (%text-loops host loops)) (push loop areas))))
-                (t (return)))))
-      (let ((boundaries (append (funcall '%loops-with-depths (funcall '%object-loops host (reverse objects)))
-                                (reverse areas))))
-        (when boundaries
-          ;; a hatch with a drawn boundary is not associative
-          (%command-entity host (%hatch-data host boundaries name scale angle
-                                             (and (not drawn) (eql 1 (%sysvar-value host "HPASSOC" 1)))
-                                             (nreverse seeds)))
-          (funcall '%associate host (%entlast-entity host))
-          (%set-hatch-settings host name scale angle)))
-      (dolist (entity temporary) (%entity-delete host entity))))
-  tokens)
 
 ;;; -HATCHEDIT / HATCHEDIT: the hatch, then _Properties name scale angle
 ;;; (the command ends there); the loops are kept.
@@ -291,7 +232,7 @@ SCALE ANGLE-RADIANS REMAINING)."
       (if (%command-bricscad-p) (funcall '%forget-hatch host e) (funcall '%dissociate host e)))
     (when (%command-option-p (first tokens) "p" "properties")
       (pop tokens)
-      (multiple-value-bind (name scale angle remaining) (%take-pattern host tokens)
+      (multiple-value-bind (name scale angle remaining) (funcall '%take-pattern host tokens)
         (setf tokens remaining)
         (let* ((data (entity-handle-data e))
                (prefix (subseq data 0 (position 2 data :key #'car :test #'eql))))
@@ -301,7 +242,7 @@ SCALE ANGLE-RADIANS REMAINING)."
                               (cons 70 (if (%solid-pattern-p name) 1 0))
                               (assoc 71 data) (assoc 91 data))
                         (%hatch-loops-segment data)
-                        (%hatch-tail-groups host name scale angle))))
+                        (%hatch-tail-groups host name scale angle nil (%group data 75 0)))))
         (%set-hatch-settings host name scale angle)))
     tokens))
 
@@ -401,7 +342,6 @@ SCALE ANGLE-RADIANS REMAINING)."
       (%command-entity host (%polyline-from-pairs host (%area-loop-pairs loop)))))
   tokens)
 
-(define-cador-command '("HATCH" "-HATCH") '%cmd-hatch)
 (define-cador-command '("HATCHEDIT" "-HATCHEDIT") '%cmd-hatchedit)
 (define-cador-command "HATCHGENERATEBOUNDARY" '%cmd-hatchgenerateboundary)
 (define-cador-command '("BOUNDARY" "-BOUNDARY") '%cmd-boundary)

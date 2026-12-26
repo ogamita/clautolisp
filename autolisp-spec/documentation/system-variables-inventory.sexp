@@ -11230,7 +11230,7 @@
 (
   :name "GFCLR1"
   :type :string
-  :default "Blue"
+  :default "5"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -11238,7 +11238,7 @@
   :saved-in :session
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"Blue\", BricsCAD 5"
+  :divergence NIL
   :summary "Specifies the color for a one-color gradient fill or the first color for a two-color gradient fill."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-1DB58F66-D25B-49B6-9A84-7992B19EB89A" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/g/gfclr1-system-variable")
@@ -11247,7 +11247,7 @@
 (
   :name "GFCLR2"
   :type :string
-  :default "Yellow"
+  :default "2"
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -11255,7 +11255,7 @@
   :saved-in :session
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD \"Yellow\", BricsCAD 7"
+  :divergence "default AutoCAD 2, BricsCAD 7"
   :summary "Specifies the second color for a two-color gradient fill."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-60D22A1A-EF08-41F0-B76A-5793B2D7EAC9" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/g/gfclr2-system-variable")
@@ -12267,7 +12267,7 @@
 (
   :name "HPBACKGROUNDCOLOR"
   :type :string
-  :default ""
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12275,7 +12275,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD None, BricsCAD ."
+  :divergence "default AutoCAD ., BricsCAD NONE"
   :summary "Sets the default background color for new hatch patterns in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-19FA19F4-A8FA-4F6C-BC09-CB0B34E7D571" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hpbackgroundcolor-system-variable")
@@ -12318,7 +12318,7 @@
 (
   :name "HPCOLOR"
   :type :string
-  :default "use current"
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12326,7 +12326,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD use current, BricsCAD ."
+  :divergence NIL
   :summary "Sets the default color for new hatches in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-C5ACE97D-E19F-4F81-B3DA-0F86A688C414" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hpcolor-system-variable")
@@ -12454,7 +12454,7 @@
 (
   :name "HPLAYER"
   :type :string
-  :default "use current"
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12462,7 +12462,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD use current, BricsCAD <Use Current>"
+  :divergence NIL
   :summary "Specifies a default layer for new hatches and fills in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-8B64F625-7DD2-4264-8E59-3936F0992070" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hplayer-system-variable")
@@ -12743,7 +12743,7 @@
 (
   :name "HPTRANSPARENCY"
   :type :string
-  :default "use current"
+  :default "."
   :read-only NIL
   :range NIL
   :bitcoded NIL
@@ -12751,7 +12751,7 @@
   :saved-in :drawing
   :versions (:autocad "all" :bricscad "V20+")
   :vendor :both
-  :divergence "default AutoCAD use current, BricsCAD ."
+  :divergence NIL
   :summary "Sets the default transparency for new hatches and fills in the current drawing."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-C12451CF-470A-48B2-83A7-92BC0E873936" :bricscad "https://help.bricsys.com/en-us/document/system-variable-reference/h/hptransparency-system-variable")

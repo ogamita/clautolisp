@@ -815,7 +815,9 @@ were UTF-8: an accent in any of them is an error."
                                    :output :lines)))
 
 (defun %forget-environment-variable (name)
-  #+sbcl (sb-posix:unsetenv name)
+  ;; the C library of Windows does not know what was set without it
+  #+(and sbcl win32) (%set-environment-variable name "")
+  #+(and sbcl (not win32)) (sb-posix:unsetenv name)
   #+ccl (ccl:unsetenv name)
   #+ecl (ext:setenv name nil)
   #-(or sbcl ccl ecl) (setf (uiop:getenv name) ""))

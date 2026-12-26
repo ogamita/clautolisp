@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.207 / alfe 2.6.207 /
-read-autolisp 2.6.207). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.208 / alfe 2.6.208 /
+read-autolisp 2.6.208). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1552,6 +1552,16 @@ group holds stays. The options of AutoCAD 2022 are there: =Ignore= a property, =
 BricsCAD V25 and V27; where the products differ (which of several objects stays, whether a lengthened side leaves its polyline,
 donuts, equal outlines with another first vertex), each dialect does as its product. On purpose, a donut stays whole under the
 AutoCAD dialects, where AutoCAD loses half of it.
+
+*2.6.208*: *The options of -HATCH; hatches in DXF files.* =-HATCH= now takes all the options of AutoCAD 2022: a user-defined
+pattern, gradients (=_G=, also with one or two colours), draW boundary, remove Boundaries, the advanced ones (boundary set, retained
+boundaries, islands, style, associativity, gap tolerance, separate hatches), draw order, origin, annotative, colours, layer and
+transparency; under the BricsCAD dialects it has the options and the words of BricsCAD, with the differences between V25 and V27.
+They set the variables =HP...= and =GF...=, which now count for every new hatch. *So a new hatch is drawn behind its boundary*, as
+HPDRAWORDER says on both products; before, it lay on top. The first values of GFCLR1, GFCLR2, HPCOLOR, HPLAYER, HPTRANSPARENCY and
+HPBACKGROUNDCOLOR are now those that the products have. *AutoCAD refused every DXF file with a hatch made from a point that was
+saved without a screen: fixed.* The draw order saved in a file no longer names erased objects. On Windows, =Remove= of an
+environment variable through WScript.Shell works again (it had failed since 2.6.206).
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

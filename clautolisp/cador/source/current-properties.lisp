@@ -76,18 +76,20 @@ thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPA
     ((add-entity add-line add-arc add-circle add-lwpolyline add-attribute) :no-thickness)
     (insert-block (and (not (equalp type "ATTRIB")) :no-thickness))))
 
-(defun %current-color-groups (host)
-  (let ((color (%getvar-string host "CECOLOR" "BYLAYER")))
-    (cond ((string-equal color "BYLAYER") '())
-          ((string-equal color "BYBLOCK") (list (cons 62 0)))
-          ((and (< 4 (length color)) (string-equal "RGB:" color :end2 4))
-           (let ((true (%layer-true-color-number (subseq color 4))))
-             (and true
-                  (list (cons 62 (clautolisp.autolisp-runtime:aci-nearest-index
-                                  (ldb (byte 8 16) true) (ldb (byte 8 8) true) (ldb (byte 8 0) true)))
-                        (cons 420 true)))))
-          (t (let ((index (ignore-errors (parse-integer color))))
-               (and index (list (cons 62 index))))))))
+(defun %current-color-groups (host) (%color-text-groups (%getvar-string host "CECOLOR" "BYLAYER")))
+
+(defun %color-text-groups (color)
+  "The groups of the COLOR that CECOLOR or HPCOLOR names."
+  (cond ((string-equal color "BYLAYER") '())
+        ((string-equal color "BYBLOCK") (list (cons 62 0)))
+        ((and (< 4 (length color)) (string-equal "RGB:" color :end2 4))
+         (let ((true (%layer-true-color-number (subseq color 4))))
+           (and true
+                (list (cons 62 (clautolisp.autolisp-runtime:aci-nearest-index
+                                (ldb (byte 8 16) true) (ldb (byte 8 8) true) (ldb (byte 8 0) true)))
+                      (cons 420 true)))))
+        (t (let ((index (ignore-errors (parse-integer color))))
+             (and index (list (cons 62 index)))))))
 
 (defun %current-transparency-groups (host)
   (let ((percent (%sysvar-value host "CETRANSPARENCY" -1)))

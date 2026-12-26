@@ -15,8 +15,8 @@
 
 (defstruct (object-loop (:conc-name object-loop-))
   "EDGES are (FROM TO BULGE), or (FROM TO NIL ELLIPSE START SWEEP) for a part of an ellipse; CIRCLE when it is one;
-SOURCES are the entities; DEPTH says how many others are around it."
-  edges closed circle sources (depth 0))
+SOURCES are the entities; DEPTH says how many others are around it, and IN-CIRCLE that one of them is a circle."
+  edges closed circle sources (depth 0) in-circle)
 
 (defun %turned-edge (edge)
   (destructuring-bind (from to bulge &optional ellipse start sweep) edge
@@ -103,7 +103,9 @@ SOURCES are the entities; DEPTH says how many others are around it."
       (setf (object-loop-depth loop)
             (count-if (lambda (other)
                         (and (not (eq loop (car other))) (object-loop-closed (car other))
-                             (%inside-loops-p (list (cdr other)) (first (first (object-loop-edges loop))))))
+                             (%inside-loops-p (list (cdr other)) (first (first (object-loop-edges loop))))
+                             (progn (when (object-loop-circle (car other)) (setf (object-loop-in-circle loop) t))
+                                    t)))
                       spans)))
     (if (%command-bricscad-p) (stable-sort (copy-list loops) #'< :key #'object-loop-depth) loops)))
 
@@ -112,7 +114,7 @@ SOURCES are the entities; DEPTH says how many others are around it."
   (let ((depth (object-loop-depth loop)))
     (cond ((zerop depth) 1)
           ((%command-bricscad-p) (if (= 1 depth) 16 0))
-          ((and (= 1 depth) (object-loop-circle loop)) 17)
+          ((and (= 1 depth) (object-loop-circle loop) (object-loop-in-circle loop)) 17)
           (t 16))))
 
 (defun %oriented-edges (loop counter-clockwise)
