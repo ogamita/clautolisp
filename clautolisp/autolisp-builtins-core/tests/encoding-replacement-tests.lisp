@@ -41,9 +41,8 @@ the evaluation, and what went to *ERROR-OUTPUT*."
         (errors (make-string-output-stream)))
     (unwind-protect
          (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
-               (clautolisp.autolisp-runtime:*encoding-replacement-warnings-seen*
-                (make-hash-table :test 'equal))
                (*error-output* errors))
+           ;; a fresh session (below) gives fresh per-launch dedup tables
            (reset-autolisp-symbol-table)
            (let ((result
                    (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
@@ -251,9 +250,8 @@ the evaluation, and what went to *ERROR-OUTPUT*."
                                            (uiop:temporary-directory)))))
     (unwind-protect
          (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
-               (clautolisp.autolisp-runtime:*encoding-replacement-warnings-seen*
-                (make-hash-table :test 'equal))
                (*error-output* (make-broadcast-stream)))
+           (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
            (with-open-stream (out (clautolisp.autolisp-reader:open-with-external-format
                                    path :direction :output :if-exists :supersede
                                         :external-format :cp1252))
@@ -293,8 +291,8 @@ the evaluation, and what went to *ERROR-OUTPUT*."
   ;; ... and reading it for the write is not the program's use of it: no
   ;; [clautolisp-sysvar] notice under a vendor dialect.
   (multiple-value-bind (file result warnings)
-      (let ((clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*
-              (make-hash-table :test 'equal)))
+      (progn
+        (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
         (%er-write "autocad-2022" *er-chr-300*))
     (declare (ignore result))
     (is (string= "," file))
@@ -338,9 +336,8 @@ an AutoLISP error) and what went to *ERROR-OUTPUT*."
       (write-sequence (coerce octets '(vector (unsigned-byte 8))) out))
     (unwind-protect
          (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
-               (clautolisp.autolisp-runtime:*encoding-replacement-in-warnings-seen*
-                (make-hash-table :test 'equal))
                (*error-output* errors))
+           ;; a fresh session (below) gives fresh per-launch dedup tables
            (reset-autolisp-symbol-table)
            (let ((result
                    (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)

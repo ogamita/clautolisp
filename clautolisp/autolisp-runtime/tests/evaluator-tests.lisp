@@ -1968,3 +1968,37 @@ in the namespace, an accident rather than a rule."
           (loud-text  (get-output-stream-string loud)))
       (is (string= "" quiet-text))
       (is (plusp (length loud-text))))))
+
+(test portability-warning-form-dedup-is-unified-and-per-session
+  "section-7 slice 2c: every portability diagnostic deduplicates through the one
+helper %portability-warning-form-seen-p, once per source form per LAUNCH (session),
+not per process. The key is (TAG EXTRA) without an occurrence -- a nil EXTRA means
+once-per-launch-per-tag -- and distinct tags / extras are independent."
+  (reset-autolisp-symbol-table)
+  (let ((seen #'clautolisp.autolisp-runtime::%portability-warning-form-seen-p))
+    ;; once per launch per tag (no occurrence, no extra)
+    (is (not (funcall seen "t2c-a")) "first hit of a tag is not seen")
+    (is (funcall seen "t2c-a")       "second hit of the same tag is seen")
+    ;; a distinct tag is independent
+    (is (not (funcall seen "t2c-b")))
+    ;; distinct EXTRA values under one tag are independent, and dedup each
+    (is (not (funcall seen "t2c-c" :extra "x")))
+    (is (not (funcall seen "t2c-c" :extra "y")))
+    (is (funcall seen "t2c-c" :extra "x"))
+    (is (funcall seen "t2c-c" :extra "y"))
+    ;; a fresh session resets the dedup -- per launch, not per process
+    (reset-autolisp-symbol-table)
+    (is (not (funcall seen "t2c-a")) "a fresh session warns again")))
+
+(test portability-warning-form-dedup-occurrence-identity
+  "With an OCCURRENCE but no tracked source position, dedup is by the occurrence's
+object identity (EQ): the same cons re-evaluated warns once, a distinct cons of
+equal structure warns on its own."
+  (reset-autolisp-symbol-table)
+  (let ((seen #'clautolisp.autolisp-runtime::%portability-warning-form-seen-p)
+        (occ-1 (list 'a 'b))
+        (occ-2 (list 'a 'b)))            ; EQUAL to occ-1 but not EQ
+    (is (not (funcall seen "t2c-occ" :occurrence occ-1)))
+    (is (funcall seen "t2c-occ" :occurrence occ-1) "same cons: seen")
+    (is (not (funcall seen "t2c-occ" :occurrence occ-2))
+        "a different cons of equal structure warns on its own (EQ identity)")))

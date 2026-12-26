@@ -3309,25 +3309,77 @@ by the dialect-warning path to name the separator in the diagnostic."
   (when (autolisp-ampersand-symbol-p symbol)
     :and-rest))
 
-(defun %portability-warning-occurrence-seen-p (occurrence)
-  "T iff this OCCURRENCE (a source object identity — the lambda-list
-cons of the offending defun/lambda) has already produced a dialect
-portability warning in the current run. Records it as seen when it
-had not been. Keyed by EQ object identity in the active session's
-`portability-warnings-seen' table, so the dedup is once-per-source-
-occurrence and resets with a fresh session. When OCCURRENCE is NIL
-or no session is reachable, dedup is skipped (always emit)."
-  (let* ((context (ignore-errors (current-evaluation-context)))
-         (session (and context
-                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
-                        context)))
-         (table   (and session
-                       (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-seen
-                        session))))
-    (cond
-      ((or (null occurrence) (null table)) nil)
-      ((gethash occurrence table) t)
-      (t (setf (gethash occurrence table) t) nil))))
+(defun %portability-warning-session ()
+  "The active runtime session, or NIL when none is reachable (dedup is then
+skipped -- always emit)."
+  (let ((context (ignore-errors (current-evaluation-context))))
+    (and context
+         (clautolisp.autolisp-runtime.internal::evaluation-context-session context))))
+
+(defun %seen-and-record (table key)
+  "T iff KEY is already in TABLE; records KEY as seen when it was not. The one
+gethash/setf idiom every portability-diagnostic dedup shares. A NIL TABLE is
+never-seen (always emit)."
+  (cond ((null table) nil)
+        ((gethash key table) t)
+        (t (setf (gethash key table) t) nil)))
+
+(defun %portability-warning-form-seen-p (tag &key occurrence extra)
+  "The single once-per-source-form-per-launch dedup for every portability
+diagnostic (section-7 slice 2c). Returns T iff this (TAG, source form) already
+warned in the current session -- recording it when it had not -- and NIL (always
+emit) when no session is reachable.
+
+The key PREFERS the generating source location: when OCCURRENCE carries a
+tracked source position (the debugger source map, active only on a debug load)
+the key is (TAG FILE LINE EXTRA), so the same form re-evaluated -- a loop, a
+re-LOAD -- warns once while forms at different locations each warn. Without a
+tracked position it falls back to OCCURRENCE's object identity (EQ): the same
+cons warns once, a distinct cons of equal structure warns on its own. Without an
+occurrence it keys on (TAG EXTRA), EXTRA being the emitter's distinguishing
+value -- an operator name, a path, an encoding tuple -- or NIL for a
+once-per-launch-per-tag notice.
+
+All of it is session-scoped, so a fresh make-runtime-session resets the dedup:
+once per LAUNCH, never per process. This replaced the former per-emitter mix of
+process-global flags/tables and ad-hoc session lookups -- B.3 of
+deferred-dialect-warning-rules-section-7.issue."
+  (let ((session (%portability-warning-session)))
+    (when session
+      (let* ((position (and occurrence
+                            (ignore-errors (clautolisp.source:position-of occurrence))))
+             (by-key (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-by-key
+                      session)))
+        (cond
+          (position
+           (%seen-and-record
+            by-key
+            (list tag
+                  (clautolisp.source:source-position-file position)
+                  (clautolisp.source:source-position-start-line position)
+                  extra)))
+          (occurrence
+           (%seen-and-record
+            (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-seen
+             session)
+            occurrence))
+          (t
+           (%seen-and-record by-key (list tag extra))))))))
+
+(defun reset-portability-warnings-seen (&optional (context (current-evaluation-context)))
+  "Clear the current session's portability-diagnostic dedup tables so every
+notice may fire once more. A fresh make-runtime-session already starts clean;
+this is for tests and tooling that reset the dedup WITHIN one session. Returns
+no values."
+  (let ((session (and context
+                      (clautolisp.autolisp-runtime.internal::evaluation-context-session
+                       context))))
+    (when session
+      (clrhash (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-seen
+                session))
+      (clrhash (clautolisp.autolisp-runtime.internal::runtime-session-portability-warnings-by-key
+                session))))
+  (values))
 
 ;;; --- the shared shape of every dialect portability diagnostic ------
 ;;;
@@ -3495,11 +3547,14 @@ run surfaces (stderr is not swallowed by the quiet/verbosity knobs)."
                         "lambda-list-extension"
                         (%portability-warning-location occurrence function-name)
                         who token (or name "default")))))
-    ;; Escalate-or-warn through the one section-7 sink; the occurrence
-    ;; dedup keeps it once per source form per launch.
+    ;; Escalate-or-warn through the one section-7 sink; the unified dedup
+    ;; keeps it once per source form per launch (prefers the occurrence's
+    ;; tracked location, else its object identity).
     (%emit-portability-diagnostic
      message :dialect dialect
-     :seen-p-fn (lambda () (%portability-warning-occurrence-seen-p occurrence)))))
+     :seen-p-fn (lambda ()
+                  (%portability-warning-form-seen-p "lambda-list-extension"
+                                                    :occurrence occurrence)))))
 
 (defun emit-bricscad-undocumented-warning (construct &optional occurrence)
   "Emit an `[ext-bricscad-undocumented]' dialect portability warning
@@ -3524,10 +3579,11 @@ portable profile have no LET. So:
                     construct) — warn, because the construct is not
                     portable: portable AutoLISP has no LET.
 
-Once-per-source-occurrence via `%portability-warning-occurrence-seen-p'
-(keyed on OCCURRENCE — the binding-list cons identity — so a LET
-re-evaluated in a loop warns only once, and a DIFFERENT LET warns on
-its own first evaluation). Honours the active dialect's
+Once-per-source-form-per-launch via `%portability-warning-form-seen-p'
+(prefers OCCURRENCE's tracked location, else the binding-list cons
+identity — so a LET re-evaluated in a loop warns only once, and a
+DIFFERENT LET warns on its own first evaluation). Honours the active
+dialect's
 `portability-warning-mode': when it is `:error', a non-silent hit
 signals an AutoLISP runtime error instead of printing — the same
 warning->error escalation as `emit-lambda-list-extension-warning'.
@@ -3551,7 +3607,9 @@ go to *ERROR-OUTPUT*."
                         construct (or name "default")))))
     (%emit-portability-diagnostic
      message :dialect dialect
-     :seen-p-fn (lambda () (%portability-warning-occurrence-seen-p occurrence)))))
+     :seen-p-fn (lambda ()
+                  (%portability-warning-form-seen-p "ext-bricscad-undocumented"
+                                                    :occurrence occurrence)))))
 
 (defun emit-declined-construct-note (label)
   "Explain a construct clautolisp DELIBERATELY does not implement.
@@ -3582,8 +3640,9 @@ this off the path of ordinary undefined-function errors. Goes to
 *ERROR-OUTPUT* like every other portability diagnostic."
   (let ((entry (find-portability-construct label)))
     (when (and entry (eq (portability-construct-kind entry) :declined))
-      (unless (%portability-warning-occurrence-seen-p
-               (portability-construct-label entry))
+      (unless (%portability-warning-form-seen-p
+               (portability-construct-tag entry)
+               :extra (portability-construct-label entry))
         (format *error-output*
                 "~&[~A] ~A is not implemented by clautolisp, deliberately: ~A ~
 Evidence: ~A. It stays undefined rather than silently doing something ~
@@ -3609,24 +3668,6 @@ NOT. Both separators are checked so a Windows-style path is caught too."
              while pos
              finally (return nil))))
 
-(defun %dotdot-path-warning-seen-p (path)
-  "T iff a `..'-path portability warning has already fired for the string
-PATH in this run; records it as seen otherwise. Keyed by the path string
- (EQUAL) in the session's DOTDOT-PATH-WARNINGS-SEEN table, so dedup is
-once-per-distinct-path and resets with a fresh session. When no session
-is reachable, dedup is skipped (always emit)."
-  (let* ((context (ignore-errors (current-evaluation-context)))
-         (session (and context
-                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
-                        context)))
-         (table   (and session
-                       (clautolisp.autolisp-runtime.internal::runtime-session-dotdot-path-warnings-seen
-                        session))))
-    (cond
-      ((null table) nil)
-      ((gethash path table) t)
-      (t (setf (gethash path table) t) nil))))
-
 (defun emit-dotdot-path-portability-warning (path who)
   "When PATH contains a `..' component, emit a `[path-dotdot]' dialect
 portability warning — because `..' resolution is NOT portable: POSIX
@@ -3644,7 +3685,7 @@ complaining' mode). Every other dialect — --strict, the vendor dialects
 is non-portable regardless of which engine's semantics you prefer. WHO
 is the builtin name for the diagnostic prefix (e.g. \"OPEN\").
 
-Deduped once per distinct PATH per run (%dotdot-path-warning-seen-p).
+Deduped once per distinct PATH per launch (%portability-warning-form-seen-p).
 Honours the active dialect's PORTABILITY-WARNING-MODE: when it is
 `:error', a non-silent hit signals a runtime error instead of printing
  (the same warning->error escalation as the lambda-list extension
@@ -3659,7 +3700,8 @@ go to *ERROR-OUTPUT*."
          (%portability-diagnostic
           "path-dotdot" (%portability-warning-location nil) who path)
          :dialect dialect
-         :seen-p-fn (lambda () (%dotdot-path-warning-seen-p path)))))))
+         :seen-p-fn (lambda ()
+                      (%portability-warning-form-seen-p "path-dotdot" :extra path)))))))
 
 (defun %load-lone-cr-in-string (dialect)
   "What LOAD under DIALECT makes of a lone CR inside a string literal:
@@ -3699,9 +3741,6 @@ other dialect notices: `:error' signals instead of printing."
         ;; there is no dedup: pass no SEEN-P-FN.
         (%emit-portability-diagnostic message :dialect dialect)))))
 
-(defvar *errno-setvar-warned* nil
-  "True once EMIT-ERRNO-SETVAR-WARNING has printed in this run: the
-`[errno-setvar]' notice is once per run, not once per setvar.")
 
 (defun emit-errno-setvar-warning (value)
   "Emit the `[errno-setvar]' notice for (setvar \"ERRNO\" VALUE): both vendors
@@ -3728,11 +3767,7 @@ contract; it does not stop the write."
        (%portability-diagnostic
         "errno-setvar" (%portability-warning-location nil) value)
        :dialect dialect :escalate nil
-       :seen-p-fn (lambda () (prog1 *errno-setvar-warned*
-                               (setf *errno-setvar-warned* t)))))))
-
-(defvar *error-message-lost-warned* nil
-  "True once EMIT-ERROR-MESSAGE-LOST-WARNING has printed in this run.")
+       :seen-p-fn (lambda () (%portability-warning-form-seen-p "errno-setvar"))))))
 
 (defun emit-error-message-lost-warning (message)
   "Emit `[error-message-lost]' for (error MESSAGE) under a dialect where ERROR
@@ -3745,8 +3780,7 @@ which is :disable, so its own internal ERROR call earns no notice."
      (%portability-diagnostic
       "error-message-lost" (%portability-warning-location nil) message)
      :dialect dialect
-     :seen-p-fn (lambda () (prog1 *error-message-lost-warned*
-                             (setf *error-message-lost-warned* t))))))
+     :seen-p-fn (lambda () (%portability-warning-form-seen-p "error-message-lost")))))
 
 (defun emit-setvar-readback-warning (name given stored bits)
   "Emit `[setvar-readback-differs]': BricsCAD accepted (setvar NAME GIVEN)
@@ -3974,10 +4008,6 @@ string, \"error\" or \"low-byte\" (nil for the default, error)."
 read keeps its native decoding and signals), else the policy."
   (if (eq policy :error) nil policy))
 
-(defvar *encoding-replacement-in-warnings-seen* (make-hash-table :test 'equal)
-  "(WHO . FILE) pairs already reported by EMIT-ENCODING-REPLACEMENT-IN-WARNING
-in this run: the notice is once per builtin and file.")
-
 (defun emit-encoding-replacement-in-warning (who path count encoding replacement)
   "The `[encoding-replacement-in]' notice: WHO (\"LOAD\" or \"OPEN\") read
 COUNT bytes of PATH that ENCODING cannot decode as REPLACEMENT (a character or
@@ -3999,13 +4029,8 @@ PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
         (%emit-portability-diagnostic
          message :dialect dialect
          :seen-p-fn (lambda ()
-                      (prog1 (gethash key *encoding-replacement-in-warnings-seen*)
-                        (setf (gethash key *encoding-replacement-in-warnings-seen*) t))))))))
-
-(defvar *encoding-replacement-warnings-seen* (make-hash-table :test 'equal)
-  "(CALLER . WHO) pairs already reported by EMIT-ENCODING-REPLACEMENT-WARNING
-in this run: the notice is once per calling function and builtin, the first
-time that caller makes that builtin substitute -- not once per character.")
+                      (%portability-warning-form-seen-p "encoding-replacement-in"
+                                                        :extra key)))))))
 
 (defun emit-encoding-replacement-warning (who character encoding replacement)
   "The `[encoding-replacement]' notice: WHO (a builtin name) wrote
@@ -4031,13 +4056,9 @@ Honours PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
         (%emit-portability-diagnostic
          message :dialect dialect
          :seen-p-fn (lambda ()
-                      (prog1 (gethash key *encoding-replacement-warnings-seen*)
-                        (setf (gethash key *encoding-replacement-warnings-seen*) t))))))))
+                      (%portability-warning-form-seen-p "encoding-replacement"
+                                                        :extra key)))))))
 
-
-(defvar *printer-nil-file-warned* nil
-  "True once EMIT-PRINTER-NIL-FILE-WARNING has printed in this run: the
-`[printer-nil-file]' notice is once per run, not once per call.")
 
 (defun %resolved-printer-nil-file-policy (dialect-name)
   "Classify DIALECT-NAME for (princ X nil) / (print X nil) / (prin1 X nil),
@@ -4070,8 +4091,7 @@ instead of printing."
           "clautolisp rejects it, as AutoCAD does"
           "clautolisp prints to the command line, as documented"))
      :dialect dialect
-     :seen-p-fn (lambda () (prog1 *printer-nil-file-warned*
-                             (setf *printer-nil-file-warned* t))))))
+     :seen-p-fn (lambda () (%portability-warning-form-seen-p "printer-nil-file")))))
 
 (defun printer-explicit-nil-file-action (operator)
   "What OPERATOR (\"PRINC\" / \"PRINT\" / \"PRIN1\") does with an explicit NIL
@@ -4087,10 +4107,6 @@ AutoCAD 2022 does)."
         (emit-printer-nil-file-warning operator action))
       action)))
 
-(defvar *clautolisp-sysvar-warnings-seen* (make-hash-table :test 'equal)
-  "Names of the clautolisp system variables already reported by
-EMIT-CLAUTOLISP-SYSVAR-WARNING in this run: the notice is once per variable,
-not once per read.")
 
 (defvar *internal-sysvar-read* nil
   "True while clautolisp itself reads one of its own system variables (the
@@ -4102,8 +4118,8 @@ use it, so the `[clautolisp-sysvar]' notice is not due.")
 variable NAME is being used under a dialect it is not portable to. VENDOR-NOTE,
 when given, says what the vendor uses instead (\"BricsCAD's own is BASEFILE\").
 
-Silent under --dialect clautolisp and --lax. Once per NAME per run
- (*CLAUTOLISP-SYSVAR-WARNINGS-SEEN*). Honours the dialect's
+Silent under --dialect clautolisp and --lax. Once per NAME per launch
+ (%portability-warning-form-seen-p). Honours the dialect's
 PORTABILITY-WARNING-MODE: `:error' signals instead of printing, as the other
 dialect notices do. Warnings go to *ERROR-OUTPUT*; the operation proceeds."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
@@ -4116,8 +4132,8 @@ dialect notices do. Warnings go to *ERROR-OUTPUT*; the operation proceeds."
         "clautolisp-sysvar" (%portability-warning-location nil)
         name (or dialect-name "default") vendor-note)
        :dialect dialect
-       :seen-p-fn (lambda () (prog1 (gethash name *clautolisp-sysvar-warnings-seen*)
-                               (setf (gethash name *clautolisp-sysvar-warnings-seen*) t)))))))
+       :seen-p-fn (lambda ()
+                    (%portability-warning-form-seen-p "clautolisp-sysvar" :extra name))))))
 
 ;;; --- vendor-only operators out of their dialect --------------------------
 ;;; deferred-clautolisp-out-of-dialect-warnings; the register entry
@@ -4141,24 +4157,6 @@ not the vendors' (spec ch.25 case 1)."
            (clautolisp-adopted-operator-p name)
            (eq :clautolisp (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
 
-(defun %vendor-operator-warning-seen-p (name)
-  "T when the `vendor-operator' notice already fired for NAME in this
-session; records it otherwise. Kept in the session's
-DOTDOT-PATH-WARNINGS-SEEN table under an `op:' key, the table-sharing
-convention of the `fse:' / `case:' notices. No session reachable: never
-seen (always emit)."
-  (let* ((context (ignore-errors (current-evaluation-context)))
-         (session (and context
-                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
-                        context)))
-         (table (and session
-                     (clautolisp.autolisp-runtime.internal::runtime-session-dotdot-path-warnings-seen
-                      session)))
-         (key (concatenate 'string "op:" name)))
-    (cond
-      ((null table) nil)
-      ((gethash key table) t)
-      (t (setf (gethash key table) t) nil))))
 
 (defun emit-vendor-operator-warning (subr owner)
   "The `[vendor-operator]' notice for a call of SUBR, whose operator only
@@ -4176,7 +4174,8 @@ instead, at every call; :disable is silent."
           (ecase owner (:autocad "AutoCAD") (:bricscad "BricsCAD"))
           (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
          :dialect dialect
-         :seen-p-fn (lambda () (%vendor-operator-warning-seen-p name)))))))
+         :seen-p-fn (lambda ()
+                      (%portability-warning-form-seen-p "vendor-operator" :extra name)))))))
 
 (defun emit-version-operator-warning (subr gates)
   "The `[version-operator]' notice for a call of SUBR when the active
@@ -4207,8 +4206,8 @@ Once per operator per session; :error mode signals :non-portable-construct,
           (%emit-portability-diagnostic
            message :dialect dialect
            :seen-p-fn (lambda ()
-                        (%vendor-operator-warning-seen-p
-                         (concatenate 'string "v:" name)))))))))
+                        (%portability-warning-form-seen-p "version-operator"
+                                                          :extra name))))))))
 
 ;;; --- feet / inch / fraction distance input (DISTOF, GETDIST) -------------
 ;;; system-variables.issue: DISTOF ignored its MODE and GETDIST read only
@@ -4359,25 +4358,6 @@ AutoCAD-Windows — hence the platform-gated warning
                return t
              finally (return nil))))
 
-(defun %forward-slash-ellipsis-warning-seen-p (path)
-  "Dedup for the `/...' portability warning, keyed by the path STRING in
-the session's DOTDOT-PATH-WARNINGS-SEEN table under a distinct `fse:'
-namespace (so it never collides with the `..'-path dedup that shares the
-table). Once-per-distinct-path per run; skipped (always emit) when no
-session is reachable."
-  (let* ((context (ignore-errors (current-evaluation-context)))
-         (session (and context
-                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
-                        context)))
-         (table   (and session
-                       (clautolisp.autolisp-runtime.internal::runtime-session-dotdot-path-warnings-seen
-                        session)))
-         (key     (concatenate 'string "fse:" path)))
-    (cond
-      ((null table) nil)
-      ((gethash key table) t)
-      (t (setf (gethash key table) t) nil))))
-
 (defun emit-forward-slash-ellipsis-portability-warning (path who)
   "When PATH carries a `/...' subfolder-recursion component, emit a
 `[path-slash-ellipsis]' portability warning — but ONLY when the active
@@ -4394,7 +4374,7 @@ profiles (`--strict', `--clautolisp', `--lax', whose PLATFORM is NIL).
 This is the first concrete consumer of the platform axis. WHO is the
 builtin name for the diagnostic prefix (e.g. \"FINDFILE\").
 
-Deduped once per distinct PATH per run. Honours the active dialect's
+Deduped once per distinct PATH per launch. Honours the active dialect's
 PORTABILITY-WARNING-MODE: `:error' escalates a fired warning to a runtime
 error (the same warning->error knob as the `..'-path warning). Advisory
 otherwise; warnings go to *ERROR-OUTPUT*."
@@ -4408,26 +4388,9 @@ otherwise; warnings go to *ERROR-OUTPUT*."
          (%portability-diagnostic
           "path-slash-ellipsis" (%portability-warning-location nil) who path)
          :dialect dialect
-         :seen-p-fn (lambda () (%forward-slash-ellipsis-warning-seen-p path)))))))
-
-(defun %path-case-warning-seen-p (path)
-  "Dedup for the `[path-case]' warning, keyed by the path STRING in the
-session's DOTDOT-PATH-WARNINGS-SEEN table under a distinct `case:'
-namespace (the same table-sharing convention the `fse:' dedup uses).
-Once-per-distinct-path per run; skipped (always emit) when no session is
-reachable."
-  (let* ((context (ignore-errors (current-evaluation-context)))
-         (session (and context
-                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
-                        context)))
-         (table   (and session
-                       (clautolisp.autolisp-runtime.internal::runtime-session-dotdot-path-warnings-seen
-                        session)))
-         (key     (concatenate 'string "case:" path)))
-    (cond
-      ((null table) nil)
-      ((gethash key table) t)
-      (t (setf (gethash key table) t) nil))))
+         :seen-p-fn (lambda ()
+                      (%portability-warning-form-seen-p "path-slash-ellipsis"
+                                                        :extra path)))))))
 
 (defun emit-path-case-portability-warning (path real who)
   "Emit a `[path-case]' warning: PATH was located only because the case
@@ -4448,7 +4411,7 @@ the user with no way to learn what the real names are.
 
 This is the whole point of the feature not being a carpet to sweep
 under: the run proceeds AND the developer is told which spelling would
-fail on a strict filesystem. Deduped once per distinct PATH per run.
+fail on a strict filesystem. Deduped once per distinct PATH per launch.
 Honours the dialect's PORTABILITY-WARNING-MODE: `:error' escalates to a
 runtime error. Warnings go to *ERROR-OUTPUT*."
   (let ((dialect (ignore-errors (current-evaluation-dialect))))
@@ -4456,7 +4419,8 @@ runtime error. Warnings go to *ERROR-OUTPUT*."
      (%portability-diagnostic
       "path-case" (%portability-warning-location nil) who path real)
      :dialect dialect
-     :seen-p-fn (lambda () (%path-case-warning-seen-p path)))))
+     :seen-p-fn (lambda ()
+                  (%portability-warning-form-seen-p "path-case" :extra path)))))
 
 (defun split-usubr-lambda-list (lambda-list)
   "Walk LAMBDA-LIST and split it into the three positional groups
@@ -5237,7 +5201,7 @@ Once per session; silent under lax; :error mode signals
             "real-format" (%portability-warning-location nil)
             autocad bricscad (autolisp-format-real-as value nil))
            :dialect dialect
-           :seen-p-fn (lambda () (%vendor-operator-warning-seen-p "real-format"))))))))
+           :seen-p-fn (lambda () (%portability-warning-form-seen-p "real-format"))))))))
 
 (defun format-command-number (value)
   "Format the number VALUE as a CAD command-line token: integers in

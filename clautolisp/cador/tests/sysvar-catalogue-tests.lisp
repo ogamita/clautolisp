@@ -253,8 +253,8 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (let* ((mock (make-cador))
          (session (clautolisp.autolisp-runtime:evaluation-context-session
-                   (clautolisp.autolisp-runtime:current-evaluation-context)))
-         (clautolisp.autolisp-runtime::*errno-setvar-warned* nil))
+                   (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
     (unwind-protect
          (progn
            (clautolisp.autolisp-runtime:set-runtime-session-dialect
@@ -293,8 +293,7 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
       (is (string= "" warning) "~S: expected silence, got ~S" dialect warning)))
   ;; Once per run: a second setvar in the same run says nothing more.
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
-  (let ((mock (make-cador))
-        (clautolisp.autolisp-runtime::*errno-setvar-warned* nil))
+  (let ((mock (make-cador)))
     (let ((first (with-output-to-string (*error-output*)
                    (host-setvar mock "ERRNO" 0)))
           (second (with-output-to-string (*error-output*)

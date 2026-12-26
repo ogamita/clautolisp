@@ -274,12 +274,18 @@ clautolisp-secureload-trust-model spec.")
   ;; make-runtime-session) starts with a clean slate. See
   ;; emit-lambda-list-extension-warning.
   (portability-warnings-seen (make-hash-table :test #'eq))
-  ;; Dedup for the `..'-path portability warning (open / findfile / load
-  ;; on a path with a `..' component). Keyed by the path STRING (EQUAL),
-  ;; so a loop that opens the same `..' path warns once per run. Consed
-  ;; per session like PORTABILITY-WARNINGS-SEEN. See
-  ;; emit-dotdot-path-portability-warning / cad-path-dotdot-resolution.
-  (dotdot-path-warnings-seen (make-hash-table :test #'equal))
+  ;; section-7 slice 2c: the general once-per-source-form-per-launch dedup
+  ;; table for every portability diagnostic whose key is a VALUE rather than a
+  ;; live source-object identity -- the preferred (file,line) source location
+  ;; when one is tracked, else the emitter's distinguishing value (operator
+  ;; name, `..'-path, encoding tuple, ...) or NIL for a once-per-launch notice.
+  ;; Keyed EQUAL (the keys are lists), consed per session like
+  ;; PORTABILITY-WARNINGS-SEEN above, so a fresh make-runtime-session starts
+  ;; clean -- dedup is per LAUNCH, not per process (it replaced the former
+  ;; process-global flags and tables that never reset). Both tables are read
+  ;; through %portability-warning-form-seen-p. (Was dotdot-path-warnings-seen,
+  ;; which already served every value-keyed notice under prefixed keys.)
+  (portability-warnings-by-key (make-hash-table :test #'equal))
   ;; cador-2 slice 2a: the cooperative single-runner scheduler, or NIL. A
   ;; single-document session leaves this NIL and behaves exactly as before;
   ;; a multi-document session (cador-2) installs a DOCUMENT-SCHEDULER holding

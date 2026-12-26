@@ -219,9 +219,35 @@ Re-read the already-decided section-4 divergence issues once B.1-B.3 land.
      autocad=) is NOT done -- deferred as a separate optional follow-up; it is not
      part of the section-7 mode and =effective-dialect= still ignores =--dialect=
      under a CAD backend by design.
-   - 2c REMAINING: the once-per-source-form-per-launch dedup unification (needs the
-     production source-position plumbing -- see B.3 / item 6 note: source tracking
-     is off in production today).
+   - 2c DONE (clautolisp 2.5.328): the once-per-source-form-per-launch dedup is now
+     a single helper, =%portability-warning-form-seen-p (tag &key occurrence extra)=
+     (autolisp-runtime api.lisp), over two SESSION tables -- an EQUAL
+     =portability-warnings-by-key= (renamed from the old =dotdot-path-warnings-seen=,
+     whose ad-hoc =op:= / =v:= / =fse:= / =case:= prefix keys are gone) and the EQ
+     =portability-warnings-seen= (occurrence identity). The key PREFERS the generating
+     =(tag file line extra)= when the occurrence carries a tracked source position
+     (=clautolisp.source:position-of=, already a runtime dependency and used by
+     =%portability-warning-location=), falls back to EQ occurrence identity, else
+     =(tag extra)=. Being session-scoped it resets per LAUNCH, never per process --
+     which RETIRED the six process-global flags/tables
+     (=*errno-setvar-warned*=, =*error-message-lost-warned*=, =*printer-nil-file-warned*=,
+     =*encoding-replacement{,-in}-warnings-seen*=, =*clautolisp-sysvar-warnings-seen*=)
+     and the four specialised seen-p helpers, and folded all their emitters
+     (errno-setvar, error-message-lost, printer-nil-file, encoding-replacement{,-in},
+     clautolisp-sysvar, vendor-operator, version-operator, real-format, path-dotdot,
+     path-slash-ellipsis, path-case, lambda-list-extension, bricscad-undocumented,
+     declined-construct) onto the one helper. New exported
+     =reset-portability-warnings-seen= clears both session tables for tests/tooling
+     that reset dedup within a launch. Note (source-position plumbing): the
+     =(file,line)= key is used when tracking is on (the debugger/compiler source map);
+     when it is off in production the helper degrades gracefully to occurrence identity
+     or =(tag extra)=, so dedup still works -- it does not REQUIRE production source
+     tracking, it merely sharpens when present. Tests: two new runtime tests
+     (=portability-warning-form-dedup-is-unified-and-per-session=,
+     =...-occurrence-identity=); the per-emitter test sites that reset dedup now call
+     =reset-portability-warnings-seen= (printer-nil, error-message-lost, errno,
+     clautolisp-sysvar, encoding-replacement). Suites green: full clautolisp aggregate
+     (0 fail), alfe (2927 pass, 0 fail, ALFE_TEST_REQUIRE_CLAUTOLISP=1).
 3. MIGRATE the 32 emitters ([errno-setvar], [vendor-operator],
    [version-operator], [encoding-replacement], [printer-nil-file], ...) onto the
    unified helper; remove each one's ad-hoc policy; retire / fold

@@ -460,10 +460,15 @@
    #:emit-setvar-readback-warning
    #:emit-printer-nil-file-warning
    #:printer-explicit-nil-file-action
-   #:*printer-nil-file-warned*
-   #:*errno-setvar-warned*
    #:emit-error-message-lost-warning
-   #:*error-message-lost-warned*
+   ;; section-7 slice 2c: reset the session's portability-diagnostic dedup
+   ;; tables (tests and tooling). The dedup itself runs through the internal
+   ;; %portability-warning-form-seen-p, which replaced the per-emitter
+   ;; process-global flags/tables removed here (*errno-setvar-warned*,
+   ;; *error-message-lost-warned*, *printer-nil-file-warned*,
+   ;; *encoding-replacement{,-in}-warnings-seen*,
+   ;; *clautolisp-sysvar-warnings-seen*).
+   #:reset-portability-warnings-seen
    ;; encoding-replacement-character-option: the replacement policy and its
    ;; `[encoding-replacement]' notice.
    #:parse-encoding-replacement
@@ -471,7 +476,6 @@
    #:dialect-encoding-replacement-default
    #:resolve-encoding-replacement
    #:emit-encoding-replacement-warning
-   #:*encoding-replacement-warnings-seen*
    #:+encoding-replacement-sysvar+
    ;; ... and its input counterpart: what a read makes of bytes the encoding
    ;; cannot decode (-Ereplacement-in).
@@ -479,12 +483,10 @@
    #:encoding-replacement-in-policy-name
    #:resolve-encoding-replacement-in
    #:emit-encoding-replacement-in-warning
-   #:*encoding-replacement-in-warnings-seen*
    #:+encoding-replacement-in-sysvar+
    #:*encoding-replacement-in-sysvar-reader*
    #:input-replacement-argument
    #:*internal-sysvar-read*
-   #:*clautolisp-sysvar-warnings-seen*
    ;; `/...' subfolder-recursion warning, platform-gated to Windows
    ;; (dialect-platform-version-axis): AutoCAD-Windows accepts only the
    ;; back-slash `\...' spelling of the `...' wildcard.

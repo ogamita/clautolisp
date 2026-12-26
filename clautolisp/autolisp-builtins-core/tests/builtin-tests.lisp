@@ -2121,14 +2121,15 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
              (in-dialect (name)
                (clautolisp.autolisp-runtime:set-runtime-session-dialect
                 session (clautolisp.autolisp-reader:find-autolisp-dialect name))
-               (setf clautolisp.autolisp-runtime::*printer-nil-file-warned* nil)))
+               (clautolisp.autolisp-runtime:reset-portability-warnings-seen)))
       (let ((x (make-autolisp-string "x"))
             (results '()))
         (dolist (dialect '(:autocad :autocad-2022 :strict :bricscad :clautolisp :lax))
           (in-dialect dialect)
           (dolist (name '("PRINC" "PRINT" "PRIN1"))
-            ;; The notice is once per run: re-arm it for each operator.
-            (setf clautolisp.autolisp-runtime::*printer-nil-file-warned* nil)
+            ;; The notice is once per launch: re-arm the session dedup for
+            ;; each operator.
+            (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
             (multiple-value-bind (outcome out err) (call name x nil)
               (push (list dialect name
                           (if (consp outcome) (first outcome) :value)
@@ -10013,18 +10014,20 @@ the message."
   ;; message behaviour (kept vs lost) is what we observe.
   (let ((form "(vl-catch-all-error-message (vl-catch-all-apply (function error) (list \"msg-a\")))")
         (clautolisp.autolisp-runtime:*portability-advisory-only* t))
-    (let* ((clautolisp.autolisp-runtime:*error-message-lost-warned* nil)
-           (out (make-string-output-stream))
+    ;; Each %ee is its own launch (run-autolisp-string installs a fresh
+    ;; evaluation context), so the notice -- deduped once PER LAUNCH since
+    ;; slice 2c -- fires once in each of the two bricscad launches: two in all.
+    (let* ((out (make-string-output-stream))
            (value (let ((*error-output* out))
                     (list (%ee form :bricscad-v25) (%ee form :bricscad-mac-v26))))
            (text (get-output-stream-string out)))
       (is (equal '("error" "error")
                  (mapcar #'autolisp-string-value value)))
       (is (search "[error-message-lost]" text))
-      (is (= 1 (loop :with tag := "[error-message-lost]"
+      (is (= 2 (loop :with tag := "[error-message-lost]"
                      :for start := (search tag text) :then (search tag text :start2 (1+ start))
                      :while start :count t))
-          "warned once per run: ~S" text))
+          "warned once per launch, twice across two dialect launches: ~S" text))
     (let ((*error-output* (make-broadcast-stream)))
       (dolist (d '(:autocad-2022 :clautolisp :strict))
         (is (equal "msg-a" (autolisp-string-value (%ee form d)))

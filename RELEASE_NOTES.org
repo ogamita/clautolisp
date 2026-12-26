@@ -299,6 +299,17 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Portability warnings now deduplicate once per launch, not once per process* (2.5.328).
+  Every portability diagnostic -- the =[errno-setvar]=, =[error-message-lost]=,
+  =[printer-nil-file]=, =[encoding-replacement]=, =[clautolisp-sysvar]=, =[path-dotdot]=,
+  =[vendor-operator]= and the rest -- is now silenced only for the rest of the SAME
+  AutoLISP launch, through one shared per-session dedup. A second launch in the same
+  process (a fresh alfe =:direct= engine, a re-run after a reset) warns again rather than
+  staying silent because an earlier launch already warned. Where source-position tracking
+  is active the notice is keyed on the generating =(file, line)=, so the same form in a
+  loop warns once while distinct source forms each warn. Internal refactor of the
+  dedup bookkeeping (slice 2c of the section-7 rework,
+  deferred-dialect-warning-rules-section-7).
 - *disable portability-warning mode replaces =*AUTOLISP-WARN-OUT-OF-DIALECT*=* (2.5.327).
   The portability-warning mode gains a third value, =disable=, that turns every
   portability diagnostic off. =(setq *AUTOLISP-PORTABILITY-WARNING-MODE* 'disable)=

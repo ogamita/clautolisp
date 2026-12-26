@@ -978,13 +978,13 @@ strict afterwards, and with the notice's once-per-run memory cleared so each
 test sees its own first use."
   `(let ((session (clautolisp.autolisp-runtime:evaluation-context-session
                    (clautolisp.autolisp-runtime:current-evaluation-context))))
-     (clrhash clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*)
+     (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
      (unwind-protect
           (progn
             (clautolisp.autolisp-runtime:set-runtime-session-dialect
              session (clautolisp.autolisp-reader:find-autolisp-dialect ,dialect))
             ,@body)
-       (clrhash clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*)
+       (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
        (clautolisp.autolisp-runtime:set-runtime-session-dialect
         session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
 
@@ -1064,7 +1064,7 @@ entirely silent under --dialect autocad."
       (let ((err (%stderr-of (host-getvar host "CLAUTOLISPNEWDRAWINGTEMPLATE"))))
         (is (search "[clautolisp-sysvar]" err) "no notice: ~S" err))
       ;; a vendor sysvar never does
-      (clrhash clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*)
+      (clautolisp.autolisp-runtime:reset-portability-warnings-seen)
       (is (equal "" (%stderr-of (host-getvar host "FILEDIA")))))))
 
 (test vlax-saveas-records-version-from-default
