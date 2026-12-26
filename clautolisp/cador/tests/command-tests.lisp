@@ -3893,6 +3893,72 @@ block NESTBLK (one circle), so attaching it exercises the nested-block splice at
           (is (member dep names :test #'string-equal))
           (is (not (member "NESTBLK" names :test #'string-equal))))))))
 
+(test command-xbind-binds-a-dependent-block
+  ;; -XBIND Block xrefname|NESTBLK binds a nested dependent block: the record AND the live
+  ;; block definition are renamed xrefname$0$NESTBLK (bit 16 cleared), the dependent spelling
+  ;; is gone from both the table and the block table, and the member INSERT is rewritten.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-nested-block p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep (clautolisp.cador::%xref-dependent-name name "NESTBLK"))
+             (bound (format nil "~A$0$NESTBLK" name))
+             (drawing (clautolisp.cador::cador-active-drawing mock)))
+        ;; precondition: the dependent block exists as record AND live definition
+        (is (not (null (clautolisp.cador::cador-find-table-record mock :block-record dep))))
+        (is (not (null (clautolisp.drawing:find-block drawing dep))))
+        (clautolisp.autolisp-host:host-command mock (list "._-xbind" "_Block" dep ""))
+        ;; the bound block exists as record; the dependent record is gone, bit 16 cleared
+        (let ((rec (clautolisp.cador::cador-find-table-record mock :block-record bound)))
+          (is (not (null rec)))
+          (is (null (clautolisp.cador::cador-find-table-record mock :block-record dep)))
+          (let ((flags (cdr (assoc 70 (clautolisp.drawing:table-record-dxf rec) :test #'eql))))
+            (is (or (null flags) (not (logtest (truncate flags) 16))))))
+        ;; the live block definition moved to the bound name and kept its circle member
+        (is (not (null (clautolisp.drawing:find-block drawing bound))))
+        (is (null (clautolisp.drawing:find-block drawing dep)))
+        (is (find :circle (clautolisp.drawing:block-entities drawing bound)
+                  :key #'clautolisp.cador::entity-handle-kind))
+        ;; the bound block's live header has the externally-dependent bit cleared
+        (let ((flags (cdr (assoc 70 (clautolisp.drawing:find-block drawing bound) :test #'eql))))
+          (is (or (null flags) (not (logtest (truncate flags) 16)))))
+        ;; the main xref block's member INSERT now references the bound nested-block name
+        (let ((names (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 2))
+                             (remove-if-not
+                              (lambda (e) (eq (clautolisp.cador::entity-handle-kind e) :insert))
+                              (clautolisp.drawing:block-entities drawing name)))))
+          (is (member bound names :test #'string-equal))
+          (is (not (member dep names :test #'string-equal))))))))
+
+(test command-xref-bind-also-binds-a-nested-block
+  ;; Whole-xref -XREF Bind now binds a nested dependent block too (the block kind joined the
+  ;; -XBIND set at 2.5.303): after Bind, the nested block is a plain local block
+  ;; xrefname$0$NESTBLK with the circle member and its INSERT rewritten.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-nested-block p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep (clautolisp.cador::%xref-dependent-name name "NESTBLK"))
+             (bound (format nil "~A$0$NESTBLK" name))
+             (drawing (clautolisp.cador::cador-active-drawing mock)))
+        (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Bind" name))
+        ;; main block is plain, nested block bound to a local name with its member kept
+        (is (not (clautolisp.cador::%block-record-xref-p mock name)))
+        (is (not (null (clautolisp.drawing:find-block drawing bound))))
+        (is (null (clautolisp.drawing:find-block drawing dep)))
+        (is (find :circle (clautolisp.drawing:block-entities drawing bound)
+                  :key #'clautolisp.cador::entity-handle-kind))
+        (let ((names (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 2))
+                             (remove-if-not
+                              (lambda (e) (eq (clautolisp.cador::entity-handle-kind e) :insert))
+                              (clautolisp.drawing:block-entities drawing name)))))
+          (is (member bound names :test #'string-equal))
+          (is (not (member dep names :test #'string-equal))))))))
+
 
 ;;; --- block editor: BEDIT / BCLOSE / BSAVE / REFEDIT / REFCLOSE --------------
 

@@ -149,18 +149,21 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
 
 * Remaining (keeps this issue open)
 
-- =XBIND= Block (nested block names, group 2) -- the recursive nested-block splice it
-  depended on is now in place (XATTACH namespaces nested block names since clautolisp
-  2.5.302, below), so this is unblocked: it needs the BIND side only (add :block-record to
-  =*xbind-symbol-kinds*= with group code 2, rename the dependent block record + its live
-  header, and rewrite INSERT group-2 references). Layer / Linetype / Style (2.5.280),
-  Dimstyle and =*= bind-all (2.5.297) are done.
+- =XBIND= Block (nested block names, group 2): DONE (clautolisp 2.5.303). The block kind
+  (=("b" "block" :block-record (2))=) joined =*xbind-symbol-kinds*=, so =-XBIND Block
+  xrefname|block= and the =*= bind-all bind a nested dependent block; =%xref-bind-symbol=
+  special-cases =:block-record= to move the LIVE block definition as well as the record
+  (new drawing-package =rename-block=: re-keys the header and re-owns the member entities),
+  then rewrites the INSERT group-2 references. The whole-xref =-XREF Bind= binds nested
+  blocks too now (the block kind is in the set it iterates). Layer / Linetype / Style
+  (2.5.280), Dimstyle and =*= bind-all (2.5.297) were already done. Tests:
+  command-xbind-binds-a-dependent-block, command-xref-bind-also-binds-a-nested-block (cador).
 - Whole-xref =-XREF Bind= renaming its dependent symbols: DONE (clautolisp 2.5.301). After
   =%xref-bind= converts the block, the Bind handler calls =%xref-bind-dependent-symbols=,
   which binds every =xrefname|symbol= record of THIS xref (layer / linetype / style /
-  dimstyle) to =xrefname$N$symbol= by reusing the per-symbol =%xref-bind-symbol= path, so the
-  bound block references the local names. Nested block names (group 2) still need the
-  recursive splice (above). Test: command-xref-bind-renames-dependent-symbols (cador).
+  dimstyle, and nested blocks since 2.5.303) to =xrefname$N$symbol= by reusing the per-symbol
+  =%xref-bind-symbol= path, so the bound block references the local names. Test:
+  command-xref-bind-renames-dependent-symbols (cador).
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
 - Nested-block (group 2) dependent-symbol namespacing at XATTACH: DONE (clautolisp

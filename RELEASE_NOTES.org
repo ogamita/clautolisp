@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *XBIND Block -- bind a nested dependent block* (2.5.303). =-XBIND Block
+  xrefname|block= (and the =*= bind-all) now binds a nested block an xref brought in,
+  renaming it =xrefname$N$block= like the other dependent symbols; a block also has its
+  live definition moved (header + member entities) and its INSERT references rewritten.
+  The whole-xref =-XREF Bind= binds nested blocks too now. This completes the dependent
+  symbol kinds (block / layer / linetype / style / dimstyle). See the autolisp-spec
+  -XBIND / -XREF Command Entries. Part of Phase 3 (2D parity) of the cadgui release-3.0
+  epic (deferred-cadgui-xrefs).
 - *XATTACH splices nested blocks* (2.5.302). When an attached xref's model space
   INSERTs a block the external drawing defines, that block definition is now copied
   into the host under the dependent name =xrefname|blockname= (recursively, so blocks

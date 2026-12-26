@@ -19,9 +19,12 @@
 ;;;; (xrefname|symbol -> xrefname$N$symbol, clear bit 16, rewrite references); Dimstyle
 ;;;; (group 3) and '*' bind-all followed (clautolisp 2.5.297). Done (clautolisp 2.5.301):
 ;;;; the whole-xref -XREF Bind now renames its dependent symbols too
-;;;; (%xref-bind-dependent-symbols), the way per-symbol XBIND does. Deferred (see the issue):
-;;;; XCLIP, XOPEN, binding Block (group 2, the nested-block splice), and overlay-vs-attach
-;;;; nesting semantics.
+;;;; (%xref-bind-dependent-symbols), the way per-symbol XBIND does. Done (clautolisp 2.5.302):
+;;;; XATTACH splices nested block definitions under xrefname|blockname recursively. Done
+;;;; (clautolisp 2.5.303): binding Block (group 2) -- XBIND Block and the whole-xref Bind
+;;;; rename a nested dependent block (xrefname|block -> xrefname$N$block), moving the live
+;;;; definition (clautolisp.drawing:rename-block) and rewriting INSERT references. Deferred
+;;;; (see the issue): XCLIP, XOPEN, and overlay-vs-attach nesting semantics.
 ;;;; cador has no UCS, so the splice is in world coordinates.
 
 (defun %xref-block-name (path)
@@ -125,7 +128,8 @@ it is returned unchanged -- no dependent block is invented."
            ((null (clautolisp.drawing:find-block external blockname)) blockname)
            (t (let* ((drawing (cador-active-drawing host))
                      (ext-header (clautolisp.drawing:find-block external blockname))
-                     (header (%xref-set-data-group (copy-tree ext-header) 2 dep)))
+                     (header (%xref-set-dependent-flag
+                              (%xref-set-data-group (copy-tree ext-header) 2 dep))))
                 (cador-add-table-record
                  host (make-symbol-table-record :kind :block-record :name dep :data header))
                 (clautolisp.drawing:add-block drawing dep header)
@@ -305,13 +309,16 @@ block. Returns T when NAME was an xref, else NIL. This converts the block only; 
 
 (defparameter *xbind-symbol-kinds*
   ;; -XBIND symbol-type keyword (two spellings) -> table kind + the entity group
-  ;; codes that reference it. These are exactly the kinds the splice namespaces
-  ;; (%xref-dependent-symbol-groups). Block (nested block names, group 2) is not
-  ;; supported yet -- it needs the recursive nested-block splice first.
-  '(("la" "layer"    :layer    (8))
-    ("lt" "ltype"    :ltype    (6))
-    ("s"  "style"    :style    (7))
-    ("d"  "dimstyle" :dimstyle (3))))
+  ;; codes that reference it. These are the kinds the splice namespaces -- the leaf
+  ;; symbols (%xref-dependent-symbol-groups) plus the dimstyle, and the nested block
+  ;; name (group 2, on INSERTs), whose definition the splice copies in recursively
+  ;; (%xref-ensure-dependent-block since clautolisp 2.5.302). Binding a block also
+  ;; moves its live definition (%xref-bind-symbol special-cases :block-record).
+  '(("la" "layer"    :layer        (8))
+    ("lt" "ltype"    :ltype        (6))
+    ("s"  "style"    :style        (7))
+    ("d"  "dimstyle" :dimstyle     (3))
+    ("b"  "block"    :block-record (2))))
 
 (defun %xref-bound-name (host kind dep-name)
   "The bound spelling of a dependent symbol DEP-NAME (xrefname|symbol): xrefname$N$symbol
@@ -355,6 +362,16 @@ name, or NIL when NAME is not a loaded dependent record of KIND."
             (setf (symbol-table-record-data rec)
                   (%xref-set-data-group data 70 (logandc2 flags 16))))
           (cador-rename-table-record host kind name bound)
+          ;; a block carries a live definition (header + member entities) beside its
+          ;; record: move it too, or the rewritten INSERTs would reference a bound name
+          ;; the drawing has no block for, and clear the externally-dependent bit on the
+          ;; live header as well (the record's copy was cleared above).
+          (when (eq kind :block-record)
+            (clautolisp.drawing:rename-block (cador-active-drawing host) name bound)
+            (let ((h (clautolisp.drawing:find-block (cador-active-drawing host) bound)))
+              (when h
+                (%xref-set-data-group
+                 h 70 (logandc2 (truncate (%num (or (cdr (assoc 70 h :test #'eql)) 0))) 16)))))
           (%xref-rewrite-symbol-references host codes name bound)
           bound)))))
 
@@ -382,12 +399,13 @@ set. Sorted, so a bind-all is deterministic."
 
 (defun %xref-bind-dependent-symbols (host xref)
   "Bind every loaded dependent symbol brought by the one xref XREF: for each -XBIND
-symbol kind (layer / linetype / style / dimstyle) rename this xref's XREF|sym records
-to XREF$N$sym, clear the externally-dependent bit (group-70 bit 16) and rewrite the
-entity references, exactly as binding each with XBIND would. This is the symbol half of
-a whole-xref -XREF Bind (%xref-bind converts the block itself). Only records whose
-dependent prefix equals XREF are bound, so other loaded xrefs' symbols are left alone.
-Returns the number bound."
+symbol kind (layer / linetype / style / dimstyle, and a nested block since clautolisp
+2.5.303) rename this xref's XREF|sym records to XREF$N$sym, clear the externally-dependent
+bit (group-70 bit 16) and rewrite the entity references, exactly as binding each with XBIND
+would (a block also has its live definition moved). This is the symbol half of a whole-xref
+-XREF Bind (%xref-bind converts the main xref block itself, which keeps its name). Only
+records whose dependent prefix equals XREF are bound, so other loaded xrefs' symbols are
+left alone. Returns the number bound."
   (let ((n 0))
     (dolist (spec *xbind-symbol-kinds* n)
       (destructuring-bind (short long kind codes) spec
@@ -400,10 +418,11 @@ Returns the number bound."
 
 (defun %cmd-xbind (host tokens)
   "-XBIND / XBIND: bind individual dependent symbols of a loaded xref into the drawing.
-Reads (symbol-type keyword, name) pairs -- type one of LAyer / LType / Style / Dimstyle,
-name an xrefname|symbol or '*' -- until RETURN. '*' binds every loaded dependent symbol of
+Reads (symbol-type keyword, name) pairs -- type one of Block / LAyer / LType / Style /
+Dimstyle, name an xrefname|symbol or '*' -- until RETURN. '*' binds every loaded dependent symbol of
 that type (%xref-bind-all-of-kind); a specific name binds that one (%xref-bind-symbol).
-Block binding is not yet supported (see command-xref.lisp header)."
+Block (type keyword Block / b) binds a nested dependent block name too (clautolisp
+2.5.303), moving its live definition as well as the record."
   (loop
     (let ((opt (first tokens)))
       (when (or (null opt) (equal opt ""))

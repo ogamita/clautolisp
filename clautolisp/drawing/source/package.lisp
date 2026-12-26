@@ -143,6 +143,7 @@ from the cador package before the Phase-17a extraction.")
    ;; Block definitions.
    #:drawing-blocks
    #:add-block
+   #:rename-block
    #:find-block
    #:map-blocks
    #:block-entities

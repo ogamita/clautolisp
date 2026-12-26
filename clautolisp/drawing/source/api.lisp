@@ -406,6 +406,28 @@ Returns NIL."
                   drawing)
     (nreverse result)))
 
+(defun rename-block (drawing old new)
+  "Rename block definition OLD to NEW: re-key the block header under NEW (rewriting its own
+group-2 name) and re-own every member entity (entity-handle-block OLD -> NEW). Returns NEW on
+success, or NIL when OLD is absent or NEW already names a block (names matched
+case-insensitively via the block table's EQUALP keys). The caller rewrites INSERT references
+to the name; this moves only the definition."
+  (let ((blocks (drawing-blocks drawing)))
+    (let ((header (gethash old blocks)))
+      (when (and header (not (gethash new blocks)))
+        (remhash old blocks)
+        (let ((h (copy-tree header)))
+          (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 2))) h)))
+            (when pair (setf (cdr pair) new)))
+          (setf (gethash new blocks) h))
+        (map-entities (lambda (e)
+                        (when (and (entity-handle-block e)
+                                   (string-equal (entity-handle-block e) old))
+                          (setf (entity-handle-block e) new)))
+                      drawing)
+        (note-drawing-modified drawing)
+        new))))
+
 ;;; --- Non-graphical objects (xrecords etc.) ----------------------
 
 (defun add-object (drawing handle object-data)
