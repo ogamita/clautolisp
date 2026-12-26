@@ -142,7 +142,7 @@ through them along the z axis, SECTION three."
                       ((option "yz") (through (second frame)))
                       ((option "zx") (through (third frame)))
                       ((option "z" "zaxis") (let ((from (point))) (setf normal (%v- (point) from) origin from)))
-                      ((option "v" "view") (through (%command-direction (%3d (%sysvar-value host "VIEWDIR" '(0 0 1))))))
+                      ((option "v" "view") (through (%command-direction (%3d (host-getvar host "VIEWDIR")))))
                       ((option "o" "object" "e" "entity")
                        (multiple-value-bind (entity at rest) (%take-pick host tokens)
                          (declare (ignore at))

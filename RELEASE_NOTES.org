@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.216 / alfe 2.6.216 /
-read-autolisp 2.6.216). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.217 / alfe 2.6.217 /
+read-autolisp 2.6.217). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1617,6 +1617,13 @@ warn under AutoCAD's dialects and are absent under =strict=; a program that defi
 *Changed*: =remove= and =position= look for the same object, as BricsCAD's do, not for an equal one: a string, a real or a list that
 is only equal is no longer found; use =vl-remove= and =vl-position= for that. Under BricsCAD's dialects =mod= takes integers only,
 and =floor= and =ceiling= one argument.
+
+*2.6.217*: *DVIEW, and the views of the viewports of a layout.* =(command "_.DVIEW" "_ALL" "" "_TW" 30.0 "")= and the like stopped,
+for lack of the command: =DVIEW= is there with CAmera, TArget, Distance, POints, PAn, Zoom, TWist, CLip, Off, Hide and Undo, and
+=PAN= beside =-PAN=. In a viewport of a layout =VIEWTWIST=, =VIEWDIR=, =TARGET= and their like are now those of the viewport, not of
+the model, also for =VPOINT=, =PLAN= and =-VIEW=. The centre of a view with a target, a twist or a slanting direction is written to
+a file, and read from it, as the products do; =VIEWCTR= was wrong for such a file. Measured on AutoCAD 2022, BricsCAD V25 and V27,
+which move the target differently; each dialect does as its product.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

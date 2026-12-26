@@ -390,7 +390,8 @@ clock."
   '("DIMANNO" "EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
     "DWGNAME" "DWGTITLED" "DBMOD"
     "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS" "VPLAYEROVERRIDES"
-    "LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE"))
+    "LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE"
+    "VIEWDIR" "TARGET" "VIEWTWIST" "LENSLENGTH" "FRONTZ" "BACKZ" "VIEWMODE"))
 
 (defvar *drawing-open-julian*
   (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
@@ -498,7 +499,9 @@ where the session cannot say."
         ;; command-viewport-layers.lisp: whether a layer has properties of its own in the current viewport.
         ((string-equal string "VPLAYEROVERRIDES") (if (funcall '%viewport-overrides-p host) 1 0))
         ;; layout-viewports.lisp: a paper layout has its own.
-        ((member string '("LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE") :test #'string-equal)
+        ((member string '("LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE" "VIEWDIR" "TARGET" "VIEWTWIST" "LENSLENGTH" "FRONTZ" "BACKZ"
+                          "VIEWMODE")
+                 :test #'string-equal)
          (or (funcall '%paper-sysvar host string) (stored)))
         ;; layouts.lisp: that of the block *Paper_Space, or Model.
         ((string-equal string "CTAB") (%current-layout-name host))
