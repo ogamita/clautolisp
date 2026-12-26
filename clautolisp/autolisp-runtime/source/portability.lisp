@@ -1593,6 +1593,21 @@ cross of the size 0, or no linetype, later."
    ("clautolisp: emitted by" . "clautolisp/cador/source/center-marks.lisp")))
 
 (register-dialect-warning
+ :tag "solid"
+ :title "Solids that the products make otherwise"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [solid] in C:DEMO: COMMAND given the radius of the PYRAMID to a corner: to the middle of a side on AutoCAD, to a corner on BricsCAD"
+ :dialects
+ "PYRAMID measures as the product of the dialect does. AddBox and the others refuse a size of 0 or less in every dialect."
+ :rationale
+ "PYRAMID measures the radius of its base to the middle of a side on AutoCAD and to a corner on BricsCAD unless it is told Inscribed
+or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that is not positive on AutoCAD; BricsCAD makes a
+solid with nothing in it."
+ :references '(("probe-solids.lsp" . "probes/sunset/probe-solids.lsp")))
+
+(register-dialect-warning
  :tag "edit-option"
  :title "The options of the editing and the dimension commands that the products take otherwise"
  :kind :vendor-divergence

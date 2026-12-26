@@ -1,0 +1,27 @@
+#+TITLE: Solids: what is left
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+DATE: 2026-12-26
+
+Since 2.6.202 the commands =BOX=, =WEDGE=, =CYLINDER=, =CONE=, =SPHERE=, =TORUS=, =PYRAMID=, =EXTRUDE= and =REVOLVE= and the methods
+=AddBox= ... =AddRevolvedSolid= make solids with the ACIS data of the products; solids are moved, measured, listed, plotted with
+their isolines and exploded (=cador/source/solids.lisp=, =solid-commands.lisp=; probes =solids= and =solids-of-our-files=).
+
+* Not done
+
+- =UNION=, =SUBTRACT=, =INTERSECT= and =Boolean= of solids; =SLICE=, =SECTION=, =INTERFERE=, =SOLIDEDIT=, =LOFT=, =SWEEP=, =PRESSPULL=.
+- =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
+  AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
+  =AddBox=, which has none.
+- =EXTRUDE= and =REVOLVE= of open curves and of splines (AutoCAD makes surfaces of the open ones), of leaning, tapered or revolved
+  parts of ellipses, and a taper of an outline with an arc that does not go on smoothly into the next side; the options Path and
+  Expression, =AddExtrudedSolidAlongPath=; =CYLINDER= and =CONE= with 3P work, with Ttr not.
+- RETURN for a size does not take the one of the last solid.
+- Solids of opened files with an edge or a surface other than planes, cylinders, cones, spheres and tori, lines, circles and
+  ellipses: they are kept and moved, but have no numbers, no box and no picture.
+- A pick, a crossing window and an object snap use the box of the solid.
+- The wording of =MASSPROP= and =LIST= under the BricsCAD dialects, and the order of the parts that its =EXPLODE= makes, were not
+  measured. Principal directions of a solid with two equal moments are arbitrary, also in the products.
+- Solids of an opened file of the format of 2000 (ACIS 4.0, edges without parameters) are kept as text: no numbers, no box, no
+  picture. Those with a record that is not known are written to an older format as they are, which AutoCAD may refuse.
+- Files of release 12 leave solids out ([[file:deferred-release-12-leftovers.issue][deferred-release-12-leftovers]]).

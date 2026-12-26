@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.201 / alfe 2.6.201 /
-read-autolisp 2.6.201). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.202 / alfe 2.6.202 /
+read-autolisp 2.6.202). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1501,6 +1501,18 @@ frames, and =-PLOT= and =ZOOM Extents= passed over it. It now has its frames, te
 sizes that AutoCAD 2022 and BricsCAD V27 and V25 give them: rows twice as high as the letters, one frame for two rows that begin
 with the same sign. A DXF file of release 12 has them as a block under the BricsCAD dialects; under the AutoCAD dialects they are
 left out, as AutoCAD does. =EXPLODE= leaves a tolerance as it is, as on all of them.
+
+*2.6.202*: *Basic solids.* The commands =BOX=, =WEDGE=, =CYLINDER=, =CONE=, =SPHERE=, =TORUS=, =PYRAMID=, =EXTRUDE= and =REVOLVE=
+and the methods =AddBox=, =AddWedge=, =AddCylinder=, =AddCone=, =AddSphere=, =AddTorus=, =AddEllipticalCylinder=,
+=AddEllipticalCone=, =AddExtrudedSolid= and =AddRevolvedSolid= make 3DSOLID entities with real ACIS data, which AutoCAD 2022 and
+BricsCAD V27 and V25 open. Solids, also those of opened files, have a =Volume=, a =Centroid=, moments and a box; =MASSPROP= and
+=LIST= describe them, =MOVE=, =ROTATE3D=, =SCALE= and =MIRROR= move them, =-PLOT= draws their edges and =ISOLINES= as AutoCAD does,
+=EXPLODE= makes regions and surfaces of them. Solids and regions of a DXF file saved by BricsCAD in the format of 2013 or later were
+lost on opening: they are read now. A long line of ACIS data was read and written in the wrong order of its groups 1 and 3, which
+spoilt a solid turned in space: fixed. A 3DSOLID made under the BricsCAD dialects had no group 350 in the DXF file, and AutoCAD
+refused the file: fixed. AutoCAD also refused files saved here in the format of 2000 (they gave the classes a number of objects) and
+solids and regions in the formats of 2000 and 2004: their ACIS data are now written in the version of the format, as AutoCAD does.
+Ellipses and splines that are parts of a region or a multileader were plotted as their box: fixed.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

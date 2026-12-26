@@ -439,5 +439,7 @@ entity of that, unless QAFLAGS has the bit 1: then it takes a selection up to it
                   (unknown-mtext-code () nil)))
         (:region (let ((parts (funcall '%region-parts host (entity-handle-data entity))))
                    (replaced (and parts (%add-parts host entity parts)))))
+        (:3dsolid (let ((parts (funcall '%solid-parts host (entity-handle-data entity))))
+                    (replaced (and parts (%add-parts host entity parts)))))
         (:acad_table (replaced (funcall '%explode-table host entity)))
         (:multileader (%explode-multileader host entity) t)))))

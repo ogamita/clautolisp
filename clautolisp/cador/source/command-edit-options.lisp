@@ -9,7 +9,10 @@
 
 (defun %curve-of (host entity)
   "The curve model of ENTITY, or NIL."
-  (clautolisp.autolisp-host:host-curve-descriptor host (handle->ename host (entity-handle-id entity))))
+  (if (equal "0" (entity-handle-id entity))
+      ;; a part of another entity, not in the drawing
+      (clautolisp.autolisp-host:parse-curve-dxf (entity-handle-data entity))
+      (clautolisp.autolisp-host:host-curve-descriptor host (handle->ename host (entity-handle-id entity)))))
 
 (defun %curve-direction-at (curve point)
   "The angle of CURVE at its POINT."

@@ -567,6 +567,10 @@ error when they do not meet."
     ("AddMLeader" 2 2 %add-mleader)
     ("AddTable" 5 5 %add-table)
     ("AddRegion" 1 1 %add-region)
+    ("AddBox" 4 4 %add-box) ("AddWedge" 4 4 %add-wedge) ("AddCylinder" 3 3 %add-cylinder) ("AddCone" 3 3 %add-cone)
+    ("AddSphere" 2 2 %add-sphere) ("AddTorus" 3 3 %add-torus) ("AddEllipticalCylinder" 4 4 %add-elliptical-cylinder)
+    ("AddEllipticalCone" 4 4 %add-elliptical-cone) ("AddExtrudedSolid" 3 3 %add-extruded-solid)
+    ("AddRevolvedSolid" 4 4 %add-revolved-solid)
     ("AddPViewport" 3 3 %add-paper-viewport))
   "(METHOD FEWEST MOST FUNCTION): FUNCTION takes the host, the block that owns the entity, and
 the arguments, and returns the groups of the entity, or its ename when it made it.")
