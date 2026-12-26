@@ -2501,7 +2501,7 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
     ((or (char= (char string 0) #\:)
          (char= (char string 0) #\())
      (handler-case
-         (let ((value (read-from-string string)))
+         (let ((value (let ((*read-eval* nil)) (read-from-string string))))
            (unless (typep value '(or keyword cons))
              (signal-builtin-argument-error
               :invalid-external-format

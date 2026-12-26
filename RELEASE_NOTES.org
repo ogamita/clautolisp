@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.196 / alfe 2.6.196 /
-read-autolisp 2.6.196). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.197 / alfe 2.6.197 /
+read-autolisp 2.6.197). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1461,6 +1461,15 @@ now written and read; an opened drawing without a dimension style =Standard= was
 2007 or later are in UTF-8, which accented letters were not, here; saving under the AutoCAD dialects spoke of
 =CLAUTOLISPDEFAULTDRAWINGFORMAT= although the format was given. =HyperlinkBase= of =SummaryInfo= is the variable =HYPERLINKBASE= under
 the AutoCAD dialects.
+
+*2.6.197*: *Security: a DXF file can no longer run a program.* The numbers of a DXF file were read by the reader of Common Lisp,
+which runs a form written =#.(…)= while it reads: opening a drawing made for that purpose ran its code, in every version before this
+one. They are now read by a parser of numbers, which gives 0 for what is no number (AutoCAD 2022 itself writes =NAN= in some files
+of release 12, which could not be opened). Update before opening DXF files from people you do not know. The same reader is now kept
+from running anything for the numbers given to =COMMAND= and typed on the command line, and for the encoding given to =OPEN=. Also
+in opened and saved drawings: the objects of verticals and of BricsCAD keep the groups 5 among their data, the header keeps the code
+page the file named, a name is no longer written where the header wants the handle of a visual style, and an object's group 8 no
+longer makes a layer.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

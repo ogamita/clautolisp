@@ -351,12 +351,12 @@ or (values INTEGER ENTITY-HANDLE), the second one being the object to use again 
                     (member (car pair) codes :test #'%group-code=)))
              data))
 
-(defun %strip-own-handle (data)
-  "DATA without its -1 and its 5. The groups 5 among the data of a SORTENTSTABLE -- the handles that say the order
-in which its entities are drawn -- and of an XRECORD are not the handle of the object: they stay."
+(defun %strip-own-handle (data &optional object-p)
+  "DATA without its -1 and its 5. The groups 5 among the data of an object -- OBJECT-P, or a SORTENTSTABLE, where they
+are the handles that say the order in which its entities are drawn, or an XRECORD -- are not its handle: they stay."
   (let ((own (member-if (lambda (pair)
                           (and (consp pair) (eql 100 (car pair))
-                               (member (cdr pair) '("AcDbSortentsTable" "AcDbXrecord") :test #'equalp)))
+                               (or object-p (member (cdr pair) '("AcDbSortentsTable" "AcDbXrecord") :test #'equalp))))
                         data)))
     (append (%strip-codes (ldiff data own) '(-1 5)) (%strip-codes own '(-1)))))
 
@@ -402,7 +402,7 @@ OBJECTS section. Returns the new ENTITY-HANDLE."
                           (setf again object)
                           (%note-handle (or integer (%next-handle drawing)) t)))))
          (key  (format nil "~X" int))
-         (data (cons (cons 5 key) (%strip-own-handle dxf)))
+         (data (cons (cons 5 key) (%strip-own-handle dxf object-p)))
          (entity (make-entity-handle :id key :kind kind :data data :block block
                                      :object-p object-p)))
     (when again (%assign-entity again entity) (setf entity again))
@@ -502,7 +502,7 @@ ENTITY-HANDLE."
       (let* ((old-data      (entity-handle-data entity))
              (old-xdata     (%xdata-cell old-data))
              (new-xdata     (%xdata-cell dxf))
-             (new-ordinary  (%strip-own-handle (remove-if #'%xdata-cell-p dxf)))
+             (new-ordinary  (%strip-own-handle (remove-if #'%xdata-cell-p dxf) (entity-handle-object-p entity)))
              (merged-groups (if new-xdata
                                 (%merge-xdata (and old-xdata (cdr old-xdata))
                                               (cdr new-xdata))
