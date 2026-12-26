@@ -141,6 +141,26 @@ Re-read the already-decided section-4 divergence issues once B.1-B.3 land.
    defaults it to =:error=, the other dialects to =:warn=. One unified helper
    (warn-or-signal) with once-per-source-form-per-launch dedup keyed on (file,
    line), preferring the generating location. Tests.
+   - 2a DONE (clautolisp 2.5.323): the DYNAMIC override. New AutoLISP variable
+     =*AUTOLISP-PORTABILITY-WARNING-MODE*= ("warn"/"error", string or symbol),
+     read by =%portability-warning-mode-override= / =%parse-portability-warning-mode=
+     and folded in by the new resolver =current-portability-warning-mode (dialect)=,
+     which all 16 unified emitters in autolisp-runtime/source/api.lisp now consult
+     in place of reading the dialect slot directly. Override unset => dialect slot
+     (behaviour unchanged). Re-read at each decision (mirrors *AUTOLISP-DIALECT* /
+     *AUTOLISP-WARN-OUT-OF-DIALECT*); an AutoLISP string is the AUTOLISP-STRING
+     wrapper, so it is unwrapped via autolisp-string-value. Tests
+     portability-warning-mode-override-via-autolisp-variable /
+     -nil-restores-dialect-default (evaluator-tests.lisp); runtime suite 1058,
+     builtins-core 5540, 0 fail. Documented: user manual "Turning them into errors";
+     spec ch.25 "The warning mode" subsection.
+   - 2b REMAINING: the CLI option =--portability-warning-mode warn|error=, the
+     environment variable (=$AUTOLISP_PORTABILITY_WARNING_MODE= etc.), and the alfe
+     transmit/contract forwarding + alfe docs, mirroring the encoding-replacement
+     plumbing (spec.lisp / options.lisp / environment.lisp / transmit.lisp).
+   - 2c REMAINING: the once-per-source-form-per-launch dedup unification (needs the
+     production source-position plumbing -- see B.3 / item 6 note: source tracking
+     is off in production today).
 3. MIGRATE the 32 emitters ([errno-setvar], [vendor-operator],
    [version-operator], [encoding-replacement], [printer-nil-file], ...) onto the
    unified helper; remove each one's ad-hoc policy; retire / fold

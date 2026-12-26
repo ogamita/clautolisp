@@ -665,6 +665,46 @@ caller falls back to the session dialect."
              (when (and name (or (stringp name) (symbolp name)))
                (clautolisp.autolisp-reader:find-autolisp-dialect name)))))))))
 
+(defun %parse-portability-warning-mode (value)
+  "Map an AutoLISP VALUE to the mode keyword :WARN / :ERROR, or NIL when it names no
+mode. Accepts the strings \"warn\" / \"error\" (case-insensitive) and the AutoLISP
+symbols WARN / ERROR (by name) -- the same string-or-symbol convention as the encoding
+and dialect policy variables (AutoLISP has no self-evaluating keywords). An AutoLISP
+string is the wrapper type AUTOLISP-STRING, not a CL string, so it is unwrapped here."
+  (let ((name (typecase value
+                (string value)
+                (autolisp-string (autolisp-string-value value))
+                (t (ignore-errors (autolisp-symbol-name value))))))
+    (when (stringp name)
+      (cond ((string-equal name "warn") :warn)
+            ((string-equal name "error") :error)
+            (t nil)))))
+
+(defun %portability-warning-mode-override (&optional (context (current-evaluation-context)))
+  "The mode named by the AutoLISP variable *AUTOLISP-PORTABILITY-WARNING-MODE* when it
+is BOUND to a non-NIL value naming a mode (:WARN / :ERROR), else NIL. A variable nobody
+set reads as NIL, so an unset one never overrides. Re-read at each decision, like
+*AUTOLISP-DIALECT* and *AUTOLISP-WARN-OUT-OF-DIALECT*, so a program may set it
+dynamically and temporarily."
+  (ignore-errors
+   (let ((sym (find-autolisp-symbol "*AUTOLISP-PORTABILITY-WARNING-MODE*")))
+     (when sym
+       (multiple-value-bind (value boundp) (lookup-variable sym context)
+         (when (and boundp value)
+           (%parse-portability-warning-mode value)))))))
+
+(defun current-portability-warning-mode (dialect)
+  "The effective portability-warning mode (:WARN or :ERROR), consulted by every
+portability-warning emitter. The AutoLISP variable *AUTOLISP-PORTABILITY-WARNING-MODE*,
+when bound to a mode name, OVERRIDES the dialect's own PORTABILITY-WARNING-MODE slot;
+otherwise DIALECT's slot decides (strict defaults to :ERROR, every other dialect to
+:WARN). Returns NIL when DIALECT is NIL and no override is set, so the callers' outer
+`(or ... :warn)' still defaults to :WARN."
+  (or (%portability-warning-mode-override)
+      (and dialect
+           (ignore-errors
+            (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode dialect)))))
+
 (defun current-evaluation-dialect (&optional (context (current-evaluation-context)))
   "Return the active dialect. Precedence: the runtime *AUTOLISP-DIALECT*
 variable (when it names a known dialect) over CONTEXT's session
@@ -3366,7 +3406,7 @@ run surfaces (stderr is not swallowed by the quiet/verbosity knobs)."
                     (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn))
          (token (case spelling
@@ -3431,7 +3471,7 @@ go to *ERROR-OUTPUT*."
                     (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn))
          ;; Support decision from the ONE knowledge base (ch.25). An
@@ -3558,7 +3598,7 @@ go to *ERROR-OUTPUT*."
                       (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
            (mode (or (and dialect
                           (ignore-errors
-                           (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                           (current-portability-warning-mode
                             dialect)))
                      :warn)))
       (unless (eq name :lax)
@@ -3596,7 +3636,7 @@ other dialect notices: `:error' signals instead of printing."
                     (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
         (mode (or (and dialect
                        (ignore-errors
-                        (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                        (current-portability-warning-mode
                          dialect)))
                   :warn)))
     (unless (eq name :lax)
@@ -3629,7 +3669,7 @@ PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
                             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn)))
     (unless (member dialect-name '(:clautolisp :lax))
@@ -3654,7 +3694,7 @@ PORTABILITY-WARNING-MODE: `:error' signals instead of printing. Silenced by
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn))
          (text (%portability-diagnostic
@@ -3672,7 +3712,7 @@ PORTABILITY-WARNING-MODE (`:error' signals instead of printing)."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn))
          (message (%portability-diagnostic
@@ -3911,7 +3951,7 @@ PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
                              (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn)))
     (unless (eq dialect-name :lax)
@@ -3950,7 +3990,7 @@ Honours PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
                              (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn)))
     (unless (eq dialect-name :lax)
@@ -3996,7 +4036,7 @@ instead of printing."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn))
          (message (%portability-diagnostic
@@ -4049,7 +4089,7 @@ dialect notices do. Warnings go to *ERROR-OUTPUT*; the operation proceeds."
                             (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn)))
     (unless (or *internal-sysvar-read*
@@ -4127,7 +4167,7 @@ instead, at every call. Silenced by *AUTOLISP-WARN-OUT-OF-DIALECT* = NIL."
         (when (%warn-out-of-dialect-p context)
           (let* ((name (autolisp-subr-name subr))
                  (mode (or (ignore-errors
-                            (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                            (current-portability-warning-mode
                              dialect))
                            :warn))
                  (message (%portability-diagnostic
@@ -4164,7 +4204,7 @@ Silenced by *AUTOLISP-WARN-OUT-OF-DIALECT* = NIL."
                                   (format nil "removed in ~A ~A~D" vendor
                                           (if (eq gate-product :bricscad) "V" "") until)))
                    (mode (or (ignore-errors
-                              (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                              (current-portability-warning-mode
                                dialect))
                              :warn))
                    (message (%portability-diagnostic
@@ -4373,7 +4413,7 @@ otherwise; warnings go to *ERROR-OUTPUT*."
                            (clautolisp.autolisp-reader:autolisp-dialect-platform dialect))))
            (mode (or (and dialect
                           (ignore-errors
-                           (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                           (current-portability-warning-mode
                             dialect)))
                      :warn)))
       (when (eq platform :windows)
@@ -4430,7 +4470,7 @@ runtime error. Warnings go to *ERROR-OUTPUT*."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
          (mode (or (and dialect
                         (ignore-errors
-                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                         (current-portability-warning-mode
                           dialect)))
                    :warn))
          (message (%portability-diagnostic
@@ -5218,7 +5258,7 @@ Once per session; silent under lax; :error mode signals
              (context (ignore-errors (current-evaluation-context))))
         (when (and dialect (not (eq name :lax)) (%warn-out-of-dialect-p context))
           (let ((mode (or (ignore-errors
-                           (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                           (current-portability-warning-mode
                             dialect))
                           :warn))
                 (message (%portability-diagnostic

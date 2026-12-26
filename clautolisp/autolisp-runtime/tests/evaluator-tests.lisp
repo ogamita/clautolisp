@@ -546,6 +546,42 @@ and the program runs (no error signalled), only a warning is printed."
                 :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
                           :strict))))))
 
+(test portability-warning-mode-override-via-autolisp-variable
+  "section 7 / pjb 2026-12-26: the AutoLISP variable
+*AUTOLISP-PORTABILITY-WARNING-MODE* OVERRIDES the dialect's own mode slot, so a
+program can turn the advisory into an error dynamically, over any dialect default.
+Here strict still defaults to :warn (the error-default flip is a later slice), so the
+override is what escalates &rest to an error."
+  (reset-autolisp-symbol-table)
+  ;; with no override the resolver returns the dialect's own slot (:warn for autocad)
+  (is (eq :warn (clautolisp.autolisp-runtime::current-portability-warning-mode
+                 (clautolisp.autolisp-reader:find-autolisp-dialect :autocad))))
+  (let ((signalled-code nil)
+        (*error-output* (make-string-output-stream)))
+    (handler-case
+        (run-autolisp-string
+         "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"error\")
+          (defun ovf (a &rest r) r)"
+         :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :strict))
+      (autolisp-runtime-error (condition)
+        (setf signalled-code (autolisp-runtime-error-code condition))))
+    (is (eq :non-portable-construct signalled-code)
+        "Expected the override to escalate &rest to an error; got: ~S"
+        signalled-code)))
+
+(test portability-warning-mode-override-nil-restores-dialect-default
+  "Setting *AUTOLISP-PORTABILITY-WARNING-MODE* back to nil hands the decision to the
+dialect: under a :warn dialect &rest stays advisory (warns, program runs)."
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-string-output-stream)))
+    (is (equal '(2 3)
+               (run-autolisp-string
+                "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"error\")
+                 (setq *AUTOLISP-PORTABILITY-WARNING-MODE* nil)
+                 (defun okov (a &rest r) r) (okov 1 2 3)"
+                :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
+                          :strict))))))
+
 (test eval-set-form-with-quoted-symbol
   "(set 'foo 99) binds FOO to 99 and returns 99 — the canonical
 SET shape (Autodesk reference)."

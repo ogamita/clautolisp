@@ -3653,10 +3653,20 @@ The tags fall into five families:
 *Turning them into errors.* The dialect descriptor carries
 ~:portability-warning-mode~, default ~:warn~. Set it to ~:error~ and
 the first non-portable construct actually reached aborts the run with
-a ~:non-portable-construct~ error instead of printing. This is
-non-conforming by design — it changes whether a program runs — so it
-is never a dialect default; it exists for a portability audit, in the
-same spirit as ~:unbound-variable-mode :strict-error~.
+a ~:non-portable-construct~ error instead of printing. It exists for a
+portability audit, in the same spirit as ~:unbound-variable-mode
+:strict-error~.
+
+A program may also set the mode dynamically with the AutoLISP variable
+~*AUTOLISP-PORTABILITY-WARNING-MODE*~ — a string or symbol, ~"warn"~ or
+~"error"~ — which *overrides* the active dialect's own mode for as long as
+it is bound (re-read at each decision, so ~(setq
+*AUTOLISP-PORTABILITY-WARNING-MODE* "error")~ takes effect at once);
+binding it to ~nil~ hands the decision back to the dialect. This is the
+portable, in-program way to run a portability audit without changing the
+dialect, and the ~error~ setting is what ~--strict~ aims at: a divergent or
+foreign construct signals rather than runs, so code that runs clean under
+it is portable.
 
 *Constructs clautolisp declines to implement.* A few BricsCAD
 constructs are deliberately absent rather than merely unimplemented,

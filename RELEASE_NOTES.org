@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Portability-warning mode is settable from AutoLISP* (2.5.323). A new AutoLISP
+  variable ~*AUTOLISP-PORTABILITY-WARNING-MODE*~ (a string or symbol, ="warn"= /
+  ="error"=) overrides the active dialect's portability-warning mode for as long as
+  it is bound, re-read at each decision: ~(setq *AUTOLISP-PORTABILITY-WARNING-MODE*
+  "error")~ turns every portability warning into a ~:non-portable-construct~ error
+  (a portability audit without changing dialect), and ~nil~ hands the decision back
+  to the dialect. First step of the section-7 rework
+  (deferred-dialect-warning-rules-section-7); the CLI option, environment variable,
+  and the strict-defaults-to-error flip follow.
 - *CIRCLE tangent clips to a polyline's finite span; MVIEW Fit* (2.5.322). Two layout /
   geometry refinements. (1) A straight span of a polyline is now a FINITE tangent target:
   =CLAL-CIRCLE-TTR= / =CLAL-CIRCLE-TTT= reject a tangent circle whose contact point falls
