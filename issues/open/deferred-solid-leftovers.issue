@@ -19,6 +19,13 @@ their isolines and exploded (=cador/source/solids.lisp=, =solid-commands.lisp=; 
 - RETURN for a size does not take the one of the last solid.
 - Solids of opened files with an edge or a surface other than planes, cylinders, cones, spheres and tori, lines, circles and
   ellipses: they are kept and moved, but have no numbers, no box and no picture.
+- =STLOUT=, =ACISOUT= and =ACISIN= are done in 2.6.204 (=cador/source/solid-mesh.lisp=, =command-solid-files.lisp=;
+  =probes/sunset/solid-files-1.scr= to =-12.scr= in the core console of AutoCAD 2022, =probe-solid-files.lsp= on BricsCAD V25 and V27).
+  Not done: meshes in =STLOUT=; the sides of an elliptic cylinder (AutoCAD has 64 for one of 10 by 5, here 47) and of a torus at a
+  FACETRES of 1 or more, which AutoCAD cuts irregularly; the first 80 bytes of a binary file of BricsCAD, and its tori; the answer
+  Default is that of FACETRES. =ACISOUT= and =ACISIN= of BricsCAD open a dialog; here they take the name as AutoCAD does, and what
+  BricsCAD writes (also =.sab=) was not measured. ACISOUTVER is not followed. =STLOUT= of a line stopped BricsCAD V25 and V27: not to
+  be probed again, nor =MULTIPLE= by COMMAND, which ended the core console of AutoCAD.
 - A pick, a crossing window and an object snap use the box of the solid.
 - The wording of =MASSPROP= and =LIST= under the BricsCAD dialects, and the order of the parts that its =EXPLODE= makes, were not
   measured. Principal directions of a solid with two equal moments are arbitrary, also in the products.

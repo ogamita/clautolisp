@@ -162,6 +162,9 @@ from the cador package before the Phase-17a extraction.")
    #:acis-with-transform
    #:acis-bytes
    #:acis-lines-of-bytes
+   #:acis-file-lines
+   #:acis-bodies-of-file
+   #:acis-lines-as-now
    #:bits->double
    ;; Entity introspection.
    #:find-entity

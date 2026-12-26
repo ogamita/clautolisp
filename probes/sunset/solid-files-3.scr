@@ -1,0 +1,7 @@
+; MULTIPLE run by COMMAND ends the core console of AutoCAD 2022: not to be run again.
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(setvar "CMDECHO" 1)
+(progn (command "_.HIDE") (lg "hide" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (command "_.MULTIPLE" "_.POINT" (list 1.0 1.0 0.0) (list 2.0 2.0 0.0) (list 3.0 3.0 0.0)) (lg "mult" (list (getvar "CMDACTIVE") (getvar "CMDNAMES") (sslength (ssget "_X")))) (princ))
+(command)
+_.QUIT
+_Y

@@ -1,0 +1,7 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun st (n res / ) (setvar "FACETRES" res) (command "_.STLOUT" (entlast) "" "_N" (strcat "w-" n ".stl")) (command "_.ERASE" (entlast) "") (princ))
+(setvar "CMDECHO" 0)
+(progn (command "_.BOX" (list 1.0 2.0 3.0) (list 3.0 4.0 5.0)) (setq a (entlast)) (command "_.BOX" (list -11.0 2.0 3.0) (list -13.0 4.0 5.0)) (command "_.STLOUT" a (entlast) "" "_N" "w-two.stl") (princ))
+(command)
+_.QUIT
+_Y

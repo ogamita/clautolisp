@@ -475,28 +475,31 @@ the numbers of the record of the body and of its transform, or NIL. No value whe
 not known, or when they are of a version that is old enough."
   (destructuring-bind (version end)
       (rest (or (find-if (lambda (entry) (string<= (first entry) format)) *acis-of-formats*) (first (last *acis-of-formats*))))
-    (let* ((lines (acis-plain-lines lines)) (old (< version 700))
-           (records (and (< version (%acis-version lines)) (acis-typed-records lines))))
-      (if (null records)
-          lines
-          ;; before version 7 there was no header record, and a record began with its attribute only
-          (let ((records (if old (rest records) records)))
-            (list* (format nil "~D ~D ~A          " version (length records) end)
-                   (if old (multiple-value-bind (strings) (%header-of-lines lines)
-                             (format nil "~{~D ~A ~}" (loop for string in strings collect (length string) collect string)))
-                       (second lines))
-                   (third lines)
-                   (loop for (name . fields) in records
-                         collect (format nil "~A ~{~A ~}#" name
-                                         (loop for (type . value) in (%fields-of-version name fields version)
-                                               append (ecase type
-                                                        (:ref (list (format nil "$~D" (if (and old (plusp value)) (1- value) value))))
-                                                        (:integer (list value))
-                                                        (:double (list (acis-number-text value 19)))
-                                                        (:string (list (format nil "@~D ~A" (length value) value)))
-                                                        (:word (list value))
-                                                        ((:point :vector)
-                                                         (mapcar (lambda (number) (acis-number-text number 19)) value))))))))))))
+    (let ((lines (acis-plain-lines lines)))
+      (or (and (< version (%acis-version lines)) (%acis-lines-of-version lines version end (< version 700))) lines))))
+
+(defun %acis-lines-of-version (lines version end headless)
+  "LINES in VERSION, with END at the end of the first one, or NIL when a record is not known. Before version 20800 there was no header
+record: HEADLESS leaves it out; before version 7 a record began with its attribute only."
+  (let* ((lines (acis-plain-lines lines)) (records (acis-typed-records lines)))
+    (when records
+      (let ((records (if headless (rest records) records)))
+        (list* (format nil "~D ~D ~A          " version (length records) end)
+               (if headless
+                   (multiple-value-bind (strings) (%header-of-lines lines)
+                     (format nil "~{~D ~A ~}" (loop for string in strings collect (length string) collect string)))
+                   (second lines))
+               (third lines)
+               (loop for (name . fields) in records
+                     collect (format nil "~A ~{~A ~}#" name
+                                     (loop for (type . value) in (%fields-of-version name fields version)
+                                           append (ecase type
+                                                    (:ref (list (format nil "$~D" (if (and headless (plusp value)) (1- value) value))))
+                                                    (:integer (list value))
+                                                    (:double (list (acis-number-text value 19)))
+                                                    (:string (list (format nil "@~D ~A" (length value) value)))
+                                                    (:word (list value))
+                                                    ((:point :vector) (mapcar (lambda (number) (acis-number-text number 19)) value)))))))))))
 
 (defun %fields-of-version (name fields version)
   "The FIELDS of a record NAME of the newest version without those that VERSION did not have."
@@ -655,3 +658,65 @@ format of 2007 on, and not before; BricsCAD writes it too though its ENTGET does
                           (when bytes (push (cons (entity-handle-id entity) bytes) bodies))))))
                   drawing)
     (nreverse bodies)))
+
+;;; --- SAT files ----------------------------------------------------------------------------------------------------
+;;;
+;;; Measured 2026-12-26: ACISOUT of AutoCAD 2022 (probes/sunset/solid-files-1.scr). The text is of version 7: first the records of
+;;; the bodies, then all the others; there is no line for the end.
+
+(defun %record-text (record)
+  (format nil "~{~A ~}#" (loop for field in record
+                               collect (if (consp field) (format nil "@~D ~A" (length (second field)) (second field)) field))))
+
+(defun %renumbered-record (record numbers)
+  "RECORD, a list of tokens, with the references that the function NUMBERS gives for its own."
+  (mapcar (lambda (token) (let ((to (and (stringp token) (%acis-reference token)))) (if (and to (<= 0 to)) (format nil "$~D" (funcall numbers to)) token)))
+          record))
+
+(defun acis-file-lines (bodies unit product date)
+  "The lines of a SAT file with the bodies of BODIES, each the lines of an entity, or NIL when one can't be read. UNIT is the size of a
+unit of the drawing in millimetres."
+  (let ((heads '()) (rests '()) (count (length bodies)) (next (length bodies)))
+    (loop for body in bodies for at from 0
+          do (let* ((records (nthcdr 3 (or (%acis-lines-of-version body 700 "1 0" t) (return-from acis-file-lines nil))))
+                    (records (acis-body-records (list* "" "" "" records)))
+                    (main (or (position "body" records :key #'first :test #'equal) (return-from acis-file-lines nil)))
+                    (start next))
+               (flet ((number (to) (cond ((= to main) at) ((< to main) (+ start to)) (t (+ start to -1)))))
+                 (loop for record in records for i from 0
+                       for text = (%record-text (%renumbered-record record #'number))
+                       do (if (= i main) (push text heads) (push text rests))))
+               (incf next (1- (length records)))))
+    (append (list (format nil "700 ~D ~D 0         " next count)
+                  (format nil "~{~D ~A ~}" (loop for string in (list product "ASM 227.7.10.65535 NT" date)
+                                                 collect (length string) collect string))
+                  (format nil "~A 9.999999999999999547e-07 1.000000000000000036e-10 " (acis-number-text (float unit 1d0) 19)))
+            (reverse heads) (reverse rests))))
+
+(defun acis-bodies-of-file (lines)
+  "The bodies of the LINES of a SAT file, each as the lines of an entity, or NIL when it is no such file."
+  (when (and (third lines) (plusp (%acis-version lines)))
+    (let* ((records (coerce (acis-body-records lines) 'vector)) (head (acis-tokens (first lines))))
+      (loop for record across records for at from 0
+            when (equal "body" (first record))
+              collect (let ((seen (make-hash-table)) (kept '()))
+                        ;; what hangs on this body, in the order of the file
+                        (let ((next (list at)))
+                          (setf (gethash at seen) t)
+                          (loop while next
+                                do (dolist (token (aref records (pop next)))
+                                     (let ((to (and (stringp token) (%acis-reference token))))
+                                       (when (and to (< -1 to (length records)) (not (gethash to seen)))
+                                         (setf (gethash to seen) t)
+                                         (push to next))))))
+                        (setf kept (sort (loop for number being the hash-keys of seen collect number) #'<))
+                        (let ((numbers (make-hash-table)))
+                          (loop for number in kept for new from 0 do (setf (gethash number numbers) new))
+                          (append (list (format nil "~A ~D 1 ~A          " (first head) (length kept) (or (fourth head) 0)) (second lines) (third lines))
+                                  (loop for number in kept
+                                        collect (%record-text (%renumbered-record (aref records number) (lambda (to) (gethash to numbers -1)))))
+                                  (list "End-of-ACIS-data "))))))))
+
+(defun acis-lines-as-now (lines)
+  "LINES in the newest version, or as they are when a record is not known."
+  (or (ignore-errors (and (acis-typed-records lines) (acis-lines-of-bytes (acis-bytes lines)))) lines))
