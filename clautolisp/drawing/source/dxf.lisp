@@ -56,9 +56,13 @@ Z is CODE+20)."
 
 ;;; --- Reader: tokeniser ------------------------------------------
 
-(defvar *dxf-unicode-escapes* nil
-  "True while reading or writing an ASCII DXF before AC1021: a character
-above #xFF travels as \\U+XXXX (see +DXF-EXTERNAL-FORMAT+).")
+(defvar *dxf-output-page* nil
+  "The page, as CODE-PAGE-NAMED gives it, in which the texts of a DXF file before AC1021 are written; NIL for a later
+file, in UTF-8.")
+
+(defun %page-of-files (drawing)
+  "The name of the page that DRAWING is written in before AC1021: the one of the file it was read from."
+  (let ((name (drawing-codepage drawing))) (if (code-page-p name) (string-upcase name) +default-code-page+)))
 
 (defvar *dxf-carets* :all
   "How the control characters of texts travel in a DXF file. :ALL, as the CADs do: a tab as ^I, a new line as ^J, and
@@ -94,6 +98,16 @@ stands for itself."
                 do (cond ((plain-p char) (write-char char out))
                          ((char= #\^ char) (write-string "^ " out))
                          (t (write-char #\^ out) (write-char (code-char (+ 64 (char-code char))) out))))))))
+
+(defvar *dxf-new-file* nil
+  "True while reading a DXF file of AC1021 or later.")
+
+(defun %text-in-code-page (raw)
+  "RAW, a text of a file, as it is to be read."
+  (let ((text (if *dxf-code-page* (decode-code-page raw *dxf-code-page*) raw)))
+    (if (if *dxf-new-file* (funcall *read-as-autocad-p*) *dxf-code-page*)
+        (decode-character-escapes text)
+        text)))
 
 (defun dxf-code-line-p (line)
   "True if LINE is a bare DXF group code — a trimmed (optionally
@@ -139,7 +153,7 @@ of release 12. Not the reader of Lisp, which would run a program found in the fi
 (defun dxf-parse-value (code raw)
   "Convert the RAW string value of group CODE to its typed CL value."
   (ecase (dxf-code-type code)
-    (:string (dxf-text-from-file (if *dxf-unicode-escapes* (%dxf-unescape-string raw) raw)))
+    (:string (dxf-text-from-file (%text-in-code-page raw)))
     (:integer (values (parse-integer raw :junk-allowed t)))
     (:double (dxf-parse-real raw))))
 
@@ -757,7 +771,9 @@ variable's value group(s)."
                      (intern (string-upcase value) "KEYWORD")))
               ((%load-drawing-property drawing name value))
               (t
-               (when (string-equal name "DWGCODEPAGE") (setf (drawing-codepage drawing) value))
+               (when (string-equal name "DWGCODEPAGE") 
+                 (setf value (if (code-page-p value) (string-upcase value) +default-code-page+)
+                       (drawing-codepage drawing) value))
                (ensure-drawing-variable
                 drawing name
                 :kind (case (if (stringp value) :string (dxf-code-type code))
@@ -965,7 +981,7 @@ exponent marker)."
   (format stream "~D~%" code)
   (ecase (dxf-code-type code)
     (:string  (let ((text (dxf-text-for-file (princ-to-string value))))
-                (format stream "~A~%" (if *dxf-unicode-escapes* (%dxf-escape-string text) text))))
+                (format stream "~A~%" (if *dxf-output-page* (encode-code-page text *dxf-output-page*) text))))
     (:integer (format stream "~D~%" value))
     (:double  (format stream "~A~%" (dxf-format-double value)))))
 
@@ -1122,7 +1138,7 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
      (dxf-emit 5 (format nil "~X" (drawing-handle-seed drawing)))
      (when (and (plusp (length (drawing-codepage drawing))) (not (drawing-variable-cell drawing "DWGCODEPAGE")))
        (dxf-emit 9 "$DWGCODEPAGE")
-       (dxf-emit 3 (if *dxf-unicode-escapes* "ANSI_1252" (drawing-codepage drawing))))
+       (dxf-emit 3 (%page-of-files drawing)))
      (when (string<= "AC1027" version) (%write-drawing-properties drawing))
      ;; In the header ACADVER is the version of the format, as a sysvar that of
      ;; the program, and the last one written wins: neither it nor HANDSEED is
@@ -1131,16 +1147,11 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
       (lambda (cell)
         (let* ((name (sysvar-cell-name cell))
                (value (sysvar-cell-value cell))
-               ;; A file before AC1021 is written as ISO-8859-1, not as the
-               ;; session's "UTF-8": say so with the codepage the CADs write
-               ;; (ANSI_1252, which ISO-8859-1 matches but for #x80-#x9F).
                (pair (dxf-header-pair name
                                       (cond ((not (string-equal name "DWGCODEPAGE")) value)
                                             ;; the page of the file it was read from
-                                            ((and (not *dxf-unicode-escapes*)
-                                                  (plusp (length (drawing-codepage drawing)))
-                                                  (drawing-codepage drawing)))
-                                            ((or *dxf-unicode-escapes* (equal value "")) "ANSI_1252")
+                                            ((code-page-p (drawing-codepage drawing)) (%page-of-files drawing))
+                                            ((or *dxf-output-page* (equal value "")) +default-code-page+)
                                             (t value)))))
           ;; a number of 32 bits only in the files of 2018
           (when (and pair (string-equal name "ACADMAINTVER") (string< version "AC1032"))
@@ -1682,9 +1693,9 @@ writing them would name a record that had already gone out without it."
 
 (defun %dxf-binary-text (string)
   "The bytes of STRING in a binary file: of 2007 or later, in UTF-8, as AutoCAD 2022 writes it; before, one for each
-character, those above #xFF being written \\U+XXXX."
-  (if *dxf-unicode-escapes*
-      (map 'list (lambda (char) (logand (char-code char) #xFF)) (%dxf-escape-string string))
+character, as its page has them."
+  (if *dxf-output-page*
+      (map 'list (lambda (char) (logand (char-code char) #xFF)) (encode-code-page string *dxf-output-page*))
       (loop for char across string
             for code = (char-code char)
             append (flet ((tail (shift) (logior #x80 (ldb (byte 6 shift) code))))
@@ -1710,9 +1721,9 @@ character, those above #xFF being written \\U+XXXX."
   "The contrary of %DXF-BINARY-TEXT. A text of a file of 2007 that is not in UTF-8 has one byte for each character: so
 clautolisp wrote them."
   (flet ((plain () (map 'string #'code-char bytes)))
-    (if *dxf-unicode-escapes*
-        (%dxf-unescape-string (plain))
-        (or (%dxf-utf-8-text bytes) (plain)))))
+    (if *dxf-code-page*
+        (%text-in-code-page (plain))
+        (%text-in-code-page (or (%dxf-utf-8-text bytes) (plain))))))
 
 (defun dxf-binary-emit-pair (stream code value)
   (dxf-write-uint stream code 2)
@@ -1731,7 +1742,7 @@ clautolisp wrote them."
 (defun dxf-read-binary-pairs (stream)
   "Tokenise a binary DXF STREAM (sentinel already consumed) into a list
 of (CODE . TYPED-VALUE) pairs."
-  (let ((pairs '()) (*dxf-unicode-escapes* nil))
+  (let ((pairs '()) (*dxf-code-page* nil) (*dxf-new-file* nil) (oldp nil))
     (loop
       (let ((code (dxf-read-uint stream 2)))
         (when (null code) (return))
@@ -1744,7 +1755,11 @@ of (CODE . TYPED-VALUE) pairs."
                  (:int32  (dxf-sign-extend (dxf-read-uint stream 4) 32))
                  (:int64  (dxf-sign-extend (dxf-read-uint stream 8) 64)))))
           (when (and (= code 1) (equalp '(9 . "$ACADVER") (first pairs)))
-            (setf *dxf-unicode-escapes* (not (%dxf-utf-8-version-p value))))
+            (setf *dxf-new-file* (%dxf-utf-8-version-p value)
+                  oldp (not *dxf-new-file*)
+                  *dxf-code-page* (and oldp (code-page-named +default-code-page+))))
+          (when (and oldp (= code 3) (equalp '(9 . "$DWGCODEPAGE") (first pairs)))
+            (setf *dxf-code-page* (code-page-named value)))
           (unless (= code 999) (push (cons code value) pairs))
           (when (and (= code 0) (stringp value) (string-equal value "EOF"))
             (return)))))
@@ -1777,16 +1792,12 @@ DRAWING. Consumes and ignores the 22-byte sentinel."
 
 ;;; --- Codec registration -----------------------------------------
 
-;;; An ASCII DXF of AC1021 (2007) or later is UTF-8. Before AC1021 it is
-;;; a codepage text ($DWGCODEPAGE, ANSI_xxxx) with \U+XXXX escapes for
-;;; the characters outside it: those files are read and written as
-;;; ISO-8859-1, which maps every byte 1:1 (never a decoding error, bytes
-;;; preserved), and a character above #xFF goes as \U+XXXX. (Honouring
-;;; $DWGCODEPAGE precisely, e.g. ANSI_1252's #x80-#x9F, is a future
-;;; refinement.) dxf-writer-header-not-utf8: the header's unit lists hold
-;;; a MICRO SIGN, written as the lone byte #xB5 in an AC1027 file.
+;;; An ASCII DXF of AC1021 (2007) or later is UTF-8. Before AC1021 its
+;;; texts are in a code page (code-pages.lisp): such a file is read and
+;;; written as ISO-8859-1, a character for each byte, and its texts are
+;;; decoded one by one, as the second byte of a pair may be a backslash.
 (defparameter +dxf-external-format+ :iso-8859-1
-  "The external format of an ASCII DXF before AC1021.")
+  "The external format of an ASCII DXF before AC1021: its bytes.")
 
 (defun %dxf-utf-8-version-p (acadver)
   "True when ACADVER (a $ACADVER string such as \"AC1027\") is AC1021 or
@@ -1796,50 +1807,17 @@ later, the versions whose ASCII DXF is UTF-8."
                      (parse-integer acadver :start 2 :junk-allowed t))))
     (and number (>= number 1021))))
 
-(defun %dxf-escape-string (string)
-  "STRING with every character above #xFF written \\U+XXXX."
-  (if (every (lambda (c) (<= (char-code c) #xFF)) string)
-      string
-      (with-output-to-string (out)
-        (loop for c across string
-              do (if (<= (char-code c) #xFF)
-                     (write-char c out)
-                     (format out "\\U+~4,'0X" (char-code c)))))))
-
-(defun %dxf-unescape-string (string)
-  "STRING with every \\U+XXXX (four hex digits) replaced by its character."
-  (let ((start (search "\\U+" string)))
-    (if (null start)
-        string
-        (with-output-to-string (out)
-          (loop with i = 0
-                with n = (length string)
-                while (< i n)
-                do (let ((code (and (char= (char string i) #\\)
-                                    (<= (+ i 7) n)
-                                    (string= "\\U+" string :start2 i :end2 (+ i 3))
-                                    (every (lambda (c) (digit-char-p c 16))
-                                           (subseq string (+ i 3) (+ i 7)))
-                                    (parse-integer string :start (+ i 3) :end (+ i 7)
-                                                          :radix 16))))
-                     (if code
-                         (progn (write-char (code-char code) out) (incf i 7))
-                         (progn (write-char (char string i) out) (incf i)))))))))
-
-(defun %dxf-sniff-acadver (source)
-  "The $ACADVER string of the ASCII DXF SOURCE, or NIL when its header
-does not give one. Reads only the header's head, as ISO-8859-1."
-  (with-open-file (s source :external-format :iso-8859-1)
-    (loop repeat 2000
-          for line = (read-line s nil :eof)
-          until (eq line :eof)
-          do (let ((text (string-trim '(#\Space #\Tab #\Return) line)))
-               (cond ((string-equal text "$ACADVER")
-                      (read-line s nil :eof)    ; its group code (1)
-                      (let ((value (read-line s nil :eof)))
-                        (return (and (stringp value)
-                                     (string-trim '(#\Space #\Tab #\Return) value)))))
-                     ((string-equal text "ENDSEC") (return nil)))))))
+(defun %dxf-sniff-header (source)
+  "The $ACADVER and the $DWGCODEPAGE of the ASCII DXF SOURCE, NIL for one that the head of its header does not give."
+  (with-open-file (s source :external-format +dxf-external-format+)
+    (flet ((next () (let ((line (read-line s nil nil))) (and line (string-trim '(#\Space #\Tab #\Return) line)))))
+      (loop with version = nil and page = nil
+            repeat 2000
+            for text = (next)
+            until (or (null text) (string-equal text "ENDSEC") (and version page))
+            do (cond ((string-equal text "$ACADVER") (next) (setf version (next)))
+                     ((string-equal text "$DWGCODEPAGE") (next) (setf page (next))))
+            finally (return (values version page))))))
 
 (defun %dxf-valid-utf-8-p (source)
   "True when the bytes of SOURCE are well-formed UTF-8. Checked on the bytes
@@ -1860,8 +1838,8 @@ U+FFFD for a bad byte where SBCL's signals."
                      (t (return-from %dxf-valid-utf-8-p nil))))
       (zerop pending))))
 
-(defun %dxf-read-ascii (source external-format unicode-escapes)
-  (let ((*dxf-unicode-escapes* unicode-escapes))
+(defun %dxf-read-ascii (source external-format page)
+  (let ((*dxf-code-page* page))
     (with-open-file (s source :external-format external-format)
       (dxf-read-drawing-from-stream s))))
 
@@ -1904,13 +1882,15 @@ owner, group 330, where the file names none, as those of release 12 do."
 (defun dxf-read-drawing (source)
   "Read SOURCE as DXF, auto-detecting ASCII vs binary by its sentinel.
 Sets DRAWING-FORMAT precisely (READ-DRAWING leaves it as set). An ASCII
-DXF of AC1021 or later is read as UTF-8 (as ISO-8859-1 if it is not
-valid UTF-8), an earlier one as ISO-8859-1 with its \\U+XXXX escapes
-decoded. What a short or old file leaves out is completed."
+DXF of AC1021 or later is read as UTF-8, an earlier one, or one that is
+not valid UTF-8, in the code page it names, with its \\U+XXXX and
+\\M+NXXXX decoded. What a short or old file leaves out is completed."
   (let ((drawing (%dxf-read-file source)))
     (%dxf-complete-parts drawing)
     (%dxf-complete-layers drawing)
     (%dxf-complete-formulas drawing)
+    (when (and (zerop (length (drawing-codepage drawing))) (not (%dxf-utf-8-version-p (string (drawing-version drawing)))))
+      (setf (drawing-codepage drawing) +default-code-page+))
     drawing))
 
 (defun %dxf-read-file (source)
@@ -1919,13 +1899,12 @@ decoded. What a short or old file leaves out is completed."
                        (dxf-read-binary-drawing-from-stream s))))
         (setf (drawing-format drawing) :dxf-binary)
         drawing)
-      (let ((drawing (if (%dxf-utf-8-version-p (%dxf-sniff-acadver source))
-                         (%dxf-read-ascii source
-                                          (if (%dxf-valid-utf-8-p source)
-                                              :utf-8
-                                              +dxf-external-format+)
-                                          nil)
-                         (%dxf-read-ascii source +dxf-external-format+ t))))
+      (let ((drawing (multiple-value-bind (version page) (%dxf-sniff-header source)
+                       (let ((*dxf-new-file* (%dxf-utf-8-version-p version)))
+                         ;; AutoCAD 2022 refuses a new one that is not in UTF-8, BricsCAD V27 reads it in its page
+                         (if (and *dxf-new-file* (%dxf-valid-utf-8-p source))
+                             (%dxf-read-ascii source :utf-8 nil)
+                             (%dxf-read-ascii source +dxf-external-format+ (code-page-named page)))))))
         (setf (drawing-format drawing) :dxf-ascii)
         drawing)))
 
@@ -1933,11 +1912,11 @@ decoded. What a short or old file leaves out is completed."
   "Write DRAWING to DESTINATION as ASCII DXF. VERSION (a $ACADVER keyword
 such as :ac1032) sets the emitted $ACADVER; NIL uses the drawing's own
 version, then the R2013 default. AC1021 and later are written as UTF-8,
-earlier versions as ISO-8859-1 with \\U+XXXX for the characters above
-#xFF."
+earlier versions in the page of the drawing, ANSI_1252 without one, with
+\\U+XXXX for the characters that it lacks."
   (let* ((*dxf-output-version* (or version (drawing-version drawing)))
          (utf-8 (%dxf-utf-8-version-p (%dxf-acadver-string *dxf-output-version*)))
-         (*dxf-unicode-escapes* (not utf-8)))
+         (*dxf-output-page* (and (not utf-8) (code-page-named (%page-of-files drawing)))))
     (with-open-file (stream destination :direction :output
                                         :if-exists :supersede
                                         :if-does-not-exist :create
@@ -1950,7 +1929,8 @@ earlier versions as ISO-8859-1 with \\U+XXXX for the characters above
   "Write DRAWING to DESTINATION as Binary DXF. VERSION sets $ACADVER as in
 DXF-WRITE-DRAWING."
   (let* ((*dxf-output-version* (or version (drawing-version drawing)))
-         (*dxf-unicode-escapes* (not (%dxf-utf-8-version-p (%dxf-acadver-string *dxf-output-version*)))))
+         (*dxf-output-page* (and (not (%dxf-utf-8-version-p (%dxf-acadver-string *dxf-output-version*)))
+                                 (code-page-named (%page-of-files drawing)))))
     (with-open-file (stream destination :direction :output
                                         :if-exists :supersede
                                         :if-does-not-exist :create

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.78
+#+VERSION: 0.14.79
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -30451,6 +30451,16 @@ session; saved in not saved
 
 *** Description
 Stores the same value as SYSCODEPAGE (for compatibility reasons).
+
+[Implementation note: measured with DXF files of release 12 and 2000 in
+thirty pages (=probes/sunset/probe-code-pages.lsp=, 2026-12-26). Both
+products read the texts of such a file by the page that its
+~$DWGCODEPAGE~ names, and by the one of the system when it names none or
+an unknown one; they read ~\U+XXXX~ and ~\M+nXXXX~ too. Then BricsCAD V27
+keeps the page of the file: ~(getvar "DWGCODEPAGE")~ gives it, and a file
+before release 2007 is written in it. AutoCAD 2022 takes the page of the
+system and writes in it, with ~\U+XXXX~ for what it lacks; it reads
+these escapes in files of any release, BricsCAD only in those before 2007.]
 
 *** Compatibility
 AutoCAD and BricsCAD. AutoCAD all; BricsCAD V20+.

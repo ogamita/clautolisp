@@ -1100,7 +1100,8 @@ entry reaches the xrecord, and none of them counts as an entity."
 ;;; --- Text encoding per $ACADVER -----------------------------------
 ;;;
 ;;; dxf-writer-header-not-utf8: an AC1021+ ASCII DXF is UTF-8; an earlier
-;;; one a codepage text with \U+XXXX for the characters outside it.
+;;; one is in a code page, with \U+XXXX for the characters outside it
+;;; (code-page-tests.lisp).
 
 (defparameter +dxf-non-ascii-text+
   (coerce (list #\5 #\Space (code-char #xB5) #\m #\, #\Space #\3 #\Space
@@ -1140,7 +1141,7 @@ entry reaches the xrecord, and none of them counts as an entity."
       (is (not (search "\\U+" (map 'string #'code-char octets)))))
     (is (string= +dxf-non-ascii-text+ (%dxf-text-of (read-drawing p))))))
 
-(test dxf-before-ac1021-escapes-what-latin-1-cannot-hold
+(test dxf-before-ac1021-escapes-what-its-page-lacks
   (uiop:with-temporary-file (:pathname p :type "dxf")
     (let ((d (%dxf-text-drawing :ac1015)))
       (ensure-drawing-variable d "DWGCODEPAGE" :kind :string :value "UTF-8")
@@ -1148,16 +1149,16 @@ entry reaches the xrecord, and none of them counts as an entity."
     (let* ((octets (%dxf-octets p))
            (text (map 'string #'code-char octets)))
       (is (%dxf-has-octets octets #x20 #xB5 #x6D) "µ as the one byte #xB5")
-      (is (search "\\U+20AC" text))
+      (is (%dxf-has-octets octets #x20 #x80 #x2C) "€ as the byte #x80 of ANSI_1252")
       (is (search "\\U+03A9" text))
       ;; the file is not UTF-8, and says so
       (is (search "ANSI_1252" text))
       (is (not (search "UTF-8" text))))
     (is (string= +dxf-non-ascii-text+ (%dxf-text-of (read-drawing p))))))
 
-(test dxf-utf-8-version-falls-back-to-latin-1-on-invalid-bytes
+(test dxf-utf-8-version-falls-back-to-the-code-page-on-invalid-bytes
   ;; An AC1027 file holding the lone byte #xB5, as clautolisp wrote them
-  ;; before: read as ISO-8859-1 instead of failing.
+  ;; before: read in its code page. AutoCAD 2022 refuses such a file.
   (uiop:with-temporary-file (:pathname p :type "dxf")
     (write-drawing (%dxf-text-drawing :ac1015) p :format :dxf-ascii)
     (let* ((octets (%dxf-octets p))
@@ -1165,10 +1166,9 @@ entry reaches the xrecord, and none of them counts as an entity."
       (with-open-file (s p :direction :output :if-exists :supersede
                            :element-type '(unsigned-byte 8))
         (write-sequence patched s)))
-    (let ((text (%dxf-text-of (read-drawing p))))
-      (is (char= (code-char #xB5) (char text 2)))
-      ;; no \U+ decoding in a 2007+ file
-      (is (search "\\U+20AC" text)))))
+    ;; and no \U+ in such a file, on BricsCAD V27
+    (is (string= (concatenate 'string (subseq +dxf-non-ascii-text+ 0 (1- (length +dxf-non-ascii-text+))) "\\U+03A9")
+                 (%dxf-text-of (read-drawing p))))))
 
 (defun %dxf-replace-acadver (octets from to)
   (let ((at (search (map '(vector (unsigned-byte 8)) #'char-code from) octets)))
