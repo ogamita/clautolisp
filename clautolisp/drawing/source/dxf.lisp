@@ -457,6 +457,11 @@ records, whose (0 . TYPE) names the record type."
                           (cons 3 (or application "ObjectDBX Classes")) (cons 90 flags) (cons 91 count)
                           (cons 280 0) (cons 281 (if graphical 1 0))))))
 
+(defun %class-for-file (class)
+  "The groups of a CLASS as the file that is written has them: the number of its objects came with the format of 2004, and AutoCAD
+refuses an older file that has it."
+  (if (string< (%dxf-acadver-string *dxf-output-version*) "AC1018") (remove 91 class :key #'car) class))
+
 (defun dxf-degrees->radians (degrees)
   (* (coerce degrees 'double-float) (/ pi 180d0)))
 
@@ -1622,7 +1627,8 @@ writing them would name a record that had already gone out without it."
 
 (defun %dxf-write-body (drawing)
   (dxf-ensure-write-handles drawing)
-  (let ((*dxf-table-handles* (dxf-table-handles drawing))
+  (let ((*dxf-output-version* (or *dxf-output-version* (drawing-version drawing)))
+        (*dxf-table-handles* (dxf-table-handles drawing))
         (*dxf-links* (dxf-find-links drawing))
         (*dxf-block-handles* (make-hash-table :test #'equalp)))
     ;; before the header, which says what the next handle is
@@ -1637,7 +1643,7 @@ writing them would name a record that had already gone out without it."
   ;; without them AutoCAD drops the objects of the less usual classes
   (let ((classes (append (drawing-classes drawing) (dxf-missing-classes drawing))))
     (when classes
-      (dxf-write-section "CLASSES" (lambda () (mapc #'dxf-write-object classes)))))
+      (dxf-write-section "CLASSES" (lambda () (dolist (class classes) (dxf-write-object (%class-for-file class)))))))
   (dxf-write-tables drawing)
   (dxf-write-blocks drawing)
   (dxf-write-entities drawing)

@@ -546,6 +546,7 @@ VERTEX."
             ((of "MULTILEADER") (funcall '%moved-multileader data motion mirror-text))
             ((of "HATCH") (%moved-hatch data motion))
             ((of "REGION") (funcall '%moved-region data motion))
+            ((of "3DSOLID" "BODY" "SURFACE") (funcall '%moved-body data motion))
             ((of "TEXT" "ATTRIB" "ATTDEF" "SHAPE") (%moved-text data motion mirror-text))
             ((of "MTEXT") (%moved-mtext data motion mirror-text))
             ((of "MLINE") (%moved-mline data motion))

@@ -174,6 +174,28 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
                              (let ((weight (* weight (%vlen way)))) (incf length weight) (setf sum (%v+ sum (%v* weight point)))))
                            edge)))))
 
+(defun %lines-of-body (body bricscad)
+  "The lines of the text of the node BODY."
+  (let ((nodes (%numbered-nodes (if bricscad (list body) (list (make-acis-node :name "asmheader") body)))))
+    (append
+     (if bricscad
+         (list "700 0 1 0 "
+               (format nil "@10 clautolisp @14 ACIS ~A NT @24 ~A "
+                       (if (eql 27 (%current-dialect-version)) "35.0.1" "34.0.1") (%c-date (get-universal-time)))
+               "1 9.9999999999999995e-007 1e-010 ")
+         (list (format nil "22300 ~D 2 4          " (length nodes)) "10 clautolisp 21 ASM 227.7.10.65535 NT 0  "
+               "1 9.999999999999999547e-07 1.000000000000000036e-10 "))
+     (loop for node in nodes
+           collect (if (equal "asmheader" (node-name node))
+                       "asmheader $-1 -1 @14 227.7.10.65535 #"
+                       (format nil "~A $-1 -1 $-1 ~{~A ~}#" (node-name node)
+                               (loop for field in (node-fields node)
+                                     unless (eq field :nothing)
+                                       collect (cond ((acis-node-p field) (format nil "$~D" (node-number field)))
+                                                     ((null field) "$-1")
+                                                     (t field))))))
+     (when bricscad (list "End-of-ACIS-data ")))))
+
 (defun %region-lines (faces)
   "The lines of the text of a region of FACES."
   (let* ((bricscad (%bricscad-p)) (body (make-acis-node :name "body")))
@@ -234,25 +256,7 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
       (let ((lumps nil))
         (dolist (face (reverse faces)) (setf lumps (lump-node face lumps)))
         (setf (node-fields body) (list lumps nil nil)))
-      (let ((nodes (%numbered-nodes (if bricscad (list body) (list (make-acis-node :name "asmheader") body)))))
-        (append
-         (if bricscad
-             (list "700 0 1 0 "
-                   (format nil "@10 clautolisp @14 ACIS ~A NT @24 ~A "
-                           (if (eql 27 (%current-dialect-version)) "35.0.1" "34.0.1") (%c-date (get-universal-time)))
-                   "1 9.9999999999999995e-007 1e-010 ")
-             (list (format nil "22300 ~D 2 4          " (length nodes)) "10 clautolisp 21 ASM 227.7.10.65535 NT 0  "
-                   "1 9.999999999999999547e-07 1.000000000000000036e-10 "))
-         (loop for node in nodes
-               collect (if (equal "asmheader" (node-name node))
-                           "asmheader $-1 -1 @14 227.7.10.65535 #"
-                           (format nil "~A $-1 -1 $-1 ~{~A ~}#" (node-name node)
-                                   (loop for field in (node-fields node)
-                                         unless (eq field :nothing)
-                                           collect (cond ((acis-node-p field) (format nil "$~D" (node-number field)))
-                                                         ((null field) "$-1")
-                                                         (t field))))))
-         (when bricscad (list "End-of-ACIS-data ")))))))
+      (%lines-of-body body bricscad))))
 
 (defun %c-date (time)
   "TIME as asctime of C writes it."
@@ -284,7 +288,8 @@ parameter START on for SWEEP. TURNED: the edge of the text goes the other way."
                                           (%mapped-face face (lambda (point) (%move-point motion point))
                                                         (lambda (vector) (%move-vector motion vector))))
                                         faces))
-        data)))
+        ;; one with edges that are not known here: only its transform
+        (funcall '%moved-body data motion))))
 
 ;;; --- its numbers --------------------------------------------------------------------------------------------------
 
@@ -927,10 +932,11 @@ BricsCAD writes the last edge first."
   "MASSPROP: regions in one plane; then whether to write what it says to a file, and that file."
   (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
     (let* ((regions (%regions-in entities)) (plane (rest (first regions)))
-           (faces (loop for (nil . faces) in regions when (%coplanar-p plane faces) append faces)))
+           (faces (loop for (nil . faces) in regions when (%coplanar-p plane faces) append faces))
+           (solids (loop for entity in entities when (funcall '%solid-p entity) append (funcall '%solid-faces (entity-handle-data entity)))))
       (cond ((%input-ended-early-p))
-            ((null faces) (%region-notice host "No solids or regions selected."))
-            (t (let ((lines (%massprop-lines host faces)))
+            ((not (or faces solids)) (%region-notice host "No solids or regions selected."))
+            (t (let ((lines (append (and solids (funcall '%solid-massprop-lines host solids)) (and faces (%massprop-lines host faces)))))
                  (dolist (line lines) (%say "~A" line))
                  (cond ((%note-input-end (first rest)))
                        ((%command-option-p (pop rest) "y" "yes")

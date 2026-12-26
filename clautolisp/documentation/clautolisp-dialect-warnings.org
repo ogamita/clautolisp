@@ -2135,6 +2135,34 @@ cross of the size 0, or no linetype, later.
 - clautolisp: the measurement: probes/sunset/probe-center-marks-2.lsp
 - clautolisp: emitted by: clautolisp/cador/source/center-marks.lisp
 
+** =[solid]= --- Solids that the products make otherwise
+
+*** Message
+
+: [solid] in C:DEMO: COMMAND given the radius of the PYRAMID to a corner: to the middle of a side on AutoCAD, to a corner on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+PYRAMID measures as the product of the dialect does. AddBox and the others refuse a size of 0 or less in every dialect.
+
+*** Why it matters
+
+PYRAMID measures the radius of its base to the middle of a side on AutoCAD and to a corner on BricsCAD unless it is told Inscribed
+or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that is not positive on AutoCAD; BricsCAD makes a
+solid with nothing in it.
+
+*** References
+
+- probe-solids.lsp: probes/sunset/probe-solids.lsp
+
 ** =[edit-option]= --- The options of the editing and the dimension commands that the products take otherwise
 
 *** Message

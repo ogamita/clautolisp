@@ -379,6 +379,8 @@
    (:file "cador/source/center-marks")
    (:file "cador/source/dimension-associations")
    (:file "cador/source/regions")
+   (:file "cador/source/solids")
+   (:file "cador/source/solid-commands")
    (:file "cador/source/drawn-extents")
    (:file "cador/source/tolerances")
    (:file "cador/source/release-12")

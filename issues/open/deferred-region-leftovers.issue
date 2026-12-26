@@ -11,13 +11,12 @@ right areas.
 * Not done
 
 - Splines, open or closed, as edges of a region: =REGION= says so and leaves them. The same goes for the regions of an opened file
-  that have an edge or a surface other than lines, circles and ellipses in a plane: they are kept as they are, without numbers;
-  =MOVE=, =ROTATE= ... change nothing in them, nor in solids.
+  that have an edge or a surface other than lines, circles and ellipses in a plane: they are kept and moved, without numbers.
 - Regions as boundaries: of =-HATCH= and =-BOUNDARY=, as edges of =TRIM= and =EXTEND=, as the clip of a viewport.
 - =-BOUNDARY= of an area with a part of an ellipse or a spline asks on both products whether to make a region
   ([[file:deferred-boundary-leftovers.issue][deferred-boundary-leftovers]]).
 - =VL-SUBENT-...= and =VL-VECTOR-PROJECT-POINTTOENTITY= of regions.
-- Solids: the commands =BOX=, =EXTRUDE=, =REVOLVE= ... could use the same writer.
+- Solids: done in 2.6.202, see [[file:deferred-solid-leftovers.issue][deferred-solid-leftovers]].
 - An ACIS text made under one product's dialects and given to =ENTMAKE= under the other's is kept; the DXF file has it in the
   form of its version, =ENTGET= as it was given.
 

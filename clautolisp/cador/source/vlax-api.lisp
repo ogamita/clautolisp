@@ -830,7 +830,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 ;;; pass as plain lists.
 
 (defparameter *entity-com-object-names*
-  '((:line . "AcDbLine") (:point . "AcDbPoint") (:circle . "AcDbCircle")
+  '((:line . "AcDbLine") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
     (:arc . "AcDbArc") (:ellipse . "AcDbEllipse") (:ray . "AcDbRay")
     (:xline . "AcDbXline") (:lwpolyline . "AcDbPolyline")
     (:polyline . "AcDb2dPolyline") (:vertex . "AcDb2dVertex")

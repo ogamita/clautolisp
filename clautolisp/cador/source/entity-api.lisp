@@ -376,6 +376,8 @@ supplies the ename intern cache for the (-1 . ename) head."
                    (clautolisp.drawing:dictionary-data-sorted (entity-handle-data entity))
                    (entity-handle-data entity)))
          (ordinary (remove-if #'xdata-cell-p data))
+         ;; BricsCAD doesn't show that a solid has no history
+         (ordinary (if (and (eq :3dsolid (entity-handle-kind entity)) (%bricscad-p)) (remove '(350 . "0") ordinary :test #'equal) ordinary))
          ;; a group lists those of its entities that are there
          (ordinary (if (eq :group (entity-handle-kind entity))
                        (remove-if (lambda (pair)

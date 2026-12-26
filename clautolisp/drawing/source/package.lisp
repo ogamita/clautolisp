@@ -158,6 +158,8 @@ from the cador package before the Phase-17a extraction.")
    #:with-text-parts
    #:acis-number-text
    #:acis-typed-records
+   #:acis-transform
+   #:acis-with-transform
    #:acis-bytes
    #:acis-lines-of-bytes
    #:bits->double

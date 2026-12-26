@@ -27,8 +27,13 @@
 (test acis-lines-longer-than-a-group-go-on-in-groups-3
   (let* ((long (format nil "~{~A ~}#" (loop for i from 1000 to 1200 collect i))) (data (%region-with (list "700 0 1 0 " long))))
     (is (every (lambda (pair) (or (not (stringp (cdr pair))) (<= (length (cdr pair)) 255))) data))
-    (is (find 3 data :key #'car))
-    (is (equal (list "700 0 1 0 " long) (acis-lines data)))))
+    ;; AutoCAD 2022 writes the beginning in groups 3 and the end in a group 1, like the text of an MTEXT.
+    (is (equal '(1 3 3 3 1) (loop for (code . value) in data when (and (member code '(1 3)) (stringp value)) collect code)))
+    (is (equal (list "700 0 1 0 " long) (acis-lines data)))
+    ;; The other order, that of the DXF reference, is read too.
+    (is (equal (list "700 0 1 0 " long)
+               (acis-lines (list (cons 1 "700 0 1 0 ") (cons 1 (subseq long 0 255)) (cons 3 (subseq long 255 510))
+                                 (cons 3 (subseq long 510 765)) (cons 3 (subseq long 765))))))))
 
 (test acis-text-becomes-bytes-and-comes-back
   (let* ((bytes (acis-bytes *a-disc*)) (lines (acis-lines-of-bytes bytes)))
@@ -299,3 +304,73 @@ file has them as they are (2026-12-26)."
                                       "100" "AcDbCircle")))
     (is (equal "*Paper_Space" (blocks "67" "1" "8" "0")))
     (is (member (blocks "330" "10" "100" "AcDbEntity" "8" "0" "100" "AcDbCircle") '(nil "*Model_Space") :test #'equal))))
+
+;;;; A body that was moved has a record "transform".
+
+(defparameter *turned-and-moved* '(((0 1 0) (-1 0 0) (0 0 1)) (10 20 30) 2))
+
+(defun %transform-numbers (lines)
+  (multiple-value-bind (rows place scale) (acis-transform lines) (mapcar #'round (append (reduce #'append rows) place (list scale)))))
+
+(test acis-data-get-a-transform
+  (let ((moved (apply #'acis-with-transform *a-disc* *turned-and-moved*)) (numbers '(0 1 0 -1 0 0 0 0 1 10 20 30 2)))
+    (is (= 1 (count-if (lambda (line) (search "transform $-1" line)) moved)))
+    (is (search " rotate no_reflect no_shear #" (find-if (lambda (line) (search "transform $-1" line)) moved)))
+    (is (equal numbers (%transform-numbers moved)))
+    ;; a second one takes its place
+    (let ((again (acis-with-transform moved '((1 0 0) (0 1 0) (0 0 -1)) '(0 0 5) 1)))
+      (is (= (length moved) (length again)))
+      (is (search " reflect no_shear #" (find-if (lambda (line) (search "transform $-1" line)) again)))
+      (is (equal '(1 0 0 0 1 0 0 0 -1 0 0 5 1) (%transform-numbers again))))
+    (is (equal numbers (%transform-numbers (acis-lines-of-bytes (acis-bytes moved)))))))
+
+(test the-transform-of-bricscad-is-read
+  ;; BricsCAD V25 and V27 write all numbers and words of the record as one string, with the tag 18 and a length of 4 bytes.
+  (let* ((bytes (acis-bytes (apply #'acis-with-transform *a-disc* *turned-and-moved*)))
+         (from (+ (search (map 'vector #'char-code "transform") bytes) 9 10))
+         (to (+ from (* 4 25) 9 3))
+         (text (map 'vector #'char-code "0 1 0 -1 0 0 0 0 1 10 20 30 2 rotate no_reflect no_shear "))
+         (theirs (concatenate '(vector (unsigned-byte 8)) (subseq bytes 0 from) (vector 18 (length text) 0 0 0) text (subseq bytes to))))
+    (is (= 17 (aref bytes to)))
+    (is (equal '(0 1 0 -1 0 0 0 0 1 10 20 30 2) (%transform-numbers (acis-lines-of-bytes theirs))))))
+
+(test a-solid-has-its-history-pointer-in-the-file
+  ;; AutoCAD 2022 refuses a file of 2007 or later with a 3DSOLID without its group 350.
+  (flet ((pointers (version &rest groups)
+           (let ((drawing (make-drawing :version version)))
+             (add-entity drawing (append (list (cons 0 "3DSOLID") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbModelerGeometry") (cons 70 1))
+                                         (acis-groups *a-disc*) (list (cons 100 "AcDb3dSolid")) groups))
+             (let ((text (%text-round-trip drawing)) (start 0))
+               (setf start (search "AcDb3dSolid" text))
+               (and start (let ((lines (uiop:split-string (subseq text start) :separator '(#\Newline #\Return))))
+                            (mapcar (lambda (line) (string-trim " " line)) (subseq (remove "" lines :test #'equal) 1 3))))))))
+    (is (equal '("350" "0") (pointers :ac1032)))
+    (is (equal '("350" "0") (pointers :ac1024)))
+    (is (equal '("350" "0") (pointers :ac1024 (cons 350 "0"))))
+    (is (not (equal '("350" "0") (pointers :ac1018))))))
+
+(test acis-text-of-older-formats
+  ;; Measured: DXFOUT of AutoCAD 2022 as 2010, 2007, 2004 and 2000.
+  (let ((lines (acis-lines-of-bytes (acis-bytes (apply #'acis-with-transform *a-disc* *turned-and-moved*)))))
+    (flet ((record (name lines) (find-if (lambda (line) (eql 0 (search name line))) lines)))
+      (loop for (format header vertex edge) in '(("AC1024" "21500 13 2 4" "vertex $-1 -1 $-1 $8 2 $11 #" " @7 unknown #")
+                                                 ("AC1021" "21200 13 2 26" "vertex $-1 -1 $-1 $8 2 $11 #" " @7 unknown #")
+                                                 ("AC1018" "20800 13 2 0" "vertex $-1 -1 $-1 $8 $11 #" " @7 unknown #")
+                                                 ("AC1015" "400 12 1 0" "vertex $-1 $7 $10 #" "edge $-1 $8 $8 $6 $9 forward #"))
+            for old = (clautolisp.drawing::acis-lines-for-format lines format)
+            do (is (string= header (string-right-trim " " (first old))))
+               (is (string= vertex (string-trim " " (record "vertex " old))) "~A: ~A" format (record "vertex " old))
+               (is (search edge (record "edge " old)) "~A: ~A" format (record "edge " old))
+               (is (eq (string= format "AC1015") (null (record "asmheader " old)))))
+      ;; what is old enough stays as it is
+      (is (equal *a-disc* (clautolisp.drawing::acis-lines-for-format *a-disc* "AC1018")))
+      (is (search "forward #" (record "edge " (clautolisp.drawing::acis-lines-for-format *a-disc* "AC1015")))))))
+
+(test classes-of-the-format-of-2000-have-no-count
+  ;; AutoCAD 2022 refuses a file of 2000 with a group 91 in a CLASS.
+  (dolist (case '((:ac1015 nil) (:ac1018 t)))
+    (let ((drawing (make-drawing :version (first case))))
+      (add-entity drawing (list (cons 0 "WIPEOUT") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbWipeout")))
+      (let* ((text (%text-round-trip drawing)) (from (search "CLASSES" text)) (class (and from (subseq text from (search "ENDSEC" text :start2 from)))))
+        (is (not (null class)))
+        (is (eq (second case) (and class (search "AcDbWipeout" class) (find "91" (uiop:split-string class :separator '(#\Space #\Return #\Newline)) :test #'equal) t)))))))

@@ -1,0 +1,354 @@
+;;;; solid-commands.lisp -- BOX, WEDGE, CYLINDER, CONE, SPHERE, TORUS, PYRAMID, EXTRUDE and REVOLVE, and the methods AddBox,
+;;;; AddCylinder and so on. Measured 2026-12-26: see solids.lisp.
+
+(in-package #:clautolisp.cador)
+
+(defmacro with-solid-input ((tokens) &body body)
+  "Run BODY with readers that take what they want from the beginning of TOKENS, and leave it when that is not there. The value is
+TOKENS then."
+  (let ((block (gensym "INPUT")))
+    `(block ,block
+       (labels ((stop () (return-from ,block ,tokens))
+                (option (&rest names) (when (apply #'%command-option-p (first ,tokens) names) (pop ,tokens) t))
+                (given (value) (if value (progn (pop ,tokens) value) (stop)))
+                (point () (given (%command-token-point (first ,tokens))))
+                (number () (given (%command-token-number (first ,tokens))))
+                (two-points () (let ((from (point))) (%v- (point) from)))
+                (distance (base) (given (or (%command-token-number (first ,tokens))
+                                            (let ((point (%command-token-point (first ,tokens)))) (and point (%vlen (%v- point base)))))))
+                (height (base)
+                  (if (option "2p" "2point")
+                      (%vlen (two-points))
+                      (given (or (%command-token-number (first ,tokens))
+                                 (let ((point (%command-token-point (first ,tokens))))
+                                   (and point (let ((rise (- (third point) (third base)))) (if (zerop rise) (%vlen (%v- point base)) rise)))))))))
+         (declare (ignorable #'stop #'option #'given #'point #'number #'two-points #'distance #'height))
+         ,@body)
+       ,tokens)))
+
+(defun %draw-solid (host faces) (%command-entity host (%solid-data host faces)))
+
+(defun %refuse-solid (host name size)
+  (%note-refused-input "~A of ~A, which it refuses" size name)
+  (%command-notice host "~A: a solid cannot have this size" name))
+
+;;; --- BOX and WEDGE ------------------------------------------------------------------------------------------------
+
+(defun %cmd-box-or-wedge (host tokens name)
+  (with-solid-input (tokens)
+    (let* ((centred (option "c" "center" "ce")) (from (point)) (sizes nil) (height nil))
+      (cond ((option "c" "cube") (setf sizes (let ((side (distance from))) (list side side)) height (first sizes)))
+            ((option "l" "length") (setf sizes (let* ((length (distance from)) (width (distance from))) (list length width)) height (height from)))
+            (t (let* ((way (%v- (point) from)))
+                 (setf sizes (list (first way) (second way))
+                       height (cond ((/= 0 (third way)) (third way)) (t (let ((height (height from))) (if centred (/ height 2) height))))
+                       sizes (if centred (%v* 2 sizes) sizes) height (if centred (* 2 height) height)
+                       from (if centred (%v- from (list (/ (first sizes) 2) (/ (second sizes) 2) (/ height 2))) from)
+                       centred nil))))
+      (when centred (setf from (%v- from (%v* 1/2 (append sizes (list height))))))
+      (let ((to (%v+ from (append sizes (list height)))))
+        (cond ((some #'zerop (cons height sizes)) (%refuse-solid host name 0))
+              ((string= name "BOX") (%draw-solid host (%box-faces (mapcar #'min from to) (mapcar #'max from to))))
+              (t (%draw-solid host (%wedge-faces (subseq from 0 2) (subseq to 0 2) (third from) (third to)))))))))
+
+(defun %cmd-box (host tokens)
+  "BOX: two corners or Center and a corner, then the height; or Cube, or Length and the three sizes."
+  (%cmd-box-or-wedge host tokens "BOX"))
+(defun %cmd-wedge (host tokens)
+  "WEDGE: what BOX reads; it is high at the first corner."
+  (%cmd-box-or-wedge host tokens "WEDGE"))
+
+;;; --- round ones ---------------------------------------------------------------------------------------------------
+
+(defparameter *z-axis* '(0.0d0 0.0d0 1.0d0))
+(defparameter *x-axis* '(1.0d0 0.0d0 0.0d0))
+
+(defun %circle-through (a b c)
+  "(values CENTRE RADIUS AXIS) of the circle through three points of space, or NIL."
+  (let* ((across (%cross-product (%v- b a) (%v- c a))))
+    (when (< 1d-12 (%vlen across))
+      (let* ((axis (%vunit (if (minusp (third across)) (%v* -1 across) across))) (axes (%plane-axes axis)))
+        (multiple-value-bind (centre radius) (apply #'%circumscribe (mapcar (lambda (p) (%world->plane axes p)) (list a b c)))
+          (when centre (values (%plane->world axes (list (first centre) (second centre) (%dot-product axis a))) radius axis)))))))
+
+(defun %take-base (host name tokens &key ellipse)
+  "(values CENTRE MAJOR RATIO AXIS REST) of the base that the options of CYLINDER, CONE, SPHERE and TORUS give, or no CENTRE."
+  (let ((centre nil) (major nil) (ratio 1.0d0) (axis *z-axis*))
+    (flet ((radius (length) (when (plusp length) (setf major (list length 0.0d0 0.0d0)))))
+      (with-solid-input (tokens)
+        (cond ((option "3p" "3point")
+               (let ((a (point)) (b (point)) (c (point)))
+                 (multiple-value-bind (at length along) (%circle-through a b c)
+                   (when at (setf axis along major (%v* length (first (%plane-axes along))) centre at)))))
+              ((option "2p" "2point")
+               (let* ((a (point)) (b (point))) (when (radius (/ (%vlen (%v- b a)) 2)) (setf centre (%v* 1/2 (%v+ a b))))))
+              ((%command-option-p (first tokens) "t" "ttr")
+               (%command-notice host "~A: the option Ttr is not supported" name)
+               (stop))
+              ((and ellipse (option "e" "elliptical"))
+               (let* ((at (if (option "c" "center") (point) nil)) (from (if at nil (point))) (to (if at nil (point)))
+                      (at (or at (%v* 1/2 (%v+ from to))))
+                      (first (if to (%v- to at)
+                                 (let ((token (first tokens)))
+                                   (if (%command-token-number token) (list (distance at) 0.0d0 0.0d0) (%v- (point) at)))))
+                      (second (distance at)))
+                 (when (and (plusp (%vlen first)) (plusp second))
+                   (let ((across (%cross-product *z-axis* first)) (length (%vlen first)))
+                     (setf centre at
+                           major (if (< second length) first (%v* (/ second length) across)) ratio (/ (min second length) (max second length)))))))
+              (t (let* ((at (point)) (diameter (option "d" "diameter")) (length (distance at)))
+                   (if (radius (if diameter (/ length 2) length)) (setf centre at) (%refuse-solid host name length)))))))
+    (values centre major ratio axis tokens)))
+
+(defun %cmd-cylinder-or-cone (host tokens name)
+  (multiple-value-bind (centre major ratio axis tokens) (%take-base host name tokens :ellipse t)
+    (if (null centre)
+        tokens
+        (let ((top (if (string= name "CONE") 0.0d0 1.0d0)))
+          (with-solid-input (tokens)
+            (loop while (and (string= name "CONE") (option "t" "top"))
+                  do (let ((radius (distance centre))) (if (minusp radius) (stop) (setf top (/ radius (%vlen major))))))
+            (let ((height (if (option "a" "axis")
+                              (let* ((way (%v- (point) centre)) (length (%vlen way)))
+                                (when (plusp length)
+                                  (setf axis (%vunit way)
+                                        ;; the ellipse keeps what it can of its direction
+                                        major (let ((flat (%v- major (%v* (%dot-product major axis) axis))))
+                                                (%v* (%vlen major) (if (< (%vlen flat) (* 1d-6 (%vlen major))) (first (%plane-axes axis)) (%vunit flat))))))
+                                length)
+                              (height centre))))
+              (when (minusp height) (setf axis (%v* -1 axis) height (- height)))
+              (if (zerop height)
+                  (%refuse-solid host name 0)
+                  (%draw-solid host (%cone-faces centre major ratio axis height top)))))))))
+
+(defun %cmd-cylinder (host tokens)
+  "CYLINDER: center, 3P, 2P or Elliptical and the radius or Diameter; then the height, 2Point or Axis endpoint."
+  (%cmd-cylinder-or-cone host tokens "CYLINDER"))
+(defun %cmd-cone (host tokens)
+  "CONE: what CYLINDER reads, and Top radius before the height."
+  (%cmd-cylinder-or-cone host tokens "CONE"))
+
+(defun %cmd-sphere (host tokens)
+  "SPHERE: center, 3P or 2P, and the radius or Diameter."
+  (multiple-value-bind (centre major ratio axis rest) (%take-base host "SPHERE" tokens)
+    (declare (ignore ratio axis))
+    (when centre (%draw-solid host (%round-face centre *z-axis* *x-axis* 0.0d0 (%vlen major))))
+    rest))
+
+(defun %cmd-torus (host tokens)
+  "TORUS: what SPHERE reads, then the radius of the tube, 2Point or Diameter."
+  (multiple-value-bind (centre major ratio axis tokens) (%take-base host "TORUS" tokens)
+    (declare (ignore ratio))
+    (if (null centre)
+        tokens
+        (with-solid-input (tokens)
+          (let ((radius (cond ((option "2p" "2point") (%vlen (two-points)))
+                              ((option "d" "diameter") (/ (distance centre) 2))
+                              (t (distance centre)))))
+            (if (plusp radius)
+                (%draw-solid host (%round-face centre axis (%vunit major) (%vlen major) radius))
+                (%refuse-solid host "TORUS" radius)))))))
+
+(defun %cmd-pyramid (host tokens)
+  "PYRAMID: Sides, Edge or the center and the radius of the base, Inscribed or Circumscribed; then the height, 2Point, Axis
+endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD to the middle of a side."
+  (let ((sides 4) (inscribed (%command-bricscad-p)) (chosen nil) (centre nil) (radius nil) (turn (/ +turn+ -4)) (top 0.0d0) (axis *z-axis*))
+    (with-solid-input (tokens)
+      (loop while (option "s" "sides") do (let ((number (number))) (if (<= 3 number 32) (setf sides (round number)) (stop))))
+      (let ((half (/ +turn+ 2 sides)))
+        ;; RADIUS becomes that of a corner, TURN the direction of the middle of a side
+        (if (option "e" "edge")
+            (let* ((from (point)) (way (%v- (point) from)) (length (%vlen way)))
+              (when (zerop length) (stop))
+              (setf radius (/ length 2 (sin half)) turn (- (atan (second way) (first way)) (/ +turn+ 4))
+                    centre (%v+ (%v+ from (%v* 1/2 way)) (%v* (/ (* radius (cos half)) length) (%cross-product *z-axis* way)))))
+            (progn
+              (setf centre (point))
+              (loop (cond ((option "i" "inscribed") (setf inscribed t chosen t)) ((option "c" "circumscribed") (setf inscribed nil chosen t)) (t (return))))
+              (let ((toward (and (not (%command-token-number (first tokens))) (%command-token-point (first tokens)))) (length (distance centre)))
+                (unless (plusp length) (%refuse-solid host "PYRAMID" length) (stop))
+                (when (and (not chosen) (null toward))
+                  (clautolisp.autolisp-runtime:report-vendor-divergence
+                   "solid" "COMMAND" (if inscribed "the radius of the PYRAMID to a corner" "the radius of the PYRAMID to the middle of a side")
+                   "to the middle of a side" "to a corner"))
+                (when toward
+                  (setf turn (+ (atan (- (second toward) (second centre)) (- (first toward) (first centre))) (if inscribed half 0))))
+                (setf radius (if inscribed length (/ length (cos half)))))))
+        (when (option "t" "top")
+          (setf top (/ (distance centre) (if inscribed 1 (cos half)))))
+        (let ((height (if (option "a" "axis")
+                          (let* ((way (%v- (point) centre))) (when (plusp (%vlen way)) (setf axis (%vunit way))) (%vlen way))
+                          (height centre))))
+          (when (zerop height) (%refuse-solid host "PYRAMID" 0) (stop))
+          (when (minusp height) (setf axis (%v* -1 axis) height (- height)))
+          (let* ((axes (if (equal axis *z-axis*) *identity-rows* (%plane-axes axis))) (end (%v+ centre (%v* height axis))))
+            (flet ((corners (at radius)
+                     (loop for i below sides
+                           for angle = (+ turn half (* i 2 half))
+                           collect (%v+ at (%plane->world axes (list (* radius (cos angle)) (* radius (sin angle)) 0.0d0))))))
+              (%draw-solid host (%between-polygons (corners centre radius) (if (< top 1d-9) (list end) (corners end top)))))))))))
+
+;;; --- from outlines ------------------------------------------------------------------------------------------------
+
+(defun %outlines (host entities)
+  "(values ((ENTITY . FACES) ...) OTHERS): the faces that each of ENTITIES bounds by itself, and those that bound none."
+  (let ((found '()) (others '()))
+    (dolist (entity entities)
+      (let ((faces (if (%region-p entity)
+                       (%region-faces (entity-handle-data entity))
+                       (first (first (%regions-of-curves host (list entity)))))))
+        (if faces (push (cons entity faces) found) (push entity others))))
+    (values (nreverse found) (nreverse others))))
+
+(defun %why-no-solid (why)
+  (ecase why
+    (:flat "the height is 0 along the normal of the outline")
+    (:taper "the outline cannot get smaller by this angle, or clautolisp cannot do it with these corners")
+    (:ellipse "clautolisp does not do this with a part of an ellipse")
+    (:plane "the axis is not in the plane of the outline")
+    (:crossed "the outline is on both sides of the axis")))
+
+(defun %take-solid-profiles (host tokens name)
+  "(values OUTLINES REST): what EXTRUDE and REVOLVE select, after their option MOde."
+  (loop while (%command-option-p (first tokens) "mo" "mode")
+        do (pop tokens)
+           (when (%command-option-p (pop tokens) "su" "surface")
+             (%command-notice host "~A: clautolisp makes solids only, no surfaces" name)
+             (return-from %take-solid-profiles (values nil tokens))))
+  (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
+    (multiple-value-bind (found others) (%outlines host entities)
+      (when (and others (not (%input-ended-early-p)))
+        (%command-notice host "~A: ~D object~:P left out, open or with a spline: clautolisp makes no surfaces" name (length others)))
+      (values found rest))))
+
+(defun %make-solids (host name outlines function)
+  "A solid of what FUNCTION makes of the faces of each of OUTLINES, which go away unless DELOBJ is 0."
+  (loop for (entity . faces) in outlines
+        do (let ((solids (loop for face in faces
+                               collect (multiple-value-bind (made why) (funcall function face)
+                                         (or made (progn (%command-notice host "~A: ~A" name (%why-no-solid why)) nil))))))
+             (when (and solids (notany #'null solids))
+               (unless (eql 0 (%sysvar-value host "DELOBJ" 3)) (%erase-entity-and-run host entity))
+               (dolist (solid solids) (%host-add-entity host (%solid-data host solid) 'command))))))
+
+(defun %cmd-extrude (host tokens)
+  "EXTRUDE: outlines, then the height or Direction and two points, after Taper angle and its value."
+  (multiple-value-bind (outlines tokens) (%take-solid-profiles host tokens "EXTRUDE")
+    (if (null outlines)
+        tokens
+        (let ((taper 0.0d0) (way nil) (height nil))
+          (with-solid-input (tokens)
+            (loop while (option "t" "taper") do (setf taper (given (%command-token-angle (first tokens)))))
+            (cond ((option "d" "direction") (setf way (two-points)))
+                  ((or (%command-option-p (first tokens) "p" "path") (%command-option-p (first tokens) "x" "expression"))
+                   (%command-notice host "EXTRUDE: the options Path and Expression are not supported")
+                   (stop))
+                  (t (setf height (height '(0.0d0 0.0d0 0.0d0)))))
+            (%make-solids host "EXTRUDE" outlines
+                          (lambda (face) (%extruded-faces face (or way (%v* height (rface-normal face))) taper))))))))
+
+(defun %cmd-revolve (host tokens)
+  "REVOLVE: outlines, then the axis: two points, Object, X, Y or Z; then the angle, after STart angle and Reverse."
+  (multiple-value-bind (outlines tokens) (%take-solid-profiles host tokens "REVOLVE")
+    (if (null outlines)
+        tokens
+        (let* ((frame (%ucs-frame host)) (base (first frame)) (axis nil) (start 0.0d0) (turned nil))
+          (with-solid-input (tokens)
+            (cond ((option "x") (setf axis (second frame)))
+                  ((option "y") (setf axis (third frame)))
+                  ((option "z") (setf axis (%cross-product (second frame) (third frame))))
+                  ((option "o" "object")
+                   (multiple-value-bind (entity point rest) (%take-pick host tokens)
+                     (unless entity (stop))
+                     (setf tokens rest)
+                     (let ((data (entity-handle-data entity)))
+                       (unless (eq :line (entity-handle-kind entity))
+                         (%command-notice host "REVOLVE: the axis can be a LINE only")
+                         (stop))
+                       ;; from the end nearer to the pick to the other one
+                       (let ((from (%3d (%group data 10))) (to (%3d (%group data 11))))
+                         (when (and point (< (%vlen (%v- (%3d point) to)) (%vlen (%v- (%3d point) from)))) (rotatef from to))
+                         (setf base from axis (%v- to from))))))
+                  (t (setf base (point) axis (%v- (point) base))))
+            (when (zerop (%vlen axis)) (stop))
+            (loop (cond ((option "st" "start") (setf start (given (%command-token-angle (first tokens)))))
+                        ((option "r" "reverse") (setf turned (not turned)))
+                        (t (return))))
+            (let ((angle (if (equal "" (first tokens)) (progn (pop tokens) +turn+) (given (%command-token-angle (first tokens))))))
+              (when (zerop angle) (%refuse-solid host "REVOLVE" 0) (stop))
+              (%make-solids host "REVOLVE" outlines
+                            (lambda (face) (%revolved-faces face base axis (if turned (- angle) angle) start)))))))))
+
+(define-cador-command "BOX" '%cmd-box)
+(define-cador-command "WEDGE" '%cmd-wedge)
+(define-cador-command "CYLINDER" '%cmd-cylinder)
+(define-cador-command "CONE" '%cmd-cone)
+(define-cador-command "SPHERE" '%cmd-sphere)
+(define-cador-command "TORUS" '%cmd-torus)
+(define-cador-command "PYRAMID" '%cmd-pyramid)
+(define-cador-command "EXTRUDE" '%cmd-extrude)
+(define-cador-command "REVOLVE" '%cmd-revolve)
+
+;;; --- ActiveX ------------------------------------------------------------------------------------------------------
+
+(defun %create-solid (host owner method faces) (%create-entity host owner (%solid-data host faces) method))
+
+(defun %solid-size (value method)
+  (let ((number (%number-argument value method)))
+    (unless (plusp number)
+      (clautolisp.autolisp-runtime:report-vendor-divergence "solid" method "an error for a size of 0 or less" "the same" "a solid with nothing in it")
+      (%automation-error "Automation Error. Out of range"))
+    number))
+
+(defmacro define-solid-method (name lisp-name (point &rest sizes) &body faces)
+  "The method NAME that makes the solid of FACES at POINT with SIZES."
+  `(defun ,lisp-name (host owner ,point ,@sizes)
+     (let ((,point (%point-argument ,point ,name)) ,@(loop for size in sizes collect `(,size (%solid-size ,size ,name))))
+       (%create-solid host owner ,name (progn ,@faces)))))
+
+(defun %down (point height) (%v- point (list 0.0d0 0.0d0 (/ height 2))))
+
+(define-solid-method "AddBox" %add-box (centre length width height)
+  (let ((half (%v* 1/2 (list length width height)))) (%box-faces (%v- centre half) (%v+ centre half))))
+(define-solid-method "AddWedge" %add-wedge (centre length width height)
+  (let* ((half (%v* 1/2 (list length width height))) (from (%v- centre half)) (to (%v+ centre half)))
+    (%wedge-faces (subseq from 0 2) (subseq to 0 2) (third from) (third to))))
+(define-solid-method "AddCylinder" %add-cylinder (centre radius height)
+  (%cone-faces (%down centre height) (list radius 0.0d0 0.0d0) 1.0d0 *z-axis* height 1.0d0))
+(define-solid-method "AddCone" %add-cone (centre radius height)
+  (%cone-faces (%down centre height) (list radius 0.0d0 0.0d0) 1.0d0 *z-axis* height 0.0d0))
+(define-solid-method "AddSphere" %add-sphere (centre radius) (%round-face centre *z-axis* *x-axis* 0.0d0 radius))
+(define-solid-method "AddTorus" %add-torus (centre radius tube) (%round-face centre *z-axis* *x-axis* radius tube))
+
+(defun %elliptic-faces (centre major minor height top)
+  ;; the sizes are those along X and Y
+  (let ((along (<= minor major)))
+    (%cone-faces (%down centre height) (if along (list major 0.0d0 0.0d0) (list 0.0d0 minor 0.0d0)) (/ (min major minor) (max major minor))
+                 *z-axis* height top)))
+(define-solid-method "AddEllipticalCylinder" %add-elliptical-cylinder (centre major minor height)
+  (%elliptic-faces centre major minor height 1.0d0))
+(define-solid-method "AddEllipticalCone" %add-elliptical-cone (centre major minor height)
+  (%elliptic-faces centre major minor height 0.0d0))
+
+(defun %profile-argument (host profile method)
+  "The faces of the region PROFILE."
+  (let* ((handle (ignore-errors (%vla-handle host profile))) (entity (and handle (cador-find-entity-by-handle host handle))))
+    (or (and entity (%region-p entity) (%region-faces (entity-handle-data entity))) (%invalid-argument method "region"))))
+
+(defun %solid-of-profile (host owner method faces function)
+  (multiple-value-bind (made why) (funcall function (first faces))
+    (unless made (%automation-error "Automation Error. ~A: ~A" method (%why-no-solid why)))
+    (%create-solid host owner method made)))
+
+(defun %add-extruded-solid (host owner profile height taper)
+  (let ((height (%number-argument height "AddExtrudedSolid")) (taper (%number-argument taper "AddExtrudedSolid")))
+    (%solid-of-profile host owner "AddExtrudedSolid" (%profile-argument host profile "AddExtrudedSolid")
+                       (lambda (face) (%extruded-faces face (%v* height (rface-normal face)) taper)))))
+
+(defun %add-revolved-solid (host owner profile point direction angle)
+  (let ((point (%point-argument point "AddRevolvedSolid")) (direction (%point-argument direction "AddRevolvedSolid"))
+        (angle (%number-argument angle "AddRevolvedSolid")))
+    (when (or (zerop angle) (zerop (%vlen direction))) (%invalid-argument "AddRevolvedSolid" "axis or angle"))
+    (%solid-of-profile host owner "AddRevolvedSolid" (%profile-argument host profile "AddRevolvedSolid")
+                       (lambda (face) (%revolved-faces face point direction angle)))))
