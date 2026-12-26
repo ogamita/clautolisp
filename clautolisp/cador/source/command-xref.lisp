@@ -108,6 +108,49 @@ invented."
                     host (make-symbol-table-record :kind kind :name dep :data data))))
                dep))))))
 
+(defun %xref-ensure-dependent-block (host external xref blockname)
+  "The name an INSERT's block reference BLOCKNAME (brought by xref XREF) resolves to in HOST:
+the dependent spelling xref|BLOCKNAME. When EXTERNAL defines that block and HOST does not
+already carry the dependent block, EXTERNAL's block definition is copied in under the
+dependent name -- the record and the live header (group 2 renamed), then its members with
+their own references namespaced (%xref-namespace-entity-data, so nested INSERTs recurse) --
+before this returns. The dependent record is created BEFORE its members are copied, so a
+cyclic nesting (A inserts B inserts A) terminates. When EXTERNAL does not define BLOCKNAME
+it is returned unchanged -- no dependent block is invented."
+  (cond
+    ((or (not (stringp blockname)) (zerop (length blockname))) blockname)
+    (t (let ((dep (%xref-dependent-name xref blockname)))
+         (cond
+           ((cador-find-table-record host :block-record dep) dep)   ; already copied
+           ((null (clautolisp.drawing:find-block external blockname)) blockname)
+           (t (let* ((drawing (cador-active-drawing host))
+                     (ext-header (clautolisp.drawing:find-block external blockname))
+                     (header (%xref-set-data-group (copy-tree ext-header) 2 dep)))
+                (cador-add-table-record
+                 host (make-symbol-table-record :kind :block-record :name dep :data header))
+                (clautolisp.drawing:add-block drawing dep header)
+                (dolist (e (clautolisp.drawing:block-entities external blockname))
+                  (clautolisp.drawing:add-entity
+                   drawing
+                   (%xref-namespace-entity-data
+                    host external xref
+                    (remove 330 (clautolisp.drawing:entity-handle-data e) :key #'car))
+                   :block dep))
+                dep)))))))
+
+(defun %xref-namespace-insert-block (host external xref out)
+  "Namespace the block reference (group 2) of entity group-list OUT, but only when OUT is an
+INSERT -- group 2 is the block name there (it means something else on other entities). The
+referenced block definition is copied into HOST under its dependent name
+(%xref-ensure-dependent-block). OUT is modified in place. Returns OUT."
+  (let ((type (cdr (assoc 0 out :test #'eql))))
+    (when (and (stringp type) (string-equal type "INSERT"))
+      (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 2))) out)))
+        (when (and pair (stringp (cdr pair)))
+          (setf (cdr pair)
+                (%xref-ensure-dependent-block host external xref (cdr pair)))))))
+  out)
+
 (defun %xref-namespace-dimstyle (host external xref out)
   "Namespace the dimension-style reference (group 3) of entity group-list OUT, but
 only when OUT is a DIMENSION -- group 3 is the dimstyle name there, yet means
@@ -126,8 +169,10 @@ place. Returns OUT."
 rewritten to their xref-dependent spelling, ensuring the matching dependent records
 in HOST's tables (%xref-ensure-dependent-symbol). The universal references -- layer
 (8), linetype (6), text style (7) -- are rewritten on every entity; the dimension
-style (group 3) is rewritten only on a DIMENSION (%xref-namespace-dimstyle). A group
-absent from DATA is simply skipped."
+style (group 3) is rewritten only on a DIMENSION (%xref-namespace-dimstyle); the block
+reference (group 2) is rewritten only on an INSERT, copying the referenced block
+definition in recursively (%xref-namespace-insert-block). A group absent from DATA is
+simply skipped."
   (let ((out (copy-tree data)))
     (dolist (grp *xref-dependent-symbol-groups*)
       (destructuring-bind (code . kind) grp
@@ -135,7 +180,8 @@ absent from DATA is simply skipped."
           (when (and pair (stringp (cdr pair)))
             (setf (cdr pair)
                   (%xref-ensure-dependent-symbol host external xref kind (cdr pair)))))))
-    (%xref-namespace-dimstyle host external xref out)))
+    (%xref-namespace-dimstyle host external xref out)
+    (%xref-namespace-insert-block host external xref out)))
 
 (defun %splice-xref-members (host name external)
   "Copy EXTERNAL's model-space entities into block NAME of HOST's active drawing (world

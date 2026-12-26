@@ -3855,6 +3855,44 @@ the dimstyle dependent-symbol namespacing / XBIND test."
         (is (null (clautolisp.cador::cador-find-table-record
                    mock :layer (format nil "~A$0$0" name))))))))
 
+(defun %ct-write-external-dxf-with-nested-block (path)
+  "Write a drawing to PATH as DXF whose model space holds an INSERT of a locally defined
+block NESTBLK (one circle), so attaching it exercises the nested-block splice at XATTACH."
+  (let ((ext (make-cador)))
+    (clautolisp.autolisp-host:host-command ext '("._bedit" "NESTBLK"))
+    (clautolisp.autolisp-host:host-command ext '("._circle" "0,0" "1"))
+    (clautolisp.autolisp-host:host-command ext '("._bclose"))
+    (clautolisp.autolisp-host:host-command ext '("._insert" "NESTBLK" "5,5" "1" "1" "0"))
+    (clautolisp.drawing:write-drawing
+     (clautolisp.cador::cador-active-drawing ext) path :format :dxf-ascii)))
+
+(test command-xattach-splices-a-nested-block-under-the-dependent-name
+  ;; XATTACH on an external drawing whose model space INSERTs a locally defined block copies
+  ;; that block definition into the host under the dependent spelling xrefname|NESTBLK and
+  ;; rewrites the member INSERT's group 2 to it, so the nested reference does not dangle.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf-with-nested-block p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (dep (clautolisp.cador::%xref-dependent-name name "NESTBLK"))
+             (drawing (clautolisp.cador::cador-active-drawing mock)))
+        ;; the nested block definition is copied in under the dependent name
+        (is (not (null (clautolisp.cador::cador-find-table-record mock :block-record dep))))
+        (is (not (null (clautolisp.drawing:find-block drawing dep))))
+        ;; the copied block carries its circle member
+        (is (find :circle (clautolisp.drawing:block-entities drawing dep)
+                  :key #'clautolisp.cador::entity-handle-kind))
+        ;; the xref block's member INSERT now references the dependent nested-block name,
+        ;; not the bare external name (which would dangle in the host)
+        (let ((names (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 2))
+                             (remove-if-not
+                              (lambda (e) (eq (clautolisp.cador::entity-handle-kind e) :insert))
+                              (clautolisp.drawing:block-entities drawing name)))))
+          (is (member dep names :test #'string-equal))
+          (is (not (member "NESTBLK" names :test #'string-equal))))))))
+
 
 ;;; --- block editor: BEDIT / BCLOSE / BSAVE / REFEDIT / REFCLOSE --------------
 

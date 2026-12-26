@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.69
+#+VERSION: 0.14.70
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.69*.
+The current document version is *0.14.70*.
 
 Any modification of this document must increment its version number.
 
@@ -105313,12 +105313,14 @@ new file (keeping its name) and reloads; Bind converts the whole xref into an or
 block (clears the xref flags and drops the external path; members and INSERTs stay). Not
 yet implemented and accepted as no-ops: Pathtype and the ? listing. XATTACH namespaces the
 xref's dependent symbols (xrefname|symbol) since clautolisp 2.5.279 -- layers, linetypes
-and text styles, and a DIMENSION's dimension style (group 3) since 2.5.297 -- and the
-separate -XBIND / XBIND command binds them per symbol (Layer / Linetype / Style since
-2.5.280, Dimstyle and the * bind-all option since 2.5.297; see its Command Entry);
-whole-xref -XREF Bind renames this xref's dependent symbols the same way since clautolisp
-2.5.301 (the block it leaves behind references the bound xrefname$N$symbol names). Binding
-nested block names (group 2) and overlay-vs-attach nesting are not modelled.
+and text styles, a DIMENSION's dimension style (group 3) since 2.5.297, and a nested
+INSERT's block name (group 2) since 2.5.302 (the referenced block definition is copied in
+recursively under xrefname|blockname so it does not dangle) -- and the separate -XBIND /
+XBIND command binds them per symbol (Layer / Linetype / Style since 2.5.280, Dimstyle and
+the * bind-all option since 2.5.297; see its Command Entry); whole-xref -XREF Bind renames
+this xref's dependent symbols the same way since clautolisp 2.5.301 (the block it leaves
+behind references the bound xrefname$N$symbol names). Binding nested block names (group 2)
+and overlay-vs-attach nesting are not modelled.
 Support tier: partial -- the common attach/detach/reload/bind lifecycle is implemented.
 
 *** Source Notes
@@ -163567,7 +163569,9 @@ Implemented headless (no file-selection dialog): XATTACH reads the external draw
 given path, splices its model space in as an xref block (BLOCK group-70 bit 4 + group-1
 path; world coordinates, as cador has no UCS), and INSERTs it at the point with the scale
 and rotation. The lifecycle (Overlay / Detach / Reload / Unload / Path) is on the -XREF
-command; see its clautolisp note. Dependent-symbol namespacing (xref|layer) is not modelled.
+command; see its clautolisp note. Dependent-symbol namespacing (xref|layer for layers /
+linetypes / styles, a DIMENSION's dimstyle, and a nested INSERT's block name) is modelled
+since clautolisp 2.5.279 (dimstyle 2.5.297, nested blocks 2.5.302); see the -XREF note.
 Support tier: core-now -- implemented in the cador and cadtui hosts.
 
 *** Source Notes

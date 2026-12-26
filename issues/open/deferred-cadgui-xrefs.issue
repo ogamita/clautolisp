@@ -149,9 +149,12 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
 
 * Remaining (keeps this issue open)
 
-- =XBIND= Block (nested block names, group 2) -- needs the recursive nested-block splice
-  first (copy the referenced block definition and its own members, namespacing them);
-  Layer / Linetype / Style (2.5.280), Dimstyle and =*= bind-all (2.5.297) are done.
+- =XBIND= Block (nested block names, group 2) -- the recursive nested-block splice it
+  depended on is now in place (XATTACH namespaces nested block names since clautolisp
+  2.5.302, below), so this is unblocked: it needs the BIND side only (add :block-record to
+  =*xbind-symbol-kinds*= with group code 2, rename the dependent block record + its live
+  header, and rewrite INSERT group-2 references). Layer / Linetype / Style (2.5.280),
+  Dimstyle and =*= bind-all (2.5.297) are done.
 - Whole-xref =-XREF Bind= renaming its dependent symbols: DONE (clautolisp 2.5.301). After
   =%xref-bind= converts the block, the Bind handler calls =%xref-bind-dependent-symbols=,
   which binds every =xrefname|symbol= record of THIS xref (layer / linetype / style /
@@ -160,10 +163,15 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
   recursive splice (above). Test: command-xref-bind-renames-dependent-symbols (cador).
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
-- Nested-block (group 2) dependent-symbol namespacing at XATTACH -- the splice now
-  namespaces layers / linetypes / text styles (2.5.279) and a DIMENSION's dimstyle
-  (2.5.297); nested block names are still spliced straight (same recursive-splice gap as
-  XBIND Block above).
+- Nested-block (group 2) dependent-symbol namespacing at XATTACH: DONE (clautolisp
+  2.5.302). When a spliced model-space member is an INSERT,
+  =%xref-namespace-insert-block= rewrites its group-2 block name to the dependent spelling
+  =xrefname|blockname= and =%xref-ensure-dependent-block= copies the referenced block
+  definition into the host under that name -- its own members namespaced recursively
+  (layers / linetypes / styles and further nested INSERTs), the dependent record created
+  before its members so cyclic nesting terminates. Alongside the layer / linetype / style
+  (2.5.279) and dimstyle (2.5.297) namespacing, this closes the dangling-nested-reference
+  gap. Test: command-xattach-splices-a-nested-block-under-the-dependent-name (cador).
 - Overlay-vs-attach nesting semantics (an overlay is not carried when its host is itself
   xref'd); a resolution / notification model for missing files.
 
