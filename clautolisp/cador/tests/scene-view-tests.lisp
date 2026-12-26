@@ -416,6 +416,34 @@
       (is (= (length ital) (length plain)))
       (is (> (xmax ital) (xmax plain))))))
 
+(test scene-mtext-shx-stacks-a-fraction-with-a-bar
+  ;; A stacked fraction (\S1/2;) under an SHX style now strokes with TRUE stacked geometry:
+  ;; numerator over denominator with a horizontal bar, not inline as "1/2". Top-left attach,
+  ;; char height 1, no rotation -> local coords are world coords offset from the origin.
+  (let ((mock (make-cador)))
+    (%svt-add-style mock "ROMANS" "romans.shx")
+    (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                             (cons 8 "0") (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 71 1) (cons 1 "\\S1/2;") (cons 7 "ROMANS")))
+    (let* ((prims (%scene-list mock))
+           (segs (remove-if-not (lambda (p) (eq :polyline (first p))) prims)))
+      (is (null (remove-if-not (lambda (p) (eq :mtext (first p))) prims)))  ; strokes, not :mtext
+      (is (> (length segs) 2))
+      ;; the fraction bar: a 2-point polyline with equal Y and distinct X (no glyph is that)
+      (let ((bars (remove-if-not
+                   (lambda (p) (let ((pts (sixth p)))
+                                 (and (= 4 (length pts))
+                                      (< (abs (- (second pts) (fourth pts))) 1d-9)   ; y0 = y1
+                                      (> (abs (- (first pts) (third pts))) 1d-6))))  ; x0 /= x1
+                   segs)))
+        (is (= 1 (length bars)))
+        ;; numerator strokes sit ABOVE the bar, denominator strokes BELOW it (stacked)
+        (let* ((bar-y (second (sixth (first bars))))
+               (glyphs (set-difference segs bars))
+               (ys (loop for p in glyphs nconc (loop for (nil y) on (sixth p) by #'cddr collect y))))
+          (is (some (lambda (y) (> y (+ bar-y 1d-6))) ys))     ; numerator above the bar
+          (is (some (lambda (y) (< y (- bar-y 1d-6))) ys)))))))  ; denominator below the bar
+
 (test scene-mtext-with-ttf-style-keeps-the-mtext-primitive
   (let ((mock (make-cador)))
     (%svt-add-style mock "ARIALSTYLE" "arial.ttf")

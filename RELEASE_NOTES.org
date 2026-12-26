@@ -299,6 +299,13 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui MTEXT SHX stacked fractions render stacked* (2.5.319). A stacked fraction
+  (=\S=num/den;) in an MTEXT drawn under an SHX (stroke) text style now paints with true
+  stacked geometry -- numerator over denominator at 0.6x height, with a horizontal bar
+  (=/=), a diagonal slash (=#=) or no separator (=^= tolerance) -- instead of the earlier
+  inline =num/den=. Completes the stroked-MTEXT layout for item 1 of
+  deferred-cadgui-mtext-shx-and-default-stroke (the bare-"txt"-default stroking of item 2
+  stays a separate decision). Part of the cadgui release-3.0 epic (2D parity).
 - *Page setup editing (PAGESETUP)* (2.5.318). =PAGESETUP <layout> [Device/Paper/Units/
   Rotation/Scale/Name value ...]= edits a layout's live page-setup model (its
   =AcDbPlotSettings= data), round-tripping through =entget= and =LAYOUT Copy= -- the headless

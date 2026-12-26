@@ -863,13 +863,58 @@ font, or NIL when the style is TTF / the text is empty (then the caller keeps th
                                          (%scene-df (first anchor)) (%scene-df (second anchor))
                                          height rot obl wf h v))))))
 
+(defun %scene-mtext-stroke-stack (host handle entity num den bar
+                                  ix iy penx basey sh wf aci rot cosr sinr)
+  "Stroke a stacked fraction of an SHX MTEXT: NUMerator over DENominator at 0.6x the span
+height SH, the numerator raised a fraction-height above the denominator (which sits on the
+line baseline), with a separator per BAR -- 0 none (^ tolerance), 1 a horizontal bar
+(/ fraction), 2 a diagonal slash (#). PENX / BASEY are the local pen position, rotated
+about the insertion point (IX IY) by (COSR SINR) exactly as the run path does, so the
+fraction follows the MTEXT rotation ROT. Each part is centred in the fraction column.
+Returns (values ITEMS ADVANCE), ADVANCE the local x the pen moves by.
+clautolisp geometry (vendor layout not probed): the 0.6 height, the bar position and the
+side padding are clautolisp's, not measured from AutoCAD / BricsCAD."
+  (let* ((fh (* sh 0.6d0))
+         (pad (* fh 0.15d0))
+         (numw (%stroke-string-advance num fh wf))
+         (denw (%stroke-string-advance den fh wf))
+         (fracw (max numw denw 1d-6))
+         (x-left (+ penx pad))
+         (num-ly (+ basey (* fh 1.05d0)))     ; numerator baseline, raised above the bar
+         (den-ly basey)                        ; denominator on the line baseline
+         (bar-ly (+ basey (* fh 0.95d0)))      ; separator just under the numerator
+         (layer (%scene-layer-of entity))
+         (caci (or (and (integerp aci) (>= aci 0) aci)
+                   (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256))))
+         (style (%scene-entity-style host entity))
+         (items '()))
+    (flet ((world (lx ly) (values (%scene-df (+ ix (- (* lx cosr) (* ly sinr))))
+                                   (%scene-df (+ iy (* lx sinr) (* ly cosr))))))
+      ;; numerator and denominator, each centred in the fraction column
+      (when (plusp (length num))
+        (multiple-value-bind (nx ny) (world (+ x-left (/ (- fracw numw) 2d0)) num-ly)
+          (setf items (nconc items (%scene-stroke-text-primitives
+                                    host handle entity num nx ny fh rot 0d0 wf 0 0 caci nil)))))
+      (when (plusp (length den))
+        (multiple-value-bind (dx dy) (world (+ x-left (/ (- fracw denw) 2d0)) den-ly)
+          (setf items (nconc items (%scene-stroke-text-primitives
+                                    host handle entity den dx dy fh rot 0d0 wf 0 0 caci nil)))))
+      ;; separator: a horizontal bar (/) or a diagonal slash (#); none for a tolerance (^)
+      (when (plusp bar)
+        (multiple-value-bind (bx0 by0) (world x-left (if (= bar 2) den-ly bar-ly))
+          (multiple-value-bind (bx1 by1)
+              (world (+ x-left fracw) (if (= bar 2) (+ basey (* fh 1.6d0)) bar-ly))
+            (push (list* :polyline handle layer caci nil (list bx0 by0 bx1 by1) style) items))))
+      (values items (+ fracw (* 2d0 pad))))))
+
 (defun %scene-mtext-stroke-items (host handle entity)
   "The list of (:POLYLINE ...) stroke items for an MTEXT entity whose style uses an SHX
 font. Each \\P-split display line is laid out top-to-bottom from the block's attachment
 point (DXF 71), and each span within a line is stroked left-to-right honouring its own
 char height, colour, WIDTH factor (\\W), OBLIQUE angle (\\Q, plus a fixed slant for an
-italic \\f run) and WEIGHT (a bold \\f run double-strikes). A stacked fraction strokes
-inline as NUM/DEN; true stacked-fraction geometry is still the TTF path's richer layout.
+italic \\f run) and WEIGHT (a bold \\f run double-strikes). A stacked fraction (\\S) is
+stroked with true stacked geometry (%scene-mtext-stroke-stack): numerator over denominator
+with a bar / diagonal / no separator.
 NIL when the style is TTF or there is no content (the caller then keeps the :MTEXT item)."
   (let ((raw (%entity-group-value entity 1)))
     (when (and (eq (entity-handle-kind entity) :mtext)
@@ -905,25 +950,31 @@ NIL when the style is TTF or there is no content (the caller then keeps the :MTE
                   do (let ((penx x0))
                        (dolist (sp spanline)
                          (destructuring-bind (text hfac wfac obl aci flags kind num den bar) sp
-                           (let* ((str (if (string= kind "stack")
-                                           (format nil "~A~A~A" num (if (zerop bar) " " "/") den)
-                                           text))
-                                  (sh (* base hfac))
+                           (let* ((sh (* base hfac))
                                   (wf (if (and (realp wfac) (plusp wfac)) wfac 1.0d0))
-                                  ;; \Q oblique, plus a fixed forward slant for an italic run
-                                  (obl-eff (+ (if (realp obl) obl 0.0d0)
-                                              (if (logtest flags 16) 15.0d0 0.0d0)))
-                                  (bold (logtest flags 8))
                                   (saci (and (integerp aci) (>= aci 0) aci)))
-                             (when (and (plusp (length str)) (> sh 1d-9))
-                               (let ((ax (+ ix (- (* penx cosr) (* basey sinr))))
-                                     (ay (+ iy (* penx sinr) (* basey cosr))))
-                                 (setf items
-                                       (nconc items
-                                              (%scene-stroke-text-primitives
-                                               host handle entity str ax ay sh rot
-                                               obl-eff wf 0 0 saci bold))))
-                               (incf penx (%stroke-string-advance str sh wf))))))))
+                             (if (string= kind "stack")
+                                 ;; true stacked-fraction geometry (numerator over denominator)
+                                 (when (> sh 1d-9)
+                                   (multiple-value-bind (sitems sadv)
+                                       (%scene-mtext-stroke-stack host handle entity num den bar
+                                                                  ix iy penx basey sh wf saci
+                                                                  rot cosr sinr)
+                                     (setf items (nconc items sitems))
+                                     (incf penx sadv)))
+                                 (let* (;; \Q oblique, plus a fixed forward slant for an italic run
+                                        (obl-eff (+ (if (realp obl) obl 0.0d0)
+                                                    (if (logtest flags 16) 15.0d0 0.0d0)))
+                                        (bold (logtest flags 8)))
+                                   (when (and (plusp (length text)) (> sh 1d-9))
+                                     (let ((ax (+ ix (- (* penx cosr) (* basey sinr))))
+                                           (ay (+ iy (* penx sinr) (* basey cosr))))
+                                       (setf items
+                                             (nconc items
+                                                    (%scene-stroke-text-primitives
+                                                     host handle entity text ax ay sh rot
+                                                     obl-eff wf 0 0 saci bold))))
+                                     (incf penx (%stroke-string-advance text sh wf))))))))))
             items))))))
 
 (defun %scene-entity-items (host handle entity)

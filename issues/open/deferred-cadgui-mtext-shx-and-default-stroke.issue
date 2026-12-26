@@ -47,9 +47,23 @@ scene-mtext-with-ttf-style-keeps-the-mtext-primitive.
 twice, the second shifted a small local-x delta -- there is no outline to fill in a
 single-stroke font). Test scene-mtext-shx-honours-per-run-width-oblique-and-weight.
 
-STILL DEFERRED on this item: true stacked-fraction geometry under SHX (a stacked fraction
-still strokes inline as NUM/DEN) -- that stays on the TTF layout path. Item 2 (the
-vendor-default bare "txt" stroking decision) is unchanged and pjb-gated.
+** Progress (clautolisp 2.5.319): true stacked-fraction geometry -- item 1 DONE.
+
+=%scene-mtext-stroke-stack= strokes a stacked fraction (=\S=) with real stacked geometry:
+numerator over denominator at 0.6x the span height, numerator raised above the
+denominator (which sits on the line baseline), each part centred in the fraction column,
+with a separator per the stack kind -- a horizontal bar (=/= fraction), a diagonal slash
+(=#=), or none (=^= tolerance). =%scene-mtext-stroke-items= now dispatches a "stack" span
+to it instead of building the old inline =num/den= string. The bar / glyph layout follows
+the MTEXT rotation like the run path. The 0.6 height, bar position and side padding are
+clautolisp's geometry (vendor layout not probed; recorded in the function docstring).
+Test scene-mtext-shx-stacks-a-fraction-with-a-bar (asserts a horizontal bar polyline plus
+numerator strokes above it and denominator strokes below).
+
+Item 1 (MTEXT as strokes under SHX) is now COMPLETE: span stacking, per-run height /
+width / oblique / colour / weight, and stacked fractions all stroke. Item 2 (the
+vendor-default bare "txt" stroking decision) is unchanged and pjb-gated; this issue stays
+open on item 2 alone.
 
 * Item 2 -- should the vendor-default bare "txt" style stroke? (pjb-decision)
 
