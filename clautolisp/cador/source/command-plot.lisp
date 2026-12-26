@@ -256,6 +256,7 @@ the box that is plotted, or NIL for a layout, its width and its height."
 
 (defun %write-plot (host plot)
   "Write the file of PLOT. Return the width and the height of what it shows, in the units of its paper."
+  (funcall '%regenerate-fields host 4)
   (let* ((paper (plot-paper plot)) (unit (%paper-unit paper)) (turned (%turned-p paper (plot-landscape plot)))
          (width (* unit (paper-width paper))) (height (* unit (paper-height paper)))
          (side (first (paper-margins paper))) (end (second (paper-margins paper)))

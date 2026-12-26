@@ -41,10 +41,11 @@ our DXF files with such cells without an audit error. Not followed:
   say 2 there for a cell that has no block. A format without any code is itself the text there, and =%pr3= alone gives nonsense.
 - The unit "distance" of SetCellDataType has the decimal separator of the language on AutoCAD ("%lu6%ds[\\,]" in French); here "%lu6".
 - SetToolTip does nothing and SetCustomData fails to be read back on both; here they are errors.
-- Formulas: AutoCAD computes "=A3+B3" of SetFormula and "=Sum(A3:B3)" of SetText in a FIELD object (344) and shows "5.5000"; BricsCAD
-  shows "####" for the first and leaves the text of the second.
 Not measured: the types date and point, a unit of angles, GetContentType of a block (taken as 4), a block of a layout or of a table
 (refused here), attributes that are not in the block (an error here).
+
+** Fields and formulas
+Made in 2.6.191; what is left out is in [[file:deferred-field-leftovers.issue][deferred-field-leftovers]].
 
 ** Not measured
 - The layer of hidden lines (taken as Defpoints), tables that were mirrored, what the command EXPLODE makes (the method Explode is an
@@ -52,8 +53,8 @@ Not measured: the types date and point, a unit of angles, GetContentType of a bl
   own look, ENTMAKE of a table whose block is missing (ours draws it in a new one).
 
 ** Not there
-- Fields and formulas in cells (SetFieldId, SetFormula, a text that begins with "="), tool tips, custom data, several contents in a
-  cell, true colours, cell styles, breaks, manual heights and positions, sub-selections.
+- Fields given by their number (SetFieldId), tool tips, custom data, several contents in a cell, true colours,
+  cell styles, breaks, manual heights and positions, sub-selections.
 - The commands TABLE, TABLEDIT, TABLEEXPORT, TABLESTYLE.
 
 Measurements can be made on pfenny with probes as the two above. The commands may open a dialog or the editor of cells: give them only

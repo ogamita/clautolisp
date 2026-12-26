@@ -226,7 +226,7 @@ new attributes, and keep the values of those with the same tag."
 
 (define-cador-command "ATTREDEF" '%cmd-attredef)
 
-;;; --- DIMREGEN and UPDATEFIELD ------------------------------------------------------------------------------------------
+;;; --- DIMREGEN ---------------------------------------------------------------------------------------------------------
 
 (defun %redraw-dimensions (host &optional style)
   "Draw the dimensions of STYLE, or all, again."
@@ -243,9 +243,4 @@ new attributes, and keep the values of those with the same tag."
   (%redraw-dimensions host)
   tokens)
 
-(defun %cmd-updatefield (host tokens)
-  "UPDATEFIELD: takes its selection. The fields are what they were: nothing here computes them."
-  (nth-value 1 (%command-selection host tokens)))
-
 (define-cador-command "DIMREGEN" '%cmd-dimregen)
-(define-cador-command "UPDATEFIELD" '%cmd-updatefield)

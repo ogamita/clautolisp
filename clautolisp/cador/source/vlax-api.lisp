@@ -1985,7 +1985,11 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
         (multiple-value-bind (result handled-p)
             (%call-signalling-changes-once
              (lambda ()
-               (flet ((put () (%object-com-property-put host object string value)))
+               (flet ((put ()
+                        (multiple-value-prog1 (%object-com-property-put host object string value)
+                          (when (member string '("TextString" "TextOverride") :test #'string-equal)
+                            (let ((entity (%resolve-backing-entity host object)))
+                              (when entity (funcall '%take-text-fields host entity :put)))))))
                  ;; LAYERP takes the change of a layer back
                  (if (%layer-object-p object)
                      (funcall '%call-noting-layers host #'put)

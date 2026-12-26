@@ -420,6 +420,8 @@ has; none after the name removes them. An unknown application is registered."
 
 (defun %copied-object (host handle owner)
   "The handle of a copy of the object HANDLE, for the object OWNER; a dictionary goes with its entries."
+  (when (equal "FIELD" (%group (entity-handle-data (safe-find-entity (cador-active-drawing host) handle)) 0))
+    (return-from %copied-object (funcall '%copy-field host handle owner)))
   (let* ((drawing (cador-active-drawing host)) (object (safe-find-entity drawing handle))
          (dictionaryp (eq :dictionary (entity-handle-kind object)))
          (data (loop for pair in (%without-reactor (copy-tree (entity-handle-data object)))
@@ -434,6 +436,7 @@ has; none after the name removes them. An unknown application is registered."
 
 (defun %own-extension-dictionary (host copy)
   "Give COPY, that has the extension dictionary of another entity, a copy of that."
+  (when (eq :acad_table (entity-handle-kind copy)) (funcall '%copy-table-fields host copy))
   (let ((shared (loop for (pair next) on (entity-handle-data copy)
                       when (equal pair '(102 . "{ACAD_XDICTIONARY")) return next)))
     (when shared

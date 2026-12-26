@@ -1387,6 +1387,34 @@ back, and the file."
       (dolist (code '(211 212 213))
         (is (equalp (cdr (assoc code leader)) (cdr (assoc code (first objects)))))))))
 
+(test formulas-of-tables-in-a-dxf-file
+  ;; AutoCAD shows ######## for a formula of a table whose option is not 0; ENTGET shows 63
+  (let* ((drawing (make-drawing))
+         (expression (lambda (owner)
+                       (list (cons 0 "FIELD") (cons 330 owner) (cons 100 "AcDbField") (cons 1 "AcExpr") (cons 2 "\\AcExpr (A3*2)")
+                             (cons 90 0) (cons 97 0) (cons 91 63) (cons 92 0) (cons 94 59) (cons 95 2) (cons 96 0) (cons 300 "")
+                             (cons 93 0) (cons 7 "ACFD_FIELD_VALUE") (cons 93 4) (cons 90 2) (cons 140 8.0d0) (cons 94 0)
+                             (cons 300 "") (cons 302 "8.0") (cons 304 "ACVALUE_END") (cons 301 "8.0") (cons 98 4))))
+         (root (add-entity drawing (list (cons 0 "DICTIONARY") (cons 330 "0") (cons 100 "AcDbDictionary")) :object-p t))
+         (root-handle (entity-handle-id root)))
+    (setf (clautolisp.drawing:drawing-root-dictionary-handle drawing) root-handle)
+    (let* ((in-table (entity-handle-id (add-entity drawing (funcall expression root-handle) :object-p t)))
+           (alone (entity-handle-id (add-entity drawing (funcall expression root-handle) :object-p t)))
+           (text (entity-handle-id
+                  (add-entity drawing (list (cons 0 "FIELD") (cons 330 root-handle) (cons 100 "AcDbField") (cons 1 "_text")
+                                            (cons 2 "%<\\_FldIdx 0>%") (cons 90 1) (cons 360 in-table) (cons 97 0) (cons 91 63))
+                              :object-p t))))
+      (add-entity drawing (list (cons 0 "ACAD_TABLE") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbTable")
+                                (cons 171 1) (cons 344 text)))
+      (uiop:with-temporary-file (:pathname file :type "dxf")
+        (dxf-write-drawing drawing file)
+        (let ((lines (split-dxf-lines (uiop:read-file-string file)))
+              (back (dxf-read-drawing file)))
+          (is (= 1 (count "ACAD_ROUNDTRIP_2008_FIELD_EVALOPTION" lines :test #'string=)))
+          (dolist (handle (list in-table alone))
+            (flet ((groups (drawing) (remove 5 (entity-handle-data (find-entity drawing handle)) :key #'car)))
+              (is (equalp (groups drawing) (groups back))))))))))
+
 (test usual-groups-stay-out-of-a-dxf-file
   ;; BricsCAD V26 does not open a drawing whose materials have all that its own ENTGET shows of them; libredwg writes
   ;; no DWG with a dimension or a tolerance that says the usual things.
