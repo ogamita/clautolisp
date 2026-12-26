@@ -702,7 +702,7 @@ DATA."
                           (if angular value (* scale (%num value))))))
                  data))
          (moved (%put-group moved 12 (list 0.0d0 0.0d0 (third (%group moved 11)))))
-         (moved (%put-normal moved (plane-normal plane)))
+         (moved (funcall '%jog-moved host (%put-normal moved (plane-normal plane)) motion))
          (drawn (and (stringp block) (cador-find-table-record host :block-record block))))
     (cond ((and drawn (equal (plane-normal plane) '(0.0d0 0.0d0 1.0d0))
                 (member class *linear-dimensions* :test #'equal)

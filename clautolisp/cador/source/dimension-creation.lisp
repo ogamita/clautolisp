@@ -192,13 +192,27 @@ the text, on both of its sides."
                        (t (draw "INSERT" "AcDbBlockReference" line-color (cons 2 arrowhead)
                                 (cons 10 (%spatial tip)) (cons 41 size) (cons 42 size)
                                 (cons 43 size) (cons 50 (%angle-of direction)))))))
-             (draw-text ()
-               (draw "MTEXT" "AcDbMText" text-color (cons 10 (copy-list (look-at look)))
+             (draw-text (&optional (at (look-at look)) (text (look-text look)))
+               (draw "MTEXT" "AcDbMText" text-color (cons 10 (copy-list at))
                      (cons 40 height) (cons 41 0.0d0) (cons 71 5) (cons 72 1)
-                     (cons 1 (look-text look)) (cons 7 "Standard")
+                     (cons 1 text) (cons 7 "Standard")
                      (cons 11 (let ((turned (%num (%group *dimension-data* 53 0))))
-                                (%spatial (%direction (if (/= 0 turned) turned (look-angle look)))))))))
-      (loop for (what . arguments) in (look-parts look)
+                                (%spatial (%direction (if (/= 0 turned) turned (look-angle look))))))))
+             (draw-inspected (inspection)
+               (multiple-value-bind (place parts)
+                   (funcall '%inspection-parts host inspection (look-text look) (look-at look) (look-angle look))
+                 (draw-text place)
+                 (loop for (what . arguments) in parts
+                       do (ecase what
+                            (:line (draw "LINE" "AcDbLine" line-color (cons 10 (%spatial (first arguments)))
+                                         (cons 11 (%spatial (second arguments)))))
+                            (:arc (destructuring-bind (center radius from to) arguments
+                                    (draw "ARC" "AcDbCircle" line-color (cons 10 (%spatial center)) (cons 40 radius)
+                                          (cons 100 "AcDbArc") (cons 50 from) (cons 51 to))))
+                            (:text (draw-text (second arguments) (first arguments))))))))
+      (loop for (what . arguments) in (if *dimension-data*
+                                          (funcall '%parts-with-jog host *dimension-data* (look-parts look))
+                                          (look-parts look))
             do (ecase what
                  (:line (destructuring-bind (p q &optional extension) arguments
                           (loop for (p q) in (if breaks (funcall '%broken-line host breaks p q) (list (list p q)))
@@ -212,7 +226,8 @@ the text, on both of its sides."
                                         (cons 10 (%spatial center)) (cons 40 radius)
                                         (cons 100 "AcDbArc") (cons 50 from) (cons 51 to)))))
                  (:arrow (apply #'draw-arrow arguments))
-                 (:text (draw-text))))
+                 (:text (let ((inspection (funcall '%inspection-now)))
+                          (if inspection (draw-inspected inspection) (draw-text))))))
       (%ensure-layer host *definition-points-layer*)
       (setf layer *definition-points-layer*)
       (dolist (point (look-points look))

@@ -64,3 +64,8 @@ Layer ...) apart from the old words, and LEADER, which was not probed; a RETURN 
 place of a radius =_CEN= is taken for the snap. Undo takes back the last dimension, not the last edit.
 
 Not made: TOLERANCE. MLEADER: [[file:../closed/deferred-multileader-leftovers.issue][deferred-multileader-leftovers]].
+- DIMJOGLINE and -DIMINSPECT are done in 2.6.205 (=cador/source/dimension-marks.lisp=, =probes/sunset/dimension-marks-1.scr= to
+  =-26.scr=, in the core console of AutoCAD 2022; =probe-dimension-marks.lsp= on BricsCAD). Not done: a factor of the height of the
+  jog in the overrides of one dimension, which stopped DIMJOGLINE there; the user's own shapes of the dialog DIMINSPECT. Not
+  measured: a jog between two lines of which one is under the text, that of a line that is cut by DIMBREAK, a text of several
+  lines with inspection data.

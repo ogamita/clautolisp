@@ -64,6 +64,10 @@
              (is-print expected (concatenate 'string +refused+ +shell+ source))))
       (is-put "(\"abc\" \"abc\" \"<abc>%CLALNONE%\" nil \"\" T)"
               "(setq e (vlax-get-property w 'Environment \"Process\")) (vlax-put-property e 'Item \"CLALVAR\" \"abc\") (list (vlax-get-property e 'Item \"CLALVAR\") (getenv \"CLALVAR\") (vlax-invoke w 'ExpandEnvironmentStrings \"<%CLALVAR%>%CLALNONE%\") (vlax-invoke e 'Remove \"CLALVAR\") (vlax-get-property e 'Item \"CLALVAR\") (< 0 (vlax-get e 'Length)))")
+      ;; the variables are counted whatever is in them: Windows gives them in its code page
+      (is-put "(T T)"
+              (format nil "(setq e (vlax-get-property w 'Environment \"Process\")) (vlax-put-property e 'Item \"CLALVAR\" \"a~Cb~C\") (setq n (vlax-get e 'Length) l (strlen (getenv \"CLALVAR\"))) (vlax-invoke e 'Remove \"CLALVAR\") (list (< 0 n) (= 4 l))"
+                      (code-char 215) (code-char 8230)))
       (is-put "(T T T T T)"
               "(list (= 'STR (type (vlax-get w 'CurrentDirectory))) (bad 'vlax-put-property (list w 'CurrentDirectory \"/no/such/dir9\")) (bad 'vlax-invoke (list w 'Environment \"Process\")) (bad 'vlax-invoke (list w 'RegRead \"HKCU\\\\Software\\\\NoSuchKey9\\\\x\")) (bad 'vlax-invoke (list w 'SendKeys \"a\")))"))))
 

@@ -30,5 +30,5 @@ those of the products. AutoCAD 2022 opens our files with 0 AUDIT errors and the 
 - DIMREASSOCIATE of an angular dimension with Select stopped the script in AutoCAD; not to be probed again.
 
 ** Not made
-DIMJOGLINE and -DIMINSPECT (AutoCAD); MONITOR and the marks of ANNOMONITOR; associations through external references and
+MONITOR and the marks of ANNOMONITOR; associations through external references and
 between a layout and the model (trans-spatial dimensions, group 70 = 1).
