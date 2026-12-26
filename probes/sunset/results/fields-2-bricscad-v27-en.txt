@@ -1,0 +1,20 @@
+product "BricsCAD" "27.0 BricsCAD"
+FIELDEVAL 31 FIELDDISPLAY 1
+---- made by entmake
+entmake first 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+entmake first objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 774.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 4) (1 . "12.57") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "12.57") (98 . 5)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Area \\f \"%lu2%pr2\"") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Area") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 2) (140 . 12.56637) (94 . 0) (300 . "%lu2%pr2") (302 . "") (304 . "ACVALUE_END") (301 . "12.57") (98 . 5)
+updated 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+put 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+entmod 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+copy 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+entmake of an mtext 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+entmake of what entget gave 1 "12.57" TextString "12.57" FieldCode "12.57"
+---- a changed text
+changed by entmod objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1)
+changed, then updated 1 "by hand" TextString "by hand" FieldCode "by hand"
+another height 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"

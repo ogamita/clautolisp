@@ -294,11 +294,6 @@
                    (logtest 2 (or (%entity-group-value part 70) 0)))
            collect vla)))
 
-(defun %field-code (host entity)
-  "FieldCode(): the text; no text here has a field."
-  (declare (ignore host))
-  (%al-string (%group (entity-handle-data entity) 1 "")))
-
 (defparameter *entity-part-methods*
   `(("Display" 1 %viewport-display :viewport)
     ("ClipBoundary" 1 %raster-clip-boundary :image)
@@ -344,7 +339,7 @@
     ("RemoveLeaderLine" 1 %remove-leader-line :multileader)
     ("GetBlockAttributeValue" 1 %leader-attribute-value :multileader)
     ("SetBlockAttributeValue" 2 %set-leader-attribute-value :multileader)
-    ("FieldCode" 0 %field-code :text :mtext :attrib :attdef))
+    ("FieldCode" 0 %entity-field-code :text :mtext :attdef))
   "(METHOD ARGUMENTS FUNCTION . CLASSES), CLASSES as in DEFINE-ENTITY-PROPERTY.")
 
 (defun %entity-part-method (entity name)

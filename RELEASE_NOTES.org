@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.190 / alfe 2.6.190 /
-read-autolisp 2.6.190). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.191 / alfe 2.6.191 /
+read-autolisp 2.6.191). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1414,6 +1414,13 @@ and a type (=SetCellDataType=); =DeleteCellContent=, =GetValue=, =SetValue= and 
 /Changed/: under the BricsCAD dialects =SetCellValue= of a number in a cell that has a text or a block is an error, as on BricsCAD.
 /Fixed/: a text turned by another angle than 90 degrees had the height of the cell for its width; the rest of a word that is cut in a
 cell goes on with the next word.
+
+*2.6.191*: *Fields in texts, formulas in tables.* A text with =%<\AcObjProp Object(%<\_ObjId 42>%).Area \f "%lu2%pr2">%=, =\AcExpr=,
+=\AcVar= or =\AcDiesel=, given by ActiveX, ENTMAKE, ENTMOD or a command, shows the value; =FieldCode= gives the code back, and REGEN,
+=vla-regen= and UPDATEFIELD evaluate it again. The same holds for attributes, dimensions and cells of tables. =SetFormula=,
+=GetFormula=, =GetHasFormula= and =GetFieldId= of tables are there, with Sum, Average and Count; =FieldCode= of an attribute is an error,
+as on both products. The fields are written in DXF files as FIELD objects. The products do not always show the same text; the dialects
+follow each and warn with the tag =field=.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

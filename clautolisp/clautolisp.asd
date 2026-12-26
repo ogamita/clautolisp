@@ -314,6 +314,7 @@
    (:file "cador/source/leader-blocks")
    (:file "cador/source/tables")
    (:file "cador/source/table-contents")
+   (:file "cador/source/fields")
    (:file "cador/source/explode")
    (:file "cador/source/command-more")
    (:file "cador/source/command-draw-order")

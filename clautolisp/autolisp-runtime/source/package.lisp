@@ -91,6 +91,7 @@
    #:replace-command-line-input
    #:command-line-answer
    #:*host-typed-input-function*
+   #:*diesel-function*
    #:make-weak-key-eq-hash-table
    #:*document-namespace-created-hook*
    #:*autolisp-value-printer*

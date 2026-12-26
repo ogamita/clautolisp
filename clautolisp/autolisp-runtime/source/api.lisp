@@ -5276,6 +5276,9 @@ on a CAD's command line they end the command, not the application."
 HOST-OPEN-PROMPT, HOST-COMMAND-INPUT-KIND, HOST-COMMAND-ALIASES and HOST-TYPED-INPUT-ENDED say.
 Set by the host module.")
 
+(defvar *diesel-function* nil
+  "What evaluates a DIESEL string, for the fields of a drawing; set by the module of the builtins.")
+
 (defvar *typed-answers-p* nil
   "True while something typed on the command line runs: what it asks for is typed after it.")
 

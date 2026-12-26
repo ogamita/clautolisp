@@ -1,0 +1,63 @@
+product "BricsCAD" "25.0 BricsCAD"
+FIELDEVAL 31 FIELDDISPLAY 1
+---- a property of an object
+area 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+area objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 774.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 4) (1 . "12.57") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "12.57") (98 . 5)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Area \\f \"%lu2%pr2\"") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Area") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 2) (140 . 12.56637) (94 . 0) (300 . "%lu2%pr2") (302 . "") (304 . "ACVALUE_END") (301 . "12.57") (98 . 5)
+two 1 "A = 2.000000 and 5.000." TextString "A = 2.000000 and 5.000." FieldCode "A = %<\\AcObjProp Object(%<\\_ObjId #>%).Radius>% and %<\\AcObjProp Object(%<\\_ObjId #>%).Length \\f \"%lu2%pr3\">%."
+two objects
+   (0 . "DICTIONARY") (330 . "MTEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "ACAD_FIELD") (360 . "DICTIONARY")
+     (0 . "DICTIONARY") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "TEXT") (360 . "FIELD")
+       (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "A = %<\\_FldIdx 0>% and %<\\_FldIdx 1>%.") (90 . 2) (360 . "FIELD") (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 15180.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 4) (1 . "A = 2.000000 and 5.000.") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "A = 2.000000 and 5.000.") (98 . 23)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Radius") (90 . 0) (97 . 1) (331 . "CIRCLE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "CIRCLE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Radius") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 2.0) (94 . 0) (300 . "") (302 . "2.000000") (304 . "ACVALUE_END") (301 . "2.000000") (98 . 8)
+         (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcObjProp") (2 . "\\AcObjProp Object(%<\\_ObjIdx 0>%).Length \\f \"%lu2%pr3\"") (90 . 0) (97 . 1) (331 . "LINE") (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 2) (6 . "ObjectPropertyId") (93 . 2) (90 . 64) (330 . "LINE") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (6 . "ObjectPropertyName") (93 . 2) (90 . 4) (1 . "Length") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 2) (140 . 5.0) (94 . 0) (300 . "%lu2%pr3") (302 . "") (304 . "ACVALUE_END") (301 . "5.000") (98 . 5)
+---- evaluated again
+after the change 1 "12.57" TextString "12.57" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+after a regen 1 "78.54" TextString "78.54" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+two after a regen 1 "A = 5.000000 and 5.000." TextString "A = 5.000000 and 5.000." FieldCode "A = %<\\AcObjProp Object(%<\\_ObjId #>%).Radius>% and %<\\AcObjProp Object(%<\\_ObjId #>%).Length \\f \"%lu2%pr3\">%."
+after UPDATEFIELD 1 "3.14" TextString "3.14" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+two, not updated 1 "A = 5.000000 and 5.000." TextString "A = 5.000000 and 5.000." FieldCode "A = %<\\AcObjProp Object(%<\\_ObjId #>%).Radius>% and %<\\AcObjProp Object(%<\\_ObjId #>%).Length \\f \"%lu2%pr3\">%."
+without the line 1 "A = 1.000000 and ####." TextString "A = 1.000000 and ####." FieldCode "A = %<\\AcObjProp Object(%<\\_ObjId #>%).Radius>% and %<\\AcObjProp Object(%<\\_ObjId #>%).Length \\f \"%lu2%pr3\">%."
+---- expressions and variables
+%<\AcExpr (1+2*3)>% 1 "7" TextString "7" FieldCode "%<\\AcExpr (1+2*3)>%"
+%<\AcExpr (7/2) \f "%lu2%pr1">% 1 "3.5" TextString "3.5" FieldCode "%<\\AcExpr (7/2) \\f \"%lu2%pr1\">%"
+%<\AcExpr (1/0)>% 1 "####" TextString "####" FieldCode "%<\\AcExpr (1/0)>%"
+%<\AcVar ctab>% 1 "Model" TextString "Model" FieldCode "%<\\AcVar ctab>%"
+%<\AcVar Author>% 1 "----" TextString "----" FieldCode "%<\\AcVar Author>%"
+%<\AcVar Filename \f "%fn2">% 1 "Dessin1" TextString "Dessin1" FieldCode "%<\\AcVar Filename \\f \"%fn2\">%"
+%<\AcVar.17.0 ctab>% 1 "Model" TextString "Model" FieldCode "%<\\AcVar.17.0 ctab>%"
+%<\AcDiesel $(+,1,2)>% 1 "3" TextString "3" FieldCode "%<\\AcDiesel $(+,1,2)>%"
+%<\AcDiesel $(getvar,textsize)>% 1 "2.5" TextString "2.5" FieldCode "%<\\AcDiesel $(getvar,textsize)>%"
+%<\Nothing x>% 1 "----" TextString "----" FieldCode "%<\\Nothing x>%"
+%<unfinished 1 "%<unfinished" TextString "%<unfinished" FieldCode "%<unfinished"
+x %<\AcExpr (2+2)>% y 1 "x 4 y" TextString "x 4 y" FieldCode "x %<\\AcExpr (2+2)>% y"
+("Radius" NIL) 1 "1.000000" TextString "1.000000" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Radius>%"
+("Area" NIL) 1 "3.141593" TextString "3.141593" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area>%"
+("Center" NIL) 1 "0.000000, 0.000000, 0.000000" TextString "0.000000, 0.000000, 0.000000" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Center>%"
+("Center" "%lu2%pt1%pr2") 1 "0.00" TextString "0.00" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Center \\f \"%lu2%pt1%pr2\">%"
+("Layer" NIL) 1 "0" TextString "0" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Layer>%"
+("Layer" "%tc1") 1 "0" TextString "0" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Layer \\f \"%tc1\">%"
+("ObjectName" NIL) 1 "AcDbCircle" TextString "AcDbCircle" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).ObjectName>%"
+("Circumference" "%lu2%pr2%ct8[0.5]") 1 "3.14" TextString "3.14" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Circumference \\f \"%lu2%pr2%ct8[0.5]\">%"
+("Nothing" NIL) 1 "####" TextString "####" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Nothing>%"
+("Area" "%lu2%pr2%ps[, m2]%ct8[0.01]") 1 "0.03 m2" TextString "0.03 m2" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2%ps[, m2]%ct8[0.01]\">%"
+---- ways in
+entmake 1 "3.14" TextString "3.14" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+entmod 1 "3.14" TextString "3.14" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+put 1 "3.14" TextString "3.14" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+copy 1 "3.14" TextString "3.14" FieldCode "%<\\AcObjProp Object(%<\\_ObjId #>%).Area \\f \"%lu2%pr2\">%"
+plain again 1 "plain" TextString "plain" FieldCode "plain"
+plain again objects
+   (0 . "DICTIONARY") (330 . "TEXT") (100 . "AcDbDictionary") (280 . 1) (281 . 1)
+text by entmod 1 "by entmod" TextString "by entmod" FieldCode "by entmod"
+then a regen 1 "by entmod" TextString "by entmod" FieldCode "by entmod"
+command 1 "2" TextString "2" FieldCode "%<\\AcExpr (1+1)>%"
+---- the list of fields
+list ((0 . "FIELDLIST") (100 . "AcDbIdSet") (90 . 53) (100 . "AcDbFieldList")) 55
+---- a formula of a table
+   (0 . "FIELD") (330 . "DICTIONARY") (330 . "DICTIONARY") (100 . "AcDbField") (1 . "_text") (2 . "%<\\_FldIdx 0>%") (90 . 1) (360 . "FIELD") (97 . 0) (91 . 63) (92 . 0) (94 . 9) (95 . 2) (96 . 0) (300 . "") (93 . 1) (6 . "ACFD_FIELDTEXT_CHECKSUM") (93 . 2) (90 . 2) (140 . 1727.0) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (7 . "ACFD_FIELD_VALUE") (93 . 0) (90 . 4) (1 . "3.000000") (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END") (301 . "3.000000") (98 . 8)
+     (0 . "FIELD") (330 . "FIELD") (100 . "AcDbField") (1 . "AcExpr") (2 . "\\AcExpr (A3+1)") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 3.0) (94 . 0) (300 . "") (302 . "3.000000") (304 . "ACVALUE_END") (301 . "3.000000") (98 . 8)
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

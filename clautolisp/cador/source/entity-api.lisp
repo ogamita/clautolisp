@@ -2500,6 +2500,7 @@ and bricscad additionally warn."
                     (funcall '%ensure-raster-variables host (entity-handle-kind entity)))
                   (when (and (member operator-name '(entmake entmakex)) (not (%object-data-p normalised)))
                     (%note-given-groups host entity data))
+                  (funcall '%take-new-text host entity operator-name)
                   (%signal-entity-appended entity)
                   (values entity ename))))))))
 
@@ -3482,7 +3483,7 @@ XData cell if any (see above)."
         (when (equalp "DIMENSION" (%data-type-string pure))
           (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
         (unless (%object-data-p pure) (%ensure-entity-layer host pure))))
-    (let* ((old (safe-find-entity drawing handle))
+    (let* ((old (safe-find-entity drawing handle)) (text (and old (%com-string (%entity-group-value old 1))))
            (reactors (and old (funcall '%reactors-of old)))
            (groupp (and old (eq :group (entity-handle-kind old))))
            (members (and groupp (funcall '%members-of-group (entity-handle-data old))))
@@ -3495,6 +3496,7 @@ XData cell if any (see above)."
           (let ((data (entity-handle-data entity)))
             (setf (entity-handle-data entity) (list* (first data) (append dictionary (rest data))))))
         (when reactors (funcall '%put-reactors entity reactors))
+        (unless (equal text (%com-string (%entity-group-value entity 1))) (funcall '%take-text-fields host entity :entmod))
         (when groupp
           (funcall '%note-group-members host (entity-handle-id entity) members
                    (funcall '%members-of-group (entity-handle-data entity))))

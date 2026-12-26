@@ -266,7 +266,8 @@ that says so."
 (defun %cell-text (cell)
   "The text CELL shows."
   (let ((value (cell-value cell)))
-    (or (%com-string (%group value 302))
+    (or (and (%group value 344) (funcall '%cell-field-text cell))
+        (%com-string (%group value 302))
         (apply #'concatenate 'string
                (loop for code in '(3 2 1)
                      append (loop for pair in value when (eql code (car pair)) collect (%com-string (cdr pair))))))))
@@ -657,6 +658,7 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 
 (defun %change-table (host entity table)
   "Give ENTITY what TABLE has become, and draw it. NIL."
+  (funcall '%refresh-table-fields host table)
   (unless (%bricscad-p)
     (dolist (row (table-rows table))
       (dolist (cell row)
@@ -803,7 +805,7 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
 
 (defun %table-set-text (host entity row column text)
   (with-changed-table (table)
-    (%put-cell-content (%cell-argument table row column "SetText") (%string-argument text))))
+    (funcall '%cell-take-text host table (%cell-argument table row column "SetText") (%string-argument text) nil)))
 
 (defun %table-set-text-string (host entity row column content text)
   (declare (ignore content))
@@ -1294,10 +1296,11 @@ go on on AutoCAD when it is after the last one."
       '("GetCellGridVisibility" 3 %edge-shown)
       (list "SetCellGridVisibility" 4 (%edge-writer "SetCellGridVisibility" :hidden #'%hidden-argument))
       '("GetCellExtents" 3 %cell-extents) '("GetAttachmentPoint" 2 %attachment-point) '("HitTest" 2 %hit-test)
-      ;; no cell has a style, a state or a formula of its own here
+      ;; no cell has a style or a state of its own here
       (list "GetCellStyle" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "GetCellStyle") (%al-string "")))
       (list "GetCellState" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "GetCellState") 0))
-      (list "GetHasFormula" 3 (lambda (host entity row column content) (declare (ignore host content)) (%cell-argument (%entity-table entity) row column "GetHasFormula") (%vlax-boolean nil)))
+      '("GetHasFormula" 3 %table-has-formula) '("GetFormula" 3 %table-get-formula) '("SetFormula" 4 %table-set-formula)
+      '("GetFieldId" 2 %table-field-id) '("GetFieldId2" 3 %table-field-id)
       (list "IsContentEditable" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "IsContentEditable") (%vlax-boolean t)))
       (list "IsEmpty" 2 (lambda (host entity row column) (declare (ignore host)) (let ((cell (%cell-argument (%entity-table entity) row column "IsEmpty"))) (%vlax-boolean (and (null (cell-block cell)) (string= "" (%cell-text cell)))))))
       (list "ClearSubSelection" 0 (lambda (host entity) (declare (ignore host entity)) nil))

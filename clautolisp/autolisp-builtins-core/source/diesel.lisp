@@ -107,6 +107,8 @@ there and stops -- both measured."
                         (setf i end)))
                      (t (write-char c out) (incf i)))))))))
 
+(setf clautolisp.autolisp-runtime:*diesel-function* (lambda (text) (diesel-evaluate text)))
+
 (defun %diesel-call (segments)
   "The result of one call, or NIL when an argument held an unclosed call.
 The error strings are AutoCAD's, measured (20261003T091920Z): padded with a

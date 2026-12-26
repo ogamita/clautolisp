@@ -1,0 +1,30 @@
+open => T
+(GETTEXT 2 0) => "4.000000"
+(GETCELLVALUE 2 0) => (5 4.0)
+(GETTEXT 2 1) => "8.000000"
+(GETCELLVALUE 2 1) => (5 8.0)
+(GETCELLTYPE 2 0) => 1
+(GETCONTENTTYPE 2 0) => 1
+(GETFORMULA 2 1 0) => "(A3*2)"
+regen => nil
+(GETTEXT 2 1) => "########"
+(GETTEXT 2 0) => "4.000000"
+(GETCELLVALUE 2 0) => (5 4.0)
+(SETCELLVALUE 2 0 #<variant 5 6>) => nil
+(GETTEXT 2 1) => "########"
+regen => nil
+(GETTEXT 2 1) => "12.000000"
+(SETFORMULA 2 1 0 "=A3*2") => nil
+(GETTEXT 2 1) => "12.000000"
+regen => nil
+(GETTEXT 2 1) => "12.000000"
+close => T
+add => T
+(SETCELLVALUE 2 0 #<variant 5 4>) => nil
+(SETFORMULA 2 1 0 "=A3*2") => nil
+regen => nil
+(GETTEXT 2 1) => "8.0000"
+save => T
+close => T
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))

@@ -1379,6 +1379,26 @@ an erased entity then. Setting them before the command gives the same on both."
    ("probe" . "probes/sunset/probe-command-over-calls-3.lsp")))
 
 (register-dialect-warning
+ :tag "field"
+ :title "Fields in texts"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [field] in C:DEMO: vla-addtext given a date without a format: the short date on AutoCAD, the long date and the time on BricsCAD"
+ :dialects
+ "Both products evaluate at once a text with %<...>% given through ActiveX or to a command.
+AutoCAD 2022 shows #### for one given to ENTMAKE or ENTMOD, until a regeneration, and in an
+MTEXT the code itself; BricsCAD V25 / V27 evaluate it. In an expression AutoCAD computes 2^3^2 from the left,
+gives six decimals, and takes a field without a value as 0; BricsCAD computes powers from the
+right, shows a real that comes from numbers written with a point in the units of the drawing, and gives
+no value. AutoCAD shows the number of a lineweight and small letters for a colour, and has the
+handle, the object number and the text style, which BricsCAD has not. A variable that is not
+there gives #### on AutoCAD, ---- on BricsCAD. A regeneration leaves a date as it is on AutoCAD, the field
+of a dimension on BricsCAD."
+ :rationale "Everyone reads the text on the drawing: the value should be the same whichever product evaluates it."
+ :references '(("probe-fields.lsp" . "probes/sunset/probe-fields.lsp")))
+
+(register-dialect-warning
  :tag "table"
  :title "A table (ACAD_TABLE) through ActiveX"
  :kind :vendor-divergence

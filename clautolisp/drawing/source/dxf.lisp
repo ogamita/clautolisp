@@ -1244,6 +1244,50 @@ other value is emitted as its handle string."
       (dxf-emit 5 normal)
       (dxf-emit 330 dictionary))))
 
+;;; --- The formulas of tables -------------------------------------
+;;;
+;;; The table evaluates the formulas in its cells: in a file the option of such a FIELD, its group 91, is 0, and what it
+;;; was, 63, is kept under a name. AutoCAD otherwise evaluates "A3*2" by itself, without the cells, and shows ########.
+
+(defparameter +kept-field-option+ "ACAD_ROUNDTRIP_2008_FIELD_EVALOPTION")
+
+(defun %table-formulas (drawing)
+  "A table of the handles of the FIELDs that are formulas in cells of tables of DRAWING."
+  (let ((found (make-hash-table :test #'equalp)))
+    (do-entities (entity drawing)
+      (let ((data (entity-handle-data entity)))
+        (when (equalp "ACAD_TABLE" (cdr (assoc 0 data)))
+          (loop for (code . handle) in (remove-if-not #'consp data)
+                for field = (and (eql code 344) (stringp handle) (find-entity drawing handle))
+                when field
+                  do (loop for (code . child) in (entity-handle-data field)
+                           when (and (eql code 360) (stringp child)) do (setf (gethash child found) t))))))
+    found))
+
+(defun %formula-for-file (data)
+  "The groups DATA of a FIELD that is a formula in a table, as in a file."
+  (let* ((option (assoc 91 data)) (facts (member 93 data :key #'car)))
+    (if (and (equal "AcExpr" (cdr (assoc 1 data))) option facts (integerp (cdr option)) (plusp (cdr option))
+             (not (rassoc +kept-field-option+ data :test #'equal)))
+        (append (substitute (cons 91 0) option (ldiff data facts) :test #'eq)
+                (list (cons 93 (1+ (cdr (first facts)))) (cons 6 +kept-field-option+) (cons 93 2) (cons 90 1) option
+                      (cons 94 0) (cons 300 "") (cons 302 "") (cons 304 "ACVALUE_END"))
+                (rest facts))
+        data)))
+
+(defun %formula-from-file (data)
+  "The groups DATA of a FIELD with the option that its file kept under a name."
+  (let* ((kept (member +kept-field-option+ data :key #'cdr :test #'equal))
+         (end (and kept (member "ACVALUE_END" kept :key #'cdr :test #'equal)))
+         (option (and end (assoc 91 (ldiff kept end))))
+         (facts (member 93 data :key #'car)))
+    (if (and option facts (tailp kept facts) (integerp (cdr (first facts))))
+        (append (substitute option (assoc 91 data) (ldiff data facts) :test #'eq)
+                (list (cons 93 (1- (cdr (first facts)))))
+                (ldiff (rest facts) kept)
+                (rest end))
+        data)))
+
 (defun dxf-write-handle-addressed-objects (drawing)
   "Emit the OBJECTS section from the handle-addressed objects: the root
 dictionary first (a reader takes the first DICTIONARY for the NOD), then
@@ -1251,7 +1295,8 @@ every other non-graphical object in creation order, each as stored (its
 owner and entries are handles already); then the stored OBJECTS-section
 objects no handle-addressed one replaced."
   (let* ((handle (drawing-root-dictionary-handle drawing))
-         (root (find-entity drawing handle)))
+         (root (find-entity drawing handle))
+         (formulas (%table-formulas drawing)))
     (dxf-write-section
      "OBJECTS"
      (lambda ()
@@ -1262,8 +1307,9 @@ objects no handle-addressed one replaced."
                         collect (cons 3 key) collect (cons 350 member)))))
        (map-entities (lambda (entity)
                        (unless (or (eq entity root) (graphical-entity-p entity))
-                         (dxf-write-object
-                          (dxf-object-groups (dxf-entity-for-file (entity-handle-data entity))))))
+                         (let ((data (entity-handle-data entity)))
+                           (when (gethash (entity-handle-id entity) formulas) (setf data (%formula-for-file data)))
+                           (dxf-write-object (dxf-object-groups (dxf-entity-for-file data))))))
                      drawing)
        (maphash (lambda (handle obj)
                   (unless (find-entity drawing handle :include-deleted t)
@@ -1627,6 +1673,14 @@ owner, group 330, where the file names none, as those of release 12 do."
                        (append (subseq data 0 at) (list (cons 330 (entity-handle-id head))) (subseq data at))))))
         (when (equalp type "SEQEND") (setf head nil))))))
 
+(defun %dxf-complete-formulas (drawing)
+  "Give the formulas in the tables of DRAWING the option that the file kept under a name."
+  (do-entities (entity drawing)
+    (let ((data (entity-handle-data entity)))
+      (when (equalp "FIELD" (cdr (assoc 0 data)))
+        (let ((formula (%formula-from-file data)))
+          (unless (eq formula data) (setf (entity-handle-data entity) formula)))))))
+
 (defun %dxf-complete-layers (drawing)
   "Make the layers that entities of DRAWING are on and that its table lacks: white, Continuous. Every drawing has 0 anyway."
   (do-entities (entity drawing)
@@ -1647,6 +1701,7 @@ decoded. What a short or old file leaves out is completed."
   (let ((drawing (%dxf-read-file source)))
     (%dxf-complete-parts drawing)
     (%dxf-complete-layers drawing)
+    (%dxf-complete-formulas drawing)
     drawing))
 
 (defun %dxf-read-file (source)

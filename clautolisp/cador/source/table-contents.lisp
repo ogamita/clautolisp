@@ -121,14 +121,14 @@
                                              collect digit))))
     (format nil "~A~A~:[~A~A~;~]" sign whole (string= part "") (or decimal #\.) part)))
 
-(defun %formatted-number (host value format)
-  "The text of the number VALUE in FORMAT, codes as those of fields."
+(defun %formatted-number (host value format &key field)
+  "The text of the number VALUE in FORMAT, codes as those of fields. FIELD: it is one of a field, not of a cell."
   (let ((parts (%format-parts format)))
     (labels ((part (key) (cdr (assoc key parts :test #'string=)))
              (number (key default) (or (parse-integer (or (part key) "") :junk-allowed t) default)))
       (let* ((unit (number "lu" nil)) (angle (number "au" nil)) (factor (part "ct"))
              (scale (or (and factor (%parse-real-text factor)) 1)) (value (%num (* scale value))))
-        (when (and angle (not unit))
+        (when (and angle (not unit) (not field))
           (%table-divergence "a format of angles for a number" "it has no effect" "the number is an angle in radians")
           (unless (%bricscad-p) (setf angle nil)))
         (let* ((unit (if (eql unit 6) (%sysvar-value host "LUNITS" 2) unit))
@@ -149,6 +149,7 @@
 (defun %cell-number (cell)
   "The number in CELL, or NIL."
   (let ((value (cell-value cell)))
+    (if (%group value 344) (return-from %cell-number (funcall '%cell-field-number cell)))
     (case (%group value 90) (1 (%group value 91)) (2 (%group value 140)))))
 
 (defun %check-number-fits (cell)

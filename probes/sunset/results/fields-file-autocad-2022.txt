@@ -1,0 +1,35 @@
+product "AutoCAD"
+open kx => T
+kx text => "plain"
+kx table => ("8.000000" "R=3.0" "(A3*2)")
+kx mtext => "R=3.0 2026"
+kx table => ("4.000000" "R=3.0" "(A3*2)")
+kx dimension => "7"
+kx mtext => "R=3.0 2026"
+radius => nil
+regen => nil
+kx after text => "plain"
+kx after table => ("8.000000" "R=5.0" "(A3*2)")
+kx after mtext => "R=5.0 2026"
+kx after table => ("4.000000" "R=5.0" "(A3*2)")
+kx after dimension => "7"
+kx after mtext => "R=5.0 2026"
+close => T
+open lx => T
+lx text => "plain"
+lx table => ("8.000000" "R=3.0" "(A3*2)")
+lx mtext => "R=3.0 2026"
+lx table => ("4.000000" "R=3.0" "(A3*2)")
+lx dimension => "7"
+lx mtext => "R=3.0 2026"
+radius => nil
+regen => nil
+lx after text => "plain"
+lx after table => ("8.000000" "R=5.0" "(A3*2)")
+lx after mtext => "R=5.0 2026"
+lx after table => ("4.000000" "R=5.0" "(A3*2)")
+lx after dimension => "7"
+lx after mtext => "R=5.0 2026"
+close => T
+end
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0) ("SELECTSIMILARMODE" . 130) ("ANNOAUTOSCALE" . -4))
