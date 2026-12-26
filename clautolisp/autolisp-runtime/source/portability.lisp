@@ -1573,6 +1573,26 @@ to the arguments differ."
    ("probe" . "probes/sunset/probe-express-measured.lsp")))
 
 (register-dialect-warning
+ :tag "setvar-value"
+ :title "SETVAR of a value that only BricsCAD takes"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; the variable and the value; what AutoCAD does; what BricsCAD does"
+ :example ": [setvar-value] in C:DEMO: SETVAR given CENTERCROSSSIZE \"abc\": it is an error on AutoCAD, it is taken on BricsCAD"
+ :dialects
+ "The variables of the center marks. AutoCAD 2022 takes for CENTERCROSSSIZE
+and CENTERCROSSGAP a positive decimal number, followed or not by x, and when
+both are followed by x, only sizes with which the cross and its gap fit in
+the circle; for CENTERLTYPE a linetype that there is. BricsCAD V25 and V27
+take every string. (probe-center-marks-2.lsp, 2026-12-26.)"
+ :rationale
+ "The error comes at SETVAR in one product; in the other the mark has a
+cross of the size 0, or no linetype, later."
+ :references
+ '(("clautolisp: the measurement" . "probes/sunset/probe-center-marks-2.lsp")
+   ("clautolisp: emitted by" . "clautolisp/cador/source/center-marks.lisp")))
+
+(register-dialect-warning
  :tag "edit-option"
  :title "The options of the editing and the dimension commands that the products take otherwise"
  :kind :vendor-divergence

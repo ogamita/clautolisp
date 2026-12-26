@@ -1170,7 +1170,7 @@
 (deftest "sysvar-bomtemplate-getvar-default"
   '((operator . "BOMTEMPLATE") (area . "sysvar") (profile . BRICSCAD))
   '(getvar "BOMTEMPLATE")
-  "\" \"")
+  " ")
 
 (deftest "sysvar-bomthumbnailheight-getvar-type"
   '((operator . "BOMTHUMBNAILHEIGHT") (area . "sysvar") (profile . BRICSCAD))
@@ -1422,10 +1422,20 @@
   '(type (getvar "CENTERCROSSGAP"))
   'str)
 
+(deftest "sysvar-centercrossgap-getvar-default"
+  '((operator . "CENTERCROSSGAP") (area . "sysvar") (profile . STRICT))
+  '(getvar "CENTERCROSSGAP")
+  "0.05x")
+
 (deftest "sysvar-centercrosssize-getvar-type"
   '((operator . "CENTERCROSSSIZE") (area . "sysvar") (profile . STRICT))
   '(type (getvar "CENTERCROSSSIZE"))
   'str)
+
+(deftest "sysvar-centercrosssize-getvar-default"
+  '((operator . "CENTERCROSSSIZE") (area . "sysvar") (profile . STRICT))
+  '(getvar "CENTERCROSSSIZE")
+  "0.1x")
 
 (deftest "sysvar-centerexe-getvar-type"
   '((operator . "CENTEREXE") (area . "sysvar") (profile . STRICT))
@@ -1436,6 +1446,11 @@
   '((operator . "CENTERLAYER") (area . "sysvar") (profile . STRICT))
   '(type (getvar "CENTERLAYER"))
   'str)
+
+(deftest "sysvar-centerlayer-getvar-default"
+  '((operator . "CENTERLAYER") (area . "sysvar") (profile . STRICT))
+  '(getvar "CENTERLAYER")
+  ".")
 
 (deftest "sysvar-centerltscale-getvar-type"
   '((operator . "CENTERLTSCALE") (area . "sysvar") (profile . STRICT))
@@ -4670,7 +4685,7 @@
 (deftest "sysvar-dwgguidcloudai-getvar-default"
   '((operator . "DWGGUIDCLOUDAI") (area . "sysvar") (profile . BRICSCAD))
   '(getvar "DWGGUIDCLOUDAI")
-  "\" \"")
+  " ")
 
 (deftest "sysvar-dwgname-getvar-type"
   '((operator . "DWGNAME") (area . "sysvar") (profile . STRICT))
@@ -6465,7 +6480,7 @@
 (deftest "sysvar-ifcexportauthor-getvar-default"
   '((operator . "IFCEXPORTAUTHOR") (area . "sysvar") (profile . BRICSCAD))
   '(getvar "IFCEXPORTAUTHOR")
-  "\" \"")
+  " ")
 
 (deftest "sysvar-ifcexportauthorization-getvar-type"
   '((operator . "IFCEXPORTAUTHORIZATION") (area . "sysvar") (profile . BRICSCAD))
@@ -6475,7 +6490,7 @@
 (deftest "sysvar-ifcexportauthorization-getvar-default"
   '((operator . "IFCEXPORTAUTHORIZATION") (area . "sysvar") (profile . BRICSCAD))
   '(getvar "IFCEXPORTAUTHORIZATION")
-  "\" \"")
+  " ")
 
 (deftest "sysvar-ifcexportbasequantities-getvar-type"
   '((operator . "IFCEXPORTBASEQUANTITIES") (area . "sysvar") (profile . BRICSCAD))
@@ -6515,7 +6530,7 @@
 (deftest "sysvar-ifcexportmappingpath-getvar-default"
   '((operator . "IFCEXPORTMAPPINGPATH") (area . "sysvar") (profile . STRICT))
   '(getvar "IFCEXPORTMAPPINGPATH")
-  "\" \"")
+  " ")
 
 (deftest "sysvar-ifcexportmultiplyelementsasaggregated-getvar-type"
   '((operator . "IFCEXPORTMULTIPLYELEMENTSASAGGREGATED") (area . "sysvar") (profile . BRICSCAD))
@@ -6535,7 +6550,7 @@
 (deftest "sysvar-ifcexportorganization-getvar-default"
   '((operator . "IFCEXPORTORGANIZATION") (area . "sysvar") (profile . BRICSCAD))
   '(getvar "IFCEXPORTORGANIZATION")
-  "\" \"")
+  " ")
 
 (deftest "sysvar-ifcexportprofilecenterofgravity-getvar-type"
   '((operator . "IFCEXPORTPROFILECENTEROFGRAVITY") (area . "sysvar") (profile . BRICSCAD))
@@ -7025,7 +7040,7 @@
 (deftest "sysvar-interferelayer-getvar-default"
   '((operator . "INTERFERELAYER") (area . "sysvar") (profile . BRICSCAD))
   '(getvar "INTERFERELAYER")
-  "\"Interferences\"")
+  "Interferences")
 
 (deftest "sysvar-interferencelevel-getvar-type"
   '((operator . "INTERFERENCELEVEL") (area . "sysvar") (profile . BRICSCAD))
@@ -7325,7 +7340,7 @@
 (deftest "sysvar-lengthunits-getvar-default"
   '((operator . "LENGTHUNITS") (area . "sysvar") (profile . BRICSCAD))
   '(getvar "LENGTHUNITS")
-  "\"in ft mi µm mm cm m km\"")
+  "in ft mi µm mm cm m km")
 
 (deftest "sysvar-lenslength-getvar-type"
   '((operator . "LENSLENGTH") (area . "sysvar") (profile . STRICT))
@@ -8130,7 +8145,7 @@
 (deftest "sysvar-mtexted-getvar-default"
   '((operator . "MTEXTED") (area . "sysvar") (profile . STRICT))
   '(getvar "MTEXTED")
-  "\"Internal\"")
+  "Internal")
 
 (deftest "sysvar-mtextedencoding-getvar-type"
   '((operator . "MTEXTEDENCODING") (area . "sysvar") (profile . STRICT))
@@ -8170,7 +8185,7 @@
 (deftest "sysvar-mtjigstring-getvar-default"
   '((operator . "MTJIGSTRING") (area . "sysvar") (profile . STRICT))
   '(getvar "MTJIGSTRING")
-  "\"abc\"")
+  "abc")
 
 (deftest "sysvar-multiselectangulartolerance-getvar-type"
   '((operator . "MULTISELECTANGULARTOLERANCE") (area . "sysvar") (profile . BRICSCAD))
@@ -8716,6 +8731,11 @@
   '((operator . "PDFIMPORTIMAGEPATH") (area . "sysvar") (profile . STRICT))
   '(type (getvar "PDFIMPORTIMAGEPATH"))
   'str)
+
+(deftest "sysvar-pdfimportimagepath-getvar-default"
+  '((operator . "PDFIMPORTIMAGEPATH") (area . "sysvar") (profile . STRICT))
+  '(getvar "PDFIMPORTIMAGEPATH")
+  "PDF Images")
 
 (deftest "sysvar-pdfimportjoinlineandarcsegments-getvar-type"
   '((operator . "PDFIMPORTJOINLINEANDARCSEGMENTS") (area . "sysvar") (profile . BRICSCAD))
@@ -10930,7 +10950,7 @@
 (deftest "sysvar-revcloudlayer-getvar-default"
   '((operator . "REVCLOUDLAYER") (area . "sysvar") (profile . STRICT))
   '(getvar "REVCLOUDLAYER")
-  "\"use current\"")
+  "use current")
 
 (deftest "sysvar-revcloudmaxarclength-getvar-type"
   '((operator . "REVCLOUDMAXARCLENGTH") (area . "sysvar") (profile . STRICT))
@@ -15170,7 +15190,7 @@
 (deftest "sysvar-viewportlayer-getvar-default"
   '((operator . "VIEWPORTLAYER") (area . "sysvar") (profile . STRICT))
   '(getvar "VIEWPORTLAYER")
-  "\"use current\"")
+  "use current")
 
 (deftest "sysvar-viewsize-getvar-type"
   '((operator . "VIEWSIZE") (area . "sysvar") (profile . STRICT))

@@ -304,6 +304,13 @@ records, whose (0 . TYPE) names the record type."
     ("ACDBDICTIONARYWDFLT" "AcDbDictionaryWithDefault" nil 0)
     ("ACDBSECTIONVIEWSTYLE" "AcDbSectionViewStyle" nil 1025)
     ("ACAD_TABLE" "AcDbTable" nil 1025 t)
+    ("ACDBASSOCNETWORK" "AcDbAssocNetwork" nil 1025)
+    ("ACDBASSOCACTION" "AcDbAssocAction" nil 1025)
+    ("ACDBASSOCDEPENDENCY" "AcDbAssocDependency" nil 1025)
+    ("ACDBASSOCGEOMDEPENDENCY" "AcDbAssocGeomDependency" nil 1025)
+    ("ACDBASSOCEDGEACTIONPARAM" "AcDbAssocEdgeActionParam" nil 1025)
+    ("AcDbCenterMarkActionBody" "AcDbCenterMarkActionBody" "AcDbSmartCenter" 1153)
+    ("AcDbCenterLineActionBody" "AcDbCenterLineActionBody" "AcDbSmartCenter" 1153)
     ("ARC_DIMENSION" "AcDbArcDimension" nil 1025 t)
     ("CELLSTYLEMAP" "AcDbCellStyleMap" nil 1152)
     ("DICTIONARYVAR" "AcDbDictionaryVar" nil 0)
@@ -789,7 +796,13 @@ whatever tokeniser (ASCII or binary) produced them."
   "Print a double in DXF's plain decimal style (fixed-point, no
 exponent marker)."
   (let ((*read-default-float-format* 'double-float))
-    (format nil "~F" (coerce x 'double-float))))
+    (if (and (realp x) (>= (abs x) 1d16))
+        ;; as the products write it; ~F would give all the digits
+        (loop for exponent from 16
+              for digits = (coerce (/ (rational x) (expt 10 exponent)) 'double-float)
+              when (< (abs digits) 10)
+                return (format nil "~,15FE+~2,'0D" digits exponent))
+        (format nil "~F" (coerce x 'double-float)))))
 
 (defun dxf-ascii-emit-pair (stream code value)
   (format stream "~D~%" code)
@@ -1021,8 +1034,13 @@ drawing, unless something of DRAWING has it."
 
 (defun dxf-record-data (record)
   "The groups of RECORD for a file. A block made by a command or by ENTMAKE has those of
-its BLOCK, but the table has BLOCK_RECORDs, whose 70 is the units: 0, none."
+its BLOCK, but the table has BLOCK_RECORDs, whose 70 is the units: 0, none. AutoCAD refuses
+a file with a dash of a linetype that has no kind, 74."
   (let ((data (symbol-table-record-data record)))
+    (when (eq (symbol-table-record-kind record) :ltype)
+      (setf data (loop for (pair next) on data
+                       collect pair
+                       when (and (eql 49 (car pair)) (not (eql 74 (car next)))) collect (cons 74 0))))
     (if (and (eq (symbol-table-record-kind record) :block-record)
              (equalp "BLOCK" (cdr (assoc 0 data))))
         (append (list (cons 0 "BLOCK_RECORD"))

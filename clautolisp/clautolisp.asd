@@ -372,6 +372,7 @@
    (:file "cador/source/command-mirror3d")
    (:file "cador/source/command-annotation")
    (:file "cador/source/command-block-editor")
+   (:file "cador/source/center-marks")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

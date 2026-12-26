@@ -1387,6 +1387,15 @@ back, and the file."
       (dolist (code '(211 212 213))
         (is (equalp (cdr (assoc code leader)) (cdr (assoc code (first objects)))))))))
 
+(test large-reals-and-dashes-in-a-dxf-file
+  ;; AutoCAD writes 1.000000000000000E+60, and refuses a linetype whose dashes have no 74
+  (is (equal '("1.000000000000000E+60" "-2.500000000000000E+16" "1000000000000000.0" "0.1")
+             (mapcar #'clautolisp.drawing::dxf-format-double '(1d60 -2.5d16 1d15 0.1d0))))
+  (is (equal '((0 . "LTYPE") (49 . 1.0d0) (74 . 0) (49 . -1.0d0) (74 . 2) (340 . "A"))
+             (clautolisp.drawing::dxf-record-data
+              (make-symbol-table-record :kind :ltype :name "D"
+                                        :data (list (cons 0 "LTYPE") (cons 49 1.0d0) (cons 49 -1.0d0) (cons 74 2) (cons 340 "A")))))))
+
 (test formulas-of-tables-in-a-dxf-file
   ;; AutoCAD shows ######## for a formula of a table whose option is not 0; ENTGET shows 63
   (let* ((drawing (make-drawing))

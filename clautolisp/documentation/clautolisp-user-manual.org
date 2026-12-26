@@ -1784,6 +1784,11 @@ provides that surface through the host backend:
   ~_Z~ (a point and the direction of the normal), ~_O~ (that of an object), ~_L~ (the last one), or three points.
 - *Annotations.* ~ANNOUPDATE~ gives the chosen texts the height of their style, and scales or none as it is annotative or not;
   ~ANNORESET~ forgets the places that objects have at the other scales.
+- *Center marks.* ~(command "_.CENTERMARK" (list CIRCLE POINT) "")~ and ~(command "_.CENTERLINE" (list LINE1 POINT1) (list LINE2 POINT2))~
+  make an insert of a block of lines that follows its objects at the end of each command. The variables ~CENTEREXE~ (how far the
+  lines go beyond), ~CENTERCROSSSIZE~, ~CENTERCROSSGAP~, ~CENTERLAYER~, ~CENTERLTYPE~, ~CENTERLTSCALE~ and ~CENTERMARKEXE~ are read when
+  it is made; ~CENTERRESET~ gives it the present ~CENTEREXE~. One that is moved alone stays there and follows no more under the
+  AutoCAD dialects; under the BricsCAD dialects it goes back.
 - *Links.* ~(command "_.-HYPERLINK" "_I" "_O" objects "" address place description)~ gives objects a link; ~"_A"~ and two corners
   instead of ~"_O"~ make an area that is a link. The BricsCAD dialects have neither ~_O~ nor ~_A~: the objects come at once.
   ~"_R"~ removes links; the AutoCAD dialects then want the number of the link, or ~"*"~.
