@@ -299,6 +299,12 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Page setup editing (PAGESETUP)* (2.5.318). =PAGESETUP <layout> [Device/Paper/Units/
+  Rotation/Scale/Name value ...]= edits a layout's live page-setup model (its
+  =AcDbPlotSettings= data), round-tripping through =entget= and =LAYOUT Copy= -- the headless
+  keyword form of the vendor Page Setup Manager / =-PAGESETUP=. The full plot pipeline (PLOT /
+  EXPORTPDF with a vector backend) stays deferred. See the Page-setup section of the user
+  manual. Part of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting item 6).
 - *Block-editor working set and attribute authoring* (2.5.317). =REFSET [Add|Remove]
   <object>= gives in-place reference editing its working-set bookkeeping -- Add moves a
   model-space object into the edited block, Remove moves a member back out. Attribute

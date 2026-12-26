@@ -4523,6 +4523,35 @@ block NESTBLK (one circle), so attaching it exercises the nested-block splice at
       (is (null (clautolisp.cador::%layout-copy mock "Model" "FromModel")))
       (is (null (clautolisp.cador::%layout-copy mock "Plan" "Plan2"))))))
 
+(test command-pagesetup-edits-the-live-plot-settings-model
+  ;; deferred-cadgui-layouts-plotting item 6: PAGESETUP edits a layout's live AcDbPlotSettings
+  ;; model (the ACAD_LAYOUT object), round-tripping through the stored group codes.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plot1"))
+    (clautolisp.autolisp-host:host-command
+     mock '("._-pagesetup" "Plot1" "_device" "DWG To PDF.pc3" "_paper" "ISO_A4"
+            "_units" "_millimeters" "_rotation" "90" "_scale" "1" "2" "_name" "A4-PDF"))
+    (let ((ps (clautolisp.cador::%layout-plot-settings mock "Plot1")))
+      (is (not (null ps)))
+      (is (equal "A4-PDF" (cdr (assoc 1 ps))))           ; page setup name
+      (is (equal "DWG To PDF.pc3" (cdr (assoc 2 ps))))   ; plot device
+      (is (equal "ISO_A4" (cdr (assoc 4 ps))))           ; paper size
+      (is (eql 1 (cdr (assoc 72 ps))))                   ; millimetres
+      (is (eql 1 (cdr (assoc 73 ps))))                   ; 90 degrees
+      (is (< (abs (- (cdr (assoc 142 ps)) 1.0d0)) 1d-9)) ; custom scale numerator
+      (is (< (abs (- (cdr (assoc 143 ps)) 2.0d0)) 1d-9))))) ; custom scale denominator
+
+(test command-pagesetup-dot-targets-the-current-layout
+  ;; PAGESETUP "." edits the current layout (CTAB).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plot2"))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "Plot2"))
+    (clautolisp.autolisp-host:host-command mock '("._pagesetup" "." "_paper" "ANSI_B"))
+    (let ((ps (clautolisp.cador::%layout-plot-settings mock "Plot2")))
+      (is (equal "ANSI_B" (cdr (assoc 4 ps)))))
+    ;; an unknown layout is a safe no-op (no error, nothing changed)
+    (is (null (clautolisp.cador::%layout-plot-settings mock "NoSuchLayout")))))
+
 (test command-mspace-pspace-model-retarget-entity-creation
   ;; deferred-cadgui-layouts-plotting item 3: MSPACE / PSPACE / MODEL choose the active space,
   ;; and the active space re-targets where a drawn entity lands (not a bare sysvar toggle).

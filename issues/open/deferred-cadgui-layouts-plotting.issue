@@ -175,6 +175,25 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    user-facing EXPORT/PNG, but it is shell code (not cador-callable) and
    model-space only, so even that is a shell feature, not a cador increment.
 
+   PAGESETUP DONE (clautolisp 2.5.318, command-layout.lisp): the per-layout
+   AcDbPlotSettings is now a LIVE model, edited in place. A layout's ACAD_LAYOUT object
+   already carried the AcDbPlotSettings group slice (=%new-paper-layout-body=);
+   =%layout-plot-settings= reads that slice and =%layout-set-plot-setting= writes a group
+   in place (inserting before the AcDbLayout marker when absent), so =entget= and LAYOUT
+   Copy observe the edits. =(command "[-]PAGESETUP" <layout> [field value ...])=
+   (=%cmd-pagesetup=) edits it: <layout> is a name or "." for CTAB; fields Device (2),
+   Paper (4), Units Inches|Millimeters|Pixels (72), Rotation 0|90|180|270 (73), Scale <num>
+   <den> (142/143), Name (1). Both the no-dash PAGESETUP (vendor dialog) and -PAGESETUP
+   resolve to this one headless keyword editor -- the TABLE / QSELECT / TABLEDIT convention.
+   The value channel is faithful (each field stores the exact standard DXF code); the input
+   grammar is clautolisp's, documented in the -PAGESETUP spec clautolisp note (0.14.80) and
+   the user-manual Page-setup paragraph. Tests command-pagesetup-edits-the-live-plot-settings-
+   model and command-pagesetup-dot-targets-the-current-layout; cador 116718 pass / 0 fail.
+   STILL DEFERRED for item 6: the plot-area / offset / plot-style-table / lineweight /
+   shade-plot settings and the named-page-setup manager (PAGESETUP breadth), and PLOT /
+   -PLOT / EXPORTPDF / PUBLISH / PREVIEW with a real vector output backend -- the output
+   subsystem, which should become its own issue when scheduled.
+
 * Resolution path
 
 Item 1 (the real layout table) unlocks item 2 (the LAYOUT command) and is the

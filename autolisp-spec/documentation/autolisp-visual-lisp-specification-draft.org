@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.79
+#+VERSION: 0.14.80
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.79*.
+The current document version is *0.14.80*.
 
 Any modification of this document must increment its version number.
 
@@ -103638,14 +103638,31 @@ plot
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: a bounded headless subset is implemented; see the clautolisp note.
 
 *** Compatibility
 AutoCAD all only. BricsCAD: not present.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
+clautolisp implementation deviation -- not part of the normative specification above.
+clautolisp is headless, so the vendor's fixed interactive prompt sequence is replaced by a
+keyword form editing the layout's live page-setup model (the AcDbPlotSettings group slice of
+the layout's ACAD_LAYOUT object -- a live, round-tripping model observed by entget and by
+LAYOUT Copy, not static default data):
+
+  (command "-PAGESETUP" <layout> [field value ...])
+
+<layout> is a layout name, or "." / "" for the current layout (CTAB). Both the no-dash
+PAGESETUP (the vendor Page Setup Manager dialog) and -PAGESETUP resolve to this one headless
+editor. Fields, each consuming its value(s) and writing the named AcDbPlotSettings group:
+Device <name> (2, plot device / configuration), Paper <name> (4, paper size), Units
+Inches|Millimeters|Pixels (72), Rotation 0|90|180|270 (73), Scale <num> <den> (142/143,
+custom print scale), Name <setup-name> (1). The value channel is faithful -- each field stores
+exactly the standard DXF code the vendor stores -- while the input grammar is clautolisp's.
+Deferred (the rest of the plot pipeline): the plot-area / offset / plot-style-table / lineweight
+/ shade-plot prompts, the named-page-setup manager, and PLOT / EXPORTPDF / PREVIEW with a real
+vector output backend (deferred-cadgui-layouts-plotting item 6).
+Support tier: package-specific -- one vendor's surface; a bounded headless subset implemented.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-8BCC8A24-E396-4FFB-BA91-10D8DCB3359E.htm

@@ -2299,6 +2299,20 @@ anonymous ~*U~ representation with the actions applied and inserting it at ~X,Y~
 model. Deferred: grips that edit parameter values, the ~:alignment~ parameter, DWG
 ~AcDbEvalGraph~ persistence, and the graphical block editor.
 
+*Page setup.* Each layout owns a page setup -- the plot device, paper size, units,
+orientation and scale, stored as the layout's ~AcDbPlotSettings~ data. Where the vendors
+use the Page Setup Manager dialog (no-dash ~PAGESETUP~) and a fixed command-line prompt
+sequence (~-PAGESETUP~), clautolisp is headless and both resolve to one keyword editor of
+the layout's live settings: ~PAGESETUP <layout> [field value ...]~. ~<layout>~ is a layout
+name, or ~.~ for the current layout (~CTAB~). The fields, each writing the corresponding
+standard setting: ~Device <name>~ (the plot device or configuration), ~Paper <name>~ (the
+paper size), ~Units Inches|Millimeters|Pixels~, ~Rotation 0|90|180|270~, ~Scale <num>
+<den>~ (the custom print scale), and ~Name <setup-name>~. The edits write the layout's live
+model, so ~entget~ of the layout's ~ACAD_LAYOUT~ object and ~LAYOUT Copy~ observe them.
+Deferred (the rest of the plot pipeline): the plot-area / offset / plot-style-table /
+lineweight / shade-plot settings, the named-page-setup manager, and ~PLOT~ / ~EXPORTPDF~ /
+~PREVIEW~ with a real vector output backend.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

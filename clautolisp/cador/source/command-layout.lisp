@@ -700,3 +700,125 @@ LAyer) are accepted but deferred (consumed). Returns the unconsumed tokens."
   tokens)
 
 (define-cador-command '("MVIEW" "MV") '%cmd-mview)
+
+;;;; PAGESETUP / -PAGESETUP -- a layout's page setup (AcDbPlotSettings), live model.
+;;;;
+;;;; deferred-cadgui-layouts-plotting item 6 (the plot pipeline), bounded headless
+;;;; increment. A layout's live ACAD_LAYOUT object already carries the AcDbPlotSettings
+;;;; group slice (%new-paper-layout-body); PAGESETUP reads and writes it in place, so a
+;;;; layout's page setup is a live, round-tripping model (not static default data) that
+;;;; entget and LAYOUT Copy observe. The vendor PAGESETUP opens the Page Setup Manager
+;;;; dialog and -PAGESETUP walks a fixed prompt sequence; clautolisp is headless and
+;;;; takes a keyword form -- the same convention as TABLE / QSELECT / TABLEDIT. PLOT /
+;;;; EXPORTPDF / PREVIEW and a real vector backend stay deferred (they need an output
+;;;; subsystem, not a cador increment).
+
+(defun %layout-plot-settings-object (host name)
+  "Layout NAME's live ACAD_LAYOUT object (an ENTITY-HANDLE), or NIL."
+  (let ((h (%named-object-handle host "ACAD_LAYOUT" name)))
+    (and h (clautolisp.drawing:find-entity (cador-active-drawing host) h))))
+
+(defun %layout-plot-settings (host name)
+  "The AcDbPlotSettings group codes of layout NAME's live ACAD_LAYOUT object: the slice from
+the first (100 . \"AcDbPlotSettings\") up to the (100 . \"AcDbLayout\") marker, or NIL when
+the object is absent."
+  (let ((object (%layout-plot-settings-object host name)))
+    (when object
+      (let ((in nil) (out '()))
+        (dolist (p (clautolisp.drawing:entity-handle-data object) (nreverse out))
+          (cond ((not (consp p)))
+                ((and (eql (car p) 100) (equal (cdr p) "AcDbPlotSettings")) (setf in t))
+                ((and (eql (car p) 100) (equal (cdr p) "AcDbLayout")) (return (nreverse out)))
+                (in (push p out))))))))
+
+(defun %layout-set-plot-setting (host name code value)
+  "Set AcDbPlotSettings group CODE to VALUE on layout NAME's live ACAD_LAYOUT object, within
+the AcDbPlotSettings slice (before the AcDbLayout marker). Updates the pair in place, or
+inserts it just before the AcDbLayout marker when absent. Returns VALUE, or NIL when the
+object is absent."
+  (let ((object (%layout-plot-settings-object host name)))
+    (when object
+      (let ((data (clautolisp.drawing:entity-handle-data object))
+            (in nil))
+        ;; update in place within the slice
+        (dolist (p data)
+          (cond ((not (consp p)))
+                ((and (eql (car p) 100) (equal (cdr p) "AcDbPlotSettings")) (setf in t))
+                ((and (eql (car p) 100) (equal (cdr p) "AcDbLayout")) (return))
+                ((and in (eql (car p) code))
+                 (setf (cdr p) value)
+                 (return-from %layout-set-plot-setting value))))
+        ;; absent in the slice: insert just before the AcDbLayout marker
+        (setf (clautolisp.drawing:entity-handle-data object)
+              (loop with done = nil
+                    for p in data
+                    when (and (not done) (consp p) (eql (car p) 100)
+                              (equal (cdr p) "AcDbLayout"))
+                      append (prog1 (list (cons code value) p) (setf done t))
+                    else
+                      collect p))
+        value))))
+
+(defun %pagesetup-units-code (token)
+  "The PlotPaperUnits (group 72) code for a PAGESETUP units TOKEN: Inches 0, Millimeters 1,
+Pixels 2, or a literal integer; NIL when unrecognised."
+  (cond ((%command-option-p token "i" "inches") 0)
+        ((%command-option-p token "m" "millimeters") 1)
+        ((%command-option-p token "p" "pixels") 2)
+        ((%command-token-number token) (truncate (%command-token-number token)))
+        (t nil)))
+
+(defun %pagesetup-rotation-code (token)
+  "The PlotRotation (group 73) code for a PAGESETUP rotation TOKEN in degrees: 0/90/180/270
+-> 0/1/2/3, or a literal 0..3; NIL when unrecognised."
+  (let ((n (%command-token-number token)))
+    (and n (let ((d (mod (truncate n) 360)))
+             (case d (0 0) (90 1) (180 2) (270 3)
+               (t (and (<= 0 (truncate n) 3) (truncate n))))))))
+
+(defun %cmd-pagesetup (host tokens)
+  "PAGESETUP / -PAGESETUP <layout> [field value ...]: edit a layout's page setup. <layout>
+is a layout name, or \".\" / \"\" for the current layout (CTAB). Fields, each consuming its
+value(s): Device <name> (group 2, plot device / config), Paper <name> (group 4, paper size),
+Units Inches|Millimeters|Pixels (group 72), Rotation 0|90|180|270 (group 73), Scale <num>
+<den> (groups 142/143, custom print scale), Name <setup-name> (group 1). The edits write the
+live AcDbPlotSettings model of the layout's ACAD_LAYOUT object, so entget observes them.
+Headless: the vendor dialog / fixed prompt sequence is replaced by this keyword form."
+  (let ((first-tok (first tokens)))
+    (when (stringp first-tok)
+      (pop tokens)
+      (let ((name (if (or (equal first-tok ".") (equal first-tok ""))
+                      (%layout-ctab host)
+                      first-tok)))
+        (when (%layout-plot-settings host name)
+          (loop for token = (first tokens)
+                while (stringp token)
+                do (cond
+                     ((%command-option-p token "d" "device")
+                      (pop tokens)
+                      (%layout-set-plot-setting host name 2 (or (%plain-string-token (pop tokens)) "")))
+                     ((%command-option-p token "p" "paper")
+                      (pop tokens)
+                      (%layout-set-plot-setting host name 4 (or (%plain-string-token (pop tokens)) "")))
+                     ((%command-option-p token "u" "units")
+                      (pop tokens)
+                      (let ((c (%pagesetup-units-code (pop tokens))))
+                        (when c (%layout-set-plot-setting host name 72 c))))
+                     ((%command-option-p token "r" "rotation")
+                      (pop tokens)
+                      (let ((c (%pagesetup-rotation-code (pop tokens))))
+                        (when c (%layout-set-plot-setting host name 73 c))))
+                     ((%command-option-p token "s" "scale")
+                      (pop tokens)
+                      (let ((num (%command-token-number (pop tokens)))
+                            (den (%command-token-number (pop tokens))))
+                        (when (and num den (not (zerop den)))
+                          (%layout-set-plot-setting host name 142 (coerce num 'double-float))
+                          (%layout-set-plot-setting host name 143 (coerce den 'double-float)))))
+                     ((%command-option-p token "n" "name")
+                      (pop tokens)
+                      (%layout-set-plot-setting host name 1 (or (%plain-string-token (pop tokens)) "")))
+                     (t (return))))))))
+  tokens)
+
+(define-cador-command '("PAGESETUP" "-PAGESETUP") '%cmd-pagesetup)
