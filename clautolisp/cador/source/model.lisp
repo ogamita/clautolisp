@@ -133,6 +133,9 @@ will grow a set of open drawings with this as the active pointer.")
    (undefined-commands       :initform '()
                              :accessor cador-undefined-commands
                              :documentation "The commands that UNDEFINE took away.")
+   (table-answers            :initform nil
+                             :accessor cador-table-answers
+                             :documentation "What -TABLE was told last, or NIL.")
    (blend-smooth-p           :initform nil
                              :accessor cador-blend-smooth-p
                              :documentation "Whether the Continuity of BLEND is Smooth; Tangent otherwise.")

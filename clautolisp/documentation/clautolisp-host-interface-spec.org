@@ -503,12 +503,12 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.186) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 263 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+*As built* (clautolisp 2.6.187) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=, =external-references.lisp=]: the engine runs 264 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -ARRAY, -ATTDEF, -ATTEDIT, -ATTEXT, -BLOCK, -BOUNDARY, -COLOR, -COPYTOLAYER, -DIMSTYLE, -GROUP, -HATCH,
 -HATCHEDIT, -IMAGE, -IMAGEADJUST, -IMAGEATTACH, -INSERT, -LAYDEL, -LAYER, -LAYMRG, -LAYOUT, -LINETYPE,
 -LWEIGHT, -MLEDIT, -MTEXT, -OBJECTSCALE, -OSNAP, -OVERKILL, -PAN, -PLOT, -PURGE, -RENAME,
--SCALELISTEDIT, -STYLE, -TEXT, -UNITS, -VIEW, -VPOINT, -VPORTS, -WBLOCK, -XBIND, -XREF, 3DALIGN, 3DARRAY, 3DFACE,
+-SCALELISTEDIT, -STYLE, -TABLE, -TEXT, -UNITS, -VIEW, -VPOINT, -VPORTS, -WBLOCK, -XBIND, -XREF, 3DALIGN, 3DARRAY, 3DFACE,
 3DMESH, 3DPOLY, 3DROTATE, ADDSELECTED, AIMLEADEREDITADD, AIMLEADEREDITREMOVE, ALIGN, ARC, AREA, ARRAY,
 ARRAYPATH, ARRAYPOLAR, ARRAYRECT, ATTDEF, ATTDISP, ATTREDEF, ATTSYNC, AUDIT, BASE, BLEND, BLOCK,
 BOUNDARY, BREAK, CHAMFER, CHANGE, CHPROP, CHSPACE, CIRCLE, CLOSE, CLOSEALL, COLOR, CONVERTPOLY, COPY,

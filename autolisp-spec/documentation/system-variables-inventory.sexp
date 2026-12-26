@@ -27301,9 +27301,9 @@
   :bitcoded NIL
   :scope :drawing
   :saved-in :drawing
-  :versions (:autocad "all" :bricscad nil)
+  :versions (:autocad "all" :bricscad "V27 (measured; absent from V25 and V26)")
   :vendor :autocad
-  :divergence NIL
+  :divergence "default AutoCAD \"use current\", BricsCAD V27 \".\"; AutoCAD 2022 does not have it"
   :summary "Specifies a default layer for new tables."
   :coupled ()
   :source (:autocad "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-2AFAC9CE-AA64-4534-AA52-FB111828A463" :bricscad NIL)

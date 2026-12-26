@@ -6649,6 +6649,24 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
              (%dialect-print :autocad-2022 "(progn (command \"_.UCS\" \"_N\" '(100.0 170.0 0.0)) (setq a (getvar \"UCSORG\")) (command \"_.UCS\" \"_W\")
   (command \"_.UCS\" \"_N\" \"_3\" '(1.0 2.0 3.0) '(1.0 5.0 3.0) '(-1.0 5.0 3.0)) (list a (getvar \"UCSORG\") (getvar \"UCSXDIR\")))"))))
 
+(test the-command-table-makes-tables
+  ;; Every answer as in AutoCAD 2022 (core console) and BricsCAD V27 (probe-table-command.lsp, table-command-1.scr).
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((4 3 \"1.259\" \"20.000\" (10.0 100.0 0.0)) (4 3 \"1.259\" \"20.000\" (10.0 100.0 0.0)) (5 4 \"1.333\" \"20.000\" (10.0 100.0 0.0)) (5 4 \"1.333\" \"20.000\" (10.0 100.0 0.0)) (3 2 \"1.259\" \"20.000\" (10.0 100.0 0.0)) (8 5 \"1.007\" \"20.000\" (10.0 100.0 0.0)) (3 3 \"1.259\" \"0.300\" (10.0 100.0 0.0)) (3 1 \"1.259\" \"20.000\" (10.0 100.0 0.0)) NONE NONE NONE NONE)")
+                                          (:bricscad-v27 "((4 3 \"1.000\" \"20.000\" (10.0 100.0 0.0)) (4 3 \"1.000\" \"20.000\" (10.0 100.0 0.0)) (5 4 \"1.000\" \"20.000\" (10.0 100.0 0.0)) (5 4 \"1.000\" \"20.000\" (10.0 100.0 0.0)) (3 2 \"1.000\" \"20.000\" (10.0 100.0 0.0)) (8 5 \"1.000\" \"20.000\" (10.0 100.0 0.0)) (1 3 \"1.000\" \"20.000\" (10.0 100.0 0.0)) (1 1 \"1.000\" \"20.000\" (10.0 100.0 0.0)) NONE NONE NONE NONE)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"OSMODE\" 0) (setvar \"DIMZIN\" 0) (vl-load-com) (setq sty (vlax-ename->vla-object (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_TABLESTYLE\"))) \"Standard\")))))
+  (vla-settextheight sty 2 0.25) (vla-settextheight sty 4 0.18) (vla-settextheight sty 1 0.18) (vla-put-horzcellmargin sty 0.06) (vla-put-vertcellmargin sty 0.06) (setvar \"MEASUREMENT\" 0)
+  (defun nums (c d) (mapcar 'cdr (vl-remove-if-not (function (lambda (g) (= c (car g)))) d)))
+  (defun tb (l / d h e) (setq e (entlast)) (command \"_.-TABLE\") (foreach k l (if (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command k))) (command)
+    (if (equal e (entlast)) 'NONE (progn (setq d (entget (entlast)) h (nums 141 d)) (list (cdr (assoc 91 d)) (cdr (assoc 92 d)) (rtos (/ (car h) (last h)) 2 3) (rtos (cdr (assoc 142 d)) 2 3) (cdr (assoc 10 d))))))
+  (setq p (list 10.0 100.0))
+  (mapcar 'tb (list (list 3 2 \"_W\" 20.0 p) (list \"\" \"\" p) (list 4 3 \"_H\" 3 p) (list \"\" \"\" p) (list 2 1 \"_S\" \"Standard\" \"_H\" 1 p) (list \"_A\" 6 p '(119.0 0.0))
+    (list 3 \"_A\" p '(10.2 99.9)) (list \"_A\" \"_A\" p '(9.0 99.9)) (list 0) (list 2 2 \"_H\" 2.5) (list 2 2) (list \"_S\" \"\" \"\"))))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "((\"TT\" 3 2) (-100 10 0) (\"0.000\" \"1.000\" \"0.000\") \"20.000\")")
+                                          (:bricscad-v27 "((\"TT\" 3 2) (-100 10 0) (\"0.000\" \"1.000\" \"0.000\") \"20.000\")")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"OSMODE\" 0) (setvar \"DIMZIN\" 0) (vl-load-com) (setq sty (vlax-ename->vla-object (cdr (assoc -1 (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_TABLESTYLE\"))) \"Standard\")))))
+  (vla-settextheight sty 2 0.25) (vla-settextheight sty 4 0.18) (vla-settextheight sty 1 0.18) (vla-put-horzcellmargin sty 0.06) (vla-put-vertcellmargin sty 0.06) (setvar \"CECOLOR\" \"3\") (command \"_.-LAYER\" \"_M\" \"TT\" \"\") (command \"_.UCS\" \"_N\" \"_Z\" 90.0)
+  (command \"_.-TABLE\" 2 \"_A\" '(10.0 100.0) '(50.0 0.0)) (setq e (entget (entlast)))
+  (list (mapcar (function (lambda (c) (cdr (assoc c e)))) '(8 62 92)) (mapcar 'fix (cdr (assoc 10 e))) (mapcar (function (lambda (x) (rtos x 2 3))) (cdr (assoc 11 e))) (rtos (cdr (assoc 142 e)) 2 3)))")))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

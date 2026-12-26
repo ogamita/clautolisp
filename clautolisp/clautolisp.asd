@@ -363,6 +363,7 @@
    (:file "cador/source/raster-images")
    (:file "cador/source/command-xclip")
    (:file "cador/source/plot-gradients")
+   (:file "cador/source/command-table")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op
