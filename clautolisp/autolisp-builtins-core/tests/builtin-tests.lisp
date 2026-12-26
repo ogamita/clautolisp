@@ -7043,6 +7043,45 @@ an unknown one -- every property the protocol exposes today is read-write
       (is (null (call-autolisp-function rop ename (make-autolisp-string "Color"))))
       (is (null (call-autolisp-function rop ename (make-autolisp-string "Elevation")))))))
 
+(test osnap-discrete-modes-snap-to-the-nearest-grip-point
+  "OSNAP returns the discrete object-snap point (endpoint / midpoint / centre) of the named
+mode nearest the pick point, routed through the cador host. A deferred pick-relative mode
+(perpendicular) and an unknown mode yield nil; the aperture is not applied, so a far pick
+still snaps (M6 OSNAP stub upgrade, clautolisp 2.5.305)."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (let* ((mock (clautolisp.cador:make-cador))
+         (session (clautolisp.autolisp-runtime:evaluation-context-session
+                   (clautolisp.autolisp-runtime:default-evaluation-context))))
+    (clautolisp.autolisp-runtime:set-runtime-session-host session mock)
+    (let* ((entmakex (autolisp-symbol-function (find-autolisp-symbol "ENTMAKEX")))
+           (osnap    (autolisp-symbol-function (find-autolisp-symbol "OSNAP"))))
+      (call-autolisp-function entmakex
+        (list (cons 0 "LINE") (cons 8 "0")
+              (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(10.0d0 0.0d0 0.0d0))))
+      (call-autolisp-function entmakex
+        (list (cons 0 "CIRCLE") (cons 8 "0")
+              (cons 10 '(20.0d0 20.0d0 0.0d0)) (cons 40 5.0d0)))
+      (flet ((snap (pt mode)
+               (call-autolisp-function osnap pt (make-autolisp-string mode)))
+             (near (p x y)
+               (and (consp p)
+                    (< (abs (- (first p) x)) 1d-6)
+                    (< (abs (- (second p) y)) 1d-6))))
+        ;; endpoint nearest (0.1 0.1) is the line start; nearest (9.9 0.1) the line end
+        (is (near (snap '(0.1d0 0.1d0) "end") 0.0d0 0.0d0))
+        (is (near (snap '(9.9d0 0.1d0) "end") 10.0d0 0.0d0))
+        ;; the line midpoint and the circle centre
+        (is (near (snap '(4.9d0 0.2d0) "mid") 5.0d0 0.0d0))
+        (is (near (snap '(19.0d0 19.0d0) "cen") 20.0d0 20.0d0))
+        ;; a comma-separated multi-mode picks the nearest of either kind
+        (is (near (snap '(5.1d0 0.1d0) "end,mid") 5.0d0 0.0d0))
+        ;; a deferred pick-relative mode yields nil; so does an unknown mode
+        (is (null (snap '(0.0d0 0.0d0) "per")))
+        (is (null (snap '(0.0d0 0.0d0) "bogus")))
+        ;; no aperture: a far pick still snaps to the nearest endpoint
+        (is (near (snap '(100.0d0 0.0d0) "end") 10.0d0 0.0d0))))))
+
 (test misc-value-returning-builtins
   "DIMY_TILE returns 0 with no active dialog (the products do), 20 in one; EXPAND is the identity (NOT a
 nil stub); LISP$VERSION returns the 'clautolisp <ver>' string
@@ -8389,8 +8428,9 @@ the low half."
                   "INIT_DIALOG"
                   ;; GR*
                   "GRDRAW"
-                  ;; GET* / INITGET
-                  "OSNAP" "GETFILED"))
+                  ;; GET* / INITGET (OSNAP is no longer a stub -- it has a real
+                  ;; host-backed implementation; see osnap-discrete-modes-* above)
+                  "GETFILED"))
     (let ((symbol (find-autolisp-symbol name)))
       (is (not (null symbol))
           "~A is interned" name)
@@ -8407,7 +8447,6 @@ the low half."
   (install-core-builtins)
   (dolist (probe '(("ACET-STR-FORMAT" "%d" 42)
                    ("DOS_STRTRIM" "  hi  ")
-                   ("OSNAP" "1.0,2.0" "_END")
                    ("GRARC")))
     (let* ((name (first probe))
            (args (rest probe))

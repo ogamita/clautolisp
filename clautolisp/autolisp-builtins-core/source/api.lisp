@@ -5656,6 +5656,19 @@ or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
           (if y-nan y-nan (+ y (* d (sin a))))
           z)))
 
+(defun builtin-osnap (point mode)
+  ;; (osnap PT MODE) -> the object-snap point of MODE (a string of comma / space
+  ;; separated snap-mode names, e.g. "mid,end") nearest PT, or nil when no entity
+  ;; offers such a snap. Routed to the host; cador computes the discrete snaps
+  ;; (endpoint / midpoint / centre / node / quadrant / insertion) from its grip
+  ;; model. The pick-point-relative modes (nearest / perpendicular / intersection /
+  ;; tangent) are not yet computed and contribute no candidate.
+  (require-proper-list point "OSNAP")
+  (let ((px (coerce (require-number (nth 0 point) "OSNAP") 'double-float))
+        (py (coerce (require-number (nth 1 point) "OSNAP") 'double-float))
+        (mstr (autolisp-string-value (require-string mode "OSNAP"))))
+    (host-osnap (current-evaluation-host) (list px py) mstr)))
+
 ;;; --- String / conversion (autolisp-spec ch.7, 11) ------------------
 
 (defun builtin-itoa (object)
@@ -13395,7 +13408,9 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     ;; M2-M5 per the issue text and is excluded here.
     ;; GETCNAME is real (BUILTIN-GETCNAME, the host's measured tables).
     "GETFILED" "GET_DISKSERIALID"
-    "INITCOMMANDVERSION" "OSNAP")
+    ;; OSNAP is no longer a nil stub -- it has a real host-backed implementation
+    ;; (builtin-osnap / host-osnap on cador) for the discrete snap modes.
+    "INITCOMMANDVERSION")
   "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
 docstring above the def for the upgrade-path reference.")
 
@@ -13670,6 +13685,7 @@ current. Returns T."
    (make-core-builtin-subr "DISTANCE" #'builtin-distance)
    (make-core-builtin-subr "ANGLE" #'builtin-angle)
    (make-core-builtin-subr "POLAR" #'builtin-polar)
+   (make-core-builtin-subr "OSNAP" #'builtin-osnap)
    (make-core-builtin-subr "INTERS" #'builtin-inters)
    ;; Phase 7 — string / conversion
    (make-core-builtin-subr "ITOA" #'builtin-itoa)

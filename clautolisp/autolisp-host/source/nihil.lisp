@@ -263,6 +263,10 @@ backend share this instance.")
   (declare (ignore track key-press cursor))
   (signal-host-not-supported host 'grread))
 
+(defmethod host-osnap ((host nihil) point mode)
+  (declare (ignore point mode))
+  (signal-host-not-supported host 'osnap))
+
 (defmethod host-redraw ((host nihil) ename mode)
   (declare (ignore ename mode))
   (signal-host-not-supported host 'redraw))

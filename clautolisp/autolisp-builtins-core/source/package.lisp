@@ -169,6 +169,7 @@
                 #:host-set-entity-property-value
                 #:host-entity-property-names
                 #:host-entity-property-readonly-p
+                #:host-osnap
                 #:host-entmake
                 #:host-entmakex
                 #:host-entdel

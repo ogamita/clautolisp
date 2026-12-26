@@ -1016,6 +1016,75 @@ the grip model's, re-labelled with snap types (CADOR-ENTITY-SNAP-POINTS)."
               (dolist (s (cador-entity-snap-points entity osmode)) (push s snaps))))))
       (nreverse snaps))))
 
+(defparameter *osnap-mode-name-bits*
+  '(("end" . 1) ("endp" . 1) ("endpoint" . 1)
+    ("mid" . 2) ("midp" . 2) ("midpoint" . 2)
+    ("cen" . 4) ("center" . 4) ("centre" . 4)
+    ("nod" . 8) ("node" . 8)
+    ("qua" . 16) ("quad" . 16) ("quadrant" . 16)
+    ("ins" . 64) ("insert" . 64) ("insertion" . 64))
+  "OSNAP-function mode-string token -> OSMODE bit, for the DISCRETE snaps cador computes
+from the grip model (endpoint 1, midpoint 2, centre 4, node 8, quadrant 16, insertion 64).
+The pick-point-relative modes -- nearest (512), perpendicular (128), intersection (32),
+tangent (256) and the extension/parallel tracking snaps -- are not computed from the grip
+model and are not yet supported (they return no candidate).")
+
+(defun %osnap-mode-bits (mode)
+  "The OR of the OSMODE bits named in MODE, a string of comma/space-separated osnap mode
+names (case-insensitive, leading '_' tolerated). Unknown or not-yet-supported names
+contribute 0, so a string of only those yields 0."
+  (let ((bits 0)
+        (start 0)
+        (len (length mode)))
+    (flet ((flush (lo hi)
+             (when (< lo hi)
+               (let ((tok (string-left-trim "_" (subseq mode lo hi))))
+                 (let ((cell (assoc tok *osnap-mode-name-bits* :test #'string-equal)))
+                   (when cell (setf bits (logior bits (cdr cell)))))))))
+      (dotimes (i len)
+        (when (member (char mode i) '(#\, #\Space #\Tab))
+          (flush start i)
+          (setf start (1+ i))))
+      (flush start len))
+    bits))
+
+(defun %osnap-candidates (host bits &optional (drawing (cador-active-drawing host)))
+  "The object-snap (TYPE X Y) candidates of DRAWING's main-space graphical entities whose
+TYPE bit is set in BITS -- like CADOR-SCENE-SNAP-POINTS, but filtered by an explicit mask
+(the OSNAP function's mode argument) rather than the OSMODE sysvar."
+  (when drawing
+    (let ((snaps '()))
+      (dolist (handle (reverse (clautolisp.drawing:drawing-creation-order drawing)))
+        (let ((entity (clautolisp.drawing:find-entity drawing handle)))
+          (when (and entity
+                     (not (entity-handle-deleted-p entity))
+                     (main-space-entity-p entity)
+                     (clautolisp.drawing:graphical-entity-p entity))
+            (dolist (s (cador-entity-snap-points entity bits)) (push s snaps)))))
+      (nreverse snaps))))
+
+(defmethod clautolisp.autolisp-host:host-osnap ((host cador) point mode)
+  ;; The discrete object-snap point (end / mid / cen / node / quad / ins) named in MODE
+  ;; nearest POINT, across every main-space graphical entity. The aperture is not applied:
+  ;; cador has no view scale headless, so the nearest matching snap point is returned
+  ;; regardless of distance (the cadgui canvas applies its aperture separately). The
+  ;; pick-point-relative modes (nearest / perpendicular / intersection / tangent) are not
+  ;; yet computed and contribute no candidate.
+  (let ((bits (%osnap-mode-bits mode)))
+    (when (plusp bits)
+      (let ((px (first point)) (py (second point))
+            (best nil) (best-d nil))
+        (dolist (s (%osnap-candidates host bits))
+          (destructuring-bind (type x y) s
+            (declare (ignore type))
+            (let ((d (+ (expt (- x px) 2) (expt (- y py) 2))))
+              (when (or (null best-d) (< d best-d))
+                (setf best-d d
+                      best (list (coerce x 'double-float)
+                                 (coerce y 'double-float)
+                                 0.0d0))))))
+        best))))
+
 (defun cador-scene-entity-kinds (host &optional (drawing (cador-active-drawing host)))
   "The ENTITY-HANDLE-KIND (:LINE :LWPOLYLINE :CIRCLE :ARC :POINT ...) of each
 model-space graphical entity of DRAWING, in the same order and with the same

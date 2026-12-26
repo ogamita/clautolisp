@@ -276,6 +276,8 @@ when the file cannot be read."))
 (defgeneric host-grvecs  (host vectors transform)        (:documentation "Display a transient vector list."))
 (defgeneric host-grclear (host)                          (:documentation "Clear the transient graphics layer."))
 (defgeneric host-grread  (host track key-press cursor)   (:documentation "Read a graphics-input event."))
+(defgeneric host-osnap   (host point mode)
+  (:documentation "The object-snap point for the osnap MODE (a string of comma/space-separated snap-mode names, e.g. \"mid,end\") nearest POINT (a list (X Y) of reals), or NIL when no entity offers such a snap. POINT and the result are in world coordinates; the result is a list (X Y Z). Backs the OSNAP function."))
 (defgeneric host-redraw  (host ename mode)               (:documentation "Force a redraw of ENAME under the host's display mode."))
 
 ;; COM / Visual LISP COM bridge (autolisp-spec ch.19)
