@@ -364,6 +364,9 @@
    (:file "cador/source/command-xclip")
    (:file "cador/source/plot-gradients")
    (:file "cador/source/command-table")
+   (:file "cador/source/command-refedit")
+   (:file "cador/source/command-hyperlink")
+   (:file "cador/source/command-visual-style")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

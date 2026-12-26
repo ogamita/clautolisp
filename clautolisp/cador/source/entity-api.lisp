@@ -1564,7 +1564,8 @@ first its 348, the VISUALSTYLE \"2dWireframe\" of ACAD_VISUALSTYLE (AutoCAD
 the drawing has it, then +VPORT-AUTOCAD-ENTGET-EXTRAS+ or
 +VPORT-ENTGET-EXTRAS+; under BricsCAD the *Active RECORD's last, a 361
 naming its SUN (ee4-probe, 2026-12-21; AutoCAD 2022's *Active has none)."
-  (let* ((style (%named-object-handle host "ACAD_VISUALSTYLE" "2dWireframe"))
+  (let* ((style (or (and record (%group (symbol-table-record-data record) 348))
+                    (%named-object-handle host "ACAD_VISUALSTYLE" "2dWireframe")))
          (product (%current-product))
          (extras (if (eq product :autocad)
                      +vport-autocad-entget-extras+
@@ -1580,7 +1581,10 @@ naming its SUN (ee4-probe, 2026-12-21; AutoCAD 2022's *Active has none)."
 V25 / V27 show them (tr2-probe, 2026-12-14): the 65 110 111 112 79 146 after
 78 (given, else their defaults); for ENTGET-P also 10 .. 15 in 3D, a 281 0
 after 78 and +VPORT-ENTGET-EXTRAS+ last."
-  (let* ((at78 (position 78 laid-out :key #'%view-code))
+  (let* ((laid-out (if (find 348 extras :key #'%view-code)
+                       (remove 348 laid-out :key #'%view-code)
+                       laid-out))
+         (at78 (position 78 laid-out :key #'%view-code))
          (head (if at78 (subseq laid-out 0 (1+ at78)) laid-out))
          (rest (if at78 (subseq laid-out (1+ at78)) '()))
          (tail (loop for default in +vport-standard-tail+

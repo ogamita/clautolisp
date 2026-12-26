@@ -341,6 +341,8 @@ that is not part of a drawing."))
   ;; (DRAWING . owner handle -> its extension dictionary's handle): the
   ;; measured ones a fresh drawing has (dictionary-api).
   (extension-dictionaries nil)
+  ;; command-refedit.lisp: the block that -REFEDIT opened (a REFEDIT), or NIL.
+  (refedit nil)
   ;; undo.lisp: the document's undo history (an UNDO-STATE), made on first use.
   (undo nil))
 
