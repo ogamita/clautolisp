@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.86
+#+VERSION: 0.14.87
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11161,8 +11161,9 @@ Highly host-UI-specific and potentially version-sensitive.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V25 and V27: not available.
+- Status: AutoCAD-only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** See Also
 - AutoCAD-Windows-only. BricsCAD has no documented equivalent. Divergence documented in `vendor-inventory-2026.org` §10 item 10.
@@ -12130,8 +12131,9 @@ Not documented on the vendor page.
 
 *** Availability
 - AutoCAD 2026: documented.
-- BricsCAD V26: presumed compatible.
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V25 and V27: not available.
+- Status: AutoCAD-only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [gc (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-6CABB3AF-9BED-4237-8A44-D36123246BF4.htm)
@@ -12426,8 +12428,9 @@ None.
 
 *** Availability
 - AutoCAD 2026: documented (Windows, macOS, Web).
-- BricsCAD V26: not applicable. BricsCAD uses the BRX runtime; querying the BRX module list is via a different interface.
-- Status: AutoCAD documented; BricsCAD does not expose this name.
+- BricsCAD V25 and V27: present, undocumented.
+- Status: in both products; documented by Autodesk only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [arx (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-D74F3A2B-F506-415F-8F5A-258764C2E26D.htm)
@@ -78066,8 +78069,9 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V25 and V27: present, undocumented.
+- Status: in both products; documented by Autodesk only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [acad_colordlg (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78101,8 +78105,9 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V25 and V27: present, undocumented.
+- Status: in both products; documented by Autodesk only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [acad_helpdlg (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78233,8 +78238,9 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V25 and V27: present, undocumented.
+- Status: in both products; documented by Autodesk only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [acad_truecolordlg (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78268,8 +78274,9 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V25 and V27: present, undocumented.
+- Status: in both products; documented by Autodesk only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [acad-pop-dbmod (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -78303,8 +78310,9 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
-- BricsCAD V26: not documented.
-- Status: AutoCAD-only.
+- BricsCAD V25 and V27: present, undocumented.
+- Status: in both products; documented by Autodesk only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [acad-push-dbmod (Express Tools, AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-985B33C7-0A4B-4FBE-8DC2-7EE2E673CC49.htm)
@@ -83903,9 +83911,10 @@ obsolete, please use
 (arx) function instead
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [ads (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/ads.htm)
@@ -83948,9 +83957,10 @@ alternative : (command "_-boundary"
 ....)
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [bpoly (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/bpoly.htm)
@@ -84052,9 +84062,10 @@ the specified pathname must
 not exist on disk
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [fnsplitl (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/fnsplitl.htm)
@@ -84088,9 +84099,10 @@ included in BricsCAD Lisp for
 backward compatibility with old AutoLISP code
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vmon (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vmon.htm)
@@ -84131,9 +84143,10 @@ uppercase
 see (strcase) function
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [xstrcase (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/xstrcase.htm)
@@ -84297,9 +84310,10 @@ maximum length of the list (depth of backtrace) is 5
 The value is `nil` on AutoCAD. BricsCAD returns the lines as a list of strings, `("\n; ----- LISP : Call Stack -----" "[0]...F" "[1].....G <<--" "error : <unknown>")`, one for each user function. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03). clautolisp: since 2.6.75.
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vl-bt (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vl-bt.htm)
@@ -84329,9 +84343,10 @@ Disables the output of the Lisp function call stack (backtrace) in case of a Lis
 always T
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vl-bt-off (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlbtoff.htm)
@@ -84361,9 +84376,10 @@ Enables the output of the Lisp function call stack (backtrace) in case of a Lisp
 always T
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vl-bt-on (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlbton.htm)
@@ -84434,9 +84450,10 @@ This function is obsolete and provided only for backward compatibility with old 
 function)
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vl-init (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vl-init.htm)
@@ -85199,9 +85216,10 @@ note : this is a BricsCAD specific function,
 please use with care !
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vlax-queueexpr (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlax-queueexpr.htm)
@@ -85290,9 +85308,10 @@ IAcadDocument object, the
 associated document
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vlr-document (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlr-document.htm)
@@ -85326,9 +85345,10 @@ dictionary used to store persistent reactors
 see also (vlr-pers) and (vlr-pers-list) function
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vlr-pers-dictname (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlr-pers-dictname.htm)
@@ -85430,9 +85450,10 @@ variable;
 obsolete function ! please use (vl-doc-set)
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vlisp-export-symbol (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlispexportsymbol.htm)
@@ -85475,9 +85496,10 @@ the document's namespace.
 obsolete function ! please use (vl-arx-import)
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vlisp-import-exsubrs (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlispimportexsubrs.htm)
@@ -85527,9 +85549,10 @@ variable;
 obsolete function ! please use (vl-doc-ref)
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2022: present, undocumented.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: in both products; documented by Bricsys only.
+- Measured with =atoms-family= on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
 
 *** Source Notes
 - [vlisp-import-symbol (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlispimportsymbol.htm)

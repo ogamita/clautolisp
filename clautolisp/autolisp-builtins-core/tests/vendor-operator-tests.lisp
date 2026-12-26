@@ -33,7 +33,9 @@ STDERR)."
   (is (eq :bricscad (clautolisp.autolisp-runtime:vendor-only-operator-owner "VLE-NTH0")))
   (is (eq :bricscad (clautolisp.autolisp-runtime:vendor-only-operator-owner "vle-nth0"))
       "case-insensitive")
-  (is (eq :autocad (clautolisp.autolisp-runtime:vendor-only-operator-owner "ACAD_HELPDLG")))
+  (is (eq :autocad (clautolisp.autolisp-runtime:vendor-only-operator-owner "GC")))
+  (is (null (clautolisp.autolisp-runtime:vendor-only-operator-owner "ACAD_HELPDLG")) "BricsCAD has it, undocumented")
+  (is (null (clautolisp.autolisp-runtime:vendor-only-operator-owner "VMON")) "AutoCAD has it, undocumented")
   (is (null (clautolisp.autolisp-runtime:vendor-only-operator-owner "CAR")) "portable"))
 
 (test vendor-operator-table-keeps-the-mislabelled-core-operators-out
