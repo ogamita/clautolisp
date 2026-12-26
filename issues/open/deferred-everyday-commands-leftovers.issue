@@ -21,3 +21,16 @@ Left:
 - BricsCAD V25: AFLAGS starts at 0, not 16, so that its ATTDEFs are not locked in place; -PURGE takes the answers
   Yes / No otherwise; REVERSE stays open.
 - the ACI colour books of -COLOR.
+- STRETCH (2.6.206; AutoCAD 2022 in its core console, BricsCAD V25 and V27, =probes/sunset/probe-stretch.lsp=, =-2= and =-3=):
+  - multileaders were measured on BricsCAD only.
+  - BricsCAD: a crossing window that finds nothing stops the program when it is given by COMMAND.
+  - BricsCAD, not followed: the text of a jogged radius takes the dimension along, and its jog is up to 0.1 off when the
+    point on the circle moves; an arc dimension of which the text and one end are in the window has its arc through another
+    point; a sloped aligned dimension keeps the point of its line when only the other end of the line is on the border of the
+    window; a helix changes its spline.
+  - a helix, a region, a solid and an image move only whole; AutoCAD changes the turns of a helix.
+    An old polyline that was fitted (PEDIT Fit, Spline) moves the vertices in the window and is not fitted again.
+  - the text of DIMJOGGED: AutoCAD puts it in the middle, between the jog and the arrowhead (8.2321 for a text asked at
+    10.0), here it is where it was asked; when the point on the circle moves the jog is 0.016 off (6.3877 for 6.4037).
+  - an ARC_DIMENSION of AutoCAD has the end of its angle in its second group 41, here it is 0.
+  - when the points of a dimension move, a text that was placed stays where it is; this was not measured.

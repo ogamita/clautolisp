@@ -847,7 +847,7 @@ were UTF-8: an accent in any of them is an error."
 
 (define-com-property :environment "Item" (name)
   :get (or (uiop:getenv name) "")
-  :put (setf (uiop:getenv name) (%server-text value)))
+  :put (%set-environment-variable name (%server-text value)))
 (define-com-property :environment "Length" () :get (length (%environment-strings)))
 (define-com-method :environment "Remove" (name) (%forget-environment-variable name) nil)
 
