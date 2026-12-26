@@ -786,9 +786,27 @@ a product's Windows dialect."
 
 ;;; --- WScript.Shell --------------------------------------------------------------------------------------------------
 
+#+(and sbcl win32)
+(defun %wide-environment-strings ()
+  "The variables of this process, as NAME=VALUE. SB-EXT:POSIX-ENVIRON reads them in the code page of Windows as if they
+were UTF-8: an accent in any of them is an error."
+  (let ((block (sb-alien:alien-funcall
+                (sb-alien:extern-alien "GetEnvironmentStringsW" (function sb-sys:system-area-pointer))))
+        (strings '()) (at 0))
+    (unwind-protect
+         (loop
+           (let ((codes (loop for code = (sb-sys:sap-ref-16 block at)
+                              do (incf at 2)
+                              until (zerop code) collect code)))
+             (when (null codes) (return (nreverse strings)))
+             (push (map 'string #'code-char codes) strings)))
+      (sb-alien:alien-funcall
+       (sb-alien:extern-alien "FreeEnvironmentStringsW" (function sb-alien:int sb-sys:system-area-pointer)) block))))
+
 (defun %environment-strings ()
   "The variables of this process, as NAME=VALUE."
-  #+sbcl (sb-ext:posix-environ)
+  #+(and sbcl win32) (%wide-environment-strings)
+  #+(and sbcl (not win32)) (sb-ext:posix-environ)
   #+ecl (ext:environ)
   ;; no function lists them: a child process has the same ones
   #-(or sbcl ecl)

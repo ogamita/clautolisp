@@ -264,7 +264,7 @@ filled one."
 
 (defun %drawn-again (host data)
   "The dimension DATA, whose block shows it as it is now."
-  (let ((block (%group data 2)))
+  (let ((block (%group data 2)) (data (funcall '%jog-on-line host data)))
     (or (and (stringp block) (cador-find-table-record host :block-record block)
              (null (%own-axes data))
              (let ((*dimension-data* data))

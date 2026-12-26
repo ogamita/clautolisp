@@ -40,15 +40,19 @@ points of the definition, drawn on the layer Defpoints."
 ;;; --- The settings a layout needs --------------------------------------------------------------
 
 (defstruct (dimension-measures (:conc-name m-))
-  "The sizes of a dimension that is drawn: ARROW, GAP, the WIDTH and the HEIGHT of the text."
-  arrow gap width height)
+  "The sizes of a dimension that is drawn: ARROW, GAP, the WIDTH and the HEIGHT of the text; RISE, how much higher a
+text over the line is than its gap wants."
+  arrow gap width height (rise 0.0d0))
 
 (defun %setting-on-p (host variable) (eql 1 (%dimension-setting host variable 0)))
 
 (defun %measures (host text)
   (multiple-value-bind (width height) (%dimension-text-extents host text)
-    (make-dimension-measures :arrow (%dimension-variable host "DIMASZ" 2.5d0)
-                             :gap (%dimension-gap host) :width width :height height)))
+    (let ((inspection (funcall '%inspection-now)) (gap (%dimension-gap host)))
+      (make-dimension-measures :arrow (%dimension-variable host "DIMASZ" 2.5d0) :gap gap
+                               :width (if inspection (funcall '%inspected-width host inspection width height) width)
+                               :height height
+                               :rise (if (and inspection (funcall '%framed-p inspection)) gap 0.0d0)))))
 
 (defun %over-line-p (host)
   "True when DIMTAD puts the text over its line, and not in it."
@@ -266,7 +270,7 @@ END is where the line meets the extension of TO."
                       (setf (second outer) (first text-line)))
                   (setf text-line '()))))
             (let ((over-text (if above
-                                 (+ gap (/ (m-height m) 2))
+                                 (+ gap (m-rise m) (/ (m-height m) 2))
                                  0.0d0)))
               (values
                (make-dimension-look
@@ -329,7 +333,7 @@ and the line ends with the text."
          (reading (if (and (%slanted-p (%angle-of out)) (%horizontal-text-p host nil))
                       0.0d0
                       (%readable-angle (%angle-of out))))
-         (above (if over (+ gap (/ (m-height m) 2)) 0.0d0))
+         (above (if over (+ gap (m-rise m) (/ (m-height m) 2)) 0.0d0))
          (block (%arrowhead host "DIMBLK2")))
     (make-dimension-look
      :parts (append (let ((arrow-end (%along chord (- (%arrowhead-length host block)) out))
@@ -394,7 +398,7 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
          ;; the commands of AutoCAD: a text that has no room at the pick is not one that was placed
          (pushed (and *command-place-p* by-hand (not (%bricscad-p)) (< (+ leader 1d-9) least)))
          (reading (if horizontal 0.0d0 (%readable-angle (%angle-of out))))
-         (above (if over (+ gap (/ (m-height m) 2)) 0.0d0))
+         (above (if over (+ gap (m-rise m) (/ (m-height m) 2)) 0.0d0))
          (block (%arrowhead host "DIMBLK2"))
          (base (%along chord (%arrowhead-length host block) out))
          (middle corner) (place corner) (end corner) (hook-line '()))
@@ -508,11 +512,11 @@ and the chord point goes in the middle."
         :text text :angle text-angle
         ;; BricsCAD, and DIMJOGGED: the point on the line, and the text over it
         :place placed
-        :at (or (and placed (%spatial (%along (%flat placed) (if over (+ (m-gap m) (/ (m-height m) 2)) 0.0d0)
+        :at (or (and placed (%spatial (%along (%flat placed) (if over (+ (m-gap m) (m-rise m) (/ (m-height m) 2)) 0.0d0)
                                               (%left-of (%direction reading)))))
                 (%placed-text)
                 (%spatial (%along (%along center at out)
-                                  (if over (+ (m-gap m) (/ (m-height m) 2)) 0.0d0)
+                                  (if over (+ (m-gap m) (m-rise m) (/ (m-height m) 2)) 0.0d0)
                                   (%left-of (%direction reading))))))
        (%spatial (if (%bricscad-p) jog (%v+ middle (%v* place out))))))))
 
@@ -602,7 +606,7 @@ CENTER."
     (flet ((at (angle) (%along center radius (%direction angle)))
            (arc (from to) (list :arc center radius (mod from (* 2 pi)) (mod to (* 2 pi))))
            (above (point angle)
-             (%along point (+ gap (/ height 2)) (%left-of (%direction angle)))))
+             (%along point (+ gap (m-rise m) (/ height 2)) (%left-of (%direction angle)))))
       (multiple-value-bind (text-inside arrows-inside)
           (if by-hand
               (values t (<= arrows between))
@@ -710,5 +714,5 @@ on under a text that is over it."
          :text text :angle (or (%text-turn) angle)
          :at (or (%placed-text)
                  (%spatial (%along (at (+ s1 (* way (%half-room m angle))) c1)
-                                   (if over (+ gap (/ (m-height m) 2)) 0.0d0)
+                                   (if over (+ gap (m-rise m) (/ (m-height m) 2)) 0.0d0)
                                    (%left-of (%direction angle))))))))))
