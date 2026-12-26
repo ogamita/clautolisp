@@ -3,9 +3,11 @@
 
 (in-package #:clautolisp.cador)
 
+(defvar *hatch-chords* nil "The number of chords in the place of a circle when it is not that of the product.")
+
 (defun %hatch-chords ()
   "The number of chords in the place of a circle: BricsCAD's lines end on 46 chords, those of AutoCAD 2022 on the circle."
-  (if (%bricscad-p) 46 8192))
+  (cond (*hatch-chords*) ((%bricscad-p) 46) (t 8192)))
 
 (defun %arc-chords (from to bulge)
   "FROM and the points of the chords before TO in the place of a span."

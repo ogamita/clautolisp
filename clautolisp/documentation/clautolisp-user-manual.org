@@ -1965,7 +1965,9 @@ provides that surface through the host backend:
   other-doc) ...)~ adds to the other drawing. ~Name~, ~FullName~, ~Path~,
   ~Saved~ (~:vlax-true~ when ~DBMOD~ is 0) and ~ReadOnly~ are the drawing's;
   ~(vla-saveas doc "path.dwg")~ writes that document's drawing (the format
-  follows the extension) and names it after the file; ~Save~ refuses a
+  follows the extension) and names it after the file; a second argument,
+  as ~ac2010_dxf~ or 1, ~acR12_dxf~, says the version of the file and that
+  it is a DXF file (unless its name ends in ~.dwg~); ~Save~ refuses a
   read-only document. When the path carries
   no recognised drawing extension, the format (and version) falls back to
   the ~CLAUTOLISPDEFAULTDRAWINGFORMAT~ system variable — ~DXF~ by default,

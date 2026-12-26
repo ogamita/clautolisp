@@ -308,6 +308,13 @@ layout's, in the vendors' order (*RECORD-LAYOUTS*), then any others."
       (loop for (name . code) in *vport-sysvars*
             for pair = (vport-sysvar-pair host code name)
             when pair do (%store-vport-group record pair))
+      ;; a view without a height, when nothing showed the drawing yet: AUDIT of AutoCAD 2022 takes it for an error
+      (let ((height (cdr (assoc 40 (symbol-table-record-data record)))))
+        (when (or (null height) (and (realp height) (<= height 0)))
+          (let ((low (%sysvar-value host "LIMMIN" '(0 0))) (high (%sysvar-value host "LIMMAX" '(12 9))))
+            (when (< (second low) (second high))
+              (%store-vport-group record (cons 40 (coerce (- (second high) (second low)) 'double-float)))
+              (%store-vport-group record (list 12 (/ (+ (first low) (first high)) 2d0) (/ (+ (second low) (second high)) 2d0)))))))
       (let* ((data (symbol-table-record-data record))
              (body (%record-body data))
              (header (remove-if (lambda (p) (member p body :test #'eq)) data))

@@ -800,13 +800,24 @@ run inside a block) to DRAWING, owned by BLOCK (NIL = model space)."
                   :handle (and handle-pair (cdr handle-pair))
                   :block (or block (%paper-space-of drawing entity))))))
 
+(defun %owner-of (groups)
+  "The group 330 of GROUPS, of a file, that says the owner: not one of those in braces, as the reactors are, nor of a class."
+  (let ((bracep nil))
+    (loop for (code . value) in groups
+          do (case code
+               (102 (setf bracep (and (stringp value) (string= "{" value :end2 (min 1 (length value))))))
+               (100 (return nil))
+               (330 (unless bracep (return value)))))))
+
 (defun %paper-space-of (drawing groups)
-  "\"*Paper_Space\" when GROUPS, of the ENTITIES section, are those of an entity of it."
-  (let ((record (and (eql 1 (cdr (assoc 67 groups)))
-                     (find-table-record drawing :block-record "*Paper_Space"))))
-    (and record
-         (equalp (cdr (assoc 330 groups)) (symbol-table-record-id record))
-         "*Paper_Space")))
+  "The paper space that has the entity GROUPS of the ENTITIES section, NIL for the model: its 67 says so. The files of
+release 12 have no owners, and that of a vertex or of an attribute is its polyline or its insert."
+  (when (eql 1 (cdr (assoc 67 groups)))
+    (let* ((owner (%owner-of groups)) (record (and (stringp owner) (find-table-record-by-handle drawing owner))))
+      (if (and record (eq :block-record (symbol-table-record-kind record))
+               (not (string-equal "*Model_Space" (symbol-table-record-name record))))
+          (symbol-table-record-name record)
+          "*Paper_Space"))))
 
 (defun dxf-load-blocks (drawing body)
   "Load BLOCK definitions. The BLOCKS body is a flat run of 0-started
@@ -820,7 +831,14 @@ the entities are added with their :block owner set."
         (cond
           ((string-equal tag "BLOCK")
            (let ((name (cdr (find 2 group :key #'car))))
-             (setf current-block name)
+             ;; as release 12 calls them
+             (setf name (cond ((equalp name "$MODEL_SPACE") "*Model_Space") ((equalp name "$PAPER_SPACE") "*Paper_Space") (t name))
+                   group (loop for pair in group
+                               collect (if (and (member (car pair) '(2 3)) (stringp name) (stringp (cdr pair))
+                                                (string= "$" (cdr pair) :end2 (min 1 (length (cdr pair)))) (char= #\* (char name 0)))
+                                           (cons (car pair) name)
+                                           pair))
+                   current-block name)
              (when name (add-block drawing name (dxf-fold-xdata group)))))
           ((string-equal tag "ENDBLK")
            (setf current-block nil))
@@ -905,8 +923,10 @@ whatever tokeniser (ASCII or binary) produced them."
       (let ((b (section "OBJECTS")))  (when b (dxf-load-objects  drawing b)))
       (%load-acis-data drawing (section "ACDSDATA"))
       (map-entities (lambda (entity)
-                      (when (eq :mtext (entity-handle-kind entity))
-                        (setf (entity-handle-data entity) (with-one-text (entity-handle-data entity)))))
+                      (case (entity-handle-kind entity)
+                        (:mtext (setf (entity-handle-data entity) (with-one-text (entity-handle-data entity))))
+                        (:viewport (setf (entity-handle-data entity)
+                                         (funcall '%viewport-from-view drawing (entity-handle-data entity))))))
                     drawing))
     drawing))
 
@@ -1584,6 +1604,12 @@ writing them would name a record that had already gone out without it."
   nil)
 
 (defun dxf-write-drawing-body (drawing)
+  "Write DRAWING: a file of release 12 or before has another form."
+  (if (string<= (%dxf-acadver-string (or *dxf-output-version* (drawing-version drawing))) "AC1009")
+      (funcall 'dxf-write-release-12 drawing)
+      (%dxf-write-body drawing)))
+
+(defun %dxf-write-body (drawing)
   (dxf-ensure-write-handles drawing)
   (let ((*dxf-table-handles* (dxf-table-handles drawing))
         (*dxf-links* (dxf-find-links drawing))

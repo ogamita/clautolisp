@@ -237,3 +237,65 @@ file has them as they are (2026-12-26)."
       ;; nor are the groups 5 of its data its handle
       (is (equal '("AB" "77" "78")
                  (loop for (code . value) in (entity-handle-data (find-entity read "AB")) when (eql code 5) collect value))))))
+
+(defun %release-12-text (drawing)
+  "The lines of DRAWING saved as a file of release 12, and the drawing read from it."
+  (uiop:with-temporary-file (:pathname file :type "dxf")
+    (write-drawing drawing file :format :dxf-ascii :version :ac1009)
+    (values (uiop:read-file-lines file :external-format :latin-1) (read-drawing file))))
+
+(test a-file-of-release-12-has-its-form
+  "AutoCAD 2022 refused the ones of before 2.6.198: owners, class markers, BLOCK_RECORDs, names with spaces."
+  (let ((drawing (make-drawing :version :ac1032)) (long "a layer whose name is longer than "))
+    (flet ((layer (name)
+             (add-table-record drawing (clautolisp.drawing:make-symbol-table-record
+                                        :kind :layer :name name
+                                        :data (list (cons 0 "LAYER") (cons 2 name) (cons 70 0) (cons 62 3) (cons 6 "Continuous")
+                                                    (cons 370 30))))
+             (add-entity drawing (list (cons 0 "LINE") (cons 330 "1F") (cons 100 "AcDbEntity") (cons 8 name) (cons 370 30)
+                                       (cons 100 "AcDbLine") (list 10 0d0 0d0 0d0) (list 11 1d0 1d0 0d0) (list 210 0d0 0d0 1d0)))))
+      (mapc #'layer (list (concatenate 'string long "one") (concatenate 'string long "two") "a & b")))
+    (add-entity drawing (list (cons 0 "HATCH") (cons 100 "AcDbEntity") (cons 8 "0")))
+    (multiple-value-bind (lines read) (%release-12-text drawing)
+      (is (null (intersection '("BLOCK_RECORD" "OBJECTS" "CLASSES" "HATCH" "AcDbEntity" "AcDbLine" "370" "330" "100") lines :test #'string=)))
+      (is (= 1 (count "$MODEL_SPACE" (remove "$MODEL_SPACE" lines :count 1 :test #'string=) :test #'string=)))
+      (is (equal '("A_LAYER_WHOSE_NAME_IS_LONG" "A_LAYER_WHOSE_NAME_IS_LO_1" "A___B")
+                 (let ((layers '()))
+                   (map-entities (lambda (entity) (push (cdr (assoc 8 (entity-handle-data entity))) layers)) read)
+                   (nreverse layers))))
+      (is (null (gethash "$MODEL_SPACE" (clautolisp.drawing:drawing-blocks read))))
+      ;; the drawing has what it had
+      (is (not (null (find-table-record drawing :layer "a & b")))))))
+
+(test what-a-viewport-shows-is-in-its-xdata-in-release-12
+  (let ((drawing (make-drawing :version :ac1032)))
+    (add-table-record drawing (clautolisp.drawing:make-symbol-table-record
+                               :kind :layer :name "Frozen" :data (list (cons 0 "LAYER") (cons 5 "77") (cons 2 "Frozen") (cons 70 0))))
+    (let* ((data (list (cons 0 "VIEWPORT") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbViewport") (list 10 5d0 5d0 0d0)
+                       (cons 40 10d0) (cons 41 8d0) (cons 68 2) (cons 69 2) (list 12 3d0 4d0) (list 13 0d0 0d0) (list 14 1d0 2d0)
+                       (list 15 3d0 4d0) (list 16 0d0 0d0 1d0) (list 17 7d0 8d0 9d0) (cons 42 50d0) (cons 43 0d0) (cons 44 0d0)
+                       (cons 45 25d0) (cons 50 0.5d0) (cons 51 0.25d0) (cons 72 100) (cons 331 "77") (cons 90 (+ 32 128 512)))))
+      (add-entity drawing data :block "*Paper_Space")
+      (let ((read (nth-value 1 (%release-12-text drawing))) (found nil))
+        (map-entities (lambda (entity) (setf found entity)) read)
+        (let ((new (entity-handle-data found)))
+          (loop for code in '(10 40 41 68 69 12 13 14 15 16 17 42 43 44 45 50 51 72 90)
+                do (is (equalp (assoc code data) (assoc code new)) "~A: ~S" code (assoc code new)))
+          (is (equal "FROZEN" (clautolisp.drawing:symbol-table-record-name
+                               (clautolisp.drawing:find-table-record-by-handle read (cdr (assoc 331 new)))))))))))
+
+(test what-is-on-the-sheet-is-not-in-the-model
+  "An entity with a reactor, whose handle is its first 330, and one of a file of release 12, without an owner, were."
+  (flet ((blocks (&rest entity)
+           (uiop:with-temporary-file (:stream stream :pathname file :type "dxf" :direction :output)
+             (format stream "~{~A~%~}"
+                     (append '("0" "SECTION" "2" "TABLES" "0" "TABLE" "2" "BLOCK_RECORD" "5" "1" "70" "2"
+                               "0" "BLOCK_RECORD" "5" "10" "2" "*Model_Space" "0" "BLOCK_RECORD" "5" "11" "2" "*Paper_Space"
+                               "0" "ENDTAB" "0" "ENDSEC" "0" "SECTION" "2" "ENTITIES" "0" "CIRCLE" "5" "AA")
+                             entity '("10" "0.0" "20" "0.0" "30" "0.0" "40" "2.0" "0" "ENDSEC" "0" "EOF")))
+             :close-stream
+             (entity-handle-block (find-entity (read-drawing file) "AA")))))
+    (is (equal "*Paper_Space" (blocks "102" "{ACAD_REACTORS" "330" "99" "102" "}" "330" "11" "100" "AcDbEntity" "67" "1" "8" "0"
+                                      "100" "AcDbCircle")))
+    (is (equal "*Paper_Space" (blocks "67" "1" "8" "0")))
+    (is (member (blocks "330" "10" "100" "AcDbEntity" "8" "0" "100" "AcDbCircle") '(nil "*Model_Space") :test #'equal))))

@@ -118,11 +118,11 @@ side document, in place of what it held."
     nil))
 
 (defun %dbx-save-as (host object args)
-  "AxDbDocument.SaveAs(FileName): write the side drawing; Name becomes it."
+  "AxDbDocument.SaveAs(FileName, Type): write the side drawing; Name becomes it."
   (let* ((path (%require-com-string-argument args "SaveAs"))
          (drawing (cdr (assoc (cador-com-object-document-key object)
                               (cador-side-documents host) :test #'equal))))
-    (handler-case (cador-save-drawing host drawing path)
+    (handler-case (apply #'cador-save-drawing host drawing path (%save-as-type args path))
       (error (condition)
         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
          :com-save-failed "SaveAs could not write ~A: ~A." path condition)))

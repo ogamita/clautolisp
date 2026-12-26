@@ -1713,6 +1713,23 @@ layer (CLAYER) cannot be deleted, as in vendor ActiveX. Returns nil."
       (setf (cador-com-object-released-p object) t))
     nil))
 
+(defparameter *save-as-types*
+  '((1 . :ac1009) (4 . :ac1012) (8 . :ac1014) (12 . :ac1015) (24 . :ac1018) (36 . :ac1021) (48 . :ac1024) (60 . :ac1027)
+    (64 . :ac1032))
+  "The first of the constants AcSaveAsType of each version: a drawing, then a DXF file, then a template. Release 12 has only
+its DXF file.")
+
+(defun %save-as-type (args path)
+  "The FORMAT and the VERSION, for CADOR-SAVE-DRAWING, that the type among ARGS, those of SaveAs, says; NIL without one. A
+name that ends in .dwg is that of a drawing whatever the type."
+  (let* ((type (%com-plain (second args)))
+         (entry (and (integerp type) (find-if (lambda (entry) (<= (car entry) type (+ 2 (car entry)))) *save-as-types* :from-end t))))
+    (when entry
+      (list :version (cdr entry)
+            :format (and (or (= 1 type) (= 1 (- type (car entry))))
+                         (not (string-equal "dwg" (or (pathname-type path) "")))
+                         :dxf-ascii)))))
+
 (defun %install-document-persistence (host doc)
   "Override DOC's SaveAs / Save method closures so they reach the live
 drawing: SaveAs writes the drawing to its FullName argument (and records
@@ -1727,7 +1744,7 @@ actually persist. Returns DOC."
               ;; path extension determines one: SAVEFORMAT (BricsCAD dialect)
               ;; or CLAUTOLISPDEFAULTDRAWINGFORMAT (default DXF).
               (handler-case
-                  (cador-save-drawing host (cador-active-drawing host) path)
+                  (apply #'cador-save-drawing host (cador-active-drawing host) path (%save-as-type args path))
                 (error (condition)
                   (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                    :com-save-failed

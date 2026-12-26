@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.197 / alfe 2.6.197 /
-read-autolisp 2.6.197). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.198 / alfe 2.6.198 /
+read-autolisp 2.6.198). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1470,6 +1470,17 @@ from running anything for the numbers given to =COMMAND= and typed on the comman
 in opened and saved drawings: the objects of verticals and of BricsCAD keep the groups 5 among their data, the header keeps the code
 page the file named, a name is no longer written where the header wants the handle of a visual style, and an object's group 8 no
 longer makes a layer.
+
+*2.6.198*: *DXF files of release 12.* AutoCAD refused the DXF files that clautolisp wrote for release 12 (=R12=): they had what came
+later. They now have the sections, tables, groups and names of that release, as AutoCAD 2022 and BricsCAD V27 write them: names in
+capitals of at most 26 characters with =_= for spaces and signs, light polylines as old ones, ellipses and splines as polylines of
+128 segments, construction lines cut around the drawing, and texts of several lines, hatches, leaders, multilines, multileaders,
+regions, tables and arc dimensions as inserts of unnamed blocks. The drawing itself does not change. Solids, images, wipeouts and
+tolerances are left out. What the viewports of the sheet show is written, and read from such files. =vla-SaveAs= now follows its
+second argument, the type of the file (=ac2010_dxf=…), which was ignored: the file had the version of the drawing. In opened DXF
+files, what is on the sheet and has a reactor (a viewport with a view, a dimension that follows its object), and everything on the
+sheet of a file of release 12, was taken to be in the model space; it is in the paper space now. A new drawing that was never zoomed
+is written with a view as high as its limits: its height was 0, an error for =AUDIT=.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
