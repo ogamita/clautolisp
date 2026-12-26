@@ -16,5 +16,5 @@
 #
 # To follow a new stable release: see AGENTS.md, "CI -- following LibreDWG
 # stable releases" (make check-libredwg-stable-release tells you when).
-version 0.14
-commit d9468ae948b8f07a08efa756c19f8916052358c0
+version 0.15
+commit a8f182c481137408f413fed77194ef3e1d40c193

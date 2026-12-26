@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.210 / alfe 2.6.210 /
-read-autolisp 2.6.210). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.211 / alfe 2.6.211 /
+read-autolisp 2.6.211). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1579,6 +1579,13 @@ does as its product, as measured on AutoCAD 2022 and BricsCAD V25 and V27: how =
 path is erased, and one solid of a =POLYSOLID= (AutoCAD) or one of each side (BricsCAD); a warning =[solid]= says where they differ.
 A corner between a line and an arc in =SWEEP= and =EXTRUDE=, splines and ellipses as paths, and the options Scale and Twist are not
 made: the drawing is left as it is, with a message.
+
+*2.6.211*: *DWG files that open in a CAD.* clautolisp now uses LibreDWG 0.15, the stable release of November 2026. The DWG files
+written with 0.14 were opened as empty drawings by BricsCAD and refused by AutoCAD. A test drawing with a line, a circle, texts, a
+polyline, an insert and a dimension, written in the formats of 2000 to 2018, now opens with all its objects in BricsCAD V25 and V27,
+and in AutoCAD 2022 in the formats of 2007 to 2018, where AUDIT still reports 16 errors (sizes of the dimension style, axes of the
+viewport). AutoCAD still refuses the DWG files of the formats of 2000 and 2004: use a newer format or DXF for it. The format of 2007
+is now really written; 0.14 wrote that of 2010 instead.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

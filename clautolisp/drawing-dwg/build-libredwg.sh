@@ -294,8 +294,10 @@ echo "cmake -DCMAKE_C_COMPILER=[$cmake_cc]"
         -DCMAKE_C_COMPILER="$cmake_cc" \
         -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DDISABLE_WERROR=ON \
         -DCMAKE_C_FLAGS="-w -Wno-unused-command-line-argument -D_DARWIN_C_SOURCE" )
-if ! grep -qF "#define PACKAGE_VERSION \"$lr_version\"" "$build/src/config.h"; then
-  echo "error: $build/src/config.h does not carry PACKAGE_VERSION \"$lr_version\":" >&2
+# 0.14 has it in config.h, 0.15 in a generated version.c.
+if ! grep -qF "#define PACKAGE_VERSION \"$lr_version\"" "$build/src/config.h" &&
+   ! grep -qF "\"LibreDWG $lr_version\"" "$build/src/version.c" 2>/dev/null; then
+  echo "error: neither config.h nor version.c in $build/src carries the version \"$lr_version\":" >&2
   grep 'PACKAGE_VERSION' "$build/src/config.h" >&2 || true
   exit 1
 fi

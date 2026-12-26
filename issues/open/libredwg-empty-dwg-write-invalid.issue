@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: libredwg-empty-dwg-write-invalid — libredwg writes a DWG real CADs reject (report upstream)
-#+STATUS: BLOCKED
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: libredwg-upstream
@@ -55,9 +55,23 @@ d2c825e09, 1d604004b, fe9915a79, c00242ea1, bd3d4feec, c7bb603b2, edd3dccd8, aab
 
 What is new is the stable release 0.15 (2026-11-28), after the writer was reworked upstream in November: "write R2000 from
 newer drawings as AutoCAD does", "ODA-compatible r2010+ output, fix header size and LZ pages", "r2004 file header and
-section map as AutoCAD writes them". Our codec was tried with it: it builds and links without a change, writes R2000, R2004,
-R2007 (0.14 wrote R2010 instead), R2010, R2013 and R2018, and =dwgread= of 0.15 finds all entities in them, as it does in those of
-0.14. Next: open these files in AutoCAD 2022 and BricsCAD V25 and V27; if they open, follow 0.15 (AGENTS.md, "CI -- following
-LibreDWG stable releases").
+section map as AutoCAD writes them". clautolisp follows it since 2.6.211.
+
+Measured on 2026-12-26 with =probes/sunset/probe-dwg-of-ours.lsp= (a line, a circle, a text, an mtext, a polyline, an insert and a
+dimension; =vla-open= in BricsCAD, the core console and AUDIT in AutoCAD):
+
+| format         | 0.14: BricsCAD V27, V25 | 0.14: AutoCAD 2022 | 0.15: BricsCAD V27, V25 | 0.15: AutoCAD 2022         |
+|----------------+-------------------------+--------------------+-------------------------+----------------------------|
+| R2000          | opens, empty            | refused            | all 7 objects           | refused (ErrorStatus 53)   |
+| R2004          | opens, empty            | refused            | all 7 objects           | crashes (access violation) |
+| R2007          | opens, empty (as R2010) | refused            | all 7 objects           | all 7 objects, 16 errors   |
+| R2010 to R2018 | opens, empty            | refused            | all 7 objects           | all 7 objects, 16 errors   |
+
+Left:
+- R2000 and R2004 for AutoCAD, to be reported upstream with these files;
+- the 16 errors of AUDIT (8, each counted twice). Most are values that our intermediate DXF leaves out and LibreDWG takes as 0:
+  DIMTXT and DIMALTF of the style Standard, the X and Y axes of the UCS of the viewport *Active, UXLENI and UXLENO. The others are
+  an MTEXT and the anonymous block of the dimension, whose name AutoCAD finds wrong;
+- the repetition of the first case of this issue (=make-empty-dwg.sh=) with 0.15.
 
 To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open=.

@@ -1002,14 +1002,14 @@ it or adding a lane:
 ## CI -- following LibreDWG stable releases
 
 clautolisp follows LibreDWG's **stable** releases (pjb, 2026-10-07): the GitHub
-releases of `LibreDWG/libredwg` with `prerelease=false` (`0.13.4`, `0.14`).
+releases of `LibreDWG/libredwg` with `prerelease=false` (`0.13.4`, `0.14`, `0.15`).
 The per-commit snapshots upstream also publishes as releases (`0.14.8590`,
 ...) are prereleases and are NOT followed.
 
 `clautolisp/third-party/libredwg.release` records the followed release
-(`version 0.14`) and the commit its tag names. `build-libredwg.sh` writes that
+(`version 0.15`) and the commit its tag names. `build-libredwg.sh` writes that
 version to the submodule's `.version` and runs cmake from inside the
-submodule, so the shipped library reports `LibreDWG 0.14` (before 2.2.230 it
+submodule, so the shipped library reports `LibreDWG 0.15` (before 2.2.230 it
 reported clautolisp's `git describe`, because upstream's CMakeLists resolves
 `.version` / `git describe` in cmake's working directory --
 `issues/closed/libredwg-version-is-superproject-describe.issue`). The build
