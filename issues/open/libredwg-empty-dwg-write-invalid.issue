@@ -49,7 +49,15 @@ Drawings of cador, each written from a DXF that BricsCAD V26 does open:
 So no DWG of the bundled libredwg opens in BricsCAD, whatever the entities. With R2013 and R2018 even our own reading
 loses the entities; SAVEAS to the current format writes R2018. DXF is the format to use for a CAD.
 
-pjb has a development branch of libredwg whose R2018 writer is said to be right. Whether to bundle it is a decision for
-pjb.
+Correction, 2026-12-26: pjb's development branch of libredwg (=work-r2018-encoder= and the =fix-= branches) brings nothing
+more. All of it was taken upstream in June 2026 and is in the release 0.14 that is bundled here: c75dc2476, c622241b4,
+d2c825e09, 1d604004b, fe9915a79, c00242ea1, bd3d4feec, c7bb603b2, edd3dccd8, aab2a18ba, and e53852afd for the extents of MTEXT.
+
+What is new is the stable release 0.15 (2026-11-28), after the writer was reworked upstream in November: "write R2000 from
+newer drawings as AutoCAD does", "ODA-compatible r2010+ output, fix header size and LZ pages", "r2004 file header and
+section map as AutoCAD writes them". Our codec was tried with it: it builds and links without a change, writes R2000, R2004,
+R2007 (0.14 wrote R2010 instead), R2010, R2013 and R2018, and =dwgread= of 0.15 finds all entities in them, as it does in those of
+0.14. Next: open these files in AutoCAD 2022 and BricsCAD V25 and V27; if they open, follow 0.15 (AGENTS.md, "CI -- following
+LibreDWG stable releases").
 
 To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open=.

@@ -1,0 +1,24 @@
+#+TITLE: Crashes of BricsCAD to report to Bricsys
+
+Each file =NN-….lsp= is one small program, to be loaded in a new drawing. They were found with the probes of =probes/sunset=
+in December 2026, where they ended a longer run. "To be repeated" means that the small program itself was not run yet and that no
+crash report file was kept; the report goes to Bricsys with the file that BricsCAD writes when it crashes. A program that never
+comes back writes no such file: those are reported as hangs.
+
+| no | what | seen on | state |
+|----+------+---------+-------|
+| 01 | STLOUT of a LINE given by COMMAND ends the program | V25, V27 | to be repeated |
+| 02 | STRETCH whose crossing window finds nothing, given by COMMAND, never comes back | V25, V27 | to be repeated |
+| 03 | AddRegion of one open line ends the program | V25, V27 | to be repeated |
+| 04 | SetWindowToPlot by VLAX-INVOKE with plain lists ends the program | V25, V27 | to be repeated |
+| 05 | ANNOUPDATE with an empty selection ends the program | V25, V27 | to be repeated |
+| 06 | AppendOuterLoop of an associative hatch of AddHatch ends the program | V25, V27 | to be repeated |
+| 07 | MLEADER with the option Content first and two corners, given by COMMAND, ends the program | V25, V27 | to be repeated |
+| 08 | AIMLEADEREDITADD of a multileader that shows a block ends the program | V25, V27 | to be repeated |
+| 09 | VLAX-CURVE-GETPOINTATPARAM of a LEADER at its last parameter ends the program | V25, V27 | to be repeated |
+| 10 | RECTANG with the option Area, given by COMMAND, ends the program | V27 | to be repeated |
+| 11 | U after a change by program of the height of a text with a field ends the program | V27 | to be repeated |
+| 12 | (vl-vplayer-set-color LAYER VIEWPORT 0) never comes back | V25, V27 | to be repeated |
+| 13 | MVIEW given by COMMAND in the Model tab never comes back | V27 | to be repeated |
+| 14 | AddLeader with nil for the annotation ends the program | V25 | to be repeated |
+| 15 | SetXData by VLAX-INVOKE with plain lists ends the program | V25 | to be repeated |
