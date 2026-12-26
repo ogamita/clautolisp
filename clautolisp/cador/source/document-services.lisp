@@ -430,6 +430,11 @@ always here."
                         (funcall '%regenerate-fields host 16)
                         nil))
         (cons "CopyObjects" '%document-copy-objects)
+        ;; AuditInfo FIX: there are no errors to correct
+        (cons "AuditInfo" (lambda (host args)
+                            (declare (ignore host))
+                            (%com-boolean-in (first args) "AuditInfo")
+                            nil))
         (cons "PurgeAll" (lambda (host args) (declare (ignore args)) (%document-purge-all host)))
         (cons "SendCommand" (lambda (host args) (declare (ignore host)) (%document-send-command args)))
         (cons "PostCommand" (lambda (host args) (declare (ignore host)) (%document-send-command args))))

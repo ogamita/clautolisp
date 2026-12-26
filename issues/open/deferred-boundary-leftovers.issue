@@ -14,8 +14,8 @@ splines, curves on each other and the texts in the way are as in AutoCAD 2022 an
 * Seen, and not followed
 
 - =-BOUNDARY= of an area with a part of an ellipse or a spline: the products ask whether to make a region, and the command
-  stays active (=CMDACTIVE= 1). cador makes nothing and ends; it has no regions
-  ([[file:deferred-commands-awaiting-models.issue][deferred-commands-awaiting-models]]).
+  stays active (=CMDACTIVE= 1). cador makes nothing and ends; its regions
+  have no splines ([[file:deferred-region-leftovers.issue][deferred-region-leftovers]]).
 - Two lines on each other that both go beyond the area: BricsCAD starts the loop at another vertex.
 - An arc on a circle, over the angle 0: AutoCAD keeps a part of the arc.
 - The box of a turned MTEXT differs in the fifth decimal.

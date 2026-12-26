@@ -548,6 +548,7 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
             (:mtext (parts (handler-case (%mtext-parts host entity) (unknown-mtext-code () '()))))
             (:leader (parts (%leader-parts host data)))
             (:multileader (parts (%multileader-parts host data)))
+            (:region (parts (funcall '%region-curves data)))
             (:mline (parts (%mline-parts-lines host data)))
             (:hatch (%set-ink sheet color)
              (%set-line sheet width '())

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.193 / alfe 2.6.193 /
-read-autolisp 2.6.193). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.194 / alfe 2.6.194 /
+read-autolisp 2.6.194). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1437,6 +1437,16 @@ dimensions now have reactors and an extension dictionary in their =ENTGET=. =DIM
 from the end nearer to the pick, and take a segment of a polyline. /Fixed/: under the AutoCAD dialects, a DXF file with a
 dimension of =DIMARC= was refused by AutoCAD; an object put in a dictionary lost the pointers (330) among its data; the text of a
 =DIMJOGGED= placed inside the circle; =ENTGET= lists the reactors before the extension dictionary under the BricsCAD dialects.
+
+*2.6.194*: *Regions.* =REGION= and =AddRegion= make regions of circles, ellipses, closed polylines, and lines and arcs that meet;
+=UNION=, =SUBTRACT=, =INTERSECT= and =Boolean= join and cut them, =EXPLODE= takes them apart, =MASSPROP=, =AREA=, =LIST= and the
+properties (=Area=, =Perimeter=, =Centroid=, =MomentOfInertia=...) give the numbers of AutoCAD 2022 and BricsCAD V25 and V27, and they
+are plotted. Their ACIS data is what each product writes: =ENTGET= shows it enciphered under the AutoCAD dialects, plain under the
+BricsCAD ones, and a DXF file of 2013 or later has it in the section =ACDSDATA=; AutoCAD and BricsCAD open such files. Splines make no
+region yet. Documents have the method =AuditInfo=. /Fixed/: the bodies of the regions and solids of an opened DXF file of 2013 or
+later were lost when it was saved; a DXF file of 2010 with solids, opened and saved again, ended AutoCAD, since the groups in braces
+among the data of an =XRECORD= were moved to its front; the texts of an opened DXF file lost the spaces around them, and a long
+=MTEXT= those between its parts.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

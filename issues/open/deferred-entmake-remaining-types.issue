@@ -40,6 +40,6 @@ Polylines, meshes and helices (probe-entmake-solids*.lsp):
   later one has the wrong flags, on BricsCAD.
 - MESH with overridden properties (the last 90 is not 0).
 - The turns of AutoCAD's command HELIX: _H (turn height) was not measured there.
-- The commands that make solids, regions and surfaces: they need an ACIS writer.
+- The commands that make solids and surfaces; those of regions are built since 2.6.194.
 
 Do not probe: HELIX with _T 2.0 _H 0.5 then a height stops AutoCAD 2022; ENTMAKE of an IMAGE without its 71 hangs AutoCAD 2022.

@@ -33,7 +33,7 @@ Left, on BricsCAD:
 - MLINEs have their caps, joints and colours since 2.6.146 (=probe-dimension-variables-and-mlines.lsp=). Not measured:
   caps of several kinds at one end, joints and arcs of more than two lines, an arc at an end that is not square, linetypes in
   the style. An MLINE whose data did not fit (first probe) lost its first piece there.
-- REGION, 3DSOLID, BODY, tables, and arrays: not looked at.
+- 3DSOLID, BODY, tables, and arrays: not looked at. REGION falls apart since 2.6.194.
 - V25 and V27 (measured on 2026-12-25, results in =probes/sunset/results=) cut a solid hatch into triangles in still another
   order than V26, and a circle into 30 of them, not 44. After =\f= or =\F= their letters are a little wider than ours (2.58
   for 2.503) and begin at another place.

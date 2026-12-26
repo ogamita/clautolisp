@@ -566,6 +566,7 @@ error when they do not meet."
     ("AddRaster" 4 4 %add-raster)
     ("AddMLeader" 2 2 %add-mleader)
     ("AddTable" 5 5 %add-table)
+    ("AddRegion" 1 1 %add-region)
     ("AddPViewport" 3 3 %add-paper-viewport))
   "(METHOD FEWEST MOST FUNCTION): FUNCTION takes the host, the block that owns the entity, and
 the arguments, and returns the groups of the entity, or its ename when it made it.")
@@ -582,7 +583,7 @@ block or adds a loop to a hatch, or NIL."
                    (declare (ignore object))
                    (unless (<= fewest (length args) most)
                      (%invalid-argument method "number of arguments"))
-                   (let* ((owner (%space-owner-name kind))
+                   (block add (let* ((owner (%space-owner-name kind))
                           (dimension-p (eql 0 (search "AddDim" method)))
                           ;; on AutoCAD what the variables say, other than the style, is not in a new dimension
                           (*dimension-data* (when (and dimension-p (not (%bricscad-p)))
@@ -592,6 +593,8 @@ block or adds a loop to a hatch, or NIL."
                      (when (and (consp made) (%bricscad-p)
                                 (or dimension-p (string= method "AddLeader")))
                        (setf made (funcall '%with-style-differences host made)))
+                     ;; the array of the regions
+                     (when (string= method "AddRegion") (return-from add made))
                      (when (listp made) (setf made (%create-entity host owner made method)))
                      (when dimension-p
                        (funcall '%annotate-new-entity host
@@ -601,5 +604,5 @@ block or adds a loop to a hatch, or NIL."
                        (funcall '%annotate-new-entity host
                                 (cador-find-entity-by-handle host (ename->handle made method host))
                                 (string= method "AddText")))
-                     (%of-current-material host (host-vlax-ename->vla-object host made)))))))
+                     (%of-current-material host (host-vlax-ename->vla-object host made))))))))
         (%hatch-method host object name))))

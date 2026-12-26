@@ -2163,7 +2163,8 @@ only. REDO takes a whole UNDO back on AutoCAD, one step after the other on Brics
 resolution is one unit wide on AutoCAD and has 72 pixels per inch on BricsCAD; a boundary can be inverted on AutoCAD only. While MESHTYPE is 1, AutoCAD makes RULESURF, TABSURF, REVSURF and
 EDGESURF give MESH objects, BricsCAD polygon meshes. TXT2MTXT makes one paragraph as wide as the texts on AutoCAD, a line of each on
 BricsCAD. -ATTEXT wants the tag of an attribute in its template on AutoCAD. -ATTEDIT, -MLEDIT, BLEND, 3DALIGN and BSAVE are
-commands of AutoCAD only. An associative hatch whose objects do not meet any more, or that is in an area which several of them bound, stops
+commands of AutoCAD only. REGION of curves that cross each other makes a region of each area that they bound on BricsCAD, none on
+AutoCAD. An associative hatch whose objects do not meet any more, or that is in an area which several of them bound, stops
 following on AutoCAD and goes on on BricsCAD; when the object of one of its loops is erased, it stops following on AutoCAD,
 and loses that loop on BricsCAD. Small gaps between the curves around an area are closed up to a pixel on AutoCAD, where the
 curves would meet, and up to an eighth of a pixel on BricsCAD, by an edge. -BOUNDARY makes a polyline around an MTEXT in the
@@ -2207,6 +2208,7 @@ first whether to overwrite it.
 - probe: probes/sunset/probe-mtext-command.lsp
 - probe: probes/sunset/probe-mtext-command-2.lsp
 - probe: probes/sunset/probe-hyperlink-command.lsp
+- probe: probes/sunset/probe-regions.lsp
 
 ** =[layer-state]= --- The functions of the layer states that the products take otherwise
 

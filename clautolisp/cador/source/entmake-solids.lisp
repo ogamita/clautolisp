@@ -345,7 +345,18 @@ history (350) of a 3DSOLID."
       (%report-entity-group "3DSOLID" "without its group 350" "nil, nothing made" "accepted"))
     (if (or bare (and without-history (eq (%current-product) :autocad)))
         (%refused-entity :missing-group)
-        data)))
+        (%with-plain-acis data))))
+
+(defun %with-plain-acis (data)
+  "DATA with its ACIS data deciphered, as they are kept."
+  (let ((plain (clautolisp.drawing:acis-plain-p
+                (clautolisp.drawing:acis-lines (loop for pair in data
+                                                     when (member (car pair) '(1 3)) collect (cons (car pair) (%com-string (cdr pair))))))))
+    (mapcar (lambda (pair)
+              (if (member (car pair) '(1 3))
+                  (cons (car pair) (if plain (%com-string (cdr pair)) (clautolisp.drawing:acis-turned-line (%com-string (cdr pair)))))
+                  pair))
+            data)))
 
 (defun %with-solid-groups (data)
   "(values DATA KNOWN-P): the DATA of an entity of this file, or NIL when none is made."

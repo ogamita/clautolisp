@@ -27,8 +27,6 @@ ignored." notice, as for any command cador does not execute.
 
 | Command              | Needs first                                             |
 |----------------------+---------------------------------------------------------|
-| REGION               | an ACIS writer (AutoCAD encrypted SAT, BricsCAD plain    |
-|                      | SAT 7.0 "Open Design Alliance ACIS Builder")             |
 | ARRAYEDIT            | associative arrays: BricsCAD's ARRAYRECT makes an INSERT |
 | ARRAYCLOSE           | of an anonymous block (*U9) plus association objects;    |
 |                      | AutoCAD's core console left the source alone             |
@@ -36,7 +34,10 @@ ignored." notice, as for any command cador does not execute.
 The full measurements are in issues/closed/autolisp-spec-alref-commands.issue,
 "Final round, measured (2026-10-06, MR !423)".
 
-HELIX was in this table; it is built since 2.6.102 (entity-family-3d-solids).
+REGION was in this table; it is built since 2.6.194, with UNION, SUBTRACT, INTERSECT and MASSPROP
+([[file:deferred-region-leftovers.issue][deferred-region-leftovers]]).
+
+HELIX was too; it is built since 2.6.102 (entity-family-3d-solids).
 
 CHSPACE was too; it is built since 2.6.111, with the viewports of the layouts
 (=probes/sunset/probe-layout-viewports.lsp= and =-2=, 2026-12-24).
