@@ -7,9 +7,24 @@ Since 2.6.202 the commands =BOX=, =WEDGE=, =CYLINDER=, =CONE=, =SPHERE=, =TORUS=
 =AddBox= ... =AddRevolvedSolid= make solids with the ACIS data of the products; solids are moved, measured, listed, plotted with
 their isolines and exploded (=cador/source/solids.lisp=, =solid-commands.lisp=; probes =solids= and =solids-of-our-files=).
 
+Since 2.6.209 =UNION=, =SUBTRACT=, =INTERSECT= and =Boolean= work on solids too, and there are =SLICE=, =SECTION=, =-INTERFERE=,
+=SliceSolid=, =SectionSolid= and =CheckInterference= (=cador/source/solid-booleans.lisp=, =command-solid-booleans.lisp=; probes
+=solid-booleans= and =solid-booleans-2= on the three products, =probes/sunset/solid-booleans-1.scr= to =-3.scr= in the core console).
+
 * Not done
 
-- =UNION=, =SUBTRACT=, =INTERSECT= and =Boolean= of solids; =SLICE=, =SECTION=, =INTERFERE=, =SOLIDEDIT=, =LOFT=, =SWEEP=, =PRESSPULL=.
+- Solids whose sides meet in a curve other than lines, circles and ellipses (two cylinders of different radius that cross, a ball beside
+  the axis of a cylinder, a cone cut along a parabola or hyperbola) are left as they are, with a message; the products make the curve.
+- =INTERSECT= of a solid with a region makes a =SURFACE= in BricsCAD when they meet; here nothing is changed.
+- After a boolean the products keep the colours of the solids in their faces; here the solid only loses its own colour, as theirs does.
+- =Boolean= of two solids that have nothing in common leaves an object without data in AutoCAD and an empty solid in BricsCAD; here
+  the object is erased.
+- The option Surface of =SLICE=; =INTERFERE= without the dash is a dialog. Under the BricsCAD dialects the layer of =-INTERFERE= is
+  "Interferences"; a French V25 calls it "Interférences".
+- Not to be probed again: =-INTERFERE= in the core console of AutoCAD, which it ends. BricsCAD V25 and V27 move a point given to
+  =SLICE= or =SECTION= that lies on an edge to its end or middle, even while OSMODE is 0: give points away from the objects.
+
+- =SOLIDEDIT=, =LOFT=, =SWEEP=, =PRESSPULL=.
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.208 / alfe 2.6.208 /
-read-autolisp 2.6.208). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.209 / alfe 2.6.209 /
+read-autolisp 2.6.209). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1562,6 +1562,15 @@ HPDRAWORDER says on both products; before, it lay on top. The first values of GF
 HPBACKGROUNDCOLOR are now those that the products have. *AutoCAD refused every DXF file with a hatch made from a point that was
 saved without a screen: fixed.* The draw order saved in a file no longer names erased objects. On Windows, =Remove= of an
 environment variable through WScript.Shell works again (it had failed since 2.6.206).
+
+*2.6.209*: *Solids are joined, subtracted and cut.* =UNION=, =SUBTRACT= and =INTERSECT= work on solids as they did on regions, and
+there are the commands =SLICE= (planar object, Zaxis, View, XY, YZ, ZX, 3points; one side or both), =SECTION= and =-INTERFERE=, and
+the methods =Boolean= of a solid, =SliceSolid=, =SectionSolid= and =CheckInterference=. The first solid keeps its name and layer;
+which part keeps the name, the layers and the direction of a section are those of AutoCAD 2022 and BricsCAD V25 and V27, each
+dialect as its product. AutoCAD opens the DXF files of the results without an error and finds the same volumes. Solids whose sides
+meet in a curve other than lines, circles and ellipses, such as two crossing cylinders of different radius, are left unchanged, with
+a message. As in the products, a region or solid loses its own colour in such an operation. Solids of several parts and solids with
+a hollow inside are now written and read. The volume of a ball cut so that a pole lies inside a side or on an edge was wrong: fixed.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
