@@ -1,0 +1,22 @@
+;;;; probe-all-functions.lsp -- every name of ATOMS-FAMILY that has a function, and what FUNCALL of BricsCAD does. (2026-12-26)
+(vl-load-com)
+(close (open okw-result-file "w"))
+(defun af-out (af-s / af-f) (setq af-f (open okw-result-file "a")) (write-line af-s af-f) (close af-f))
+(defun af-show (af-r) (if (vl-catch-all-error-p af-r) (list 'ERR (vl-catch-all-error-message af-r)) (list 'VALUE af-r)))
+(setq af-all (acad_strlsort (atoms-family 1)))
+(af-out (vl-prin1-to-string (list (getvar "PRODUCT") (getvar "ACADVER") (length af-all))))
+(if funcall
+  (progn
+    (af-out (vl-prin1-to-string (list 'quoted (af-show (vl-catch-all-apply '(lambda () (funcall 'car '(1 2))))))))
+    (af-out (vl-prin1-to-string (list 'function (af-show (vl-catch-all-apply '(lambda () (funcall car '(1 2))))))))
+    (af-out (vl-prin1-to-string (list 'lambda (af-show (vl-catch-all-apply '(lambda () (funcall '(lambda (af-x af-y) (+ af-x af-y)) 3 4)))))))
+    (af-out (vl-prin1-to-string (list 'none (af-show (vl-catch-all-apply '(lambda () (funcall 'getvar)))))))
+    (af-out (vl-prin1-to-string (list 'unknown (af-show (vl-catch-all-apply '(lambda () (funcall 'af-no-such 1)))))))
+    (af-out (vl-prin1-to-string (list 'no-arguments (af-show (vl-catch-all-apply '(lambda () (funcall)))))))
+    (af-out (vl-prin1-to-string (list 'nil-function (af-show (vl-catch-all-apply '(lambda () (funcall nil 1)))))))
+    (af-out (vl-prin1-to-string (list 'special-form (af-show (vl-catch-all-apply '(lambda () (funcall 'quote 1)))))))))
+(foreach af-n af-all
+  (setq af-v (vl-catch-all-apply '(lambda () (type (eval (read af-n))))))
+  (if (and (not (vl-catch-all-error-p af-v)) (member af-v '(SUBR EXRXSUBR USUBR EXSUBR)))
+    (af-out (strcat af-n " " (vl-princ-to-string af-v)))))
+(af-out "END")

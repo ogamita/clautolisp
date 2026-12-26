@@ -125,13 +125,28 @@
     "VL-VPLAYER-SET-TRUECOLOR"
     "VL-VECTOR-PROJECT-POINTTOENTITY"))
 
+(defun %syntax-error-message (builtin-name condition)
+  "What BUILTIN-NAME says of CONDITION, a syntax error of the reader: first the words of AutoCAD in English, then the place."
+  (let ((diagnostic (first (simple-condition-format-arguments condition))))
+    (format nil "~A: ~A (~A)" builtin-name
+            (case (clautolisp.autolisp-reader:diagnostic-code diagnostic)
+              (:unexpected-eof "malformed list on input")
+              (:unexpected-right-paren "extra right paren on input")
+              (:unterminated-string "malformed string on input")
+              (:dotted-tail-extra "extra cdrs in dotted pair on input")
+              (:misplaced-dot "misplaced dot on input")
+              (t "syntax error"))
+            diagnostic)))
+
 (defun make-builtin-runtime-error (code builtin-name condition)
   (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code code)
          :code code
-         :message (format nil
-                          "AutoLISP builtin ~A signaled an error: ~A"
-                          builtin-name
-                          condition)
+         :message (if (typep condition 'clautolisp.autolisp-reader:syntax-error)
+                      (%syntax-error-message builtin-name condition)
+                      (format nil
+                              "AutoLISP builtin ~A signaled an error: ~A"
+                              builtin-name
+                              condition))
          :details (list :builtin builtin-name
                         :condition condition)
          :call-stack (current-autolisp-call-stack)))
@@ -1413,6 +1428,10 @@ when no debug session is active (the hook declines)."
                        "APPLY expects a proper list of arguments, got ~A."
                        (autolisp-string-value (builtin-vl-prin1-to-string argument-list)))))))
     (apply #'call-autolisp-function function arguments)))
+
+(defun builtin-funcall (function-designator &rest arguments)
+  "(funcall function argument...), which BricsCAD has without documenting it, and AutoCAD not (probe-all-functions)."
+  (apply #'call-autolisp-function (%applied-function function-designator "FUNCALL") arguments))
 
 (defun builtin-eval (form)
   ;; (eval expr) — evaluate the AutoLISP runtime form in the current
@@ -4367,7 +4386,9 @@ in issues/closed/read-string-does-not-skip-comments.issue."
     (error (condition)
       (error 'autolisp-runtime-error
              :code :invalid-read-syntax
-             :message (format nil "READ failed to parse input: ~A" condition)
+             :message (if (typep condition 'clautolisp.autolisp-reader:syntax-error)
+                          (%syntax-error-message "READ" condition)
+                          (format nil "READ failed to parse input: ~A" condition))
              :details (list :builtin "READ"
                             :condition condition)
              :call-stack (current-autolisp-call-stack)))))
@@ -15307,6 +15328,7 @@ current. Returns T."
    (make-core-builtin-subr "VL-DOC-IMPORT" #'builtin-vl-doc-import)
    (make-core-builtin-subr "MAPCAR" #'builtin-mapcar)
    (make-core-builtin-subr "APPLY" #'builtin-apply)
+   (make-core-builtin-subr "FUNCALL" #'builtin-funcall)
    (make-core-builtin-subr "EVAL" #'builtin-eval)
    (make-core-builtin-subr "EQ" #'builtin-eq)
    (make-core-builtin-subr "EQUAL" #'builtin-equal)

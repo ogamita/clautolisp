@@ -104,6 +104,9 @@
    #:read-forms-from-string
    #:read-forms-from-stream
    #:read-forms-from-file
+   #:syntax-error
+   #:syntax-error-objects-before
+   #:call-reading-the-first-form-only
    #:read-concrete-from-string
    #:read-concrete-from-stream
    #:read-concrete-from-file

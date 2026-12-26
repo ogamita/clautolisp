@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.213 / alfe 2.6.213 /
-read-autolisp 2.6.213). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.214 / alfe 2.6.214 /
+read-autolisp 2.6.214). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1595,6 +1595,14 @@ default: texts and arrows of size 0. They are written now. A drawing with a spli
 AUDIT of AutoCAD 2022, which found 16 errors in our DWG files, finds none in the drawings we tried, with dimensions, a hatch, a
 leader, attributes, an ellipse and a spline. AutoCAD still refuses a DWG file with a solid, and those of the formats of 2000 and
 2004; BricsCAD opens them. For these, use DXF.
+
+*2.6.214*: *Syntax errors in words, and LOAD as each product does it.* READ and LOAD of a text that is no expression said what is
+wrong with a structure of ours in the middle of the message; now they say, for example, "LOAD: malformed list on input", then the
+line and column in the file, and at which line the form begins that is not closed. =(read "(list 1 2))")= gives the first
+expression, as on AutoCAD and BricsCAD, and is no error any more. Under the AutoCAD dialects a file with a syntax error has its
+forms before the error evaluated, as AutoCAD does; under the others, as before and as BricsCAD does, none. BricsCAD has the function
+=funcall=, although it is not documented: here too now, with a warning that AutoCAD has not. =ENTMAKE= of an ATTRIB without its
+INSERT gives nil, as on both, where it left a stray object in the drawing.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -6539,7 +6539,9 @@ callable."
     (apply #'read-forms-from-file path options))))
 
 (defun autolisp-read-from-string (text &rest options &key &allow-other-keys)
-  (first (apply #'read-runtime-from-string text options)))
+  "The value of the first expression of TEXT. The products do not mind what follows it, such as a parenthesis too many."
+  (first (clautolisp.autolisp-reader:call-reading-the-first-form-only
+          (lambda () (apply #'read-runtime-from-string text options)))))
 
 (defun autolisp-read-from-stream (stream &rest options &key &allow-other-keys)
   (first (apply #'read-runtime-from-stream stream options)))
@@ -6703,7 +6705,7 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                      (list :external-format effective-encoding)))
             (t read-options))))
     (call-with-autolisp-error-handler
-     (lambda ()
+     (lambda (&aux (failure nil))
        ;; A file (re)load opens a new "load generation" for its FILE:LINE
        ;; breakpoints (aldo-command-from-repl.issue): the before-hook lets the
        ;; debugger clear their per-load arming so they re-resolve against the
@@ -6728,6 +6730,7 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                 ;; (LOAD -> EVAL -> clal-compile). Outside a session this is
                 ;; a plain eval-progn.
                 (autolisp-eval-toplevel-progn
+                 (block forms
                  (handler-bind
                      ((clautolisp.autolisp-reader:lone-cr-in-string-literal
                         (lambda (condition)
@@ -6754,7 +6757,16 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                             (report-vendor-crash
                              "LOAD" "a file that cannot be read to its end" :bricscad
                              "BricsCAD goes on, but may crash when a document is opened later"
-                             :signal-p nil)))))
+                             :signal-p nil))))
+                      ;; AutoCAD reads and evaluates one form after the other: those before the wrong one are done.
+                      ;; BricsCAD reads the whole file first. (probe-syntax-error-messages)
+                      (clautolisp.autolisp-reader:syntax-error
+                        (lambda (condition)
+                          (when (eq product :autocad)
+                            (setf failure condition)
+                            (return-from forms
+                              (reader-objects->runtime-values
+                               (clautolisp.autolisp-reader:syntax-error-objects-before condition)))))))
                    (apply #'read-runtime-from-file path
                           ;; The caller's :INPUT-REPLACEMENT, if any, comes
                           ;; first and wins (GETF takes the first).
@@ -6762,8 +6774,9 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                                   (list :input-replacement
                                         (input-replacement-argument
                                          (resolve-encoding-replacement-in
-                                          :context context))))))
+                                          :context context)))))))
                  context)))
+           (when failure (error failure))
            (when (and *after-load-file-hook* resolved)
              (funcall *after-load-file-hook* resolved)))))
      context)))

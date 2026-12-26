@@ -691,7 +691,7 @@ other structured form. Used by the REPL to know whether to prompt
 for another continuation line."
   (let ((diagnostic (simple-error-diagnostic condition)))
     (and diagnostic
-         (eq :unexpected-eof (diagnostic-code diagnostic)))))
+         (member (diagnostic-code diagnostic) '(:unexpected-eof :unterminated-string)))))
 
 (defun read-balanced-source-from-stream (stream prompt continuation-prompt
                                                   dialect)

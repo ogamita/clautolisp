@@ -8,7 +8,7 @@
 ;;;;     make -C clautolisp operator-availability
 ;;;; and `make -C clautolisp check-operator-availability' fails on drift.
 ;;;;
-;;;; 17 AutoCAD-only, 347 BricsCAD-only.
+;;;; 17 AutoCAD-only, 348 BricsCAD-only.
 
 (in-package #:clautolisp.autolisp-runtime)
 
@@ -99,6 +99,7 @@
     ("ERROR" . :bricscad)
     ("FLOOR" . :bricscad)
     ("FNSPLITL" . :bricscad)
+    ("FUNCALL" . :bricscad)
     ("GETPID" . :bricscad)
     ("GET_DISKSERIALID" . :bricscad)
     ("GRARC" . :bricscad)

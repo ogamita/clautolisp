@@ -43,3 +43,13 @@ Polylines, meshes and helices (probe-entmake-solids*.lsp):
 - The commands that make solids and surfaces; those of regions are built since 2.6.194.
 
 Do not probe: HELIX with _T 2.0 _H 0.5 then a height stops AutoCAD 2022; ENTMAKE of an IMAGE without its 71 hangs AutoCAD 2022.
+
+* The names that ENTMAKEX gives (2026-12-26)
+
+=probes/sunset/probe-entmakex-of-complex.lsp= on AutoCAD 2022, BricsCAD V25 and V27. An =ATTRIB= without its =INSERT= is refused
+(done in 2.6.214). Not followed:
+- BricsCAD gives for a =BLOCK= the name of its block record; here, as on AutoCAD, it is a name without data;
+- the name of a =VERTEX= has no data on both products until the =SEQEND=; here it has;
+- on AutoCAD the name of the =POLYLINE= itself has none either, not even after the =SEQEND=, and =ENTLAST= stays the entity before it
+  until then. A program that keeps the name from =ENTMAKEX= works here and on BricsCAD and not on AutoCAD: take =(entlast)= behind
+  the =SEQEND=.
