@@ -5661,8 +5661,9 @@ or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
   ;; separated snap-mode names, e.g. "mid,end") nearest PT, or nil when no entity
   ;; offers such a snap. Routed to the host; cador computes the discrete snaps
   ;; (endpoint / midpoint / centre / node / quadrant / insertion) from its grip
-  ;; model. The pick-point-relative modes (nearest / perpendicular / intersection /
-  ;; tangent) are not yet computed and contribute no candidate.
+  ;; model and the nearest snap (nea) as the nearest point on any curve entity. The
+  ;; remaining pick-point-relative modes (perpendicular / intersection / tangent)
+  ;; are not yet computed and contribute no candidate.
   (require-proper-list point "OSNAP")
   (let ((px (coerce (require-number (nth 0 point) "OSNAP") 'double-float))
         (py (coerce (require-number (nth 1 point) "OSNAP") 'double-float))

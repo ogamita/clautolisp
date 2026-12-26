@@ -1022,12 +1022,14 @@ the grip model's, re-labelled with snap types (CADOR-ENTITY-SNAP-POINTS)."
     ("cen" . 4) ("center" . 4) ("centre" . 4)
     ("nod" . 8) ("node" . 8)
     ("qua" . 16) ("quad" . 16) ("quadrant" . 16)
-    ("ins" . 64) ("insert" . 64) ("insertion" . 64))
-  "OSNAP-function mode-string token -> OSMODE bit, for the DISCRETE snaps cador computes
-from the grip model (endpoint 1, midpoint 2, centre 4, node 8, quadrant 16, insertion 64).
-The pick-point-relative modes -- nearest (512), perpendicular (128), intersection (32),
-tangent (256) and the extension/parallel tracking snaps -- are not computed from the grip
-model and are not yet supported (they return no candidate).")
+    ("ins" . 64) ("insert" . 64) ("insertion" . 64)
+    ("nea" . 512) ("near" . 512) ("nearest" . 512))
+  "OSNAP-function mode-string token -> OSMODE bit. The DISCRETE snaps cador computes from
+the grip model are endpoint 1, midpoint 2, centre 4, node 8, quadrant 16, insertion 64.
+Nearest (512) is computed from the shared curve-geometry model (the nearest point on any
+curve entity). The remaining pick-point-relative modes -- perpendicular (128), intersection
+(32), tangent (256) and the extension/parallel tracking snaps -- need a base point or a
+second entity and are not yet supported (they return no candidate).")
 
 (defun %osnap-mode-bits (mode)
   "The OR of the OSMODE bits named in MODE, a string of comma/space-separated osnap mode
@@ -1063,27 +1065,58 @@ TYPE bit is set in BITS -- like CADOR-SCENE-SNAP-POINTS, but filtered by an expl
             (dolist (s (cador-entity-snap-points entity bits)) (push s snaps)))))
       (nreverse snaps))))
 
+(defun %osnap-nearest-curve-point (host point &optional (drawing (cador-active-drawing host)))
+  "The point on any main-space CURVE entity of DRAWING nearest POINT (the 'nearest' osnap
+mode), as (X Y), or NIL when no curve entity offers one. Uses the shared curve-geometry
+model (host-curve-descriptor + curve-closest-point); non-curve entities (TEXT, INSERT, ...)
+yield no descriptor and are skipped."
+  (when drawing
+    (let ((px (first point)) (py (second point))
+          (best nil) (best-d nil))
+      (dolist (handle (clautolisp.drawing:drawing-creation-order drawing))
+        (let ((entity (clautolisp.drawing:find-entity drawing handle)))
+          (when (and entity
+                     (not (entity-handle-deleted-p entity))
+                     (main-space-entity-p entity)
+                     (clautolisp.drawing:graphical-entity-p entity))
+            (let* ((ename (handle->ename host handle))
+                   (curve (ignore-errors
+                            (clautolisp.autolisp-host:host-curve-descriptor host ename)))
+                   (cp (and curve
+                            (ignore-errors
+                              (clautolisp.autolisp-host:curve-closest-point curve point)))))
+              (when (and cp (first cp) (second cp))
+                (let ((d (+ (expt (- (first cp) px) 2) (expt (- (second cp) py) 2))))
+                  (when (or (null best-d) (< d best-d))
+                    (setf best-d d best (list (first cp) (second cp))))))))))
+      best)))
+
 (defmethod clautolisp.autolisp-host:host-osnap ((host cador) point mode)
-  ;; The discrete object-snap point (end / mid / cen / node / quad / ins) named in MODE
-  ;; nearest POINT, across every main-space graphical entity. The aperture is not applied:
-  ;; cador has no view scale headless, so the nearest matching snap point is returned
-  ;; regardless of distance (the cadgui canvas applies its aperture separately). The
-  ;; pick-point-relative modes (nearest / perpendicular / intersection / tangent) are not
-  ;; yet computed and contribute no candidate.
+  ;; The object-snap point named in MODE nearest POINT, across every main-space graphical
+  ;; entity. The DISCRETE snaps (end / mid / cen / node / quad / ins) come from the grip
+  ;; model; the 'nearest' snap (nea) is the nearest point on any curve entity (shared
+  ;; curve-geometry model). When several modes are named, the nearest candidate of any of
+  ;; them wins. The aperture is not applied: cador has no view scale headless, so the
+  ;; nearest matching snap point is returned regardless of distance (the cadgui canvas
+  ;; applies its aperture separately). The remaining pick-point-relative modes
+  ;; (perpendicular / intersection / tangent) are not yet computed.
   (let ((bits (%osnap-mode-bits mode)))
     (when (plusp bits)
       (let ((px (first point)) (py (second point))
-            (best nil) (best-d nil))
-        (dolist (s (%osnap-candidates host bits))
-          (destructuring-bind (type x y) s
-            (declare (ignore type))
-            (let ((d (+ (expt (- x px) 2) (expt (- y py) 2))))
+            (candidates (mapcar (lambda (s) (list (second s) (third s)))
+                                (%osnap-candidates host bits))))
+        (when (logtest 512 bits)
+          (let ((cp (%osnap-nearest-curve-point host point)))
+            (when cp (push cp candidates))))
+        (let ((best nil) (best-d nil))
+          (dolist (c candidates)
+            (let ((d (+ (expt (- (first c) px) 2) (expt (- (second c) py) 2))))
               (when (or (null best-d) (< d best-d))
                 (setf best-d d
-                      best (list (coerce x 'double-float)
-                                 (coerce y 'double-float)
-                                 0.0d0))))))
-        best))))
+                      best (list (coerce (first c) 'double-float)
+                                 (coerce (second c) 'double-float)
+                                 0.0d0)))))
+          best)))))
 
 (defun cador-scene-entity-kinds (host &optional (drawing (cador-active-drawing host)))
   "The ENTITY-HANDLE-KIND (:LINE :LWPOLYLINE :CIRCLE :ARC :POINT ...) of each

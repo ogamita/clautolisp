@@ -299,11 +299,12 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
-- *OSNAP returns a snap point* (2.5.305). The =(osnap pt mode)= function is no longer a
-  nil stub: for the discrete snap modes (=end=, =mid=, =cen=, =nod=, =qua=, =ins=,
-  comma/space-separated) it returns the matching object-snap point nearest =pt= across the
-  model-space entities, computed from the grip model. The pick-relative modes (=nea=,
-  =per=, =int=, =tan=) are not yet computed. See the autolisp-spec OSNAP clautolisp note.
+- *OSNAP returns a snap point* (2.5.305, 2.5.306). The =(osnap pt mode)= function is no
+  longer a nil stub: for the discrete snap modes (=end=, =mid=, =cen=, =nod=, =qua=,
+  =ins=, comma/space-separated) it returns the matching object-snap point nearest =pt=
+  across the model-space entities (grip model), and for =nea= the nearest point on any
+  curve entity (2.5.306). The remaining pick-relative modes (=per=, =int=, =tan=) are not
+  yet computed. See the autolisp-spec OSNAP clautolisp note.
 - *ISPROPERTYVALID / ISPROPERTYREADONLY implemented* (2.5.304). The two property-bag
   predicates are no longer nil stubs: =(ispropertyvalid obj "Layer")= returns T for a
   supported property (and nil for an unknown property or a non-entity object), and

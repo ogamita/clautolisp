@@ -7045,9 +7045,10 @@ an unknown one -- every property the protocol exposes today is read-write
 
 (test osnap-discrete-modes-snap-to-the-nearest-grip-point
   "OSNAP returns the discrete object-snap point (endpoint / midpoint / centre) of the named
-mode nearest the pick point, routed through the cador host. A deferred pick-relative mode
-(perpendicular) and an unknown mode yield nil; the aperture is not applied, so a far pick
-still snaps (M6 OSNAP stub upgrade, clautolisp 2.5.305)."
+mode nearest the pick point, and the 'nearest' (nea) point on a curve, routed through the
+cador host. A deferred pick-relative mode (perpendicular) and an unknown mode yield nil; the
+aperture is not applied, so a far pick still snaps (M6 OSNAP stub upgrade, clautolisp
+2.5.305; nearest added 2.5.306)."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (let* ((mock (clautolisp.cador:make-cador))
@@ -7076,6 +7077,8 @@ still snaps (M6 OSNAP stub upgrade, clautolisp 2.5.305)."
         (is (near (snap '(19.0d0 19.0d0) "cen") 20.0d0 20.0d0))
         ;; a comma-separated multi-mode picks the nearest of either kind
         (is (near (snap '(5.1d0 0.1d0) "end,mid") 5.0d0 0.0d0))
+        ;; nearest: the nearest point on the line to (4 3) is its foot (4 0)
+        (is (near (snap '(4.0d0 3.0d0) "nea") 4.0d0 0.0d0))
         ;; a deferred pick-relative mode yields nil; so does an unknown mode
         (is (null (snap '(0.0d0 0.0d0) "per")))
         (is (null (snap '(0.0d0 0.0d0) "bogus")))
