@@ -679,6 +679,9 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
         "Sysvar ~A is read-only."
         string))
       (t
+       (when (and (> (length string) 6) (string-equal "CENTER" string :end2 6)
+                  (funcall '%center-variable-refused-p host string value))
+         (%setvar-refuse (if (%bricscad-p) 0 87) string value))
        (let* ((coerced (funcall 'command-log-before-setvar host string
                                 (validate-setvar-value (sysvar-cell-kind cell) value string)))
               (document

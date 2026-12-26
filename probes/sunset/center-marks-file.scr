@@ -1,0 +1,9 @@
+(defun cm-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun cm-show (n / s i e d b) (cm-out n) (setq s (ssget "_X" '((0 . "INSERT"))) i 0) (if s (repeat (sslength s) (setq e (ssname s i) i (1+ i) d (entget e) b (tblobjname "BLOCK" (cdr (assoc 2 d)))) (cm-out (vl-prin1-to-string (list (cdr (assoc 2 d)) (cdr (assoc 10 d))))) (while (setq b (entnext b)) (cm-out (vl-prin1-to-string (list (cdr (assoc 10 (entget b))) (cdr (assoc 11 (entget b))))))))))
+(cm-show "as opened")
+(progn (setq s (ssget "_X" '((0 . "CIRCLE"))) i 0) (repeat (sslength s) (setq d (entget (ssname s i)) i (1+ i)) (entmod (subst '(40 . 20.0) (assoc 40 d) d))) (setq s (ssget "_X" '((0 . "LINE"))) d (entget (ssname s 1))) (entmod (subst '(11 80.0 0.0 0.0) (assoc 11 d) d)) (setq d (entget (ssname (ssget "_X" '((0 . "LWPOLYLINE"))) 0))) (entmod (subst '(10 90.0 0.0) (assoc 10 d) d)) (princ))
+_.REGEN
+_.MOVE _ALL  0,0 1,0
+(cm-show "changed")
+_.AUDIT _N
+_.QUIT _Y

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.191 / alfe 2.6.191 /
-read-autolisp 2.6.191). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.192 / alfe 2.6.192 /
+read-autolisp 2.6.192). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1421,6 +1421,13 @@ cell goes on with the next word.
 =GetFormula=, =GetHasFormula= and =GetFieldId= of tables are there, with Sum, Average and Count; =FieldCode= of an attribute is an error,
 as on both products. The fields are written in DXF files as FIELD objects. The products do not always show the same text; the dialects
 follow each and warn with the tag =field=.
+
+*2.6.192*: *Center marks and centerlines.* =CENTERMARK= puts a mark in circles, arcs and arcs of polylines, =CENTERLINE= a line between
+two lines or straight segments; both follow their objects at the end of each command, are copied with them, and are written in DXF
+files as the products write them. =CENTERRESET=, =CENTERDISASSOCIATE= and =CENTERREASSOCIATE= are there, and the variables =CENTER...=
+are obeyed. AutoCAD 2022 and BricsCAD V27 do not do all alike; the dialects follow each. /Fixed/: the default values of 22 string
+variables, =CENTERCROSSSIZE= and =GFCLR1= among them, had quotes in them; a linetype made by a program with dashes and no group 74
+gave a DXF file that AutoCAD refuses.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

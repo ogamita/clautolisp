@@ -575,6 +575,7 @@ one of several scales. The COMMAND EXPLODE does, and leaves what is by block so.
         (let ((new (loop for part in parts
                          collect (%exploded-part host entity part motion similar command))))
           (funcall '%hatch-copies host (mapcar #'cons parts new))
+          (when command (funcall '%parts-of-center host entity new))
           new)))))
 
 (defun %exploded-part (host insert part motion similar &optional command)

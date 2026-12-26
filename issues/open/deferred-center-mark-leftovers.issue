@@ -1,0 +1,31 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-center-mark-leftovers -- what center marks and centerlines still leave out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+CENTERMARK, CENTERLINE, CENTERRESET, CENTERDISASSOCIATE and CENTERREASSOCIATE were made in 2.6.192
+(=clautolisp/cador/source/center-marks.lisp=), from =probes/sunset/probe-center-marks.lsp=, =-2=, =-3= and =-4= on AutoCAD 2022,
+BricsCAD V27 and V25, with the objects of the association as the products have them.
+
+** Differences that were measured and are not followed
+- BricsCAD V25 draws the centerline of two parallels from the other end, and takes the join of the near ends where V27 takes the
+  crossing; it turns some lines wrongly after one of the two was turned. Ours does as V27 in both.
+- On BricsCAD the mark is before the circle in the drawing after a COPY of both with a scale; here the order is that of the originals.
+- In ENTGET of the lines of a mark, 67 is missing here, and BricsCAD has 347 before 62.
+
+** Not measured
+- The option Layer of CENTERMARK and CENTERLINE, which is only in the documentation: here it asks for a name, "." is the current layer.
+- Picks of segments of polylines on AutoCAD, which refuses them on our machine, where it has no display: here they are taken.
+- Lines that are not in a plane of the same height: the centerline is at the height of the first one.
+- EXPLODE of a mark on AutoCAD: here as that of a centerline, whose line has the colour of its layer.
+- What SAVE to a drawing without the module AcDbSmartCenter does.
+- Marks in blocks, after an edit in place and across drawings.
+
+- That the marks of our DXF files follow in BricsCAD: V27 and V25 open them without an error (=probes/sunset/probe-center-marks-file.lsp=),
+  but the marks move only at the end of a command there, not after =vla-regen=. In AutoCAD they follow (=center-marks-file.scr=).
+
+** Related commands that are not made
+DIMREASSOCIATE, DIMJOGLINE, -DIMINSPECT.

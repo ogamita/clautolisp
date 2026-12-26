@@ -549,7 +549,13 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
                 (remhash "Standard" (gethash :dimstyle (cador-tables host)))))))
         ;; which the documentation rounds to 0.0394 (V26, and the DXF files of AutoCAD 2022)
         (let ((cell (gethash "DIMALTF" table)))
-          (when (and cell (eql measurement 1)) (setf (sysvar-cell-value cell) 0.03937007874016d0))))
+          (when (and cell (eql measurement 1)) (setf (sysvar-cell-value cell) 0.03937007874016d0)))
+        ;; the linetypes of the center marks (probe-center-marks.lsp)
+        (let ((name (gethash "CENTERLTYPE" table)) (file (gethash "CENTERLTYPEFILE" table)) (bricscad (funcall '%bricscad-p)))
+          (when (and name (eql measurement 1) (not bricscad)) (setf (sysvar-cell-value name) "Center2"))
+          (when file
+            (setf (sysvar-cell-value file)
+                  (cond ((eql measurement 1) (if bricscad "iso.lin" "acadiso.lin")) (bricscad "default.lin") (t "acad.lin"))))))
       ;; A fresh drawing is created now: TDCREATE = TDUPDATE = this instant
       ;; as a Julian date (measured on BricsCAD); a drawing read from a file
       ;; keeps its header's.
