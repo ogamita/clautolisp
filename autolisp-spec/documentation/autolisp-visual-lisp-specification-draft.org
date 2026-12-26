@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.76
+#+VERSION: 0.14.77
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.76*.
+The current document version is *0.14.77*.
 
 Any modification of this document must increment its version number.
 
@@ -68813,7 +68813,9 @@ graphical entity, as a ~(x y 0.0)~ list; ~nil~ when no entity offers one. Since 
 nearest mode (~nea~) is also computed, as the nearest point on any curve entity (the shared
 curve-geometry model: ~host-curve-descriptor~ + ~curve-closest-point~); since 2.5.307 the
 intersection mode (~int~) too, as the crossing of two entities nearest ~pt~ (the IntersectWith
-solver). When several modes are named the nearest candidate of any of them wins. The
+solver). Since 2.5.312 an arc contributes its two endpoints (~end~) and its midpoint (~mid~)
+as well, computed from the arc geometry -- an arc's grip set is only its centre and a radius
+handle, so those snaps are not in the grip model. When several modes are named the nearest candidate of any of them wins. The
 remaining pick-point-relative modes -- perpendicular (~per~), tangent (~tan~) and the
 extension / parallel tracking snaps -- need a base point and are not yet computed (a mode
 string of only those yields ~nil~). The aperture (~APERTURE~) is not applied: cador

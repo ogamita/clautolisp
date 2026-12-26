@@ -199,6 +199,35 @@ endpoint 1, midpoint 2, centre 4, node 8, quadrant 16, insertion 64). The
 intersection/perpendicular/tangent/nearest/extension snaps are not computed
 from the grip model and are deferred.")
 
+(defun %arc-snap-extra-points (entity osmode)
+  "The arc object-snap points that are NOT in the grip model (an arc's grips are
+only its centre and one radius handle): the two ENDPOINTS at the start / end angle
+(OSMODE bit 1) and the MIDPOINT at the mid-sweep angle (bit 2). ENTITY must be an
+:arc. Returns (TYPE X Y) points, each only when its OSMODE bit is set."
+  (let ((c (%entity-group-value entity 10))
+        (r (%entity-group-value entity 40))
+        (a0 (%entity-group-value entity 50))
+        (a1 (%entity-group-value entity 51)))
+    (when (and (consp c) (realp r) (realp a0) (realp a1) (> (%num r) 1d-12))
+      ;; codes 50 / 51 are the start / end angle in RADIANS in the AutoLISP entget
+      ;; representation (not the DXF-file degrees)
+      (let* ((cx (%num (first c))) (cy (%num (second c))) (rr (%num r))
+             (twopi (* 2.0d0 pi))
+             (s (%num a0)) (e (%num a1))
+             (sweep (mod (- e s) twopi))
+             (mid (+ s (/ sweep 2.0d0)))
+             (pts '()))
+        (flet ((pt (type bit ang)
+                 (when (logtest bit osmode)
+                   (push (list type
+                               (coerce (+ cx (* rr (cos ang))) 'double-float)
+                               (coerce (+ cy (* rr (sin ang))) 'double-float))
+                         pts))))
+          (pt :endpoint 1 s)
+          (pt :endpoint 1 e)
+          (pt :midpoint 2 mid))
+        (nreverse pts)))))
+
 (defun %snap-type-for-grip (role kind)
   "The object-snap TYPE a grip ROLE denotes, given the entity KIND. A :VERTEX is
 an endpoint (a POINT entity's is a node); a :MOVE grip is a line's midpoint, a
@@ -218,13 +247,19 @@ circle/arc centre, or a text/insert insertion; a :RADIUS grip is a quadrant; an
 (defun cador-entity-snap-points (entity osmode)
   "The object-snap points of ENTITY as (TYPE X Y), each kept only when its TYPE's
 OSMODE bit is set in OSMODE. Reuses the grip-point geometry (entity-grip-points),
-re-labelling each grip with the snap TYPE it denotes (see %snap-type-for-grip)."
+re-labelling each grip with the snap TYPE it denotes (see %snap-type-for-grip),
+plus an arc's endpoints and midpoint, which are not in its grip set
+(%arc-snap-extra-points)."
   (let ((kind (entity-handle-kind entity)))
-    (loop for (role x y) in (entity-grip-points entity)
-          for type = (%snap-type-for-grip role kind)
-          for bit = (cdr (assoc type *osnap-type-bits*))
-          when (and bit (logtest bit osmode))
-            collect (list type x y))))
+    (nconc
+     (loop for (role x y) in (entity-grip-points entity)
+           for type = (%snap-type-for-grip role kind)
+           for bit = (cdr (assoc type *osnap-type-bits*))
+           when (and bit (logtest bit osmode))
+             collect (list type x y))
+     ;; an arc's grip set is only centre + radius; its endpoints and midpoint
+     ;; come from the arc geometry, not a grip
+     (when (eq kind :arc) (%arc-snap-extra-points entity osmode)))))
 
 (defun %cmd-pick (host tokens)
   "CLAL-PICK <point>: make the entity at <point> the current pick

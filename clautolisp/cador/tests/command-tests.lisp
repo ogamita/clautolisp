@@ -3432,6 +3432,32 @@ the extension-line origins' x (the paired stations)."
       (is (= 4 (count :quadrant snaps :key #'first)))
       (is (member '(:center 0.0d0 0.0d0) snaps :test #'equal)))))
 
+(test command-snap-points-of-an-arc
+  ;; An arc's endpoints (bit 1) and midpoint (bit 2) are NOT in its grip set
+  ;; (an arc grips only its centre + a radius handle) -- they come from the arc
+  ;; geometry.  Start (5,0), centre (0,0), included +90 -> ends (5,0) and (0,5),
+  ;; midpoint at 45 degrees ~(3.5355, 3.5355).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._arc" "5,0" "_c" "0,0" "_a" "90"))
+    (let ((e (clautolisp.cador::cador-find-entity-by-handle
+              mock (clautolisp.autolisp-runtime:autolisp-ename-value (host-entlast mock)))))
+      (flet ((near (snaps type x y)
+               (some (lambda (s)
+                       (and (eq (first s) type)
+                            (< (abs (- x (second s))) 1d-4)
+                            (< (abs (- y (third s))) 1d-4)))
+                     snaps)))
+        (let ((snaps (clautolisp.cador:cador-entity-snap-points e 3)))   ; endpoint+midpoint
+          (is (= 2 (count :endpoint snaps :key #'first)))
+          (is (= 1 (count :midpoint snaps :key #'first)))
+          (is (near snaps :endpoint 5.0d0 0.0d0))
+          (is (near snaps :endpoint 0.0d0 5.0d0))
+          (is (near snaps :midpoint 3.5355339d0 3.5355339d0)))
+        (let ((snaps (clautolisp.cador:cador-entity-snap-points e 4)))   ; centre only
+          (is (= 1 (count :center snaps :key #'first)))
+          (is (= 0 (count :endpoint snaps :key #'first)))
+          (is (near snaps :center 0.0d0 0.0d0)))))))
+
 (test command-scene-snap-points-honours-osmode
   ;; cador-scene-snap-points enumerates every entity, filtered by the live OSMODE:
   ;; endpoint only -> the line's two ends; +centre -> the circle's centre too;

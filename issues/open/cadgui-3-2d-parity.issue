@@ -97,13 +97,14 @@ shell) and is independent of the rest of phase 2, so it lands first.
   within the APERTURE, drawing a type-named green marker. Tests:
   command-snap-points-of-a-line, command-snap-points-of-a-circle,
   command-scene-snap-points-honours-osmode; headless CADGUI_MDI_OSNAP.
-  Remaining for a later pass (deferred tail): intersection / perpendicular /
-  tangent / nearest snaps and apparent-intersection / extension (not derivable
-  from the grip model); arc endpoint and midpoint snaps (the arc grip set has
-  only centre + radius); object-snap tracking; the ortho and polar cursor
-  constraints (need LASTPOINT / ORTHOMODE / polar-angle wiring); a configurable
-  aperture from the APERTURE sysvar; and the single-document shell (MDI is the
-  shipping front-end).
+  Since done beyond the grip-model snaps: nearest (nea, 2.5.306), intersection
+  (int, 2.5.307), and an arc's endpoints + midpoint (2.5.312, computed from the
+  arc geometry since the arc grip set has only centre + radius).
+  Remaining for a later pass (deferred tail): perpendicular (per) / tangent (tan)
+  snaps and apparent-intersection / extension / parallel (need a pick base point);
+  object-snap tracking; the ortho and polar cursor constraints (need LASTPOINT /
+  ORTHOMODE / polar-angle wiring); a configurable aperture from the APERTURE
+  sysvar; and the single-document shell (MDI is the shipping front-end).
 - *3e -- Dynamic input* (the in-canvas prompt/field near the cursor).
   IN PROGRESS (2.5.132). A prompt box floats at the cursor while a command
   awaits a point, echoing the command line as it is typed -- AutoCAD's dynamic
