@@ -273,6 +273,21 @@ if [ -f "$lr/CMakeLists.txt" ]; then
     && mv "$lr/CMakeLists.txt.tmp.$$" "$lr/CMakeLists.txt"
 fi
 
+# On Windows, bit_wcs2len is a macro for wcslen, which crashes on the null
+# pointer that 0.15 makes of an empty string in an XRECORD or in extended data
+# (src/in_dxf.c, add_xdata); the function used elsewhere gives 0. So no DWG
+# could be written on Windows (2026-12-26, verify:packaged-dwg:windows).
+# Upstream has mended add_xdata since; drop this with the next stable release.
+if [ -f "$lr/src/bits.h" ]; then
+  sed 's/define bit_wcs2len(wstr) wcslen (wstr)$/define bit_wcs2len(wstr) ((wstr) ? wcslen (wstr) : 0)/' \
+      "$lr/src/bits.h" > "$lr/src/bits.h.tmp.$$"
+  if cmp -s "$lr/src/bits.h" "$lr/src/bits.h.tmp.$$"; then
+    rm -f "$lr/src/bits.h.tmp.$$"
+  else
+    mv "$lr/src/bits.h.tmp.$$" "$lr/src/bits.h"
+  fi
+fi
+
 # The value handed to cmake. On MSYS2/MinGW pass the BASENAME, not the absolute
 # POSIX path: MSYS2 converts a path-shaped argument to Windows form
 # (/mingw64/bin/gcc -> C:/msys64/mingw64/bin/gcc) at the process boundary, and
