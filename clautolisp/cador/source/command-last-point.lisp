@@ -7,7 +7,7 @@
 (in-package #:clautolisp.cador)
 
 (defparameter *commands-that-keep-their-first-point*
-  '("TEXT" "-TEXT" "DTEXT" "INSERT" "-INSERT" "ROTATE" "SCALE" "RAY" "DIST")
+  '("TEXT" "-TEXT" "DTEXT" "INSERT" "-INSERT" "ROTATE" "SCALE" "RAY" "DIST" "MEASUREGEOM")
   "The later points of these are distances and angles from the first one.")
 
 (defparameter *commands-that-keep-their-start*

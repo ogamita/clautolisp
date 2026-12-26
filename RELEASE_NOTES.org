@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.203 / alfe 2.6.203 /
-read-autolisp 2.6.203). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.204 / alfe 2.6.204 /
+read-autolisp 2.6.204). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1521,6 +1521,12 @@ cells of tables, the fields, the visual styles, the splines of hatches, data tab
 the form of its time, and what is read from an old file gets the new form. The drawing in memory keeps everything. The texts of
 tables in files from before 2007 are no longer empty. The properties of a drawing (=SummaryInfo=) are saved in files of 2004 or
 later, before of 2013.
+
+*2.6.204*: *Solids in STL and SAT files, MEASUREGEOM.* =STLOUT= writes solids as triangles, as text or binary, with as many sides as
+AutoCAD 2022 and BricsCAD V25/V27 give them for each =FACETRES=; the surface is always closed. =ACISOUT= writes solids and regions
+in a SAT file, which AutoCAD reads without an error, and =ACISIN= reads one. =MEASUREGEOM= (AutoCAD) measures distances, radii,
+angles, areas and volumes. =LOGFILEON= and =LOGFILEOFF= set =LOGFILEMODE=. =HIDE=, =RIBBONCLOSE=, =COMMANDLINEHIDE=,
+=PROPERTIESCLOSE= and the like, which only change the screen, no longer stop a program.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

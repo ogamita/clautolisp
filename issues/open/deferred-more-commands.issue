@@ -243,3 +243,7 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   ANNOUPDATE of dimensions, inserts and hatches (here as texts, dimensions keep their scales when the style is not annotative),
   ANNORESET of objects moved with grips; ANNORESET of dimensions, leaders and hatches does nothing here. -BEDIT from a layout goes to the
   model and comes back. Not done: BSAVEAS and BEDIT, which are dialogs; -WBLOCK of the whole drawing while a block is open.
+- MEASUREGEOM is done in 2.6.204 (=probes/sunset/measuregeom-1.scr= to =-9.scr=, in the core console of AutoCAD 2022). Not done:
+  Quick and Mode; Arc and Length among the points; Add and Subtract of volumes; the arcs of a polyline for Radius. AutoCAD refuses a
+  number given by COMMAND for the height of a volume, here it is taken. LOGFILEON and LOGFILEOFF are from the documentation. HIDE
+  draws nothing without its hidden lines, and the commands of the ribbon, the palettes and the command line do nothing.

@@ -1,0 +1,6 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(setvar "CMDECHO" 1)
+(progn (command "_.MEASUREGEOM" "_AR" "_A" (list 0.0 0.0 0.0) (list 10.0 0.0 0.0) (list 10.0 6.0 0.0) "" "_S" (list 1.0 1.0 0.0) (list 2.0 1.0 0.0) (list 2.0 2.0 0.0) "" "" "_X") (lg "areaadd" (list (getvar "CMDACTIVE") (getvar "DISTANCE") (getvar "AREA") (getvar "PERIMETER") (getvar "LASTANGLE") (getvar "LASTPOINT"))) (princ))
+(command)
+_.QUIT
+_Y

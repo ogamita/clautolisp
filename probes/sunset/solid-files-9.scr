@@ -1,0 +1,7 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun st (n res / ) (setvar "FACETRES" res) (command "_.STLOUT" (entlast) "" "_N" (strcat "w-" n ".stl")) (command "_.ERASE" (entlast) "") (princ))
+(setvar "CMDECHO" 1)
+(progn (command "_.BOX" (list 1.0 1.0 1.0) (list 3.0 4.0 5.0)) (setq so (entlast)) (setvar "INSUNITS" 0) (command "_.ACISOUT" so "" "w-u0.sat") (setvar "INSUNITS" 2) (command "_.ACISOUT" so "" "w-u2.sat") (setvar "INSUNITS" 4) (command "_.ACISOUT" so "" "w-u4.sat") (setvar "INSUNITS" 5) (command "_.ACISOUT" so "" "w-u5.sat") (setvar "INSUNITS" 6) (command "_.ACISOUT" so "" "w-u6.sat") (princ))
+(command)
+_.QUIT
+_Y

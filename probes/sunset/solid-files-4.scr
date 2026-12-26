@@ -1,0 +1,7 @@
+(defun lg (k v / f) (setq f (open okw-result-file "a")) (princ k f) (princ " " f) (prin1 v f) (princ "\n" f) (close f) (princ))
+(defun st (n res / ) (setvar "FACETRES" res) (command "_.STLOUT" (entlast) "" "_N" (strcat "w-" n ".stl")) (command "_.ERASE" (entlast) "") (princ))
+(setvar "CMDECHO" 0)
+(progn (command "_.CYLINDER" (list 500.0 500.0 1.0) 0.3 6.0) (st "cy00" 0.5) (command "_.CYLINDER" (list 500.0 500.0 1.0) 1.0 6.0) (st "cy01" 0.5) (command "_.CYLINDER" (list 500.0 500.0 1.0) 10.0 6.0) (st "cy02" 0.5) (command "_.CYLINDER" (list 500.0 500.0 1.0) 30.0 6.0) (st "cy03" 0.5) (command "_.CYLINDER" (list 500.0 500.0 1.0) 100.0 6.0) (st "cy04" 0.5) (command "_.CYLINDER" (list 500.0 500.0 1.0) 3.0 60.0) (st "cy05" 0.5) (command "_.CYLINDER" (list 500.0 500.0 1.0) 3.0 0.5) (st "cy06" 0.5) (command "_.CYLINDER" (list 500.0 500.0 1.0) 3.0 6.0) (st "cy07" 0.1) (command "_.CYLINDER" (list 500.0 500.0 1.0) 3.0 6.0) (st "cy08" 0.25) (command "_.CYLINDER" (list 500.0 500.0 1.0) 3.0 6.0) (st "cy09" 1.0) (command "_.CYLINDER" (list 500.0 500.0 1.0) 3.0 6.0) (st "cy10" 4.0) (command "_.CYLINDER" (list 500.0 500.0 1.0) 3.0 6.0) (st "cy11" 10.0) (princ))
+(command)
+_.QUIT
+_Y
