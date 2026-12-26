@@ -2313,6 +2313,21 @@ Deferred (the rest of the plot pipeline): the plot-area / offset / plot-style-ta
 lineweight / shade-plot settings, the named-page-setup manager, and ~PLOT~ / ~EXPORTPDF~ /
 ~PREVIEW~ with a real vector output backend.
 
+*Text rendering: stroke fonts versus TrueType.* The canvas paints ~TEXT~ and ~MTEXT~
+according to the font of the entity's text style (the ~STYLE~ record's font file). A
+*stroke font* -- a shape font whose file name ends ~.shx~, or a bare font name with no
+extension such as ~txt~, ~romans~ or ~simplex~ -- is drawn as single-stroke glyph
+polylines with clautolisp's built-in vector font. A *TrueType* font (a name ending ~.ttf~,
+~.ttc~ or ~.otf~) is drawn as filled glyphs. This matches AutoCAD and BricsCAD, where a
+bare font name denotes a shape font (~txt~ means ~txt.shx~). In particular the default
+~Standard~ style ships with font ~txt~, so *text drawn in the default style strokes*, as it
+does in the vendors -- not as filled TrueType glyphs. ~MTEXT~ under a stroke style lays out
+each paragraph line's runs honouring their per-run height, colour, width (~\W~), oblique
+(~\Q~) and weight (bold ~\f~), and renders a stacked fraction (~\S~) stacked -- numerator
+over denominator with a horizontal bar (~/~), a diagonal slash (~#~) or no separator (~^~).
+To render filled glyphs instead, give the text a style whose font is an explicit TrueType
+file.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui: MTEXT-as-strokes under an SHX style, and the default-"txt" stroke decision
-#+STATUS: OPEN
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: FEATURE
 #+DEPENDS: cadgui-3-2d-parity
@@ -80,6 +80,21 @@ bare / extensionless font name, or any non-.ttf name, as SHX) plus updating the 
 Decision needed from pjb: do we want vendor-faithful default stroking (parity), or keep
 TTF as the cadgui default and stroke only explicitly-.shx styles (current behaviour)? If
 yes, ideally land it together with item 1 so TEXT and MTEXT switch consistently.
+
+** Resolved (clautolisp 2.5.320): vendor-faithful default stroking (pjb decision).
+
+pjb chose parity: flip the default to stroke. =%scene-shx-style-p= now treats the STYLE's
+primary font (group 3) as a stroke font when it ends =.shx= OR carries no extension at all
+(a bare name such as "txt", "romans", "simplex"); only an explicit TrueType extension
+(=.ttf= / =.ttc= / =.otf=) keeps the TTF glyph path. So the default Standard style (font
+"txt") now strokes, as in AutoCAD / BricsCAD, and TEXT and MTEXT switch together (item 1
+having landed the MTEXT stroke layout in 2.5.319). Documented in the user manual (cadgui
+GUI host -> "Text rendering: stroke fonts versus TrueType").
+
+Scene tests that assert the TTF :text / :mtext primitive now set an explicit TTF style:
+scene-text-renders-as-a-text-primitive, scene-text-with-top-right-justification-anchors-
+on-group-11, scene-mtext-renders-as-an-mtext-primitive, and the shared span-parser helper
+%mtext-first-mtext-lines (its five span tests). Full cador / cadgui / drawing suites green.
 
 * Notes
 

@@ -782,12 +782,21 @@ defaulting to \"Standard\"), or NIL when the style / font cannot be resolved."
         (and (stringp font) font)))))
 
 (defun %scene-shx-style-p (host entity)
-  "True when ENTITY's text style uses an SHX (stroke) font -- a font file name ending
-in \".shx\" -- so the text is drawn as strokes rather than TTF glyphs."
+  "True when ENTITY's text style uses an SHX (stroke) font, so the text is drawn as
+strokes rather than TTF glyphs. The STYLE's primary font file (group 3) names a stroke
+font when it ends in \".shx\" OR carries no extension at all -- a bare name such as
+\"txt\" (the default Standard style's font, i.e. txt.shx), \"romans\" or \"simplex\" is
+an SHX font, exactly as AutoCAD / BricsCAD resolve it. Only an explicit TrueType
+extension (.ttf / .ttc / .otf) keeps the TTF glyph path. This makes the cadgui default
+(Standard = txt) stroke, matching the vendors (deferred-cadgui-mtext-shx-and-default-stroke
+item 2)."
   (let ((font (%scene-text-style-font host entity)))
-    (and font
-         (let ((n (string-downcase font)))
-           (and (>= (length n) 4) (string= ".shx" n :start2 (- (length n) 4)))))))
+    (and (stringp font) (plusp (length font))
+         (let* ((n (string-downcase font))
+                (dot (position #\. n :from-end t)))
+           (if dot
+               (not (member (subseq n dot) '(".ttf" ".ttc" ".otf") :test #'string=))
+               t)))))   ; a bare font name (no extension) is an SHX font
 
 (defun %stroke-string-advance (string height wf)
   "Total advance width of STRING stroked at HEIGHT with width factor WF in the built-in

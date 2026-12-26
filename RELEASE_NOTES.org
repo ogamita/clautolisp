@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui default text strokes, matching the vendors* (2.5.320). The canvas now treats a
+  text style whose font (STYLE group 3) carries no extension -- a bare name such as =txt=,
+  =romans= or =simplex= -- as a stroke (SHX) font, the same as a =.shx= file name; only an
+  explicit TrueType extension (=.ttf= / =.ttc= / =.otf=) keeps the filled-glyph path. The
+  default =Standard= style ships with font =txt=, so *text drawn in the default style now
+  renders as single-stroke glyphs*, as it does in AutoCAD and BricsCAD, instead of filled
+  TrueType glyphs. Give a style an explicit =.ttf= font to render filled glyphs. See the
+  "Text rendering: stroke fonts versus TrueType" note in the user manual. Closes
+  deferred-cadgui-mtext-shx-and-default-stroke (cadgui release-3.0 epic, 2D parity).
 - *cadgui MTEXT SHX stacked fractions render stacked* (2.5.319). A stacked fraction
   (=\S=num/den;) in an MTEXT drawn under an SHX (stroke) text style now paints with true
   stacked geometry -- numerator over denominator at 0.6x height, with a horizontal bar

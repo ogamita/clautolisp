@@ -268,9 +268,13 @@
 
 (test scene-text-renders-as-a-text-primitive
   (let ((mock (make-cador)))
+    ;; an explicit TTF style, so the TTF :text primitive is kept (the default Standard
+    ;; style's font is the stroke font txt -- deferred-cadgui-mtext-shx-and-default-stroke
+    ;; item 2 -- which would stroke instead)
+    (%svt-add-style mock "TTFBODY" "arial.ttf")
     (host-entmake mock (list (cons 0 "TEXT") (cons 8 "ANNO")
                              (cons 10 '(2.0d0 3.0d0 0.0d0))
-                             (cons 40 0.5d0) (cons 50 0.0d0)
+                             (cons 40 0.5d0) (cons 50 0.0d0) (cons 7 "TTFBODY")
                              (cons 1 "HELLO") (cons 72 0) (cons 73 0)))
     (let ((prims (%scene-list mock)))
       (is (= 1 (length prims)))
@@ -299,10 +303,11 @@
 
 (test scene-text-with-top-right-justification-anchors-on-group-11
   (let ((mock (make-cador)))
+    (%svt-add-style mock "TTFBODY" "arial.ttf")   ; TTF style -> TTF :text primitive
     (host-entmake mock (list (cons 0 "TEXT") (cons 8 "0")
                              (cons 10 '(0.0d0 0.0d0 0.0d0))          ; left baseline point
                              (cons 11 '(7.0d0 9.0d0 0.0d0))          ; alignment point
-                             (cons 40 1.0d0) (cons 1 "TR")
+                             (cons 40 1.0d0) (cons 1 "TR") (cons 7 "TTFBODY")
                              (cons 72 2) (cons 73 3)))               ; top-right
     (destructuring-bind (type handle layer aci closed points rgb lweight dashes
                          tx ty height rot obl wfactor halign valign string)
@@ -562,8 +567,14 @@
 
 (test scene-mtext-renders-as-an-mtext-primitive
   (let ((mock (make-cador)))
-    (clautolisp.autolisp-host:host-command
-     mock '("_.MTEXT" "0,10" "20,0" "First line" "second line" ""))
+    ;; an explicit TTF style keeps the :mtext primitive (whose span-lines this test reads);
+    ;; the default Standard style strokes (item 2). Built with entmake rather than the MTEXT
+    ;; command so the style is explicit -- the command path is covered in command-tests.
+    (%svt-add-style mock "TTFBODY" "arial.ttf")
+    (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                             (cons 8 "0") (cons 10 '(0.0d0 10.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 41 20.0d0) (cons 71 1) (cons 50 0.0d0)
+                             (cons 7 "TTFBODY") (cons 1 "First line\\Psecond line")))
     (let ((mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) (%scene-list mock))))
       (is (= 1 (length mtexts)))
       (destructuring-bind (type handle layer aci closed box rgb lw dashes
@@ -590,11 +601,15 @@
     (is (string= "line two" (second lines)))))
 
 (defun %mtext-first-mtext-lines (mock content &rest extra-groups)
-  "Scene the MTEXT with CONTENT and return its span-lines."
+  "Scene the MTEXT with CONTENT under an explicit TTF style -- so the :mtext primitive,
+which carries the parsed span-lines this helper returns, is produced rather than strokes
+(the default Standard style strokes; deferred-cadgui-mtext-shx-and-default-stroke item 2)
+-- and return its span-lines. The span parser itself is font-independent."
+  (%svt-add-style mock "TTFPARSE" "arial.ttf")
   (host-entmake mock
                 (list* (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
                        (cons 8 "0") (cons 10 '(0.0d0 0.0d0)) (cons 40 2.0d0) (cons 71 1)
-                       (cons 1 content) extra-groups))
+                       (cons 7 "TTFPARSE") (cons 1 content) extra-groups))
   (let ((mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) (%scene-list mock))))
     (car (last (first mtexts)))))
 
