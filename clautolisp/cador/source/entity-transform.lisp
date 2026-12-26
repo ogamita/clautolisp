@@ -488,11 +488,13 @@ Its alignment point keeps its place in the text."
          (angle-in (lambda (v)
                      (let ((p (%world->plane (%plane-axes (plane-normal plane)) v)))
                        (atan (second p) (first p)))))
+         (readable (let ((p (%world->plane (%plane-axes old) direction)))
+                     (%readable-direction-p (atan (second p) (first p)))))
          (attachment (%group data 71 1)))
     (when (plane-mirrored plane)
-      ;; it stays readable, in the mirrored place: the other side is attached
+      ;; it stays as readable as it was, in the mirrored place: the other side is attached
       (multiple-value-bind (row column) (floor (1- attachment) 3)
-        (if (%readable-direction-p (funcall angle-in new))
+        (if (eq readable (%readable-direction-p (funcall angle-in new)))
             (setf attachment (+ 1 column (* 3 (- 2 row))))
             (setf new (%v* -1 new)
                   attachment (+ 1 (- 2 column) (* 3 row))))))

@@ -118,8 +118,11 @@ DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
                  (funcall '%call-without-loaded-contents
                           host drawing
                           (lambda ()
-                            (clautolisp.drawing:write-drawing drawing path
-                                                              :format format :version version)))))))
+                            ;; a block that -BEDIT opened is not in the place of the drawing in the file
+                            (funcall '%call-outside-block-editor host drawing
+                                     (lambda ()
+                                       (clautolisp.drawing:write-drawing drawing path
+                                                                         :format format :version version)))))))))
   (setf (clautolisp.drawing:drawing-name drawing) (file-namestring path))
   path)
 

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.188 / alfe 2.6.188 /
-read-autolisp 2.6.188). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.189 / alfe 2.6.189 /
+read-autolisp 2.6.189). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1399,6 +1399,14 @@ insert is; =REFSET= adds objects to what is edited or takes them out; =REFCLOSE=
 =REFEDITNAME= holds the name of the open block. =-HYPERLINK= gives objects a link, or takes it from them; under the AutoCAD dialects
 also an area. =VSCURRENT=, =SHADEMODE= and =-SHADEMODE= set the visual style of the viewport (it is stored; the pictures of cador
 stay wireframe), and =DRAGMODE= the variable. Blocks of external references can't be edited in place yet.
+
+*2.6.189*: *Editing a block alone, mirrors in space, annotations and their styles.* =-BEDIT= opens a block, or a new one, in the place of
+the drawing; =BCLOSE= saves it or drops the changes and brings the drawing back; =BSAVE= (AutoCAD) saves it and goes on; =BLOCKEDITOR=
+is 1 meanwhile. A file written while a block is open has the drawing, not the open block. =MIRROR3D= mirrors over a plane of any
+direction. =ANNOUPDATE= gives texts the height of their style, and makes them annotative or not as it is; =ANNORESET= puts an object
+at its other scales where it is at the current one. /Fixed/: a mirrored =MTEXT= that ran from right to left was turned to be
+readable; it now stays as it was, as on both products, and so does one that =Mirror3D= mirrors under the BricsCAD dialects while
+=MIRRTEXT= is 0.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
