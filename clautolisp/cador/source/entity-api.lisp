@@ -440,6 +440,15 @@ NIL for a non-graphical object or an unknown record."
                         (cador-active-drawing host) id)
            (clautolisp.drawing:drawing-error () nil)))))
 
+(defun %header-groups-in-order (groups)
+  "GROUPS, the pairs of the 102 groups of an entity, with the extension dictionary first on AutoCAD and the reactors
+first on BricsCAD (probe-dimension-associations.lsp)."
+  (let* ((marker (if (%bricscad-p) "{ACAD_REACTORS" "{ACAD_XDICTIONARY"))
+         (from (member-if (lambda (pair) (and (%reactor-group-start-p pair) (string= marker (%view-marker-name pair))))
+                          groups))
+         (after (rest (member-if #'%reactor-group-end-p from))))
+    (append (ldiff from after) (ldiff groups from) after)))
+
 (defun %vendor-header-order (host entity view)
   "VIEW (the entget pairs after -1) reordered 0 5 [102 groups] 330 rest,
 the rest in stored order; the owner 330 synthesized for a graphical
@@ -473,7 +482,7 @@ an object a dictionary owns."
         ((and (null owner) (consp pair) (group-code-equal-p (car pair) 330))
          (setf owner pair))
         (t (push pair rest))))
-    (setf reactors (nreverse reactors)
+    (setf reactors (%header-groups-in-order (nreverse reactors))
           rest (nreverse rest))
     (unless owner
       (let ((ename (%synthesized-owner-ename host entity)))
@@ -1114,14 +1123,14 @@ So under every dialect but the BricsCAD ones ENTMAKE / ENTMAKEX normalise."
 (defun %own-pointers-p (pairs)
   "True when a 330 after the first class marker of PAIRS -- pure data, an entmake list or an
 entget view, its strings CL or AutoLISP strings -- is no owner: those of an XRECORD, a HATCH, a
-multileader, and the block of a LAYOUT."
+multileader, a DIMASSOC, and the block of a LAYOUT."
   (let ((type (cdr (find-if (lambda (pair)
                               (and (consp pair) (group-code-equal-p (car pair) 0)))
                             pairs))))
     (member (if (typep type 'clautolisp.autolisp-runtime:autolisp-string)
                 (clautolisp.autolisp-runtime:autolisp-string-value type)
                 type)
-            '("XRECORD" "HATCH" "MULTILEADER" "LAYOUT") :test #'equalp)))
+            '("XRECORD" "HATCH" "MULTILEADER" "LAYOUT" "DIMASSOC") :test #'equalp)))
 
 (defun %data-group-value (data code)
   "The value of the first CODE group in the pure group-code list DATA,
@@ -1200,7 +1209,7 @@ group when absent (the entmod convention)."
 
 (defvar *command-erased* :none "The entities the running command erased, the last first; :NONE outside a command.")
 (defvar *command-clones* :none "The copies the running command made, for whatever; :NONE outside a command.")
-(defvar *command-moved-hatches* :none "The hatches the running command moved; :NONE outside a command.")
+(defvar *command-moved-hatches* :none "The hatches, dimensions and leaders the running command moved; :NONE outside a command.")
 
 (defvar *pending-modified-entities* :immediate
   "While a command runs, the entities it changed (each signalled once when
@@ -1256,6 +1265,7 @@ Nothing without a document."
 dimension follows what cuts it."
   (funcall '%follow-boundary entity change)
   (funcall '%follow-breaks entity)
+  (funcall '%note-source-changed entity change)
   (%call-with-entity-signallers
    entity
    (lambda (object database)

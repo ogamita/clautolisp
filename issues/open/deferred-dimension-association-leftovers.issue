@@ -1,0 +1,34 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Associative dimensions: what is left
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.193 dimensions and leaders made with object snaps or by picking an object follow what they measure
+(=cador/source/dimension-associations.lisp=), and DIMREASSOCIATE ties one that is there. Measured on 2026-12-25 and -26 in
+AutoCAD 2022, BricsCAD V27 and V25 (=probes/sunset/probe-dimension-associations.lsp=, =-2= to =-5=, =-file=). The objects are
+those of the products. AutoCAD 2022 opens our files with 0 AUDIT errors and the dimensions follow there
+(=probes/sunset/dimension-associations-file.scr=, in the core console).
+
+** Known differences
+- BricsCAD V25 numbers the segments of a polyline otherwise (5 and 6 where V27 has 2 and 3, and always snap 1), and gives a
+  dimension copied without its objects an empty DIMASSOC (90 = 0); ours has V27's numbers, and none.
+- AutoCAD writes (0 6.28319 2e50) in the group 10 of a reference to an ellipse; here (0 0 0).
+- AutoCAD puts the text of a radius beside its line when the dimension is made, and over it when it is made again.
+- DIMJOGGED with the center that is given farther than the end of the radius: BricsCAD puts the text at the place given, AutoCAD the
+  jog at (104.9 -11.98) where ours is at (106.35 -13.19): =probe-dimension-associations-2.lsp=, JOGGED.
+- A snap at a point outside the view finds nothing in the products; here it does.
+
+** Not certain
+- DIMASSOC 0: the products made nothing in =-5= (the command stayed open); ours makes a whole dimension, not its loose parts.
+- A change made by a program (ENTMOD, ActiveX) is followed at the next command under the BricsCAD dialects and by DIMREGEN under
+  those of AutoCAD. The AutoCAD of the probe has no display: one that has may follow earlier.
+- That the dimensions of our DXF files follow in BricsCAD: V27 and V25 open them without an error, but there a dimension
+  moves at the end of a command only, and the probe cannot give one in a document that it opened.
+- DIMREASSOCIATE of an angular dimension with Select stopped the script in AutoCAD; not to be probed again.
+
+** Not made
+DIMJOGLINE and -DIMINSPECT (AutoCAD); MONITOR and the marks of ANNOMONITOR; associations through external references and
+between a layout and the model (trans-spatial dimensions, group 70 = 1).

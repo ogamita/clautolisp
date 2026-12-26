@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.192 / alfe 2.6.192 /
-read-autolisp 2.6.192). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.193 / alfe 2.6.193 /
+read-autolisp 2.6.193). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1428,6 +1428,15 @@ files as the products write them. =CENTERRESET=, =CENTERDISASSOCIATE= and =CENTE
 are obeyed. AutoCAD 2022 and BricsCAD V27 do not do all alike; the dialects follow each. /Fixed/: the default values of 22 string
 variables, =CENTERCROSSSIZE= and =GFCLR1= among them, had quotes in them; a linetype made by a program with dashes and no group 74
 gave a DXF file that AutoCAD refuses.
+
+*2.6.193*: *Associative dimensions.* While =DIMASSOC= is 2, a dimension or a leader made with object snaps or by picking an object
+follows what it measures at the end of each command, is tied to the copies when it is copied with its objects, and is freed when it
+is moved alone. =DIMREASSOCIATE= ties a dimension that is there, =DIMDISASSOCIATE= frees it, =DIMREGEN= catches up with changes made
+by programs. The association is written in DXF files as the products write it, and AutoCAD 2022 goes on following it. Such
+dimensions now have reactors and an extension dictionary in their =ENTGET=. =DIMLINEAR= and =DIMALIGNED= of a picked object start
+from the end nearer to the pick, and take a segment of a polyline. /Fixed/: under the AutoCAD dialects, a DXF file with a
+dimension of =DIMARC= was refused by AutoCAD; an object put in a dictionary lost the pointers (330) among its data; the text of a
+=DIMJOGGED= placed inside the circle; =ENTGET= lists the reactors before the extension dictionary under the BricsCAD dialects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -241,6 +241,7 @@ new attributes, and keep the values of those with the same tag."
 
 (defun %cmd-dimregen (host tokens)
   (%redraw-dimensions host)
+  (funcall '%settle-all-associations host)
   tokens)
 
 (define-cador-command "DIMREGEN" '%cmd-dimregen)

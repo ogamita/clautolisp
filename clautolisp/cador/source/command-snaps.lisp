@@ -236,18 +236,42 @@ be given both products take a snap first: _cen and _center in ARC, _mid in TEXT.
             ((:mline) (when (near-p entity) (setf near (append (ignore-errors (%mline-lines entity)) near))))
             (t (when (near-p entity) (push entity near)))))))))
 
+;;; What a dimension is tied to comes from here (dimension-associations.lisp).
+
+(defvar *snapped-points* '()
+  "What the object snaps in the input of the running command found: (POINT MODE ENTITY OTHER FROM), in the world.")
+
+(defun %newer-p (entity other)
+  "Whether ENTITY was made after OTHER; a line that an MLINE or an insert shows is no object by itself."
+  (flet ((number (entity) (let ((id (entity-handle-id entity))) (and (stringp id) (parse-integer id :radix 16 :junk-allowed t)))))
+    (let ((a (number entity)) (b (number other))) (and a b (> a b)))))
+
 (defun %snapped-point (host point modes from)
-  "The point that the snaps MODES give near POINT, both in the world, or NIL when nothing is there."
-  (let ((aperture (%snap-aperture host)) (near (%snap-objects host point)) (points '()))
+  "The point that the snaps MODES give near POINT, both in the world, or NIL when nothing is there; and (MODE ENTITY OTHER),
+OTHER for a crossing."
+  (let ((aperture (%snap-aperture host)) (near (%snap-objects host point)) (points '()) (found '()))
     (dolist (mode modes)
       (if (eq mode :int)
           (loop for (one . others) on near
                 do (dolist (other others)
                      (dolist (at (ignore-errors (%snap-crossings host one other)))
-                       (when (<= (%vlen (%v- (%xy at) (%xy point))) aperture) (push at points)))))
+                       (when (<= (%vlen (%v- (%xy at) (%xy point))) aperture)
+                         (push at points)
+                         (push (list at mode one other) found)))))
           (dolist (entity near)
-            (setf points (append (ignore-errors (%snap-points host entity mode point from)) points)))))
-    (%nearest-of point points)))
+            (let ((there (ignore-errors (%snap-points host entity mode point from))))
+              (dolist (at there) (push (list at mode entity nil) found))
+              (setf points (append there points))))))
+    (let ((best (%nearest-of point points)))
+      ;; of several ends at the same place, the one of the newest object
+      (values best
+              (when best
+                (let ((what (rest (assoc best found :test #'eq))))
+                  (dolist (one found what)
+                    (destructuring-bind (at mode entity other) one
+                      (when (and (null other) (null (third what)) (eq mode (first what))
+                                 (< (%vlen (%v- at best)) 1d-9) (%newer-p entity (second what)))
+                        (setf what (rest one)))))))))))
 
 (defun %snap-crossings (host one other)
   "Where the curves ONE and OTHER meet; the corners of a polyline are such points too."
@@ -304,11 +328,14 @@ each of NEW the tokens from which it comes on, REFUSED a (PLACE . SNAP) for each
                (let ((modes (remove :non modes)))
                  (if (or (null modes) (equal modes '(:other)))
                      point
-                     (let ((at (%snapped-point host (%move-point (%frame-motion frame) point) modes
-                                               ;; the other point of a circle or an arc is no end of a line
-                                               (and last (not (member name '("CIRCLE" "ARC") :test #'string-equal))
-                                                    (%move-point (%frame-motion frame) last)))))
-                       (cond (at (%move-point (%frame-inverse frame) at))
+                     (multiple-value-bind (at what)
+                         (%snapped-point host (%move-point (%frame-motion frame) point) modes
+                                         ;; the other point of a circle or an arc is no end of a line
+                                         (and last (not (member name '("CIRCLE" "ARC") :test #'string-equal))
+                                              (%move-point (%frame-motion frame) last)))
+                       (cond (at (push (append (list (%3d at)) what (list (and last (%move-point (%frame-motion frame) last))))
+                                       *snapped-points*)
+                                 (%move-point (%frame-inverse frame) at))
                              ;; for the command to find
                              ((intersection modes '(:tan :per)) point))))))
              (read-point (tokens from)
@@ -363,13 +390,14 @@ each of NEW the tokens from which it comes on, REFUSED a (PLACE . SNAP) for each
 
 (defun %call-without-snap-words (host name tokens function)
   "Call FUNCTION with the TOKENS of the command NAME in which the snaps are points. What it leaves, in those that were given."
-  (multiple-value-bind (new places refused) (%without-snap-words host name tokens)
+  (let ((*snapped-points* '()))
+   (multiple-value-bind (new places refused) (%without-snap-words host name tokens)
     (let* ((left (length (funcall function new))) (count (length new))
            (rest (cond ((zerop left) '()) ((<= count left) tokens) (t (nth (- count left) places)))))
       (loop for (place . mode) in refused
             when (< (length rest) (length place))
               do (%command-notice host "~A: no such point near for the object snap ~(~A~)" name mode))
-      rest)))
+      rest))))
 
 ;;; --- OSNAP --------------------------------------------------------------------------------------------------------------
 

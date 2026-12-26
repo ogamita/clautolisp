@@ -511,8 +511,16 @@ ENTGET of BricsCAD leaves out: AutoCAD 2022 refuses every file without them."
 
 (defun %dxf-without-usual-groups (data)
   "DATA for a file: a dimension without its *DXF-USUAL-DIMENSION-GROUPS*, a TOLERANCE without the normal (0 0 1). What
-is in the other classes of an ARC_DIMENSION stays."
+is in the other classes of an ARC_DIMENSION stays, but for what is after its 17: the ENTGET of AutoCAD shows an 18, a 42
+and a 50 there, and AutoCAD 2022 refuses a file that has them."
   (let* ((type (cdr (assoc 0 data)))
+         (last (and (equalp type "ARC_DIMENSION")
+                    (rest (member 17 (member '(100 . "AcDbArcDimension") data :test #'equal)
+                                  :key (lambda (pair) (and (consp pair) (car pair)))))))
+         (data (if last
+                   (append (ldiff data last)
+                           (remove-if (lambda (pair) (and (consp pair) (member (car pair) '(18 42 50)))) last))
+                   data))
          (usual (cond ((equalp type "DIMENSION")
                        (if (intersection '((100 . "AcDbRadialDimension") (100 . "AcDbDiametricDimension")) data
                                          :test #'equal)

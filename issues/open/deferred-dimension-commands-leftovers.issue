@@ -21,7 +21,12 @@ has little room, and the text of DIMJOGGED, as BricsCAD does. V25 and V27 gave t
 - a text and its arrowheads fit when the text fits in the chord between the arrowheads;
 - the symbol of a length of arc is a half circle before the text when DIMARC made it, and an arc over the text when
   AddDimArc did. The entities have equal groups, so a dimension that is drawn again looks at its old block for it;
-- the text place (11) of a jogged dimension is on its line, and the text is over it.
+- the text place (11) of a jogged dimension is on its line, and the text is over it;
+- a DIMJOGGED placed inside the circle has its text at that place on every product (=probe-dimension-associations-5.lsp=).
+
+Since 2.6.193 the dimensions follow their objects:
+[[file:deferred-dimension-association-leftovers.issue][deferred-dimension-association-leftovers]]. The segments of a polyline
+that DIMLINEAR did not take in =-5= and =-6= were outside the view; BricsCAD takes them.
 
 Left, on every product:
 

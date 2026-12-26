@@ -1424,6 +1424,12 @@ back, and the file."
             (flet ((groups (drawing) (remove 5 (entity-handle-data (find-entity drawing handle)) :key #'car)))
               (is (equalp (groups drawing) (groups back))))))))))
 
+(test the-end-of-a-length-of-arc-stays-out-of-a-dxf-file
+  ;; AutoCAD 2022 refuses the 18, the 42 and the 50 that its ENTGET shows after the 17.
+  (let ((data '((0 . "ARC_DIMENSION") (100 . "AcDbDimension") (42 . 3.0d0) (50 . 0.0d0) (100 . "AcDbArcDimension")
+                (17 0.0d0 0.0d0 0.0d0) (18 0.0d0 0.0d0 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (1001 . "APP"))))
+    (is (equal '(0 100 42 50 100 17 1001) (mapcar #'car (clautolisp.drawing::dxf-entity-for-file data))))))
+
 (test usual-groups-stay-out-of-a-dxf-file
   ;; BricsCAD V26 does not open a drawing whose materials have all that its own ENTGET shows of them; libredwg writes
   ;; no DWG with a dimension or a tolerance that says the usual things.

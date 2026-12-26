@@ -28,4 +28,5 @@ BricsCAD V27 and V25, with the objects of the association as the products have t
   but the marks move only at the end of a command there, not after =vla-regen=. In AutoCAD they follow (=center-marks-file.scr=).
 
 ** Related commands that are not made
-DIMREASSOCIATE, DIMJOGLINE, -DIMINSPECT.
+DIMJOGLINE, -DIMINSPECT. DIMREASSOCIATE is made in 2.6.193
+([[file:deferred-dimension-association-leftovers.issue][deferred-dimension-association-leftovers]]).

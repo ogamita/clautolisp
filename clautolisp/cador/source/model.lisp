@@ -301,6 +301,8 @@ that is not part of a drawing."))
   ;; hatch-association.lisp: (HATCH . DATA) of those that an ERASE took the objects from, for OOPS
   (loosened-hatches '())
   (freed-leaders '())
+  ;; dimension-associations.lisp: the handles of the DIMASSOC whose objects a program changed
+  (changed-sources '())
   ;; command-layer-tools.lisp: the layers as they were before LAYISO, for LAYUNISO
   (layer-isolation nil)
   ;; what MLEADER asks for first, and how MLEADERCOLLECT puts the blocks
