@@ -121,35 +121,40 @@ STDERR)."
               (clautolisp.autolisp-runtime:autolisp-runtime-error (c)
                 (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))))))
 
-;;;; clautolisp-error-silent-under-autocad (revised 2026-10-15):
+;;;; clautolisp-error-silent-under-autocad (revised 2026-10-15; re-revised
+;;;; 2026-12-27, deferred-section7-adopted-divergence-silence):
 ;;;; ERROR is undocumented by both vendors, but BricsCAD has it (pjb, V26
 ;;;; macOS, 2026-10-15: the message of (error "How do you do") is "How do you
-;;;; do"), and AutoCAD 2022 has none. So the spec credits BricsCAD, and
-;;;; clautolisp adopts it as its own too: the notice fires only where the
-;;;; operator is missing -- AutoCAD, and strict, the portable subset.
+;;;; do"), and AutoCAD 2022 has none. So the spec credits BricsCAD. ERROR is a
+;;;; BricsCAD extension, FOREIGN to clautolisp (clautolisp owns only its CLAL-
+;;;; operators). Section 7: a foreign extension is silent only under its OWNER
+;;;; and --lax, so the [vendor-operator] notice fires everywhere ERROR is
+;;;; missing or foreign -- AutoCAD, strict, AND --clautolisp -- and is silent
+;;;; only under the BricsCAD dialects and --lax. clautolisp is NOT a privileged
+;;;; `adopted vendor'.
 
 (defparameter +error-call+
   "(if (vl-catch-all-error-p (vl-catch-all-apply 'error (list \"x\"))) 1 0)"
   "A trapped call of ERROR: the call happens, the error does not escape.")
 
-(test vendor-operator-error-is-bricscad-and-adopted-by-clautolisp
+(test vendor-operator-error-is-bricscad
   (is (eq :bricscad (clautolisp.autolisp-runtime:vendor-only-operator-owner "ERROR"))
-      "the spec credits BricsCAD")
-  (is (clautolisp.autolisp-runtime:clautolisp-adopted-operator-p "error")))
+      "the spec credits BricsCAD"))
 
-(test vendor-operator-error-warns-under-autocad
-  ;; ERROR is BricsCAD-only (adopted by clautolisp); AutoCAD lacks it, so it warns
-  ;; under --autocad. --strict is dropped from this WARN-text check: since the
-  ;; section-7 rework --strict defaults to :error and SIGNALS (no stderr line) --
-  ;; structurally identical to vendor-operator-error-mode-signals.
-  (dolist (dialect '(:autocad :autocad-2022))
+(test vendor-operator-error-warns-outside-bricscad
+  ;; ERROR is a BricsCAD-only extension; it is foreign to AutoCAD and to
+  ;; clautolisp, so it warns under --autocad AND --clautolisp. --strict is
+  ;; dropped from this WARN-text check: since the section-7 rework --strict
+  ;; defaults to :error and SIGNALS (no stderr line) -- structurally identical
+  ;; to vendor-operator-error-mode-signals.
+  (dolist (dialect '(:autocad :autocad-2022 :clautolisp))
     (multiple-value-bind (result stderr) (%vendor-run dialect +error-call+)
       (is (eql 1 result) "~A: ~S" dialect result)
       (is (eql 1 (%occurrences "ERROR is a BricsCAD-only operator" stderr))
           "~A: ~S" dialect stderr))))
 
-(test vendor-operator-error-is-silent-where-it-exists
-  (dolist (dialect '(:bricscad :bricscad-mac :bricscad-v25 :clautolisp :lax))
+(test vendor-operator-error-is-silent-only-under-bricscad-and-lax
+  (dolist (dialect '(:bricscad :bricscad-mac :bricscad-v25 :lax))
     (multiple-value-bind (result stderr) (%vendor-run dialect +error-call+)
       (is (eql 1 result) "~A: ~S" dialect result)
       (is (not (search "[vendor-operator]" stderr)) "~A: ~S" dialect stderr))))

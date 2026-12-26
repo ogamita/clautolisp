@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-section7-adopted-divergence-silence: adopted-vendor and clautolisp must WARN on resolved divergences and foreign extensions
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
-#+BRANCH: -
+#+BRANCH: qt6-gui
 #+DATE: 2026-12-26
 
 * Why
@@ -84,3 +84,37 @@ Every case-2 resolved divergence and every foreign (non-owned) extension warns
 under all dialects except =lax=; no site leaves =clautolisp= or the adopted
 vendor silent on a divergence; the spec =*** clautolisp= notes and the
 dialect-warnings annex match; suites green.
+
+* Resolved
+
+DONE in clautolisp 2.5.329 (branch qt6-gui), spec 0.14.83.
+
+Site 1 (foreign vendor operators): deleted =*clautolisp-adopted-operators*= and
+=clautolisp-adopted-operator-p= (autolisp-runtime api.lisp) and the
+=--clautolisp= branch of =%vendor-operator-silent-p=, which now silences a
+vendor-only operator only under its owner's product dialects and =--lax=. So
+=error= (BricsCAD-only, foreign to clautolisp) now emits =[vendor-operator]=
+under =--clautolisp= as well as =--autocad= / =--strict=, silent only under
+=--bricscad= / =--lax= -- identical to any other foreign operator (vle-nth0).
+Package exports and the one caller updated.
+
+Site 2 (resolved comparison divergences): =%resolved-comparison-policy=
+(builtins-core api.lisp) now returns WARN-P true for every dialect except
+=--lax= (was: silent under autocad / clautolisp / lax). =--autocad= and
+=--clautolisp= now emit =[comparison-divergence]= for =(>= 'a nil)=,
+=(> nil 1 "a")=, =(>= nil 1 "a")=; AutoCAD's answer stays the selected
+behaviour.
+
+Tests: =vendor-operator-error-*= family rewritten (error warns under
+=--clautolisp=, silent only under bricscad/lax; the adopted-operator-p test
+dropped); =comparison-operators-bricscad-divergences= flipped autocad/clautolisp
+warn-flags to t. The generic vendor-operator tests already asserted the correct
+post-section-7 behaviour for non-adopted operators and were unchanged. Docs: the
+ERROR and =>= / => =*** clautolisp= spec notes corrected (the sweep the ch.25
+annex anticipated), the ERROR paragraph in the clautolisp user manual, spec
+version 0.14.82 -> 0.14.83, RELEASE_NOTES. Suites green: full clautolisp
+aggregate (0 fail), alfe (2927 pass, 0 fail, ALFE_TEST_REQUIRE_CLAUTOLISP=1).
+
+Out-of-scope items (vl-exit nil-vs-empty-message, numeric integer-overflow
+value-dependent divergence) remain tracked in the parent's B.6 as noted above --
+each is a separate decision, not part of this localized policy correction.

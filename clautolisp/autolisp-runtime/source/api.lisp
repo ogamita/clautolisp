@@ -2073,14 +2073,6 @@ the spec does not describe)."
 ;;; present in BricsCAD (pjb, V26 macOS, 2026-10-15), absent from AutoCAD
 ;;; 2022; clautolisp signals with it and alfe's CAD runtime raises with it
 ;;; (issues/closed/clautolisp-error-silent-under-autocad.issue).
-(defparameter *clautolisp-adopted-operators* '("ERROR")
-  "Vendor-only operators that clautolisp also provides as its own extension:
-silent under --clautolisp as well as under the owner's dialects.")
-
-(defun clautolisp-adopted-operator-p (name)
-  "True when NAME is in *CLAUTOLISP-ADOPTED-OPERATORS*."
-  (and (member name *clautolisp-adopted-operators* :test #'string-equal) t))
-
 (defun autolisp-usubr-lexical-body (object)
   (clautolisp.autolisp-runtime.internal::autolisp-usubr-lexical-body object))
 
@@ -4142,20 +4134,18 @@ dialect notices do. Warnings go to *ERROR-OUTPUT*; the operation proceeds."
 ;;; *AUTOLISP-PORTABILITY-WARNING-MODE*, applied by %EMIT-PORTABILITY-DIAGNOSTIC
 ;;; (section-7 slice 3b; the old *AUTOLISP-WARN-OUT-OF-DIALECT* is retired).
 
-(defun %vendor-operator-silent-p (owner dialect &optional name)
+(defun %vendor-operator-silent-p (owner dialect)
   "True when a call to an operator OWNER alone provides is silent under
 DIALECT: under --lax, and under any dialect of the owner's PRODUCT (matched on
-the product, so bricscad-mac and bricscad-v25 are BricsCAD too), and under
---clautolisp when NAME is an operator clautolisp adopts
-(*CLAUTOLISP-ADOPTED-OPERATORS*). Strict and clautolisp otherwise warn: strict
-is the portable subset, clautolisp is strict plus clautolisp's own extensions,
-not the vendors' (spec ch.25 case 1)."
+the product, so bricscad-mac and bricscad-v25 are BricsCAD too). EVERY other
+dialect warns -- strict (the portable subset), the non-owning vendor, AND
+--clautolisp: clautolisp owns only its CLAL- operators, so a vendor-only
+operator is FOREIGN to it. Section 7 (spec ch.25 case 1): a foreign extension
+is silent only under its owner and --lax; clautolisp is a dialect on the same
+footing, not a privileged `adopted vendor'."
   (or (null dialect)
       (eq :lax (clautolisp.autolisp-reader:autolisp-dialect-name dialect))
-      (eq owner (clautolisp.autolisp-reader:autolisp-dialect-product dialect))
-      (and name
-           (clautolisp-adopted-operator-p name)
-           (eq :clautolisp (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))))
+      (eq owner (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
 
 
 (defun emit-vendor-operator-warning (subr owner)
@@ -4165,7 +4155,7 @@ owner's. Once per operator per session on *ERROR-OUTPUT*; the call proceeds.
 Under PORTABILITY-WARNING-MODE :error it signals :non-portable-construct
 instead, at every call; :disable is silent."
   (let ((dialect (ignore-errors (current-evaluation-dialect))))
-    (unless (%vendor-operator-silent-p owner dialect (autolisp-subr-name subr))
+    (unless (%vendor-operator-silent-p owner dialect)
       (let ((name (autolisp-subr-name subr)))
         (%emit-portability-diagnostic
          (%portability-diagnostic

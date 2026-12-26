@@ -5013,17 +5013,21 @@ not both numbers or both strings)."
        (not (typep left 'autolisp-string))))
 
 (defun %resolved-comparison-policy (dialect)
-  "Classify DIALECT for the comparison-operator divergence. Returns
-(values ACTION WARN-P): ACTION is :normative (AutoCAD's answer) or
-:deviant (BricsCAD's error); WARN-P is true iff a portability warning is
-due. bricscad -> deviant + warn; strict -> normative + warn; autocad /
-clautolisp / lax / unknown -> normative, silent."
+  "Classify DIALECT for the comparison-operator divergence (a case-2 resolved
+divergence: AutoCAD's answer is the adopted default). Returns (values ACTION
+WARN-P): ACTION is :normative (AutoCAD's answer) or :deviant (BricsCAD's
+error); WARN-P is true iff a portability warning is due. Section 7: a resolved
+divergence warns under EVERY dialect except --lax -- including --autocad (whose
+own variant is the adopted default) and --clautolisp (a dialect on the same
+footing, not a privileged `adopted vendor'). bricscad -> deviant + warn; lax ->
+normative, silent; everything else (strict, autocad, clautolisp, unknown) ->
+normative + warn."
   (let ((name (and dialect (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
         (product (and dialect (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
     (cond
       ((eq product :bricscad) (values :deviant t))
-      ((eq name :strict)      (values :normative t))
-      (t                      (values :normative nil)))))
+      ((eq name :lax)         (values :normative nil))
+      (t                      (values :normative t)))))
 
 (defun emit-comparison-divergence-warning (operator-name dialect action)
   "Advisory to *ERROR-OUTPUT*: this comparison answers differently on

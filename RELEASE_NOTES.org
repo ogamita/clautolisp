@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *clautolisp and autocad now warn on resolved divergences and foreign operators* (2.5.329).
+  Section 7 makes clautolisp a dialect on the same footing as the vendor dialects, not a
+  privileged "adopted vendor": it is silent only on behaviour common to all dialects and on
+  its own =CLAL-= operators. So the BricsCAD-only =error= operator now emits
+  =[vendor-operator]= under =--clautolisp= too (silent only under =--bricscad= and =--lax=),
+  and the three resolved comparison divergences (=(>= 'a nil)=, =(> nil 1 "a")=,
+  =(>= nil 1 "a")=) now emit =[comparison-divergence]= under =--autocad= and =--clautolisp=
+  as well -- every dialect except =--lax= warns, AutoCAD's answer still the selected
+  behaviour. Closes deferred-section7-adopted-divergence-silence.
 - *Portability warnings now deduplicate once per launch, not once per process* (2.5.328).
   Every portability diagnostic -- the =[errno-setvar]=, =[error-message-lost]=,
   =[printer-nil-file]=, =[encoding-replacement]=, =[clautolisp-sysvar]=, =[path-dotdot]=,

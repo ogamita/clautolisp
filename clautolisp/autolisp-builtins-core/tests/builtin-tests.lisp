@@ -8988,9 +8988,12 @@ objects. The same list object twice for list-same, so identity can hold."
                                 :builtin)))))))
 
 (test comparison-operators-bricscad-divergences
-  ;; The three rows where BricsCAD differs from AutoCAD. --dialect
-  ;; bricscad reproduces BricsCAD (an error) and warns; strict performs
-  ;; AutoCAD's answer and warns; clautolisp / autocad / lax are silent.
+  ;; The three rows where BricsCAD differs from AutoCAD. This is a case-2
+  ;; resolved divergence (AutoCAD's answer is the adopted default), so since
+  ;; the section-7 rework (deferred-section7-adopted-divergence-silence) it
+  ;; warns under EVERY dialect except --lax. --dialect bricscad reproduces
+  ;; BricsCAD (an error) and warns; strict / autocad / clautolisp all perform
+  ;; AutoCAD's answer and warn; only --lax is silent.
   (reset-autolisp-symbol-table)
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (install-core-builtins)
@@ -9028,8 +9031,8 @@ objects. The same list object twice for list-same, so identity can hold."
                        (get-output-stream-string warn)))))
         (is (equal '((:error t) (:error t) (:error t)) bricscad))
         (is (equal '((:t t) (:nil t) (:nil t)) strict))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) autocad))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) clautolisp))
+        (is (equal '((:t t) (:nil t) (:nil t)) autocad))
+        (is (equal '((:t t) (:nil t) (:nil t)) clautolisp))
         (is (equal '((:t nil) (:nil nil) (:nil nil)) lax))
         (is (string= "" plain))))
     (clautolisp.autolisp-runtime:set-runtime-session-dialect

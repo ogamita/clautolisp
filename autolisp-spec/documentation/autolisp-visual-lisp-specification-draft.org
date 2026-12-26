@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.82
+#+VERSION: 0.14.83
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.82*.
+The current document version is *0.14.83*.
 
 Any modification of this document must increment its version number.
 
@@ -3333,7 +3333,7 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules and the 
 *** clautolisp
 clautolisp implementation deviation — not part of the normative specification above. Divergence case 2 (resolved: AutoCAD adopted). The vendors differ on:
 - ~(> nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+Under ~--lax~ clautolisp gives AutoCAD's answer silently. Under every other dialect it emits a ~[comparison-divergence]~ portability warning — section 7: a resolved divergence warns under all dialects except ~--lax~, including ~--autocad~ (whose own variant is the adopted default) and ~--clautolisp~ (a dialect on the same footing, not a privileged "adopted vendor"). Under ~--dialect bricscad~ it signals the type error, as BricsCAD does; under ~--strict~, ~--autocad~ and ~--clautolisp~ it gives AutoCAD's answer. All but ~--lax~ warn. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 
@@ -3385,7 +3385,7 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules and the 
 clautolisp implementation deviation — not part of the normative specification above. Divergence case 2 (resolved: AutoCAD adopted). The vendors differ on:
 - ~(>= 'a nil)~: AutoCAD ~T~ (normative), BricsCAD type error.
 - ~(>= nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+Under ~--lax~ clautolisp gives AutoCAD's answer silently. Under every other dialect it emits a ~[comparison-divergence]~ portability warning — section 7: a resolved divergence warns under all dialects except ~--lax~, including ~--autocad~ (whose own variant is the adopted default) and ~--clautolisp~ (a dialect on the same footing, not a privileged "adopted vendor"). Under ~--dialect bricscad~ it signals the type error, as BricsCAD does; under ~--strict~, ~--autocad~ and ~--clautolisp~ it gives AutoCAD's answer. All but ~--lax~ warn. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 
@@ -9919,12 +9919,16 @@ clautolisp provides ~error~ as a builtin under every dialect. The message of
 the error it signals is the text of ~message~, except under ~--dialect
 bricscad~, which signals "error" as BricsCAD does and says so once per run
 (~[error-message-lost]~, ~issues/closed/error-processing-per-dialect.issue~).
-It is a BricsCAD operator (chapter 25, case 1, extension) that clautolisp also
-adopts as its own extension: a call emits the once-per-session
-~[vendor-operator]~ notice (~ERROR is a BricsCAD-only operator~) under
-~--autocad~ and ~--strict~, and is silent under ~--bricscad~, ~--clautolisp~
-and ~--lax~; the call proceeds in every dialect
-(~issues/closed/clautolisp-error-silent-under-autocad.issue~).
+It is a BricsCAD operator (chapter 25, case 1, extension), FOREIGN to
+clautolisp -- clautolisp owns only its ~CLAL-~ operators, so a BricsCAD-only
+operator it also provides is still foreign to it. Section 7: a foreign
+extension is silent only under its OWNER and ~--lax~, so the call emits the
+once-per-launch ~[vendor-operator]~ notice (~ERROR is a BricsCAD-only
+operator~) under ~--autocad~, ~--strict~ AND ~--clautolisp~, and is silent only
+under ~--bricscad~ and ~--lax~; the call proceeds in every dialect. clautolisp
+is a dialect on the same footing as the vendor dialects, not a privileged
+"adopted vendor" (~issues/closed/clautolisp-error-silent-under-autocad.issue~,
+~issues/closed/deferred-section7-adopted-divergence-silence.issue~).
 
 #+LATEX: \newpage
 

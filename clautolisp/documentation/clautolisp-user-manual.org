@@ -948,11 +948,14 @@ interpreted or compiled:
 - A dialect whose portability-warning mode is =error= makes it an error.
 
 =error= is a BricsCAD operator (undocumented, present in V26) that
-clautolisp provides as its own too, and AutoCAD has none. It reads
-=ERROR is a BricsCAD-only operator=, warns under =strict= and the AutoCAD
-dialects, and is silent under =bricscad=, =clautolisp= and =lax=. Code
-that must also run on AutoCAD raises an error with an operation that
-fails on every host instead.
+clautolisp provides too, and AutoCAD has none. It is a BricsCAD extension,
+foreign to clautolisp -- clautolisp owns only its =CLAL-= operators -- so it
+follows the same rule as any other foreign vendor operator above: the
+=ERROR is a BricsCAD-only operator= notice warns under =strict=, the AutoCAD
+dialects AND =clautolisp=, and is silent only under =bricscad= and =lax=.
+clautolisp is a dialect on the same footing as the vendor dialects, not a
+privileged "adopted vendor". Code that must also run on AutoCAD raises an
+error with an operation that fails on every host instead.
 
 Unknown dialect names produce a diagnostic on standard error and exit
 code 1.
