@@ -105,13 +105,43 @@ following physical lines."
              (ignore-errors (parse-integer s :junk-allowed nil))
            (and value end t)))))
 
+(defun dxf-parse-real (raw)
+  "The double that RAW, the text of a number of a file, says; 0 for what is no number: AutoCAD 2022 writes NAN in files
+of release 12. Not the reader of Lisp, which would run a program found in the file (#.)."
+  (let ((at 0) (end (length raw)) (digits 0) (scale 0) (minusp nil) (anyp nil))
+    (declare (type fixnum at end scale))
+    (labels ((next () (and (< at end) (char raw at)))
+             (sign () (case (next) (#\- (incf at) t) (#\+ (incf at) nil)))
+             (digit () (let ((char (next))) (and char (digit-char-p char)))))
+      (loop while (member (next) '(#\Space #\Tab)) do (incf at))
+      (setf minusp (sign))
+      (loop for digit = (digit) while digit do (setf digits (+ (* 10 digits) digit) anyp t) (incf at))
+      (when (eql #\. (next))
+        (incf at)
+        (loop for digit = (digit) while digit do (setf digits (+ (* 10 digits) digit) anyp t) (incf at) (decf scale)))
+      (when (and anyp (member (next) '(#\e #\E #\d #\D)))
+        (incf at)
+        (let ((negative (sign)) (exponent 0))
+          (loop for digit = (digit) while digit do (setf exponent (min 9999 (+ (* 10 exponent) digit))) (incf at))
+          (setf scale (+ scale (if negative (- exponent) exponent)))))
+      (let ((value (if (zerop digits)
+                       0d0
+                       ;; the place of the first digit tells what no double can be
+                       (let ((size (+ scale (floor (integer-length digits) 3.3219281))))
+                         (flet ((scaled () (coerce (* digits (expt 10 scale)) 'double-float)))
+                           (cond ((< size -330) 0d0)
+                                 ((< size -300) (or (ignore-errors (scaled)) 0d0))
+                                 ((< 340 size) most-positive-double-float)
+                                 ((< 300 size) (or (ignore-errors (scaled)) most-positive-double-float))
+                                 (t (scaled))))))))
+        (if minusp (- value) value)))))
+
 (defun dxf-parse-value (code raw)
   "Convert the RAW string value of group CODE to its typed CL value."
   (ecase (dxf-code-type code)
     (:string (dxf-text-from-file (if *dxf-unicode-escapes* (%dxf-unescape-string raw) raw)))
     (:integer (values (parse-integer raw :junk-allowed t)))
-    (:double (let ((*read-default-float-format* 'double-float))
-               (coerce (read-from-string raw) 'double-float)))))
+    (:double (dxf-parse-real raw))))
 
 (defun dxf-read-typed-pairs (stream)
   "Read STREAM fully into a list of (CODE . TYPED-VALUE) pairs, stopping
@@ -727,6 +757,7 @@ variable's value group(s)."
                      (intern (string-upcase value) "KEYWORD")))
               ((%load-drawing-property drawing name value))
               (t
+               (when (string-equal name "DWGCODEPAGE") (setf (drawing-codepage drawing) value))
                (ensure-drawing-variable
                 drawing name
                 :kind (case (if (stringp value) :string (dxf-code-type code))
@@ -1027,6 +1058,8 @@ coordinates --, as AutoCAD 2022 and BricsCAD V26 write them.")
 DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wrong."
   (let ((code (gethash (string-upcase name) *dxf-header-codes*)))
     (cond ((null code) nil)
+          ;; a visual style is there by its handle, not by its name
+          ((and (member code '(345 346 347)) (not (and (stringp value) (ignore-errors (parse-integer value :radix 16))))) nil)
           ((consp code)
            (let ((point (and (consp value) (every #'realp value) (<= 2 (length value) 3)
                              (append value (list 0d0)))))
@@ -1067,6 +1100,9 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
      (dxf-emit 1 version)
      (dxf-emit 9 "$HANDSEED")
      (dxf-emit 5 (format nil "~X" (drawing-handle-seed drawing)))
+     (when (and (plusp (length (drawing-codepage drawing))) (not (drawing-variable-cell drawing "DWGCODEPAGE")))
+       (dxf-emit 9 "$DWGCODEPAGE")
+       (dxf-emit 3 (if *dxf-unicode-escapes* "ANSI_1252" (drawing-codepage drawing))))
      (when (string<= "AC1027" version) (%write-drawing-properties drawing))
      ;; In the header ACADVER is the version of the format, as a sysvar that of
      ;; the program, and the last one written wins: neither it nor HANDSEED is
@@ -1079,10 +1115,13 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
                ;; session's "UTF-8": say so with the codepage the CADs write
                ;; (ANSI_1252, which ISO-8859-1 matches but for #x80-#x9F).
                (pair (dxf-header-pair name
-                                      (if (and (string-equal name "DWGCODEPAGE")
-                                               (or *dxf-unicode-escapes* (equal value "")))
-                                          "ANSI_1252"
-                                          value))))
+                                      (cond ((not (string-equal name "DWGCODEPAGE")) value)
+                                            ;; the page of the file it was read from
+                                            ((and (not *dxf-unicode-escapes*)
+                                                  (plusp (length (drawing-codepage drawing)))
+                                                  (drawing-codepage drawing)))
+                                            ((or *dxf-unicode-escapes* (equal value "")) "ANSI_1252")
+                                            (t value)))))
           ;; a number of 32 bits only in the files of 2018
           (when (and pair (string-equal name "ACADMAINTVER") (string< version "AC1032"))
             (setf pair (and (typep (cdr pair) '(signed-byte 16)) (cons 70 (cdr pair)))))
@@ -1828,7 +1867,8 @@ owner, group 330, where the file names none, as those of release 12 do."
   "Make the layers that entities of DRAWING are on and that its table lacks: white, Continuous. Every drawing has 0 anyway."
   (do-entities (entity drawing)
     (let ((name (cdr (assoc 8 (entity-handle-data entity)))))
-      (when (and (stringp name) (not (member name '("" "0") :test #'string=))
+      (when (and (graphical-entity-p entity)
+                 (stringp name) (not (member name '("" "0") :test #'string=))
                  (not (find-table-record drawing :layer name)))
         (add-table-record drawing
                           (make-symbol-table-record

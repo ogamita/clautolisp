@@ -56,7 +56,7 @@ is not exactly one numeric token."
   (let ((trimmed (%trim s)))
     (when (plusp (length trimmed))
       (let ((value (ignore-errors
-                    (let ((*read-default-float-format* 'double-float))
+                    (let ((*read-eval* nil) (*read-default-float-format* 'double-float))
                       (with-input-from-string (in trimmed)
                         (let ((x (read in nil nil)))
                           (and (null (read in nil nil)) x)))))))

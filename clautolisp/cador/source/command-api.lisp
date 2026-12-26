@@ -434,7 +434,7 @@ otherwise the first of them is refused, and it stays open."
   (%note-input-end token)
   (when (%numeric-token-p token)
     (let ((value (ignore-errors
-                   (let ((*read-default-float-format* 'double-float))
+                   (let ((*read-eval* nil) (*read-default-float-format* 'double-float))
                      (with-input-from-string (stream token)
                        (read stream))))))
       (and (realp value) (coerce value 'double-float)))))

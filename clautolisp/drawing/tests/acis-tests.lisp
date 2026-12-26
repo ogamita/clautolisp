@@ -192,3 +192,48 @@ file has them as they are (2026-12-26)."
                    (is (equal (list text) texts))))))
     ;; what is not in UTF-8 has one byte for each character
     (is (equal (map 'string #'code-char '(97 #xE9 98)) (clautolisp.drawing::%dxf-text-of-bytes '(97 #xE9 98))))))
+
+(test a-number-of-a-file-is-not-read-as-a-program
+  "The Lisp reader read the numbers of a DXF file: #.( ... ) in the place of one was run."
+  (flet ((value (text) (clautolisp.drawing::dxf-parse-real text)))
+    (loop for (text expected) in '(("1.5" 1.5d0) ("  -12" -12d0) ("+.25" 0.25d0) ("1e3" 1000d0) ("2.5E-2" 0.025d0) ("7." 7d0)
+                                   ("0.1" 0.1d0) ("3.141592653589793" 3.141592653589793d0) ("1.0000000000000002" 1.0000000000000002d0)
+                                   ("NAN" 0d0) ("-nan(ind)" 0d0) ("" 0d0) ("e5" 0d0) ("1e-9999" 0d0) ("0e9999" 0d0)
+                                   ("1e99999" #.most-positive-double-float) ("-1e400" #.most-negative-double-float))
+          do (is (= expected (value text)) "~S is ~S" text (value text)))
+    (is (= 0d0 (value "#.(setf (get 'dxf-parse-real 'run) t)")))
+    (uiop:with-temporary-file (:stream stream :pathname file :type "dxf" :direction :output)
+      (format stream "~{~A~%~}"
+              '("0" "SECTION" "2" "ENTITIES" "0" "CIRCLE" "8" "0" "10"
+                "#.(cl:setf (cl:get 'cl-user::dxf-number 'cl-user::run) cl:t)" "20" "NAN" "30" "0.0" "40" "2.0" "0" "ENDSEC" "0" "EOF"))
+      :close-stream
+      (let ((radii '()))
+        (map-entities (lambda (entity) (push (cdr (assoc 40 (entity-handle-data entity))) radii)) (read-drawing file))
+        (is (equal '(2d0) radii))))
+    (is (null (get 'cl-user::dxf-number 'cl-user::run)))))
+
+(test what-the-header-of-a-file-says-of-its-text-is-kept
+  "The code page it names, and no name of a visual style where a handle belongs."
+  (let ((drawing (make-drawing :version :ac1032)))
+    (setf (clautolisp.drawing:drawing-codepage drawing) "ANSI_1251")
+    (ensure-drawing-variable drawing "INTERFEREOBJVS" :kind :string :value "Realistic")
+    (is (null (clautolisp.drawing::dxf-header-pair "INTERFEREOBJVS" "Realistic")))
+    (is (consp (clautolisp.drawing::dxf-header-pair "INTERFEREOBJVS" "9C")))
+    (uiop:with-temporary-file (:pathname file :type "dxf")
+      (write-drawing drawing file :format :dxf-ascii)
+      (is (equal "ANSI_1251" (clautolisp.drawing:drawing-codepage (read-drawing file)))))))
+
+(test only-what-is-drawn-makes-a-layer
+  "A group 8 of an object is no layer; the table got one of its name."
+  (uiop:with-temporary-file (:stream stream :pathname file :type "dxf" :direction :output)
+    (format stream "~{~A~%~}"
+            '("0" "SECTION" "2" "ENTITIES" "0" "CIRCLE" "5" "AA" "8" "Drawn" "10" "0.0" "20" "0.0" "30" "0.0" "40" "2.0"
+              "0" "ENDSEC" "0" "SECTION" "2" "OBJECTS" "0" "BMDBOBJECT" "5" "AB" "100" "BmDbObject" "5" "77" "8" "Autodesk"
+              "5" "78" "0" "ENDSEC" "0" "EOF"))
+    :close-stream
+    (let ((read (read-drawing file)))
+      (is (not (null (find-table-record read :layer "Drawn"))))
+      (is (null (find-table-record read :layer "Autodesk")))
+      ;; nor are the groups 5 of its data its handle
+      (is (equal '("AB" "77" "78")
+                 (loop for (code . value) in (entity-handle-data (find-entity read "AB")) when (eql code 5) collect value))))))
