@@ -1020,11 +1020,40 @@ group codes."
               do (dxf-emit sub (coerce component 'double-float)))
         (dxf-emit code value))))
 
+(defvar *dxf-defaults-written* nil
+  "True for a file that libredwg reads: it takes 0 for most of the groups that a DXF file may leave out, where a CAD takes the
+default, so that these are written.")
+
+(defparameter *dxf-defaults*
+  '(("DIMSTYLE" "AC1012"
+     (40 . 1d0) (41 . 0.18d0) (42 . 0.0625d0) (43 . 0.38d0) (44 . 0.18d0) (140 . 0.18d0) (141 . 0.09d0) (143 . 25.4d0) (144 . 1d0)
+     (146 . 1d0) (147 . 0.09d0) (73 . 1) (74 . 1) (171 . 2) (271 . 4) (272 . 4) (273 . 2) (274 . 2) (283 . 1))
+    ("DIMSTYLE" "AC1015" (277 . 2) (278 . 46) (289 . 3) (371 . -2) (372 . -2))
+    ("DIMSTYLE" "AC1021" (49 . 1d0) (50 . 45d0))
+    ("VPORT" "AC1015" (110 0d0 0d0 0d0) (111 1d0 0d0 0d0) (112 0d0 1d0 0d0))
+    ("VIEWPORT" "AC1015" (110 0d0 0d0 0d0) (111 1d0 0d0 0d0) (112 0d0 1d0 0d0))
+    ("MTEXT" "AC1012" (71 . 1) (72 . 1)))
+  "The groups with a default that is not 0 and what they are then: the kind, the first format that has them, and they.")
+
+(defun %with-dxf-defaults (pairs)
+  "PAIRS with the groups of *DXF-DEFAULTS* that they lack, behind the last subclass marker before any embedded object."
+  (let* ((kind (cdr (find-if (lambda (pair) (and (consp pair) (eql 0 (car pair)))) pairs)))
+         (version (%dxf-acadver-string *dxf-output-version*))
+         (own (subseq pairs 0 (position-if (lambda (pair) (and (consp pair) (eql 101 (car pair)))) pairs)))
+         (more (loop for (name since . groups) in *dxf-defaults*
+                     when (and (equal name kind) (string<= since version))
+                       append (remove-if (lambda (group) (find-if (lambda (pair) (and (consp pair) (eql (car group) (car pair)))) own))
+                                         groups)))
+         (at (and more (position-if (lambda (pair) (and (consp pair) (eql 100 (car pair)))) own :from-end t))))
+    (cond ((null more) pairs)
+          (at (append (subseq pairs 0 (1+ at)) more (subseq pairs (1+ at))))
+          (t (append pairs more)))))
+
 (defun dxf-write-object (pairs)
   "Emit one object's PAIRS; its (-3 ...) XData cell, wherever the pairs
 come from (entity, table record, block header, object), is written as
 the file's flat 1001 run (DXF-EXPAND-XDATA)."
-  (dolist (pair (dxf-expand-xdata pairs))
+  (dolist (pair (dxf-expand-xdata (if *dxf-defaults-written* (%with-dxf-defaults pairs) pairs)))
     (when (consp pair) (dxf-write-data-pair pair))))
 
 (defun dxf-write-section (name body-thunk)
@@ -1178,7 +1207,14 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
           (when pair
             (dxf-emit 9 (format nil "$~A" (string-upcase name)))
             (dxf-write-data-pair pair))))
-      drawing))))
+      drawing)
+     (when (and *dxf-defaults-written* (string<= "AC1015" version))
+       ;; the axes of the UCS, of which 0 is no value
+       (loop for (name . pair) in '(("UCSXDIR" 10 1d0 0d0 0d0) ("UCSYDIR" 10 0d0 1d0 0d0)
+                                    ("PUCSXDIR" 10 1d0 0d0 0d0) ("PUCSYDIR" 10 0d0 1d0 0d0))
+             unless (drawing-variable-cell drawing name)
+               do (dxf-emit 9 (concatenate 'string "$" name))
+                  (dxf-write-data-pair pair))))))
 
 (defun dxf-table-handles (drawing)
   "Kind -> the handle of its TABLE, an object clautolisp does not keep: that of a new

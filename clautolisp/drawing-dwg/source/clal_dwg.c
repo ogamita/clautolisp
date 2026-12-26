@@ -26,6 +26,128 @@
  * src/out_dxf.h; declare it here to avoid pulling that header in. */
 extern int dwg_write_dxf (Bit_Chain *dat, Dwg_Data *dwg);
 
+/* The end of the name of an anonymous block of letters, as "*D" of "*D1", or
+ * of "*Paper_Space" of "*Paper_Space0", where only a number follows; 0 for
+ * another name. STEP is 2 for a name in UTF-16, else 1. */
+static size_t
+numbered_name (const unsigned char *name, size_t step)
+{
+  size_t i, end;
+
+  for (i = 0; name[i * step]; i++)
+    ;
+  end = i;
+  while (end > 0 && name[(end - 1) * step] >= '0' && name[(end - 1) * step] <= '9')
+    end--;
+  if (end == i || end < 2)
+    return 0;
+  if (end == 2)
+    return end;
+  if (end == 12)
+    {
+      const char *paper = "*PAPER_SPACE";
+      for (i = 0; i < end; i++)
+        if ((name[i * step] & ~0x20) != (paper[i] & ~0x20))
+          return 0;
+      return end;
+    }
+  return 0;
+}
+
+/* What the DXF reader of LibreDWG 0.15 leaves for AutoCAD to complain of:
+ * the four factors of the units in the header, which are always the same,
+ * the number in the name of an anonymous block, which a DWG has in the BLOCK
+ * only and not in the BLOCK_HEADER, and the way a SPLINE is made, without
+ * which AutoCAD misreads it from the format of 2013 on and refuses the
+ * whole file: by its fit points (splineflags 9) or by its control points
+ * (knotparam 15). Likewise a solid, region or body says that nothing follows
+ * its data, as those of dwg_add_BOX do, and a HATCH names its boundary by an
+ * absolute handle. */
+static void
+complete_dwg (Dwg_Data *dwg)
+{
+  BITCODE_BL i;
+
+  if (dwg->header_vars.unit1_ratio == 0.0)
+    {
+      dwg->header_vars.unit1_ratio = 412148564080.0;
+      dwg->header_vars.unit2_ratio = 1.0;
+      dwg->header_vars.unit3_ratio = 1.0;
+      dwg->header_vars.unit4_ratio = 1.0;
+    }
+  for (i = 0; i < dwg->num_objects; i++)
+    {
+      Dwg_Object *obj = &dwg->object[i];
+      Dwg_Object_BLOCK_HEADER *header;
+      unsigned char *name;
+      size_t step, end;
+
+      if (obj->fixedtype == DWG_TYPE_SPLINE && obj->tio.entity)
+        {
+          Dwg_Entity_SPLINE *spline = obj->tio.entity->tio.SPLINE;
+          if (spline && !spline->splineflags && !spline->knotparam)
+            {
+              if (spline->scenario == 2)
+                spline->splineflags = 9;
+              else
+                spline->knotparam = 15;
+            }
+          continue;
+        }
+      if ((obj->fixedtype == DWG_TYPE__3DSOLID
+           || obj->fixedtype == DWG_TYPE_REGION
+           || obj->fixedtype == DWG_TYPE_BODY)
+          && obj->tio.entity)
+        {
+          /* the three have the same fields */
+          Dwg_Entity_3DSOLID *solid = obj->tio.entity->tio._3DSOLID;
+          if (solid && !solid->acis_empty && !solid->wireframe_data_present)
+            {
+              solid->wireframe_data_present = 1;
+              solid->point_present = 1;
+              solid->isolines = 4;
+              solid->acis_empty_bit = 1;
+            }
+          continue;
+        }
+      if (obj->fixedtype == DWG_TYPE_HATCH && obj->tio.entity)
+        {
+          Dwg_Entity_HATCH *hatch = obj->tio.entity->tio.HATCH;
+          BITCODE_BL p, h;
+          for (p = 0; hatch && hatch->paths && p < hatch->num_paths; p++)
+            for (h = 0; hatch->paths[p].boundary_handles
+                        && h < hatch->paths[p].num_boundary_handles;
+                 h++)
+              {
+                BITCODE_H ref = hatch->paths[p].boundary_handles[h];
+                if (ref && ref->handleref.code > 6 && ref->absolute_ref)
+                  {
+                    unsigned long long v = (unsigned long long)ref->absolute_ref;
+                    ref->handleref.code = 4;
+                    ref->handleref.value = ref->absolute_ref;
+                    for (ref->handleref.size = 0; v; v >>= 8)
+                      ref->handleref.size++;
+                  }
+              }
+          continue;
+        }
+      if (obj->fixedtype != DWG_TYPE_BLOCK_HEADER || !obj->tio.object)
+        continue;
+      header = obj->tio.object->tio.BLOCK_HEADER;
+      name = header ? (unsigned char *)header->name : NULL;
+      if (!name || name[0] != '*')
+        continue;
+      step = name[1] == 0 ? 2 : 1;
+      end = numbered_name (name, step);
+      if (!end)
+        continue;
+      name[end * step] = 0;
+      name[end * step + step - 1] = 0;
+      if (end == 2)
+        header->anonymous = 1;
+    }
+}
+
 int
 clal_dwg_to_dxf (const char *dwg_path, const char *dxf_path)
 {
@@ -75,6 +197,7 @@ clal_dxf_to_dwg (const char *dxf_path, const char *dwg_path)
       return error;
     }
 
+  complete_dwg (&dwg);
   error = dwg_write_file (dwg_path, &dwg);
 
   dwg_free (&dwg);

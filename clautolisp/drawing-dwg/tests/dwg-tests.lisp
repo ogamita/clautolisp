@@ -281,6 +281,48 @@ needs one, to write the DWG."
 skeleton loses")))
       (ignore-errors (delete-file out)))))
 
+(test dwg-has-what-a-dxf-file-leaves-out
+  ;; libredwg takes 0 for the groups that a DXF file may leave out (2.6.213): a dimension style of the name alone had texts and
+  ;; arrows of size 0, and AutoCAD found errors, or refused the file for a spline
+  (let ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+        (style (clautolisp.drawing:make-symbol-table-record
+                :kind :dimstyle :name "BARE"
+                :data (list (cons 0 "DIMSTYLE") (cons 100 "AcDbSymbolTableRecord") (cons 100 "AcDbDimStyleTableRecord")
+                            (cons 2 "BARE") (cons 70 0) (cons 42 0.5d0)))))
+    (clautolisp.drawing:add-table-record d style)
+    (clautolisp.drawing:add-table-record
+     d (clautolisp.drawing:make-symbol-table-record
+        :kind :block-record :name "*D1"
+        :data (list (cons 0 "BLOCK_RECORD") (cons 100 "AcDbSymbolTableRecord") (cons 100 "AcDbBlockTableRecord") (cons 2 "*D1"))))
+    (clautolisp.drawing:add-block
+     d "*D1" (list (cons 0 "BLOCK") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbBlockBegin") (cons 2 "*D1") (cons 70 1)
+                   (list 10 0d0 0d0 0d0) (cons 3 "*D1") (cons 1 "")))
+    (clautolisp.drawing:add-entity
+     d (list (cons 0 "SPLINE") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbSpline") (cons 70 1064) (cons 71 3)
+             (cons 72 0) (cons 73 0) (cons 74 3) (cons 44 0d0)
+             (list 11 0d0 0d0 0d0) (list 11 5d0 5d0 0d0) (list 11 10d0 0d0 0d0)))
+    (flet ((value (code data) (cdr (find-if (lambda (pair) (and (consp pair) (eql code (car pair)))) data))))
+      (dolist (version '(:ac1021 :ac1032))
+        (uiop:with-temporary-file (:pathname out :type "dwg")
+          (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+          (let* ((back (clautolisp.drawing:read-drawing out))
+                 (record (clautolisp.drawing:find-table-record back :dimstyle "BARE"))
+                 (data (and record (clautolisp.drawing:symbol-table-record-data record))))
+            (is (not (null record)))
+            (is (eql 0.5d0 (value 42 data)) "~A: its own value stays" version)
+            ;; left out again where it is the default
+            (is (member (value 140 data) '(nil 0.18d0)) "~A: the height of the texts is ~S" version (value 140 data))
+            (is (member (value 41 data) '(nil 0.18d0)) "~A: the size of the arrows is ~S" version (value 41 data))
+            (is (member (value 271 data) '(nil 4)) "~A: the decimals are ~S" version (value 271 data))
+            (is (not (null (clautolisp.drawing:find-block back "*D1"))) "~A: no *D1" version)
+            (is (= 1 (clautolisp.drawing:drawing-entity-count back)) "~A" version)))))
+    ;; an ordinary DXF file goes on leaving them out
+    (uiop:with-temporary-file (:pathname out :type "dxf")
+      (clautolisp.drawing:write-drawing d out :format :dxf-ascii :version :ac1032)
+      (let ((data (clautolisp.drawing:symbol-table-record-data
+                   (clautolisp.drawing:find-table-record (clautolisp.drawing:read-drawing out) :dimstyle "BARE"))))
+        (is (null (find-if (lambda (pair) (and (consp pair) (eql 140 (car pair)))) data)))))))
+
 ;;; --- choosing among candidate native libraries --------------------
 ;;;
 ;;; clautolisp-distributed-native-libraries-not-loaded, measured on the
