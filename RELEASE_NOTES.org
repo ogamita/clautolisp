@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.198 / alfe 2.6.198 /
-read-autolisp 2.6.198). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.199 / alfe 2.6.199 /
+read-autolisp 2.6.199). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1481,6 +1481,14 @@ second argument, the type of the file (=ac2010_dxf=…), which was ignored: the 
 files, what is on the sheet and has a reactor (a viewport with a view, a dimension that follows its object), and everything on the
 sheet of a file of release 12, was taken to be in the model space; it is in the paper space now. A new drawing that was never zoomed
 is written with a view as high as its limits: its height was 0, an error for =AUDIT=.
+
+*2.6.199*: *Code pages of DXF files.* The texts of a DXF file before release 2007 are in the code page that its =$DWGCODEPAGE=
+names; clautolisp read them all as western ones, so that Cyrillic, Greek, Central European, Hebrew, Arabic, Thai, Chinese, Japanese
+and Korean texts, and those of DOS files, came out wrong, as did the euro sign and typographic quotes of ANSI_1252. They are now
+read as AutoCAD 2022 and BricsCAD V27 do, including =\M+nXXXX=, and also in files of 2007 and later that are not in UTF-8. =(getvar
+"DWGCODEPAGE")= gives the page of the opened file, and files before 2007 are written in it, as BricsCAD does; under the AutoCAD
+dialects both are =ANSI_1252=, as on AutoCAD. Under the AutoCAD dialects =\U+XXXX= is read in newer files too, as AutoCAD does.
+Characters beyond 16 bits (emoji) are written in such files as two halves.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

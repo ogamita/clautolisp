@@ -122,6 +122,7 @@ from the cador package before the Phase-17a extraction.")
    #:handle->integer
    #:handle->string
    #:*release-12-drawing*
+   #:*read-as-autocad-p*
    ;; Persistence.
    #:register-drawing-codec
    #:find-drawing-codec

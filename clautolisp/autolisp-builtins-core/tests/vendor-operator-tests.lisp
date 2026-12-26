@@ -7565,6 +7565,30 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (close h) (setq h (open f \"r\") q nil) (while (/= \"$ACADVER\" (read-line h))) (read-line h) (setq r (cons (read-line h) (cdr r))) (close h))
   (vl-file-delete f) (reverse r))")))))
 
+(test the-page-of-an-old-dxf-file-is-kept-on-bricscad
+  "AutoCAD 2022 takes the page of the system instead (probe-code-pages, 2026-12-26). The text is the same in both."
+  (uiop:with-temporary-file (:pathname file :type "dxf")
+    (uiop:with-temporary-file (:pathname again :type "dxf")
+      (loop for (dialect page bytes) in '((:bricscad-v27 "ANSI_1251" (#xC6 #xE9)) (:clautolisp "ANSI_1251" (#xC6 #xE9))
+                                          (:autocad-2022 "ANSI_1252" (92 85 43 48 52 49 54 92 85 43 48 52 51 57)))
+            do (with-open-file (out file :direction :output :if-exists :supersede :external-format :iso-8859-1)
+                 (format out "0~%SECTION~%2~%HEADER~%9~%$ACADVER~%1~%AC1015~%9~%$DWGCODEPAGE~%3~%ANSI_1251~%0~%ENDSEC~%0~%SECTION~%2~%~
+                              ENTITIES~%0~%TEXT~%5~%1F0~%8~%0~%10~%0.0~%20~%0.0~%40~%1.0~%1~%~C~C~%0~%ENDSEC~%0~%EOF~%"
+                         (code-char #xC6) (code-char #xE9)))
+               (is (equal (format nil "(~S ~S)" page (map 'string #'code-char '(#x416 #x439)))
+                          (%activex-print dialect
+                                          (format nil "(setq d2 (vla-open (vla-get-documents (vlax-get-acad-object)) ~S))
+                                            (vla-saveas d2 ~S 25)
+                                            (list (vlax-variant-value (vla-getvariable d2 \"DWGCODEPAGE\"))
+                                                  (vla-get-textstring (vla-item (vla-get-modelspace d2) 0)))"
+                                                  (namestring file) (namestring again))))
+                   "~A" dialect)
+               (with-open-file (in again :element-type '(unsigned-byte 8))
+                 (let ((all (make-array (file-length in) :element-type '(unsigned-byte 8))))
+                   (read-sequence all in)
+                   (is (search bytes all) "~A" dialect)
+                   (is (search (map 'list #'char-code page) all) "~A" dialect)))))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

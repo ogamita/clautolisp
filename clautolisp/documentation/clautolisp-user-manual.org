@@ -1968,7 +1968,14 @@ provides that surface through the host backend:
   follows the extension) and names it after the file; a second argument,
   as ~ac2010_dxf~ or 1, ~acR12_dxf~, says the version of the file and that
   it is a DXF file (unless its name ends in ~.dwg~); ~Save~ refuses a
-  read-only document. When the path carries
+  read-only document. The texts of a DXF file before release 2007 are read
+  in the code page that it names (~ANSI_874~, ~ANSI_932~, ~ANSI_936~,
+  ~ANSI_949~, ~ANSI_950~, ~ANSI_1250~ to ~ANSI_1258~, ~ANSI_1361~, ~DOS437~,
+  ~DOS850~, ~DOS852~ ...; but under the AutoCAD dialects also ~ISO8859-1~ to
+  ~ISO8859-9~ and ~MAC-ROMAN~; ~ANSI_1252~ when it names none or another). Such a
+  file is written in ~ANSI_1252~ under the AutoCAD dialects, in the page
+  that the drawing came in under the others, with ~\U+XXXX~ for what the
+  page lacks; files of 2007 and later are in UTF-8. When the path carries
   no recognised drawing extension, the format (and version) falls back to
   the ~CLAUTOLISPDEFAULTDRAWINGFORMAT~ system variable — ~DXF~ by default,
   seedable from the environment (see /Environment variables/) — or, under
@@ -4600,7 +4607,8 @@ LC_ALL=en_US.UTF-8 clautolisp -x "(clal-system-codepage)"
 ~(clal-drawing-codepage)~ is the same canonicalisation applied to
 ~(getvar "DWGCODEPAGE")~. At launch ~DWGCODEPAGE~ defaults to
 ~SYSCODEPAGE~; loading a drawing that carries its own codepage
-overrides it.
+overrides it, but under the AutoCAD dialects, where it is always the one
+of the system.
 
 *** ~CLAL-CODEPAGE-MISMATCH-P~ -- defensive comparison
 ~(clal-codepage-mismatch-p)~ returns ~T~ when the canonical

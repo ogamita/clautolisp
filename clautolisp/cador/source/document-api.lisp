@@ -50,6 +50,24 @@ answer from the start."
   "True while a drawing that has dimension styles is made ready: it is given no other, for a file may have no
 Standard.")
 
+(setf clautolisp.drawing:*read-as-autocad-p* (lambda () (eq :autocad (funcall '%current-product))))
+
+(defun %put-code-page (drawing active)
+  "Give DRAWING, opened or made while ACTIVE is current, its own DWGCODEPAGE: the page of its file, as BricsCAD V27 keeps
+it, while AutoCAD 2022 takes the one of the system (probe-code-pages, 2026-12-26)."
+  (let* ((variables (clautolisp.drawing:drawing-header-variables drawing))
+         (cell (gethash "DWGCODEPAGE" variables))
+         (page (clautolisp.drawing:drawing-codepage drawing)))
+    (when (and (eq :autocad (funcall '%current-product)) (plusp (length page)))
+      (setf page "ANSI_1252" (clautolisp.drawing:drawing-codepage drawing) page))
+    (when cell
+      (let ((own (copy-structure cell)))
+        (cond ((plusp (length page)) (setf (sysvar-cell-value own) page))
+              ;; a new drawing takes nothing from a file opened before it
+              ((and active (not (eq active drawing)) (plusp (length (clautolisp.drawing:drawing-codepage active))))
+               (setf (sysvar-cell-value own) "ANSI_1252")))
+        (setf (gethash "DWGCODEPAGE" variables) own)))))
+
 (defun cador-prepare-document-drawing (host drawing)
   "Make DRAWING ready to be an open document of HOST, as the startup drawing
 is (MAKE-CADOR): the default symbol tables where it has none, a full header
@@ -92,6 +110,7 @@ GETVAR answered nil there. Returns DRAWING."
                    (setf (gethash name (clautolisp.drawing:drawing-header-variables drawing))
                          cell)))
                shared))
+    (%put-code-page drawing active)
     ;; Preparing is not modifying.
     (setf (clautolisp.drawing:drawing-dbmod drawing) 0)
     drawing))

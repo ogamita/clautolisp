@@ -174,7 +174,7 @@ file has them as they are (2026-12-26)."
   "From 2007 on, as AutoCAD 2022 writes them (2026-12-26); before, with \\U+XXXX."
   (let ((text (map 'string #'code-char '(97 #xE9 #x416 #x20AC 98))))
     (loop for (version bytes) in '((:ac1032 (97 #xC3 #xA9 #xD0 #x96 #xE2 #x82 #xAC 98 0))
-                                   (:ac1015 (97 #xE9 92 85 43 48 52 49 54 92 85 43 50 48 65 67 98 0)))
+                                   (:ac1015 (97 #xE9 92 85 43 48 52 49 54 128 98 0)))
           do (let ((drawing (make-drawing :version version)))
                (add-entity drawing (list (cons 0 "TEXT") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbText")
                                          (list 10 0d0 0d0 0d0) (cons 40 1d0) (cons 1 text)))

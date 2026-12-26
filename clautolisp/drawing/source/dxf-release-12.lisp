@@ -189,6 +189,10 @@ the name of what comes from an external reference."
    (lambda ()
      (dxf-emit 9 "$ACADVER")
      (dxf-emit 1 (%dxf-acadver-string (or *dxf-output-version* (drawing-version drawing))))
+     ;; AutoCAD names none; BricsCAD does, in small letters
+     (unless (string= +default-code-page+ (%page-of-files drawing))
+       (dxf-emit 9 "$DWGCODEPAGE")
+       (dxf-emit 3 (string-downcase (%page-of-files drawing))))
      (dolist (name *release-12-header*)
        (let* ((cell (drawing-variable-cell drawing name)) (pair (and cell (dxf-header-pair name (sysvar-cell-value cell))))
               (kind (cdr (assoc name '(("TEXTSTYLE" . :style) ("CLAYER" . :layer) ("CELTYPE" . :ltype) ("DIMSTYLE" . :dimstyle)
