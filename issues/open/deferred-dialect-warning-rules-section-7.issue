@@ -226,10 +226,31 @@ Re-read the already-decided section-4 divergence issues once B.1-B.3 land.
    [version-operator], [encoding-replacement], [printer-nil-file], ...) onto the
    unified helper; remove each one's ad-hoc policy; retire / fold
    =*AUTOLISP-WARN-OUT-OF-DIALECT*= into the mode.
+   - 3 DONE (clautolisp 2.5.326 refactor + 2.5.327): 2.5.326 unified the 16
+     emitters onto =%emit-portability-diagnostic=; 2.5.327 added the =disable=
+     mode value and RETIRED =*AUTOLISP-WARN-OUT-OF-DIALECT*= (replaced by
+     =*AUTOLISP-PORTABILITY-WARNING-MODE*= = disable, and a bound nil = disable).
+     The transmit layer leaves the variable UNBOUND when the option/env is unset
+     (else a bound nil would silence every diagnostic on a plain launch); an
+     alfe subprocess launch-level guard covers it. Suites green.
 4. B.4: implement the spec behaviour instead of a vendor crash, under the mode.
+   - PARKED (2026-12-26, pjb): the full 2.1-2.4 vendor-crash table lives in an
+     unpushed commit (9cf7f953, per B.5) not in this repo; only reverse-of-
+     improper-list and command-s are named here. The spec POLICY is already
+     settled (ch.25 "Symmetry, evidence, and vendor crashes" item 4: crashes are
+     not reproduced; the divergence rule applies). Resume once 9cf7f953 lands so
+     the complete case set is implemented against the authoritative table rather
+     than partially (which would risk conflicting with that unpushed work).
 5. ENCODING deferred (Part A): CHR/ASCII U+FFFF internal conversions;
    -Ereplacement-in on decode; the A.1 vendor-narrowing as a divergence.
+   - OPEN DECISION: where the (chr 300) narrowing under the vendor dialects
+     happens (in CHR, or in every string reader). Not yet actioned.
 6. B.6: re-read and reconcile the section-4 issues.
+   - DONE (2026-12-26, issues-only, this slice): see the Reconciliation
+     subsection under B.6. The behaviour gap it found (adopted vendor /
+     clautolisp wrongly silent on resolved divergences and foreign extensions)
+     is filed as
+     =issues/open/deferred-section7-adopted-divergence-silence.issue=.
 
 * A. Not implemented by MR !509
 
@@ -372,3 +393,54 @@ section 7, and some contradict it:
   numeric-edges-vendor-divergences.issue: these were written under the AGENTS.md
   case 2 / case 3 rules (B.2). Each needs re-reading once B.1 to B.3 are
   decided.
+
+*** Reconciliation -- slice 6 DONE (2026-12-26, issues-only)
+
+B.1-B.3 are decided (RESOLUTION above; slice 3 shipped the mode mechanics in
+clautolisp 2.5.323-2.5.327). Re-read of the four section-4 issues against the
+new model:
+
+1. =clautolisp-error-silent-under-autocad= -- CONTRADICTS section 7. =ERROR= is
+   a BricsCAD-only extension that clautolisp also provides (an "adopted"
+   operator, =*clautolisp-adopted-operators*=), today SILENT under =--bricscad=,
+   =--clautolisp= AND =--lax=. Section 7: clautolisp owns only its =CLAL-=
+   operators, so a foreign (BricsCAD) extension warns under =--clautolisp=;
+   silent under the owner (=--bricscad=) and =--lax= only. The =--clautolisp=
+   silence must go. Behaviour change -> deferred follow-up.
+
+2. =vl-exit-outside-vlx-caught-diverges= -- UNDER-WARNS. Outside a VLX both
+   functions error with an empty message on every product; the products diverge
+   only in the empty VALUE (AutoCAD nil vs BricsCAD ""). clautolisp
+   discriminates by dialect (nil, except "" under the BricsCAD dialects) but
+   emits no (or strict-only) portability notice. Section 7: that nil-vs-""
+   divergence should warn under every dialect except =lax=. Subtle and
+   low-value; folded into the follow-up as out-of-scope-for-now.
+
+3. =comparison-operators-vendor-semantics= -- CONTRADICTS section 7. The three
+   resolved rows (=(>= 'a nil)=, =(> nil 1 "a")=, =(>= nil 1 "a")=) go through
+   =%resolved-comparison-policy=: =bricscad= and =strict= warn, but =autocad=,
+   =clautolisp= and =lax= take AutoCAD's answer SILENTLY. Section 7: a resolved
+   divergence (case 2) warns under every dialect except =lax=, INCLUDING the
+   adopted vendor (=autocad=) and =clautolisp=. The =autocad= / =clautolisp=
+   silence must become a =[comparison-divergence]= warning. Behaviour change ->
+   deferred follow-up.
+
+4. =numeric-edges-vendor-divergences= -- MIXED.
+   - atof hex-float: case 0 (both vendors agree, clautolisp was simply wrong,
+     fixed 2.4.18). Common behaviour -> correctly carries NO warning. Consistent
+     with section 7.
+   - integer overflow: a VALUE-dependent 3-way divergence (autocad wraps /
+     bricscad widens / clautolisp+strict signal), no portability notice today.
+     Section 7's warning model is CONSTRUCT-oriented (a source form), not
+     value-oriented; a per-overflow warning would be noisy and is a distinct pjb
+     decision -- recorded in the follow-up, not actioned.
+
+The systematic finding: slice 3 implemented the MODE (warn/error/disable) but
+NOT the section-7 re-classification of WHO is silent (B.2). Items 1 and 3 are
+the live contradictions -- both apply the old "adopted vendor / clautolisp is
+silent" rule. The behaviour fix (make every case-2 divergence and every foreign
+extension warn under all non-lax dialects, incl. clautolisp and the adopted
+vendor), plus the matching =*** clautolisp= spec-note and dialect-warnings-annex
+corrections, is its own work item -- test-churn-heavy, kept out of this
+review slice per AGENTS.md -- filed as
+=issues/open/deferred-section7-adopted-divergence-silence.issue=.

@@ -1,0 +1,86 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-section7-adopted-divergence-silence: adopted-vendor and clautolisp must WARN on resolved divergences and foreign extensions
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-26
+
+* Why
+
+Section 7 (pjb, 2026-12-26; RESOLUTION in
+=issues/open/deferred-dialect-warning-rules-section-7.issue=) OVERRODE the old
+AGENTS.md "adopted vendor is silent" rule. The new model:
+
+- A resolved divergence (case 2) warns under EVERY dialect except =lax= --
+  including the vendor whose own variant is adopted as the default, AND
+  including =clautolisp=, which is not a privileged "adopted vendor".
+- An extension (case 1) is silent only under its OWNER and =lax=; =clautolisp=
+  owns only its =CLAL-= operators, so a vendor-only operator clautolisp also
+  provides (an "adopted" operator) is FOREIGN to clautolisp and warns under
+  =--clautolisp=.
+
+Section-7 slice 3 (clautolisp 2.5.323-2.5.327) implemented the warn/error/disable
+MODE mechanics but did NOT re-classify WHO is silent. The B.6 reconciliation of
+the already-decided section-4 divergence issues found two sites that still apply
+the pre-section-7 rule and therefore leave =clautolisp= (and the adopted vendor)
+wrongly SILENT on a divergence:
+
+* Sites to fix
+
+** 1. Adopted vendor-only operators -- silent under --clautolisp
+
+=clautolisp-error-silent-under-autocad.issue= created
+=*clautolisp-adopted-operators*= (autolisp-runtime api.lisp): vendor-only
+operators clautolisp ALSO provides, "silent under --clautolisp too". =ERROR= (a
+BricsCAD-only operator) is the example: today silent under =--bricscad=,
+=--clautolisp= and =--lax=, warns under =--autocad= / =--strict=.
+
+Section 7: =ERROR= is a BricsCAD extension, foreign to clautolisp. It must be
+silent under =--bricscad= and =--lax= ONLY, and WARN under =--clautolisp= (and
+=--autocad=, =--strict=), via the existing =[vendor-operator]= machinery. The
+=--clautolisp= membership of the adopted-operator silence set is the only change.
+
+** 2. The three resolved comparison divergences -- silent under --autocad and --clautolisp
+
+=comparison-operators-vendor-semantics.issue= routes =(>= 'a nil)=,
+=(> nil 1 "a")=, =(>= nil 1 "a")= through =%resolved-comparison-policy=
+(builtins-core api.lisp): =bricscad= -> BricsCAD's error + =[comparison-divergence]=;
+=strict= -> AutoCAD's answer + warning; =autocad= / =clautolisp= / =lax= ->
+AutoCAD's answer, SILENT.
+
+Section 7: a resolved divergence warns under every dialect except =lax=. So
+=autocad= and =clautolisp= must ALSO emit =[comparison-divergence]= (AutoCAD's
+answer stays the selected behaviour). Only =lax= silent.
+
+* Scope and cost
+
+Both are localized policy changes (a dialect-membership test each), but each
+flips many existing tests that assert silence under =--clautolisp= / =--autocad=
+(the vendor-operator-error-* family; comparison-operators-bricscad-divergences
+and friends). The =*** clautolisp= spec notes for ERROR and the comparison
+operators, and the dialect-warnings annex, say "silent under clautolisp" and
+must be corrected to match. Test churn, not deep code -- scoped as its own work
+item per AGENTS.md (do not silently broaden a review slice into a foundational
+behaviour change).
+
+* Out of scope here (tracked in the parent's B.6)
+
+- =vl-exit-outside-vlx-caught-diverges=: the nil (AutoCAD et al.) vs "" (BricsCAD)
+  empty-message divergence should warn under every non-lax dialect; today it
+  discriminates by dialect with no (or strict-only) portability notice. Subtle;
+  fold in when touching this.
+- =numeric-edges-vendor-divergences= integer overflow: a VALUE-dependent 3-way
+  divergence (autocad wraps / bricscad widens / clautolisp+strict signal). The
+  section-7 warning model is construct-oriented; a per-overflow warning would be
+  noisy and is a separate pjb decision (is a value-dependent divergence in scope
+  for a per-occurrence portability notice?). The atof hex-float item is case-0
+  common behaviour (both vendors agree) and correctly carries no warning.
+
+* Done when
+
+Every case-2 resolved divergence and every foreign (non-owned) extension warns
+under all dialects except =lax=; no site leaves =clautolisp= or the adopted
+vendor silent on a divergence; the spec =*** clautolisp= notes and the
+dialect-warnings annex match; suites green.
