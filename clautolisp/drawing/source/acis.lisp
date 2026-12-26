@@ -418,15 +418,20 @@ is not in the lines of version 7, nor that of a coedge in those of 215; a :RANGE
 ;;; --- reading and writing the entities -----------------------------------------------------------------------------
 
 (defun %without-carets (line)
-  "LINE of a file, where a caret is written with a space after it."
-  (with-output-to-string (out)
-    (loop for at from 0 below (length line)
-          do (write-char (char line at) out)
-             (when (and (char= #\^ (char line at)) (< (1+ at) (length line)) (char= #\Space (char line (1+ at)))) (incf at)))))
+  "LINE of a file of libredwg, where a caret is written with a space after it; the reader did it in the others."
+  (if (eq *dxf-carets* :all)
+      line
+      (with-output-to-string (out)
+        (loop for at from 0 below (length line)
+              do (write-char (char line at) out)
+                 (when (and (char= #\^ (char line at)) (< (1+ at) (length line)) (char= #\Space (char line (1+ at)))) (incf at))))))
 
 (defun %with-carets (line)
-  (with-output-to-string (out)
-    (loop for char across line do (write-char char out) (when (char= char #\^) (write-char #\Space out)))))
+  "The contrary, for libredwg."
+  (if (eq *dxf-carets* :all)
+      line
+      (with-output-to-string (out)
+        (loop for char across line do (write-char char out) (when (char= char #\^) (write-char #\Space out))))))
 
 (defun %acis-lines-of-file (data)
   "The lines of DATA from a file; the reader took away the spaces at the ends of each part."

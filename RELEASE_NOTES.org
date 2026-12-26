@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.195 / alfe 2.6.195 /
-read-autolisp 2.6.195). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.196 / alfe 2.6.196 /
+read-autolisp 2.6.196). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1452,6 +1452,15 @@ among the data of an =XRECORD= were moved to its front; the texts of an opened D
 =TextString= gives all of it, not its last part only, and replaces all of it; =ENTMAKE= and =ENTMOD= join the groups 3 and 1 in the order
 given; =ENTGET= and DXF files have it in parts of 250 characters, the groups 3 before the group 1; the filters of =SSGET= see what each
 product sees.
+
+*2.6.196*: *Drawings saved whole.* The 28 sample drawings of AutoCAD 2022 were opened, saved and compared object by object. /Fixed/:
+the order in which entities are drawn (=DRAWORDER=) was lost when an opened drawing was saved; a tab, a new line or a caret in a text
+was written as it is, where DXF files have =^I=, =^J= and a caret with a space, so that such texts of ours were others in the CADs,
+and theirs here; the properties of a drawing (=SummaryInfo=: title, author, comments, custom ones...) stayed out of its file, and are
+now written and read; an opened drawing without a dimension style =Standard= was given an empty one; the texts of a binary DXF file of
+2007 or later are in UTF-8, which accented letters were not, here; saving under the AutoCAD dialects spoke of
+=CLAUTOLISPDEFAULTDRAWINGFORMAT= although the format was given. =HyperlinkBase= of =SummaryInfo= is the variable =HYPERLINKBASE= under
+the AutoCAD dialects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -29,7 +29,7 @@ tables so tblsearch / tblnext have a sensible baseline."
     (destructuring-bind (kind . names) entry
       ;; Make the (possibly empty) table exist.
       (ensure-default-table-record host kind nil)
-      (dolist (name names)
+      (dolist (name (if (and (eq kind :dimstyle) *drawing-has-dimension-styles-p*) '() names))
         ;; FILL A GAP, never overwrite. A drawing created from the DXF
         ;; template already carries these records WITH their handles and
         ;; subclass markers, and replacing them with the bare pair below
@@ -437,13 +437,14 @@ made, so both creation sites agree."
                                                        :template template)
         (make-drawing :name name))))
 
-(defun cador-default-drawing-format (host)
+(defun cador-default-drawing-format (host &key quietly)
   "Return (values CONTAINER VERSION) — the clautolisp.drawing codec keyword and
 the DXF $ACADVER version keyword (or NIL for the codec's newest) HOST writes a
 drawing in when nothing else determines the format. The source is
 dialect-dependent: under a BricsCAD dialect the vendor SAVEFORMAT integer
 (default 1 = DWG 2018); otherwise the CLAUTOLISPDEFAULTDRAWINGFORMAT string
-(default \"DXF\", version unspecified = codec newest)."
+(default \"DXF\", version unspecified = codec newest). QUIETLY, when something else
+gives the format, says nothing of that variable."
   (let ((dialect (ignore-errors
                    (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
     (if (%bricscad-dialect-p dialect)
@@ -459,7 +460,7 @@ dialect-dependent: under a BricsCAD dialect the vendor SAVEFORMAT integer
                (and cell (sysvar-cell-value cell))))
           ;; No vendor variable outside BricsCAD: the clautolisp one decides,
           ;; with the notice (silent under clautolisp / lax).
-          (warn-clautolisp-sysvar-use +default-drawing-format-sysvar+)
+          (unless quietly (warn-clautolisp-sysvar-use +default-drawing-format-sysvar+))
           (values (or container :dxf-ascii) version)))))
 
 (defun locale-measurement ()
@@ -534,7 +535,7 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
         ;; The current dimension style names a record of the DIMSTYLE table
         ;; (when the host has tables at all).
         (let ((cell (gethash "DIMSTYLE" table)))
-          (when (and cell (gethash :dimstyle (cador-tables host)))
+          (when (and cell (gethash :dimstyle (cador-tables host)) (not *drawing-has-dimension-styles-p*))
             (ensure-default-table-record host :dimstyle (sysvar-cell-value cell))
             ;; the record of ISO-25 names its text style (BricsCAD V26, 2026-12-25)
             (let ((record (gethash "ISO-25" (gethash :dimstyle (cador-tables host))))

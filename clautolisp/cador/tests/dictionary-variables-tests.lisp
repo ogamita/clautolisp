@@ -52,3 +52,22 @@
           (clautolisp.cador::cador-save-drawing mock other (namestring path))
           (is (equal "1" (dictionary-text (clautolisp.drawing:read-drawing path)
                                           "MSLTSCALE"))))))))
+
+(test an-opened-drawing-is-given-no-other-dimension-style
+  "A drawing may have no style Standard; it had got one, empty, on being opened."
+  (flet ((styles (names current)
+           (let ((mock (make-cador)) (drawing (clautolisp.drawing:make-drawing :version :ac1032)))
+             (dolist (name names)
+               (clautolisp.drawing:add-table-record
+                drawing (clautolisp.drawing:make-symbol-table-record
+                         :kind :dimstyle :name name
+                         :data (list (cons 0 "DIMSTYLE") (cons 2 name) (cons 70 0)))))
+             (when current
+               (clautolisp.drawing:ensure-drawing-variable drawing "DIMSTYLE" :kind :string :value current))
+             (clautolisp.cador::cador-prepare-document-drawing mock drawing)
+             (sort (loop for name being the hash-keys of (gethash :dimstyle (clautolisp.drawing:drawing-tables drawing))
+                         collect name)
+                   #'string<))))
+    (is (equal '("MINE") (styles '("MINE") "MINE")))
+    ;; one that has none gets those of a new drawing
+    (is (member "Standard" (styles '() nil) :test #'equal))))

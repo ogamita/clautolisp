@@ -46,6 +46,10 @@ answer from the start."
     (setf (cador-documents host) (list (cons key drawing))
           (cador-active-document-key host) key)))
 
+(defvar *drawing-has-dimension-styles-p* nil
+  "True while a drawing that has dimension styles is made ready: it is given no other, for a file may have no
+Standard.")
+
 (defun cador-prepare-document-drawing (host drawing)
   "Make DRAWING ready to be an open document of HOST, as the startup drawing
 is (MAKE-CADOR): the default symbol tables where it has none, a full header
@@ -57,7 +61,10 @@ drawing (D2 §I.6). A drawing made by NEW used to have an empty header: every
 GETVAR answered nil there. Returns DRAWING."
   (let ((file-cells (make-hash-table :test #'equalp))
         (shared (cador-sysvars host))
-        (active (cador-active-drawing host)))
+        (active (cador-active-drawing host))
+        (*drawing-has-dimension-styles-p*
+          (let ((styles (gethash :dimstyle (clautolisp.drawing:drawing-tables drawing))))
+            (and styles (plusp (hash-table-count styles))))))
     (maphash (lambda (name cell) (setf (gethash name file-cells) cell))
              (clautolisp.drawing:drawing-header-variables drawing))
     (unwind-protect
@@ -72,6 +79,10 @@ GETVAR answered nil there. Returns DRAWING."
                               (setf (sysvar-cell-value fresh) (sysvar-cell-value cell))
                               (setf (gethash name (cador-sysvars host)) cell)))))
                     file-cells)
+           ;; the current one, when the file does not say which
+           (let ((styles (gethash :dimstyle (cador-tables host))) (cell (gethash "DIMSTYLE" (cador-sysvars host))))
+             (when (and cell *drawing-has-dimension-styles-p* (not (gethash (sysvar-cell-value cell) styles)))
+               (ensure-default-table-record host :dimstyle (sysvar-cell-value cell))))
            (funcall 'cador-load-active-vport host)
            (funcall '%load-dictionary-variables host drawing))
       (setf (cador-active-drawing host) active))
@@ -109,7 +120,9 @@ DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
     (funcall 'cador-sync-active-vport host))
   ;; and a file has the objects that every drawing has
   (%ensure-default-objects host drawing)
-  (multiple-value-bind (container default-version) (cador-default-drawing-format host)
+  (multiple-value-bind (container default-version) (cador-default-drawing-format
+                                               host :quietly (or format (clautolisp.drawing:drawing-format drawing)
+                                                                 (clautolisp.drawing:probe-drawing-format path)))
     (let ((clautolisp.drawing:*default-drawing-format* container)
           (clautolisp.drawing:*default-drawing-version* default-version))
       (funcall '%call-with-save-events

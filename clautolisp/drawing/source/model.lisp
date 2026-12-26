@@ -157,6 +157,13 @@ later phase may overlay them rather than store them here.)")
             :documentation "DXF/DWG CLASSES-section metadata, carried
 opaquely for round-trip fidelity. A list of class descriptors, or
 NIL.")
+   (properties :initform '()
+               :accessor drawing-properties
+               :documentation "What the user says of the drawing (the SummaryInfo of ActiveX):
+((NAME . STRING) ...), NAME one of *DRAWING-PROPERTY-NAMES*.")
+   (custom-properties :initform '()
+                      :accessor drawing-custom-properties
+                      :documentation "The properties that the user named: ((KEY VALUE) ...), in their order.")
    (blocks :initform (make-hash-table :test #'equalp)
            :accessor drawing-blocks
            :documentation "Hash-table mapping a block name

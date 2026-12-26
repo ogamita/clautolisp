@@ -60,6 +60,41 @@ Z is CODE+20)."
   "True while reading or writing an ASCII DXF before AC1021: a character
 above #xFF travels as \\U+XXXX (see +DXF-EXTERNAL-FORMAT+).")
 
+(defvar *dxf-carets* :all
+  "How the control characters of texts travel in a DXF file. :ALL, as the CADs do: a tab as ^I, a new line as ^J, and
+a caret as a caret and a space. :LINES, for libredwg, which knows only ^J and ^M.")
+
+(defun %dxf-caret-code (string at)
+  "The code of the character that a caret at AT of STRING, a text of a file, stands for with the next one; NIL when it
+stands for itself."
+  (let ((next (and (< (1+ at) (length string)) (char string (1+ at)))))
+    (cond ((null next) nil)
+          ((eq *dxf-carets* :lines) (case next (#\J 10) (#\M 13)))
+          ((char= next #\Space) 94)
+          ((char<= #\@ next #\_) (- (char-code next) 64)))))
+
+(defun dxf-text-from-file (string)
+  "STRING, a text of a DXF file, with its control characters and its carets."
+  (if (not (find #\^ string))
+      string
+      (with-output-to-string (out)
+        (loop with at = 0
+              while (< at (length string))
+              do (let ((code (and (char= #\^ (char string at)) (%dxf-caret-code string at))))
+                   (write-char (if code (code-char code) (char string at)) out)
+                   (incf at (if code 2 1)))))))
+
+(defun dxf-text-for-file (string)
+  "The contrary of DXF-TEXT-FROM-FILE."
+  (flet ((plain-p (char) (and (<= 32 (char-code char)) (or (char/= #\^ char) (eq *dxf-carets* :lines)))))
+    (if (every #'plain-p string)
+        string
+        (with-output-to-string (out)
+          (loop for char across string
+                do (cond ((plain-p char) (write-char char out))
+                         ((char= #\^ char) (write-string "^ " out))
+                         (t (write-char #\^ out) (write-char (code-char (+ 64 (char-code char))) out))))))))
+
 (defun dxf-code-line-p (line)
   "True if LINE is a bare DXF group code — a trimmed (optionally
 signed) integer. Used to detect when a string value has spilled onto
@@ -73,7 +108,7 @@ following physical lines."
 (defun dxf-parse-value (code raw)
   "Convert the RAW string value of group CODE to its typed CL value."
   (ecase (dxf-code-type code)
-    (:string (if *dxf-unicode-escapes* (%dxf-unescape-string raw) raw))
+    (:string (dxf-text-from-file (if *dxf-unicode-escapes* (%dxf-unescape-string raw) raw)))
     (:integer (values (parse-integer raw :junk-allowed t)))
     (:double (let ((*read-default-float-format* 'double-float))
                (coerce (read-from-string raw) 'double-float)))))
@@ -635,6 +670,35 @@ first starter are dropped."
                  (incf i)))
     (nreverse sections)))
 
+(defparameter *drawing-property-names*
+  '("TITLE" "SUBJECT" "AUTHOR" "KEYWORDS" "COMMENTS" "LASTSAVEDBY" "REVISIONNUMBER")
+  "The properties of a drawing that the header of a DXF file has, in the order of the CADs. They are not system
+variables.")
+
+(defun drawing-property (drawing name)
+  "The property NAME of DRAWING, a string, empty when it has none."
+  (or (cdr (assoc name (drawing-properties drawing) :test #'string-equal)) ""))
+
+(defun (setf drawing-property) (value drawing name)
+  (setf (drawing-properties drawing)
+        (append (remove name (drawing-properties drawing) :key #'car :test #'string-equal)
+                (and (string/= "" value) (list (cons (string-upcase name) value)))))
+  value)
+
+(defun %load-drawing-property (drawing name value)
+  "Take VALUE when the header variable NAME is one of the properties of DRAWING; else NIL."
+  (cond ((member name *drawing-property-names* :test #'string-equal)
+         (setf (drawing-property drawing name) (if (stringp value) value ""))
+         t)
+        ((string-equal name "CUSTOMPROPERTYTAG")
+         (setf (drawing-custom-properties drawing)
+               (append (drawing-custom-properties drawing) (list (list value ""))))
+         t)
+        ((string-equal name "CUSTOMPROPERTY")
+         (let ((entry (first (last (drawing-custom-properties drawing)))))
+           (when entry (setf (second entry) value)))
+         t)))
+
 (defun dxf-load-header (drawing body)
   "Populate DRAWING's header variables (and handle-seed) from a
 HEADER section body: a sequence of (9 . \"$NAME\") followed by the
@@ -661,6 +725,7 @@ variable's value group(s)."
               ((string-equal name "ACADVER")
                (setf (drawing-version drawing)
                      (intern (string-upcase value) "KEYWORD")))
+              ((%load-drawing-property drawing name value))
               (t
                (ensure-drawing-variable
                 drawing name
@@ -848,9 +913,8 @@ exponent marker)."
 (defun dxf-ascii-emit-pair (stream code value)
   (format stream "~D~%" code)
   (ecase (dxf-code-type code)
-    (:string  (format stream "~A~%" (if *dxf-unicode-escapes*
-                                        (%dxf-escape-string (princ-to-string value))
-                                        value)))
+    (:string  (let ((text (dxf-text-for-file (princ-to-string value))))
+                (format stream "~A~%" (if *dxf-unicode-escapes* (%dxf-escape-string text) text))))
     (:integer (format stream "~D~%" value))
     (:double  (format stream "~A~%" (dxf-format-double value)))))
 
@@ -901,7 +965,7 @@ string used as-is (upcased), or the R2013 default (\"AC1027\") otherwise."
 (defparameter *dxf-header-variables*
   '((90 "ACADMAINTVER")
     (3 "DWGCODEPAGE")
-    (1 "LASTSAVEDBY" "DIMBLK" "DIMPOST" "DIMAPOST" "DIMBLK1" "DIMBLK2" "DIMLDRBLK" "MENU"
+    (1 "DIMBLK" "DIMPOST" "DIMAPOST" "DIMBLK1" "DIMBLK2" "DIMLDRBLK" "MENU"
      "HYPERLINKBASE" "STYLESHEET" "PROJECTNAME")
     (160 "REQUIREDVERSIONS")
     ((10 3) "INSBASE" "EXTMIN" "EXTMAX" "UCSORG" "UCSXDIR" "UCSYDIR" "UCSORGTOP"
@@ -986,6 +1050,15 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
                                 (cons code value)))
                  (:double (and (realp value) (cons code value)))))))))
 
+(defun %write-drawing-properties (drawing)
+  "The properties of DRAWING, in the header of a file of 2013 or later: AutoCAD 2022 does not know them in one of 2010."
+  (flet ((put (name value) (dxf-emit 9 (concatenate 'string "$" name)) (dxf-emit 1 value)))
+    (loop for name in *drawing-property-names*
+          for value = (drawing-property drawing name)
+          unless (string= "" value) do (put name value))
+    (loop for (key value) in (drawing-custom-properties drawing)
+          do (put "CUSTOMPROPERTYTAG" key) (put "CUSTOMPROPERTY" value))))
+
 (defun dxf-write-header (drawing)
   (dxf-write-section
    "HEADER"
@@ -994,6 +1067,7 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
      (dxf-emit 1 version)
      (dxf-emit 9 "$HANDSEED")
      (dxf-emit 5 (format nil "~X" (drawing-handle-seed drawing)))
+     (when (string<= "AC1027" version) (%write-drawing-properties drawing))
      ;; In the header ACADVER is the version of the format, as a sysvar that of
      ;; the program, and the last one written wins: neither it nor HANDSEED is
      ;; written again (dwg-write-rejects-a-drawing-built-in-memory).
@@ -1541,11 +1615,44 @@ writing them would name a record that had already gone out without it."
 (defun dxf-sign-extend (v bits)
   (if (and v (logbitp (1- bits) v)) (- v (ash 1 bits)) v))
 
+(defun %dxf-binary-text (string)
+  "The bytes of STRING in a binary file: of 2007 or later, in UTF-8, as AutoCAD 2022 writes it; before, one for each
+character, those above #xFF being written \\U+XXXX."
+  (if *dxf-unicode-escapes*
+      (map 'list (lambda (char) (logand (char-code char) #xFF)) (%dxf-escape-string string))
+      (loop for char across string
+            for code = (char-code char)
+            append (flet ((tail (shift) (logior #x80 (ldb (byte 6 shift) code))))
+                     (cond ((< code #x80) (list code))
+                           ((< code #x800) (list (logior #xC0 (ash code -6)) (tail 0)))
+                           ((< code #x10000) (list (logior #xE0 (ash code -12)) (tail 6) (tail 0)))
+                           (t (list (logior #xF0 (ash code -18)) (tail 12) (tail 6) (tail 0))))))))
+
+(defun %dxf-utf-8-text (bytes)
+  "The text that BYTES, a list, are in UTF-8, or NIL when they are not."
+  (with-output-to-string (out)
+    (loop while bytes
+          do (let* ((first (pop bytes))
+                    (count (cond ((< first #x80) 0) ((<= #xC2 first #xDF) 1) ((<= #xE0 first #xEF) 2)
+                                 ((<= #xF0 first #xF4) 3) (t (return-from %dxf-utf-8-text nil))))
+                    (code (if (zerop count) first (ldb (byte (- 6 count) 0) first))))
+               (loop repeat count
+                     do (unless (and bytes (= #x80 (logand #xC0 (first bytes)))) (return-from %dxf-utf-8-text nil))
+                        (setf code (logior (ash code 6) (logand #x3F (pop bytes)))))
+               (write-char (code-char code) out)))))
+
+(defun %dxf-text-of-bytes (bytes)
+  "The contrary of %DXF-BINARY-TEXT. A text of a file of 2007 that is not in UTF-8 has one byte for each character: so
+clautolisp wrote them."
+  (flet ((plain () (map 'string #'code-char bytes)))
+    (if *dxf-unicode-escapes*
+        (%dxf-unescape-string (plain))
+        (or (%dxf-utf-8-text bytes) (plain)))))
+
 (defun dxf-binary-emit-pair (stream code value)
   (dxf-write-uint stream code 2)
   (ecase (dxf-binary-value-kind code)
-    (:string (loop for c across (string value)
-                   do (write-byte (logand (char-code c) #xff) stream))
+    (:string (loop for byte in (%dxf-binary-text (string value)) do (write-byte byte stream))
              (write-byte 0 stream))
     (:double (dxf-write-uint stream (double->bits value) 8))
     (:bool   (write-byte (if (and value (not (eql value 0))) 1 0) stream))
@@ -1554,15 +1661,12 @@ writing them would name a record that had already gone out without it."
     (:int64  (dxf-write-uint stream (ldb (byte 64 0) value) 8))))
 
 (defun dxf-read-binary-string (stream)
-  (with-output-to-string (s)
-    (loop for b = (read-byte stream nil 0)
-          until (or (null b) (eql b 0))
-          do (write-char (code-char b) s))))
+  (%dxf-text-of-bytes (loop for b = (read-byte stream nil 0) until (eql b 0) collect b)))
 
 (defun dxf-read-binary-pairs (stream)
   "Tokenise a binary DXF STREAM (sentinel already consumed) into a list
 of (CODE . TYPED-VALUE) pairs."
-  (let ((pairs '()))
+  (let ((pairs '()) (*dxf-unicode-escapes* nil))
     (loop
       (let ((code (dxf-read-uint stream 2)))
         (when (null code) (return))
@@ -1574,6 +1678,8 @@ of (CODE . TYPED-VALUE) pairs."
                  (:int16  (dxf-sign-extend (dxf-read-uint stream 2) 16))
                  (:int32  (dxf-sign-extend (dxf-read-uint stream 4) 32))
                  (:int64  (dxf-sign-extend (dxf-read-uint stream 8) 64)))))
+          (when (and (= code 1) (equalp '(9 . "$ACADVER") (first pairs)))
+            (setf *dxf-unicode-escapes* (not (%dxf-utf-8-version-p value))))
           (unless (= code 999) (push (cons code value) pairs))
           (when (and (= code 0) (stringp value) (string-equal value "EOF"))
             (return)))))
@@ -1777,7 +1883,8 @@ earlier versions as ISO-8859-1 with \\U+XXXX for the characters above
 (defun dxf-write-binary-drawing (drawing destination &key version)
   "Write DRAWING to DESTINATION as Binary DXF. VERSION sets $ACADVER as in
 DXF-WRITE-DRAWING."
-  (let ((*dxf-output-version* (or version (drawing-version drawing))))
+  (let* ((*dxf-output-version* (or version (drawing-version drawing)))
+         (*dxf-unicode-escapes* (not (%dxf-utf-8-version-p (%dxf-acadver-string *dxf-output-version*)))))
     (with-open-file (stream destination :direction :output
                                         :if-exists :supersede
                                         :if-does-not-exist :create

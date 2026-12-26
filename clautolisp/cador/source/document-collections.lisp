@@ -809,14 +809,27 @@ box around the point, 1% of the height of the view."
 (defun %utility-object-p (object)
   (string-equal (cador-com-object-progid object) "AutoCAD.Utility"))
 
-(defun %summary-key (name) (concatenate 'string "SUMMARY:" (string-upcase name)))
+(defun %summary-value (host name)
+  "The property NAME of the current drawing. The base of its hyperlinks is HYPERLINKBASE; what a program gives
+SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and V25 (2026-12-26)."
+  (let ((value (clautolisp.drawing:drawing-property (cador-active-drawing host) name)))
+    (if (and (string-equal name "HyperlinkBase") (or (string= "" value) (not (%bricscad-p))))
+        (or (%com-string (%sysvar-value host "HYPERLINKBASE" "")) "")
+        value)))
+
+(defun (setf %summary-value) (value host name)
+  (if (and (string-equal name "HyperlinkBase") (not (%bricscad-p)))
+      (cador-set-sysvar host "HYPERLINKBASE" value)
+      (setf (clautolisp.drawing:drawing-property (cador-active-drawing host) name) value))
+  (clautolisp.drawing:note-drawing-modified (cador-active-drawing host))
+  value)
 
 (defun %custom-info (host)
   "The custom properties of the drawing: a list of (KEY VALUE)."
-  (gethash "SUMMARY-CUSTOM" (cador-live-collection-ids host)))
+  (clautolisp.drawing:drawing-custom-properties (cador-active-drawing host)))
 
 (defun (setf %custom-info) (value host)
-  (setf (gethash "SUMMARY-CUSTOM" (cador-live-collection-ids host)) value))
+  (setf (clautolisp.drawing:drawing-custom-properties (cador-active-drawing host)) value))
 
 (defun %find-custom-info (host key)
   "The first custom property KEY; NIL on BricsCAD, an error elsewhere, when there is none."
@@ -1144,7 +1157,7 @@ those with a table of properties."
           ((string-equal name "ObjectName")
            (%al-string (cdr (assoc (%collection-type object) *collection-object-names*))))
           ((%summary-info-p object)
-           (%al-string (gethash (%summary-key name) (cador-live-collection-ids host) "")))
+           (%al-string (%summary-value host name)))
           ((%record-property object name)
            (%record-property-get host object (%record-property object name)))
           ((null entity) (%automation-error "Automation Error. The object was erased."))
@@ -1163,8 +1176,7 @@ those with a table of properties."
     (cond ((%table-property object name)
            (%put-table-property host object (%table-property object name) name value))
           ((%summary-info-p object)
-           (setf (gethash (%summary-key name) (cador-live-collection-ids host))
-                 (%string-argument value)))
+           (setf (%summary-value host name) (%string-argument value)))
           ((%record-property object name)
            (%record-property-put host object (%record-property object name) value))
           ((null entity) (%automation-error "Automation Error. The object was erased."))
