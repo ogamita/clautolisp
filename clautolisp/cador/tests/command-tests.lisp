@@ -4119,6 +4119,41 @@ block NESTBLK (one circle), so attaching it exercises the nested-block splice at
         (is (< (abs (- (first p1) 5.0d0)) 1d-6))    ; start 0 -> 5
         (is (< (abs (- (first p2) 6.0d0)) 1d-6))))))  ; end 1 -> 6
 
+(test command-clal-dynblock-authors-and-instantiates-a-dynamic-block
+  ;; The user-facing authoring path: CLAL-DYNBLOCK marks a block dynamic from descriptor
+  ;; strings and CLAL-DYNINSERT instantiates it.  A linear D + move on member 0,
+  ;; instantiated at D=5, moves the base line 0,0->1,0 to 5,0->6,0.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNC"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.autolisp-host:host-command
+     mock
+     (list "._clal-dynblock" "DYNC"
+           "((:name \"D\" :type :linear :base 0.0 :value 0.0 :direction (1.0 0.0)))"
+           "((:type :move :parameter \"D\" :selection (0)))"))
+    (is (clautolisp.cador::%block-record-dynamic-p mock "DYNC"))
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "DYNC" "((\"D\" . 5.0))" "0" "0"))
+    (let* ((ins (host-entlast mock))
+           (e (clautolisp.cador::cador-find-entity-by-handle
+               mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep (clautolisp.cador::%entity-group-value e 2))
+           (members (clautolisp.cador::%block-member-entities mock rep)))
+      (is (= 1 (length members)))
+      (let* ((line (first members))
+             (p1 (clautolisp.cador::%entity-group-value line 10))
+             (p2 (clautolisp.cador::%entity-group-value line 11)))
+        (is (< (abs (- (first p1) 5.0d0)) 1d-6))      ; start 0 -> 5
+        (is (< (abs (- (first p2) 6.0d0)) 1d-6)))      ; end 1 -> 6
+      ;; a malformed descriptor is a no-op (no error), leaving a fresh block non-dynamic
+      (clautolisp.autolisp-host:host-command mock '("._bedit" "DYND"))
+      (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+      (clautolisp.autolisp-host:host-command mock '("._bclose"))
+      (clautolisp.autolisp-host:host-command
+       mock (list "._clal-dynblock" "DYND" "((:name" "oops"))   ; unbalanced sexp
+      (is (not (clautolisp.cador::%block-record-dynamic-p mock "DYND"))))))
+
 (test command-dynamic-block-round-trips-a-rotate
   ;; A rotation parameter + a rotate action: instantiating with a property value rotates
   ;; the selected member about the parameter's location by (value - base) degrees.

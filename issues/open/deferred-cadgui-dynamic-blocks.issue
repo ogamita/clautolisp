@@ -199,8 +199,16 @@ new operator/sysvar), so no spec change; RELEASE_NOTES updated.
   is in-memory, not persisted to DWG).
 - The GUI authoring surface -- BPARAMETER / BACTION in the block editor
   ([[deferred-cadgui-block-editor]]); the B* authoring sysvars still carry no behaviour.
-- A user-facing (AutoLISP / command) authoring path -- authoring here is the programmatic
-  model API, exercised by tests.
+- A user-facing (AutoLISP / command) authoring path: DONE (clautolisp 2.5.315). Two
+  clautolisp-only cador commands reach the model from (command ...): CLAL-DYNBLOCK
+  <name> <parameters> <actions> marks a block dynamic from two descriptor strings read
+  with a restricted reader (*read-eval* nil, keyword package, double floats) and
+  identity-mapped into %define-dynamic-block; CLAL-DYNINSERT <name> <property-values>
+  [<x> <y>] instantiates via %instantiate-dynamic-block and INSERTs the *U representation.
+  A malformed descriptor is a no-op. Test
+  command-clal-dynblock-authors-and-instantiates-a-dynamic-block; documented in the
+  clautolisp user manual (Dynamic blocks authoring). The GRAPHICAL authoring surface
+  (BPARAMETER / BACTION in the block editor) and grips that edit parameter values remain.
 
 * References
 

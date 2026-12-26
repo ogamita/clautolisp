@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Dynamic-block authoring from the command line* (2.5.315). Two clautolisp-only commands
+  expose the dynamic-block model without the graphical block editor:
+  =(command "CLAL-DYNBLOCK" name parameters actions)= marks a block a dynamic block from
+  descriptor strings (the :parameters / :actions plists), and
+  =(command "CLAL-DYNINSERT" name property-values [x y])= instantiates it, inserting the
+  driven =*U= representation. Covers every modelled parameter / action kind. See the
+  clautolisp user manual, Dynamic blocks (authoring). Part of the cadgui release-3.0 epic
+  (deferred-cadgui-dynamic-blocks).
 - *TABLEDIT edits a table cell* (2.5.314). The =TABLEDIT= command (and the dash alias
   =-TABLEDIT=) now edits an ACAD_TABLE cell headlessly: =TABLEDIT <point> <row> <col> <text>=
   selects the table at =<point>=, sets its 0-based cell text and regenerates the backing grid

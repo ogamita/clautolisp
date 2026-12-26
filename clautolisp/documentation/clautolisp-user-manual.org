@@ -2263,6 +2263,23 @@ Deferred: cell formatting (fonts, alignment, colours, borders) from the table st
 merged cells, the in-place MTEXT cell editor and the vla table-cell API, FIELD
 content inside cells, and the graphical Insert Table dialog.
 
+*Dynamic blocks (authoring).* clautolisp models dynamic-block parameters and
+actions (linear / point / polar / rotation / flip / linear-scale / visibility /
+lookup parameters; move / stretch / rotate / flip / scale / array / visibility
+actions). Where the vendors author these in the graphical block editor, clautolisp
+exposes a scriptable path through two clautolisp-only commands with no vendor
+counterpart: ~(command "CLAL-DYNBLOCK" NAME PARAMETERS ACTIONS)~ marks the block
+~NAME~ (whose geometry you define first with ~BEDIT~ / ~BLOCK~) a dynamic block,
+~PARAMETERS~ and ~ACTIONS~ being descriptor lists passed as strings -- for example
+~"((:name \"D\" :type :linear :base 0.0 :value 0.0 :direction (1.0 0.0)))"~ and
+~"((:type :move :parameter \"D\" :selection (0)))"~ for a linear parameter driving
+a move of member 0. ~(command "CLAL-DYNINSERT" NAME PROPERTY-VALUES [X Y])~
+instantiates the block with a property alist (~"((\"D\" . 5.0))"~), producing an
+anonymous ~*U~ representation with the actions applied and inserting it at ~X,Y~
+(default ~0,0~). ~vla-getdynamicblockproperties~ and ~IsDynamicBlock~ report the
+model. Deferred: grips that edit parameter values, the ~:alignment~ parameter, DWG
+~AcDbEvalGraph~ persistence, and the graphical block editor.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

@@ -471,3 +471,70 @@ GetDynamicBlockProperties."
       (mapcar (lambda (p)
                 (cons (getf p :name) (or (getf p :value) (getf p :base) 0.0d0)))
               (getf descriptor :parameters)))))
+
+;;;; User-facing authoring path (deferred-cadgui-dynamic-blocks). CLAL-DYNBLOCK /
+;;;; CLAL-DYNINSERT let a user author and instantiate a dynamic block from
+;;;; (command ...) by passing the descriptor plists / property alist as string
+;;;; arguments, so the model above is reachable without the (deferred) block editor.
+
+(defun %dynblock-read-descriptor (token)
+  "Read descriptor TOKEN (a string) into a Lisp object with a RESTRICTED reader --
+*read-eval* nil, the keyword package, double floats -- so a dynamic-block descriptor
+(plists / alists of keywords, strings, numbers and lists; see the file header) reads with
+no evaluation. Returns the object, or :error on a read failure."
+  (handler-case
+      (let ((*read-eval* nil)
+            (*package* (find-package :keyword))
+            (*read-default-float-format* 'double-float))
+        (values (read-from-string token)))
+    (error () :error)))
+
+(defun %cmd-dynblock (host tokens)
+  "CLAL-DYNBLOCK <blockname> <parameters> <actions>: mark block <blockname> a dynamic block
+from two descriptor strings read as the :parameters and :actions plists documented in this
+file's header (identity-mapped into the model via %define-dynamic-block). The block's
+geometry is defined separately (BEDIT / BLOCK / entmake); this attaches the parameters and
+actions. Best driven from (command \"CLAL-DYNBLOCK\" name params actions) with pre-formed
+string arguments. A malformed descriptor is a no-op. Returns the unconsumed tokens."
+  (let ((name (first tokens)))
+    (when (and (stringp name) (plusp (length name)))
+      (pop tokens)
+      (let ((params (%dynblock-read-descriptor (or (first tokens) ""))))
+        (when (first tokens) (pop tokens))
+        (let ((actions (%dynblock-read-descriptor (or (first tokens) ""))))
+          (when (first tokens) (pop tokens))
+          (when (and (listp params) (not (eq params :error))
+                     (listp actions) (not (eq actions :error)))
+            (%define-dynamic-block host name :parameters params :actions actions))))))
+  tokens)
+
+(define-cador-command "CLAL-DYNBLOCK" '%cmd-dynblock)
+
+(defun %cmd-dyninsert (host tokens)
+  "CLAL-DYNINSERT <blockname> <property-values> [<x> <y>]: instantiate dynamic block
+<blockname> with the <property-values> alist ((name . value) ...) read as a Lisp list,
+producing its anonymous *U representation, and INSERT that at (X Y) (default 0,0). A
+non-dynamic block or a malformed alist is a no-op. Returns the unconsumed tokens."
+  (let ((name (first tokens)))
+    (when (and (stringp name) (plusp (length name)))
+      (pop tokens)
+      (let ((props (%dynblock-read-descriptor (or (first tokens) ""))))
+        (when (first tokens) (pop tokens))
+        (when (and (listp props) (not (eq props :error)))
+          (let ((x 0d0) (y 0d0))
+            (let ((px (%command-token-number (first tokens))))
+              (when px
+                (setf x (%num px)) (pop tokens)
+                (let ((py (%command-token-number (first tokens))))
+                  (when py (setf y (%num py)) (pop tokens)))))
+            (let ((rep (%instantiate-dynamic-block host name props)))
+              (when rep
+                (%command-entity
+                 host
+                 (list (cons 0 "INSERT") (cons 100 "AcDbEntity")
+                       (cons 8 (%current-layer-name host))
+                       (cons 100 "AcDbBlockReference") (cons 2 rep)
+                       (cons 10 (list x y 0d0)))))))))))
+  tokens)
+
+(define-cador-command "CLAL-DYNINSERT" '%cmd-dyninsert)
