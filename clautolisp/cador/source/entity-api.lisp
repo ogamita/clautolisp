@@ -1928,14 +1928,21 @@ RECORD."
 ;;; a string default is wrapped the way entget wraps.
 
 (defparameter *entity-property-table*
-  '(("Layer"         8   :string "0")
-    ("Linetype"      6   :string "BYLAYER")
-    ("LinetypeScale" 48  :real   1.0d0)
-    ("Color"         62  :int    256)
-    ("Lineweight"    370 :int    -1)
-    ("Thickness"     39  :real   0.0d0))
-  "NAME -> (DXF-GROUP KIND DEFAULT) for the common entity properties the property
-protocol exposes. Names compare case-insensitively (AutoCAD property names).")
+  '(("Layer"         8   :string "0"       nil)
+    ("Linetype"      6   :string "BYLAYER" nil)
+    ("LinetypeScale" 48  :real   1.0d0     nil)
+    ("Color"         62  :int    256       nil)
+    ("Lineweight"    370 :int    -1        nil)
+    ("Thickness"     39  :real   0.0d0     nil))
+  "NAME -> (DXF-GROUP KIND DEFAULT READONLY-P) for the common entity properties the
+property protocol exposes. Names compare case-insensitively (AutoCAD property names).
+READONLY-P marks a property GETPROPERTYVALUE reads but SETPROPERTYVALUE cannot change;
+every property here is read-write today, so all are NIL -- the column exists so the
+ISPROPERTYREADONLY predicate is table-driven rather than hard-wired.")
+
+(defun %entity-property-readonly-p (spec)
+  "True when the *entity-property-table* SPEC marks a read-only property."
+  (and (fifth spec) t))
 
 (defun %entity-property-spec (name)
   "The *entity-property-table* row for property NAME (case-insensitive), or NIL."
@@ -1965,7 +1972,7 @@ real-valued one coerces to double; a string property passes through."
 (defmethod host-set-entity-property-value ((host cador) ename name value)
   (let ((spec (%entity-property-spec name))
         (data (ignore-errors (host-entget host ename nil))))
-    (when (and spec data)
+    (when (and spec data (not (%entity-property-readonly-p spec)))
       (let* ((group (second spec))
              (others (remove-if (lambda (pair)
                                   (and (consp pair) (eql (car pair) group)))
@@ -1977,6 +1984,12 @@ real-valued one coerces to double; a string property passes through."
 (defmethod host-entity-property-names ((host cador) ename)
   (when (ignore-errors (host-entget host ename nil))
     (mapcar #'first *entity-property-table*)))
+
+(defmethod host-entity-property-readonly-p ((host cador) ename name)
+  (let ((spec (%entity-property-spec name)))
+    (and spec
+         (ignore-errors (host-entget host ename nil))
+         (%entity-property-readonly-p spec))))
 
 (defmethod host-entdel ((host cador) ename)
   (let* ((handle (ename->handle ename 'entdel host))

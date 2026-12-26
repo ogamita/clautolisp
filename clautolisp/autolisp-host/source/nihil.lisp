@@ -49,6 +49,10 @@ backend share this instance.")
   (declare (ignore ename))
   (signal-host-not-supported host 'listallproperties))
 
+(defmethod host-entity-property-readonly-p ((host nihil) ename name)
+  (declare (ignore ename name))
+  (signal-host-not-supported host 'ispropertyreadonly))
+
 (defmethod host-entmake ((host nihil) group-code-list)
   (declare (ignore group-code-list))
   (signal-host-not-supported host 'entmake))

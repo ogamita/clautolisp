@@ -55,8 +55,17 @@ remainder, lightest -> heaviest.
    SETPROPERTYVALUE / LISTALLPROPERTIES / DUMPALLPROPERTIES call them through
    =(current-evaluation-host)= (autolisp-builtins-core api.lisp). Invalid object
    or unsupported name -> nil. Test property-bag-common-entity-properties
-   (builtins-core). Remaining: geometry / type-specific properties and the
-   =ispropertyreadonly= / =ispropertyvalid= predicates (still nil stubs).
+   (builtins-core). The =ispropertyvalid= / =ispropertyreadonly= predicates are
+   DONE (clautolisp 2.5.304): =ispropertyvalid= answers from
+   =host-entity-property-names= (true when the name is one of the entity's
+   supported properties); =ispropertyreadonly= goes through a new host generic
+   =host-entity-property-readonly-p= over a READONLY-P column added to
+   =*entity-property-table*= -- every property is read-write today so it is nil
+   for all of them, but the predicate is table-driven, not hard-wired, and the
+   setter now refuses a read-only property. Test
+   property-bag-validity-and-readonly-predicates (builtins-core). Remaining:
+   geometry / type-specific properties (=Radius=, =Center=, ...), which carry
+   vendor-specific names / read-only status and want a probe first.
 
 ** Medium (cadgui side, model-testable)
 
@@ -94,8 +103,11 @@ remainder, lightest -> heaviest.
 
 * Resolution path
 
-Items 2 and 3 are DONE (RENAME/-RENAME spec sync; the property-bag builtins
-over the new host property protocol). Item 1's remaining LAYER sub-options and
-items 4-6 (which extend the cadgui Action-Layer and are model-testable without
+Items 2 and 3 are DONE (RENAME/-RENAME spec sync; the property-bag builtins over
+the new host property protocol, including the ispropertyvalid / ispropertyreadonly
+predicates since 2.5.304). Item 3's only residue is geometry / type-specific
+properties, which want a vendor probe for their names and read-only status. Item
+1's remaining LAYER sub-options are vendor-gated (TRansparency) or niche stubs,
+and items 4-6 (which extend the cadgui Action-Layer and are model-testable without
 Qt) are the next bounded increments. Items 7-8 are a real UI subsystem and
 should become their own issue when the cadgui palette framework is scheduled.

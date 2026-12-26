@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.71
+#+VERSION: 0.14.72
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.71*.
+The current document version is *0.14.72*.
 
 Any modification of this document must increment its version number.
 
@@ -72377,9 +72377,12 @@ Property names are matched case-insensitively. When the backing DXF group is
 absent the effective default is returned (=Color= 256, =Lineweight= -1,
 =Linetype= "BYLAYER", =LinetypeScale= 1.0, =Thickness= 0.0). A non-entity first
 argument or an unsupported property name yields =nil= rather than an error.
-Geometry and type-specific properties (=Radius=, =Center=, ...) and the
-=ispropertyreadonly= / =ispropertyvalid= predicates are not yet implemented
-(clautolisp deferred-cadgui-app-shell-palettes).
+The =ispropertyvalid= and =ispropertyreadonly= predicates answer over this same
+property set since clautolisp 2.5.304 (=ispropertyvalid= is true when the name is
+one of the entity's supported properties; =ispropertyreadonly= is nil for all of
+them, as every property exposed today is read-write). Geometry and type-specific
+properties (=Radius=, =Center=, ...) are not yet implemented (clautolisp
+deferred-cadgui-app-shell-palettes).
 
 #+LATEX: \newpage
 

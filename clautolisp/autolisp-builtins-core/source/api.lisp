@@ -13033,11 +13033,23 @@ other value is princ'd."
                       (host-entity-property-value host en nm)))))))
   nil)
 
-;;; STUB: ISPROPERTYREADONLY / ISPROPERTYVALID -- the property write/validity
-;;; predicates; deferred with the rest of the property protocol
-;;; (deferred-cadgui-app-shell-palettes).
-(defun builtin-ispropertyreadonly (obj name) (declare (ignore obj name)) nil)
-(defun builtin-ispropertyvalid    (obj name) (declare (ignore obj name)) nil)
+(defun builtin-ispropertyvalid (obj name)
+  "T when NAME is a supported property of the entity OBJ, else nil (an unknown object or
+unknown property name). Answered from the host's property-name list."
+  (let ((en (%property-ename-arg obj)) (nm (%property-name-arg name)))
+    (and en nm
+         (member nm (host-entity-property-names (current-evaluation-host) en)
+                 :test #'string-equal)
+         (autolisp-true))))
+
+(defun builtin-ispropertyreadonly (obj name)
+  "T when NAME is a supported but READ-ONLY property of the entity OBJ (GETPROPERTYVALUE
+reads it, SETPROPERTYVALUE cannot change it); nil for a writable property, an unknown
+property, or an unknown object."
+  (let ((en (%property-ename-arg obj)) (nm (%property-name-arg name)))
+    (and en nm
+         (host-entity-property-readonly-p (current-evaluation-host) en nm)
+         (autolisp-true))))
 
 ;;; STUB: VL-* management surface.
 (defun builtin-vl-list-loaded-lisp ()  nil) ; we don't track per-load filenames yet

@@ -299,6 +299,13 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *ISPROPERTYVALID / ISPROPERTYREADONLY implemented* (2.5.304). The two property-bag
+  predicates are no longer nil stubs: =(ispropertyvalid obj "Layer")= returns T for a
+  supported property (and nil for an unknown property or a non-entity object), and
+  =ispropertyreadonly= reports whether a property is read-only -- nil for all the common
+  properties, which are read-write. SETPROPERTYVALUE now refuses a read-only property.
+  See the autolisp-spec GETPROPERTYVALUE clautolisp note
+  (deferred-cadgui-app-shell-palettes).
 - *XBIND Block -- bind a nested dependent block* (2.5.303). =-XBIND Block
   xrefname|block= (and the =*= bind-all) now binds a nested block an xref brought in,
   renaming it =xrefname$N$block= like the other dependent symbols; a block also has its

@@ -7009,6 +7009,40 @@ Color; a non-entity object or unsupported name yields nil, not an error."
       (is (null (call-autolisp-function getpv ename
                                         (make-autolisp-string "Elevation")))))))
 
+(test property-bag-validity-and-readonly-predicates
+  "ISPROPERTYVALID is true for a supported property and nil for an unknown property or a
+non-entity object; ISPROPERTYREADONLY is nil for the common writable properties and nil for
+an unknown one -- every property the protocol exposes today is read-write
+(deferred-cadgui-app-shell-palettes). Neither errors on a bad object."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (let* ((mock (clautolisp.cador:make-cador))
+         (session (clautolisp.autolisp-runtime:evaluation-context-session
+                   (clautolisp.autolisp-runtime:default-evaluation-context))))
+    (clautolisp.autolisp-runtime:set-runtime-session-host session mock)
+    (let* ((entmakex (autolisp-symbol-function (find-autolisp-symbol "ENTMAKEX")))
+           (validp   (autolisp-symbol-function (find-autolisp-symbol "ISPROPERTYVALID")))
+           (rop      (autolisp-symbol-function (find-autolisp-symbol "ISPROPERTYREADONLY")))
+           (ename    (call-autolisp-function
+                      entmakex
+                      (list (cons 0 "LINE") (cons 8 "0")
+                            (cons 10 '(0.0d0 0.0d0 0.0d0))
+                            (cons 11 '(1.0d0 1.0d0 0.0d0))))))
+      ;; a supported property is valid; an unknown one is not
+      (is (clautolisp.autolisp-runtime:autolisp-true-p
+           (call-autolisp-function validp ename (make-autolisp-string "Layer"))))
+      (is (clautolisp.autolisp-runtime:autolisp-true-p
+           (call-autolisp-function validp ename (make-autolisp-string "Thickness"))))
+      (is (null (call-autolisp-function validp ename (make-autolisp-string "Elevation"))))
+      ;; a non-entity object is never valid, never an error
+      (is (null (call-autolisp-function validp
+                                        (make-autolisp-string "notanentity")
+                                        (make-autolisp-string "Layer"))))
+      ;; the common properties are all writable -> not read-only; unknown -> nil
+      (is (null (call-autolisp-function rop ename (make-autolisp-string "Layer"))))
+      (is (null (call-autolisp-function rop ename (make-autolisp-string "Color"))))
+      (is (null (call-autolisp-function rop ename (make-autolisp-string "Elevation")))))))
+
 (test misc-value-returning-builtins
   "DIMY_TILE returns 0 with no active dialog (the products do), 20 in one; EXPAND is the identity (NOT a
 nil stub); LISP$VERSION returns the 'clautolisp <ver>' string

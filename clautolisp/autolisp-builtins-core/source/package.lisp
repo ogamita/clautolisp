@@ -168,6 +168,7 @@
                 #:host-entity-property-value
                 #:host-set-entity-property-value
                 #:host-entity-property-names
+                #:host-entity-property-readonly-p
                 #:host-entmake
                 #:host-entmakex
                 #:host-entdel
