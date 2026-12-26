@@ -117,6 +117,7 @@ an open group among them is closed."
     (%match-block-names host (cdr entry))
     (clautolisp.drawing:restore-drawing (cador-active-drawing host) (clautolisp.drawing:copy-drawing (cdr entry))
                                         :header-variable-p #'drawing-saved-sysvar-p)
+    (funcall '%note-refedit host)
     t))
 
 ;;; --- The operations ---------------------------------------------------
@@ -207,6 +208,7 @@ open group, nothing happens."
              (%match-block-names host snapshot)
              (clautolisp.drawing:restore-drawing (cador-active-drawing host) snapshot
                                                  :header-variable-p #'drawing-saved-sysvar-p)
+             (funcall '%note-refedit host)
              (setf (undo-state-depth state) depth
                    (undo-state-entries state) entries
                    (undo-state-redo-mark state) (%redo-mark host)))

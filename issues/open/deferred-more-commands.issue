@@ -225,3 +225,10 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   2022, BricsCAD V25 and V27). Not done: ENTGET shows the widths (40, 41) and other groups with their usual values where an
   old DXF file leaves them out of a POLYLINE or a VERTEX; here they are missing. DXFIN of a file that is not there says so
   and does nothing; the linetypes and styles that objects use and that the file does not list are not made (not measured).
+- -REFEDIT, REFSET, REFCLOSE, -HYPERLINK, VSCURRENT, SHADEMODE, -SHADEMODE and DRAGMODE are done in 2.6.188
+  (=probes/sunset/probe-refedit.lsp=, =refedit-1.scr=, =probe-hyperlinks-and-shades.lsp=, =probe-hyperlink-command.lsp=).
+  Not measured: -REFEDIT and REFCLOSE in the full AutoCAD (only in its core console), U of REFCLOSE, polylines in an edited
+  block, REFSET taken back by U (here the working set stays as REFSET left it), the words of SHADEMODE without the dash
+  (here those of VSCURRENT and of -SHADEMODE), visual styles of viewports in a layout (here a notice only). Not done:
+  -REFEDIT of an external reference; REFEDIT, which is a dialog. AutoCAD's -SHADEMODE gives the viewport a style of its own,
+  named "*"; here it is the named style (Wireframe, Hidden, Flat...). DRAGMODE of BricsCAD V25 changes nothing: not followed.

@@ -2110,6 +2110,8 @@ on BricsCAD. An MLINE that is cut has its vertex where the longest line ends on 
 In -MTEXT a number for the line spacing is the distance of the lines on AutoCAD, where 2x is a factor; on BricsCAD it is the factor.
 A point for the Rotation is refused on BricsCAD, and after Columns None the text comes without the other corner. The sides of the
 area of a turned text are turned on AutoCAD only.
+-HYPERLINK has the choice of an area or of objects on AutoCAD only, where Insert replaces the link that an object has; BricsCAD asks
+first whether to overwrite it.
 
 *** References
 
@@ -2135,6 +2137,7 @@ area of a turned text are turned on AutoCAD only.
 - probe: probes/sunset/probe-trim-extend-6.lsp
 - probe: probes/sunset/probe-mtext-command.lsp
 - probe: probes/sunset/probe-mtext-command-2.lsp
+- probe: probes/sunset/probe-hyperlink-command.lsp
 
 ** =[layer-state]= --- The functions of the layer states that the products take otherwise
 

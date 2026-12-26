@@ -1582,7 +1582,9 @@ BricsCAD it is cut at its start too. EXTEND of an old polyline with a spline cur
 on BricsCAD. An MLINE that is cut has its vertex where the longest line ends on AutoCAD, on the edge on BricsCAD.
 In -MTEXT a number for the line spacing is the distance of the lines on AutoCAD, where 2x is a factor; on BricsCAD it is the factor.
 A point for the Rotation is refused on BricsCAD, and after Columns None the text comes without the other corner. The sides of the
-area of a turned text are turned on AutoCAD only."
+area of a turned text are turned on AutoCAD only.
+-HYPERLINK has the choice of an area or of objects on AutoCAD only, where Insert replaces the link that an object has; BricsCAD asks
+first whether to overwrite it."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
@@ -1595,7 +1597,8 @@ area of a turned text are turned on AutoCAD only."
    ("probe" . "probes/sunset/probe-boundaries-2.lsp") ("probe" . "probes/sunset/probe-boundaries-3.lsp")
    ("probe" . "probes/sunset/probe-curves-offset.lsp") ("probe" . "probes/sunset/probe-curves-offset-2.lsp")
    ("probe" . "probes/sunset/probe-trim-extend-5.lsp") ("probe" . "probes/sunset/probe-trim-extend-6.lsp")
-   ("probe" . "probes/sunset/probe-mtext-command.lsp") ("probe" . "probes/sunset/probe-mtext-command-2.lsp")))
+   ("probe" . "probes/sunset/probe-mtext-command.lsp") ("probe" . "probes/sunset/probe-mtext-command-2.lsp")
+   ("probe" . "probes/sunset/probe-hyperlink-command.lsp")))
 
 (register-dialect-warning
  :tag "layer-state"

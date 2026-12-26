@@ -1764,6 +1764,20 @@ provides that surface through the host backend:
   #+END_SRC
   The option Height wants a whole number: of lines of text under the AutoCAD dialects, of times the height of a row under those
   of BricsCAD. The numbers are kept for the next table. ~TABLELAYER~ (BricsCAD V27) names the layer of new tables.
+- *Editing a block in place.* ~-REFEDIT~ opens the block of the insert that is picked, ~REFCLOSE~ saves it or drops the changes:
+  #+BEGIN_SRC lisp
+  (command "_.-REFEDIT" (list insert '(12.0 10.0 0.0)) "_O" "_A" "_N") ; the insert itself, all its objects, no attributes
+  (command "_.CIRCLE" '(30.0 10.0) 2.0)                                ; drawn where the insert is, goes into the block
+  (command "_.REFSET" "_R" (entlast) "")                               ; ... or not; _A adds objects of the drawing
+  (command "_.REFCLOSE" "_S")                                          ; _S saves, _D discards
+  #+END_SRC
+  ~_N~ instead of ~_O~ goes to the block nested at the point. ~REFEDITNAME~ is the name of the open block, or empty. An insert with
+  unequal scales, or of an external reference, is refused.
+- *Links.* ~(command "_.-HYPERLINK" "_I" "_O" objects "" address place description)~ gives objects a link; ~"_A"~ and two corners
+  instead of ~"_O"~ make an area that is a link. The BricsCAD dialects have neither ~_O~ nor ~_A~: the objects come at once.
+  ~"_R"~ removes links; the AutoCAD dialects then want the number of the link, or ~"*"~.
+- *Visual styles.* ~VSCURRENT~, ~SHADEMODE~ and ~-SHADEMODE~ set the visual style of the viewport of the model, which is written to
+  the file. What clautolisp draws stays wireframe.
 - *Plotting.* The command ~-PLOT~ writes a layout, or the model, in a PDF file, with the questions of AutoCAD:
   #+BEGIN_SRC lisp
   (command "_.-PLOT" "_Y" "Model" "DWG To PDF.pc3" "ISO A4 (210.00 x 297.00 MM)" "_M" "_L" "_N"

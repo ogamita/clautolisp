@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.187 / alfe 2.6.187 /
-read-autolisp 2.6.187). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.188 / alfe 2.6.188 /
+read-autolisp 2.6.188). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1393,6 +1393,12 @@ pattern of it under the AutoCAD dialects. =UCS= has the old option =New=.
 Style, Width and Height, and a point; or Auto for one of the numbers, or both, and two corners. What it is told is kept for the
 next table. Its height is in lines of text under the AutoCAD dialects, a multiple of the height of a row under those of BricsCAD.
 BricsCAD V27 has the variable =TABLELAYER=, the layer of new tables; its dialect now has it too.
+
+*2.6.188*: *Editing a block in place, links, visual styles.* =-REFEDIT= opens the block of an insert, or one nested in it, where the
+insert is; =REFSET= adds objects to what is edited or takes them out; =REFCLOSE= saves it, and every insert shows it, or drops it.
+=REFEDITNAME= holds the name of the open block. =-HYPERLINK= gives objects a link, or takes it from them; under the AutoCAD dialects
+also an area. =VSCURRENT=, =SHADEMODE= and =-SHADEMODE= set the visual style of the viewport (it is stored; the pictures of cador
+stay wireframe), and =DRAGMODE= the variable. Blocks of external references can't be edited in place yet.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
