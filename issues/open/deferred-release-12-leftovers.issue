@@ -8,14 +8,17 @@ Since 2.6.198 a drawing is saved as a DXF file of release 12 with the types, the
 
 * Not done
 
-- Left out of the file, without a word: solids, bodies and surfaces, =MESH= objects, images, wipeouts, tolerances, OLE objects,
+- Left out of the file, without a word: solids, bodies and surfaces, =MESH= objects, images, wipeouts, OLE objects,
   hatches with a loop that has an ellipse or a spline. What the products write for solids, images and wipeouts was not measured.
-  BricsCAD V27 writes a tolerance as an insert of a block with its lines and texts; clautolisp has no picture of a tolerance yet,
-  neither for =EXPLODE= nor for =-PLOT=.
 - The entities of the layouts that are not the current one: release 12 has one sheet. The products leave them out too.
 - Both products put xdata of the application =ACAD= on the insert that takes the place of a hatch (=HATCH=, =R14_HATCH_DATA=), from
   which they can make the hatch again.
 - The shapes and texts in linetypes; the names of the font families that a text style has in its xdata.
+
+* Done in 2.6.201
+
+- Tolerances: under the BricsCAD dialects an insert of a block with their lines and texts, as BricsCAD V27 does; AutoCAD 2022 leaves
+  them out. The signs are lines and arcs here, and letters of the font =gdt= in BricsCAD's file.
 
 * Done in one way where the products differ
 

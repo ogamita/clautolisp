@@ -213,7 +213,8 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   in what cador draws. Select polyline of IMAGECLIP gives the points in another order on BricsCAD, not followed;
 - the group 281 of the IMAGEDEF of a BMP or a TIFF is not measured, nor -IMAGEATTACH of a file that is not there;
 - boxes (2.6.125, =probes/sunset/probe-bounding-boxes.lsp= and =-2.lsp=): AutoCAD's box of a SPLINE is larger than the
-  curve, here it is exact; a TOLERANCE has its point only; a text that is justified at the Bottom is 0.2 % of its height
+  curve, here it is exact; BricsCAD gives a TOLERANCE that is
+  turned a wrong box (its width without the turn, measured at 45 degrees), here it is the right one; a text that is justified at the Bottom is 0.2 % of its height
   off; an MTEXT that wraps after two words that just fit wraps before them on the products; EXTMIN and EXTMAX are
   smaller on AutoCAD than the boxes of turned inserts, and BricsCAD's count an XLINE in a block;
 - the layers of a reference with VISRETAIN 0, and the references of a drawing on the side (ObjectDBX);

@@ -7654,6 +7654,59 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
   (vla-saveas dc f 61) (setq r (list (car r) (head)))
   (vl-file-delete f) r)")))))
 
+(test a-tolerance-has-the-box-of-its-frames
+  ;; Measured: probe-tolerance-picture.lsp.
+  (loop for (dialect expected) in (quote ((:autocad-2022 "(((\"10.00\" \"18.00\" \"0.00\") (\"13.87\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"17.38\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"26.81\" \"22.00\" \"0.00\")) ((\"10.00\" \"14.00\" \"0.00\") (\"22.21\" \"22.00\" \"0.00\")) ((\"10.00\" \"10.00\" \"0.00\") (\"13.87\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"10.00\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"29.38\" \"22.00\" \"0.00\")))")
+                                          (:bricscad-v27 "(((\"10.00\" \"18.00\" \"0.00\") (\"13.87\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"17.38\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"26.83\" \"22.00\" \"0.00\")) ((\"10.00\" \"14.00\" \"0.00\") (\"22.21\" \"22.00\" \"0.00\")) ((\"10.00\" \"10.00\" \"0.00\") (\"13.87\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"12.00\" \"22.00\" \"0.00\")) ((\"10.00\" \"18.00\" \"0.00\") (\"29.19\" \"22.00\" \"0.00\")))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"DIMZIN\" 0) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) ms (vla-get-modelspace dc) r nil gj \"{\\\\Fgdt;j}\" gn \"{\\\\Fgdt;n}\" sep (chr 10))
+  (foreach v '((\"DIMSCALE\" 1.0) (\"DIMTXT\" 2.0) (\"DIMGAP\" 0.5)) (setvar (car v) (cadr v)))
+  (command \"_.-DIMSTYLE\" \"_S\" \"Frames\")
+  (defun rnd (p) (mapcar '(lambda (c) (rtos c 2 2)) p))
+  (defun fr (s way) (vla-addtolerance ms s (vlax-3d-point '(10.0 20.0 0.0)) (vlax-3d-point way)))
+  (defun bx (o / a b) (vla-getboundingbox o 'a 'b) (list (rnd (vlax-safearray->list a)) (rnd (vlax-safearray->list b))))
+
+  (mapcar '(lambda (s) (bx (fr s '(1.0 0.0 0.0))))
+    (list \"A\" \"A%%v%%vB%%v\" (strcat gj \"%%v\" gn \"0.5%%vA\") (strcat gj \"%%v0.5\" sep gj \"%%v0.25\") (strcat \"A\" sep sep \"B\") \"\" \"{\\\\Fgdt;yz}\")))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(((\"8.00\" \"20.00\" \"0.00\") (\"12.00\" \"27.38\" \"0.00\")) ((\"7.00\" \"20.00\" \"0.00\") (\"13.00\" \"31.07\" \"0.00\")) ((\"4.00\" \"20.00\" \"0.00\") (\"16.00\" \"42.13\" \"0.00\")) ((\"9.00\" \"20.00\" \"0.00\") (\"21.00\" \"42.13\" \"0.00\")) ((\"9.00\" \"20.00\" \"0.00\") 1 1))")
+                                          (:bricscad-v27 "(((\"8.00\" \"20.00\" \"0.00\") (\"12.00\" \"27.38\" \"0.00\")) ((\"7.00\" \"20.00\" \"0.00\") (\"13.00\" \"31.07\" \"0.00\")) ((\"4.00\" \"20.00\" \"0.00\") (\"16.00\" \"42.13\" \"0.00\")) ((\"9.00\" \"20.00\" \"0.00\") (\"21.00\" \"42.13\" \"0.00\")) ((\"9.00\" \"20.00\" \"0.00\") 1 1))")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"DIMZIN\" 0) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) ms (vla-get-modelspace dc) r nil gj \"{\\\\Fgdt;j}\" gn \"{\\\\Fgdt;n}\" sep (chr 10))
+  (foreach v '((\"DIMSCALE\" 1.0) (\"DIMTXT\" 2.0) (\"DIMGAP\" 0.5)) (setvar (car v) (cadr v)))
+  (command \"_.-DIMSTYLE\" \"_S\" \"Frames\")
+  (defun rnd (p) (mapcar '(lambda (c) (rtos c 2 2)) p))
+  (defun fr (s way) (vla-addtolerance ms s (vlax-3d-point '(10.0 20.0 0.0)) (vlax-3d-point way)))
+  (defun bx (o / a b) (vla-getboundingbox o 'a 'b) (list (rnd (vlax-safearray->list a)) (rnd (vlax-safearray->list b))))
+
+  (setq o (fr \"A%%vB\" '(0.0 1.0 0.0)) r (list (bx o)))
+  (vla-put-textheight o 3.0) (setq r (cons (bx o) r))
+  (vla-put-scalefactor o 2.0) (setq r (cons (bx o) r))
+  (vla-move o (vlax-3d-point '(0.0 0.0 0.0)) (vlax-3d-point '(5.0 0.0 0.0))) (setq r (cons (bx o) r))
+  (command \"_.EXPLODE\" (vlax-vla-object->ename o)) (if (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command \"\"))
+  (reverse (cons (list (rnd (getvar \"EXTMIN\")) (sslength (ssget \"_X\")) (sslength (ssget \"_C\" '(8.0 26.0) '(10.0 27.0)))) r)))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "nil")
+                                          (:bricscad-v27 "(\"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"CIRCLE\" \"CIRCLE\" \"LINE\" \"TEXT\" \"0.5\" \"TEXT\" \"A\" \"ENDBLK\")")))
+        do (is (equal expected (%activex-print dialect "(progn (vl-load-com) (setvar \"DIMZIN\" 0) (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0)
+  (setq dc (vla-get-activedocument (vlax-get-acad-object)) ms (vla-get-modelspace dc) r nil gj \"{\\\\Fgdt;j}\" gn \"{\\\\Fgdt;n}\" sep (chr 10))
+  (foreach v '((\"DIMSCALE\" 1.0) (\"DIMTXT\" 2.0) (\"DIMGAP\" 0.5)) (setvar (car v) (cadr v)))
+  (command \"_.-DIMSTYLE\" \"_S\" \"Frames\")
+  (defun rnd (p) (mapcar '(lambda (c) (rtos c 2 2)) p))
+  (defun fr (s way) (vla-addtolerance ms s (vlax-3d-point '(10.0 20.0 0.0)) (vlax-3d-point way)))
+  (defun bx (o / a b) (vla-getboundingbox o 'a 'b) (list (rnd (vlax-safearray->list a)) (rnd (vlax-safearray->list b))))
+
+  (setq f (vl-filename-mktemp \"tol\" nil \".dxf\") e (fr (strcat gj \"%%v\" gn \"0.5%%vA\") '(1.0 0.0 0.0)))
+  (vla-saveas dc f 1) (setq h (open f \"r\") in nil)
+  (while (setq c (read-line h)) (setq v (read-line h) c (atoi c))
+    (if (= c 0) (setq k v))
+    (if (and (= c 2) (= k \"BLOCK\") (= \"*X\" (substr v 1 2))) (setq in t))
+    (if (and in (or (= c 0) (and (= c 1) (/= v \"\")))) (setq r (cons v r)))
+    (if (= v \"ENDBLK\") (setq in nil)))
+  (close h) (vl-file-delete f) (reverse r))")))))
+
+(test a-tolerance-is-plotted
+  ;; the frames, and the sign of a position with its circle, as in a PDF file of AutoCAD 2022
+  (flet ((strokes (source) (count #\Newline (%plotted-file source))))
+    (let ((tolerance "(progn (vl-load-com) (vla-addtolerance (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) ~S (vlax-3d-point '(10.0 20.0 0.0)) (vlax-3d-point '(1.0 0.0 0.0))))"))
+      (is (< (strokes "nil") (strokes (format nil tolerance "A")) (strokes (format nil tolerance "A%%v{\\Fgdt;j}")))))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

@@ -380,6 +380,7 @@
    (:file "cador/source/dimension-associations")
    (:file "cador/source/regions")
    (:file "cador/source/drawn-extents")
+   (:file "cador/source/tolerances")
    (:file "cador/source/release-12")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
