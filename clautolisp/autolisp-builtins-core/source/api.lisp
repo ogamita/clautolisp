@@ -5852,7 +5852,11 @@ sr-probe.lsp section A, 2026-12-14)."
 
 (defun builtin-mod (a b)
   ;; (mod a b) — modulo. Integers stay integer; mixed-type and real
-  ;; promote to real. Division by zero -> error.
+  ;; promote to real. Division by zero -> error. BricsCAD takes integers only
+  ;; (probe-common-lisp-of-bricscad-2, 2026-12-27).
+  (when (%bricscad-product-dialect-p)
+    (require-int32 a "MOD")
+    (require-int32 b "MOD"))
   (require-number a "MOD")
   (require-number b "MOD")
   (when (zerop b)
@@ -5868,9 +5872,16 @@ sr-probe.lsp section A, 2026-12-14)."
            (bf (coerce b 'double-float)))
        (- af (* bf (floor af bf)))))))
 
+(defun %one-argument-of-bricscad (operator divisor)
+  "FLOOR, CEILING and ROUND take one argument on BricsCAD: (round 2.567 2) and (floor 7 2) are \"too few / too many
+arguments\" on V25 and V27 (2026-12-10 and 2026-12-27)."
+  (when (and divisor (%bricscad-product-dialect-p))
+    (signal-builtin-argument-error :wrong-number-of-arguments operator "~A takes one argument under BricsCAD." operator)))
+
 (defun builtin-floor (object &optional divisor)
   ;; (floor n) or (floor a b) -> integer floor toward -infinity.
   (require-number object "FLOOR")
+  (%one-argument-of-bricscad "FLOOR" divisor)
   (when divisor (require-number divisor "FLOOR"))
   (let ((value (if divisor
                    (progn
@@ -5883,6 +5894,7 @@ sr-probe.lsp section A, 2026-12-14)."
 
 (defun builtin-ceiling (object &optional divisor)
   (require-number object "CEILING")
+  (%one-argument-of-bricscad "CEILING" divisor)
   (when divisor (require-number divisor "CEILING"))
   (let ((value (if divisor
                    (progn
@@ -5898,13 +5910,7 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; hosts. CL's `round` is half-to-even; we emulate the AutoLISP
   ;; convention to match deployed behaviour.
   (require-number object "ROUND")
-  ;; BricsCAD's ROUND takes one argument: (round 2.567 2) is "too few / too
-  ;; many arguments at [ROUND]" on V25.2.05 and V27.1.07 (2026-12-10).
-  (when (and divisor (%bricscad-product-dialect-p))
-    (signal-builtin-argument-error
-     :wrong-number-of-arguments
-     "ROUND"
-     "ROUND takes one argument under BricsCAD."))
+  (%one-argument-of-bricscad "ROUND" divisor)
   (when divisor (require-number divisor "ROUND"))
   (let* ((value (if divisor
                     (progn
@@ -6005,20 +6011,87 @@ sr-probe.lsp section A, 2026-12-14)."
           return index
         finally (return nil)))
 
-(defun builtin-position (item list)
-  ;; (position ITEM LIST) — BricsCAD V26 alias for vl-position.
-  (builtin-vl-position item list))
+;;; POSITION and REMOVE of BricsCAD are not VL-POSITION and VL-REMOVE: they look for the same thing, as EQ does. Integers
+;;; and symbols are found; a string, a real or a list only when it is the very object of the list, not one that is equal
+;;; (probe-common-lisp-of-bricscad-2, 2026-12-27).
 
-(defun builtin-vl-remove (item list)
-  ;; (vl-remove ITEM LIST) — synonym for REMOVE.
-  (builtin-remove item list))
+(defun %same-object-p (a b)
+  (or (eq a b) (and (integerp a) (eql a b))))
+
+(defun %require-list-perhaps-dotted (object operator)
+  (unless (listp object) (require-proper-list object operator)))
+
+(defun builtin-position (item list)
+  "(position item list): the index from 0, or nil."
+  (%require-list-perhaps-dotted list "POSITION")
+  (loop for cell = list then (cdr cell)
+        for index from 0
+        while (consp cell)
+        when (%same-object-p item (car cell)) return index))
 
 (defun builtin-remove (item list)
-  ;; (remove ITEM LIST) -> new list with all elements equal to ITEM removed.
-  (require-proper-list list "REMOVE")
+  "(remove item list): LIST without ITEM; the end of a dotted list stays."
+  (%require-list-perhaps-dotted list "REMOVE")
+  (let ((kept '()))
+    (loop for cell = list then (cdr cell)
+          while (consp cell)
+          do (unless (%same-object-p item (car cell)) (push (car cell) kept))
+          finally (return (nreconc kept cell)))))
+
+(defun builtin-vl-remove (item list)
+  ;; (vl-remove ITEM LIST) -> new list with all elements equal to ITEM removed.
+  (require-proper-list list "VL-REMOVE")
   (loop for element in list
         unless (autolisp-equal-p item element)
           collect element))
+
+;;; Functions of Common Lisp that BricsCAD V25, V26 and V27 have without documenting them (the same probe). Those that
+;;; do not work there -- SETF, SYMBOL-VALUE, always nil -- are not imitated (portability.lisp).
+
+(defun builtin-acons (key value list)
+  "(acons key value list) is (cons (cons key value) list)."
+  (cons (cons key value) list))
+
+(defun builtin-atan2 (y x)
+  "(atan2 y x) is (atan y x)."
+  (require-number y "ATAN2")
+  (require-number x "ATAN2")
+  (builtin-atan y x))
+
+(defun builtin-consp (object)
+  (if (consp object) (autolisp-true) nil))
+
+(defun builtin-nconc (&rest lists)
+  "(nconc list...): the lists joined into one by changing the end of each. An atom is passed over, but the last is the end."
+  (let* ((lists (append (remove-if-not #'consp (butlast lists)) (last lists))))
+    (loop for (list next) on lists
+          while next
+          do (setf (cdr (last list)) next))
+    (first (or (remove nil lists) '(nil)))))
+
+(defun builtin-symbolp (object)
+  "(symbolp object): nil is a symbol here, unlike for VL-SYMBOLP."
+  (if (or (null object) (typep object 'autolisp-symbol)) (autolisp-true) nil))
+
+(defun %require-symbol (object operator)
+  (unless (or (null object) (typep object 'autolisp-symbol))
+    (signal-builtin-argument-error :invalid-symbol-argument operator "~A expects a symbol, got ~A."
+                                   operator (autolisp-string-value (builtin-vl-prin1-to-string object)))))
+
+(defun builtin-symbol-name (object)
+  (%require-symbol object "SYMBOL-NAME")
+  (if object (autolisp-vl-symbol-name object) (make-autolisp-string "NIL")))
+
+(defun builtin-symbol-function (object)
+  "(symbol-function symbol): the function that a call of SYMBOL calls."
+  (%require-symbol object "SYMBOL-FUNCTION")
+  (resolve-autolisp-function-designator (or object (intern-autolisp-symbol "NIL"))))
+
+(defvar *gensym-number* 99 "The number of the last symbol that GENSYM made: BricsCAD begins with g100.")
+
+(defun builtin-gensym ()
+  "(gensym): a new symbol, which READ of its name does not give."
+  (clautolisp.autolisp-runtime:make-uninterned-autolisp-symbol (format nil "g~D" (incf *gensym-number*))))
 
 (defun builtin-vl-sort (list comparator)
   ;; (vl-sort LIST PREDICATE) — sort LIST stably under PREDICATE
@@ -15368,6 +15441,14 @@ current. Returns T."
    (make-core-builtin-subr "VL-LIST-LENGTH" #'builtin-vl-list-length)
    (make-core-builtin-subr "VL-POSITION" #'builtin-vl-position)
    (make-core-builtin-subr "REMOVE" #'builtin-remove)
+   (make-core-builtin-subr "ACONS" #'builtin-acons)
+   (make-core-builtin-subr "ATAN2" #'builtin-atan2)
+   (make-core-builtin-subr "CONSP" #'builtin-consp)
+   (make-core-builtin-subr "NCONC" #'builtin-nconc)
+   (make-core-builtin-subr "SYMBOLP" #'builtin-symbolp)
+   (make-core-builtin-subr "SYMBOL-NAME" #'builtin-symbol-name)
+   (make-core-builtin-subr "SYMBOL-FUNCTION" #'builtin-symbol-function)
+   (make-core-builtin-subr "GENSYM" #'builtin-gensym)
    (make-core-builtin-subr "VL-SORT" #'builtin-vl-sort)
    (make-core-builtin-subr "VL-SORT-I" #'builtin-vl-sort-i)
    ;; Express Tools string-list sort — a pure builtin, not an M6 stub.

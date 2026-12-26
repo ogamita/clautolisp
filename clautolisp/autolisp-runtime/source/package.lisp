@@ -176,6 +176,7 @@
    #:foreach-empty-body-result
    #:eval-lambda-form
    #:eval-let-form
+   #:make-uninterned-autolisp-symbol
    #:check-vlax-collection-support
    #:vlax-collection-items
    #:set-autolisp-place

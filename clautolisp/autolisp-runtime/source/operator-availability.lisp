@@ -8,7 +8,7 @@
 ;;;;     make -C clautolisp operator-availability
 ;;;; and `make -C clautolisp check-operator-availability' fails on drift.
 ;;;;
-;;;; 13 AutoCAD-only, 333 BricsCAD-only.
+;;;; 13 AutoCAD-only, 342 BricsCAD-only.
 
 (in-package #:clautolisp.autolisp-runtime)
 
@@ -56,15 +56,19 @@
     ("ACET::NORMALIZE-FILENAME" . :bricscad)
     ("ACET::PATHONLY" . :bricscad)
     ("ACET::PL-POINT-LIST" . :bricscad)
+    ("ACONS" . :bricscad)
     ("ACOS" . :bricscad)
     ("ASIN" . :bricscad)
+    ("ATAN2" . :bricscad)
     ("ATANH" . :bricscad)
     ("BCAD$DISABLE-EXTENDED-ERROR" . :bricscad)
     ("BCAD$LICENSELEVELS" . :bricscad)
     ("CEILING" . :bricscad)
+    ("CONSP" . :bricscad)
     ("COSH" . :bricscad)
     ("DICTOBJNAME" . :bricscad)
     ("DLG-SYSVARS" . :bricscad)
+    ("DO" . :bricscad)
     ("DOC_CLIPBOARD" . :bricscad)
     ("DOS_ACITORGB" . :bricscad)
     ("DOS_COMMAND" . :bricscad)
@@ -92,6 +96,7 @@
     ("FLOOR" . :bricscad)
     ("FUNCALL" . :bricscad)
     ("GC" . :autocad)
+    ("GENSYM" . :bricscad)
     ("GETPID" . :bricscad)
     ("GET_DISKSERIALID" . :bricscad)
     ("GRARC" . :bricscad)
@@ -107,6 +112,7 @@
     ("LISTALLPROPERTIES" . :bricscad)
     ("LOG10" . :bricscad)
     ("MOD" . :bricscad)
+    ("NCONC" . :bricscad)
     ("POSITION" . :bricscad)
     ("POWER" . :bricscad)
     ("RANDOM" . :bricscad)
@@ -117,6 +123,9 @@
     ("SINH" . :bricscad)
     ("SLEEP" . :bricscad)
     ("STRING-SPLIT" . :bricscad)
+    ("SYMBOL-FUNCTION" . :bricscad)
+    ("SYMBOL-NAME" . :bricscad)
+    ("SYMBOLP" . :bricscad)
     ("TAN" . :bricscad)
     ("TANH" . :bricscad)
     ("UNTIL" . :bricscad)

@@ -576,7 +576,7 @@ optional file, called without one -- works on BricsCAD and stops AutoCAD
 : [vendor-operator] in PARSE-CSV: VLE-STRING-SPLIT is a BricsCAD-only operator, not portable to strict
 
 The part after the location is built from the template
-=~A is a ~A-only operator, not portable to ~(~A~)=, whose arguments are: the operator's name, the vendor that owns it (AutoCAD or BricsCAD), the dialect name.
+=~A is ~A-only operator, not portable to ~(~A~)=, whose arguments are: the operator's name, the vendor that owns it (an AutoCAD or a BricsCAD), the dialect name.
 
 *** What is done
 

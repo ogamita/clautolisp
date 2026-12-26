@@ -1,0 +1,26 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-functions-that-no-product-has -- names clautolisp defines and no CAD lists
+#+STATUS: OPEN
+#+PRIORITY: P4
+#+TYPE: question
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-27
+
+The lists of all functions of AutoCAD 2022, BricsCAD V25 and V27 (=probes/sunset/probe-all-functions.lsp=, 2026-12-26) lack
+these, which clautolisp has without the prefix =clal-=:
+
+| name | the spec has an entry |
+|---+---|
+| =lcm= | no |
+| =logxor= | no |
+| =vlr-document-reactor= | no |
+| =vl-catch-all-error-stack= | no |
+| =vlr-reaction-name= | yes (the plural =vlr-reaction-names= exists) |
+| =doc_clipboard= | yes |
+| =vle_g_vectol= | yes (perhaps a slip for a tolerance variable) |
+| =bcad$disable-extended-error= | yes |
+| =vle-nth<x>= | yes (stands for =vle-nth0= to =vle-nth9=) |
+
+For each: find where the name comes from; when it is an error of ours, warn of it (or remove it), and correct the spec. Some may
+belong to an Express Tools or a macOS build, which these lists do not show.

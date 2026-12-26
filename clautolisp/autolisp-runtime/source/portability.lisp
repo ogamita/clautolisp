@@ -668,8 +668,8 @@ and names the vendor's own variable where there is one."
  :tag "vendor-operator"
  :title "vendor-only operator called out of its dialect"
  :kind :portability
- :message "~A is a ~A-only operator, not portable to ~(~A~)"
- :arguments "the operator's name, the vendor that owns it (AutoCAD or BricsCAD), the dialect name"
+ :message "~A is ~A-only operator, not portable to ~(~A~)"
+ :arguments "the operator's name, the vendor that owns it (an AutoCAD or a BricsCAD), the dialect name"
  :example ": [vendor-operator] in PARSE-CSV: VLE-STRING-SPLIT is a BricsCAD-only operator, not portable to strict"
  :dialects
  "clautolisp implements operators of BOTH vendors -- BricsCAD's VLE-*
@@ -2304,6 +2304,16 @@ is not the catalogue's business and never warns."
  :silent-in '()          ; the explanation is useful under every dialect
  :summary "BricsCAD's SETF returns a constant sentinel 2 and does NOT assign; clautolisp declines to imitate it."
  :evidence +bricscad-harvest-evidence+)
+
+(register-portability-construct
+ :label "SYMBOL-VALUE"
+ :kind :declined
+ :tag "ext-bricscad-undocumented"
+ ;; nil for every symbol, one that SETQ has given a value and PI included.
+ :native-in '()
+ :silent-in '()
+ :summary "BricsCAD's SYMBOL-VALUE is nil for every symbol, whatever its value; use EVAL or VL-SYMBOL-VALUE."
+ :evidence "probe-common-lisp-of-bricscad and -2 on BricsCAD V25, V26 and V27, 2026-12-27")
 
 (register-portability-construct
  :label "LET*"

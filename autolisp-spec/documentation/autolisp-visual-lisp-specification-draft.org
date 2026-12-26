@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.87
+#+VERSION: 0.14.88
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -80580,13 +80580,16 @@ BricsCAD Extension Function
 Returns the smallest integer greater than or equal to `num`.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+An integer.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+#+begin_example
+(ceiling 1.2)                                  ; 2
+(ceiling -1.2)                                 ; -1
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -80599,6 +80602,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [ceiling (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -80653,13 +80657,16 @@ BricsCAD Extension Function
 Returns the largest integer less than or equal to `num`.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+An integer.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+#+begin_example
+(floor 1.8)                                    ; 1
+(floor -1.2)                                   ; -2
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -80672,6 +80679,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [floor (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -81009,13 +81017,18 @@ BricsCAD Extension Function
 Returns the modulo (remainder) of `n / divisor`. AutoCAD analogue: `rem`.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+An integer with the sign of =divisor=. Both arguments must be integers.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+#+begin_example
+(mod 7 3)                                      ; 1
+(mod -7 3)                                     ; 2
+(mod 7 -3)                                     ; -2
+(mod 7.5 2)                                    ; an error
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -81028,6 +81041,8 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [mod (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+- BricsCAD V26 does not have it: removed in V26.1.07, and back in V27.1.07.
+- Measured on BricsCAD V25 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -81044,16 +81059,19 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Returns the zero-based position (or `nil`) of `item` in `lst`. AutoCAD analogue: `vl-position`.
+Returns the zero-based position (or `nil`) of `item` in `lst`. An item is found when it is the same object, as =eq= tells: integers and symbols, but not a string, a real or a list that is only equal. Its analogue in both products, `vl-position`, compares as =equal= does.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+The index, or nil when =item= is not found.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+#+begin_example
+(position 'c '(a b c))                         ; 2
+(position '(1) '((1)))                         ; nil
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -81067,6 +81085,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [position (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -81191,16 +81210,20 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Returns `lst` with all occurrences of `item` removed. AutoCAD analogue: `vl-remove`.
+Returns `lst` with all occurrences of `item` removed. An item is found when it is the same object, as =eq= tells: integers and symbols, but not a string, a real or a list that is only equal. Its analogue in both products, `vl-remove`, compares as =equal= does.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+The new list. The end of a dotted list stays.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+#+begin_example
+(remove 2 '(1 2 3 2))                          ; (1 3)
+(remove "a" '("a" "b"))                        ; ("a" "b")
+(remove 1 '(1 1.0 2))                          ; (1.0 2)
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -81214,6 +81237,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -81233,13 +81257,16 @@ BricsCAD Extension Function
 Rounds `num` to the nearest integer.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+An integer. A half goes away from zero.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+#+begin_example
+(round 2.5)                                    ; 3
+(round -2.5)                                   ; -3
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -81252,6 +81279,8 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [round (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+- BricsCAD V26 does not have it: removed in V26.1.07, and back in V27.1.07.
+- Measured on BricsCAD V25 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -81446,16 +81475,20 @@ BricsCAD Special Form
 #+end_example
 
 *** Description
-Repeatedly evaluates `body` until `test-form` evaluates to non-nil; the last evaluation of the last form in `body` is returned. AutoCAD has no direct equivalent; idiomatic AutoLISP uses `(while (not test) ...)`.
+Repeatedly evaluates `body` until `test-form` evaluates to non-nil. The test comes before the body each time. A program that defines a function named =until= itself calls its own. AutoCAD has no direct equivalent; idiomatic AutoLISP uses `(while (not test) ...)`.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+=T=. The documentation says "the last evaluation of the last form in body", which is not so.
 
 *** Side Effects
-Vendor-defined.
+Those of the forms.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+#+begin_example
+(setq n 0)
+(until (> n 3) (setq n (1+ n)))                ; T, and n is 4
+(until T (setq n 9))                           ; T, the body is not evaluated
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -81465,6 +81498,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [until (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -83874,6 +83908,43 @@ after a live walk of the BricsCAD V26 LISP TOC. See
 
 *** Standard / Miscellaneous (BricsCAD-documented) (5 entries)
 
+** Function Entry: ACONS
+*** Name
+`acons`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(acons key value alist)
+#+end_example
+
+*** Description
+Puts a pair in front of an association list: =(cons (cons key value) alist)=. =alist= may be an atom.
+
+*** Return Values
+The new list.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(acons 'a 1 '((b . 2)))                        ; ((A . 1) (B . 2))
+(acons 'a '(1 2) nil)                          ; ((A 1 2))
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type acons)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
+
+#+LATEX: \newpage
+
 ** Function Entry: ADS
 *** Name
 `ads`
@@ -83919,6 +83990,47 @@ obsolete, please use
 *** Source Notes
 - [ads (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/ads.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+
+#+LATEX: \newpage
+
+** Function Entry: ATAN2
+*** Name
+`atan2`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(atan2 y x)
+#+end_example
+
+*** Description
+The angle of the point (=x=, =y=) in radians: =(atan y x)=, which both products have.
+
+*** Return Values
+A real between -pi and pi.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(atan2 1.0 1.0)                                ; 0.785398
+(atan2 0 -1)                                   ; 3.14159
+(atan2 0 0)                                    ; 0.0
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type atan2)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** See Also
+- =atan=
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
@@ -83968,6 +84080,93 @@ alternative : (command "_-boundary"
 
 #+LATEX: \newpage
 
+** Function Entry: CONSP
+*** Name
+`consp`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(consp object)
+#+end_example
+
+*** Description
+Tells whether =object= is a list that is not empty, or a dotted pair. =(and x (listp x))= is the portable way.
+
+*** Return Values
+=T= or =nil=.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(consp '(1 . 2))                               ; T
+(consp nil)                                    ; nil
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type consp)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** See Also
+- =vl-consp=, which both products have.
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
+
+#+LATEX: \newpage
+
+** Function Entry: DO
+*** Name
+`do`
+
+*** Class
+BricsCAD Special Form
+
+*** Syntax
+#+begin_example
+(do ((variable [init [step]]) ...)
+    (end-test [result ...])
+  [body ...])
+#+end_example
+
+*** Description
+The loop =do= of Common Lisp. The =init= forms are all evaluated before the variables, which are local to the loop, get
+their values. While =end-test= is nil the body is evaluated, then all the =step= forms, and then the variables that have
+a step get the new values. There is no =return=. What is no variable in the list of variables is passed over.
+
+A program that defines a function named =do= itself calls its own.
+
+*** Return Values
+The value of the last =result=, or nil when there is none.
+
+*** Side Effects
+Those of the forms.
+
+*** Examples
+#+begin_example
+(do ((i 0 (1+ i)) (s 0 (+ s i))) ((= i 4) s))  ; 6
+(do ((i 0 (1+ i)) (j 5 i)) ((> i 2) (list i j))) ; (3 2)
+(do ((i 0 (1+ i))) ((= i 2)))                  ; nil
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type do)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** See Also
+- =while=, =repeat=, =until=.
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
+
+#+LATEX: \newpage
+
 ** Function Entry: FUNCALL
 *** Name
 `funcall`
@@ -84005,6 +84204,207 @@ Those of the function.
 
 *** Source Notes
 - Measured on AutoCAD 2022, BricsCAD V25 and V27 on 2026-12-26 (=probes/sunset/probe-all-functions.lsp=).
+
+#+LATEX: \newpage
+
+** Function Entry: GENSYM
+*** Name
+`gensym`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(gensym)
+#+end_example
+
+*** Description
+Makes a new symbol, whose name is =g= and a number that begins with 100 and grows by one. The symbol is not the one that
+=read= gives for this name.
+
+*** Return Values
+The symbol.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(gensym)                                       ; g100
+(eq (gensym) (gensym))                         ; nil
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type gensym)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
+
+#+LATEX: \newpage
+
+** Function Entry: NCONC
+*** Name
+`nconc`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(nconc [list ...])
+#+end_example
+
+*** Description
+Joins the lists into one, as =append= does, but by changing the end of each list but the last. A list that a variable holds
+is changed too. nil and other atoms are passed over, except the last argument, which becomes the end.
+
+*** Return Values
+The joined list.
+
+*** Side Effects
+The lists are changed.
+
+*** Examples
+#+begin_example
+(setq f (list 1 2))
+(nconc f (list 3))                             ; (1 2 3)
+f                                              ; (1 2 3)
+(nconc (list 1) 2)                             ; (1 . 2)
+(nconc)                                        ; nil
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type nconc)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** See Also
+- =append=, which both products have, and which changes nothing.
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
+
+#+LATEX: \newpage
+
+** Function Entry: SYMBOL-FUNCTION
+*** Name
+`symbol-function`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(symbol-function 'symbol)
+#+end_example
+
+*** Description
+The function that =symbol= names. It is an error when =symbol= is no symbol, or names no function.
+
+*** Return Values
+The function, a =SUBR=.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(type (symbol-function 'car))                  ; SUBR
+(apply (symbol-function '+) '(1 2))            ; 3
+(symbol-function 'no-such)                     ; an error
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type symbol-function)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
+
+#+LATEX: \newpage
+
+** Function Entry: SYMBOL-NAME
+*** Name
+`symbol-name`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(symbol-name 'symbol)
+#+end_example
+
+*** Description
+The name of a symbol: =vl-symbol-name=, which both products have, except that nil has a name here.
+
+*** Return Values
+A string.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(symbol-name 'abc)                             ; "ABC"
+(symbol-name nil)                              ; "NIL"
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type symbol-name)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** See Also
+- =vl-symbol-name=
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
+
+#+LATEX: \newpage
+
+** Function Entry: SYMBOLP
+*** Name
+`symbolp`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(symbolp object)
+#+end_example
+
+*** Description
+Tells whether =object= is a symbol: =vl-symbolp=, which both products have, except that nil is a symbol here.
+
+*** Return Values
+=T= or =nil=.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(symbolp 'a)                                   ; T
+(symbolp nil)                                  ; T
+(symbolp "a")                                  ; nil
+#+end_example
+
+*** Availability
+- AutoCAD 2022: not available: =(type symbolp)= is nil.
+- BricsCAD V27: present, undocumented; V25 and V26 have it too.
+- Status: BricsCAD-only.
+
+*** See Also
+- =vl-symbolp=
+
+*** Source Notes
+- Measured on BricsCAD V25, V26 and V27 on 2026-12-27 (=probes/sunset/probe-common-lisp-of-bricscad.lsp= and =-2.lsp=).
 
 #+LATEX: \newpage
 
