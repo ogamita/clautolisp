@@ -798,12 +798,15 @@ single-stroke font."
     a))
 
 (defun %scene-stroke-text-primitives (host handle entity string ax ay height rot obl wf
-                                      halign valign &optional aci-override)
+                                      halign valign &optional aci-override bold)
   "The (:POLYLINE ...) stroke items tracing STRING with the built-in single-stroke
 font: baseline anchor (AX AY), text HEIGHT, rotation ROT (radians), oblique OBL
-(degrees), width factor WF, and the DXF 72 / 73 justification. Each glyph stroke is
-one open polyline in the entity's colour / lineweight -- or in ACI-OVERRIDE when that
-is a colour index (an MTEXT span carries its own colour)."
+(degrees -- a positive angle slants the glyphs forward, as italic / \\Q do), width
+factor WF, and the DXF 72 / 73 justification. Each glyph stroke is one open polyline
+in the entity's colour / lineweight -- or in ACI-OVERRIDE when that is a colour index
+(an MTEXT span carries its own colour). When BOLD, each stroke is emitted TWICE, the
+second copy shifted by a small local-x delta -- a single-stroke-font approximation of
+a heavier weight (there is no outline to fill)."
   (let* ((layer (%scene-layer-of entity))
          (aci (or aci-override
                   (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256))))
@@ -811,6 +814,7 @@ is a colour index (an MTEXT span carries its own colour)."
          (tanobl (tan (* obl (/ pi 180.0d0))))
          (cosr (cos rot)) (sinr (sin rot))
          (s height)
+         (bw (if bold (* s 0.045d0) 0d0))      ; bold double-strike local-x offset
          (adv (%stroke-string-advance string s wf))
          (hoff (cond ((member halign '(1 4)) (- (/ adv 2d0)))
                      ((member halign '(2 5)) (- adv))
@@ -823,13 +827,14 @@ is a colour index (an MTEXT span carries its own colour)."
          (items '()))
     (flet ((emit (pts)
              (when (cdr pts)
-               (let ((flat '()))
-                 (dolist (p pts)
-                   (let* ((lx (+ penx hoff (* (car p) s wf) (* (cdr p) s tanobl)))
-                          (ly (+ (* (cdr p) s) voff)))
-                     (push (%scene-df (+ ax (- (* lx cosr) (* ly sinr)))) flat)
-                     (push (%scene-df (+ ay (* lx sinr) (* ly cosr))) flat)))
-                 (push (list* :polyline handle layer aci nil (nreverse flat) style) items)))))
+               (dotimes (pass (if bold 2 1))
+                 (let ((dx (if (= pass 1) bw 0d0)) (flat '()))
+                   (dolist (p pts)
+                     (let* ((lx (+ penx hoff (* (car p) s wf) (* (cdr p) s tanobl) dx))
+                            (ly (+ (* (cdr p) s) voff)))
+                       (push (%scene-df (+ ax (- (* lx cosr) (* ly sinr)))) flat)
+                       (push (%scene-df (+ ay (* lx sinr) (* ly cosr))) flat)))
+                   (push (list* :polyline handle layer aci nil (nreverse flat) style) items))))))
       (loop for ch across string
             do (multiple-value-bind (strokes gadv) (%stroke-char-glyph ch)
                  (dolist (stroke strokes) (emit stroke))
@@ -862,10 +867,10 @@ font, or NIL when the style is TTF / the text is empty (then the caller keeps th
   "The list of (:POLYLINE ...) stroke items for an MTEXT entity whose style uses an SHX
 font. Each \\P-split display line is laid out top-to-bottom from the block's attachment
 point (DXF 71), and each span within a line is stroked left-to-right honouring its own
-char height and colour; a stacked fraction strokes as NUM/DEN. Per-run oblique / width /
-weight and true stacked-fraction geometry are not yet reproduced (that is the TTF path's
-richer layout). NIL when the style is TTF or there is no content (the caller then keeps
-the :MTEXT item)."
+char height, colour, WIDTH factor (\\W), OBLIQUE angle (\\Q, plus a fixed slant for an
+italic \\f run) and WEIGHT (a bold \\f run double-strikes). A stacked fraction strokes
+inline as NUM/DEN; true stacked-fraction geometry is still the TTF path's richer layout.
+NIL when the style is TTF or there is no content (the caller then keeps the :MTEXT item)."
   (let ((raw (%entity-group-value entity 1)))
     (when (and (eq (entity-handle-kind entity) :mtext)
                (stringp raw) (plusp (length raw))
@@ -900,11 +905,15 @@ the :MTEXT item)."
                   do (let ((penx x0))
                        (dolist (sp spanline)
                          (destructuring-bind (text hfac wfac obl aci flags kind num den bar) sp
-                           (declare (ignore wfac obl flags))
                            (let* ((str (if (string= kind "stack")
                                            (format nil "~A~A~A" num (if (zerop bar) " " "/") den)
                                            text))
                                   (sh (* base hfac))
+                                  (wf (if (and (realp wfac) (plusp wfac)) wfac 1.0d0))
+                                  ;; \Q oblique, plus a fixed forward slant for an italic run
+                                  (obl-eff (+ (if (realp obl) obl 0.0d0)
+                                              (if (logtest flags 16) 15.0d0 0.0d0)))
+                                  (bold (logtest flags 8))
                                   (saci (and (integerp aci) (>= aci 0) aci)))
                              (when (and (plusp (length str)) (> sh 1d-9))
                                (let ((ax (+ ix (- (* penx cosr) (* basey sinr))))
@@ -913,8 +922,8 @@ the :MTEXT item)."
                                        (nconc items
                                               (%scene-stroke-text-primitives
                                                host handle entity str ax ay sh rot
-                                               0.0d0 1.0d0 0 0 saci))))
-                               (incf penx (%stroke-string-advance str sh 1.0d0))))))))
+                                               obl-eff wf 0 0 saci bold))))
+                               (incf penx (%stroke-string-advance str sh wf))))))))
             items))))))
 
 (defun %scene-entity-items (host handle entity)

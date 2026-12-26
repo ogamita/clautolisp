@@ -39,9 +39,17 @@ per-span colour override) and a factored =%stroke-string-advance=. The MTEXT dis
 scene-mtext-span-colour-is-honoured-in-strokes,
 scene-mtext-with-ttf-style-keeps-the-mtext-primitive.
 
-STILL DEFERRED on this item: per-run oblique / width / weight (bold/italic) and true
-stacked-fraction geometry under SHX -- those stay on the TTF layout path for now. Item 2
-(the vendor-default bare "txt" stroking decision) is unchanged and pjb-gated.
+** Progress (clautolisp 2.5.311): per-run width / oblique / weight stroked.
+
+=%scene-mtext-stroke-items= now feeds each span's WIDTH factor (=\W=), OBLIQUE angle
+(=\Q=, plus a fixed forward slant for an italic =\f= run) and WEIGHT (a bold =\f= run) to
+=%scene-stroke-text-primitives=, which gained a BOLD double-strike (each stroke emitted
+twice, the second shifted a small local-x delta -- there is no outline to fill in a
+single-stroke font). Test scene-mtext-shx-honours-per-run-width-oblique-and-weight.
+
+STILL DEFERRED on this item: true stacked-fraction geometry under SHX (a stacked fraction
+still strokes inline as NUM/DEN) -- that stays on the TTF layout path. Item 2 (the
+vendor-default bare "txt" stroking decision) is unchanged and pjb-gated.
 
 * Item 2 -- should the vendor-default bare "txt" style stroke? (pjb-decision)
 

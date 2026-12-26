@@ -299,6 +299,13 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui MTEXT SHX strokes honour per-run width / oblique / weight* (2.5.311). An MTEXT
+  drawn under an SHX (stroke) text style now reproduces each run's =\W= width factor,
+  =\Q= oblique angle (and a fixed forward slant for an italic =\f= run), and bold weight
+  (a bold run double-strikes, approximating a heavier pen) -- previously these were dropped
+  under SHX and only char height and colour were honoured. True stacked-fraction geometry
+  stays on the TTF path. Part of the cadgui release-3.0 epic
+  (deferred-cadgui-mtext-shx-and-default-stroke, item 1).
 - *cadgui menu population from MENULOAD / CUILOAD* (2.5.310). The engine already parsed a
   customisation file's =(:menu-bar ...)= / =(:band ...)= forms and fired the =:menu-loaded=
   hook, but nothing consumed it. The cadgui action layer now builds a menu model from those

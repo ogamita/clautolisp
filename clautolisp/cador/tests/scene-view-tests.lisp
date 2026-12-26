@@ -388,6 +388,34 @@
       (is (consp segs))
       (is (every (lambda (p) (eql 1 (fourth p))) segs)))))  ; span colour ACI 1 on every stroke
 
+(test scene-mtext-shx-honours-per-run-width-oblique-and-weight
+  ;; Per-run \W (width), \Q / italic (oblique) and bold (\f |b1) now reach the SHX
+  ;; stroke layout: bold double-strikes (twice the polylines), width stretches the
+  ;; x-extent, and oblique / italic shears the glyph forward.
+  (flet ((segs (content)
+           (let ((mock (make-cador)))
+             (%svt-add-style mock "ROMANS" "romans.shx")
+             (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity")
+                                      (cons 100 "AcDbMText") (cons 8 "0")
+                                      (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 40 1.0d0)
+                                      (cons 71 1) (cons 1 content) (cons 7 "ROMANS")))
+             (remove-if-not (lambda (p) (eq :polyline (first p))) (%scene-list mock))))
+         (xmax (ss)
+           (loop for p in ss maximize (loop for (x) on (sixth p) by #'cddr maximize x))))
+    (let ((plain (segs "H"))
+          (bold  (segs "\\fArial|b1;H"))
+          (wide  (segs "\\W2;H"))
+          (ital  (segs "\\Q30;H")))
+      (is (consp plain))
+      ;; bold emits every stroke twice -> exactly double the polyline count
+      (is (= (length bold) (* 2 (length plain))))
+      ;; width factor 2 stretches the glyph horizontally (same stroke count)
+      (is (= (length wide) (length plain)))
+      (is (> (xmax wide) (* 1.5d0 (xmax plain))))
+      ;; a 30-degree oblique shears the upper strokes forward in x
+      (is (= (length ital) (length plain)))
+      (is (> (xmax ital) (xmax plain))))))
+
 (test scene-mtext-with-ttf-style-keeps-the-mtext-primitive
   (let ((mock (make-cador)))
     (%svt-add-style mock "ARIALSTYLE" "arial.ttf")
