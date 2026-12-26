@@ -199,13 +199,14 @@ text height between its two parts; next to each other with #."
       (let ((lines '()) (line nil))
         (loop for (word . space) in (%words-of-runs runs) for first = t then nil
               for longer = (if (or first (null line)) word (append line (list space) word))
-              do (if (or (null line) (<= (values (%mtext-line-box (%joined-runs longer) height)) width))
-                     (setf line longer)
-                     (progn (push line lines) (setf line word))))
-        (loop for line in (mapcar #'%joined-runs (reverse (cons line lines)))
-              append (if (and *mtext-cuts-words* (> (values (%mtext-line-box line height)) width))
-                         (%cut-word line height width)
-                         (list line))))))
+              do (cond ((<= (values (%mtext-line-box (%joined-runs longer) height)) width) (setf line longer))
+                       (t (when line (push line lines))
+                          (setf line word)
+                          ;; what is left of a word that is cut goes on with the next one: "$1,234.5" "0 EUR"
+                          (when (and *mtext-cuts-words* (> (values (%mtext-line-box (%joined-runs word) height)) width))
+                            (let ((pieces (reverse (%cut-word (%joined-runs word) height width))))
+                              (setf line (first pieces) lines (append (rest pieces) lines)))))))
+        (mapcar #'%joined-runs (reverse (cons line lines))))))
 
 (defun %mtext-extents (text height &optional (width 0.0d0) &key exact (factor 1))
   "(values WIDTH HEIGHT) of the ink of the MTEXT contents TEXT in the Standard style, in a box
