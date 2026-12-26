@@ -95,6 +95,16 @@
       (is (null (dictionary-add-entry d (entity-handle-id line) "X"
                                       (%make-xrecord d)))))))
 
+(test an-entry-keeps-the-pointers-in-its-data
+  ;; the new owner takes the place of the old one only
+  (let* ((d (make-drawing)) (root (entity-handle-id (ensure-root-dictionary d)))
+         (object (add-entity d (list (cons 0 "DIMASSOC") (cons 102 "{ACAD_REACTORS") (cons 330 "AA") (cons 102 "}") (cons 330 "BB")
+                                     (cons 100 "AcDbDimAssoc") (cons 330 "CC") (cons 90 1))
+                             :object-p t)))
+    (dictionary-add-entry d root "ACAD_DIMASSOC" (entity-handle-id object))
+    (is (equal (sort (list root "AA" "CC") #'string<)
+               (sort (loop for (code . value) in (entity-handle-data object) when (eql code 330) collect value) #'string<)))))
+
 ;;; --- Nested (sub-)dictionaries ----------------------------------
 
 (test nested-sub-dictionary-tree

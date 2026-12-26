@@ -187,9 +187,14 @@ Case-insensitive key comparison."
 
 (defun %set-owner (entity owner-handle)
   "Set ENTITY's owner (group 330) to OWNER-HANDLE, replacing any
-existing 330 pair. Mutates ENTITY-HANDLE-DATA in place."
-  (let ((data (remove-if (lambda (p) (and (consp p) (%group-code= (car p) 330)))
-                         (entity-handle-data entity))))
+existing one. A 330 in braces, or after the first class marker, is a pointer
+of the object's own: the data of an XRECORD, the dimension of a DIMASSOC."
+  (let* ((inside nil) (body nil)
+         (data (loop for pair in (entity-handle-data entity)
+                     for code = (and (consp pair) (car pair))
+                     do (cond ((and code (%group-code= code 100)) (setf body t))
+                              ((and code (not body) (%group-code= code 102)) (setf inside (not inside))))
+                     unless (and code (not body) (not inside) (%group-code= code 330)) collect pair)))
     ;; Insert the owner right after the (5 . handle) head for a tidy,
     ;; vendor-like ordering; fall back to append.
     (setf (entity-handle-data entity)

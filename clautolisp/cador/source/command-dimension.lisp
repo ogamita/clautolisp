@@ -179,9 +179,19 @@ there is no dimension."
                    (store :angle angle)))
                 (t (pop tokens))))))))
 
-(defun %add-command-dimension (host answers function &optional place)
+;;; What the points of a dimension are on: a TIE for each, or NIL (dimension-associations.lisp).
+
+(defun %point-ties (host &rest points)
+  "The ties of POINTS, those that object snaps gave."
+  (loop for point in points collect (and point (funcall '%point-tie host point))))
+
+(defun %segment-at (host entity pick)
+  "The number, from 1, of the segment of the polyline ENTITY at PICK; 0 for something else."
+  (if pick (funcall '%nearest-segment host entity (%3d (%out-of-ucs pick))) 0))
+
+(defun %add-command-dimension (host answers function &optional place ties)
   "Make the dimension whose groups FUNCTION returns, with the :TEXT and the :ANGLE of ANSWERS and its
-text at PLACE; its entity."
+text at PLACE; its entity. It follows what TIES say."
   (let* ((text (getf answers :text)) (angle (getf answers :angle)) (*command-place-p* t)
          (*dimension-data* (append (list (cons 3 (%current-dimstyle-name host))
                                          (cons 70 (if place 128 0)))
@@ -196,7 +206,7 @@ text at PLACE; its entity."
       (when text (setf groups (%put-group groups 1 text)))
       (when angle (setf groups (%put-group groups 53 angle)))
       (%command-entity host (%with-style-differences host groups))
-      (%newest-entity host))))
+      (funcall '%tie-new-dimension host (%newest-entity host) ties))))
 
 (defun %newest-entity (host)
   (let ((ename (host-entlast host)))
@@ -236,20 +246,29 @@ or under it."
 (defun %linear-dimension (host tokens aligned)
   (multiple-value-bind (from entity tokens pick) (%take-point-or-pick host tokens)
     ;; what has no ends: AutoCAD asks for another one, BricsCAD ends the command
-    (loop while (and entity (not from) (not (member (entity-handle-kind entity) '(:line :arc :circle))))
+    (loop while (and entity (not from) (not (member (entity-handle-kind entity) '(:line :arc :circle :lwpolyline))))
           do (%report-edit-option "the pick of an entity that DIMLINEAR cannot measure"
                                   "asks for another one" "ends the command")
              (when (eq (%current-product) :bricscad) (return-from %linear-dimension tokens))
              (multiple-value-setq (entity pick tokens) (%take-dimension-pick host tokens)))
-    (let ((to nil) (center nil) (radius nil))
+    (let ((to nil) (center nil) (radius nil) (ties '()))
       (if from
-          (multiple-value-setq (to tokens) (%take-point tokens))
+          (progn (multiple-value-setq (to tokens) (%take-point tokens))
+                 (setf ties (and (consp to) (%point-ties host from to))))
           (case (and entity (entity-handle-kind entity))
             (:line (setf from (%into-ucs (%3d (%entity-group-value entity 10)))
                          to (%into-ucs (%3d (%entity-group-value entity 11)))))
             (:arc (multiple-value-bind (center radius start stop) (%round-geometry entity)
                     (setf from (%on-circle center radius start) to (%on-circle center radius stop))))
+            (:lwpolyline
+             (let ((piece (nth (1- (%segment-at host entity (or pick '(0 0 0)))) (%snap-pieces host entity))))
+               (when piece (setf from (%into-ucs (first piece)) to (%into-ucs (third piece))))))
             (:circle (multiple-value-setq (center radius) (%round-geometry entity)))))
+      ;; from the end that is nearer to the pick
+      (when (and entity (not center) (consp from) (consp to))
+        (setf ties (funcall '%ends-ties host entity (%segment-at host entity pick)))
+        (when (and pick (< (+ (%distance-2d pick to) 1d-9) (%distance-2d pick from)))
+          (rotatef from to) (setf ties (reverse ties))))
       (multiple-value-bind (place answers tokens)
           (%take-line-place tokens (unless aligned '((:horizontal "h" "horizontal") (:vertical "v" "vertical")
                                                      (:rotated "r" "rotated"))))
@@ -261,12 +280,15 @@ or under it."
                                               place answers))
                            (unless aligned (%linear-angle from to place answers)))))
             (when center
-              (setf from (%on-circle center radius angle) to (%on-circle center radius (+ angle pi))))
+              (setf from (%on-circle center radius angle) to (%on-circle center radius (+ angle pi))
+                    ties (loop for point in (list from to)
+                               collect (funcall '%circle-tie entity (funcall '%param-at-point host entity 0 (%out-of-ucs point))))))
             (%add-command-dimension
              host answers (lambda ()
                             (if aligned
                                 (%add-dim-aligned host nil from to place)
-                                (%add-dim-rotated host nil from to place angle))))))
+                                (%add-dim-rotated host nil from to place angle)))
+             nil ties)))
         tokens))))
 
 (defun %cmd-dimlinear (host tokens) (%linear-dimension host tokens nil))
@@ -317,7 +339,7 @@ out of it, or NIL when it is on it."
           (t (list (mod (- angle beyond) circle) (mod (- start gap) circle))))))
 
 (defun %take-round-or-arc (host tokens)
-  "(values ENTITY REST GEOMETRY): BricsCAD takes the arc of a polyline too, AutoCAD asks again."
+  "(values ENTITY REST GEOMETRY SEGMENT): BricsCAD takes the arc of a polyline too, AutoCAD asks again."
   (loop
     (multiple-value-bind (entity rest pick) (%take-round host tokens '(:circle :arc :lwpolyline))
       (setf tokens rest)
@@ -326,10 +348,10 @@ out of it, or NIL when it is on it."
         (when (and part arc)
           (%report-edit-option "the radius of an arc of a polyline" "does not take it" "makes the dimension"))
         (when (and arc (or (not part) (eq (%current-product) :bricscad)))
-          (return (values entity tokens arc)))))))
+          (return (values entity tokens arc (if part (%segment-at host entity pick) 0))))))))
 
 (defun %round-dimension (host tokens diameter)
-  (multiple-value-bind (entity tokens arc) (%take-round-or-arc host tokens)
+  (multiple-value-bind (entity tokens arc segment) (%take-round-or-arc host tokens)
     (unless entity (return-from %round-dimension tokens))
     (multiple-value-bind (place answers tokens) (%take-line-place tokens)
       (when place
@@ -346,7 +368,7 @@ out of it, or NIL when it is on it."
                (if diameter
                    (%add-dim-diametric host nil chord (%on-circle center radius (+ angle pi)) 1.0d0)
                    (%add-dim-radial host nil center chord 1.0d0)))
-             (%spatial place)))))
+             (%spatial place) (list nil (funcall '%object-tie host entity segment 3))))))
       tokens)))
 
 (defun %cmd-dimradius (host tokens) (%round-dimension host tokens nil))
@@ -364,7 +386,9 @@ out of it, or NIL when it is on it."
               (let* ((angle (%angle-of (%v- (%flat place) (%flat center)))) (out (%direction angle))
                      ;; AutoCAD: the text a quarter of the way from the end of the radius to the center given, and the
                      ;; arrowhead where the line through the text meets the arc (probe-dimension-text-places.lsp)
-                     (bent (unless (%bricscad-p)
+                     ;; both: a text inside the circle is where it was put (probe-dimension-associations-5.lsp)
+                     (inside (< (%vlen (%v- (%flat place) (%flat center))) radius))
+                     (bent (unless (or inside (%bricscad-p))
                              (%spatial (%v+ (%v* 0.75d0 (%along (%flat center) radius out)) (%v* 0.25d0 (%flat override)))
                                        (third center))))
                      (angle (if bent (%angle-of (%v- (%flat bent) (%flat center))) angle))
@@ -380,7 +404,7 @@ out of it, or NIL when it is on it."
                      (half (/ (%vlen across) 2 (tan jog-angle)))
                      (arrow (%arrowhead-length host (%arrowhead host "DIMBLK2")))
                      ;; the text: half-way between the arrowhead and a jog in the middle, or at the jog
-                     (text (or bent
+                     (text (or bent (and inside place)
                                 (%spatial (%along (%flat center)
                                                   (max (/ (+ (max 0 (- usual half)) (- radius arrow)) 2) (- at half))
                                                   out)
@@ -391,9 +415,9 @@ out of it, or NIL when it is on it."
                    ;; the text is one that was placed
                    (let ((groups (%add-dim-radial-large
                                   host nil center (%on-circle center radius angle) override
-                                  (if bent asked jog) jog-angle)))
+                                  (if (%bricscad-p) jog asked) jog-angle)))
                      (%put-group groups 70 (logior 128 (%group groups 70 0)))))
-                 text))))
+                 text (list nil (funcall '%object-tie host entity 0 3))))))
           tokens)))))
 
 (defun %cmd-dimarc (host tokens)
@@ -407,7 +431,8 @@ out of it, or NIL when it is on it."
            host answers
            (lambda ()
              (%add-dim-arc host nil center (%on-circle center radius start)
-                           (%on-circle center radius stop) place)))))
+                           (%on-circle center radius stop) place))
+           nil (append (funcall '%ends-ties host entity 0) (list (funcall '%object-tie host entity 0 3 :angular t))))))
       tokens)))
 
 (defun %cmd-dimcenter (host tokens)
@@ -434,7 +459,7 @@ they would begin outside the circle."
 
 (defun %cmd-dimangular (host tokens)
   "DIMANGULAR: an arc; a circle and a point; two lines; or RETURN, the vertex and two points."
-  (let ((maker nil))
+  (let ((maker nil) (ties '()))
     (if (equal (first tokens) "")
         (let ((points '()))
           (pop tokens)
@@ -444,11 +469,14 @@ they would begin outside the circle."
                      (if (consp point) (push point points) (return))))
           (when (= 3 (length points))
             (destructuring-bind (b a center) points
+              (setf ties (%point-ties host a b center))
               (setf maker (lambda (place) (%add-dim-3-point-angular host nil center a b place))))))
         (multiple-value-bind (entity pick rest) (%take-dimension-pick host tokens)
           (setf tokens rest)
           (case (and entity (entity-handle-kind entity))
             (:arc (multiple-value-bind (center radius start stop) (%round-geometry entity)
+                    (setf ties (append (funcall '%ends-ties host entity 0 :angular t)
+                                       (list (funcall '%object-tie host entity 0 3 :angular t))))
                     (setf maker (lambda (place)
                                   (%add-dim-3-point-angular host nil center (%on-circle center radius start)
                                                             (%on-circle center radius stop) place)))))
@@ -457,6 +485,7 @@ they would begin outside the circle."
                        (when (and (consp point) pick)
                          (multiple-value-bind (center radius) (%round-geometry entity)
                            (let ((a (%on-circle center radius (%angle-of (%v- (%flat pick) (%flat center))))))
+                             (setf ties (funcall '%circle-angle-ties host entity a point))
                              (setf maker (lambda (place)
                                            (%add-dim-3-point-angular host nil center a point place))))))))
             (:line (multiple-value-bind (other rest) (%take-round host tokens '(:line))
@@ -465,13 +494,14 @@ they would begin outside the circle."
                        (flet ((end (entity code) (%into-ucs (%3d (%entity-group-value entity code)))))
                          ;; the line that is picked last is the first one on AutoCAD
                          (when (eq (%current-product) :autocad) (rotatef entity other))
+                         (setf ties (append (funcall '%ends-ties host entity 0 :angular t) (funcall '%ends-ties host other 0 :angular t)))
                          (setf maker (lambda (place)
                                        (%add-dim-2-line-angular host (end entity 10) (end entity 11)
                                                                 (end other 10) (end other 11) place))))))))))
     (when maker
       (multiple-value-bind (place answers rest) (%take-line-place tokens)
         (setf tokens rest)
-        (when place (%add-command-dimension host answers (lambda () (funcall maker place))))))
+        (when place (%add-command-dimension host answers (lambda () (funcall maker place)) nil ties))))
     tokens))
 
 (defun %cmd-dimordinate (host tokens)
@@ -487,7 +517,8 @@ they would begin outside the circle."
                           (t (funcall (if (eq (%current-product) :autocad) #'> #'>=)
                                       (abs (second way)) (abs (first way)))))))
           (%add-command-dimension
-           host answers (lambda () (%add-dim-ordinate host nil point end (if x-p -1 0))))))
+           host answers (lambda () (%add-dim-ordinate host nil point end (if x-p -1 0)))
+           nil (list nil (first (%point-ties host point))))))
       tokens)))
 
 ;;; --- DIMCONTINUE and DIMBASELINE ------------------------------------------------------------------------------
@@ -530,8 +561,10 @@ they would begin outside the circle."
 (defun %next-dimension (host entity base baseline point)
   "Go on from the dimension ENTITY to POINT: from its extension line BASE, 13 or 14, or by default the
 first one for a BASELINE and the second one otherwise. The new entity."
-  (let* ((data (entity-handle-data entity)) (step (%dimension-variable host "DIMDLI" 3.75d0)))
-    (flet ((at (code) (%into-ucs (%3d (%group data code)))))
+  (let* ((data (entity-handle-data entity)) (step (%dimension-variable host "DIMDLI" 3.75d0))
+         (tie (first (%point-ties host point))) (ties (funcall '%dimension-ties-now host entity)))
+    (flet ((at (code) (%into-ucs (%3d (%group data code))))
+           (tie-at (code) (nth (position code '(13 14 15 10)) ties)))
       (ecase (%series-kind entity)
         (:linear
          (let* ((angle (%linear-series-angle data)) (n (%left-of (%direction angle)))
@@ -539,7 +572,8 @@ first one for a BASELINE and the second one otherwise. The new entity."
                 (away (if (minusp (%dot-product (%v- (%flat line) (%flat from)) n)) -1 1))
                 (place (if baseline (%along line (* away step) (append n (list 0.0d0))) line)))
            (%add-command-dimension
-            host '() (lambda () (%add-dim-rotated host nil from point place angle)))))
+            host '() (lambda () (%add-dim-rotated host nil from point place angle))
+            nil (list (tie-at (or base (if baseline 13 14))) tie))))
         (:angular
          (multiple-value-bind (center first second place) (%angular-ends data)
            (flet ((turn (p) (%angle-of (%v- (%flat p) (%flat center))))
@@ -555,7 +589,11 @@ first one for a BASELINE and the second one otherwise. The new entity."
                (%add-command-dimension
                 host '() (lambda ()
                            (%add-dim-3-point-angular host nil center from point
-                                                     (%on-circle center radius middle))))))))
+                                                     (%on-circle center radius middle)))
+                nil (list (loop for code in '(13 14 15 10)
+                                when (< (%distance-2d (at code) from) 1d-9) return (tie-at code))
+                          tie
+                          (and (equal "AcDb3PointAngularDimension" (%dimension-class data)) (tie-at 15))))))))
         (:ordinate
          (let* ((x-p (logtest 64 (%group data 70 0))) (across (if x-p #'first #'second))
                 (old-end (at 14)) (place (funcall across point)) (old (funcall across old-end)))
@@ -567,7 +605,8 @@ first one for a BASELINE and the second one otherwise. The new entity."
                        (%add-dim-ordinate host nil point
                                           (if x-p (list place (second old-end) 0.0d0)
                                               (list (first old-end) place 0.0d0))
-                                          (if x-p -1 0))))))))))
+                                          (if x-p -1 0)))
+            nil (list nil tie))))))))
 
 (defun %dimension-series (host tokens baseline)
   "DIMCONTINUE and DIMBASELINE: points, Undo, Select; RETURN asks for a dimension, and a second one ends."

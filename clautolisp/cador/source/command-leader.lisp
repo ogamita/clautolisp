@@ -21,6 +21,7 @@
                  (mapcar (lambda (point) (cons 10 (copy-list point))) points)
                  (list (cons 211 (list 1.0d0 0.0d0 0.0d0)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
                        (cons 212 (copy-list block-offset)) (cons 213 (copy-list offset))))))
+  (funcall '%tie-new-dimension host (%newest-entity host) (%point-ties host (first points)))
   (when note
     (let ((leader (%newest-entity host)))
       (funcall note)

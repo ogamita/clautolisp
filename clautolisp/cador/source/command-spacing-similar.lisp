@@ -1,4 +1,4 @@
-;;;; command-spacing-similar.lisp -- DIMSPACE, DIMDISASSOCIATE, SELECTSIMILAR, -OBJECTSCALE, ISOPLANE and VIEWRES.
+;;;; command-spacing-similar.lisp -- DIMSPACE, SELECTSIMILAR, -OBJECTSCALE, ISOPLANE and VIEWRES.
 ;;;;
 ;;;; Measured on BricsCAD V26 (macOS), 2026-12-25: probes/sunset/probe-more-commands-11.lsp, -15.lsp and -16.lsp, and
 ;;;; on AutoCAD 2022, BricsCAD V25 and V27: those, and probe-autocad-leftovers.lsp.
@@ -100,12 +100,6 @@ RETURN take twice the text height. On BricsCAD a dimension that is not parallel 
                     ((and number (<= 0 number)) (%space-dimensions host base others number) (return (rest after)))
                     (t (%note-refused-input "~A, for DIMSPACE" (first after)) (return after)))))))))
 
-;;; --- DIMDISASSOCIATE ---------------------------------------------------------------------------------------------------
-
-(defun %cmd-dimdisassociate (host tokens)
-  "DIMDISASSOCIATE: a selection. No dimension made here follows an object, so there is nothing to undo."
-  (nth-value 1 (%command-selection host tokens)))
-
 ;;; --- SELECTSIMILAR -----------------------------------------------------------------------------------------------------
 
 (defparameter *similar-groups*
@@ -192,7 +186,6 @@ selection then. What SEttings asks is a dialog."
   tokens)
 
 (define-cador-command "DIMSPACE" '%cmd-dimspace)
-(define-cador-command "DIMDISASSOCIATE" '%cmd-dimdisassociate)
 (define-cador-command "SELECTSIMILAR" '%cmd-selectsimilar)
 (define-cador-command "-OBJECTSCALE" '%cmd-objectscale)
 (define-cador-command "ISOPLANE" '%cmd-isoplane)
