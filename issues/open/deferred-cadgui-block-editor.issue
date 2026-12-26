@@ -62,14 +62,32 @@ doc-session slot (=model.lisp=):
 - =REFEDIT= (=%cmd-refedit=): =%take-pick= an INSERT, edit its block; =REFCLOSE= =
   BCLOSE.
 
+* Progress -- ATTDEF authoring + REFSET working set (clautolisp 2.5.317, 2026-12-26)
+
+- *Attribute-definition authoring inside BEDIT* -- confirmed and documented. =ATTDEF=
+  (=%cmd-attdef=) draws through the same =%command-entity= / =open-block-definition=
+  seam, so an ATTDEF entered while a block is open lands in that block; a later =INSERT=
+  of the block materialises one =ATTRIB= per non-constant attribute (=%block-attdefs=,
+  =%attrib-from-attdef=, ATTREQ on), value from the insert line. New cador test
+  command-bedit-attdef-authoring-lands-in-the-block-and-instantiates.
+- *REFEDIT working-set bookkeeping* -- new command =REFSET [Add|Remove] <object>=
+  (=%cmd-refset= / =%refset-apply= in =command-block-editor.lisp=). The working set is
+  the edited block's current members (an INSERT draws exactly that set), so Add moves a
+  model-space object into the set and Remove moves a member back to model space -- a
+  block-ownership flip (=entity-handle-block=), the same seam RENAME and the entmake
+  BLOCK run use. Requires an active BEDIT/REFEDIT session. Two cador tests
+  (command-refset-adds-..., command-refset-removes-...). cador 116708 pass / 0 fail.
+  User manual gains a Block-editor paragraph (BEDIT/BCLOSE/BSAVE/REFEDIT/REFCLOSE/REFSET
+  + ATTDEF authoring). No spec change (these are CAD commands, tool surface, not AutoLISP
+  operators).
+
 * Remaining (keeps this issue open)
 
 - The GUI in-canvas block-editing mode (the cadgui block-editor space and its chrome)
   -- this is the headless core; the live editor is a cadgui-layer deliverable.
 - Editing EXISTING members in place during a session (move / stretch / rotate a member):
   the headless session appends and can erase, but moving a member needs the pick loop.
-- REFEDIT's working-set model (add-to / remove-from working set, the faded context) and
-  nested REFEDIT; attribute-definition authoring inside BEDIT.
+- The faded (unselected) context display of REFEDIT, and nested REFEDIT.
 - Parameter / action authoring (the editor is where dynamic-block parameters are drawn)
   -- see [[deferred-cadgui-dynamic-blocks]].
 

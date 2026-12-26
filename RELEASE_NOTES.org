@@ -299,6 +299,12 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Block-editor working set and attribute authoring* (2.5.317). =REFSET [Add|Remove]
+  <object>= gives in-place reference editing its working-set bookkeeping -- Add moves a
+  model-space object into the edited block, Remove moves a member back out. Attribute
+  definitions are now authored inside =BEDIT=: an =ATTDEF= drawn while a block is open
+  lands in that block and later inserts materialise its =ATTRIB=. See the Block-editor
+  section of the user manual. Part of the cadgui release-3.0 epic (deferred-cadgui-block-editor).
 - *CIRCLE Ttt tangent to an ellipse* (2.5.316). The =CLAL-CIRCLE-TTT= tangent-tangent-tangent
   construction now solves the case of one ellipse among the three tangent objects (the other
   two lines / circles / arcs), numerically over the ellipse parameter -- previously ellipse-in-Ttt

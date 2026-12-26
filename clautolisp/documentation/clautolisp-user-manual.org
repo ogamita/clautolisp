@@ -2263,6 +2263,25 @@ Deferred: cell formatting (fonts, alignment, colours, borders) from the table st
 merged cells, the in-place MTEXT cell editor and the vla table-cell API, FIELD
 content inside cells, and the graphical Insert Table dialog.
 
+*Block editor.* ~BEDIT <name>~ (and the dash alias ~-BEDIT~) opens a block
+definition for editing: the subsequent draw commands append to that block instead of
+model space, creating an empty block when ~<name>~ is new. ~BCLOSE [Save|Discard]~
+closes the editor -- ~Save~ (the default) keeps the geometry drawn during the session,
+~Discard~ reverts the block to what it held when ~BEDIT~ opened -- and ~BSAVE~ marks a
+save point without leaving. Because a reference renders the block's *current* members
+by name, a redefinition propagates to every ~INSERT~ of the block with no further step.
+~REFEDIT~ picks a block reference and edits its block in place; ~REFCLOSE~ is its
+~BCLOSE~. Attribute definitions are authored the same way: an ~ATTDEF~ entered while a
+block is open lands in that block, and a later ~INSERT~ of the block then materialises
+one ~ATTRIB~ per non-constant attribute (when ~ATTREQ~ is on), with the value taken
+from the insert line. ~REFSET [Add|Remove] <object>~ is the working-set bookkeeping of
+in-place editing: the working set is the edited block's current members, so ~Add~ (the
+default) moves a model-space object into the set -- it becomes part of every reference
+-- and ~Remove~ moves one of the set's members back out to model space; ~Discard~ on
+close abandons the whole session's edits. Deferred: the graphical in-canvas block-editor
+space and its authoring tiles, moving or stretching an *existing* member in place
+during a session, and nested ~REFEDIT~.
+
 *Dynamic blocks (authoring).* clautolisp models dynamic-block parameters and
 actions (linear / point / polar / rotation / flip / linear-scale / visibility /
 lookup parameters; move / stretch / rotate / flip / scale / array / visibility

@@ -4096,6 +4096,58 @@ block NESTBLK (one circle), so attaching it exercises the nested-block splice at
       (clautolisp.autolisp-host:host-command mock '("._refclose"))
       (is (= 2 (length (clautolisp.cador::%block-member-entities mock "B4")))))))
 
+(test command-bedit-attdef-authoring-lands-in-the-block-and-instantiates
+  ;; Attribute-definition authoring inside BEDIT: an ATTDEF entered while editing the
+  ;; block lands in the block (not model space), and a later INSERT of that block
+  ;; materialises one ATTRIB per non-constant attribute (ATTREQ on), with the value
+  ;; given on the INSERT line.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "ATB"))
+    (clautolisp.autolisp-host:host-command
+     mock '("._attdef" "SIZE" "Size?" "M" "0,0" "1" "0"))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    ;; the ATTDEF is a member of the block, nothing leaked to model space
+    (let ((attdefs (clautolisp.cador::%block-attdefs mock "ATB")))
+      (is (= 1 (length attdefs)))
+      (is (string-equal "SIZE" (clautolisp.cador::%entity-group-value (first attdefs) 2))))
+    (is (null (clautolisp.cador::%selectable-entities mock)))
+    ;; insert it with a value for the attribute -> an ATTRIB subentity in model space
+    ;; (ATTRIBs are subentities, excluded from %selectable-entities, so walk the drawing)
+    (clautolisp.autolisp-host:host-command mock '("._insert" "ATB" "5,5" "1" "1" "0" "L"))
+    (let ((attribs '()))
+      (clautolisp.drawing:map-entities
+       (lambda (e) (when (eq (clautolisp.drawing:entity-handle-kind e) :attrib)
+                     (push e attribs)))
+       (clautolisp.cador::cador-active-drawing mock))
+      (is (= 1 (length attribs)))
+      (is (string-equal "L" (clautolisp.cador::%entity-group-value (first attribs) 1))))))
+
+(test command-refset-adds-a-model-space-object-to-the-working-set
+  ;; REFSET Add moves a model-space object into the edited block: it becomes a member
+  ;; (the working set grows) and leaves model space.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "2,0" ""))
+    (let ((line (host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._bedit" "WS1"))
+      (clautolisp.autolisp-host:host-command mock (list "._refset" "_a" line))
+      (clautolisp.autolisp-host:host-command mock '("._bclose"))
+      (is (= 1 (length (clautolisp.cador::%block-member-entities mock "WS1"))))
+      (is (null (clautolisp.cador::%selectable-entities mock))))))
+
+(test command-refset-removes-a-member-to-model-space
+  ;; REFSET Remove moves one of the block's members back out to model space.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "WS2"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (let* ((member (first (clautolisp.cador::%block-member-entities mock "WS2")))
+           (ename (clautolisp.cador::handle->ename
+                   mock (clautolisp.drawing:entity-handle-id member))))
+      (is (= 1 (length (clautolisp.cador::%block-member-entities mock "WS2"))))
+      (clautolisp.autolisp-host:host-command mock (list "._refset" "_r" ename))
+      (clautolisp.autolisp-host:host-command mock '("._bclose"))
+      (is (= 0 (length (clautolisp.cador::%block-member-entities mock "WS2"))))
+      (is (= 1 (length (clautolisp.cador::%selectable-entities mock)))))))
+
 ;;; --- dynamic blocks: model + vlax truth + linear-move round-trip -----------
 
 (test command-dynamic-block-round-trips-a-linear-move
