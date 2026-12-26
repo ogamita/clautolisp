@@ -1,0 +1,25 @@
+#+TITLE: DXF files of release 12: what is left
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+DATE: 2026-12-26
+
+Since 2.6.198 a drawing is saved as a DXF file of release 12 with the types, the groups and the names of that release
+(=cador/source/release-12.lisp=, =drawing/source/dxf-release-12.lisp=; probe =release-12=).
+
+* Not done
+
+- Left out of the file, without a word: solids, bodies and surfaces, =MESH= objects, images, wipeouts, tolerances, OLE objects,
+  hatches with a loop that has an ellipse or a spline. What the products write for solids, images and wipeouts was not measured.
+  BricsCAD V27 writes a tolerance as an insert of a block with its lines and texts; clautolisp has no picture of a tolerance yet,
+  neither for =EXPLODE= nor for =-PLOT=.
+- The entities of the layouts that are not the current one: release 12 has one sheet. The products leave them out too.
+- Both products put xdata of the application =ACAD= on the insert that takes the place of a hatch (=HATCH=, =R14_HATCH_DATA=), from
+  which they can make the hatch again.
+- The shapes and texts in linetypes; the names of the font families that a text style has in its xdata.
+
+* Done in one way where the products differ
+
+- BricsCAD writes curves as flat polylines of 32 segments, AutoCAD as polylines in space of 128: here the second, in every dialect.
+- The inserts of what is made of several entities are on the layer of the entity, as in BricsCAD; on 0 in AutoCAD.
+- A table and an arc dimension become an insert of the block they have, not of a new one with copies.
+- Two names that are the same after the change (capitals, =_=, 26 characters) get =_1=, =_2=. What the products do was not measured.

@@ -6,9 +6,15 @@
 
 (defun %call-in-drawing (host drawing function)
   "What FUNCTION returns while DRAWING, which is no open document, is the one that HOST works on."
-  (let ((current (cador-active-drawing host)) (cell (%cador-extension-dictionary-cell host)))
-    (unwind-protect (progn (setf (cador-active-drawing host) drawing) (funcall function))
+  (let ((current (cador-active-drawing host)) (cell (%cador-extension-dictionary-cell host))
+        (names (cador-ename-cache host)) (names-of (cador-ename-cache-drawing host)))
+    ;; the entity names given for the current drawing stay the same objects
+    (unwind-protect (progn (setf (cador-active-drawing host) drawing
+                                 (cador-ename-cache host) (make-hash-table :test #'equal))
+                           (funcall function))
       (setf (cador-active-drawing host) current
+            (cador-ename-cache host) names
+            (cador-ename-cache-drawing host) names-of
             (%cador-extension-dictionary-cell host) cell))))
 
 (defun %copy-block-contents (host name source source-name &key everything)

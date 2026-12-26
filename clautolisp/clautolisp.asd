@@ -176,7 +176,8 @@
    (:file "drawing/source/persistence")
    (:file "drawing/source/dxf-layout")
    (:file "drawing/source/dxf")
-   (:file "drawing/source/acis"))
+   (:file "drawing/source/acis")
+   (:file "drawing/source/dxf-release-12"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/drawing/tests")))
   :perform (asdf:test-op (op system)
@@ -376,6 +377,7 @@
    (:file "cador/source/center-marks")
    (:file "cador/source/dimension-associations")
    (:file "cador/source/regions")
+   (:file "cador/source/release-12")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

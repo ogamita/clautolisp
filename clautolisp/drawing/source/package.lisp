@@ -121,6 +121,7 @@ from the cador package before the Phase-17a extraction.")
    ;; Handle normalisation.
    #:handle->integer
    #:handle->string
+   #:*release-12-drawing*
    ;; Persistence.
    #:register-drawing-codec
    #:find-drawing-codec
