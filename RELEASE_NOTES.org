@@ -299,6 +299,12 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Xref overlay-vs-attach nesting* (2.5.313). When an attached drawing itself references
+  other xrefs, a nested ATTACH now rides in but a nested OVERLAY is dropped -- its insert is
+  skipped and its dependent block is not carried -- matching the vendors (attachments nest,
+  overlays do not). Previously every nested reference was carried regardless. See the
+  autolisp-spec -XREF clautolisp note. Part of the cadgui release-3.0 epic
+  (deferred-cadgui-xrefs).
 - *Object snap: an arc's endpoints and midpoint* (2.5.312). Running object snaps and the
   =osnap= function now find an arc's two endpoints (=end=) and its midpoint (=mid=), computed
   from the arc geometry -- an arc's grip set is only its centre and a radius handle, so these

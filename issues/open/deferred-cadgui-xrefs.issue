@@ -175,8 +175,14 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
   before its members so cyclic nesting terminates. Alongside the layer / linetype / style
   (2.5.279) and dimstyle (2.5.297) namespacing, this closes the dangling-nested-reference
   gap. Test: command-xattach-splices-a-nested-block-under-the-dependent-name (cador).
-- Overlay-vs-attach nesting semantics (an overlay is not carried when its host is itself
-  xref'd); a resolution / notification model for missing files.
+- Overlay-vs-attach nesting semantics: DONE for the splice (clautolisp 2.5.313). When the
+  attached drawing itself references other xrefs, %splice-xref-members now skips an INSERT
+  of a nested OVERLAID xref block (%xref-member-overlaid-nested-xref-p /
+  %external-block-overlaid-xref-p read the external block's group-70 bits 4+16), so a
+  nested overlay's dependent block is never carried, while a nested attach rides in as
+  before -- attachments nest, overlays do not. Test
+  command-xattach-drops-a-nested-overlay-but-keeps-a-nested-attach (cador). STILL REMAINING:
+  a resolution / notification model for missing files.
 
 * References
 

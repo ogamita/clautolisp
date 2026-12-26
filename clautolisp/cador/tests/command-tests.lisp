@@ -3548,6 +3548,48 @@ xref tests to attach."
     (clautolisp.drawing:write-drawing
      (clautolisp.cador::cador-active-drawing ext) path :format :dxf-ascii)))
 
+(defun %ct-write-external-with-nested-xrefs (path leaf-overlay leaf-attach)
+  "Write to PATH an external drawing that OVERLAYS LEAF-OVERLAY and ATTACHES LEAF-ATTACH
+(both DXF path strings), so a host attaching PATH must drop the nested overlay and keep the
+nested attach."
+  (let ((mid (make-cador)))
+    (clautolisp.autolisp-host:host-command mid (list "._-xref" "_Overlay" leaf-overlay "0,0"))
+    (clautolisp.autolisp-host:host-command mid (list "._xattach" leaf-attach "5,5"))
+    (clautolisp.drawing:write-drawing
+     (clautolisp.cador::cador-active-drawing mid) path :format :dxf-ascii)))
+
+(test command-xattach-drops-a-nested-overlay-but-keeps-a-nested-attach
+  ;; Attachments nest, overlays do not: when a host attaches a drawing that itself
+  ;; overlays one xref and attaches another, only the nested ATTACH rides in -- the nested
+  ;; overlay's insert is dropped and its dependent block is not carried.
+  (uiop:with-temporary-file (:pathname leaf-o :type "dxf")
+    (uiop:with-temporary-file (:pathname leaf-a :type "dxf")
+      (uiop:with-temporary-file (:pathname mid :type "dxf")
+        (%ct-write-external-dxf leaf-o)
+        (%ct-write-external-dxf leaf-a)
+        (%ct-write-external-with-nested-xrefs mid (namestring leaf-o) (namestring leaf-a))
+        (let* ((host (make-cador))
+               (mids (namestring mid)))
+          (clautolisp.autolisp-host:host-command host (list "._xattach" mids "0,0"))
+          (let* ((topname (clautolisp.cador::%xref-block-name mids))
+                 (drawing (clautolisp.cador::cador-active-drawing host))
+                 (inserts (remove-if-not
+                           (lambda (e) (eq (clautolisp.cador::entity-handle-kind e) :insert))
+                           (clautolisp.drawing:block-entities drawing topname)))
+                 (overlay-dep (clautolisp.cador::%xref-dependent-name
+                               topname (clautolisp.cador::%xref-block-name (namestring leaf-o))))
+                 (attach-dep (clautolisp.cador::%xref-dependent-name
+                              topname (clautolisp.cador::%xref-block-name (namestring leaf-a)))))
+            ;; exactly one nested insert carried: the attach, not the overlay
+            (is (= 1 (length inserts)))
+            (is (string-equal attach-dep
+                              (clautolisp.cador::%entity-group-value (first inserts) 2)))
+            ;; the nested attach's dependent block was copied in; the overlay's was not
+            (is (not (null (clautolisp.cador::cador-find-table-record
+                            host :block-record attach-dep))))
+            (is (null (clautolisp.cador::cador-find-table-record
+                       host :block-record overlay-dep)))))))))
+
 (test command-xattach-attaches-an-external-drawing-as-an-xref
   ;; XATTACH reads an external DXF and splices its model space as an xref block (BLOCK
   ;; group-70 bit 4 + group-1 path), then INSERTs it. The block holds the external

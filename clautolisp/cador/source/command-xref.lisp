@@ -187,6 +187,24 @@ simply skipped."
     (%xref-namespace-dimstyle host external xref out)
     (%xref-namespace-insert-block host external xref out)))
 
+(defun %external-block-overlaid-xref-p (external blockname)
+  "True when BLOCKNAME names an OVERLAID xref block (group-70 bits 4 and 16 both set)
+in the EXTERNAL drawing. An overlay is NOT carried into a drawing that references its
+host: attachments nest, overlays do not (the vendors' overlay-vs-attach rule)."
+  (let ((header (and (stringp blockname) (clautolisp.drawing:find-block external blockname))))
+    (when header
+      (let ((flags (cdr (assoc 70 header :test #'eql))))
+        (and (integerp flags) (logtest 4 flags) (logtest 16 flags))))))
+
+(defun %xref-member-overlaid-nested-xref-p (external e)
+  "True when model-space member E is an INSERT referencing an overlaid nested xref block
+in EXTERNAL (%external-block-overlaid-xref-p) -- such a member is dropped when EXTERNAL is
+spliced into a host, so a nested overlay does not ride in on its host's attachment."
+  (let* ((data (clautolisp.drawing:entity-handle-data e))
+         (type (cdr (assoc 0 data :test #'eql))))
+    (and (stringp type) (string-equal type "INSERT")
+         (%external-block-overlaid-xref-p external (cdr (assoc 2 data :test #'eql))))))
+
 (defun %splice-xref-members (host name external)
   "Copy EXTERNAL's model-space entities into block NAME of HOST's active drawing (world
 coordinates; the owner handle group 330 is stripped so it does not dangle). Model-space
@@ -194,14 +212,16 @@ entities are those whose owning block is NIL (the add-entity default) or \"*Mode
 Each member's dependent-symbol references (layer / linetype / text style) are namespaced
 xref|symbol and the matching dependent records are added to HOST's tables
 (%xref-namespace-entity-data); reserved symbols (layer 0, BYLAYER / BYBLOCK / Continuous,
-Standard) merge. Returns the number copied."
+Standard) merge. An INSERT of a nested OVERLAID xref is skipped -- an overlay is not carried
+through its host's reference (%xref-member-overlaid-nested-xref-p). Returns the number copied."
   (let ((drawing (cador-active-drawing host))
         (count 0))
     (clautolisp.drawing:map-entities
      (lambda (e)
        (let ((blk (entity-handle-block e)))
          (when (and (not (clautolisp.drawing:entity-handle-object-p e))
-                    (or (null blk) (string-equal blk "*Model_Space")))
+                    (or (null blk) (string-equal blk "*Model_Space"))
+                    (not (%xref-member-overlaid-nested-xref-p external e)))
            (clautolisp.drawing:add-entity
             drawing
             (%xref-namespace-entity-data

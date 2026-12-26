@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.77
+#+VERSION: 0.14.78
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.77*.
+The current document version is *0.14.78*.
 
 Any modification of this document must increment its version number.
 
@@ -105350,7 +105350,10 @@ XBIND command binds them per symbol (Layer / Linetype / Style since 2.5.280, Dim
 the * bind-all option since 2.5.297, and a nested Block name since 2.5.303; see its Command
 Entry); whole-xref -XREF Bind renames this xref's dependent symbols the same way since
 clautolisp 2.5.301, nested blocks included since 2.5.303 (the block it leaves behind
-references the bound xrefname$N$symbol names). Overlay-vs-attach nesting is not modelled.
+references the bound xrefname$N$symbol names). Overlay-vs-attach nesting is honoured at
+splice since clautolisp 2.5.313: when the attached drawing itself references other xrefs, a
+nested ATTACH rides in but a nested OVERLAY is dropped (its INSERT is skipped and its
+dependent block is not carried), as the vendors do -- attachments nest, overlays do not.
 Support tier: partial -- the common attach/detach/reload/bind lifecycle is implemented.
 
 *** Source Notes
