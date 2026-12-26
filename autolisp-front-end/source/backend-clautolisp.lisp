@@ -533,6 +533,11 @@ resolved at START-ENGINE time."
   ;; The -Ereplacement-out family the user gave, as the child's argv fragment
   ;; (encoding-replacement-character-option); NIL when none.
   (encoding-replacement-arguments nil)
+  ;; The --portability-warning-mode the user gave, as the child's argv fragment
+  ;; (--portability-warning-mode warn|error); NIL when none. The child also takes
+  ;; it from the shared --front-end-bindings; this keeps a bare invocation
+  ;; self-contained (section-7 slice 2b).
+  (portability-warning-mode-arguments nil)
   ;; The user's --dribble / --dribble-interactors request, forwarded to
   ;; the spawned engine, which records its OWN REPL (alfe-dribble.issue).
   ;; T = the engine's default timestamped file, a string = that file.
@@ -753,6 +758,10 @@ SHUTDOWN."
                               (when cli-options
                                 (clautolisp.autolisp-cli:encoding-replacement-option-arguments
                                  cli-options))
+                              :portability-warning-mode-arguments
+                              (when cli-options
+                                (clautolisp.autolisp-cli:portability-warning-mode-option-arguments
+                                 cli-options))
                               :front-end-bindings
                               (when cli-options
                                 (direct-transmit-bindings cli-options version-text))
@@ -815,6 +824,7 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                                 dribble dribble-interactors dwg dcl
                                 front-end-bindings
                                 encoding-replacement-arguments
+                                portability-warning-mode-arguments
                                 debugger-arguments debugger-session-p
                                 request-timeout)
   ;; The Phase 1 subprocess variant defers the actual fork to
@@ -858,6 +868,7 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                     :dcl dcl
                     :front-end-bindings front-end-bindings
                     :encoding-replacement-arguments encoding-replacement-arguments
+                    :portability-warning-mode-arguments portability-warning-mode-arguments
                     :debugger-arguments debugger-arguments
                     :debugger-session-p debugger-session-p
                     :request-timeout request-timeout)))
@@ -1413,6 +1424,12 @@ write cp1252 into a pipe alfe read as UTF-8."
 -Ereplacement-in for the child, those the user gave
 (encoding-replacement-character-option, encoding-replacement-in-option)."
   (clautolisp-subprocess-session-encoding-replacement-arguments session))
+
+(defun %forward-portability-warning-mode (session)
+  "--portability-warning-mode warn|error for the child, when the user gave it
+(section-7 slice 2b). The child also takes it from the shared --front-end-bindings
+global *AUTOLISP-PORTABILITY-WARNING-MODE*; this keeps the argv self-contained."
+  (clautolisp-subprocess-session-portability-warning-mode-arguments session))
 
 (defun %forward-dwg (session)
   "--dwg FILE for the child, when a drawing was asked for."

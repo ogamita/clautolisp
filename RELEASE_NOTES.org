@@ -299,6 +299,17 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *--portability-warning-mode CLI option and environment variable* (2.5.325). The
+  portability-warning mode (warn / error) is now settable from the command line
+  (=--portability-warning-mode warn|error=) and the environment
+  (=$AUTOLISP_PORTABILITY_WARNING_MODE=, program override
+  =$CLAUTOLISP_PORTABILITY_WARNING_MODE=), not only by binding
+  ~*AUTOLISP-PORTABILITY-WARNING-MODE*~ from AutoLISP. All three seed the one
+  override and a later one wins; left unset the dialect's default stands
+  (=error= under =--strict=, =warn= elsewhere). alfe accepts and forwards the
+  same option and =$ALFE_PORTABILITY_WARNING_MODE= to its =--clautolisp= engine,
+  gating your code, not alfe's runtime. Third step of the section-7 rework
+  (deferred-dialect-warning-rules-section-7).
 - *--strict refuses non-portable constructs by default* (2.5.324). The =--strict=
   dialect now defaults its portability-warning mode to ~:error~, so a divergent,
   foreign, or extension construct signals a ~:non-portable-construct~ error instead

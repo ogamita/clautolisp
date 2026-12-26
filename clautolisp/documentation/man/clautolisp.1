@@ -65,6 +65,24 @@ Shorthands for the matching
 Shorthand for
 .BR "\-\-dialect lax" :
 every extension available, no out-of-dialect diagnostic.
+.TP
+.BR \-\-portability\-warning\-mode " " \fIMODE\fR
+How a non-portable construct (a foreign extension or a dialect divergence)
+is treated:
+.B warn
+emits an advisory on standard error and runs the selected behaviour,
+.B error
+signals a non-portable-construct error instead and does not run it.
+The default is
+.B warn
+under every dialect except
+.BR strict ,
+which defaults to
+.BR error .
+Also set by
+.B $AUTOLISP_PORTABILITY_WARNING_MODE
+or the AutoLISP variable
+.BR *AUTOLISP-PORTABILITY-WARNING-MODE* .
 .SS Host (HAL backend)
 .TP
 .BR \-\-host " " \fIBACKEND\fR

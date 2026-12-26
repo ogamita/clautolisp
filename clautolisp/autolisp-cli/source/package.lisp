@@ -43,6 +43,7 @@
    #:cli-encoding-replacement-explicit ; AC — (opts "all" | "file/write" | "terminal/out")
    #:*encoding-replacement-options* ; AC — (KEY LONG SHORT) per replacement option
    #:encoding-replacement-option-arguments ; AC — argv fragment for a child clautolisp
+   #:portability-warning-mode-option-arguments ; AC — argv fragment for a child clautolisp
    #:cli-options-dwg             ; A
    #:cli-options-template        ; A — --template NAME|PATH (alfe)
    #:cli-options-plugin-options  ; A — alist (PLUGIN-NAME . plist of resolved option values)
@@ -80,6 +81,7 @@
    #:cli-options-on-error        ; C — clautolisp --on-error policy
    #:cli-options-on-interrupt    ; C — clautolisp --on-interrupt policy
    #:cli-options-on-quit         ; C — clautolisp --on-quit policy
+   #:cli-options-portability-warning-mode ; AC — --portability-warning-mode :warn/:error
    #:cli-options-user-interface  ; C — clautolisp --debugger-ui
    #:cli-options-aldb-address    ; C — clautolisp --aldb-listen HOST part
    #:cli-options-aldb-port       ; C — clautolisp --aldb-listen PORT part
@@ -102,6 +104,7 @@
    #:parse-on-error
    #:parse-on-interrupt
    #:parse-on-quit
+   #:parse-portability-warning-mode
    #:parse-user-interface
    #:parse-dcl-mode
    #:parse-optimize

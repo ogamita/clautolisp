@@ -386,6 +386,15 @@ that differs from what the child would infer from the bare one."
                                (and resolved (not (equal resolved all)) resolved))))
           when value append (list short value))))
 
+(defun portability-warning-mode-option-arguments (opts)
+  "The argv fragment that gives a child clautolisp the --portability-warning-mode
+of OPTS, or NIL when not given: (\"--portability-warning-mode\" \"warn\"|\"error\").
+A driven child takes the mode from the shared --front-end-bindings too; this
+fragment keeps a bare subprocess invocation self-contained (section-7 slice 2b)."
+  (let ((mode (cli-options-portability-warning-mode opts)))
+    (when mode
+      (list "--portability-warning-mode" (string-downcase (symbol-name mode))))))
+
 (defun %encoding-replacement-option-specs ()
   (loop for (key long short) in *encoding-replacement-options*
         collect (make-option-spec
@@ -633,6 +642,15 @@ specs without mutating the shared template."
     :environment :on-quit
     :handler (lambda (opts value name)
                (setf (cli-options-on-quit opts) (parse-on-quit value name))))
+   ;; --portability-warning-mode warn|error: override the active dialect's
+   ;; default portability-warning mode (strict => error, otherwise warn).
+   ;; Surfaced to the engine as *AUTOLISP-PORTABILITY-WARNING-MODE* (section-7).
+   (make-option-spec
+    :longs '("--portability-warning-mode") :shorts nil :takes-arg-p t
+    :environment :portability-warning-mode
+    :handler (lambda (opts value name)
+               (setf (cli-options-portability-warning-mode opts)
+                     (parse-portability-warning-mode value name))))
    (make-option-spec
     :longs '("--debugger-ui") :shorts nil :takes-arg-p t
     :environment :debugger-ui

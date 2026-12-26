@@ -90,6 +90,8 @@
      :forward (%forward-dialect))
     ("--lax"                :engine "as --dialect lax"
      :forward (%forward-dialect))
+    ("--portability-warning-mode" :engine "direct: *AUTOLISP-PORTABILITY-WARNING-MODE* via the shared bindings; subprocess: --portability-warning-mode warn|error (and the shared binding)"
+     :forward (%forward-portability-warning-mode))
     ("--host"               :engine "direct: RESOLVE-CLAUTOLISP-HOST; subprocess: --host NAME (cadtui is :PROGRAM: the default variant runs it as the subprocess, --backend direct is a usage error)"
      :forward (%forward-host))
     ("--dwg"                :engine "direct: HOST-OPEN-STARTUP-DRAWING with the DWG codec loaded; subprocess: --dwg FILE; same message and status when unreadable"

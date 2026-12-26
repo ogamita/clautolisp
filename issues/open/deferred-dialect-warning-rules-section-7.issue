@@ -199,13 +199,26 @@ Re-read the already-decided section-4 divergence issues once B.1-B.3 land.
      strict). An inconsistent backend+dialect combo (pjb: alfe MAY error) is deferred
      to 2b. Suites green: full clautolisp aggregate (35 suites, 0 fail), alfe (2919
      pass, 0 fail).
-   - 2b REMAINING: the CLI option =--portability-warning-mode warn|error=, the
-     environment variable (=$AUTOLISP_PORTABILITY_WARNING_MODE= etc.), and the alfe
-     transmit/contract forwarding + alfe docs, mirroring the encoding-replacement
-     plumbing (spec.lisp / options.lisp / environment.lisp / transmit.lisp). Also:
-     alfe MAY signal an error on an inconsistent backend+dialect combination (pjb
-     2026-12-26) -- e.g. =--bricscad --dialect autocad=, which =effective-dialect=
-     currently ignores silently in favour of the backend's imposed dialect.
+   - 2b DONE (clautolisp 2.5.325): the CLI option =--portability-warning-mode
+     warn|error= (shared spec, so the clautolisp binary AND alfe take it), the
+     environment variable =$AUTOLISP_PORTABILITY_WARNING_MODE= (and the
+     =$CLAUTOLISP_= / =$ALFE_= scoped forms), and the alfe transmit + contract
+     forwarding, mirroring the encoding-replacement plumbing. New:
+     =cli-options-portability-warning-mode= slot + =parse-portability-warning-mode=
+     (options.lisp), the spec row + =portability-warning-mode-option-arguments=
+     (spec.lisp), the =:portability-warning-mode= environment group
+     (environment.lisp), the =*AUTOLISP-PORTABILITY-WARNING-MODE*= transmit binding
+     (transmit.lisp), the exports (package.lisp); alfe gets a subprocess-session
+     slot + =%forward-portability-warning-mode= + a contract row (backend-clautolisp,
+     clautolisp-option-contract). Documented in the clautolisp + alfe user manuals,
+     the man page OPTIONS section, and RELEASE_NOTES. Tests: parser accept/reject +
+     transmit (cli-launch-tests), environment precedence (environment-tests), and
+     the subprocess argv carries it once when set (backend-clautolisp-tests). Suites
+     green: full clautolisp aggregate (0 fail), alfe (2923 pass, 0 fail). The
+     inconsistent backend+dialect guardrail (pjb MAY, e.g. =--bricscad --dialect
+     autocad=) is NOT done -- deferred as a separate optional follow-up; it is not
+     part of the section-7 mode and =effective-dialect= still ignores =--dialect=
+     under a CAD backend by design.
    - 2c REMAINING: the once-per-source-form-per-launch dedup unification (needs the
      production source-position plumbing -- see B.3 / item 6 note: source tracking
      is off in production today).

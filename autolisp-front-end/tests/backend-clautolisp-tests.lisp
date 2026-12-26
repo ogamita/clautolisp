@@ -836,6 +836,24 @@ name it."
                  argv)
           "~S" argv))))
 
+(test clautolisp-subprocess-argv-carries-the-portability-warning-mode
+  "When --portability-warning-mode was given, the child's argv carries it once
+before the actions; with none given it is absent (section-7 slice 2b)."
+  (let ((backend (alfe.backend.clautolisp:make-clautolisp-backend
+                  :variant :subprocess :executable-path "/x/clautolisp-sbcl")))
+    (flet ((argv-for (mode-arguments)
+             (alfe.backend.clautolisp::build-subprocess-argv
+              (alfe.backend.clautolisp::%make-subprocess-session
+               :backend backend :dialect :lax :dcl :auto
+               :portability-warning-mode-arguments mode-arguments)
+              (list (alfe.backend:action-eval "(princ)")))))
+      (let ((argv (argv-for '("--portability-warning-mode" "error"))))
+        (is (equal "error" (second (member "--portability-warning-mode"
+                                           argv :test #'equal))))
+        (is (= 1 (count "--portability-warning-mode" argv :test #'equal))))
+      (is (not (member "--portability-warning-mode" (argv-for nil)
+                       :test #'equal))))))
+
 (test clautolisp-subprocess-argv-stops-at-quit-and-forwards-the-boundaries
   "The child is handed the actions before the plan's first :QUIT only (the
 in-process engine stops there; clautolisp has no --quit), the no-op -x \" \"

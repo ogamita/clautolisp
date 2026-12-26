@@ -55,6 +55,7 @@
     (:on-quit                           "ON_QUIT"                           :shared)
     (:debugger-ui                       "DEBUGGER_UI"                       :shared)
     (:aldb-listen                       "ALDB_LISTEN"                       :shared)
+    (:portability-warning-mode          "PORTABILITY_WARNING_MODE"          :shared)
     (:encoding                          "ENCODING"                          :shared)
     (:source-encoding                   "SOURCE_ENCODING"                   :shared)
     (:file-encoding                     "FILE_ENCODING"                     :shared)

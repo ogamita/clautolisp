@@ -893,6 +893,19 @@ permissive parsing, and the runtime knobs documented in
                             multiple vendors. The runtime still
                             honours each form; only the diagnostic
                             is suppressed.
+- ~--portability-warning-mode M~ :: Override the active dialect's
+                            portability-warning mode: ~warn~ (emit the
+                            dialect portability warning and run the
+                            selected behaviour) or ~error~ (signal a
+                            ~:non-portable-construct~ error so the
+                            divergent construct does not run). ~--strict~
+                            defaults to ~error~, every other dialect to
+                            ~warn~; this option overrides either. Also
+                            ~$AUTOLISP_PORTABILITY_WARNING_MODE~ (and the
+                            program override ~$CLAUTOLISP_PORTABILITY_WARNING_MODE~).
+                            Surfaced as ~*AUTOLISP-PORTABILITY-WARNING-MODE*~,
+                            which a running program may rebind. See /Turning
+                            them into errors/.
 
 The ~clautolisp~ dialect includes `clautolisp extensions`
 (eg. variadic functions).
@@ -3675,6 +3688,16 @@ portable, in-program way to run a portability audit without changing the
 dialect, and the ~error~ setting is what ~--strict~ aims at: a divergent or
 foreign construct signals rather than runs, so code that runs clean under
 it is portable.
+
+From outside the program the same override comes from the command line
+and the environment: ~--portability-warning-mode warn~ or
+~--portability-warning-mode error~, or the environment variable
+~$AUTOLISP_PORTABILITY_WARNING_MODE~ (with the program-specific override
+~$CLAUTOLISP_PORTABILITY_WARNING_MODE~). clautolisp seeds
+~*AUTOLISP-PORTABILITY-WARNING-MODE*~ from whichever is given, so the CLI,
+the environment, and an in-program ~(setq …)~ are three spellings of the
+one override; a later binding wins. Left unset, the active dialect's own
+default stands (~error~ under ~--strict~, ~warn~ elsewhere).
 
 *Constructs clautolisp declines to implement.* A few BricsCAD
 constructs are deliberately absent rather than merely unimplemented,

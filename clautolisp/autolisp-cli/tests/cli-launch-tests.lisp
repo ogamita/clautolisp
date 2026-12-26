@@ -215,6 +215,41 @@ sexp file (UNIX backend), so registry reads/writes stay hermetic."
   ;; a product with an unparseable suffix is still rejected
   (signals cli-usage-error (parse-dialect "autocad-nonsense" "--dialect")))
 
+(test parse-portability-warning-mode-accepts-warn-error-only
+  ;; section-7 slice 2b: --portability-warning-mode warn|error.
+  (is (eq :warn  (clautolisp.autolisp-cli:parse-portability-warning-mode
+                  "warn" "--portability-warning-mode")))
+  (is (eq :error (clautolisp.autolisp-cli:parse-portability-warning-mode
+                  "error" "--portability-warning-mode")))
+  ;; case-insensitive, like the other event-policy parsers
+  (is (eq :error (clautolisp.autolisp-cli:parse-portability-warning-mode
+                  "ERROR" "--portability-warning-mode")))
+  (signals cli-usage-error
+    (clautolisp.autolisp-cli:parse-portability-warning-mode
+     "loud" "--portability-warning-mode"))
+  ;; default: the slot is unset so the dialect's own default stands.
+  (is (null (clautolisp.autolisp-cli:cli-options-portability-warning-mode
+             (clautolisp.autolisp-cli:make-cli-options)))))
+
+(test portability-warning-mode-transmits-as-the-autolisp-global
+  "The parsed mode reaches the engine as the lowercase *AUTOLISP-PORTABILITY-WARNING-MODE*
+string the runtime's %parse-portability-warning-mode reads; unset => nil (no override,
+dialect default stands)."
+  (flet ((mode-binding (opts)
+           (second (assoc "*AUTOLISP-PORTABILITY-WARNING-MODE*"
+                          (clautolisp.autolisp-cli:cli-options->transmit-bindings opts)
+                          :test #'string=))))
+    (let ((opts (clautolisp.autolisp-cli:make-cli-options)))
+      (setf (clautolisp.autolisp-cli:cli-options-portability-warning-mode opts) :error)
+      (is (string= "error" (clautolisp.autolisp-runtime:autolisp-string-value
+                            (mode-binding opts)))))
+    (let ((opts (clautolisp.autolisp-cli:make-cli-options)))
+      (setf (clautolisp.autolisp-cli:cli-options-portability-warning-mode opts) :warn)
+      (is (string= "warn" (clautolisp.autolisp-runtime:autolisp-string-value
+                           (mode-binding opts)))))
+    ;; unset => nil binding (the override reader then defers to the dialect)
+    (is (null (mode-binding (clautolisp.autolisp-cli:make-cli-options))))))
+
 (test parse-timeout-positive-integer-only
   (is (= 30 (parse-timeout "30" "--timeout")))
   (signals cli-usage-error (parse-timeout "0" "--timeout"))

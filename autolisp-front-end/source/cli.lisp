@@ -340,6 +340,11 @@ Dialect, host, encoding:
                          bricscad-v26, clautolisp, lax. Unversioned vendor => last
                          known version; unqualified platform => windows.
                          Honoured under --clautolisp; ignored under --autocad/--bricscad.
+  --portability-warning-mode M  warn or error: override the dialect's default
+                         portability-warning mode (--strict defaults to error, every
+                         other dialect to warn). Forwarded to the --clautolisp engine
+                         for your code; alfe's own runtime is unaffected. Also
+                         $AUTOLISP_PORTABILITY_WARNING_MODE / $ALFE_PORTABILITY_WARNING_MODE.
   --list-dialects        Print every --dialect name (strict first, lax last) and exit.
   --list-hosts           Print the --host backends with a one-line summary and exit.
   --list-situations      Print the encoding situations (source/file/console/…) and exit.

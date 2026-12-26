@@ -75,6 +75,22 @@
     (is (eq :cadtui (clautolisp.autolisp-cli:cli-options-host opts)))
     (is (null (clautolisp.autolisp-cli:option-environment-source opts :host)))))
 
+(test portability-warning-mode-from-environment
+  ;; section-7 slice 2b: $AUTOLISP_PORTABILITY_WARNING_MODE seeds the option,
+  ;; the command line beats it, and the program override beats $AUTOLISP_.
+  (is (eq :error (clautolisp.autolisp-cli:cli-options-portability-warning-mode
+                  (%parse-with-environment
+                   '() '(("AUTOLISP_PORTABILITY_WARNING_MODE" . "error"))))))
+  (is (eq :warn (clautolisp.autolisp-cli:cli-options-portability-warning-mode
+                 (%parse-with-environment
+                  '("--portability-warning-mode" "warn")
+                  '(("AUTOLISP_PORTABILITY_WARNING_MODE" . "error"))))))
+  (is (eq :error (clautolisp.autolisp-cli:cli-options-portability-warning-mode
+                  (%parse-with-environment
+                   '() '(("AUTOLISP_PORTABILITY_WARNING_MODE" . "warn")
+                         ("CLAUTOLISP_PORTABILITY_WARNING_MODE" . "error"))
+                   :program :clautolisp)))))
+
 (test program-variable-beats-autolisp-variable
   (let ((env '(("AUTOLISP_HOST" . "nihil") ("CLAUTOLISP_HOST" . "cadtui")
                ("ALFE_HOST" . "cador"))))

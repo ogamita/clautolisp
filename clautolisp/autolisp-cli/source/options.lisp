@@ -121,6 +121,10 @@
   (on-error         nil)              ; C   --on-error quit|debug|ignore     → :quit/:debug/:ignore
   (on-interrupt     nil)              ; C   --on-interrupt debug|ignore|quit → :debug/:ignore/:quit
   (on-quit          nil)              ; C   --on-quit debug|quit             → :debug/:quit
+  ;; Portability-warning mode (shared): overrides the active dialect's default
+  ;; (strict => error, every other dialect => warn). Surfaced to the engine as
+  ;; the *AUTOLISP-PORTABILITY-WARNING-MODE* global (section-7 rework, slice 2b).
+  (portability-warning-mode nil)      ; AC  --portability-warning-mode warn|error → :warn/:error
   (user-interface   nil)              ; C   --debugger-ui dumb|ncurses|aldb  → :dumb/:ncurses/:aldb (terminal/tui alias dumb; emacs aliases aldb)
   (aldb-address     nil)              ; C   --aldb-listen [HOST:]PORT — the HOST part (string)
   (aldb-port        nil)              ; C   --aldb-listen [HOST:]PORT — the PORT part (integer or service-name string)
@@ -315,6 +319,14 @@ point), ignore (the interrupt is ignored), or quit (the process quits)."
 debugger is entered from QUIT before unwinding). The QUIT event cannot be
 ignored (debugger-public-interface-and-on-error.issue Part B)."
   (%parse-event-policy value option '(:quit :debug)))
+
+(defun parse-portability-warning-mode (value option)
+  "The --portability-warning-mode policy: warn (emit a dialect portability
+warning and execute the selected behaviour) or error (signal a
+:non-portable-construct error so the divergent construct does not run). It
+overrides the active dialect's default (strict => error, every other dialect
+=> warn). Section-7 rework."
+  (%parse-event-policy value option '(:warn :error)))
 
 (defun parse-aldb-listen (value option)
   "Parse the --aldb-listen [HOST:]PORT value into (values HOST PORT): a bare

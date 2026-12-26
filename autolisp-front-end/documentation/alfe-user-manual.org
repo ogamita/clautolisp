@@ -309,10 +309,19 @@ not a warning: a non-portable construct (a divergence between the two
 products, or an operator only one of them provides) is refused with a
 =non-portable-construct= error and does not run, so a program that
 completes under =alfe --strict= uses only the portable AutoCAD ∩ BricsCAD
-subset. Every other dialect defaults to warn-and-run. Binding the
-clautolisp engine's =*AUTOLISP-PORTABILITY-WARNING-MODE*= variable
-(="warn"= / ="error"=) overrides this per run; see the clautolisp user
-manual.
+subset. Every other dialect defaults to warn-and-run.
+
+=--portability-warning-mode warn= or =--portability-warning-mode error=
+overrides that default per run. alfe forwards it to the =--clautolisp=
+engine (as the =*AUTOLISP-PORTABILITY-WARNING-MODE*= global a running
+program may itself rebind), so =alfe --portability-warning-mode error=
+turns every portability divergence in your code into an error whatever
+the dialect, and =--portability-warning-mode warn= relaxes =--strict= to
+warn-and-run. The environment spellings are
+=$AUTOLISP_PORTABILITY_WARNING_MODE= and the alfe override
+=$ALFE_PORTABILITY_WARNING_MODE=. Like the dialect gate it judges your
+code, not alfe's runtime; see the clautolisp user manual, /Turning them
+into errors/.
 
 * Host selection
 

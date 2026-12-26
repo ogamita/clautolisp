@@ -167,6 +167,14 @@ derived value."
    ;; error; encoding-replacement-in-option).
    (list "*AUTOLISP-ENCODING-REPLACEMENT-IN*"
          (autolisp-string-or-nil (cli-encoding-replacement-explicit options "in")))
+   ;; --portability-warning-mode warn|error: overrides the dialect's default
+   ;; portability-warning mode -- nil when not given (then the dialect's own:
+   ;; strict => error, every other dialect => warn; section-7 rework slice 2b).
+   ;; The engine reads the string via %parse-portability-warning-mode.
+   (list "*AUTOLISP-PORTABILITY-WARNING-MODE*"
+         (autolisp-string-or-nil
+          (let ((mode (cli-options-portability-warning-mode options)))
+            (and mode (string-downcase (symbol-name mode))))))
    ;; The `log' situation (-Elog): the encoding of the command-history log
    ;; file (cador command-log.lisp) -- empty when not given (then the
    ;; product's: windows-1252 for AutoCAD, UTF-8 otherwise).
