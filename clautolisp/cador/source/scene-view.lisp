@@ -1023,13 +1023,15 @@ the grip model's, re-labelled with snap types (CADOR-ENTITY-SNAP-POINTS)."
     ("nod" . 8) ("node" . 8)
     ("qua" . 16) ("quad" . 16) ("quadrant" . 16)
     ("ins" . 64) ("insert" . 64) ("insertion" . 64)
-    ("nea" . 512) ("near" . 512) ("nearest" . 512))
+    ("nea" . 512) ("near" . 512) ("nearest" . 512)
+    ("int" . 32) ("inter" . 32) ("intersection" . 32))
   "OSNAP-function mode-string token -> OSMODE bit. The DISCRETE snaps cador computes from
 the grip model are endpoint 1, midpoint 2, centre 4, node 8, quadrant 16, insertion 64.
-Nearest (512) is computed from the shared curve-geometry model (the nearest point on any
-curve entity). The remaining pick-point-relative modes -- perpendicular (128), intersection
-(32), tangent (256) and the extension/parallel tracking snaps -- need a base point or a
-second entity and are not yet supported (they return no candidate).")
+Nearest (512) is the nearest point on any curve entity (shared curve-geometry model) and
+intersection (32) the nearest crossing of two entities (the IntersectWith solver). The
+remaining pick-point-relative modes -- perpendicular (128), tangent (256) and the
+extension/parallel tracking snaps -- need a base point and are not yet supported (they
+return no candidate).")
 
 (defun %osnap-mode-bits (mode)
   "The OR of the OSMODE bits named in MODE, a string of comma/space-separated osnap mode
@@ -1091,15 +1093,40 @@ yield no descriptor and are skipped."
                     (setf best-d d best (list (first cp) (second cp))))))))))
       best)))
 
+(defun %osnap-nearest-intersection (host point &optional (drawing (cador-active-drawing host)))
+  "The intersection of two main-space curve entities of DRAWING nearest POINT (the
+'intersection' osnap mode), as (X Y), or NIL when no two entities cross. Reuses the
+IntersectWith solver (entity-intersect-with, option 0 = no extension) over each unordered
+pair; non-curve entities raise there and are skipped (ignore-errors)."
+  (when drawing
+    (let* ((px (first point)) (py (second point))
+           (entities (loop for h in (clautolisp.drawing:drawing-creation-order drawing)
+                           for e = (clautolisp.drawing:find-entity drawing h)
+                           when (and e (not (entity-handle-deleted-p e))
+                                     (main-space-entity-p e)
+                                     (clautolisp.drawing:graphical-entity-p e))
+                             collect e))
+           (best nil) (best-d nil))
+      (loop for (a . rest) on entities do
+        (dolist (b rest)
+          (let ((flat (ignore-errors (entity-intersect-with host a b 0))))
+            (loop for (x y) on flat by #'cdddr
+                  while (and (numberp x) (numberp y)) do
+                  (let ((d (+ (expt (- x px) 2) (expt (- y py) 2))))
+                    (when (or (null best-d) (< d best-d))
+                      (setf best-d d best (list x y))))))))
+      best)))
+
 (defmethod clautolisp.autolisp-host:host-osnap ((host cador) point mode)
   ;; The object-snap point named in MODE nearest POINT, across every main-space graphical
   ;; entity. The DISCRETE snaps (end / mid / cen / node / quad / ins) come from the grip
   ;; model; the 'nearest' snap (nea) is the nearest point on any curve entity (shared
-  ;; curve-geometry model). When several modes are named, the nearest candidate of any of
-  ;; them wins. The aperture is not applied: cador has no view scale headless, so the
-  ;; nearest matching snap point is returned regardless of distance (the cadgui canvas
-  ;; applies its aperture separately). The remaining pick-point-relative modes
-  ;; (perpendicular / intersection / tangent) are not yet computed.
+  ;; curve-geometry model); the 'intersection' snap (int) is the nearest crossing of two
+  ;; entities (the IntersectWith solver). When several modes are named, the nearest
+  ;; candidate of any of them wins. The aperture is not applied: cador has no view scale
+  ;; headless, so the nearest matching snap point is returned regardless of distance (the
+  ;; cadgui canvas applies its aperture separately). The remaining pick-point-relative
+  ;; modes (perpendicular / tangent) are not yet computed.
   (let ((bits (%osnap-mode-bits mode)))
     (when (plusp bits)
       (let ((px (first point)) (py (second point))
@@ -1108,6 +1135,9 @@ yield no descriptor and are skipped."
         (when (logtest 512 bits)
           (let ((cp (%osnap-nearest-curve-point host point)))
             (when cp (push cp candidates))))
+        (when (logtest 32 bits)
+          (let ((ip (%osnap-nearest-intersection host point)))
+            (when ip (push ip candidates))))
         (let ((best nil) (best-d nil))
           (dolist (c candidates)
             (let ((d (+ (expt (- (first c) px) 2) (expt (- (second c) py) 2))))

@@ -7045,10 +7045,11 @@ an unknown one -- every property the protocol exposes today is read-write
 
 (test osnap-discrete-modes-snap-to-the-nearest-grip-point
   "OSNAP returns the discrete object-snap point (endpoint / midpoint / centre) of the named
-mode nearest the pick point, and the 'nearest' (nea) point on a curve, routed through the
-cador host. A deferred pick-relative mode (perpendicular) and an unknown mode yield nil; the
-aperture is not applied, so a far pick still snaps (M6 OSNAP stub upgrade, clautolisp
-2.5.305; nearest added 2.5.306)."
+mode nearest the pick point, the 'nearest' (nea) point on a curve, and the 'intersection'
+(int) crossing of two entities, routed through the cador host. A deferred pick-relative mode
+(perpendicular) and an unknown mode yield nil; the aperture is not applied, so a far pick
+still snaps (M6 OSNAP stub upgrade, clautolisp 2.5.305; nearest 2.5.306; intersection
+2.5.307)."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (let* ((mock (clautolisp.cador:make-cador))
@@ -7063,6 +7064,10 @@ aperture is not applied, so a far pick still snaps (M6 OSNAP stub upgrade, claut
       (call-autolisp-function entmakex
         (list (cons 0 "CIRCLE") (cons 8 "0")
               (cons 10 '(20.0d0 20.0d0 0.0d0)) (cons 40 5.0d0)))
+      ;; a vertical line crossing the first line at (5 0), for the intersection snap
+      (call-autolisp-function entmakex
+        (list (cons 0 "LINE") (cons 8 "0")
+              (cons 10 '(5.0d0 -5.0d0 0.0d0)) (cons 11 '(5.0d0 5.0d0 0.0d0))))
       (flet ((snap (pt mode)
                (call-autolisp-function osnap pt (make-autolisp-string mode)))
              (near (p x y)
@@ -7077,8 +7082,10 @@ aperture is not applied, so a far pick still snaps (M6 OSNAP stub upgrade, claut
         (is (near (snap '(19.0d0 19.0d0) "cen") 20.0d0 20.0d0))
         ;; a comma-separated multi-mode picks the nearest of either kind
         (is (near (snap '(5.1d0 0.1d0) "end,mid") 5.0d0 0.0d0))
-        ;; nearest: the nearest point on the line to (4 3) is its foot (4 0)
-        (is (near (snap '(4.0d0 3.0d0) "nea") 4.0d0 0.0d0))
+        ;; nearest: the nearest point on a curve to (2 1) is the horizontal line's foot (2 0)
+        (is (near (snap '(2.0d0 1.0d0) "nea") 2.0d0 0.0d0))
+        ;; intersection: the two lines cross at (5 0); nearest to (4 1) is that crossing
+        (is (near (snap '(4.0d0 1.0d0) "int") 5.0d0 0.0d0))
         ;; a deferred pick-relative mode yields nil; so does an unknown mode
         (is (null (snap '(0.0d0 0.0d0) "per")))
         (is (null (snap '(0.0d0 0.0d0) "bogus")))
