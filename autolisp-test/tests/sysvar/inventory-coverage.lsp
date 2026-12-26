@@ -5757,6 +5757,11 @@
   '(type (getvar "GFCLR1"))
   'str)
 
+(deftest "sysvar-gfclr1-getvar-default"
+  '((operator . "GFCLR1") (area . "sysvar") (profile . STRICT))
+  '(getvar "GFCLR1")
+  "5")
+
 (deftest "sysvar-gfclr2-getvar-type"
   '((operator . "GFCLR2") (area . "sysvar") (profile . STRICT))
   '(type (getvar "GFCLR2"))
@@ -6242,6 +6247,11 @@
   '(type (getvar "HPCOLOR"))
   'str)
 
+(deftest "sysvar-hpcolor-getvar-default"
+  '((operator . "HPCOLOR") (area . "sysvar") (profile . STRICT))
+  '(getvar "HPCOLOR")
+  ".")
+
 (deftest "sysvar-hpdlgmode-getvar-type"
   '((operator . "HPDLGMODE") (area . "sysvar") (profile . STRICT))
   '(type (getvar "HPDLGMODE"))
@@ -6296,6 +6306,11 @@
   '((operator . "HPLAYER") (area . "sysvar") (profile . STRICT))
   '(type (getvar "HPLAYER"))
   'str)
+
+(deftest "sysvar-hplayer-getvar-default"
+  '((operator . "HPLAYER") (area . "sysvar") (profile . STRICT))
+  '(getvar "HPLAYER")
+  ".")
 
 (deftest "sysvar-hplinetype-getvar-type"
   '((operator . "HPLINETYPE") (area . "sysvar") (profile . STRICT))
@@ -6431,6 +6446,11 @@
   '((operator . "HPTRANSPARENCY") (area . "sysvar") (profile . STRICT))
   '(type (getvar "HPTRANSPARENCY"))
   'str)
+
+(deftest "sysvar-hptransparency-getvar-default"
+  '((operator . "HPTRANSPARENCY") (area . "sysvar") (profile . STRICT))
+  '(getvar "HPTRANSPARENCY")
+  ".")
 
 (deftest "sysvar-hyperlinkbase-getvar-type"
   '((operator . "HYPERLINKBASE") (area . "sysvar") (profile . STRICT))

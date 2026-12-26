@@ -662,6 +662,18 @@ and a 50 there, and AutoCAD 2022 refuses a file that has them."
                            collect (cons (if more 3 1) part))
             else collect pair)))
 
+;;; AutoCAD 2022 refuses the file when the loops of a hatch come from a point (4 in a 92) and no group 47 follows.
+(defun %with-hatch-pixel (data)
+  "The groups DATA of an entity, with the size of a pixel (47) that a hatch made from a point must have."
+  (flet ((code (pair) (and (consp pair) (car pair))))
+    (if (and (equal "HATCH" (cdr (assoc 0 data)))
+             (notany (lambda (pair) (eql 47 (code pair))) data)
+             (some (lambda (pair) (and (eql 92 (code pair)) (integerp (cdr pair)) (logtest 4 (cdr pair)))) data))
+        (loop for pair in data
+              when (eql 98 (code pair)) collect (cons 47 0.0d0)
+              collect pair)
+        data)))
+
 (defun dxf-entity-for-file (data)
   "Entity DATA in entget units -> DXF file units (degrees); an MTEXT that
 has an 11 direction is written without its 50."
@@ -671,7 +683,7 @@ has an 11 direction is written without its 50."
     (when *dxf-output-version* (setf data (groups-for-format data (%dxf-acadver-string *dxf-output-version*))))
     (if (and (%mtext-p data) (assoc 11 data))
         (remove 50 data :key (lambda (p) (and (consp p) (car p))))
-        data)))
+        (%with-hatch-pixel data))))
 
 ;;; --- Reader: section splitting ----------------------------------
 
@@ -1500,6 +1512,16 @@ other value is emitted as its handle string."
                 (rest end))
         data)))
 
+(defun %without-erased-in-order (drawing data)
+  "The DATA of a SORTENTSTABLE without the entities of DRAWING that are erased, each 331 with the 5 after it."
+  (if (equalp "SORTENTSTABLE" (cdr (assoc 0 data)))
+      (loop while data
+            for pair = (pop data)
+            if (and (consp pair) (eql 331 (car pair)) (not (find-entity drawing (princ-to-string (cdr pair)))))
+              do (when (eql 5 (car (first data))) (pop data))
+            else collect pair)
+      data))
+
 (defun dxf-write-handle-addressed-objects (drawing)
   "Emit the OBJECTS section from the handle-addressed objects: the root
 dictionary first (a reader takes the first DICTIONARY for the NOD), then
@@ -1521,7 +1543,8 @@ objects no handle-addressed one replaced."
                        (unless (or (eq entity root) (graphical-entity-p entity) (left-out-p (entity-handle-id entity)))
                          (let ((data (entity-handle-data entity)))
                            (when (gethash (entity-handle-id entity) formulas) (setf data (%formula-for-file data)))
-                           (dxf-write-object (dxf-object-groups (dxf-entity-for-file data))))))
+                           (dxf-write-object
+                            (dxf-object-groups (dxf-entity-for-file (%without-erased-in-order drawing data)))))))
                      drawing)
        (maphash (lambda (handle obj)
                   (unless (find-entity drawing handle :include-deleted t)

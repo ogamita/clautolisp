@@ -23,6 +23,5 @@ splines, curves on each other and the texts in the way are as in AutoCAD 2022 an
 * Not measured
 
 - HPGAPTOL other than 0: it is kept in the registry on the machine of the probes;
-- SOLIDs and TRACEs as boundaries (cador takes none), wide polylines, the options Advanced;
-- HPISLANDDETECTION other than 0 and 1 on BricsCAD; on AutoCAD 0 and 2 gave the loops of 1.
+- SOLIDs and TRACEs as boundaries (cador takes none), wide polylines;
 - The rule by which a loop starts at one vertex and not at another is read from the cases, not documented.

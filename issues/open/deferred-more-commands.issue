@@ -43,7 +43,7 @@ Measured with =probes/sunset/probe-image-and-clip.lsp= and =-2.lsp= (AutoCAD 202
 - VPLAYER (Freeze, Thaw, Reset, Newfrz, Vpvisdflt) and LAYVPI, which BricsCAD V25 does not have;
 - UNDO is open over several calls of COMMAND;
 - -PURGE drops the blocks of erased dimensions, and has Zero, Empty, Groups, Mlinestyles and Regapps;
-- draW boundary of -HATCH (AutoCAD only).
+- the rest of -HATCH: [[file:deferred-hatch-options-leftovers.issue][deferred-hatch-options-leftovers]].
 
 Measured with =probes/sunset/probe-more-commands-4.lsp= and =-5.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
 

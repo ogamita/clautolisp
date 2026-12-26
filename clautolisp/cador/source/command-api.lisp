@@ -1340,6 +1340,7 @@ apart from otherwise."
        (not (funcall '%coordinate-filter token))
        (or (char= (char token 0) #\.)                     ; ._CMD / .CMD
            (and (char= (char token 0) #\-)                ; -CMD dash form
+                (< 2 (length token))                      ; -X is a direction
                 (alpha-char-p (char token 1))))))
 
 (defun %consume-through-return (tokens)

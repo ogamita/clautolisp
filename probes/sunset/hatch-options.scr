@@ -1,0 +1,166 @@
+;;;; hatch-options.scr -- the options of -HATCH on AutoCAD 2022, for its core console. Run in parts: each part between two lines
+;;;; of dashes was one script, with the definitions before it and the lines of the end after it. (2026-12-26)
+(setvar "CMDECHO" 1)
+(setvar "OSMODE" 0)
+(progn
+(defun hh-num (x) (if (< (abs x) 0.00005) 0.0 (/ (fix (+ (* 10000.0 x) (if (< x 0) -0.5 0.5))) 10000.0)))
+(defun hh-rnd (x) (cond ((null x) nil) ((= 'REAL (type x)) (hh-num x)) ((atom x) x) (T (cons (hh-rnd (car x)) (hh-rnd (cdr x))))))
+(defun hh-out (s / o) (setq o (open okw-result-file "a")) (write-line s o) (close o))
+(defun hh-end () (while (/= 0 (logand 3 (getvar "CMDACTIVE"))) (command)))
+(defun hh-ent (l) (if (entmake l) (entlast)))
+(defun hh-box (x0 y0 x1 y1) (hh-ent (list '(0 . "LWPOLYLINE") '(100 . "AcDbEntity") '(100 . "AcDbPolyline") '(90 . 4) '(70 . 1) (list 10 x0 y0) (list 10 x1 y0) (list 10 x1 y1) (list 10 x0 y1))))
+(defun hh-cir (x y r) (hh-ent (list '(0 . "CIRCLE") (list 10 x y 0.0) (cons 40 r))))
+(defun hh-lin (a b c d) (hh-ent (list '(0 . "LINE") (list 10 a b 0.0) (list 11 c d 0.0))))
+(defun hh-show (e) (hh-rnd (vl-remove-if (function (lambda (g) (member (car g) '(-1 5 330 100 67 410 210 47)))) (entget e '("*")))))
+(defun hh-sort ( / hh-d hh-l hh-k)
+  (setq hh-d (cdr (assoc 360 (entget (cdr (assoc 330 (entget hh-mark)))))) hh-d (if hh-d (dictsearch hh-d "ACAD_SORTENTS")))
+  (foreach g hh-d (cond ((= 331 (car g)) (setq hh-k (cdr g))) ((= 5 (car g)) (if hh-k (setq hh-l (cons (list (cdr (assoc 0 (entget hh-k))) (cdr (assoc 5 (entget hh-k))) (cdr g)) hh-l) hh-k nil)))))
+  (hh-out (strcat "  sort " (vl-prin1-to-string (reverse hh-l)) " objects " (vl-prin1-to-string (mapcar (function (lambda (e) (cdr (assoc 5 (entget e))))) (append hh-es hh-m))))))
+(defun hh-do (hh-name hh-make hh-toks / hh-es hh-mark hh-e hh-m hh-n)
+  (setq hh-es (apply hh-make nil)) (setq hh-mark (hh-ent '((0 . "POINT") (10 -500.0 -500.0 0.0))))
+  (command "_.-HATCH") (foreach tk hh-toks (command (if (= 'LIST (type tk)) (if (numberp (car tk)) tk (eval tk)) tk)))
+  (setq hh-n (logand 3 (getvar "CMDACTIVE"))) (hh-end)
+  (hh-out (strcat "# " hh-name " open " (itoa hh-n)))
+  (setq hh-e hh-mark) (while (setq hh-e (entnext hh-e)) (hh-out (strcat "  " (vl-prin1-to-string (hh-show hh-e)) (if (assoc 102 (entget hh-e)) " reactors" ""))) (setq hh-m (cons hh-e hh-m)))
+  (hh-sort) (foreach e hh-m (if (entget e) (entdel e))) (foreach e hh-es (if (and e (entget e)) (entdel e))) (entdel hh-mark))
+(defun hh-vars () (hh-out (strcat "vars " (vl-prin1-to-string (mapcar (function (lambda (v) (hh-rnd (getvar v)))) '("HPNAME" "HPSCALE" "HPANG" "HPSPACE" "HPDOUBLE" "HPASSOC" "HPSEPARATE" "HPISLANDDETECTION" "HPISLANDDETECTIONMODE" "HPORIGINMODE" "HPORIGIN" "HPDRAWORDER" "HPCOLOR" "HPBACKGROUNDCOLOR" "HPLAYER" "HPTRANSPARENCY" "HPANNOTATIVE" "HPGAPTOL" "HPBOUNDRETAIN"))))))
+(setq hh-0 '(lambda () (list (hh-box 300.0 0.0 320.0 10.0))) hh-1 '(lambda () (list (hh-box 300.0 0.0 320.0 10.0) (hh-cir 310.0 5.0 4.0) (hh-cir 310.0 5.0 2.0)))
+      hh-2 '(lambda () (list (hh-box 300.0 0.0 320.0 10.0) (hh-box 330.0 0.0 340.0 10.0))))
+(command "_.ERASE" "_ALL" "") (hh-end)
+(command "_.ZOOM" "_W" '(295.0 -5.0) '(345.0 30.0)) (hh-end)
+(if (null (tblsearch "LAYER" "HHL")) (entmake '((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "HHL") (70 . 0) (62 . 1) (6 . "Continuous"))))
+(hh-vars)
+;; ---- hd-b1
+(hh-do "point, normal" hh-1 (list "_A" "_S" "_N" "" '(301.0 1.0 0.0) ""))
+(hh-do "point, outer" hh-1 (list "_A" "_S" "_O" "" '(301.0 1.0 0.0) ""))
+(hh-do "point, ignore" hh-1 (list "_A" "_S" "_I" "" '(301.0 1.0 0.0) ""))
+(hh-do "point inside" hh-1 (list "_A" "_S" "_N" "" '(310.0 5.0 0.0) ""))
+(hh-do "select, outer" hh-1 (list "_A" "_S" "_O" "" "_S" '(car hh-es) '(cadr hh-es) '(caddr hh-es) "" ""))
+(hh-do "select, ignore" hh-1 (list "_A" "_S" "_I" "" "_S" '(car hh-es) '(cadr hh-es) '(caddr hh-es) "" ""))
+;; ---- hd-b2
+(hh-do "order N" hh-2 (list "_DR" "_N" '(301.0 1.0 0.0) ""))
+(hh-do "order B" hh-2 (list "_DR" "_B" '(301.0 1.0 0.0) ""))
+(hh-do "order F" hh-2 (list "_DR" "_F" '(301.0 1.0 0.0) ""))
+(hh-do "order H" hh-2 (list "_DR" "_H" '(301.0 1.0 0.0) ""))
+(hh-do "order D" hh-2 (list "_DR" "_D" '(301.0 1.0 0.0) ""))
+;; ---- hd-b4
+(hh-do "origin set" hh-0 (list "_O" "_S" '(303.0 2.0 0.0) "_N" "_P" "" 2.0 30.0 '(301.0 1.0 0.0) ""))
+(hh-do "origin set and store" hh-0 (list "_O" "_S" '(303.0 2.0 0.0) "_Y" '(301.0 1.0 0.0) ""))
+(hh-do "after" hh-0 (list '(301.0 1.0 0.0) ""))
+;; ---- hd-b5
+(hh-do "origin default L" hh-0 (list "_O" "_D" "_L" "_N" '(301.0 1.0 0.0) ""))
+(hh-do "origin default I" hh-0 (list "_O" "_D" "_I" "_N" '(301.0 1.0 0.0) ""))
+;; ---- hd-b6
+(hh-do "origin default E" hh-0 (list "_O" "_D" "_E" "_N" '(301.0 1.0 0.0) ""))
+;; ---- hd-b7
+(hh-do "color 3 on 5" hh-0 (list "_CO" 3 5 '(301.0 1.0 0.0) ""))
+(hh-do "next" hh-0 (list '(301.0 1.0 0.0) ""))
+(hh-do "true on true" hh-0 (list "_CO" "_T" "10,20,30" "_T" "40,50,60" '(301.0 1.0 0.0) ""))
+(hh-do "color dot" hh-0 (list "_CO" "." "." '(301.0 1.0 0.0) ""))
+;; ---- hd-b8
+(hh-do "names" hh-0 (list "_CO" "_RED" "_NONE" '(301.0 1.0 0.0) ""))
+;; ---- hd-b9
+(hh-do "bylayer" hh-0 (list "_CO" "_BYLAYER" "." '(301.0 1.0 0.0) ""))
+;; ---- hd-c1
+(hh-do "annotative" hh-0 (list "_AN" "_Y" '(301.0 1.0 0.0) ""))
+;; ---- hd-c2
+(hh-do "separate, islands" hh-1 (list "_A" "_H" "_Y" "" '(301.0 1.0 0.0) '(310.0 5.0 0.0) ""))
+(hh-do "separate selected" hh-2 (list "_A" "_H" "_Y" "" "_S" '(car hh-es) '(cadr hh-es) "" ""))
+;; ---- hd-c3
+(hh-do "retain" hh-1 (list "_A" "_R" "_Y" "" '(301.0 1.0 0.0) ""))
+(hh-do "retain no assoc" hh-1 (list "_A" "_R" "_Y" "_A" "_N" "" '(301.0 1.0 0.0) ""))
+;; ---- hd-c5
+(hh-do "islands no" hh-1 (list "_A" "_I" "_N" "_N" "" '(301.0 1.0 0.0) ""))
+(hh-do "islands no, 1" hh-1 (list "_A" "_I" "_N" "_N" "" '(305.0 5.0 0.0) ""))
+;; ---- hd-c8
+(hh-do "boundary set" hh-1 (list "_A" "_B" "_N" '(car hh-es) "" "" '(301.0 1.0 0.0) ""))
+(hh-do "boundary set of two" hh-1 (list "_A" "_B" "_N" '(car hh-es) '(cadr hh-es) "" "" '(301.0 1.0 0.0) ""))
+;; ---- hd-c9
+(hh-do "remove boundaries" hh-1 (list '(301.0 1.0 0.0) "_B" '(306.0 5.0 0.0) "" ""))
+;; ---- hd-d1
+(hh-do "gradient ask" hh-0 (list "_P" "_G" "" "" "" "" "" "" ""))
+;; ---- hd-d2
+(hh-do "user" hh-0 (list "_P" "_U" 30.0 0.5 "_N" '(301.0 1.0 0.0) ""))
+(hh-do "user double" hh-0 (list "_P" "_U" 30.0 0.5 "_Y" '(301.0 1.0 0.0) ""))
+;; ---- hd-d3
+(hh-do "layer" hh-0 (list "_LA" "HHL" '(301.0 1.0 0.0) ""))
+(hh-do "transparency" hh-0 (list "_T" 40 '(301.0 1.0 0.0) ""))
+(hh-do "dots" hh-0 (list "_LA" "." "_T" "." '(301.0 1.0 0.0) ""))
+;; ---- he-g1
+(hh-do "gradient ?" hh-0 (list "_P" "_G" "?" ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-g2
+(hh-do "gradient plain" hh-0 (list "_P" "_G" "" "" "" '(301.0 1.0 0.0) ""))
+(hh-do "gradient next" hh-0 (list '(301.0 1.0 0.0) ""))
+(hh-do "gradient 30 off" hh-0 (list "_P" "_G" "" 30.0 "_N" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-g3
+(hh-do "gradient one ask" hh-0 (list "_P" "_G" "_S" ))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-g4
+(hh-do "gradient two ask" hh-0 (list "_P" "_G" "_T" ))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-g5
+(hh-do "gradient name" hh-0 (list "_P" "_G" "_GR_CYLIN" "" "" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-g6
+(hh-do "gradient name 2" hh-0 (list "_P" "_G" "GR_SPHER" "" "" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-k1
+(hh-do "color true" hh-0 (list "_CO" "_T" "10,20,30" 5 '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-k2
+(hh-do "byblock" hh-0 (list "_CO" "_BYBLOCK" "." '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-k3
+(hh-do "transp" hh-0 (list "_T" 40 "_LA" "HHL" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-k4
+(hh-do "transp bylayer" hh-0 (list "_T" "_BYLAYER" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-n1
+(hh-do "no gap" hh-0 (list "_A" "_G"))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-o1
+(hh-do "origin R" hh-0 (list "_O" "_D" "_R" "_Y" '(301.0 1.0 0.0) ""))
+(hh-do "origin after" hh-0 (list '(301.0 1.0 0.0) ""))
+(hh-do "origin C" hh-0 (list "_O" "_D" "_C" "_N" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-o2
+(hh-do "origin two" hh-2 (list "_O" "_D" "_L" "_N" "_S" '(car hh-es) '(cadr hh-es) "" ""))
+(hh-do "separate apart" hh-2 (list "_A" "_H" "_Y" "" '(301.0 1.0 0.0) '(331.0 1.0 0.0) ""))
+(hh-do "separate nested" hh-1 (list "_A" "_H" "_Y" "" "_S" '(car hh-es) '(cadr hh-es) '(caddr hh-es) "" ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-r1
+(hh-do "remove by object" hh-1 (list '(301.0 1.0 0.0) "_B" (quote (cadr hh-es)) "" ""))
+(hh-do "remove by object 2" hh-1 (list '(301.0 1.0 0.0) "_B" (quote (caddr hh-es)) "" ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-r2
+(hh-do "remove before" hh-1 (list "_B"))
+(hh-do "remove selected" hh-1 (list "_S" '(car hh-es) '(cadr hh-es) '(caddr hh-es) "" "_B" (quote (cadr hh-es)) "" ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-r3
+(hh-do "ray +X" hh-1 (list "_A" "_I" "_N" "+X" "" '(303.0 4.0 0.0) ""))
+(hh-do "ray -X" hh-1 (list "_A" "_I" "_N" "-X" "" '(303.0 4.0 0.0) ""))
+(hh-do "ray +Y" hh-1 (list "_A" "_I" "_N" "+Y" "" '(303.0 4.0 0.0) ""))
+(hh-do "ray -Y" hh-1 (list "_A" "_I" "_N" "-Y" "" '(303.0 4.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-r4
+(hh-do "ray angle" hh-1 (list "_A" "_I" "_N" "_A" 45.0 "" '(303.0 4.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-r5
+(hh-do "island picked, nearest" hh-1 (list "_A" "_I" "_N" "_N" "" '(309.0 5.5 0.0) ""))
+(hh-do "nearest 2" hh-1 (list "_A" "_I" "_N" "_N" "" '(303.0 8.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-w1
+(hh-do "draw keep" hh-0 (list "_W" "_Y" '(330.0 0.0 0.0) '(340.0 0.0 0.0) '(340.0 9.0 0.0) "_C" "" ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- he-z1
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hf-g3
+(hh-do "one ask" hh-0 (list "_P" "_G" "_S" 3 ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hf-g4
+(hh-do "two ask" hh-0 (list "_P" "_G" "_T" 3 4 "" "" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hf-g5
+(hh-do "two, all" hh-0 (list "_P" "_G" "_T" 3 4 "GR_HEMISP" 45.0 "_Y" '(301.0 1.0 0.0) ""))
+(hh-do "plain after" hh-0 (list "_P" "_G" "" "" "" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hf-g6
+(hh-do "one, all" hh-0 (list "_P" "_G" "_S" 3 0.3 "GR_SPHER" 45.0 "_Y" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hf-w1
+(hh-do "draw, not kept" hh-0 (list "_W" "_N" '(330.0 0.0 0.0) '(340.0 0.0 0.0) '(340.0 9.0 0.0) "_C" "" ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hg-g1
+(hh-do "one 0.3" hh-0 (list "_P" "_G" "_S" 3 0.3 '(301.0 1.0 0.0) ""))
+(hh-do "one 0.3 again" hh-0 (list "_P" "_G" "" "" "" '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hg-g2
+(hh-do "one 1" hh-0 (list "_P" "_G" "_S" 3 "" '(301.0 1.0 0.0) ""))
+(hh-do "one 0.5" hh-0 (list "_P" "_G" "_S" 3 0.5 '(301.0 1.0 0.0) ""))
+(hh-do "one 0" hh-0 (list "_P" "_G" "_S" 3 0.0 '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- hg-g3
+(hh-do "two 3 4" hh-0 (list "_P" "_G" "_T" 3 4 '(301.0 1.0 0.0) ""))
+(hh-do "two true" hh-0 (list "_P" "_G" "_T" "_T" "10,20,30" 4 '(301.0 1.0 0.0) ""))
+(hh-do "after with one" hh-0 (list "_P" "_G" "_S" 30 0.7 '(301.0 1.0 0.0) ""))
+(hh-out (vl-prin1-to-string (mapcar (function getvar) (list "GFNAME" "GFANG" "GFCLR1" "GFCLR2" "GFCLRLUM" "GFCLRSTATE" "GFSHIFT")))) ;; ---- end
+(hh-vars) (setvar "HPASSOC" 1) (setvar "HPSEPARATE" 0) (setvar "HPISLANDDETECTION" 1) (setvar "HPORIGINMODE" 0) (hh-vars) (princ))
+(command)
+_.QUIT
+_Y
