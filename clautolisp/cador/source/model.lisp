@@ -343,6 +343,10 @@ that is not part of a drawing."))
   (extension-dictionaries nil)
   ;; command-refedit.lisp: the block that -REFEDIT opened (a REFEDIT), or NIL.
   (refedit nil)
+  ;; command-mirror3d.lisp: the last plane of MIRROR3D, a point and the normal, or NIL.
+  (mirror-plane nil)
+  ;; command-block-editor.lisp: the block that -BEDIT opened (a BLOCK-EDITOR), or NIL.
+  (block-editor nil)
   ;; undo.lisp: the document's undo history (an UNDO-STATE), made on first use.
   (undo nil))
 

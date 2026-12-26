@@ -183,27 +183,36 @@ definitions show."
   tokens)
 
 (defun %save-block (host open)
-  "Put the working set in the block: what was changed takes the place of what it was made from, what is new comes last."
-  (let ((name (re-name open)) (back (loop for motion in (reverse (re-motions open))
+  (let ((back (loop for motion in (reverse (re-motions open))
                     for inverse = (%inverse-motion motion)
                     do (setf (motion-scale inverse) (/ 1.0d0 (motion-scale motion))
                              (motion-mirrored inverse) (motion-mirrored motion))
                     collect inverse)))
     (multiple-value-bind (kept new) (%working-set host open)
+      (%save-in-block host (re-name open) (re-copies open) kept new back)
+      (dolist (entity new) (%erase-entity-and-run host entity)))))
+
+(defun %save-in-block (host name entries kept new back)
+  "Put what is KEPT of ENTRIES, ((COPY ORIGINAL . DATA) ...), and the entities NEW in the block NAME, after the motions BACK: what
+was changed takes the place of what it was made from, what is new comes last. Returns the entries of the block as it is now."
+  (let ((now '()))
       (flet ((in-block (entity)
                (let ((one (%clone-entity-with-run host entity :signal nil :block name)))
                  (dolist (motion back) (%move-entity host one motion))
                  one)))
-        (loop for (nil original) in (re-copies open)
+        (loop for (nil original) in entries
               for part = (cador-find-entity-by-handle host original)
               unless (or (null part) (find original kept :key #'second :test #'equal))
                 do (%erase-entity-and-run host part))
         (loop for (copy original . data) in kept
               for part = (cador-find-entity-by-handle host original)
+              do (push (list* (entity-handle-id copy) original (entity-handle-data copy)) now)
               unless (or (null part)
                          (and (equalp data (entity-handle-data copy)) (null (%entity-subentity-handles host copy))))
                 do (let ((one (in-block copy)))
-                     (cond ((%entity-subentity-handles host copy) (%erase-entity-and-run host part))
+                     (cond ((%entity-subentity-handles host copy)
+                            (%erase-entity-and-run host part)
+                            (setf (second (first now)) (entity-handle-id one)))
                            (t (let ((owner (assoc 330 (entity-handle-data part))))
                                 (setf (entity-handle-data part)
                                       (loop for pair in (entity-handle-data one)
@@ -213,8 +222,10 @@ definitions show."
                                                           (t pair)))))
                               (setf (entity-handle-deleted-p one) t)))))
         (let ((copies (mapcar #'in-block new)))
-          (funcall '%hatch-copies host (mapcar #'cons new copies)))
-        (dolist (entity new) (%erase-entity-and-run host entity))))))
+          (funcall '%hatch-copies host (mapcar #'cons new copies))
+          (append (nreverse now)
+                  (loop for entity in new for one in copies
+                        collect (list* (entity-handle-id entity) (entity-handle-id one) (entity-handle-data entity))))))))
 
 (defun %close-block (host open save)
   (when save (%save-block host open))

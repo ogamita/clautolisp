@@ -1773,6 +1773,14 @@ provides that surface through the host backend:
   #+END_SRC
   ~_N~ instead of ~_O~ goes to the block nested at the point. ~REFEDITNAME~ is the name of the open block, or empty. An insert with
   unequal scales, or of an external reference, is refused.
+- *Editing a block alone.* ~(command "_.-BEDIT" "NAME")~ shows the entities of a block, or nothing for a new name, in the place of the
+  drawing: ~entnext~, ~ssget~ and the commands see those only. ~(command "_.BCLOSE" "_S")~ saves the block and comes back, ~"_D"~
+  drops the changes. ~BSAVE~ (AutoCAD dialects) saves and goes on; after it ~BCLOSE~ asks nothing there, but always does under the
+  BricsCAD dialects. ~BLOCKEDITOR~ is 1 while a block is open.
+- *Mirrors in space.* ~(command "_.MIRROR3D" objects "" "_YZ" '(5.0 0.0 0.0) "_N")~; the other planes are ~_XY~, ~_ZX~, ~_V~ (the view),
+  ~_Z~ (a point and the direction of the normal), ~_O~ (that of an object), ~_L~ (the last one), or three points.
+- *Annotations.* ~ANNOUPDATE~ gives the chosen texts the height of their style, and scales or none as it is annotative or not;
+  ~ANNORESET~ forgets the places that objects have at the other scales.
 - *Links.* ~(command "_.-HYPERLINK" "_I" "_O" objects "" address place description)~ gives objects a link; ~"_A"~ and two corners
   instead of ~"_O"~ make an area that is a link. The BricsCAD dialects have neither ~_O~ nor ~_A~: the objects come at once.
   ~"_R"~ removes links; the AutoCAD dialects then want the number of the link, or ~"*"~.

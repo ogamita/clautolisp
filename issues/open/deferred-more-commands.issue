@@ -232,3 +232,13 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   (here those of VSCURRENT and of -SHADEMODE), visual styles of viewports in a layout (here a notice only). Not done:
   -REFEDIT of an external reference; REFEDIT, which is a dialog. AutoCAD's -SHADEMODE gives the viewport a style of its own,
   named "*"; here it is the named style (Wireframe, Hidden, Flat...). DRAGMODE of BricsCAD V25 changes nothing: not followed.
+- -BEDIT, BSAVE, BCLOSE, MIRROR3D, ANNOUPDATE and ANNORESET are done in 2.6.189 (=probes/sunset/probe-block-editor.lsp=,
+  =-autocad.lsp=, =probe-mirror3d.lsp=, =-2=, =-3=, =probe-annoupdate.lsp=). Not followed: ENTNEXT stops after the first entity
+  while a block is open in BricsCAD; EXTMIN stays there when all is erased; MIRROR3D of an MTEXT that is turned gives one that is
+  upside down on AutoCAD in some planes, without a rule that we found; BricsCAD makes the current scale the default one
+  after ANNORESET; a new drawing of BricsCAD V25 (French, Windows) has MIRRTEXT 1, one of V27 and AutoCAD 0, as here.
+  An ANNOUPDATE without any object stops BricsCAD V25 and V27. V27 also ended before the end of =probe-mirror3d-2.lsp= and =-3.lsp=
+  (its results are partial; V25 gave all). Not measured: the plane of an Object in MIRROR3D,
+  ANNOUPDATE of dimensions, inserts and hatches (here as texts, dimensions keep their scales when the style is not annotative),
+  ANNORESET of objects moved with grips; ANNORESET of dimensions, leaders and hatches does nothing here. -BEDIT from a layout goes to the
+  model and comes back. Not done: BSAVEAS and BEDIT, which are dialogs; -WBLOCK of the whole drawing while a block is open.

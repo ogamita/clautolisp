@@ -6784,6 +6784,71 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (mapcar (function (lambda (k) (command \"_.-SHADEMODE\" k) (vi))) '(\"_3D\" \"_H\" \"_F\" \"_G\" \"_L\" \"_O\" \"_2D\"))
     (mapcar (function (lambda (k) (command \"_.DRAGMODE\" k) (getvar \"DRAGMODE\"))) '(\"_ON\" \"_OFF\" \"\" \"_A\"))))")))))
 
+(test mirror3d-over-planes
+  ;; As AutoCAD 2022, BricsCAD V25 and V27: probe-mirror3d.lsp and -2.lsp.
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((1 ((1.0 0.0 3.0) (4.0 -3.0 6.0) (0.0 0.0 1.0))) (1 ((3.0 2.0 3.0) (0.0 5.0 6.0) (0.0 0.0 1.0))) (1 ((3.0 2.0 3.0) (0.0 5.0 6.0) (0.0 0.0 1.0))) (1 ((1.0 -2.0 3.0) (4.0 -5.0 6.0) (0.0 0.0 1.0))) (1 ((1.0 2.0 -1.0) (4.0 5.0 -4.0) (0.0 0.0 -1.0))) (1 ((1.0 -2.0 3.0) (4.0 -5.0 6.0) (0.0 0.0 1.0))) (1 ((1.0 2.0 -3.0) (4.0 5.0 -6.0) (0.0 0.0 -1.0))) (1 ((1.0 -2.0 3.0) (4.0 -5.0 6.0) (0.0 0.0 1.0))))")
+                                          (:bricscad-v27 "((1 ((1.0 0.0 3.0) (4.0 -3.0 6.0) (0.0 0.0 1.0))) (1 ((3.0 2.0 3.0) (0.0 5.0 6.0) (0.0 0.0 1.0))) (1 ((3.0 2.0 3.0) (0.0 5.0 6.0) (0.0 0.0 1.0))) (1 ((1.0 -2.0 3.0) (4.0 -5.0 6.0) (0.0 0.0 1.0))) (1 ((1.0 2.0 -1.0) (4.0 5.0 -4.0) (0.0 0.0 -1.0))) (1 ((1.0 -2.0 3.0) (4.0 -5.0 6.0) (0.0 0.0 1.0))) (1 ((1.0 2.0 -3.0) (4.0 5.0 -6.0) (0.0 0.0 -1.0))) (1 ((1.0 -2.0 3.0) (4.0 -5.0 6.0) (0.0 0.0 1.0))))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0) (setvar \"MIRRTEXT\" 0)
+  (defun cm (c l) (command c) (foreach k l (if (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command k))) (command))
+  (defun br (e c / d) (setq d (entget e)) (mapcar (function (lambda (c) (cdr (assoc c d)))) c))
+  (defun cir (x y r) (entmakex (list '(0 . \"CIRCLE\") (list 10 x y 0.0) (cons 40 r))))
+  (setq o '(0.0 0.0 0.0))
+  (defun one (l / e) (command \"_.ERASE\" \"_ALL\" \"\") (setq e (entmakex '((0 . \"LINE\") (10 1.0 2.0 3.0) (11 4.0 5.0 6.0)))) (cm \"_.MIRROR3D\" (append (list e \"\") l)) (list (if (entget e) 1 0) (br (entlast) '(10 11 210))))
+  (list (one (list \"_ZX\" '(0.0 1.0 0.0) \"_N\")) (one (list \"_YZ\" '(2.0 9.0 9.0) \"_Y\")) (one (list \"_L\" \"_N\")) (one (list \"_Z\" '(1.0 0.0 0.0) '(1.0 5.0 0.0) \"_N\"))
+    (one (list \"_V\" '(0.0 0.0 1.0) \"_N\")) (one (list o '(1.0 0.0 0.0) '(0.0 0.0 1.0) \"\")) (one (list \"_XY\" \"\" \"_Y\"))
+    (progn (command \"_.UCS\" \"_X\" 90.0) (one (list \"_XY\" o \"_N\")))))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(((-5.0 2.0 1.0) nil nil nil 1.14159 2.64159 nil (0.0 0.0 1.0)) ((-5.0 2.0 1.0) nil nil nil 1.14159 2.64159 nil (0.0 0.0 -1.0)) (((-3.0 2.0 1.0) 0.0 3) ((-3.0 2.0 1.0) 5.98319 3) ((-3.0 2.0 1.0) 4.58319 3) ((-3.0 2.0 1.0) 3.28319 3) ((-3.0 2.0 1.0) 1.78319 3)))")
+                                          (:bricscad-v27 "(((-5.0 2.0 1.0) NIL NIL NIL 1.14159265358979 2.64159265358979 NIL (0.0 0.0 1.0)) ((-5.0 2.0 1.0) NIL NIL NIL 1.14159265358979 2.64159265358979 NIL (0.0 0.0 -1.0)) (((-3.0 2.0 1.0) 0.0 3) ((-3.0 2.0 1.0) 5.98318530717959 3) ((-3.0 2.0 1.0) 4.58318530717959 3) ((-3.0 2.0 1.0) 3.28318530717959 3) ((-3.0 2.0 1.0) 1.78318530717959 3)))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0) (setvar \"MIRRTEXT\" 0)
+  (defun cm (c l) (command c) (foreach k l (if (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command k))) (command))
+  (defun br (e c / d) (setq d (entget e)) (mapcar (function (lambda (c) (cdr (assoc c d)))) c))
+  (defun cir (x y r) (entmakex (list '(0 . \"CIRCLE\") (list 10 x y 0.0) (cons 40 r))))
+  (setq o '(0.0 0.0 0.0))
+  (defun one (d l / e) (setq e (entmakex d)) (cm \"_.MIRROR3D\" (append (list e \"\") l (list \"_N\"))) (br (entlast) '(10 11 41 42 50 51 71 210)))
+  (list (one '((0 . \"ARC\") (10 5.0 2.0 1.0) (40 . 2.0) (50 . 0.5) (51 . 2.0)) (list \"_YZ\" o)) (one '((0 . \"ARC\") (10 5.0 2.0 1.0) (40 . 2.0) (50 . 0.5) (51 . 2.0)) (list \"_XY\" o))
+    (mapcar (function (lambda (a) (setq m (entmakex (list '(0 . \"MTEXT\") '(100 . \"AcDbEntity\") '(100 . \"AcDbMText\") '(10 3.0 2.0 1.0) '(40 . 1.0) '(41 . 10.0) '(71 . 1) '(1 . \"Hello\") (cons 50 a)))) (cm \"_.MIRROR\" (list m \"\" o '(0.0 1.0 0.0) \"_N\")) (br (entlast) '(10 50 71)))) '(0.0 0.3 1.7 3.0 4.5))))")))))
+
+(test a-block-is-edited-alone
+  ;; As AutoCAD 2022, BricsCAD V25 and V27: probe-block-editor-autocad.lsp and probe-block-editor.lsp. BSAVE is of AutoCAD only.
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((0 ((\"INSERT\" (20.0 20.0 0.0) nil) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) nil) (1 ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) nil) (1 ((\"CIRCLE\" (2.0 2.0 0.0) 1.0) (\"CIRCLE\" (9.0 9.0 0.0) 1.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) nil) (0 ((\"INSERT\" (20.0 20.0 0.0) nil) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (2.0 2.0 0.0) 1.0) (\"CIRCLE\" (9.0 9.0 0.0) 1.0)) nil) (1 ((\"CIRCLE\" (2.0 2.0 0.0) 1.0) (\"CIRCLE\" (9.0 9.0 0.0) 1.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) nil) (0 ((\"INSERT\" (20.0 20.0 0.0) nil) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) nil) (0 ((\"INSERT\" (20.0 20.0 0.0) nil) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) ((\"CIRCLE\" (1.0 1.0 0.0) 1.0))))")
+                                          (:bricscad-v27 "((0 ((\"INSERT\" (20.0 20.0 0.0) NIL) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) NIL) (1 ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) NIL) (1 ((\"CIRCLE\" (2.0 2.0 0.0) 1.0) (\"CIRCLE\" (9.0 9.0 0.0) 1.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) NIL) (0 ((\"INSERT\" (20.0 20.0 0.0) NIL) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (2.0 2.0 0.0) 1.0) (\"CIRCLE\" (9.0 9.0 0.0) 1.0)) NIL) (1 ((\"CIRCLE\" (2.0 2.0 0.0) 1.0) (\"CIRCLE\" (9.0 9.0 0.0) 1.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) NIL) (0 ((\"INSERT\" (20.0 20.0 0.0) NIL) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) NIL) (0 ((\"INSERT\" (20.0 20.0 0.0) NIL) (\"CIRCLE\" (50.0 50.0 0.0) 3.0)) ((\"CIRCLE\" (0.0 0.0 0.0) 4.0) (\"CIRCLE\" (2.0 2.0 0.0) 1.0)) ((\"CIRCLE\" (1.0 1.0 0.0) 1.0))))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0) (setvar \"MIRRTEXT\" 0)
+  (defun cm (c l) (command c) (foreach k l (if (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command k))) (command))
+  (defun br (e c / d) (setq d (entget e)) (mapcar (function (lambda (c) (cdr (assoc c d)))) c))
+  (defun cir (x y r) (entmakex (list '(0 . \"CIRCLE\") (list 10 x y 0.0) (cons 40 r))))
+  (defun all (/ e r) (setq e (entnext)) (while e (setq r (cons (br e '(0 10 40)) r) e (entnext e))) (reverse r))
+  (defun blk (n / e r) (setq e (tblsearch \"BLOCK\" n) e (if e (cdr (assoc -2 e)))) (while e (setq r (cons (br e '(0 10 40)) r) e (entnext e))) (reverse r))
+  (defun st () (list (getvar \"BLOCKEDITOR\") (all) (blk \"BA\") (blk \"BN\")))
+  (command \"_.ERASE\" \"_ALL\" \"\") (entmake '((0 . \"BLOCK\") (2 . \"BA\") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . \"CIRCLE\") (10 0.0 0.0 0.0) (40 . 4.0))) (entmake '((0 . \"CIRCLE\") (10 2.0 2.0 0.0) (40 . 1.0))) (entmake '((0 . \"ENDBLK\")))
+  (entmake '((0 . \"INSERT\") (2 . \"BA\") (10 20.0 20.0 0.0))) (cir 50.0 50.0 3.0) (setq r (list (st)))
+  (cm \"_.-BEDIT\" (list \"ba\")) (setq r (cons (st) r)) (command \"_.ERASE\" (entnext) \"\") (cir 9.0 9.0 1.0) (setq r (cons (st) r))
+  (cm \"_.BCLOSE\" (list \"_S\")) (setq r (cons (st) r)) (command \"_.U\") (setq r (cons (st) r)) (cm \"_.BCLOSE\" (list \"_D\")) (setq r (cons (st) r))
+  (cm \"_.-BEDIT\" (list \"BN\")) (cir 1.0 1.0 1.0) (cm \"_.BCLOSE\" (list \"_S\")) (setq r (cons (st) r)) (reverse r))"))))  (loop for (dialect expected) in (quote ((:autocad-2022 "(1 0 (\"CIRCLE\" (50.0 50.0 0.0)) (\"CIRCLE\" (2.0 1.0 0.0)))")
+                                          (:bricscad-v27 "(1 0 (\"CIRCLE\" (50.0 50.0 0.0)) NIL)")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0) (setvar \"MIRRTEXT\" 0)
+  (defun cm (c l) (command c) (foreach k l (if (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command k))) (command))
+  (defun br (e c / d) (setq d (entget e)) (mapcar (function (lambda (c) (cdr (assoc c d)))) c))
+  (defun cir (x y r) (entmakex (list '(0 . \"CIRCLE\") (list 10 x y 0.0) (cons 40 r))))
+  (command \"_.ERASE\" \"_ALL\" \"\") (cir 50.0 50.0 3.0) (command \"_.-BEDIT\" \"BB\") (setq c (cir 1.0 1.0 1.0)) (command \"_.BSAVE\") (command \"_.MOVE\" c \"\" '(0.0 0.0) '(1.0 0.0)) (setq r (getvar \"BLOCKEDITOR\"))
+  (setq b (cdr (assoc -2 (tblsearch \"BLOCK\" \"BB\")))) (command \"_.BSAVE\") (cm \"_.BCLOSE\" (list \"_S\")) (list r (getvar \"BLOCKEDITOR\") (br (entlast) '(0 10)) (if b (br b '(0 10)))))")))))
+
+(test annotations-follow-their-style
+  ;; As AutoCAD 2022 and BricsCAD V27: probe-annoupdate.lsp.
+  (loop for (dialect expected) in (quote ((:autocad-2022 "((1.0 (0.0 0.0 0.0) nil) (3.0 (0.0 0.0 0.0) nil) (6.0 (0.0 0.0 0.0) (1 1)) (12.0 (0.0 0.0 0.0) (1 1)) (12.0 (0.0 0.0 0.0) (1 1)) (3.0 (0.0 0.0 0.0) (1 0)))")
+                                          (:bricscad-v27 "((1.0 (0.0 0.0 0.0) NIL) (3.0 (0.0 0.0 0.0) NIL) (3.0 (0.0 0.0 0.0) (1 1)) (6.0 (0.0 0.0 0.0) (1 1)) (6.0 (0.0 0.0 0.0) (1 1)) (3.0 (0.0 0.0 0.0) (1 0)))")))
+        do (is (equal expected (%activex-print dialect "(progn (setvar \"OSMODE\" 0) (setvar \"CMDECHO\" 0) (setvar \"MIRRTEXT\" 0)
+  (defun cm (c l) (command c) (foreach k l (if (/= 0 (logand 3 (getvar \"CMDACTIVE\"))) (command k))) (command))
+  (defun br (e c / d) (setq d (entget e)) (mapcar (function (lambda (c) (cdr (assoc c d)))) c))
+  (defun cir (x y r) (entmakex (list '(0 . \"CIRCLE\") (list 10 x y 0.0) (cons 40 r))))
+  (regapp \"AcadAnnotative\") (command \"_.-SCALELISTEDIT\" \"_A\" \"T2\" \"1:2\" \"_A\" \"T4\" \"1:4\" \"_E\") (setvar \"CANNOSCALE\" \"T2\")
+  (defun mark (a b) (list -3 (list \"AcadAnnotative\" '(1000 . \"AnnotativeData\") '(1002 . \"{\") (cons 1070 a) (cons 1070 b) '(1002 . \"}\"))))
+  (entmakex '((0 . \"STYLE\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbTextStyleTableRecord\") (2 . \"PA\") (70 . 0) (40 . 3.0) (41 . 1.0) (50 . 0.0) (71 . 0) (42 . 3.0) (3 . \"txt\") (4 . \"\")))
+  (setq st (tblobjname \"STYLE\" \"PA\") a (entmakex '((0 . \"TEXT\") (10 0.0 0.0 0.0) (40 . 1.0) (1 . \"Abc\") (7 . \"PA\"))))
+  (defun sh () (list (cdr (assoc 40 (entget a))) (cdr (assoc 10 (entget a))) (mapcar 'cdr (vl-remove-if-not (function (lambda (g) (= 1070 (car g)))) (cdr (car (cdr (assoc -3 (entget a '(\"AcadAnnotative\"))))))))))
+  (setq r (list (sh))) (cm \"_.ANNOUPDATE\" (list a \"\")) (setq r (cons (sh) r))
+  (entmod (append (entget st) (list (mark 1 1)))) (cm \"_.ANNOUPDATE\" (list a \"\")) (setq r (cons (sh) r))
+  (cm \"_.-OBJECTSCALE\" (list a \"\" \"_A\" \"T4\" \"\")) (setvar \"CANNOSCALE\" \"T4\") (setq r (cons (sh) r)) (cm \"_.ANNORESET\" (list a \"\")) (setq r (cons (sh) r))
+  (entmod (append (entget st) (list (mark 1 0)))) (cm \"_.ANNOUPDATE\" (list a \"\")) (reverse (cons (sh) r)))")))))
+
 (test attext-writes-the-attributes
   ;; BricsCAD V26: probes/sunset/probe-more-commands-22.lsp, -25
   (dolist (case '(

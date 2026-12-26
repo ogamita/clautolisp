@@ -367,6 +367,9 @@
    (:file "cador/source/command-refedit")
    (:file "cador/source/command-hyperlink")
    (:file "cador/source/command-visual-style")
+   (:file "cador/source/command-mirror3d")
+   (:file "cador/source/command-annotation")
+   (:file "cador/source/command-block-editor")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

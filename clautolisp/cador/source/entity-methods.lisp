@@ -36,8 +36,8 @@
     (when (< (%vlen normal) 1d-12)
       (unless (%bricscad-p) (%invalid-argument method "plane: the points are on a line")))
     (%entity-vla host (%copy-moved host entity (%reflection p1 normal)
-                                   ;; BricsCAD: whatever MIRRTEXT is
-                                   :mirror-text (if (%bricscad-p)
+                                   ;; BricsCAD: whatever MIRRTEXT is, but for an MTEXT
+                                   :mirror-text (if (and (%bricscad-p) (not (eq :mtext (entity-handle-kind entity))))
                                                     :upside-down
                                                     (%mirror-text-p host))))))
 
