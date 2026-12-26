@@ -449,6 +449,10 @@
    ;; path builtins call the emitter, which is silent only in --lax.
    #:emit-dotdot-path-portability-warning
    #:autolisp-path-has-dotdot-component-p
+   ;; Forces portability notices advisory-only: runtime MACHINERY that emits a
+   ;; portability courtesy notice for its OWN internal read binds this to T so the
+   ;; notice never escalates to an error (a user save must not abort under --strict).
+   #:*portability-advisory-only*
    ;; `[clautolisp-sysvar]' notice (clal-drawing-sysvars-silent-out-of-dialect):
    ;; a clautolisp-only system variable used under a vendor dialect.
    #:emit-clautolisp-sysvar-warning

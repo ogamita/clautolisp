@@ -31,7 +31,14 @@ DIALECT. => (values STRING-VALUE WARNING-TEXT)."
            (with-open-file (stream path :direction :output :if-exists :supersede
                                         :element-type 'character)
              (format stream "\"ab~Acd\"~C" separator #\Newline))
+           ;; A lone CR in a string literal is a common-operator divergence
+           ;; (AutoCAD keeps CR, BricsCAD folds to LF): every dialect but --lax
+           ;; warns. This documents the per-dialect VALUE and whether it warns, so
+           ;; keep the advisory advisory -- under --strict, whose default mode is
+           ;; :error since the section-7 rework (clautolisp 2.5.324), the lone CR
+           ;; would otherwise escalate instead of yielding its (CR-kept) value.
            (let* ((*error-output* (make-string-output-stream))
+                  (clautolisp.autolisp-runtime:*portability-advisory-only* t)
                   (value (clautolisp.autolisp-runtime:autolisp-load-file-in-context
                           path
                           (clautolisp.autolisp-runtime:current-evaluation-context))))

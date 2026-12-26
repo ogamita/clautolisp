@@ -47,6 +47,13 @@ the evaluation, and what went to *ERROR-OUTPUT*."
            (reset-autolisp-symbol-table)
            (let ((result
                    (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
+                                       ;; These exercise the encoding-replacement POLICY
+                                       ;; (low-byte / best-fit / escape / error), not the
+                                       ;; portability-warning MODE. Keep the mode at warn so
+                                       ;; the [encoding-replacement] advisory stays advisory
+                                       ;; under --strict too, whose default mode is :error
+                                       ;; since the section-7 rework (clautolisp 2.5.324).
+                                       (setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"warn\")
                                        (setq *AUTOLISP-FILE-WRITE-ENCODING* \"windows-1252\")
                                        ~A
                                        (setq f (open ~S ~A))

@@ -693,17 +693,34 @@ dynamically and temporarily."
          (when (and boundp value)
            (%parse-portability-warning-mode value)))))))
 
+(defvar *portability-advisory-only* nil
+  "When true, CURRENT-PORTABILITY-WARNING-MODE forces :WARN, so a portability
+diagnostic stays advisory and never escalates to a :non-portable-construct error --
+whatever the dialect or the *AUTOLISP-PORTABILITY-WARNING-MODE* override would say.
+
+The portability diagnostic exists to flag a non-portable SOURCE form the user wrote.
+Some RUNTIME MACHINERY, though, emits the same courtesy notice for its OWN internal
+reads -- e.g. the save path consulting the clautolisp CLAUTOLISPDEFAULTDRAWINGFORMAT
+default to pick a drawing format. That is not a user source construct, so under
+--strict (whose default mode is :error) it must not abort the operation (a user could
+no longer save at all). Such machinery binds this to T around its notice: the advisory
+still prints, but it can never become an error. User source constructs never bind it,
+so --strict still refuses the ones the user actually wrote.")
+
 (defun current-portability-warning-mode (dialect)
   "The effective portability-warning mode (:WARN or :ERROR), consulted by every
-portability-warning emitter. The AutoLISP variable *AUTOLISP-PORTABILITY-WARNING-MODE*,
-when bound to a mode name, OVERRIDES the dialect's own PORTABILITY-WARNING-MODE slot;
-otherwise DIALECT's slot decides (strict defaults to :ERROR, every other dialect to
-:WARN). Returns NIL when DIALECT is NIL and no override is set, so the callers' outer
-`(or ... :warn)' still defaults to :WARN."
-  (or (%portability-warning-mode-override)
-      (and dialect
-           (ignore-errors
-            (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode dialect)))))
+portability-warning emitter. When *PORTABILITY-ADVISORY-ONLY* is true the answer is
+always :WARN (see that variable). Otherwise the AutoLISP variable
+*AUTOLISP-PORTABILITY-WARNING-MODE*, when bound to a mode name, OVERRIDES the dialect's
+own PORTABILITY-WARNING-MODE slot; otherwise DIALECT's slot decides (strict defaults to
+:ERROR, every other dialect to :WARN). Returns NIL when DIALECT is NIL and no override
+is set, so the callers' outer `(or ... :warn)' still defaults to :WARN."
+  (if *portability-advisory-only*
+      :warn
+      (or (%portability-warning-mode-override)
+          (and dialect
+               (ignore-errors
+                (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode dialect))))))
 
 (defun current-evaluation-dialect (&optional (context (current-evaluation-context)))
   "Return the active dialect. Precedence: the runtime *AUTOLISP-DIALECT*
@@ -3662,21 +3679,22 @@ other dialect notices: `:error' signals instead of printing."
   "Emit the `[errno-setvar]' notice for (setvar \"ERRNO\" VALUE): both vendors
 document ERRNO as read-only and both accept the write
 (errno-setvar-accepted-by-vendors). Under the vendor dialects and --strict,
-once per run; silent under --clautolisp and --lax. Honours the dialect's
-PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
+once per run; silent under --clautolisp and --lax.
+
+This is a COURTESY advisory on behaviour that is COMMON to every product -- both
+AutoCAD and BricsCAD accept the write and set the session errno -- so it is NOT a
+non-portable construct and NEVER escalates, even under --strict (whose default
+portability-warning mode became :error with the section-7 rework, clautolisp
+2.5.324). Escalating it would refuse (setvar \"ERRNO\" 0), the universal reset
+idiom that the error-processing catalogue itself issues before each of its ~505
+cases; a strict run must keep doing it. The note flags the documented-read-only
+contract; it does not stop the write."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
          (dialect-name (and dialect
-                            (clautolisp.autolisp-reader:autolisp-dialect-name dialect)))
-         (mode (or (and dialect
-                        (ignore-errors
-                         (current-portability-warning-mode
-                          dialect)))
-                   :warn)))
+                            (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
     (unless (member dialect-name '(:clautolisp :lax))
       (let ((message (%portability-diagnostic
                       "errno-setvar" (%portability-warning-location nil) value)))
-        (when (eq mode :error)
-          (signal-autolisp-runtime-error :non-portable-construct "~A" message))
         (unless *errno-setvar-warned*
           (setf *errno-setvar-warned* t)
           (format *error-output* "~&~A~%" message))))))

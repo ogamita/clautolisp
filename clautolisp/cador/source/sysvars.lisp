@@ -401,8 +401,13 @@ asked for. A silent empty document would be the worst of the three."
                         (%sysvar-string host +basefile-sysvar+)))
          (name (or basefile (%sysvar-string host +new-drawing-template-sysvar+))))
     ;; The clautolisp variable decided: say so, unless the dialect is ours.
+    ;; This is the document machinery's OWN read of the template sysvar, not a
+    ;; user source construct, so the notice stays advisory even under --strict
+    ;; (whose default portability-warning mode is :error since the section-7
+    ;; rework): it prints but can never abort creating the new document.
     (when (and name (not basefile))
-      (warn-clautolisp-sysvar-use +new-drawing-template-sysvar+))
+      (let ((clautolisp.autolisp-runtime:*portability-advisory-only* t))
+        (warn-clautolisp-sysvar-use +new-drawing-template-sysvar+)))
     (when name
       (let* ((folder (%sysvar-string host +templatepath-sysvar+))
              (candidates
@@ -463,8 +468,12 @@ dialect-dependent: under a BricsCAD dialect the vendor SAVEFORMAT integer
              (let ((cell (cador-sysvar host +default-drawing-format-sysvar+)))
                (and cell (sysvar-cell-value cell))))
           ;; No vendor variable outside BricsCAD: the clautolisp one decides,
-          ;; with the notice (silent under clautolisp / lax).
-          (warn-clautolisp-sysvar-use +default-drawing-format-sysvar+)
+          ;; with the notice (silent under clautolisp / lax). This is the save
+          ;; machinery's OWN read of the default, not a user source construct, so
+          ;; it stays advisory even under --strict (whose default mode is :error):
+          ;; the notice prints but can never abort the save.
+          (let ((clautolisp.autolisp-runtime:*portability-advisory-only* t))
+            (warn-clautolisp-sysvar-use +default-drawing-format-sysvar+))
           (values (or container :dxf-ascii) version)))))
 
 (defun locale-measurement ()

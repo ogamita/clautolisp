@@ -1258,6 +1258,29 @@ Returns the path of the emitted file."
             (flet ((emit-var (hyphen underscore value-form)
                      (format out "(setq ~A ~A)~%" hyphen value-form)
                      (format out "(setq ~A ~A)~%" underscore value-form)))
+              ;; --- Dialect vs backend (clautolisp engine only) ---------
+              ;; The clautolisp engine runs alfe's OWN emitted runtime under the
+              ;; clautolisp dialect: that dialect owns &rest and the clautolisp
+              ;; extensions, so the variadic output shadows and the error-based
+              ;; control flow are silent and run. The USER's code is evaluated
+              ;; under *ALFE-USER-DIALECT*, the --dialect the user chose (default
+              ;; strict), whose portability-warning mode (:error under --strict
+              ;; since the section-7 rework) is the portability gate. Setting the
+              ;; dynamic *AUTOLISP-DIALECT* here overrides the engine's launch
+              ;; --dialect for the runtime; the per-request binding restores the
+              ;; user's dialect for user forms (see autolisp-eval-request-form).
+              ;; Emitted only for the clautolisp backend: a real AutoCAD /
+              ;; BricsCAD runs its own dialect natively and has no such variable.
+              (when (and backend-name (string-equal "CLAUTOLISP" backend-name))
+                (let ((user-dialect
+                        (string-downcase
+                         (symbol-name
+                          (or (and cli-options
+                                   (alfe.cli:cli-options-dialect cli-options))
+                              :strict)))))
+                  (emit-var "*AUTOLISP-DIALECT*" "*AUTOLISP_DIALECT*" "'clautolisp")
+                  (emit-var "*ALFE-USER-DIALECT*" "*ALFE_USER_DIALECT*"
+                            (format nil "'~A" user-dialect))))
               ;; --- CLI-derived globals (transmit-options.issue) ---
               ;; Emitted *first* so the CAD-side init code sees the
               ;; alfe-invocation metadata before any protocol wiring.
@@ -1531,7 +1554,7 @@ Returns the path of the emitted file."
 ;; alfe-normalised-form-reals-autocad.~%~
 (defun autolisp-eval-request-form (alfe--form)~%~
   (autolisp-eval-request-source alfe--form nil))~%~
-(defun autolisp-eval-request-source (alfe--form alfe--source / alfe--r alfe--err alfe--path alfe--text alfe--f alfe--normalized)~%~
+(defun autolisp-eval-request-source (alfe--form alfe--source / alfe--r alfe--err alfe--path alfe--text alfe--f alfe--normalized alfe--saved-dialect)~%~
   (setq alfe--normalized (autolisp-normalize-princ-call alfe--form))~%~
   (cond~%~
     ((autolisp-load-form-p alfe--normalized)~%~
@@ -1550,6 +1573,21 @@ Returns the path of the emitted file."
             (strcat \"(setq *AUTOLISP-EVAL-RESULT* \" alfe--text \")\") alfe--f)~%~
           (close alfe--f)~%~
           (setq *AUTOLISP-EVAL-RESULT* nil)~%~
+          ;; USER code runs under the user-selected --dialect~%~
+          ;; (*ALFE-USER-DIALECT*, default strict -- the portability gate,~%~
+          ;; whose warning mode is :error under --strict since the~%~
+          ;; section-7 rework); alfe's OWN runtime around it stays on the~%~
+          ;; clautolisp dialect set at the top of this file, so its &rest~%~
+          ;; output shadows and error-based control flow are silent and~%~
+          ;; run. The save is in an alfe-- local and the restore runs~%~
+          ;; after vl-catch-all-apply (which absorbs a failing form), so~%~
+          ;; the clautolisp dialect is back for the next request whether~%~
+          ;; the user form returned or signalled. On a CAD there is no~%~
+          ;; *ALFE-USER-DIALECT* (emitted for the clautolisp backend only)~%~
+          ;; and the variable is unused, so nothing switches.~%~
+          (setq alfe--saved-dialect *AUTOLISP-DIALECT*)~%~
+          (if (and (boundp (quote *ALFE-USER-DIALECT*)) *ALFE-USER-DIALECT*)~%~
+            (setq *AUTOLISP-DIALECT* *ALFE-USER-DIALECT*))~%~
           ;; The load's outcome must NOT be discarded. This override~%~
           ;; runs INSIDE the protocol server loop's own guard, and~%~
           ;; that loop reports `DONE N FAIL' + an `ERROR protocol~%~
@@ -1568,6 +1606,7 @@ Returns the path of the emitted file."
           ;; for some errors, and a NIL alfe--err reported the failed~%~
           ;; request as DONE OK (alfe-cad-nil-catch-all-message).~%~
           (setq alfe--err (vl-catch-all-apply 'load (list alfe--path)))~%~
+          (setq *AUTOLISP-DIALECT* alfe--saved-dialect)~%~
           (if (vl-catch-all-error-p alfe--err)~%~
             (setq alfe--err (alfe-catch-all-message alfe--err))~%~
             (progn~%~

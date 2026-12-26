@@ -3651,11 +3651,19 @@ The tags fall into five families:
 | trust              | the ~sec-*~ codes — SECURELOAD's warn-and-proceed path         |
 
 *Turning them into errors.* The dialect descriptor carries
-~:portability-warning-mode~, default ~:warn~. Set it to ~:error~ and
-the first non-portable construct actually reached aborts the run with
-a ~:non-portable-construct~ error instead of printing. It exists for a
-portability audit, in the same spirit as ~:unbound-variable-mode
-:strict-error~.
+~:portability-warning-mode~. It defaults to ~:warn~ under every dialect
+*except* ~--strict~, which defaults it to ~:error~: that is precisely
+what makes ~--strict~ a portability gate -- the first divergent, foreign,
+or extension construct actually reached aborts the run with a
+~:non-portable-construct~ error instead of printing, so code that runs
+clean under ~--strict~ carries no non-portable source form. Under any
+other dialect the construct warns once and then runs the selected
+behaviour. It is the portability-audit counterpart of ~:unbound-variable-mode
+:strict-error~. (clautolisp's own internal reads of its extension system
+variables -- the default drawing format, the new-document template -- stay
+advisory and never abort an operation under ~--strict~; and ~(setvar
+"ERRNO" 0)~, which both vendors accept, keeps its courtesy notice without
+ever erroring.)
 
 A program may also set the mode dynamically with the AutoLISP variable
 ~*AUTOLISP-PORTABILITY-WARNING-MODE*~ — a string or symbol, ~"warn"~ or

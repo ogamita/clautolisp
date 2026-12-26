@@ -154,10 +154,58 @@ Re-read the already-decided section-4 divergence issues once B.1-B.3 land.
      -nil-restores-dialect-default (evaluator-tests.lisp); runtime suite 1058,
      builtins-core 5540, 0 fail. Documented: user manual "Turning them into errors";
      spec ch.25 "The warning mode" subsection.
+   - 2-core DONE (clautolisp 2.5.324): =--strict= now DEFAULTS its
+     portability-warning mode to =:error=. =*autolisp-dialect-strict*=
+     (autolisp-reader/source/dialect.lisp) is built with
+     =:portability-warning-mode :error=; every other dialect keeps =:warn=. So a
+     divergent / foreign / extension construct under =--strict= signals
+     =:non-portable-construct= and does NOT run (what makes strict-clean code
+     portable), while the =:warn= dialects warn-and-execute the selected
+     behaviour. Added =*portability-advisory-only*= (exported from
+     autolisp-runtime), bound =t= by clautolisp's OWN internal machinery so a
+     courtesy notice for its own read can never escalate to an error and abort a
+     user operation under =--strict=; the resolver
+     =current-portability-warning-mode= consults it first. Wired at the
+     save-format and new-document-template sysvar reads (cador/source/sysvars.lisp).
+     =[errno-setvar]= is now a non-escalating COURTESY note (never signals):
+     =(setvar "ERRNO" 0)= is COMMON behaviour -- both vendors accept it and the
+     error-processing catalogue resets errno that way before each of its ~505
+     cases, so a =--strict= run must keep doing it. Test reconciliation across
+     the suites to the new default: divergence / extension / foreign-operator
+     tests assert =:non-portable-construct= under =--strict=; VALUE / NOTICE
+     catalogues across dialects (ieee, numeric/entity edges, real-printing,
+     real-format, lone-cr, entmake order, float-printer marker, error-message,
+     case-insensitive paths, the compiler equivalence corpus) keep documenting
+     per-dialect values by binding =*portability-advisory-only*= (escalation
+     suppressed; dialect VALUES preserved). New
+     =real-format-strict-refuses-a-divergent-real= asserts the policy directly.
+     alfe dialect-vs-backend separation (pjb 2026-12-26): the flip exposed that
+     alfe's self-hosted AutoLISP runtime -- which owns =&rest= output shadows and
+     error-based control flow -- cannot itself run under =--strict= in =:error=
+     mode. Per pjb's ruling, the clautolisp engine now runs alfe's OWN emitted
+     runtime under the =clautolisp= dialect (set at the top of the emitted
+     run-common.lsp, before the bootstrap load, so its =&rest= defuns are owned and
+     silent) and evaluates every USER request form under =*ALFE-USER-DIALECT*= --
+     the user's =--dialect=, default strict, the portability gate. In
+     file-protocol.lisp: =emit-run-common-lsp= emits =(setq *AUTOLISP-DIALECT*
+     'clautolisp)= + =(setq *ALFE-USER-DIALECT* '<user>)= for the clautolisp backend
+     only; =autolisp-eval-request-source= saves the dialect in an =alfe--=-prefixed
+     local, switches to the user dialect around the user-form =load=, and restores
+     after =vl-catch-all-apply= (so the clautolisp dialect is back for the next
+     request whether the form returned or signalled). The save local is
+     =alfe--=-prefixed so the runtime-binding invariants hold and a user =(setq
+     *AUTOLISP-DIALECT* ...)= still reaches the global. =protocol-a-vague-engine-message=
+     now drives its vendor-=error= user forms under =--dialect clautolisp= (foreign to
+     strict). An inconsistent backend+dialect combo (pjb: alfe MAY error) is deferred
+     to 2b. Suites green: full clautolisp aggregate (35 suites, 0 fail), alfe (2919
+     pass, 0 fail).
    - 2b REMAINING: the CLI option =--portability-warning-mode warn|error=, the
      environment variable (=$AUTOLISP_PORTABILITY_WARNING_MODE= etc.), and the alfe
      transmit/contract forwarding + alfe docs, mirroring the encoding-replacement
-     plumbing (spec.lisp / options.lisp / environment.lisp / transmit.lisp).
+     plumbing (spec.lisp / options.lisp / environment.lisp / transmit.lisp). Also:
+     alfe MAY signal an error on an inconsistent backend+dialect combination (pjb
+     2026-12-26) -- e.g. =--bricscad --dialect autocad=, which =effective-dialect=
+     currently ignores silently in favour of the backend's imposed dialect.
    - 2c REMAINING: the once-per-source-form-per-launch dedup unification (needs the
      production source-position plumbing -- see B.3 / item 6 note: source tracking
      is off in production today).

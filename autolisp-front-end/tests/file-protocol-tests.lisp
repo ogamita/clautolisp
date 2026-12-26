@@ -3735,10 +3735,17 @@ is passed through untouched. Skipped when clautolisp-sbcl is not on disk."
     (if (not binary)
         (is (null (clautolisp-engine-binary))
             "clautolisp-sbcl not present; vague-message test skipped.")
+        ;; `error' is a BricsCAD / clautolisp operator, foreign to --strict.
+        ;; Since the section-7 rework user forms run under *ALFE-USER-DIALECT*
+        ;; (the --dialect, default strict, whose warning mode is :error), so a
+        ;; bare `(error ...)' would be refused as non-portable before it could
+        ;; produce the vague engine message this test is about. Run the forms
+        ;; under the clautolisp dialect, which owns `error' and runs it.
         (multiple-value-bind (statuses stdout stderr)
             (drive-hosted-engine binary (list "(error \"\")"
                                               "(error \"error\")"
-                                              "(no_such_function 1)"))
+                                              "(no_such_function 1)")
+                                 :dialect "clautolisp")
           (declare (ignore stdout))
           (is (= 3 (length statuses)))
           (is (every (lambda (s) (search " FAIL" s)) statuses))

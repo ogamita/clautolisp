@@ -131,7 +131,12 @@
   (default-file-encoding   :iso-8859-1 :type keyword))
 
 (defparameter *autolisp-dialect-strict*
-  (make-autolisp-dialect :name :strict))
+  ;; --strict refuses code that diverges from the common behaviour: its default
+  ;; portability-warning mode is :ERROR, so a divergent or foreign construct signals
+  ;; :non-portable-construct rather than running (pjb section 7, 2026-12-26). Code that
+  ;; runs clean under --strict is portable. A user may override the mode back to :warn
+  ;; (the *AUTOLISP-PORTABILITY-WARNING-MODE* variable, the CLI option, or the env var).
+  (make-autolisp-dialect :name :strict :portability-warning-mode :error))
 
 (defparameter *autolisp-dialect-autocad-2026*
   (make-autolisp-dialect

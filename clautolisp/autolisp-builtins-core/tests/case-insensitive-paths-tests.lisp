@@ -34,6 +34,15 @@ with CLAUTOLISPCASEINSENSITIVEPATHS set to VALUE."
   (let* ((session (clautolisp.autolisp-runtime:evaluation-context-session
                    (clautolisp.autolisp-runtime:current-evaluation-context)))
          (mock (clautolisp.cador:make-cador)))
+    ;; Run under the clautolisp dialect: the feature is a clautolisp extension, and
+    ;; the [path-case] fold advisory honours the dialect's portability-warning mode.
+    ;; reset-default-evaluation-context leaves a fresh --strict session, whose mode is
+    ;; :error since the section-7 rework (clautolisp 2.5.324) -- a fold would then
+    ;; SIGNAL rather than warn-and-proceed, defeating these feature tests. (--strict
+    ;; refusing a miscased path is the intended behaviour; it has no sysvar cell, so
+    ;; the feature is simply off there -- see case-insensitive-paths-sysvar-absent-in-strict.)
+    (clautolisp.autolisp-runtime:set-runtime-session-dialect
+     session (clautolisp.autolisp-reader:find-autolisp-dialect :clautolisp))
     (clautolisp.autolisp-builtins-core:apply-dialect-trust-sysvar-defaults
      mock :clautolisp)
     (clautolisp.autolisp-host:host-setvar
@@ -360,6 +369,11 @@ thing the issue reported as not happening."
     (let* ((session (clautolisp.autolisp-runtime:evaluation-context-session
                      (clautolisp.autolisp-runtime:current-evaluation-context)))
            (mock (%dialect-host :bricscad-v26)))
+      ;; A bricscad-dialect session (mode :warn): the fold proceeds and the
+      ;; [path-case] advisory warns. Without this the session stays --strict
+      ;; (the reset default), whose :error mode would signal on the fold.
+      (clautolisp.autolisp-runtime:set-runtime-session-dialect
+       session (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad-v26))
       (clautolisp.autolisp-host:host-setvar
        mock "CLAUTOLISPCASEINSENSITIVEPATHS" 1)
       (setf (clautolisp.autolisp-runtime.internal::runtime-session-host session)

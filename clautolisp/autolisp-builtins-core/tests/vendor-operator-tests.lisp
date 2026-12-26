@@ -45,11 +45,17 @@ STDERR)."
                   "DEFUN-Q" "CLAL-FILE-ENCODING"))
     (is (null (clautolisp.autolisp-runtime:vendor-only-operator-owner name)) "~A" name)))
 
-(test vendor-operator-warns-exactly-once-under-strict
-  ;; The ticket's acceptance test: under --strict, a BricsCAD-only operator
-  ;; warns once; the second call is silent.
+(test vendor-operator-warns-exactly-once-under-strict-warn-mode
+  ;; The ticket's acceptance test: under --strict a BricsCAD-only operator
+  ;; warns once; the second call is silent. Since the section-7 rework
+  ;; (clautolisp 2.5.324) --strict DEFAULTS its portability-warning mode to
+  ;; :error -- a vendor operator then SIGNALS :non-portable-construct (see
+  ;; vendor-operator-error-mode-signals). With the mode overridden back to warn
+  ;; the dedup-once behaviour (and the "not portable to strict" wording) is still
+  ;; exercised under --strict.
   (multiple-value-bind (result stderr)
-      (%vendor-run :strict (format nil "~A ~A ~A" +bricscad-call+ +bricscad-call+ +bricscad-call+))
+      (%vendor-run :strict (format nil "(setq *AUTOLISP-PORTABILITY-WARNING-MODE* \"warn\") ~A ~A ~A"
+                                   +bricscad-call+ +bricscad-call+ +bricscad-call+))
     (is (eql 1 result))
     (is (eql 1 (%occurrences "[vendor-operator]" stderr)) "~S" stderr)
     (is (search "VLE-NTH0 is a BricsCAD-only operator, not portable to strict" stderr))))
@@ -75,13 +81,17 @@ STDERR)."
       (is (not (search "[vendor-operator]" stderr)) "~A: ~S" dialect stderr))))
 
 (test vendor-operator-silenced-by-the-variable
+  ;; Run under --autocad, a :warn dialect: *AUTOLISP-WARN-OUT-OF-DIALECT* governs
+  ;; whether the advisory is EMITTED. Under --strict (now :error by default) a
+  ;; non-nil value would SIGNAL rather than warn, which is a separate axis tested
+  ;; by vendor-operator-error-mode-signals; here we exercise the silencing knob.
   (multiple-value-bind (result stderr)
-      (%vendor-run :strict (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil) ~A" +bricscad-call+))
+      (%vendor-run :autocad (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil) ~A" +bricscad-call+))
     (is (eql 1 result))
     (is (not (search "[vendor-operator]" stderr)) "~S" stderr))
   ;; any non-nil value keeps it on
   (multiple-value-bind (result stderr)
-      (%vendor-run :strict (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* T) ~A" +bricscad-call+))
+      (%vendor-run :autocad (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* T) ~A" +bricscad-call+))
     (declare (ignore result))
     (is (search "[vendor-operator]" stderr))))
 
@@ -120,8 +130,12 @@ STDERR)."
       "the spec credits BricsCAD")
   (is (clautolisp.autolisp-runtime:clautolisp-adopted-operator-p "error")))
 
-(test vendor-operator-error-warns-under-autocad-and-strict
-  (dolist (dialect '(:autocad :autocad-2022 :strict))
+(test vendor-operator-error-warns-under-autocad
+  ;; ERROR is BricsCAD-only (adopted by clautolisp); AutoCAD lacks it, so it warns
+  ;; under --autocad. --strict is dropped from this WARN-text check: since the
+  ;; section-7 rework --strict defaults to :error and SIGNALS (no stderr line) --
+  ;; structurally identical to vendor-operator-error-mode-signals.
+  (dolist (dialect '(:autocad :autocad-2022))
     (multiple-value-bind (result stderr) (%vendor-run dialect +error-call+)
       (is (eql 1 result) "~A: ~S" dialect result)
       (is (eql 1 (%occurrences "ERROR is a BricsCAD-only operator" stderr))

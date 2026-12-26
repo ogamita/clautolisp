@@ -13,7 +13,11 @@
   "CREATED or REJECTED for the ENTMAKEX of DATA-SOURCE (a quoted list) under
 DIALECT, with the ERRNO it left: (STATUS ERRNO)."
   (reset-autolisp-symbol-table)
-  (let ((value (let ((*error-output* (make-broadcast-stream)))
+  ;; A value+ERRNO catalogue of ENTMAKEX across dialects; the ERRNO-setvar notice
+  ;; stays advisory so --strict (whose default mode is :error since the section-7
+  ;; rework, clautolisp 2.5.324) yields the outcome rather than escalating here.
+  (let ((value (let ((*error-output* (make-broadcast-stream))
+                     (clautolisp.autolisp-runtime:*portability-advisory-only* t))
                  (run-autolisp-string
                   (format nil "(setvar \"ERRNO\" 0) (setq e (entmakex '~A)) (list (if (= (type e) 'ENAME) 1 0) (getvar \"ERRNO\"))"
                           data-source)

@@ -2,6 +2,18 @@
 
 (in-suite autolisp-builtins-core-suite)
 
+(defmacro %exercising-vendor-surface (&body body)
+  "Run BODY with portability notices advisory-only (never escalating to a
+:non-portable-construct error), so a DIRECT-APPLY surface test exercising a
+vendor-only or divergent operator -- MOD, REMOVE, XSTRCASE, VLR-PERS-*, ... --
+sees the operator's VALUE rather than the --strict error. Since the section-7
+rework (clautolisp 2.5.324) --strict (the default-evaluation-context dialect)
+REFUSES a non-portable operator; these tests check what an operator RETURNS, not
+portability policy, so they opt out of escalation here. Portability policy is
+tested by the dedicated VENDOR-OPERATOR-* / REAL-* / PATH-* tests."
+  `(let ((clautolisp.autolisp-runtime:*portability-advisory-only* t))
+     ,@body))
+
 ;;; Temporary directory names. SBCL starts every image with the same default
 ;;; *RANDOM-STATE*, so a bare (RANDOM N) gives the same "unique" name to every
 ;;; test process of a job -- the interpreted and the compiled run of this suite
@@ -2080,8 +2092,13 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
   ;; 2026-11-04). AutoCAD 2022 rejects it ("type d'argument incorrect:
   ;; FILE nil", accoreconsole, LISPSYS 0, measured 2026-11-04): a product
   ;; contradicting an agreed doc, case 2. The AutoCAD dialects reproduce
-  ;; the error and warn; strict accepts and warns; bricscad, clautolisp
-  ;; and lax accept silently. The 1-argument call never warns.
+  ;; the error and warn; bricscad, clautolisp and lax accept silently.
+  ;; strict REFUSES it: since the section-7 rework (clautolisp 2.5.324) its
+  ;; default portability-warning mode is :error, so the divergence escalates
+  ;; to a :non-portable-construct error before anything is printed -- outcome
+  ;; :error, nothing written, no [printer-nil-file] text (error mode signals
+  ;; before it formats). (Supersedes the pre-section-7 "strict accepts and
+  ;; warns".) The 1-argument call never warns.
   (reset-autolisp-symbol-table)
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (install-core-builtins)
@@ -2132,7 +2149,7 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
           (is (equal (list :autocad-2022 name :error nil t)
                      (find-if (lambda (r) (and (eq (first r) :autocad-2022) (equal (second r) name))) results))
               "autocad-2022 ~A: ~S" name results)
-          (is (equal (list :strict name :value t t)
+          (is (equal (list :strict name :error nil nil)
                      (find-if (lambda (r) (and (eq (first r) :strict) (equal (second r) name))) results))
               "strict ~A: ~S" name results)
           (dolist (quiet '(:bricscad :clautolisp :lax))
@@ -2370,7 +2387,12 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
   ;; :user-error so user *error* hooks can match on it.
   (reset-autolisp-symbol-table)
   (install-core-builtins)
+  ;; ERROR is a BricsCAD-only vendor operator; under the default --strict context
+  ;; its foreign-extension advisory escalates to :error since the section-7 rework
+  ;; (clautolisp 2.5.324). This asserts the :user-error ERROR itself signals, not
+  ;; the vendor-op policy, so keep that advisory advisory and let ERROR run.
   (let ((error-fn (autolisp-symbol-function (find-autolisp-symbol "ERROR")))
+        (clautolisp.autolisp-runtime:*portability-advisory-only* t)
         (signalled-code nil)
         (signalled-message nil))
     (handler-case
@@ -2384,6 +2406,7 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
 (test phase7-math-builtins
   (reset-autolisp-symbol-table)
   (install-core-builtins)
+  (%exercising-vendor-surface                     ; MOD is a BricsCAD-only operator
   (let ((sqrt-fn (autolisp-symbol-function (find-autolisp-symbol "SQRT")))
         (exp-fn (autolisp-symbol-function (find-autolisp-symbol "EXP")))
         (log-fn (autolisp-symbol-function (find-autolisp-symbol "LOG")))
@@ -2409,11 +2432,12 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
     (is (eql 4 (call-autolisp-function round-fn 3.6d0)))
     (is (eql -4 (call-autolisp-function round-fn -3.6d0)))
     (let ((r (call-autolisp-function random-fn 100)))
-      (is (and (integerp r) (<= 0 r) (< r 100))))))
+      (is (and (integerp r) (<= 0 r) (< r 100)))))))
 
 (test phase7-list-and-conversion
   (reset-autolisp-symbol-table)
   (install-core-builtins)
+  (%exercising-vendor-surface                     ; REMOVE is a BricsCAD-only operator
   (let ((vl-list-length-fn (autolisp-symbol-function (find-autolisp-symbol "VL-LIST-LENGTH")))
         (vl-position-fn (autolisp-symbol-function (find-autolisp-symbol "VL-POSITION")))
         (remove-fn (autolisp-symbol-function (find-autolisp-symbol "REMOVE")))
@@ -2432,7 +2456,7 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
       (is (equal '(1 1 2 3 4 5 6 9) sorted)))
     (is (string= "42" (autolisp-string-value (call-autolisp-function itoa-fn 42))))
     (is (string= "3.14"
-                 (autolisp-string-value (call-autolisp-function rtos-fn 3.14159d0 2 2))))))
+                 (autolisp-string-value (call-autolisp-function rtos-fn 3.14159d0 2 2)))))))
 
 (test rtos-decimal-precision-zero-has-no-trailing-dot
   ;; system-variables.issue, 'rtos/distance float-format': AutoCAD's
@@ -2946,8 +2970,19 @@ NIL when GETSTRING returns nil)."
 
 (defun %al (form-source)
   "Evaluate FORM-SOURCE under a fresh cador host and return the raw
-AutoLISP result (uncoerced: nil / number / list / autolisp-string)."
-  (run-autolisp-string form-source :setup-fn #'%install-cador-and-core))
+AutoLISP result (uncoerced: nil / number / list / autolisp-string).
+
+Runs under --lax: these are operator-SURFACE tests (what an operator returns),
+and the surface is dialect-independent. --lax accepts every vendor's and
+clautolisp's extensions silently, so a VLE-/VLAX-/VL-* operator runs and yields
+its value -- whereas --strict (the former default) now REFUSES a non-portable
+operator since the section-7 rework (clautolisp 2.5.324). Portability POLICY is
+tested by the dedicated VENDOR-OPERATOR-* / PATH-DOTDOT-* / REAL-* tests, which
+set their own dialect; this helper discards *error-output*, so no diagnostic
+assertion ever rides on it."
+  (run-autolisp-string form-source
+                       :setup-fn #'%install-cador-and-core
+                       :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
 
 (defun %al/host (form-source)
   "Like %AL but returns (values RESULT HOST) so the caller can inspect
@@ -3191,6 +3226,7 @@ the host's prompt-output / command log after the run."
 (test phase7-string-helpers-wcmatch-snvalid
   (reset-autolisp-symbol-table)
   (install-core-builtins)
+  (%exercising-vendor-surface                     ; XSTRCASE is a BricsCAD-only operator
   (let ((wcmatch-fn (autolisp-symbol-function (find-autolisp-symbol "WCMATCH")))
         (snvalid-fn (autolisp-symbol-function (find-autolisp-symbol "SNVALID")))
         (xstrcase-fn (autolisp-symbol-function (find-autolisp-symbol "XSTRCASE")))
@@ -3214,7 +3250,7 @@ the host's prompt-output / command log after the run."
     (is (null (call-autolisp-function snvalid-fn (make-autolisp-string "a/b"))))
     (is (string= "ABC"
                  (autolisp-string-value
-                  (call-autolisp-function xstrcase-fn (make-autolisp-string "abc")))))))
+                  (call-autolisp-function xstrcase-fn (make-autolisp-string "abc")))))))) ; last ) closes %exercising-vendor-surface
 
 (test phase7-findfile-handles-absolute-paths
   ;; findfile must return the absolute namestring when given an
@@ -3267,7 +3303,7 @@ FOO): FOO is the value of the symbol FOO the file may set."
                      (setq r (vl-catch-all-apply 'load (list ~S~@[ nil ~A~])))
                      (list (if (vl-catch-all-error-p r) (vl-catch-all-error-message r)) foo)"
                            setup (namestring p) encoding)
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
       (values (and (first result) (autolisp-string-value (first result)))
               (second result)))))
 
@@ -3370,7 +3406,7 @@ base.dcl is refused under the AutoCAD dialects, as AutoCAD 2022 does."
                     (run-autolisp-string
                      (format nil "(setq *AUTOLISP-DIALECT* '~A) (load_dialog ~S)"
                              dialect (namestring (merge-pathnames file dir)))
-                     :setup-fn #'install-core-into)))
+                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
              (is (plusp (load-dialog "autocad-2022" "fixture")))
              (is (plusp (load-dialog "bricscad-v26" "fixture")))
              (is (eql -1 (load-dialog "clautolisp" "missing")))
@@ -3385,10 +3421,10 @@ many arguments, not the host's \"invalid number of arguments\"."
   (reset-autolisp-symbol-table)
   (let ((many (run-autolisp-string
                "(vl-catch-all-error-message (vl-catch-all-apply 'vle-nth0 '((1) 2)))"
-               :setup-fn #'install-core-into))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         (few (run-autolisp-string
               "(vl-catch-all-error-message (vl-catch-all-apply 'vle-sublist '((1) 2)))"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (string= "too many arguments: VLE-NTH0 expects 1, got 2"
                  (autolisp-string-value many)))
     (is (string= "too few arguments: VLE-SUBLIST expects 3, got 2"
@@ -3580,9 +3616,13 @@ many arguments, not the host's \"invalid number of arguments\"."
 ;;; end-to-end against the mock AutoCAD.Application / .Document.
 
 (defun %vla (source)
-  "Evaluate SOURCE through run-autolisp-string on a fresh mock host."
+  "Evaluate SOURCE through run-autolisp-string on a fresh mock host. Runs under
+--lax, like %AL: a VLAX-/VLE-* operator-surface test exercises what the operator
+returns, and --strict now refuses non-portable operators (section-7 rework)."
   (reset-autolisp-symbol-table)
-  (run-autolisp-string source :setup-fn #'%install-cador-and-core))
+  (run-autolisp-string source
+                       :setup-fn #'%install-cador-and-core
+                       :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
 
 (defun %vla-code (source)
   "Evaluate SOURCE, returning the autolisp-runtime-error code it signals
@@ -4604,28 +4644,28 @@ dialect but the BricsCAD ones."
   "(cond ((false) ...) (T x)) returns x. T self-evaluates."
   (reset-autolisp-symbol-table)
   (is (eql 99 (run-autolisp-string "(cond ((= 1 2) 11) (T 99))"
-                                   :setup-fn #'install-core-into))))
+                                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test cond-first-true-clause-wins
   "When two branches would match, COND picks the first."
   (reset-autolisp-symbol-table)
   (is (eql 1 (run-autolisp-string
               "(cond ((= 1 1) 1) ((= 2 2) 2) (T 99))"
-              :setup-fn #'install-core-into))))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test cond-middle-branch-selected-when-others-fail
   "A middle clause runs only when earlier ones are nil."
   (reset-autolisp-symbol-table)
   (is (eql 22 (run-autolisp-string
                "(cond ((= 1 0) 11) ((= 2 2) 22) ((= 3 3) 33) (T 99))"
-               :setup-fn #'install-core-into))))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test cond-no-match-returns-nil-without-t
   "If no clause matches and there is no T fallback, COND yields nil."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string
              "(cond ((= 0 1) 11) ((= 0 2) 22))"
-             :setup-fn #'install-core-into))))
+             :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test cond-clause-body-is-progn
   "All forms of a selected clause are evaluated in order; the last
@@ -4633,13 +4673,13 @@ value is returned."
   (reset-autolisp-symbol-table)
   (is (eql 7 (run-autolisp-string
               "(cond ((= 1 1) (setq z 3) (setq z (+ z 4)) z))"
-              :setup-fn #'install-core-into))))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test cond-test-only-clause-returns-test-value
   "(cond ((expr))) returns expr's value when no consequent forms."
   (reset-autolisp-symbol-table)
   (is (eql 42 (run-autolisp-string "(cond ((* 6 7)))"
-                                   :setup-fn #'install-core-into))))
+                                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test cond-each-branch-independently-selectable
   "For x in 0..3, each branch fires the matching clause's body."
@@ -4653,7 +4693,7 @@ value is returned."
                                                ((= x 1) \"b\")
                                                ((= x 2) \"c\")
                                                (T       \"d\"))" x)
-                                :setup-fn #'install-core-into)))))
+                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))))
     (is (equal '("a" "b" "c" "d") labels))))
 
 ;;; --- Phase 7 round-out: hyperbolics, predicates, list/string ----
@@ -4664,40 +4704,40 @@ the canonical inputs."
   (reset-autolisp-symbol-table)
   (is (< (abs (- 1.1752011936438014d0
                  (run-autolisp-string "(sinh 1.0)"
-                                       :setup-fn #'install-core-into)))
+                                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1d-12))
   (is (< (abs (- 1.5430806348152437d0
                  (run-autolisp-string "(cosh 1.0)"
-                                       :setup-fn #'install-core-into)))
+                                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1d-12))
   (is (< (abs (- 0.7615941559557649d0
                  (run-autolisp-string "(tanh 1.0)"
-                                       :setup-fn #'install-core-into)))
+                                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1d-12))
   (is (< (abs (- 0.5493061443340549d0
                  (run-autolisp-string "(atanh 0.5)"
-                                       :setup-fn #'install-core-into)))
+                                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1d-12)))
 
 (test phase7-power-is-expt
   (reset-autolisp-symbol-table)
   (is (eql 8 (run-autolisp-string "(power 2 3)"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test phase7-position-and-vl-position-agree
   (reset-autolisp-symbol-table)
   (is (eql 2 (run-autolisp-string "(position 'c '(a b c d))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 2 (run-autolisp-string "(vl-position 'c '(a b c d))"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test phase7-vl-remove-and-remove-agree
   (reset-autolisp-symbol-table)
   ;; remove returns a list; vl-remove is a synonym in V26.
   (let ((via-remove (run-autolisp-string "(remove 2 '(1 2 3 2 4))"
-                                          :setup-fn #'install-core-into))
+                                          :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         (via-vl     (run-autolisp-string "(vl-remove 2 '(1 2 3 2 4))"
-                                          :setup-fn #'install-core-into)))
+                                          :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal '(1 3 4) via-remove))
     (is (equal '(1 3 4) via-vl))))
 
@@ -4705,7 +4745,7 @@ the canonical inputs."
   (reset-autolisp-symbol-table)
   (let ((parts (run-autolisp-string
                 "(vl-string-split \",\" \"a,bb,,c\")"
-                :setup-fn #'install-core-into)))
+                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal '("a" "bb" "" "c")
                (mapcar #'autolisp-string-value parts)))))
 
@@ -4714,13 +4754,13 @@ the canonical inputs."
 strings yield nil (not an error)."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string "(vl-nanp 1.0)"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null (run-autolisp-string "(vl-infp 1.0)"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null (run-autolisp-string "(vl-nanp 42)"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null (run-autolisp-string "(vl-infp \"hello\")"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 ;;;; ----- M2 missing-functions: core/misc native -----
 
@@ -4729,7 +4769,7 @@ strings yield nil (not an error)."
 var is set in the running process — PATH is essentially always set."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(getenv \"PATH\")"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))
     (is (plusp (length (autolisp-string-value result))))))
 
@@ -4738,14 +4778,14 @@ var is set in the running process — PATH is essentially always set."
   (reset-autolisp-symbol-table)
   (is (null
        (run-autolisp-string "(getenv \"DEFINITELY_NOT_SET_X\")"
-                            :setup-fn #'install-core-into))))
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m2-setenv-getenv-roundtrip
   "(setenv \"X\" \"v\") followed by (getenv \"X\") returns \"v\"."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string
                  "(setenv \"CLAUTOLISP_TEST_M2\" \"hello\") (getenv \"CLAUTOLISP_TEST_M2\")"
-                 :setup-fn #'install-core-into)))
+                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))
     (is (string= "hello" (autolisp-string-value result)))))
 
@@ -4769,7 +4809,7 @@ on Windows behaves the same); the empty-string half is skipped."
         (unwind-protect
              (let ((result (run-autolisp-string
                             "(getenv \"CLAUTOLISP_TEST_M2_EMPTY\")"
-                            :setup-fn #'install-core-into)))
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
                (is (typep result 'autolisp-string))
                (is (string= "" (autolisp-string-value result))))
           ;; Cleanup — unsetting is impl-specific; setting to nil works
@@ -4780,7 +4820,7 @@ on Windows behaves the same); the empty-string half is skipped."
   "(getpid) returns the running process's PID as a positive integer."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(getpid)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (integerp result))
     (is (plusp result))))
 
@@ -4788,27 +4828,27 @@ on Windows behaves the same); the empty-string half is skipped."
   "(sleep 1) returns nil — Autodesk's documented return."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string "(sleep 1)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m2-gc-returns-nil
   "(gc) returns nil and doesn't crash."
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(gc)" :setup-fn #'install-core-into))))
+  (is (null (run-autolisp-string "(gc)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m2-ver-returns-version-string
   "(ver) returns a non-empty autolisp-string starting with the
 lower-case project name \"clautolisp\" (matching the binary,
 package, and doc styling)."
   (reset-autolisp-symbol-table)
-  (let ((result (run-autolisp-string "(ver)" :setup-fn #'install-core-into)))
+  (let ((result (run-autolisp-string "(ver)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))
     (is (search "clautolisp" (autolisp-string-value result)))))
 
 (test m2-lisp$version-alias
   "(lisp$version) returns the same string as (ver)."
   (reset-autolisp-symbol-table)
-  (let ((ver (run-autolisp-string "(ver)" :setup-fn #'install-core-into))
-        (lv  (run-autolisp-string "(lisp$version)" :setup-fn #'install-core-into)))
+  (let ((ver (run-autolisp-string "(ver)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
+        (lv  (run-autolisp-string "(lisp$version)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (string= (autolisp-string-value ver)
                  (autolisp-string-value lv)))))
 
@@ -4818,7 +4858,7 @@ On CCL we parse (room) output and expect non-zero used+free heap
 counts; on SBCL we only require the slot shape (the SBCL impl
 returns dynamic-space-size as USED + zero placeholders)."
   (reset-autolisp-symbol-table)
-  (let ((result (run-autolisp-string "(mem)" :setup-fn #'install-core-into)))
+  (let ((result (run-autolisp-string "(mem)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (consp result))
     (is (= 3 (length result)))
     (is (every #'integerp result))
@@ -4832,13 +4872,13 @@ returns dynamic-space-size as USED + zero placeholders)."
   "(alloc N) returns N (Autodesk: doesn't apply)."
   (reset-autolisp-symbol-table)
   (is (eql 1234 (run-autolisp-string "(alloc 1234)"
-                                     :setup-fn #'install-core-into))))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m2-vl-getcurrentdir-returns-string
   "(vl-getcurrentdir) returns the current working directory."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(vl-getcurrentdir)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))
     (is (plusp (length (autolisp-string-value result))))))
 
@@ -4846,14 +4886,14 @@ returns dynamic-space-size as USED + zero placeholders)."
   "(vl-getstartupdir) returns the directory captured at startup."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(vl-getstartupdir)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))))
 
 (test m2-fnsplitl-three-parts
   "(fnsplitl \"/tmp/file.lsp\") -> (\"/tmp/\" \"file\" \".lsp\")."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(fnsplitl \"/tmp/file.lsp\")"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (consp result))
     (is (= 3 (length result)))
     (is (string= "/tmp/" (autolisp-string-value (first  result))))
@@ -4864,7 +4904,7 @@ returns dynamic-space-size as USED + zero placeholders)."
   "(fnsplitl \"noext\") -> (\"\" \"noext\" \"\")."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(fnsplitl \"noext\")"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (string= ""      (autolisp-string-value (first  result))))
     (is (string= "noext" (autolisp-string-value (second result))))
     (is (string= ""      (autolisp-string-value (third  result))))))
@@ -4874,7 +4914,7 @@ returns dynamic-space-size as USED + zero placeholders)."
 in a headless engine where every coordinate space collapses to WCS."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(trans '(1 2 3) 0 1)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (consp result))
     (is (= 3 (length result)))
     (is (= 1.0d0 (first  result)))
@@ -4885,7 +4925,7 @@ in a headless engine where every coordinate space collapses to WCS."
   "(trans '(1 2) 0 1) -> (1.0 2.0 0.0) — missing Z defaults to 0."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(trans '(1 2) 0 1)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (= 3 (length result)))
     (is (= 0.0d0 (third result)))))
 
@@ -4894,7 +4934,7 @@ in a headless engine where every coordinate space collapses to WCS."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string
                  "(textbox (list (cons 1 \"hello\") (cons 40 1.0)))"
-                 :setup-fn #'install-core-into)))
+                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (consp result))
     (is (= 2 (length result)))
     (is (= 3 (length (first  result))))    ; (x1 y1 z1)
@@ -4913,7 +4953,7 @@ a box that does not straddle the baseline is reported touching it."
            (reset-autolisp-symbol-table)
            (run-autolisp-string
             (format nil "(textbox (list (cons 1 ~S)))" string)
-            :setup-fn #'install-core-into)))
+            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (let ((m (tb "MMMMMMMMMM")) (i (tb "iiiiiiiiii")))
       (is (< (abs (- 0.103683d0 (first (first m)))) 1d-4))
       (is (< (abs (- 11.531378d0 (first (second m)))) 1d-4))
@@ -4941,7 +4981,7 @@ off-baseline box keeps its true height."
   "(vle_g_vectol) returns the configured vector tolerance."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(vle_g_vectol)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (numberp result))
     (is (plusp result))))
 
@@ -4951,17 +4991,18 @@ view: coupling-tilemode-cvport-viewport-access.)"
   (reset-autolisp-symbol-table)
   (dolist (form '("(graphscr)" "(textscr)" "(textpage)"
                   "(redraw)" "(tablet)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into)))))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))))
 
 (test m2-cli-noops-string-return
   "MENUCMD returns \"\"; MENUGROUP and SHOWHTMLMODALWINDOW return nil."
   (reset-autolisp-symbol-table)
-  (let ((mcmd (run-autolisp-string "(menucmd)" :setup-fn #'install-core-into)))
+  (let ((mcmd (run-autolisp-string "(menucmd)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep mcmd 'autolisp-string))
     (is (string= "" (autolisp-string-value mcmd))))
-  (is (null (run-autolisp-string "(menugroup)" :setup-fn #'install-core-into)))
+  (is (null (run-autolisp-string "(menugroup)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null (run-autolisp-string "(showhtmlmodalwindow)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m2-error-mode-push-pop-lifo
   "*push-error-using-command* / *push-error-using-stack* / *pop-error-mode*
@@ -4974,24 +5015,24 @@ form a LIFO stack returning the keyword names of pushed modes."
            "(*push-error-using-command*)
             (*push-error-using-stack*)
             (*pop-error-mode*)"
-           :setup-fn #'install-core-into)))
+           :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep first-pop 'autolisp-symbol))
     (is (string= "STACK" (autolisp-symbol-name first-pop))))
   (let ((second-pop
           (run-autolisp-string "(*pop-error-mode*)"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep second-pop 'autolisp-symbol))
     (is (string= "COMMAND" (autolisp-symbol-name second-pop))))
   (let ((third-pop
           (run-autolisp-string "(*pop-error-mode*)"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (null third-pop))))
 
 (test m2-help-returns-nil
   "(help) prints a one-liner and returns nil."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string "(help)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 ;;;; ----- M3a missing-functions: VLE-* list/predicate/number helpers -----
 
@@ -5004,34 +5045,34 @@ were spot-checked."
   (reset-autolisp-symbol-table)
   (is (eq (intern-autolisp-symbol "A")
           (run-autolisp-string "(vle-nth0 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "B")
           (run-autolisp-string "(vle-nth1 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "C")
           (run-autolisp-string "(vle-nth2 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "D")
           (run-autolisp-string "(vle-nth3 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "E")
           (run-autolisp-string "(vle-nth4 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "F")
           (run-autolisp-string "(vle-nth5 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "G")
           (run-autolisp-string "(vle-nth6 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "H")
           (run-autolisp-string "(vle-nth7 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eq (intern-autolisp-symbol "I")
           (run-autolisp-string "(vle-nth8 '(a b c d e f g h i))"
-                               :setup-fn #'install-core-into)))
+                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null
        (run-autolisp-string "(vle-nth9 '(a b c d))"
-                            :setup-fn #'install-core-into))))
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3a-vle-put-nth-pads-and-replaces
   "(vle-put-nth lst idx val) replaces at IDX, or pads with NIL
@@ -5039,11 +5080,11 @@ if IDX > length; returns lst unchanged for negative IDX."
   (reset-autolisp-symbol-table)
   (let ((replaced (run-autolisp-string
                    "(vle-put-nth '(10 20 30) 1 99)"
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal '(10 99 30) replaced)))
   (let ((padded (run-autolisp-string
                  "(vle-put-nth '(10 20) 4 99)"
-                 :setup-fn #'install-core-into)))
+                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal '(10 20 nil nil 99) padded))))
 
 (test m3a-vle-subst-nth-leaves-out-of-range-unchanged
@@ -5052,7 +5093,7 @@ conservative interpretation chosen until vendor-validation)."
   (reset-autolisp-symbol-table)
   (let ((unchanged (run-autolisp-string
                     "(vle-subst-nth '(10 20) 4 99)"
-                    :setup-fn #'install-core-into)))
+                    :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal '(10 20) unchanged))))
 
 (test m3a-vle-remove-family
@@ -5061,23 +5102,23 @@ their respective spec descriptions."
   (reset-autolisp-symbol-table)
   (is (equal '(10 30)
              (run-autolisp-string "(vle-remove-nth 1 '(10 20 30))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (equal '(10 30)
              (run-autolisp-string "(vle-remove-all 20 '(10 20 30 20))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (equal '(10 30 20)
              (run-autolisp-string "(vle-remove-first 20 '(10 20 30 20))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (equal '(10 20)
              (run-autolisp-string "(vle-remove-last '(10 20 30))"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3a-vle-list-split-returns-head-tail
   "(vle-list-split lst item) returns (head tail), the splitter heading
 the tail (BricsCAD V26 / V25, vle-extension-documented-examples)."
   (reset-autolisp-symbol-table)
   (let ((split (run-autolisp-string "(vle-list-split '(a b 0 c d) 0)"
-                                    :setup-fn #'install-core-into)))
+                                    :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal (list (list (intern-autolisp-symbol "A")
                            (intern-autolisp-symbol "B"))
                      (list 0
@@ -5091,11 +5132,11 @@ the tail (BricsCAD V26 / V25, vle-extension-documented-examples)."
   (reset-autolisp-symbol-table)
   (is (equal '(30 40 50)
              (run-autolisp-string "(vle-sublist '(10 20 30 40 50 60) 2 3)"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   ;; clamp to end
   (is (equal '(50 60)
              (run-autolisp-string "(vle-sublist '(10 20 30 40 50 60) 4 10)"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3a-vle-set-ops
   "LIST-DIFF is symmetric difference; INTERSECT / SUBTRACT / UNION
@@ -5103,31 +5144,31 @@ follow the standard set semantics."
   (reset-autolisp-symbol-table)
   (is (equal '(1 4)
              (run-autolisp-string "(vle-list-diff '(1 2 3) '(2 3 4))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (equal '(2 3)
              (run-autolisp-string "(vle-list-intersect '(1 2 3) '(2 3 4))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (equal '(1 4)
              (run-autolisp-string "(vle-list-subtract '(1 2 3 4) '(2 3))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (equal '(1 2 3 4)
              (run-autolisp-string "(vle-list-union '(1 2 3) '(2 3 4))"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3a-vle-cdrassoc-and-cadrassoc
   "VLE-CDRASSOC == (cdr (assoc k l)); VLE-CADRASSOC == (cadr (assoc k l))."
   (reset-autolisp-symbol-table)
   (is (equal '(2) (run-autolisp-string "(vle-cdrassoc 'b '((a 1) (b 2) (c 3)))"
-                                       :setup-fn #'install-core-into)))
+                                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 2 (run-autolisp-string "(vle-cadrassoc 'b '((a 1) (b 2) (c 3)))"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3a-vle-list-massoc-collects-all
   "(vle-list-massoc key alist) returns the cdr of every pair whose car matches KEY."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string
                  "(vle-list-massoc 'b '((a 1) (b 2) (b 22) (c 3)))"
-                 :setup-fn #'install-core-into)))
+                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal '((2) (22)) result))))
 
 (test m3a-vle-search-tail-and-index
@@ -5136,14 +5177,14 @@ follow the standard set semantics."
 index. NIL when not found."
   (reset-autolisp-symbol-table)
   (let ((tail (run-autolisp-string "(vle-search 'c '(a b c d) nil)"
-                                   :setup-fn #'install-core-into)))
+                                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal (list (intern-autolisp-symbol "C")
                      (intern-autolisp-symbol "D"))
                tail)))
   (is (eql 2 (run-autolisp-string "(vle-search 'c '(a b c d) t)"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null (run-autolisp-string "(vle-search 'z '(a b c d) t)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3a-vle-type-predicates-native
   "Native predicates return T for matches, NIL for non-matches."
@@ -5165,7 +5206,7 @@ index. NIL when not found."
       (let* ((form     (first pair))
              (expected (second pair))
              (result   (run-autolisp-string form
-                                            :setup-fn #'install-core-into)))
+                                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
         (cond
           (expected
            (is (typep result 'autolisp-symbol) "~A returned ~S, not a symbol" form result)
@@ -5181,14 +5222,16 @@ doesn't carry the COM types these predicate over."
   (dolist (form '("(vle-variantp 5)"
                   "(vle-safearrayp 5)"
                   "(vle-vlaobjectp 5)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         "~A should be nil under the stub impl" form)))
 
 (test vle-documented-examples-bricscad-v26
   "The vle-extension.lsp documented examples, with the values BricsCAD V26
 gives (vle-extension-documented-examples, measured 2026-12-09)."
   (reset-autolisp-symbol-table)
-  (flet ((ev (form) (run-autolisp-string form :setup-fn #'install-core-into)))
+  (flet ((ev (form) (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (equal '((1 2) (3 4 5)) (ev "(vle-list-split '(1 2 3 4 5) 3)")))
     (is (eql 3 (ev "(vle-round 2.5)")))
     (is (eql -3 (ev "(vle-round -2.5)")))
@@ -5215,7 +5258,7 @@ gives (vle-extension-documented-examples, measured 2026-12-09)."
     (is (eql (second case)
              (run-autolisp-string (format nil "(setq *AUTOLISP-DIALECT* '~A) (vle-atoi32 \"2684354560\")"
                                           (first case))
-                                  :setup-fn #'install-core-into)))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))))
 
 (test vle-lispversion-names-the-bricscad-version
   (is (string= "27.0 (x64)" (autolisp-string-value (%axis "bricscad-v27" nil "(vle-lispversion)"))))
@@ -5341,11 +5384,11 @@ operand is refused by both products, a zero one by AutoCAD only."
 (test m3a-vle-rounding
   "CEILING / FLOOR / ROUND / ROUNDTO match their spec descriptions."
   (reset-autolisp-symbol-table)
-  (is (eql 2 (run-autolisp-string "(vle-ceiling 1.3)" :setup-fn #'install-core-into)))
-  (is (eql 1 (run-autolisp-string "(vle-floor 1.7)"   :setup-fn #'install-core-into)))
-  (is (eql 2 (run-autolisp-string "(vle-round 1.5)"   :setup-fn #'install-core-into)))
+  (is (eql 2 (run-autolisp-string "(vle-ceiling 1.3)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
+  (is (eql 1 (run-autolisp-string "(vle-floor 1.7)"   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
+  (is (eql 2 (run-autolisp-string "(vle-round 1.5)"   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (let ((rounded (run-autolisp-string "(vle-roundto 3.14159 2)"
-                                      :setup-fn #'install-core-into)))
+                                      :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (and (numberp rounded)
              (< (abs (- rounded 3.14d0)) 1.0d-9))
         "vle-roundto 3.14159 2 -> ~S, expected ~~3.14" rounded)))
@@ -5354,16 +5397,16 @@ operand is refused by both products, a zero one by AutoCAD only."
   "ATOI32 / ITOA32 / INT64TO32 wrap large values to 32-bit signed."
   (reset-autolisp-symbol-table)
   (is (eql 42 (run-autolisp-string "(vle-atoi32 \"42\")"
-                                   :setup-fn #'install-core-into)))
+                                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (let ((s (run-autolisp-string "(vle-itoa32 -7)"
-                                :setup-fn #'install-core-into)))
+                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep s 'autolisp-string))
     (is (string= "-7" (autolisp-string-value s)))))
 
 (test m3a-vle-tan
   "(vle-tan 0) returns 0.0."
   (reset-autolisp-symbol-table)
-  (is (< (abs (run-autolisp-string "(vle-tan 0)" :setup-fn #'install-core-into))
+  (is (< (abs (run-autolisp-string "(vle-tan 0)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
          1.0d-12)))
 
 ;;;; ----- M3b missing-functions: VLE-VECTOR-* math -----
@@ -5380,27 +5423,27 @@ expected component-wise results."
   (reset-autolisp-symbol-table)
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-add '(1 2 3) '(10 20 30))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(11d0 22d0 33d0)))
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-sub '(10 20 30) '(1 2 3))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(9d0 18d0 27d0)))
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-negate '(1 2 3))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(-1d0 -2d0 -3d0)))
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-scale '(1 2 3) 2)"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(2d0 4d0 6d0)))
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-midpoint '(0 0 0) '(4 4 4))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(2d0 2d0 2d0)))
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-get '(1 1 1) '(4 5 6))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(3d0 4d0 5d0))))
 
 (test m3b-vle-vector-products
@@ -5408,11 +5451,11 @@ expected component-wise results."
   (reset-autolisp-symbol-table)
   (let ((dot (run-autolisp-string
               "(vle-vector-dotproduct '(1 0 0) '(0 1 0))"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (< (abs dot) 1.0d-12)))
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-crossproduct '(1 0 0) '(0 1 0))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(0d0 0d0 1d0))))
 
 (test m3b-vle-vector-lengths
@@ -5421,19 +5464,19 @@ LENGTH2DYZ drops X."
   (reset-autolisp-symbol-table)
   (is (< (abs (- 5d0 (run-autolisp-string
                        "(vle-vector-length '(3 4 0))"
-                       :setup-fn #'install-core-into)))
+                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1.0d-9))
   (is (< (abs (- 5d0 (run-autolisp-string
                        "(vle-vector-length2d '(3 4 999))"
-                       :setup-fn #'install-core-into)))
+                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1.0d-9))
   (is (< (abs (- 5d0 (run-autolisp-string
                        "(vle-vector-length2dxz '(3 999 4))"
-                       :setup-fn #'install-core-into)))
+                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1.0d-9))
   (is (< (abs (- 5d0 (run-autolisp-string
                        "(vle-vector-length2dyz '(999 3 4))"
-                       :setup-fn #'install-core-into)))
+                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1.0d-9)))
 
 (test m3b-vle-vector-normalise
@@ -5442,11 +5485,11 @@ vector (0 0 0), as BricsCAD V26 does -- vle-extension-vendor-divergences."
   (reset-autolisp-symbol-table)
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-normalise '(0 3 0))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(0d0 1d0 0d0)))
   (is (close-vec3-p
        (run-autolisp-string "(vle-vector-normalise '(0 0 0))"
-                            :setup-fn #'install-core-into)
+                            :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
        '(0d0 0d0 0d0))))
 
 (test m3b-vle-vector-angles
@@ -5455,13 +5498,13 @@ flips when the normal flips."
   (reset-autolisp-symbol-table)
   (let* ((half-pi (/ (acos -1d0) 2d0))
          (raw (run-autolisp-string "(vle-vector-angleto '(1 0 0) '(0 1 0))"
-                                   :setup-fn #'install-core-into))
+                                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
          (pos (run-autolisp-string
                "(vle-vector-angletoref '(1 0 0) '(0 1 0) '(0 0 1))"
-               :setup-fn #'install-core-into))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
          (neg (run-autolisp-string
                "(vle-vector-angletoref '(1 0 0) '(0 1 0) '(0 0 -1))"
-               :setup-fn #'install-core-into)))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (< (abs (- raw half-pi)) 1.0d-9))
     (is (< (abs (- pos half-pi)) 1.0d-9))
     (is (< (abs (- neg (- half-pi))) 1.0d-9))))
@@ -5471,7 +5514,8 @@ flips when the normal flips."
 codirectionality, perpendicularity, axis-tests."
   (reset-autolisp-symbol-table)
   (flet ((bool (form)
-           (let ((r (run-autolisp-string form :setup-fn #'install-core-into)))
+           (let ((r (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
              (and (typep r 'autolisp-symbol)
                   (string= "T" (autolisp-symbol-name r))))))
     (is      (bool "(vle-vector-isequal '(1 2 3) '(1 2 3))"))
@@ -5494,13 +5538,13 @@ codirectionality, perpendicularity, axis-tests."
 (test m3b-vle-vector-getperpvector-orthogonal
   "GETPERPVECTOR's result is orthogonal to its input."
   (reset-autolisp-symbol-table)
-  (let* ((v   (run-autolisp-string "'(1 2 3)" :setup-fn #'install-core-into))
+  (let* ((v   (run-autolisp-string "'(1 2 3)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
          (p   (run-autolisp-string
                "(vle-vector-getperpvector '(1 2 3))"
-               :setup-fn #'install-core-into))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
          (dot (run-autolisp-string
                "(vle-vector-dotproduct '(1 2 3) (vle-vector-getperpvector '(1 2 3)))"
-               :setup-fn #'install-core-into)))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (declare (ignore v p))
     (is (< (abs dot) 1.0d-9))))
 
@@ -5509,7 +5553,7 @@ codirectionality, perpendicularity, axis-tests."
 unit-length and mutually orthogonal."
   (reset-autolisp-symbol-table)
   (let ((basis (run-autolisp-string "(vle-vector-getucs '(0 0 1))"
-                                    :setup-fn #'install-core-into)))
+                                    :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (consp basis))
     (is (= 2 (length basis)))
     (is (close-vec3-p (first  basis) '(1d0 0d0 0d0)))
@@ -5536,7 +5580,7 @@ unit-length and mutually orthogonal."
     (destructuring-bind (normal x-axis y-axis) case
       (reset-autolisp-symbol-table)
       (let ((basis (run-autolisp-string (format nil "(vle-vector-getucs '~A)" normal)
-                                        :setup-fn #'install-core-into)))
+                                        :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
         (is (and (consp basis)
                  (close-vec3-p (first basis) (mapcar (lambda (c) (coerce c 'double-float)) x-axis))
                  (close-vec3-p (second basis) (mapcar (lambda (c) (coerce c 'double-float)) y-axis)))
@@ -5546,9 +5590,9 @@ unit-length and mutually orthogonal."
   "TO2D drops Z; TO3D pads Z=0 on a 2-list input."
   (reset-autolisp-symbol-table)
   (let ((two (run-autolisp-string "(vle-vector-to2d '(1 2 3))"
-                                  :setup-fn #'install-core-into))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         (three (run-autolisp-string "(vle-vector-to3d '(1 2))"
-                                    :setup-fn #'install-core-into)))
+                                    :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (= 2 (length two)))
     (is (< (abs (- 1d0 (first  two))) 1.0d-9))
     (is (< (abs (- 2d0 (second two))) 1.0d-9))
@@ -5562,11 +5606,11 @@ and returns the new value; subsequent predicates use it."
   ;; deterministic.
   (setf clautolisp.autolisp-builtins-core::*vle-vector-tolerance* 1.0d-10)
   (let ((before (run-autolisp-string "(vle-vector-gettolerance)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (< (abs (- 1.0d-10 before)) 1.0d-20)))
   (let ((set-result (run-autolisp-string
                      "(vle-vector-settolerance 0.01)"
-                     :setup-fn #'install-core-into)))
+                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (< (abs (- 0.01d0 set-result)) 1.0d-9)))
   ;; Restore.
   (setf clautolisp.autolisp-builtins-core::*vle-vector-tolerance* 1.0d-10))
@@ -5578,7 +5622,7 @@ and returns the new value; subsequent predicates use it."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string
                  "(vle-string-replace \"X\" \"BAR\" \"FOO BAR BAZ BAR\")"
-                 :setup-fn #'install-core-into)))
+                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))
     (is (string= "FOO X BAZ X" (autolisp-string-value result)))))
 
@@ -5588,7 +5632,7 @@ tokens between adjacent delimiters are kept."
   (reset-autolisp-symbol-table)
   (let ((tokens (run-autolisp-string
                  "(vle-string-split \",\" \"a,b,,c\")"
-                 :setup-fn #'install-core-into)))
+                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (consp tokens))
     (is (= 4 (length tokens)))
     (is (string= "a" (autolisp-string-value (first  tokens))))
@@ -5611,7 +5655,7 @@ commentchar are dropped."
            (let ((lines (run-autolisp-string
                          (format nil "(vle-file->list ~S \"#\")"
                                  (namestring path))
-                         :setup-fn #'install-core-into)))
+                         :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
              (is (consp lines))
              (is (= 2 (length lines)))
              (is (string= "line 1" (autolisp-string-value (first  lines))))
@@ -5623,14 +5667,14 @@ commentchar are dropped."
   (reset-autolisp-symbol-table)
   ;; A non-file value returns nil.
   (is (null (run-autolisp-string "(vle-filep 'foo)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3c-vle-file-encoding-stub-returns-string
   "(vle-file-encoding handle) returns an autolisp-string with the
 session's encoding; the per-handle reset is the stub."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(vle-file-encoding nil)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))
     (is (plusp (length (autolisp-string-value result))))))
 
@@ -5639,39 +5683,39 @@ session's encoding; the per-handle reset is the stub."
 measures it (10, 150, 249: probe-vle B2) and documents it (128)."
   (reset-autolisp-symbol-table)
   (is (equal '(255 0 0)
-             (run-autolisp-string "(vle-aci2rgb 1)" :setup-fn #'install-core-into)))
+             (run-autolisp-string "(vle-aci2rgb 1)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (equal '(255 255 255)
-             (run-autolisp-string "(vle-aci2rgb 7)" :setup-fn #'install-core-into)))
+             (run-autolisp-string "(vle-aci2rgb 7)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (loop for (aci rgb) in '((10 (255 0 0)) (150 (0 127 255)) (249 (76 38 47))
                            (128 (0 76 57)) (100 (0 255 63)) (11 (255 127 127))
                            (13 (204 102 102)) (17 (127 63 63)))
         do (is (equal rgb (run-autolisp-string (format nil "(vle-aci2rgb ~D)" aci)
-                                               :setup-fn #'install-core-into))
+                                               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
                "ACI ~D" aci))
   (is (null (run-autolisp-string "(vle-aci2rgb 256)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3c-vle-rgb2aci-nearest-known
   "(vle-rgb2aci '(R G B)) returns the index of the nearest known
 palette entry."
   (reset-autolisp-symbol-table)
   (is (eql 1 (run-autolisp-string "(vle-rgb2aci '(255 0 0))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 5 (run-autolisp-string "(vle-rgb2aci '(0 0 255))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   ;; BricsCAD V26 forms: three integers, packed integer (red low byte).
   (is (eql 128 (run-autolisp-string "(vle-rgb2aci 0 76 57)"
-                                    :setup-fn #'install-core-into)))
+                                    :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 1 (run-autolisp-string "(vle-rgb2aci 255 0 0)"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 1 (run-autolisp-string "(vle-rgb2aci 255)"
-                                  :setup-fn #'install-core-into))))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m3c-vle-ping-alive-always-true
   "(vle-ping-alive) returns T."
   (reset-autolisp-symbol-table)
   (let ((r (run-autolisp-string "(vle-ping-alive)"
-                                :setup-fn #'install-core-into)))
+                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep r 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name r)))))
 
@@ -5679,7 +5723,8 @@ palette entry."
   "VLE-OPTIMISER / VLE-OPTIMIZER / VLE-FASTCOM stubs return nil."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vle-optimiser t)" "(vle-optimizer nil)" "(vle-fastcom t)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         "~A should return nil under the stub impl" form)))
 
 ;;;; ----- M3d missing-functions: VLE-* CAD / COM / UI stubs -----
@@ -5714,7 +5759,8 @@ code that wraps them in IF / WHEN keeps the falsy branch."
   (dolist (form '("(vle-entmod nil)"
                   "(vle-tblsearch \"LAYER\" \"X\")"
                   "(vle-collection->list 'foo)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         "~A should return nil under the stub impl" form)))
 
 (test m3d-vle-info-stubs-return-strings
@@ -5722,7 +5768,8 @@ code that wraps them in IF / WHEN keeps the falsy branch."
 placeholders so user code can format them without nil-checking."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vle-licenselevel)" "(vle-lispinstall)" "(vle-lispversion)"))
-    (let ((result (run-autolisp-string form :setup-fn #'install-core-into)))
+    (let ((result (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
       (is (typep result 'autolisp-string)
           "~A should return a string, got ~S" form result))))
 
@@ -5731,7 +5778,7 @@ placeholders so user code can format them without nil-checking."
 registered, even if many are stubs."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(vle-extensions-active)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name result)))))
 
@@ -5783,7 +5830,8 @@ plus one depth-4 sample)."
       (let* ((accessor (first pair))
              (expected (second pair))
              (form (format nil "(~A '~A)" accessor tree))
-             (r (run-autolisp-string form :setup-fn #'install-core-into)))
+             (r (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
         (is (typep r 'autolisp-symbol)
             "~A returned ~S, not a symbol" form r)
         (is (string= expected (autolisp-symbol-name r))
@@ -5792,24 +5840,24 @@ plus one depth-4 sample)."
 (test coverage-numeric-primitives
   "(1+ N), (1- N), (~ N) return the expected integers."
   (reset-autolisp-symbol-table)
-  (is (eql 6  (run-autolisp-string "(1+ 5)" :setup-fn #'install-core-into)))
-  (is (eql 4  (run-autolisp-string "(1- 5)" :setup-fn #'install-core-into)))
+  (is (eql 6  (run-autolisp-string "(1+ 5)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
+  (is (eql 4  (run-autolisp-string "(1- 5)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   ;; ~ is bitwise NOT: ~0 = all 1-bits = -1 in two's complement.
-  (is (eql -1 (run-autolisp-string "(~ 0)"  :setup-fn #'install-core-into)))
-  (is (eql -6 (run-autolisp-string "(~ 5)"  :setup-fn #'install-core-into))))
+  (is (eql -1 (run-autolisp-string "(~ 0)"  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
+  (is (eql -6 (run-autolisp-string "(~ 5)"  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test coverage-boole-bitwise-reducer
   "(boole OP I1 I2 ...) routes the bitwise op selected by OP.
 OP=1 is logical-AND per the documented truth-table layout."
   (reset-autolisp-symbol-table)
   ;; BOOLE op=1 (AND) over 5 (101b) and 3 (011b) -> 1 (001b).
-  (is (eql 1 (run-autolisp-string "(boole 1 5 3)" :setup-fn #'install-core-into))))
+  (is (eql 1 (run-autolisp-string "(boole 1 5 3)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test coverage-angtos-radians-default
   "(angtos 1.5708) returns a non-empty string for the radians input."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(angtos 1.5708)"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep result 'autolisp-string))
     (is (plusp (length (autolisp-string-value result))))))
 
@@ -5818,7 +5866,7 @@ OP=1 is logical-AND per the documented truth-table layout."
 to read the string as radians (angtos-modes-wrong)."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(angtof \"90\")"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (numberp result))
     (is (< (abs (- (/ pi 2) result)) 1.0d-9))))
 
@@ -5826,7 +5874,7 @@ to read the string as radians (angtos-modes-wrong)."
   "(distof \"1.5\") parses to 1.5 as a real."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(distof \"1.5\")"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (numberp result))
     (is (< (abs (- 1.5d0 result)) 1.0d-9))))
 
@@ -5835,7 +5883,7 @@ to read the string as radians (angtos-modes-wrong)."
 Signature is (SEPARATOR SOURCE)."
   (reset-autolisp-symbol-table)
   (let ((result (run-autolisp-string "(string-split \":\" \"a:b:c\")"
-                                     :setup-fn #'install-core-into)))
+                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (consp result))
     (is (= 3 (length result)))
     (is (string= "a" (autolisp-string-value (first result))))
@@ -5848,11 +5896,11 @@ Signature is (SEPARATOR SOURCE)."
   (reset-autolisp-symbol-table)
   (setf clautolisp.autolisp-builtins-core::*autolisp-error-mode-stack* nil)
   (run-autolisp-string "(*push-error-using-command*)"
-                       :setup-fn #'install-core-into)
+                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
   (is (equal '(:command)
              clautolisp.autolisp-builtins-core::*autolisp-error-mode-stack*))
   (run-autolisp-string "(*push-error-using-stack*)"
-                       :setup-fn #'install-core-into)
+                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
   (is (equal '(:stack :command)
              clautolisp.autolisp-builtins-core::*autolisp-error-mode-stack*)))
 
@@ -5861,7 +5909,7 @@ Signature is (SEPARATOR SOURCE)."
 silently — the CL impls deliver SIGINT to the REPL natively)."
   (reset-autolisp-symbol-table)
   (let ((r (run-autolisp-string "(vl-enable-user-cancel t)"
-                                :setup-fn #'install-core-into)))
+                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep r 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name r)))))
 
@@ -5876,7 +5924,7 @@ returns nil if the path is missing."
     (unwind-protect
          (let ((result (run-autolisp-string
                         (format nil "(vl-rmdir ~S)" unique)
-                        :setup-fn #'install-core-into)))
+                        :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
            (is (typep result 'autolisp-symbol)
                "vl-rmdir on existing empty dir should return T, got ~S" result)
            (is (string= "T" (autolisp-symbol-name result)))
@@ -5885,7 +5933,7 @@ returns nil if the path is missing."
       (ignore-errors (uiop:delete-directory-tree tmp :validate t))))
   (is (null (run-autolisp-string
              "(vl-rmdir \"/tmp/clautolisp-definitely-not-there-XYZ-99999\")"
-             :setup-fn #'install-core-into))))
+             :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test coverage-vl-setcurrentdir-changes-cwd
   "(vl-setcurrentdir path) changes the working directory and returns
@@ -5896,14 +5944,14 @@ the new cwd string."
     (unwind-protect
          (let ((result (run-autolisp-string
                         (format nil "(vl-setcurrentdir ~S)" (namestring target))
-                        :setup-fn #'install-core-into)))
+                        :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
            (is (typep result 'autolisp-string)
                "vl-setcurrentdir should return the new cwd string, got ~S"
                result)
            (is (plusp (length (autolisp-string-value result)))))
       (uiop:chdir original)))
   (is (null (run-autolisp-string "(vl-setcurrentdir \"/no/such/dir/at/all\")"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test coverage-vl-bt-family
   "VL-BT prints a backtrace and returns nil; VL-BT-ON enables it
@@ -5911,8 +5959,8 @@ and returns T; VL-BT-OFF disables and returns nil."
   (reset-autolisp-symbol-table)
   ;; VL-BT is allowed to print to *error-output*; we only check the
   ;; return values to keep the test output clean.
-  (let ((on  (run-autolisp-string "(vl-bt-on)"  :setup-fn #'install-core-into))
-        (off (run-autolisp-string "(vl-bt-off)" :setup-fn #'install-core-into)))
+  (let ((on  (run-autolisp-string "(vl-bt-on)"  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
+        (off (run-autolisp-string "(vl-bt-off)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep on 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name on)))
     (is (null off))))
@@ -5927,7 +5975,7 @@ diagnostic (the recorded call-stack list)."
                   (vl-catch-all-apply
                     (function (lambda () (car 1)))
                     (quote ())))"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     ;; Stack representation is non-nil — either a list of frames or a
     ;; printed string, depending on what VL-CATCH-ALL-ERROR-STACK
     ;; chooses to surface. The contract is "non-nil after a real error".
@@ -5943,7 +5991,8 @@ family in one shot."
     (let* ((idx (car pair))
            (expected (string (cdr pair)))
            (form (format nil "(vle-nth~D '(a b c d e f g h i j))" idx))
-           (r (run-autolisp-string form :setup-fn #'install-core-into)))
+           (r (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
       (is (typep r 'autolisp-symbol) "~A returned ~S" form r)
       (is (string= expected (autolisp-symbol-name r))
           "~A returned ~S, expected ~A" form r expected))))
@@ -5956,14 +6005,14 @@ to keep the test deterministic across hosts)."
   (reset-autolisp-symbol-table)
   (is (equal '(1 2 (3 4))
              (run-autolisp-string "(vle-append '(1 2) '(3 4))"
-                                  :setup-fn #'install-core-into)))
+                                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 42
            (run-autolisp-string "(vle-int64to32 42)"
-                                :setup-fn #'install-core-into)))
+                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   ;; VLE-STARTAPP on a guaranteed-missing binary: nil.
   (is (null (run-autolisp-string
              "(vle-startapp \"/no/such/binary/at/all-XYZ\" nil nil)"
-             :setup-fn #'install-core-into))))
+             :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test coverage-vle-member-and-enamep-and-picksetp
   "Three predicate-style gap-fills."
@@ -5971,16 +6020,16 @@ to keep the test deterministic across hosts)."
   ;; VLE-MEMBER: BricsCAD V26 returns the boolean T / nil, NOT the tail
   ;; (the tail/index is VLE-SEARCH's job) -- vle-extension-vendor-divergences.
   (let ((present (run-autolisp-string "(vle-member 'b '(a b c))"
-                                      :setup-fn #'install-core-into)))
+                                      :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (not (null present)))
     (is (atom present)))          ; a boolean, not the (b c) tail
   (is (null (run-autolisp-string "(vle-member 'z '(a b c))"
-                                 :setup-fn #'install-core-into)))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   ;; VLE-ENAMEP / VLE-PICKSETP: both nil for a bare integer.
   (is (null (run-autolisp-string "(vle-enamep 5)"
-                                 :setup-fn #'install-core-into)))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null (run-autolisp-string "(vle-picksetp 5)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test coverage-vle-set-cdrassoc-mutates
   "(vle-set-cdrassoc KEY ALIST VAL) replaces the cdr of every pair
@@ -5992,7 +6041,7 @@ Verified by re-querying with VLE-CDRASSOC after the mutation."
           "(setq al (list (cons 'a 1) (cons 'b 2) (cons 'c 3)))
            (vle-set-cdrassoc 'b al 99)
            (vle-cdrassoc 'b al)"
-          :setup-fn #'install-core-into)))
+          :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (eql 99 after-query)
         "(b . 2) should have become (b . 99); cdrassoc returned ~S"
         after-query)))
@@ -6022,7 +6071,7 @@ ignoring a MISSPELLING would hide a typo in a build script forever."
   (let ((signalled
           (handler-case
               (progn (run-autolisp-string "(vlisp-compile 'sym \"foo.lsp\")"
-                                          :setup-fn #'install-core-into)
+                                          :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
                      nil)
             (autolisp-runtime-error () t))))
     (is (not (null signalled)) "an unknown VLISP-COMPILE mode was accepted")))
@@ -6033,7 +6082,7 @@ vendors document for a compilation that produced no output file."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string
              "(vlisp-compile 'st \"/nonexistent/no-such-file.lsp\")"
-             :setup-fn #'install-core-into))))
+             :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test m4-vlisp-export-symbol-records-and-returns-t
   "VLISP-EXPORT-SYMBOL pushes names into *vlisp-exported-symbols*
@@ -6041,9 +6090,9 @@ and returns T. Accepts both a single symbol and a list."
   (reset-autolisp-symbol-table)
   (setf clautolisp.autolisp-builtins-core::*vlisp-exported-symbols* nil)
   (let ((r1 (run-autolisp-string "(vlisp-export-symbol 'foo)"
-                                 :setup-fn #'install-core-into))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         (r2 (run-autolisp-string "(vlisp-export-symbol '(bar baz))"
-                                 :setup-fn #'install-core-into)))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep r1 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name r1)))
     (is (typep r2 'autolisp-symbol))
@@ -6060,7 +6109,7 @@ and returns T. Accepts both a single symbol and a list."
   "VLISP-IMPORT-SYMBOL is a no-op returning T."
   (reset-autolisp-symbol-table)
   (let ((r (run-autolisp-string "(vlisp-import-symbol '(a b c))"
-                                :setup-fn #'install-core-into)))
+                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep r 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name r)))))
 
@@ -6068,7 +6117,7 @@ and returns T. Accepts both a single symbol and a list."
   "VLISP-IMPORT-EXSUBRS — no-op, returns T."
   (reset-autolisp-symbol-table)
   (let ((r (run-autolisp-string "(vlisp-import-exsubrs)"
-                                :setup-fn #'install-core-into)))
+                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep r 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name r)))))
 
@@ -6076,9 +6125,9 @@ and returns T. Accepts both a single symbol and a list."
   "VLISP-OPTIMIZER returns nil (no optimiser to toggle/query)."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string "(vlisp-optimizer)"
-                                 :setup-fn #'install-core-into)))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (null (run-autolisp-string "(vlisp-optimizer t)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 ;;;; ----- M5 missing-functions: core/misc rest -----
 
@@ -6088,7 +6137,8 @@ system without VLX / COM / reactors. (VL-LOAD-ALL takes a file name and
 loads it into every document: multidocument-tests.)"
   (reset-autolisp-symbol-table)
   (flet ((true-p (form)
-           (let ((r (run-autolisp-string form :setup-fn #'install-core-into)))
+           (let ((r (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
              (and (typep r 'autolisp-symbol)
                   (string= "T" (autolisp-symbol-name r))))))
     (is (true-p "(vl-init)"))
@@ -6312,7 +6362,10 @@ clears it, vlr-pers-dictname names the NOD entry."
                  (vlr-pers-release r) (setq afterrel (vlr-pers-p r))
                  (list (if before 1 0) (if after 1 0) (if afterrel 1 0)
                        (vlr-pers-dictname)))"
-              :setup-fn #'%install-reactor-test-env)))
+              :setup-fn #'%install-reactor-test-env
+              ;; VLR-* reactor operators are vendor extensions that --strict now
+              ;; refuses (section-7 rework); exercise the surface under --lax.
+              :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (destructuring-bind (before after afterrel dictname) res
       (is (eql 0 before)   "not persistent before vlr-pers")
       (is (eql 1 after)    "persistent after vlr-pers")
@@ -6326,7 +6379,7 @@ stubs headless (no annotation-scale database). Exercises the call path per
 complete-unit-tests.issue (registration-only family)."
   (reset-autolisp-symbol-table)
   (flet ((stub-nil (form) (null (run-autolisp-string form
-                                                     :setup-fn #'install-core-into))))
+                                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
     (is (stub-nil "(vl-annotative-addscale nil 1.0)"))
     (is (stub-nil "(vl-annotative-getscales nil)"))
     (is (stub-nil "(vl-annotative-remove nil)"))
@@ -6342,7 +6395,7 @@ headless (no interactive subentity picking). Call-path coverage per
 complete-unit-tests.issue."
   (reset-autolisp-symbol-table)
   (flet ((stub-nil (form) (null (run-autolisp-string form
-                                                     :setup-fn #'install-core-into))))
+                                                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
     (is (stub-nil "(vl-subent-select nil nil)"))
     (is (stub-nil "(vl-subent-ssadd nil nil nil)"))
     (is (stub-nil "(vl-subent-ssdel nil nil)"))
@@ -6383,7 +6436,7 @@ input returns nil rather than signalling."
   (is (eql 2 (car (%get-with-mock-input "(grread)" "Z"))))
   ;; no interactive input (no host input stream) -> nil, not an error.
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(grread)" :setup-fn #'install-core-into))))
+  (is (null (run-autolisp-string "(grread)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test coverage-get-family-reads-parsed-value-from-host
   "The interactive GET* prompts delegate to the active host's prompt stream
@@ -6434,7 +6487,7 @@ new_dialog, action_tile, start_dialog, done_dialog, unload_dialog."
                               (action_tile \"accept\" \"(done_dialog 1)\") ~
                               (setq st (start_dialog)) (unload_dialog id) (list st got))"
                              (namestring dcl))
-                     :setup-fn #'install-core-into)))
+                     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
               (is (eql 1 (first result))
                   "start_dialog returns the done_dialog status")
               (is (and (second result)
@@ -6491,7 +6544,7 @@ get_tile — dcl-tui-completion item 5 acceptance fixture."
                             (action_tile \"accept\" \"(setq pick (get_tile \\\"colour\\\")) (done_dialog 1)\") ~
                             (setq st (start_dialog)) (unload_dialog id) (list st pick))"
                            dcl)
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
             (is (eql 1 (first result)))
             (is (and (second result)
                      (string= "1" (autolisp-string-value (second result))))
@@ -6527,7 +6580,7 @@ TUI, headless: `shout=1', selecting the `medium' radio_button, and clamping
                               \"(setq res (list (get_tile \\\"shout\\\") (get_tile \\\"size\\\") (get_tile \\\"vol\\\"))) (done_dialog 1)\") ~
                             (setq st (start_dialog)) (unload_dialog id) res)"
                            dcl)
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
             (is (equal '("1" "medium" "10")
                        (mapcar #'autolisp-string-value result))
                 "toggle/radio/slider round-tripped; got ~S"
@@ -6569,7 +6622,7 @@ where it was broken, so it cannot come back unnoticed."
   "(layoutlist) is the PAPER layouts only -- never \"Model\" (AutoCAD 2022,
 BricsCAD V25 / V26, probe-triage3); with no drawing there are none."
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(layoutlist)" :setup-fn #'install-core-into)))
+  (is (null (run-autolisp-string "(layoutlist)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (reset-autolisp-symbol-table)
   (let ((result (%al "(layoutlist)")))
     (is (equal '("Layout1") (mapcar #'autolisp-string-value result))))
@@ -6599,7 +6652,8 @@ number a new drawing's only tiled viewport), full-screen corners."
   "(acdimenableupdate) and (acdimenableupdate <flag>) both return T."
   (reset-autolisp-symbol-table)
   (flet ((true-p (form)
-           (let ((r (run-autolisp-string form :setup-fn #'install-core-into)))
+           (let ((r (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
              (and (typep r 'autolisp-symbol)
                   (string= "T" (autolisp-symbol-name r))))))
     (is (true-p "(acdimenableupdate)"))
@@ -6660,15 +6714,15 @@ descendents, delete, and persistence across a fresh store load."
   (clrhash clautolisp.autolisp-builtins-core::*acad-cfg*)
   (let ((written (run-autolisp-string
                   "(setcfg \"AppData/test\" \"hello\")"
-                  :setup-fn #'install-core-into)))
+                  :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep written 'autolisp-string))
     (is (string= "hello" (autolisp-string-value written))))
   (let ((read-back (run-autolisp-string "(getcfg \"AppData/test\")"
-                                        :setup-fn #'install-core-into)))
+                                        :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep read-back 'autolisp-string))
     (is (string= "hello" (autolisp-string-value read-back))))
   (is (null (run-autolisp-string "(getcfg \"AppData/missing\")"
-                                 :setup-fn #'install-core-into)))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (clrhash clautolisp.autolisp-builtins-core::*acad-cfg*))
 
 (test m5-all-stubs-registered
@@ -6730,7 +6784,8 @@ descendents, delete, and persistence across a fresh store load."
                   "(bpoly '(0 0))"
                   "(vmon)"
                   "(listallproperties 'foo)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         "~A should return nil under the stub impl" form)))
 
 ;;;; ----- complete-unit-tests: VL-* stub family behavioural coverage -----
@@ -6770,7 +6825,8 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   ;; vl-propagate is documented "always returns nil"; the stub
                   ;; returns the variable's value, which is nil when unbound.
                   "(vl-propagate 'vl-unbound-probe-var)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         "~A should return nil under the stub impl" form)))
 
 (test vl-stub-family-returns-true
@@ -6784,7 +6840,8 @@ deferred-stubbed-functions.issue, so this pins current behaviour."
                   "(vl-hidepromptmenu)"
                   "(vl-showpromptmenu)"))
     (is (string= "T" (autolisp-symbol-name
-                      (run-autolisp-string form :setup-fn #'install-core-into)))
+                      (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
         "~A should return AutoLISP T under the stub impl" form)))
 
 (test vl-doc-export-import-return-the-symbol
@@ -6795,12 +6852,12 @@ builtin-document-export-and-import / builtin-document-import-by-application)."
   (reset-autolisp-symbol-table)
   (let ((exported (run-autolisp-string
                    "(progn (defun expfn () 1) (vl-doc-export 'expfn))"
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (and exported (string= "EXPFN" (autolisp-symbol-name exported)))
         "vl-doc-export should return the EXPFN symbol, got ~S" exported))
   (reset-autolisp-symbol-table)
   (let ((imported (run-autolisp-string "(vl-doc-import 'car)"
-                                       :setup-fn #'install-core-into)))
+                                       :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (and imported (string= "CAR" (autolisp-symbol-name imported)))
         "vl-doc-import should return the CAR symbol, got ~S" imported)))
 
@@ -6835,7 +6892,8 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vle-showpromptmenu)"
                   "(vle-nth<x>)"
                   "(vle-safearray->list nil)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         "~A should return nil under the stub impl" form)))
 
 (test vle-sunid-returns-nil-without-a-sun
@@ -6843,7 +6901,7 @@ representative call (complete-unit-tests.issue coverage backfill)."
 object, so NIL (vle-extension-documented-examples: the former 0 was passed
 to entget by BricsCAD's SunStudy.lsp)."
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(vle-sunid)" :setup-fn #'install-core-into))))
+  (is (null (run-autolisp-string "(vle-sunid)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 ;;;; ----- complete-unit-tests: VLAX-* coverage backfill -----
 ;;;; (complete-unit-tests.issue) The untested VLAX-* operators. The pure
@@ -6861,10 +6919,10 @@ HKCU registry-path strings (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
   (is (string= "HKEY_LOCAL_MACHINE\\SOFTWARE\\clautolisp\\headless-cad\\R1.7"
                (%reg-str (run-autolisp-string "(vlax-product-key)"
-                                              :setup-fn #'install-core-into))))
+                                              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
   (is (string= "HKEY_CURRENT_USER\\SOFTWARE\\clautolisp\\headless-cad\\R1.7"
                (%reg-str (run-autolisp-string "(vlax-user-product-key)"
-                                              :setup-fn #'install-core-into)))))
+                                              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))))
 
 (test vlax-safearray-bounds-type-and-put-element
   "The untested safearray introspection/mutation ops, on a real 1-D safearray
@@ -6874,20 +6932,20 @@ built headlessly via vlax-make-safearray (complete-unit-tests.issue)."
   ;; vlax-vbLong (3)
   (is (eql 3 (run-autolisp-string
               "(vlax-safearray-type (vlax-make-safearray 'integer '(0 . 2)))"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 5 (run-autolisp-string
               "(vlax-safearray-type (vlax-make-safearray 5 '(0 . 2)))"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 0 (run-autolisp-string
               "(vlax-safearray-get-l-bound (vlax-make-safearray 'integer '(0 . 2)) 1)"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 2 (run-autolisp-string
               "(vlax-safearray-get-u-bound (vlax-make-safearray 'integer '(0 . 2)) 1)"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   ;; put-element returns the value it stored.
   (is (eql 99 (run-autolisp-string
                "(vlax-safearray-put-element (vlax-make-safearray 'integer '(0 . 2)) 1 99)"
-               :setup-fn #'install-core-into))))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test vlax-variant-change-type-preserves-value-sets-type
   "vlax-variant-change-type keeps the value and re-tags the variant
@@ -6895,20 +6953,20 @@ built headlessly via vlax-make-safearray (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
   (is (eql 42 (run-autolisp-string
                "(vlax-variant-value (vlax-variant-change-type (vlax-make-variant 42) 'real))"
-               :setup-fn #'install-core-into)))
+               :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (eql 5 (run-autolisp-string
               "(vlax-variant-type (vlax-variant-change-type (vlax-make-variant 42) 'real))"
-              :setup-fn #'install-core-into)))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   ;; an integer type code (vlax-vbDouble) re-tags too
   (is (eql 5 (run-autolisp-string
               "(vlax-variant-type (vlax-variant-change-type (vlax-make-variant 42) 5))"
-              :setup-fn #'install-core-into))))
+              :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test vlax-safearray-mode-is-a-nil-stub
   "_vlax-safearray-mode is an internal policy-flag no-op stub returning nil
 (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(_vlax-safearray-mode)" :setup-fn #'install-core-into))))
+  (is (null (run-autolisp-string "(_vlax-safearray-mode)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test vlax-curve-param-distance-and-derivative-ops-on-a-line
   "The untested VLAX-CURVE-* param / distance / 2nd-derivative / closest-point /
@@ -6958,7 +7016,8 @@ representative call (complete-unit-tests.issue)."
                   "(lisp$enablefastcom t)"
                   "(bcad$disable-extended-error)"
                   "(bcad$licenselevels)"))
-    (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+    (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
         "~A should return nil under the stub impl" form)))
 
 (test property-bag-common-entity-properties
@@ -6973,6 +7032,10 @@ Color; a non-entity object or unsupported name yields nil, not an error."
          (session (clautolisp.autolisp-runtime:evaluation-context-session
                    (clautolisp.autolisp-runtime:default-evaluation-context))))
     (clautolisp.autolisp-runtime:set-runtime-session-host session mock)
+    ;; Exercise the property-bag operator surface under --lax: the operators are
+    ;; cadgui/vendor extensions, which --strict now refuses (section-7 rework).
+    (clautolisp.autolisp-runtime:set-runtime-session-dialect
+     session (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
     (let* ((entmakex (autolisp-symbol-function (find-autolisp-symbol "ENTMAKEX")))
            (getpv    (autolisp-symbol-function (find-autolisp-symbol "GETPROPERTYVALUE")))
            (setpv    (autolisp-symbol-function (find-autolisp-symbol "SETPROPERTYVALUE")))
@@ -7020,6 +7083,10 @@ an unknown one -- every property the protocol exposes today is read-write
          (session (clautolisp.autolisp-runtime:evaluation-context-session
                    (clautolisp.autolisp-runtime:default-evaluation-context))))
     (clautolisp.autolisp-runtime:set-runtime-session-host session mock)
+    ;; Exercise the property-bag predicate surface under --lax (cadgui/vendor
+    ;; extensions that --strict now refuses, section-7 rework).
+    (clautolisp.autolisp-runtime:set-runtime-session-dialect
+     session (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
     (let* ((entmakex (autolisp-symbol-function (find-autolisp-symbol "ENTMAKEX")))
            (validp   (autolisp-symbol-function (find-autolisp-symbol "ISPROPERTYVALID")))
            (rop      (autolisp-symbol-function (find-autolisp-symbol "ISPROPERTYREADONLY")))
@@ -7097,10 +7164,10 @@ still snaps (M6 OSNAP stub upgrade, clautolisp 2.5.305; nearest 2.5.306; interse
 nil stub); LISP$VERSION returns the 'clautolisp <ver>' string
 (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (is (eql 0 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into)))
-  (is (eql 5 (run-autolisp-string "(expand 5)" :setup-fn #'install-core-into)))
+  (is (eql 0 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
+  (is (eql 5 (run-autolisp-string "(expand 5)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (is (search "clautolisp"
-              (%reg-str (run-autolisp-string "(lisp$version)" :setup-fn #'install-core-into)))))
+              (%reg-str (run-autolisp-string "(lisp$version)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))))
 
 (test entity-and-dictionary-ops-on-cador
   "ENTUPD / SSGETFIRST / DICTOBJNAME / DICTRENAME against the cador mock host
@@ -7141,10 +7208,10 @@ the %vla fixture (as the drawing-data tests do)."
 (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
   (is (string= ".lap" (%reg-str (run-autolisp-string "(clal-module-extension \"compiled-app\")"
-                                                      :setup-fn #'install-core-into))))
+                                                      :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
   ;; native-module resolves to the platform shared-object suffix (.so on Linux).
   (is (member (%reg-str (run-autolisp-string "(clal-module-extension \"native-module\")"
-                                             :setup-fn #'install-core-into))
+                                             :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
               '(".so" ".dll" ".dylib") :test #'string=)))
 
 (defmacro %with-no-ui-hooks (&body body)
@@ -7187,7 +7254,8 @@ nil so this holds in the full image too, where the UI systems install them."
                     "(clal-delete-window nil)"
                     "(clal-nav-directory)"
                     "(clal-select-file \"/tmp/x.lsp\" 1)"))
-      (is (null (run-autolisp-string form :setup-fn #'install-core-into))
+      (is (null (run-autolisp-string form :setup-fn #'install-core-into
+                                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
           "~A should return nil with no UI attached" form))))
 
 (test clal-load-aldo-configuration-returns-nil-with-no-config-file
@@ -7216,7 +7284,7 @@ clal-load-aldo-configuration-not-hermetic.issue."
                          ((string= name "XDG_CONFIG_DIRS") (namestring empty))
                          (t (funcall real name)))))
            (is (null (run-autolisp-string "(clal-load-aldo-configuration)"
-                                          :setup-fn #'install-core-into))
+                                          :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
                "clal-load-aldo-configuration returns nil when no aldo.conf exists"))
       (setf (symbol-function 'clautolisp.configuration::config-getenv) real)
       (ignore-errors (uiop:delete-directory-tree empty :validate t)))))
@@ -7229,13 +7297,13 @@ operation keyword to it (complete-unit-tests.issue)."
           (lambda (op &rest args) (declare (ignore args)) (format nil "OP=~A" op))))
     (is (string= "OP=SELECTED-WINDOW"
                  (%reg-str (run-autolisp-string "(clal-selected-window)"
-                                                :setup-fn #'install-core-into))))
+                                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
     (is (string= "OP=WINDOW-LIST"
                  (%reg-str (run-autolisp-string "(clal-window-list)"
-                                                :setup-fn #'install-core-into))))
+                                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
     (is (string= "OP=SELECTED-FRAME"
                  (%reg-str (run-autolisp-string "(clal-selected-frame)"
-                                                :setup-fn #'install-core-into))))))
+                                                :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))))
 
 ;;;; ----- LOAD honours the AutoLISP-level *AUTOLISP-FILE-ENCODING* -----
 
@@ -7269,7 +7337,7 @@ recover from invalid UTF-8 differently."
                                 (load ~S)
                                 msg"
                            (namestring path))
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
       (is (typep result 'autolisp-string))
       (is (= 1 (length (autolisp-string-value result)))
           "Latin-1 byte 0xE9 should decode to a single character; got ~S"
@@ -7309,7 +7377,7 @@ single character. Used by the Phase-3 LOAD-encoding tests."
                                 (load ~S nil \"ISO-8859-1\")
                                 msg"
                            (namestring path))
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
       (is (typep result 'autolisp-string))
       (is (= 1 (length (autolisp-string-value result)))
           "Per-call ISO-8859-1 should decode the 0xE9 byte as one char; got ~S"
@@ -7324,7 +7392,7 @@ single character. Used by the Phase-3 LOAD-encoding tests."
     (let ((result (run-autolisp-string
                    (format nil "(load ~S nil 'ISO-8859-1) msg"
                            (namestring path))
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
       (is (typep result 'autolisp-string))
       (is (= 1 (length (autolisp-string-value result)))))))
 
@@ -7338,7 +7406,7 @@ single character. Used by the Phase-3 LOAD-encoding tests."
       (handler-case
           (run-autolisp-string
            (format nil "(load ~S nil 42)" (namestring path))
-           :setup-fn #'install-core-into)
+           :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
         (autolisp-runtime-error (c)
           (declare (ignore c))
           (setf signalled-p t)))
@@ -7355,7 +7423,7 @@ single character. Used by the Phase-3 LOAD-encoding tests."
       (handler-case
           (run-autolisp-string
            (format nil "(load ~S nil \"\")" (namestring path))
-           :setup-fn #'install-core-into)
+           :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
         (autolisp-runtime-error (c)
           (declare (ignore c))
           (setf signalled-p t)))
@@ -7372,7 +7440,7 @@ single character. Used by the Phase-3 LOAD-encoding tests."
                                 (load ~S)
                                 msg"
                            (namestring path))
-                   :setup-fn #'install-core-into)))
+                   :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
       (is (typep result 'autolisp-string))
       (is (= 1 (length (autolisp-string-value result)))))))
 
@@ -7399,7 +7467,7 @@ written, as a list of (unsigned-byte 8)."
     (run-autolisp-string
      (format nil "(progn ~A (setq f (open ~S \"w\")) (princ (chr 233) f) (close f))"
              encoding-setup-form (namestring path))
-     :setup-fn #'install-core-into)
+     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
     (with-open-file (in path :direction :input
                              :element-type '(unsigned-byte 8))
       (loop for b = (read-byte in nil nil)
@@ -7429,7 +7497,7 @@ written, as a list of (unsigned-byte 8)."
                          (setq f (open ~S \"w\" \"UTF-8\"))
                          (princ (chr 233) f) (close f))"
              (namestring path))
-     :setup-fn #'install-core-into)
+     :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
     (let ((bytes (with-open-file (in path :direction :input
                                          :element-type '(unsigned-byte 8))
                    (loop for b = (read-byte in nil nil)
@@ -8503,7 +8571,12 @@ the low half."
   (let ((princ-fn (autolisp-symbol-function
                    (find-autolisp-symbol "VL-PRINC-TO-STRING")))
         (prin1-fn (autolisp-symbol-function
-                   (find-autolisp-symbol "VL-PRIN1-TO-STRING"))))
+                   (find-autolisp-symbol "VL-PRIN1-TO-STRING")))
+        ;; This checks the d0/e marker, not the dialect; keep the [real-format]
+        ;; advisory advisory so 1.0d20 (a real that diverges across products)
+        ;; does not escalate under the default --strict context (:error mode
+        ;; since the section-7 rework, clautolisp 2.5.324).
+        (clautolisp.autolisp-runtime:*portability-advisory-only* t))
     (flet ((to-string (fn value)
              (autolisp-string-value (call-autolisp-function fn value))))
       (is (string= "3.14" (to-string princ-fn 3.14d0)))
@@ -9034,29 +9107,29 @@ token sequence."
   "PI is predefined as the real 3.141592653589793 (AutoLISP predefines
 it), so arithmetic works out of the box; it stays user-settable."
   (reset-autolisp-symbol-table)
-  (let ((pi-val (run-autolisp-string "pi" :setup-fn #'install-core-into)))
+  (let ((pi-val (run-autolisp-string "pi" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (numberp pi-val))
     (is (< (abs (- pi-val 3.141592653589793d0)) 1d-12)))
   (reset-autolisp-symbol-table)
   (is (< (abs (- (* 2 3.141592653589793d0)
-                 (run-autolisp-string "(* 2 pi)" :setup-fn #'install-core-into)))
+                 (run-autolisp-string "(* 2 pi)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
          1d-9))
   ;; still an ordinary, settable variable
   (reset-autolisp-symbol-table)
-  (is (eql 5 (run-autolisp-string "(setq pi 5) pi" :setup-fn #'install-core-into))))
+  (is (eql 5 (run-autolisp-string "(setq pi 5) pi" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test t-variable-is-predefined-and-bound
   "T is a predefined variable whose value is itself: it self-evaluates
 AND (boundp 'T) / (vl-symbol-value 'T) report it bound (autolisp-spec
 Variable Entry: T), matching AutoCAD."
   (reset-autolisp-symbol-table)
-  (let ((v (run-autolisp-string "T" :setup-fn #'install-core-into)))
+  (let ((v (run-autolisp-string "T" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (typep v 'clautolisp.autolisp-runtime:autolisp-symbol))
     (is (string= "T" (clautolisp.autolisp-runtime:autolisp-symbol-name v))))
   (reset-autolisp-symbol-table)
-  (is (run-autolisp-string "(boundp 'T)" :setup-fn #'install-core-into))
+  (is (run-autolisp-string "(boundp 'T)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))
   (reset-autolisp-symbol-table)
-  (let ((v (run-autolisp-string "(vl-symbol-value 'T)" :setup-fn #'install-core-into)))
+  (let ((v (run-autolisp-string "(vl-symbol-value 'T)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
     (is (and (typep v 'clautolisp.autolisp-runtime:autolisp-symbol)
              (string= "T" (clautolisp.autolisp-runtime:autolisp-symbol-name v))))))
 
@@ -9068,11 +9141,11 @@ relies on. An undefined ordinary symbol is still NIL."
   (dolist (name '("CAR" "SETQ" "COMMAND" "IF" "WHILE"))
     (reset-autolisp-symbol-table)
     (is (run-autolisp-string (format nil "(boundp '~A)" name)
-                             :setup-fn #'install-core-into)
+                             :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
         "(boundp '~A) is T" name))
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string "(boundp 'no-such-symbol-xyz)"
-                                 :setup-fn #'install-core-into))))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 (test vl-cmdf-returns-t-on-cador-and-shares-the-log
   (reset-autolisp-symbol-table)
@@ -9089,11 +9162,11 @@ and returns nil (the documented T / nil success contract); COMMAND
 itself fails loudly."
   (reset-autolisp-symbol-table)
   (is (null (run-autolisp-string "(vl-cmdf \"._REGEN\")"
-                                 :setup-fn #'install-core-into)))
+                                 :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
   (let ((signalled-code nil))
     (handler-case
         (run-autolisp-string "(command \"._REGEN\")"
-                             :setup-fn #'install-core-into)
+                             :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))
       (autolisp-runtime-error (condition)
         (setf signalled-code (autolisp-runtime-error-code condition))))
     (is (eq :host-not-supported signalled-code))))
@@ -9305,10 +9378,10 @@ itself fails loudly."
     (reset-autolisp-symbol-table)
     (is (equal "" (autolisp-string-value
                    (run-autolisp-string (format nil "(vl-symbol-name (~A))" f)
-                                        :setup-fn #'install-core-into)))
+                                        :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax))))
         "(~A) should return the void symbol" f))
   (reset-autolisp-symbol-table)
-  (is (null (run-autolisp-string "(princ nil)" :setup-fn #'install-core-into))))
+  (is (null (run-autolisp-string "(princ nil)" :setup-fn #'install-core-into :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :lax)))))
 
 ;;; --- com-application-object-properties (triage round 2, item 1) --------
 ;;; The Application / Document properties EPUREE and its SNCF upstream call,
@@ -9931,7 +10004,13 @@ BricsCAD answers with nil."
 the bare word \"error\" to VL-CATCH-ALL-ERROR-MESSAGE and to *error* for
 (error \"msg\"), and warn [error-message-lost] once; the other dialects keep
 the message."
-  (let ((form "(vl-catch-all-error-message (vl-catch-all-apply (function error) (list \"msg-a\")))"))
+  ;; ERROR is a BricsCAD-only vendor operator, so under --strict it is a foreign
+  ;; extension whose default mode is :error since the section-7 rework (clautolisp
+  ;; 2.5.324). This test is about the error MESSAGE surviving, not the vendor-op
+  ;; policy, so keep those advisories advisory: --strict then runs ERROR and the
+  ;; message behaviour (kept vs lost) is what we observe.
+  (let ((form "(vl-catch-all-error-message (vl-catch-all-apply (function error) (list \"msg-a\")))")
+        (clautolisp.autolisp-runtime:*portability-advisory-only* t))
     (let* ((clautolisp.autolisp-runtime:*error-message-lost-warned* nil)
            (out (make-string-output-stream))
            (value (let ((*error-output* out))
@@ -10016,9 +10095,15 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
         while pos count t do (setf start (1+ pos))))
 
 (defun %real-print (source dialect)
-  "(values RESULT STDERR) of SOURCE under DIALECT."
+  "(values RESULT STDERR) of SOURCE under DIALECT. Portability notices stay
+advisory (never escalate): these document the per-dialect real FORMAT and the
+[real-format] NOTICE, so --strict must PRODUCE the (clautolisp-fallback) format
+and warn rather than refuse the divergent real -- its default mode is :error
+since the section-7 rework (clautolisp 2.5.324). That --strict REFUSES a
+divergent real by default is asserted by real-format-strict-refuses-a-divergent-real."
   (let ((err (make-string-output-stream)))
-    (let ((result (let ((*error-output* err))
+    (let ((result (let ((*error-output* err)
+                        (clautolisp.autolisp-runtime:*portability-advisory-only* t))
                     (%capture-enc-diagnostics source :dialect dialect))))
       (values result (get-output-stream-string err)))))
 
@@ -10053,6 +10138,27 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
     (is (zerop (notices "(vl-prin1-to-string 0.5) (vl-prin1-to-string 123.456)" :autocad-2022)))
     ;; RTOS is not concerned
     (is (zerop (notices "(rtos (/ 1.0 3.0) 2 8)" :autocad-2022)))))
+
+(test real-format-strict-refuses-a-divergent-real
+  ;; Section-7 rework (clautolisp 2.5.324): --strict defaults its portability-warning
+  ;; mode to :error, so a real whose printed form DIVERGES across products (1/3) is
+  ;; refused -- the [real-format] advisory becomes a :non-portable-construct error and
+  ;; the value does not print. A real both products spell alike (123.456) is common:
+  ;; no divergence, no error. (This supersedes the pre-section-7 "use the clautolisp
+  ;; format in strict, just as in lax" note above, which described --strict's old
+  ;; warn-and-proceed behaviour.)
+  (flet ((code (source)
+           (reset-autolisp-symbol-table)
+           (handler-case
+               (let ((*error-output* (make-string-output-stream)))
+                 (%capture-enc-diagnostics source :dialect :strict)
+                 :no-error)
+             (clautolisp.autolisp-runtime:autolisp-runtime-error (c)
+               (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))))
+    (is (eq :non-portable-construct (code "(vl-prin1-to-string (/ 1.0 3.0))"))
+        "--strict must refuse a divergent real")
+    (is (eq :no-error (code "(vl-prin1-to-string 123.456)"))
+        "a real both products spell alike prints under --strict")))
 
 ;;;; ----- PRIN1 escapes control characters (sunset campaign B3) ---------------
 ;;;;

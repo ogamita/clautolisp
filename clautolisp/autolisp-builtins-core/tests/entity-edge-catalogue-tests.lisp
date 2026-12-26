@@ -119,9 +119,13 @@
 
 (defun %command-nil-run (dialect-name source)
   "SOURCE's value under DIALECT-NAME, on a fresh cador host; an AutoLISP
-error comes back as (:ERROR message)."
+error comes back as (:ERROR message). Portability notices stay advisory (never
+escalate): this is a value catalogue across dialects, not a portability-policy
+test, so --strict (now :error by default, section-7 rework) must still yield the
+value rather than refuse a divergent construct here."
   (reset-autolisp-symbol-table)
-  (let ((*error-output* (make-broadcast-stream)))
+  (let ((*error-output* (make-broadcast-stream))
+        (clautolisp.autolisp-runtime:*portability-advisory-only* t))
     (let ((value
             (run-autolisp-string
              (format nil "(setq r (vl-catch-all-apply (function (lambda () ~A)) nil))

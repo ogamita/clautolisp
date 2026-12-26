@@ -24,14 +24,24 @@
 (defun %read-one (text)
   (first (read-runtime-from-string text)))
 
+;; The equivalence corpus and the LET suite exercise constructs that are
+;; dialect EXTENSIONS (LET is owned by BricsCAD + clautolisp) under the default
+;; --strict context, whose portability-warning mode became :error with the
+;; section-7 rework (clautolisp 2.5.324). Escalation would abort both branches
+;; before the compiler contract (compiled == interpreted) could be checked, so
+;; keep those advisories advisory here. This suppresses only escalation; the
+;; dialect still resolves VALUES as itself (the foreach-empty-body test below
+;; still sees --strict's nil), which is exactly what these helpers must preserve.
 (defun %interpreted (text)
-  (let ((context (%fresh-context)))
+  (let ((context (%fresh-context))
+        (clautolisp.autolisp-runtime:*portability-advisory-only* t))
     (autolisp-eval (%read-one text) context)))
 
 (defun %compiled (text)
   (let* ((form (%read-one text))
          (function (compile-autolisp-form form))
-         (context (%fresh-context)))
+         (context (%fresh-context))
+         (clautolisp.autolisp-runtime:*portability-advisory-only* t))
     (funcall function context)))
 
 (defun %same-value-p (a b)

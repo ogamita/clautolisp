@@ -11,9 +11,13 @@
 
 (defun %edge-run (dialect-name source)
   "SOURCE's value under DIALECT-NAME; an AutoLISP error comes back as the
-list (:ERROR message)."
+list (:ERROR message). Portability notices are advisory here (never escalate):
+this is a VALUE catalogue across dialects, not a portability-policy test, so a
+common-operator divergence must still yield its value under --strict, whose
+default mode is :error since the section-7 rework (clautolisp 2.5.324)."
   (reset-autolisp-symbol-table)
-  (let ((*error-output* (make-broadcast-stream)))
+  (let ((*error-output* (make-broadcast-stream))
+        (clautolisp.autolisp-runtime:*portability-advisory-only* t))
     (let ((value (run-autolisp-string
                   (format nil "(setq r (vl-catch-all-apply (function (lambda () ~A)) nil))
                                (if (vl-catch-all-error-p r) (list 'error (vl-catch-all-error-message r)) r)"
