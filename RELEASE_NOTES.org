@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.202 / alfe 2.6.202 /
-read-autolisp 2.6.202). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.203 / alfe 2.6.203 /
+read-autolisp 2.6.203). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1513,6 +1513,14 @@ spoilt a solid turned in space: fixed. A 3DSOLID made under the BricsCAD dialect
 refused the file: fixed. AutoCAD also refused files saved here in the format of 2000 (they gave the classes a number of objects) and
 solids and regions in the formats of 2000 and 2004: their ACIS data are now written in the version of the format, as AutoCAD does.
 Ellipses and splines that are parts of a region or a multileader were plotted as their box: fixed.
+
+*2.6.203*: *DXF files of the formats 2000 to 2013.* AutoCAD refuses a whole file for one group that its format did not have: a
+drawing with a dimension or a hatch saved here as 2000, 2004 or 2007 (=SAVEAS=, =vla-SaveAs= with a type, =DXFOUT=) did not open
+there; nor did a file from before 2013 opened here and saved in a newer format. A file now has only what its format has, with the
+cells of tables, the fields, the visual styles, the splines of hatches, data tables and the objects of other programs (proxies) in
+the form of its time, and what is read from an old file gets the new form. The drawing in memory keeps everything. The texts of
+tables in files from before 2007 are no longer empty. The properties of a drawing (=SummaryInfo=) are saved in files of 2004 or
+later, before of 2013.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

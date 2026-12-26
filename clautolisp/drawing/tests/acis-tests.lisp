@@ -160,9 +160,10 @@ file has them as they are (2026-12-26)."
         ;; they are no system variables
         (is (null (clautolisp.drawing:drawing-variable-cell read "TITLE")))
         (is (equal "The title" (clautolisp.drawing:drawing-property (copy-drawing read) "TITLE"))))
-      ;; files before 2013 have none
+      ;; files of 2000 have none
       (is (equal "The title" (clautolisp.drawing:drawing-property (saved :ac1027) "TITLE")))
-      (is (equal "" (clautolisp.drawing:drawing-property (saved :ac1024) "TITLE"))))))
+      (is (equal "The title" (clautolisp.drawing:drawing-property (saved :ac1018) "TITLE")))
+      (is (equal "" (clautolisp.drawing:drawing-property (saved :ac1015) "TITLE"))))))
 
 (test the-handles-of-a-sortentstable-are-kept
   "Its groups 5 say in which order the entities are drawn: they were taken for its own handle, and lost."
@@ -365,6 +366,23 @@ file has them as they are (2026-12-26)."
       ;; what is old enough stays as it is
       (is (equal *a-disc* (clautolisp.drawing::acis-lines-for-format *a-disc* "AC1018")))
       (is (search "forward #" (record "edge " (clautolisp.drawing::acis-lines-for-format *a-disc* "AC1015")))))))
+
+(defun %references-moved (line)
+  "The record LINE with its references to the records after the first one more."
+  (format nil "~{~A~^ ~}"
+          (loop for token in (uiop:split-string line :separator " ")
+                for to = (and (< 1 (length token)) (char= #\$ (char token 0)) (parse-integer token :start 1 :junk-allowed t))
+                collect (if (and to (<= 1 to)) (format nil "$~D" (1+ to)) token))))
+
+(test attributes-of-a-body-are-left-out-of-older-formats
+  "The settings that only a program's attributes point to go with them, and the numbers of the records that stay follow."
+  (let* ((plain (acis-lines-of-bytes (acis-bytes *a-disc*)))
+         (more (append (subseq plain 0 4) (list "eye_refinement $-1 -1 @5 grid  1 #") (mapcar #'%references-moved (nthcdr 4 plain)))))
+    (is (eql 0 (search "asmheader" (fourth plain))))
+    (dolist (format '("AC1024" "AC1018" "AC1015"))
+      (is (equal (nthcdr 3 (clautolisp.drawing::acis-lines-for-format plain format))
+                 (nthcdr 3 (clautolisp.drawing::acis-lines-for-format more format)))
+          "~A" format))))
 
 (test classes-of-the-format-of-2000-have-no-count
   ;; AutoCAD 2022 refuses a file of 2000 with a group 91 in a CLASS.

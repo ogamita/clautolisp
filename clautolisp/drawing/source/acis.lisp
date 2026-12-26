@@ -212,13 +212,17 @@ is single, or double and another word.")
                     (push (cons :word word) fields)
                     (when (equal word "F") (push (double) fields)))))))))
 
+(defun %attribute-record-p (record)
+  "Whether RECORD, a list of tokens, is an attribute of a program, or one of the settings that only such attributes point to."
+  (or (search "-attrib" (first record)) (member (first record) '("eye_refinement" "vertex_template") :test #'equal)))
+
 (defun %without-attributes (records)
   "The token lists RECORDS without the attributes of a program, and with the numbers of those that stay."
-  (if (notany (lambda (record) (search "-attrib" (first record))) records)
+  (if (notany #'%attribute-record-p records)
       records
-      (let* ((next -1) (numbers (mapcar (lambda (record) (if (search "-attrib" (first record)) -1 (incf next))) records)))
+      (let* ((next -1) (numbers (mapcar (lambda (record) (if (%attribute-record-p record) -1 (incf next))) records)))
         (loop for record in records
-              unless (search "-attrib" (first record))
+              unless (%attribute-record-p record)
                 collect (mapcar (lambda (token)
                                   (let ((to (%acis-reference token)))
                                     (if (and to (<= 0 to)) (format nil "$~D" (or (nth to numbers) -1)) token)))

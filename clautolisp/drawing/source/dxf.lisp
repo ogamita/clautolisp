@@ -458,9 +458,15 @@ records, whose (0 . TYPE) names the record type."
                           (cons 280 0) (cons 281 (if graphical 1 0))))))
 
 (defun %class-for-file (class)
-  "The groups of a CLASS as the file that is written has them: the number of its objects came with the format of 2004, and AutoCAD
-refuses an older file that has it."
-  (if (string< (%dxf-acadver-string *dxf-output-version*) "AC1018") (remove 91 class :key #'car) class))
+  "The groups of a CLASS as the file that is written has them: the number of its objects came with the format of 2004. AutoCAD
+refuses an older file that has it, and a newer one that does not."
+  (when (member (cdr (assoc 1 class)) '("DATATABLE" "ACDBDATATABLE") :test #'equal)
+    (setf class (data-table-for-format class (%dxf-acadver-string *dxf-output-version*))))
+  (cond ((string< (%dxf-acadver-string *dxf-output-version*) "AC1018") (remove 91 class :key #'car))
+        ((or (assoc 91 class) (not (assoc 90 class))) class)
+        (t (loop for pair in class
+                 collect pair
+                 when (eql 90 (car pair)) collect (cons 91 0)))))
 
 (defun dxf-degrees->radians (degrees)
   (* (coerce degrees 'double-float) (/ pi 180d0)))
@@ -552,7 +558,7 @@ without 50 gets the rotation of its 11 direction; the XData groups are
 folded into the trailing (-3 ...) cell (DXF-FOLD-XDATA) -- after the
 angle conversion, whose scan stops at the first 1001."
   (dxf-fold-xdata
-   (let ((data (%dxf-context-points (dxf-convert-entity-angles data #'dxf-degrees->radians)
+   (let ((data (%dxf-context-points (dxf-convert-entity-angles (groups-as-now data) #'dxf-degrees->radians)
                                     (lambda (point) (if (cddr point) point (append point (list 0.0d0)))))))
      (if (and (%mtext-p data) (not (assoc 50 data)))
          (let ((angle (%mtext-direction-angle data)))
@@ -662,6 +668,7 @@ has an 11 direction is written without its 50."
   (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers (%acis-for-file (with-text-parts data)))))
                                                                #'dxf-radians->degrees)
                                    (lambda (point) (list (first point) (second point))))))
+    (when *dxf-output-version* (setf data (groups-for-format data (%dxf-acadver-string *dxf-output-version*))))
     (if (and (%mtext-p data) (assoc 11 data))
         (remove 50 data :key (lambda (p) (and (consp p) (car p))))
         data)))
@@ -1014,11 +1021,6 @@ the file's flat 1001 run (DXF-EXPAND-XDATA)."
   (funcall body-thunk)
   (dxf-emit 0 "ENDSEC"))
 
-(defvar *dxf-output-version* nil
-  "The DXF $ACADVER version (a keyword such as :ac1032 for DWG 2018) the
-writer emits. Bound by DXF-WRITE-DRAWING / -BINARY-DRAWING from their VERSION
-argument; NIL falls back to the drawing's own version, then the R2013 default.")
-
 (defparameter +dxf-acadver-versions+
   '(:ac1004 :ac1006 :ac1009 :ac1012 :ac1014 :ac1015 :ac1018 :ac1021 :ac1024
     :ac1027 :ac1032)
@@ -1144,7 +1146,7 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
      (when (and (plusp (length (drawing-codepage drawing))) (not (drawing-variable-cell drawing "DWGCODEPAGE")))
        (dxf-emit 9 "$DWGCODEPAGE")
        (dxf-emit 3 (%page-of-files drawing)))
-     (when (string<= "AC1027" version) (%write-drawing-properties drawing))
+     (when (string<= "AC1018" version) (%write-drawing-properties drawing))
      ;; In the header ACADVER is the version of the format, as a sysvar that of
      ;; the program, and the last one written wins: neither it nor HANDSEED is
      ;; written again (dwg-write-rejects-a-drawing-built-in-memory).
@@ -1516,7 +1518,7 @@ objects no handle-addressed one replaced."
                   (loop for (key . member) in (dxf-added-entries)
                         collect (cons 3 key) collect (cons 350 member)))))
        (map-entities (lambda (entity)
-                       (unless (or (eq entity root) (graphical-entity-p entity))
+                       (unless (or (eq entity root) (graphical-entity-p entity) (left-out-p (entity-handle-id entity)))
                          (let ((data (entity-handle-data entity)))
                            (when (gethash (entity-handle-id entity) formulas) (setf data (%formula-for-file data)))
                            (dxf-write-object (dxf-object-groups (dxf-entity-for-file data))))))
@@ -1627,10 +1629,11 @@ writing them would name a record that had already gone out without it."
 
 (defun %dxf-write-body (drawing)
   (dxf-ensure-write-handles drawing)
-  (let ((*dxf-output-version* (or *dxf-output-version* (drawing-version drawing)))
-        (*dxf-table-handles* (dxf-table-handles drawing))
-        (*dxf-links* (dxf-find-links drawing))
-        (*dxf-block-handles* (make-hash-table :test #'equalp)))
+  (let* ((*dxf-output-version* (or *dxf-output-version* (drawing-version drawing)))
+         (*dxf-left-out* (left-out-objects drawing (%dxf-acadver-string *dxf-output-version*)))
+         (*dxf-table-handles* (dxf-table-handles drawing))
+         (*dxf-links* (dxf-find-links drawing))
+         (*dxf-block-handles* (make-hash-table :test #'equalp)))
     ;; before the header, which says what the next handle is
     (dolist (name (dxf-block-names drawing))
       (setf (gethash name *dxf-block-handles*)
