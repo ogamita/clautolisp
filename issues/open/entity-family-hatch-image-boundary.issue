@@ -33,3 +33,19 @@ IMAGEDEF object dependency, add tests, and extend the probe with a
 HATCH lifecycle once the boundary model exists.
 
 Reference: AutoCAD DXF reference, HATCH / IMAGE / WIPEOUT / OLE2FRAME.
+
+Progress
+--------
+
+- Raster / OLE families registered (clautolisp 2.5.309): IMAGE
+  (AcDbRasterImage, required 10 13 340), WIPEOUT (AcDbWipeout, required
+  90 10 -- the clautolisp boundary-polygon form %cmd-wipeout emits),
+  OLE2FRAME (AcDbOle2Frame, required 10 11), and the non-graphical
+  IMAGEDEF / IMAGEDEF_REACTOR objects. ENTMAKE/ENTMAKEX now validate and
+  stamp subclass markers. Test ~validate-raster-and-ole-families~
+  (drawing suite). WIPEOUT left *known-dxf-types*-permissive before.
+
+Still open: the HATCH / MPOLYGON boundary-path data model (the hardest
+entity in the DXF reference -- 92/93/72 edges, 97/98 source boundary,
+75/76/52/41/47/78 hatch parameters, the 450-470 gradient codes) and the
+HATCH lifecycle probe.

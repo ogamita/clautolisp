@@ -238,6 +238,27 @@ A type here without a family is accepted unchanged, as before.")
     ;; viewport's view parameters.
     :required '(10 40 41)
     :subclasses '("AcDbViewport"))
+  ;; --- Raster / OLE graphical entities ---
+  (register-entity-family "IMAGE"
+    ;; 10 insertion (lower-left), 11/12 U/V pixel vectors, 13 image size in
+    ;; pixels, 340 hard pointer to the IMAGEDEF, 70 display flags, 280 clip,
+    ;; 71/91/14 clip boundary. 10/13/340 are the minimal meaningful set.
+    :required '(10 13 340)
+    :subclasses '("AcDbRasterImage")
+    :since-r13-p t)                    ; R14
+  (register-entity-family "WIPEOUT"
+    ;; clautolisp's WIPEOUT is a boundary polygon: 90 vertex count, 10 per
+    ;; vertex (see %cmd-wipeout). AutoCAD's raster-backed form adds the IMAGE
+    ;; codes; the polygon vertices are the portable core.
+    :required '(90 10)
+    :subclasses '("AcDbWipeout")
+    :since-r13-p t)                    ; R14
+  (register-entity-family "OLE2FRAME"
+    ;; 10 upper-left corner, 11 lower-right corner, 70 OLE version, 3 data
+    ;; length, 90 binary size, 310 binary data, 71 object type, 72 tile mode.
+    :required '(10 11)
+    :subclasses '("AcDbOle2Frame")
+    :since-r13-p t)                    ; R13
   ;; --- Non-graphical objects reachable by ENTMAKE / ENTMAKEX ---
   ;; SINCE-R13-P: MEASURED 2026-10-08 (probe-entget-pointers.lsp, jobs
   ;; 17026569911 / 12 / 13): AutoCAD 2022 refuses an XRECORD whose ENTMAKEX
@@ -271,6 +292,21 @@ A type here without a family is accepted unchanged, as before.")
     :required '()
     :subclasses '("AcDbRasterVariables")
     :graphical-p nil)
+  ;; The raster-image dictionary objects an IMAGE/WIPEOUT references
+  ;; (340 -> IMAGEDEF, 360 -> IMAGEDEF_REACTOR). Non-graphical.
+  (register-entity-family "IMAGEDEF"
+    ;; 1 file path, 10 image size in pixels, 11 default pixel size, 280
+    ;; loaded flag, 281 resolution units, 90 class version.
+    :required '()
+    :subclasses '("AcDbRasterImageDef")
+    :graphical-p nil
+    :since-r13-p t)
+  (register-entity-family "IMAGEDEF_REACTOR"
+    ;; 90 class version, 330 owner handle.
+    :required '()
+    :subclasses '("AcDbRasterImageDefReactor")
+    :graphical-p nil
+    :since-r13-p t)
   (register-entity-family "MENTALRAYRENDERSETTINGS"
     :required '()
     :subclasses '("AcDbRenderSettings" "AcDbMentalRayRenderSettings")

@@ -299,6 +299,12 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Raster / OLE entity families registered* (2.5.309). ENTMAKE/ENTMAKEX now validate
+  IMAGE (AcDbRasterImage: 10 insertion, 13 image size, 340 imagedef), WIPEOUT
+  (AcDbWipeout boundary polygon: 90 count + 10 vertices), OLE2FRAME (AcDbOle2Frame), and
+  the non-graphical IMAGEDEF / IMAGEDEF_REACTOR objects, stamping their subclass markers,
+  where before they were accepted unchecked. (The HATCH boundary-path model remains
+  deferred.)
 - *SHAPE entity family + VIEWPORT entmod restriction* (2.5.308). ENTMAKE/ENTMAKEX now
   validate SHAPE (AcDbShape) with its required group codes (10 insertion, 40 size, 2
   name) and stamp its subclass markers. =(entmod ...)= on a VIEWPORT entity is now a

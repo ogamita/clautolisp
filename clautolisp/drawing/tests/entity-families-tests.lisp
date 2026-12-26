@@ -11,7 +11,8 @@
   (dolist (name '("LINE" "POINT" "CIRCLE" "ARC" "ELLIPSE" "LWPOLYLINE"
                   "POLYLINE" "VERTEX" "SEQEND" "SPLINE" "TEXT" "MTEXT"
                   "ATTDEF" "ATTRIB" "INSERT" "3DFACE" "SOLID" "TRACE"
-                  "SHAPE" "VIEWPORT" "RAY" "XLINE" "XRECORD"))
+                  "SHAPE" "VIEWPORT" "IMAGE" "WIPEOUT" "OLE2FRAME"
+                  "IMAGEDEF" "IMAGEDEF_REACTOR" "RAY" "XLINE" "XRECORD"))
     (is (not (null (find-entity-family name)))
         "family ~A should be registered" name))
   ;; Case-insensitive lookup.
@@ -62,6 +63,34 @@
                          when (and (numberp code) (= code 100)) collect val)))
       (is (member "AcDbEntity" markers :test #'string=))
       (is (member "AcDbShape" markers :test #'string=)))))
+
+(test validate-raster-and-ole-families
+  ;; IMAGE / WIPEOUT / OLE2FRAME are graphical; IMAGEDEF / IMAGEDEF_REACTOR
+  ;; are the non-graphical dictionary objects an IMAGE references.
+  (is (entity-family-graphical-p (find-entity-family "IMAGE")))
+  (is (entity-family-graphical-p (find-entity-family "WIPEOUT")))
+  (is (entity-family-graphical-p (find-entity-family "OLE2FRAME")))
+  (is (not (entity-family-graphical-p (find-entity-family "IMAGEDEF"))))
+  (is (not (entity-family-graphical-p (find-entity-family "IMAGEDEF_REACTOR"))))
+  ;; IMAGE requires 10 insertion, 13 image size, 340 imagedef handle.
+  (is (null (validate-entity-dxf '((0 . "IMAGE") (10 0.0d0 0.0d0 0.0d0) (13 640.0d0 480.0d0)))))
+  (multiple-value-bind (data reason)
+      (validate-entity-dxf '((0 . "IMAGE") (10 0.0d0 0.0d0 0.0d0)
+                             (13 640.0d0 480.0d0) (340 . "2F")))
+    (is (null reason))
+    (is (member "AcDbRasterImage"
+                (loop for (c . v) in data when (eql c 100) collect v)
+                :test #'string=)))
+  ;; A clautolisp WIPEOUT (boundary polygon): 90 count + 10 vertices.
+  (multiple-value-bind (data reason)
+      (validate-entity-dxf '((0 . "WIPEOUT") (90 . 3)
+                             (10 0.0d0 0.0d0) (10 1.0d0 0.0d0) (10 0.0d0 1.0d0)))
+    (is (null reason))
+    (is (member "AcDbWipeout"
+                (loop for (c . v) in data when (eql c 100) collect v)
+                :test #'string=)))
+  ;; A WIPEOUT with no vertices is refused (90 present, no 10).
+  (is (null (validate-entity-dxf '((0 . "WIPEOUT") (90 . 0))))))
 
 (test validate-defaults-layer-and-stamps-subclasses
   (multiple-value-bind (data reason)
@@ -116,11 +145,13 @@
     (is (= 1 (count 8 data :key (lambda (p) (and (consp p) (car p))))))))
 
 (test validate-passes-through-unknown-type
-  ;; Permissive: an unregistered type is accepted unchanged.
+  ;; Permissive: an unregistered type is accepted unchanged. (MLINE is a real
+  ;; DXF type not yet in the registry; WIPEOUT used to be the example here but
+  ;; is registered since 2.5.309.)
   (multiple-value-bind (data reason)
-      (validate-entity-dxf '((0 . "WIPEOUT") (8 . "0") (90 . 5)))
+      (validate-entity-dxf '((0 . "MLINE") (8 . "0") (90 . 5)))
     (is (null reason))
-    (is (equal "WIPEOUT" (cdr (assoc 0 data))))))
+    (is (equal "MLINE" (cdr (assoc 0 data))))))
 
 ;;; --- Divergence D1: R13+ subclass-marker inspection -------------
 
@@ -162,8 +193,9 @@
   ;; A pre-R13 entity is never flagged, markers or not.
   (is (null (entity-dxf-missing-markers
              '((0 . "LINE") (10 0.0d0 0.0d0 0.0d0) (11 1.0d0 1.0d0 0.0d0)))))
-  ;; An unknown type is not flagged.
-  (is (null (entity-dxf-missing-markers '((0 . "WIPEOUT") (90 . 5))))))
+  ;; An unknown type is not flagged (MLINE is unregistered; WIPEOUT was the
+  ;; example before it became a registered R13+ family in 2.5.309).
+  (is (null (entity-dxf-missing-markers '((0 . "MLINE") (90 . 5))))))
 
 ;;; --- XData-aware MODIFY-ENTITY -----------------------------------
 
