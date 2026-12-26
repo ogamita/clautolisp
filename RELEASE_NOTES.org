@@ -299,6 +299,11 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *CIRCLE Ttt tangent to an ellipse* (2.5.316). The =CLAL-CIRCLE-TTT= tangent-tangent-tangent
+  construction now solves the case of one ellipse among the three tangent objects (the other
+  two lines / circles / arcs), numerically over the ellipse parameter -- previously ellipse-in-Ttt
+  drew nothing. Two or three ellipses remain deferred. Part of the cadgui release-3.0 epic
+  (deferred-cadgui-circle-tangent-curved).
 - *Dynamic-block authoring from the command line* (2.5.315). Two clautolisp-only commands
   expose the dynamic-block model without the graphical block editor:
   =(command "CLAL-DYNBLOCK" name parameters actions)= marks a block a dynamic block from

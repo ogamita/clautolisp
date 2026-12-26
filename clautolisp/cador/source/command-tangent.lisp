@@ -778,18 +778,164 @@ combinations and filtered to touch every arc on its sweep, or NIL."
     (let ((best (%tangent-choose (mapcar #'car cands) (list t1 t2 t3))))
       (when best (find best cands :key #'car :test #'equal)))))
 
+;;; --- ellipse in Ttt (numerical; one ellipse + two line/circle/arc) ----------
+;;;
+;;; Ttt with an ellipse has no Apollonius linearisation and the RADIUS is unknown,
+;;; so it is solved over the driver ellipse's parameter t. The centre lies on the
+;;; ellipse normal, C = P(t) + sgn R n(t); the FIRST other target fixes R(t) in
+;;; closed form along that normal ray (a quadratic for a line, linear for a
+;;; circle/arc, per tangency branch), and the SECOND other target's tangency
+;;; residual is rooted over t by bracketing + bisection. One ellipse + two
+;;; line/circle/arc targets; two or three ellipses stay deferred.
+
+(defun %quadratic-roots (a b c)
+  "The real roots of A x^2 + B x + C = 0, as a list (0, 1 or 2); linear when A ~ 0."
+  (if (< (abs a) *tangent-eps*)
+      (if (< (abs b) *tangent-eps*) '() (list (/ (- c) b)))
+      (let ((disc (- (* b b) (* 4d0 a c))))
+        (if (minusp disc)
+            '()
+            (let ((sq (sqrt disc)))
+              (list (/ (- (- b) sq) (* 2d0 a)) (/ (+ (- b) sq) (* 2d0 a))))))))
+
+(defun %ttt-tangent-error (center radius other branch)
+  "Signed tangency error of circle (CENTER RADIUS) to OTHER on BRANCH: a :LINE gives
+|signed distance| - RADIUS (BRANCH ignored); a :CIRCLE/:ARC gives centre distance
+minus (r + RADIUS) on :EXT, minus |r - RADIUS| on :INT."
+  (ecase (first other)
+    (:line
+     (multiple-value-bind (ax ay nx ny) (%line-normal other)
+       (- (abs (+ (* (- (first center) ax) nx) (* (- (second center) ay) ny))) radius)))
+    ((:circle :arc)
+     (destructuring-bind (ocx ocy orr) (%target-center-radius other)
+       (let ((dd (sqrt (+ (expt (- (first center) ocx) 2) (expt (- (second center) ocy) 2)))))
+         (ecase branch
+           (:ext (- dd (+ orr radius)))
+           (:int (- dd (abs (- orr radius))))))))))
+
+(defun %ttt-branches (target)
+  "The tangency branch keywords to enumerate for TARGET as the radius-solving other:
+a :LINE has the two quadratic roots (:LO / :HI), a :CIRCLE/:ARC the two tangencies
+(:EXT / :INT)."
+  (ecase (first target) (:line '(:lo :hi)) ((:circle :arc) '(:ext :int))))
+
+(defun %ttt-radius-on-normal (p n sgn other branch)
+  "The radius R > 0 (or NIL) of a circle centred on the ray C = P + SGN R n that is
+tangent to OTHER on BRANCH. For a :LINE, BRANCH :LO / :HI selects the first / second
+quadratic root of |a.(P-P0) + R sgn(a.n)| = R; for a :CIRCLE/:ARC the tangency is
+linear in R, BRANCH :EXT / :INT."
+  (let ((px (first p)) (py (second p)) (nx (first n)) (ny (second n)))
+    (ecase (first other)
+      (:line
+       (multiple-value-bind (ax ay lnx lny) (%line-normal other)
+         (let* ((aa (+ (* (- px ax) lnx) (* (- py ay) lny)))
+                (bb (* sgn (+ (* nx lnx) (* ny lny))))
+                (roots (%quadratic-roots (- (* bb bb) 1d0) (* 2d0 aa bb) (* aa aa)))
+                (r (ecase branch (:lo (first roots)) (:hi (second roots)))))
+           (and r (> r *tangent-eps*) r))))
+      ((:circle :arc)
+       (destructuring-bind (ocx ocy orr) (%target-center-radius other)
+         (let* ((wx (- px ocx)) (wy (- py ocy))
+                (num (- (* orr orr) (+ (* wx wx) (* wy wy))))
+                (dn (* sgn (+ (* nx wx) (* ny wy))))
+                (den (ecase branch
+                       (:ext (- (* 2d0 dn) (* 2d0 orr)))
+                       (:int (+ (* 2d0 dn) (* 2d0 orr))))))
+           (when (> (abs den) *tangent-eps*)
+             (let ((r (/ num den))) (and (> r *tangent-eps*) r)))))))))
+
+(defun %ttt-ellipse-bisect (fn a b)
+  "A root in [A B] of residual FN (first value a number, or NIL mid-interval -> fall
+back to the midpoint). A and B straddle zero."
+  (let ((fa (nth-value 0 (funcall fn a))))
+    (when (numberp fa)
+      (loop repeat 60
+            for m = (* 0.5d0 (+ a b))
+            for fm = (nth-value 0 (funcall fn m))
+            do (cond ((not (numberp fm)) (return m))
+                     ((<= (abs fm) 1d-13) (return m))
+                     ((minusp (* fa fm)) (setf b m))
+                     (t (setf a m fa fm)))
+            finally (return (* 0.5d0 (+ a b)))))))
+
+(defun %ellipse-ttt-centers (te o2 o3)
+  "Centre+radius conses ((x y) . r) of circles tangent to the :ELLIPSE TE (scanned
+over its sweep, both normal sides), to O2 (radius solved closed-form) and to O3 (its
+tangency residual rooted over TE's parameter). O2 / O3 are :LINE / :CIRCLE / :ARC."
+  (destructuring-bind (k cx cy mjx mjy mnx mny s sw px py) te
+    (declare (ignore k cx cy mjx mjy mnx mny px py))
+    (let ((out '()) (n *ellipse-tangent-samples*))
+      (dolist (sgn '(1d0 -1d0))
+        (dolist (o2b (%ttt-branches o2))
+          (dolist (o3b (%ttt-branches o3))
+            (flet ((cr (th)
+                     (let* ((p (%ellipse-point te th)) (nn (%ellipse-normal te th))
+                            (r (%ttt-radius-on-normal p nn sgn o2 o2b)))
+                       (when r
+                         (let ((c (list (+ (first p) (* sgn r (first nn)))
+                                        (+ (second p) (* sgn r (second nn))))))
+                           (values (%ttt-tangent-error c r o3 o3b) c r))))))
+              (let ((prev-th s) (prev-f (nth-value 0 (cr s))))
+                (loop for i from 1 to n
+                      for th = (+ s (* sw (/ i (float n 1d0))))
+                      for f = (nth-value 0 (cr th))
+                      do (when (and (numberp prev-f) (numberp f)
+                                    (or (<= (abs f) 1d-12) (minusp (* prev-f f))))
+                           (let ((root (%ttt-ellipse-bisect #'cr prev-th th)))
+                             (when root
+                               (multiple-value-bind (rf c r) (cr root)
+                                 (declare (ignore rf))
+                                 (when (and c r (> r *tangent-eps*)
+                                            (%candidate-valid-p c r (list te o2 o3)))
+                                   (push (cons c r) out))))))
+                         (setf prev-th th prev-f f)))))))
+      out)))
+
+(defun %dedup-ttt (cands)
+  "CANDS ((x y) . r) with near-duplicates (same centre AND radius within *TANGENT-EPS*)
+removed. Two circles may share a centre with different radii (an external and an
+internal tangency), so the radius is part of the key -- the centre-based pick heuristic
+cannot then separate two same-centre candidates, a known limitation for that case."
+  (let ((out '()))
+    (dolist (c cands (nreverse out))
+      (unless (find-if (lambda (o)
+                         (and (< (abs (- (first (car c)) (first (car o)))) *tangent-eps*)
+                              (< (abs (- (second (car c)) (second (car o)))) *tangent-eps*)
+                              (< (abs (- (cdr c) (cdr o))) *tangent-eps*)))
+                       out)
+        (push c out)))))
+
+(defun circle-ttt-ellipse (t1 t2 t3)
+  "The centre+radius (cons (x y) . r) of a circle tangent to three targets, exactly
+ONE an :ELLIPSE and the other two :LINE / :CIRCLE / :ARC, chosen by the pick points,
+or NIL. Numerical over the ellipse parameter and radius
+(deferred-cadgui-circle-tangent-curved); two or three ellipses stay unsolved."
+  (let* ((tts (list t1 t2 t3))
+         (te (find :ellipse tts :key #'first))
+         (others (remove te tts :test #'eq)))
+    (when (and te (= 1 (count :ellipse tts :key #'first))
+               (every (lambda (x) (member (first x) '(:line :circle :arc))) others))
+      (destructuring-bind (o2 o3) others
+        (let* ((cands (%dedup-ttt (append (%ellipse-ttt-centers te o2 o3)
+                                          (%ellipse-ttt-centers te o3 o2))))
+               (best (%tangent-choose (mapcar #'car cands) tts)))
+          (when best (find best cands :key #'car :test #'equal)))))))
+
 (defun circle-ttt (t1 t2 t3)
   "The centre+radius (cons (x y) . r) of a circle tangent to three targets, chosen
-by the pick points: three LINEs via circle-ttt-lines, any curved mix via the
-general Apollonius solver. NIL when no (on-sweep) solution exists."
-  (when (and t1 t2 t3
-             ;; the Apollonius solver has no ellipse case; ellipse-in-Ttt is not
-             ;; yet handled (deferred-cadgui-circle-tangent-curved) -> NIL, so the
-             ;; command reports "no tangent circle" rather than erroring.
-             (notany (lambda (tt) (eq (first tt) :ellipse)) (list t1 t2 t3)))
-    (if (and (eq (first t1) :line) (eq (first t2) :line) (eq (first t3) :line))
-        (circle-ttt-lines t1 t2 t3)
-        (circle-ttt-general t1 t2 t3))))
+by the pick points: three LINEs via circle-ttt-lines, any line/circle/arc mix via the
+general Apollonius solver, exactly one ellipse (two others line/circle/arc) via the
+numerical ellipse solver. NIL when no (on-sweep) solution exists, and for two or three
+ellipse targets (still deferred -- deferred-cadgui-circle-tangent-curved)."
+  (when (and t1 t2 t3)
+    (let ((ne (count :ellipse (list t1 t2 t3) :key #'first)))
+      (cond
+        ((zerop ne)
+         (if (and (eq (first t1) :line) (eq (first t2) :line) (eq (first t3) :line))
+             (circle-ttt-lines t1 t2 t3)
+             (circle-ttt-general t1 t2 t3)))
+        ((= ne 1) (circle-ttt-ellipse t1 t2 t3))
+        (t nil)))))
 
 ;;; --- the engine commands ----------------------------------------------------
 

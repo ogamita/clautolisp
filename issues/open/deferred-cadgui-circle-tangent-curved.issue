@@ -143,11 +143,31 @@ tangency, a too-far-apart NIL, an end-to-end two-ELLIPSE-entity command); cador 
 tangent objects, as with the 2.5.157/208/250/271/278 increments). The common nearest-foot
 tangency is covered; a circle large enough to ENCLOSE an ellipse (far-side tangency) is not.
 
+* Progress -- one ellipse in Ttt (clautolisp 2.5.316, 2026-12-26)
+
+=command-tangent.lisp=: Ttt now solves the case of EXACTLY ONE ellipse among the three
+tangents, the other two :LINE / :CIRCLE / :ARC. The Apollonius linearisation does not apply
+and the radius is unknown, so it is solved over the driver ellipse's parameter t: the centre
+lies on the ellipse normal, C = P(t) +/- R n(t); the FIRST other target fixes R(t) in closed
+form along that ray (=%ttt-radius-on-normal= -- a quadratic for a line, linear for a
+circle/arc, per tangency branch via =%quadratic-roots=), and the SECOND other target's
+tangency residual (=%ttt-tangent-error=) is rooted over t by bracketing + bisection
+(=%ellipse-ttt-centers= over both normal sides and all branch combinations, driver tried
+both ways). =circle-ttt= dispatches one ellipse to =circle-ttt-ellipse=; the pick-nearest
+valid candidate wins (=%candidate-valid-p= still filters arc sweeps). Two cador tests
+(circle-ttt-one-ellipse-and-two-circles with an analytic ratio-1 fixture;
+circle-ttt-two-ellipses-stays-deferred). cador 116698 pass, 0 fail. RELEASE_NOTES updated; no
+spec change (the CIRCLE Command Entry does not enumerate the tangent objects, as with the
+2.5.157/208/250/271/278/300 increments). A known limitation: when two valid circles share a
+centre (an external and an internal tangency), the centre-based pick heuristic cannot
+separate them.
+
 * Remaining (keeps this issue open)
 
-- ELLIPSE in Ttt -- returns NIL today. Ttt with an ellipse is a multi-parameter numerical
-  problem (the Apollonius linearisation does not apply). Deferred as the harder conic case.
-  (ellipse+ellipse Ttr: DONE 2.5.300, above.)
+- ELLIPSE in Ttt with TWO or THREE ellipses -- still returns NIL. The two-non-driver-ellipse
+  case has no closed-form radius along the driver normal (both would need the numerical
+  nearest-foot), a genuinely multi-parameter problem; deferred as the harder conic case.
+  (one ellipse + two line/circle/arc: DONE 2.5.316, above; ellipse+ellipse Ttr: DONE 2.5.300.)
 - Old-style (VERTEX-run) 3D POLYLINE and spline/curve-fit vertices -- the 2.5.278 increment
   takes each VERTEX's (X Y) (the solver is 2D) and handles straight + bulge spans; a genuine
   3D polyline is reduced in the XY plane and fit/spline frame vertices are skipped, not traced.
