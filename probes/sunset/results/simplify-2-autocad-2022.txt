@@ -1,0 +1,20 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== "_.CLIP" ((<Nom d'entité: 21ba0e89c90> (4.0 3.0 0.0)) "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ :"_.CLIP" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap387/driver.lsp\")"
+ :(<Nom d'entité: 21ba0e89c90> (4.0 3.0 0.0)) 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap387/driver.lsp\")"
+ :"_N" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+ :"_R" 1 "Choix des objets: _R"
+ :(1.0 1.0 0.0) 1 "Choix des objets: _R"
+ :(5.0 4.0 0.0) 1 "Supprimer les objets: 1 trouvé(s)"
+  no dict
+== "_.CLIP" (E "" "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ :"_.CLIP" 1 "Redéfinit le bloc \"CLPB\""
+ :E 1 "Redéfinit le bloc \"CLPB\""
+ :"" 0 "Aucun objet trouvé."
+  no dict
+== "_.CLIP" ((4.0 3.0 0.0) "" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ :"_.CLIP" 1 "Redéfinit le bloc \"CLPB\""
+ :(4.0 3.0 0.0) 1 "Redéfinit le bloc \"CLPB\""
+ :"" 0 "Aucun objet trouvé."
+  no dict
+END

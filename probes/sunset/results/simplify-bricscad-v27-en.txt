@@ -1,0 +1,142 @@
+product "BricsCAD" "27.0 BricsCAD"
+== "_.CLIP" (E "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Select entity to clip: "
+ :"_N" 1 "[ON/OFf/Clipdepth/Invert/Delete/generate Polyline/New boundary] <New boundary>: _N"
+ :"_R" 1 "[Select polyline/Polygonal/Rectangular] <Rectangular>: _R"
+ :(1.0 1.0 0.0) 1 "Specify first corner: "
+ :(5.0 4.0 0.0) 0 "Specify first corner: "
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "_OFF")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Select entity to clip: "
+ :"_OFF" 0 "Select entity to clip: "
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 0) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "_ON")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Select entity to clip: "
+ :"_ON" 0 "Select entity to clip: "
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 2) (10 1.0 1.0 0.0) (10 5.0 4.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "_D")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "Select entity to clip: "
+ :"_D" 0 "Select entity to clip: "
+  no dict
+== "_.CLIP" (E E "_N" "_S" E)
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "*Invalid selection*"
+ :E 1 "Select entity to clip: "
+ :"_N" 1 "[ON/OFf/Clipdepth/Invert/Delete/generate Polyline/New boundary] <New boundary>: _N"
+ :"_S" 1 "[Select polyline/Polygonal/Rectangular] <Rectangular>: _S"
+ :E 0 "[Select polyline/Polygonal/Rectangular] <Rectangular>: _S"
+  dict ("ACAD_FILTER")
+  filter ((0 . "SPATIAL_FILTER") (100 . "AcDbFilter") (100 . "AcDbSpatialFilter") (70 . 4) (10 0.0 0.0 0.0) (10 4.0 0.0 0.0) (10 4.0 3.0 0.0) (10 0.0 3.0 0.0) (210 0.0 0.0 1.0) (11 0.0 0.0 0.0) (71 . 1) (72 . 0) (73 . 0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (290 . 0))
+== "_.CLIP" (E "")
+ :"_.CLIP" 1 ": _.CLIP"
+ :E 1 "*Invalid selection*"
+ :"" 0 "*Invalid selection*"
+== "_.SIMPLIFY" (E "" "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"" 0 "1 polyline simplified"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.9751 0.4988) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"_A" 1 "Unable to recognize entry. Please try again."
+ :"_F" 1 "Unable to recognize entry. Please try again."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 5) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"_A" 1 "Unable to recognize entry. Please try again."
+ :"_F" 1 "Unable to recognize entry. Please try again."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 11) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 7.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"_A" 1 "Unable to recognize entry. Please try again."
+ :"_F" 1 "Unable to recognize entry. Please try again."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 25) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.9572 0.6526) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.6194 1.9134) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.9668 3.0438) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0438 3.9668) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.9134 4.6194) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.6526 4.9572) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -0.6526 4.9572) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -1.9134 4.6194) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0438 3.9668) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.9668 3.0438) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.6194 1.9134) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.9572 0.6526) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"_A" 1 "Unable to recognize entry. Please try again."
+ :"_F" 1 "Unable to recognize entry. Please try again."
+  ((0 . "POLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDb3dPolyline") (66 . 1) (10 0.0 0.0 0.0) (70 . 8) (40 . 0.0) (41 . 0.0) (210 0.0 0.0 1.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 0.0 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 1.0 0.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 2.0 0.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "VERTEX") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbVertex") (100 . "AcDb3dPolylineVertex") (10 2.0 3.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (70 . 32) (50 . 0.0) (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+  ((0 . "SEQEND") (100 . "AcDbEntity") (8 . "0") (-2 . E))
+== "_.SIMPLIFY" (E "" "_A" "_F")
+ :"_.SIMPLIFY" 0 ": _.SIMPLIFY"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_S" "" "" "" "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"_S" 1 "Unable to recognize entry. Please try again."
+ :"" 0 "Unable to recognize entry. Please try again."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.9751 0.4988) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" ("_B" "" "")
+ :"_.SIMPLIFY" 0 "Finish or [Back]: "
+== "_.SIMPLIFY" ("_E" "" "" "")
+ :"_.SIMPLIFY" 0 ": _.SIMPLIFY"
+== "_.FITPOLYLINE" (E E "" (0.0 0.0 0.0) (4.0 0.0 0.0) (6.0 3.0 0.0) "_F" "" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"
+ :"" 1 "Fit mode: fit lines"
+ :(0.0 0.0 0.0) 1 "Press TAB to place the current segment manually"
+ :(4.0 0.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/Finish]: "
+ :(6.0 3.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+ :"_F" 0 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.1 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 6.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.931 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITPOLYLINE" (E "" (5.0 0.0 0.0) "_A" (0.0 5.0 0.0) (-5.0 0.0 0.0) "_F" "" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Fit mode: fit lines"
+ :(5.0 0.0 0.0) 1 "Press TAB to place the current segment manually"
+ :"_A" 1 "Fit mode: fit arcs"
+ :(0.0 5.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/Finish]: "
+ :(-5.0 0.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+ :"_F" 0 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 13) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -1.2941 4.8296) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -2.5 4.3301) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.5355 3.5355) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.3301 2.5) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.8296 1.2941) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.4142) (91 . 0) (10 0.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.4142) (91 . 0) (10 -5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITPOLYLINE" (E "" (0.0 0.0 0.0) "_L" (10.0 0.0 0.0) "_C" "" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Fit mode: fit arcs"
+ :(0.0 0.0 0.0) 1 "Press TAB to place the current segment manually"
+ :"_L" 1 "Fit mode: fit lines"
+ :(10.0 0.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/Finish]: "
+ :"_C" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+ :"" 0 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 11) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 7.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.025) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.025) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITPOLYLINE" ("_E" (0.0 0.0 0.0) "_B" (5.0 0.0 0.0) "_U" "_N" (1.0 0.0 0.0) (9.0 0.0 0.0) "_F" "")
+ :"_.FITPOLYLINE" 1 ": _.FITPOLYLINE"
+ :"_E" 1 "Fit mode: fit lines"
+ :(0.0 0.0 0.0) 1 "Press TAB to place the current segment manually"
+ :"_B" 1 "Fit mode: best fit (line or arc)"
+ :(5.0 0.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/Finish]: "
+ :"_U" 1 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: _U"
+ :"_N" 1 "Unable to recognize entry. Please try again."
+ :(1.0 0.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/Finish]: "
+ :(9.0 0.0 0.0) 1 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+ :"_F" 0 "Choose next point or [fit Lines/fit Arcs/Best fit/start New polyline/Finish] <start New polyline>: "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 11) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 7.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.05) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.5999 0.0233) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 0.0531) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+END

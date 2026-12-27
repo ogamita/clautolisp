@@ -1,0 +1,185 @@
+product "BricsCAD" "27.0 BricsCAD"
+files (T T)
+== _.REVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" (0.0 -4.0 0.0) (0.0 -5.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 0.0) (4.0 3.0 4.0))
+  objects 1
+== _.REVOLVE (E "" "_2" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: _2
+ 1 Specify start point of axis [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <0,0,0>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" "_X" 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: _X
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((2.0 0.0 0.0) (4.0 3.0 3.0))
+  objects 1
+== _.REVOLVE (E "" "_Y" 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: _Y
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) "")
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 
+  3DSOLID ((-4.0 1.0 -4.0) (4.0 3.0 4.0))
+  objects 1
+== _.REVOLVE (E "" (2.0 2.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 90
+  objects 1
+== _.REVOLVE (E "" (2.0 1.0 0.0) (2.0 3.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((2.0 1.0 -2.0) (4.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 
+ 0 Specify angle of revolution or [Auto/Create/Both sides] <360>: 90
+  REVOLVEDSURFACE ((0.0 0.0 -2.0) (2.0 3.0 0.0))
+  objects 1
+== _.REVOLVE (E "" (0.0 1.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 90
+  objects 2
+== _.REVOLVE (E "" (0.0 7.0 0.0) 90.0)
+ 1 : _.REVOLVE
+ 1 Entities in set: 1
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 90
+  objects 2
+== _.DMREVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 Opposite Corner: 
+ 1 A point is needed. Please try again.
+  objects 1
+== _.DMREVOLVE (E "" (0.0 -4.0 0.0) (0.0 -5.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 Opposite Corner: 
+ 1 A point is needed. Please try again.
+  objects 1
+== _.DMREVOLVE (E "" "_2" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: _2
+ 1 Specify start point of axis [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <0,0,0>: 
+ 1 Specify end point of axis or <use axis parallel to view direction>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.DMREVOLVE (E "" "_X" 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: _X
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((2.0 0.0 0.0) (4.0 3.0 3.0))
+  objects 1
+== _.DMREVOLVE (E "" "_Y" 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: _Y
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 1
+== _.DMREVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) "")
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 Opposite Corner: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+  objects 1
+== _.DMREVOLVE (E "" (2.0 2.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((2.0 1.0 0.0) (4.0 3.0 2.0))
+  objects 1
+== _.DMREVOLVE (E "" (2.0 1.0 0.0) (2.0 3.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 A point is needed. Please try again.
+  objects 1
+== _.DMREVOLVE (E "" (0.0 -5.0 0.0) (0.0 -4.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 1 Opposite Corner: 
+ 1 A point is needed. Please try again.
+  objects 1
+== _.DMREVOLVE (E "" (0.0 1.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 2
+== _.DMREVOLVE (E "" (0.0 7.0 0.0) 90.0)
+ 1 Warning. DMREVOLVE command is deprecated. Use REVOLVE command instead.
+ 1 1 found.
+ 1 Select entities/subentities to revolve or set [MOde/selection options (?)]: 
+ 1 Select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis/selection options (?)] <2Points>: 
+ 0 Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90
+  3DSOLID ((0.0 1.0 -4.0) (4.0 3.0 0.0))
+  objects 2
+END

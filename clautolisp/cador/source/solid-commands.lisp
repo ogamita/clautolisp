@@ -338,6 +338,8 @@ Path, after Taper angle and its value."
                             (%extruded-faces face (or way (%v* height (rface-normal face))) taper))
                           (lambda (profile) (funcall '%extruded-surface host profile way height taper))))))))
 
+(defvar *axis-is-picked* nil "Whether a point for the axis of REVOLVE picks an object: DMREVOLVE.")
+
 (defun %cmd-revolve (host tokens)
   "REVOLVE: outlines and open curves, after MOde; then the axis: two points, Object, X, Y or Z; then the angle, after STart angle and
 Reverse, which BricsCAD does not have."
@@ -361,6 +363,15 @@ Reverse, which BricsCAD does not have."
                        (let ((from (%3d (%group data 10))) (to (%3d (%group data 11))))
                          (when (and point (< (%vlen (%v- (%3d point) to)) (%vlen (%v- (%3d point) from)))) (rotatef from to))
                          (setf base from end to axis (%v- to from))))))
+                  ((and *axis-is-picked* (not (option "2" "2points" "")))
+                   ;; along the object, or its side, whichever end is the nearer one
+                   (loop
+                     (multiple-value-bind (entity point rest) (%take-pick host tokens)
+                       (setf tokens (cond (entity rest) (tokens (rest tokens)) (t (stop))))
+                       (let ((way (and entity (%direction-of-pick host entity point))))
+                         (when (and way (or point (eq :line (entity-handle-kind entity))))
+                           (setf base (%3d (or point (%group (entity-handle-data entity) 10))) axis way)
+                           (return))))))
                   (t (setf base (point) end (point) axis (%v- end base))))
             (when (zerop (%vlen axis)) (stop))
             (flet ((report (what) (clautolisp.autolisp-runtime:report-vendor-divergence

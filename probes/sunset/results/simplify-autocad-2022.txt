@@ -1,0 +1,37 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== "_.CLIP" (E "_N" "_R" (1.0 1.0 0.0) (5.0 4.0 0.0))
+ :"_.CLIP" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap386/driver.lsp\")"
+ :E 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap386/driver.lsp\")"
+ :"_N" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+ :"_R" 1 "Choix des objets: _R"
+ :(1.0 1.0 0.0) 1 "Choix des objets: _R"
+ :(5.0 4.0 0.0) 1 "Supprimer les objets: 1 trouvé(s)"
+  no dict
+== "_.CLIP" (E "_OFF")
+ :"_.CLIP" 1 "Aucun objet trouvé."
+ :E 1 "Aucun objet trouvé."
+ :"_OFF" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+  no dict
+== "_.CLIP" (E "_ON")
+ :"_.CLIP" 1 "Aucun objet trouvé."
+ :E 1 "Aucun objet trouvé."
+ :"_ON" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+  no dict
+== "_.CLIP" (E "_D")
+ :"_.CLIP" 1 "Aucun objet trouvé."
+ :E 1 "Aucun objet trouvé."
+ :"_D" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+  no dict
+== "_.CLIP" (E E "_N" "_S" E)
+ :"_.CLIP" 1 "Redéfinit le bloc \"CLPB\""
+ :E 1 "_.CLIP Sélectionner l'objet à délimiter:   *Sélection incorrecte*"
+ :E 1 "_.CLIP Sélectionner l'objet à délimiter:   *Sélection incorrecte*"
+ :"_N" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+ :"_S" 1 "Choix des objets: _S"
+ :E 1 "1 ne peut pas être découpé."
+  no dict
+== "_.CLIP" (E "")
+ :"_.CLIP" 1 "Aucun objet trouvé."
+ :E 1 "Commande: _.CLIP Sélectionner l'objet à délimiter:   *Sélection incorrecte*"
+ :"" 0 "Sélectionner l'objet à délimiter:"
+END

@@ -1,0 +1,221 @@
+product "BricsCAD" "27.0 BricsCAD"
+files (T T)
+== _.-ATTACH ("DWG" "_A" (1.0 1.0 0.0) 2.0 3.0 30.0)
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Inserting Xref from: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: 
+ 1 X scale factor or [Corner/scale X Y Z] <1.000000>: 2
+ 1 Y scale factor: <Equal to X scale (2.000000)>: 3
+ 0 Y scale factor: <Equal to X scale (2.000000)>: 3
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 0.0508) (42 . 0.0762) (43 . 0.0508) (50 . 0.5236) (210 0.0 0.0 1.0))
+  block attx 36
+== _.-ATTACH ("DWG" "_O" (1.0 1.0 0.0) "" "" "")
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Inserting Xref from: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: 
+ 1 X scale factor or [Corner/scale X Y Z] <1.000000>: 
+ 1 Y scale factor: <Equal to X scale (1.000000)>: 
+ 0 Y scale factor: <Equal to X scale (1.000000)>: 
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 0.0254) (42 . 0.0254) (43 . 0.0254) (50 . 0.0) (210 0.0 0.0 1.0))
+  block attx 44
+== _.-ATTACH ("DWG" "" "_S" 2.0 (1.0 1.0 0.0) 45.0)
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Inserting Xref from: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: _S
+ 1 Scale factor for block: 2
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: 
+  ((0 . "INSERT") (2 . "attx") (10 1.0 1.0 0.0) (41 . 0.0508) (42 . 0.0508) (43 . 0.0508) (50 . 0.7854) (210 0.0 0.0 1.0))
+  block attx 36
+== _.-ATTACH ("DWG" "" "" "" "" "" "")
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Inserting Xref from: C:/msys64/home/USER/clal-geo-pevz28/attx.dwg
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+== _.-ATTACH ("PNG" (1.0 1.0 0.0) 2.0 30.0)
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/atta.png
+ 1 Insertion point [use Geocoding info] <Insertion point>: 
+ 1 Scale factor [Xy scales factors] <1.000000>: 2
+ 0 Scale factor [Xy scales factors] <1.000000>: 2
+  ((0 . "IMAGE") (10 1.0 1.0 0.0) (11 0.0006 0.0004 0.0) (12 -0.0004 0.0006 0.0))
+== _.-ATTACH ("PNG" "" "" "" "" "")
+ 1 : _.-ATTACH
+ 1 Specify path to file to attach: C:/msys64/home/USER/clal-geo-pevz28/atta.png
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+ 1 Unable to recognize entry. Please try again.
+== _.-ATTACH ("nothere.dwg" "")
+ 1 : _.-ATTACH
+ 1 File not found.
+ 0 File not found.
+== _.-ATTACH ("nothere.png" "")
+ 1 : _.-ATTACH
+ 1 File not found.
+ 0 File not found.
+== _.-ATTACH ("C:\\msys64\\home\\USER\\clal-geo-pevz28/driver.lsp" "")
+ 1 : _.-ATTACH
+ 1 The specified filetype is not supported by this command.
+ 0 The specified filetype is not supported by this command.
+== _.-ATTACH ("")
+ 1 : _.-ATTACH
+ 0 : _.-ATTACH
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing]: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 -5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (9.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (-5.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . -1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line back
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- line back
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (2.0 -5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- upright
+== _.INSERTALIGNED ("CLPB" (3.0 2.0 0.0) (0.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- upright
+== _.INSERTALIGNED ("CLPB" (3.0 2.0 0.0) (9.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 2.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- circle
+== _.INSERTALIGNED ("CLPB" (3.0 4.0 0.0) (0.0 0.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 4.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 5.6397) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- circle
+== _.INSERTALIGNED ("CLPB" (3.0 4.0 0.0) (9.0 9.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 3.0 4.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 5.6397) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- polyline
+== _.INSERTALIGNED ("CLPB" (4.0 2.0 0.0) (1.0 1.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 4.0 2.0 0.0) (41 . -1.0) (42 . 1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- polyline
+== _.INSERTALIGNED ("CLPB" (4.0 2.0 0.0) (9.0 -9.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 4.0 2.0 0.0) (41 . -1.0) (42 . -1.0) (43 . 1.0) (50 . 1.5708) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- on the line
+== _.INSERTALIGNED ("CLPB" (2.0 1.0 0.0) (4.0 2.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . -1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- near
+== _.INSERTALIGNED ("CLPB" (2.0 1.2 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.08 1.04 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+-- nothing
+== _.INSERTALIGNED ("CLPB" (2.0 20.0 0.0) (4.0 2.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+ 0 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 20.0 0.0) (41 . 1.0) (42 . -1.0) (43 . 1.0) (50 . 0.0) (210 0.0 0.0 1.0))
+  block CLPB 0
+== _.INSERTALIGNED ("CLPB" "_S" 2.0 (2.0 1.0 0.0) (2.0 5.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: _S
+ 1 Scale factor for block: 2
+ 0 Scale factor for block: 2
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+== _.INSERTALIGNED ("CLPB" "_M" (2.0 1.0 0.0) (2.0 5.0 0.0) (4.0 2.0 0.0) (2.0 -5.0 0.0) "" "")
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: CLPB
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: _M
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale]: 
+ 1 Enter block mirroring control point: 
+ 1 Insertion point for next block: 
+ 1 Insertion point for next block: 
+ 0 Insertion point for next block: 
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 1.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  ((0 . "INSERT") (2 . "CLPB") (10 4.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  ((0 . "INSERT") (2 . "CLPB") (10 2.0 -5.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.4636) (210 0.0 0.0 1.0))
+  block CLPB 0
+== _.INSERTALIGNED ("NOTHERE" "")
+ 1 : _.INSERTALIGNED
+ 0 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: NOTHERE
+== _.INSERTALIGNED ("" (2.0 20.0 0.0))
+ 1 : _.INSERTALIGNED
+ 1 Block to insert (~ to open file dialog) or [? to list blocks in drawing] <CLPB>: 
+ 1 Insertion point for block or [Scale/X scale/Y scale/Z scale/Multiple blocks]: 
+  block CLPB 0
+END

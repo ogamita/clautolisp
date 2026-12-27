@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.254 / alfe 2.6.254 /
-read-autolisp 2.6.254). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.255 / alfe 2.6.255 /
+read-autolisp 2.6.255). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1889,6 +1889,12 @@ PLINEWID are not negative, FACETRES goes from 0.01 to 10, LATITUDE from -90 to 9
 variables that differ (DIMLFAC, DONUTOD, PSOLHEIGHT, SKETCHINC, TEXTSIZE, LENSLENGTH) follow the product of the dialect, with the
 new warning sysvar-range. SNAPANG is brought into one turn; TEXTSIZE under the AutoCAD dialects keeps a negative number as a
 positive one; LENSLENGTH can be set there. The names of these variables as commands ask again after such a number.
+
+*2.6.255*: *CLIP, -ATTACH, and two commands of BricsCAD.* CLIP asks for one object and goes on as XCLIP, IMAGECLIP or VPCLIP; for a
+block insert XCLIP asks for its objects again on AutoCAD, as there. -ATTACH takes a file and goes on by its type: a drawing is
+attached or overlaid as an external reference, a picture as an image. From BricsCAD: INSERTALIGNED, which turns a block along the
+curve under its insertion point and mirrors it towards a second point, for one block or for several; and DMREVOLVE, which is REVOLVE
+with a picked line or side for the axis.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
