@@ -270,3 +270,9 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   the page setups, the ratio of the scale to fit and SKTOLERANCE of AutoCAD are done in 2.6.246 (=probes/sunset/probe-page-setups.lsp=).
   Not followed: BricsCAD V25 and V27 answer E_INVALIDARG when StandardScale or PlotType of a layout or of its page setups is put, though
   they store the value; the ratio that AutoCAD reckons for a page setup without a paper.
+- FITLINE, FITARC and XFACES of BricsCAD, and MODEL, are done in 2.6.247 (=probes/sunset/probe-fit-commands.lsp=, =-2= and =-3=: BricsCAD
+  V25 and V27; AutoCAD 2022 has only MODEL, and its EDGE is no command but the function C:EDGE). Not followed: the line with coordinates
+  of -922337203685478 that BricsCAD draws where nothing can be fitted (one point, a circle, an arc of an ellipse); a circle through points
+  far from any is a little off in BricsCAD, which stops looking for it earlier; Move of XFACES on V25, which puts a face with the
+  displacement 1,2,3 to 0,3,2. Not measured: which of the two faces an edge stands for (here the one that faces the viewer more).
+  FITPOLYLINE is not done: it fits piece after piece to the place of the cursor.

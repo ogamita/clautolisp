@@ -1,0 +1,317 @@
+product "BricsCAD" "27.0 BricsCAD"
+== "_.FITLINE" ("_D" "_N" E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_D" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/selection options (?)]: _D"
+ :"_N" 1 "Delete original entities after fitting [Yes/No] <No>: _N"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 6.0033 0.1399 0.0) (11 -0.0003 0.0166 0.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_D" "" E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_D" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _D"
+ :"" 1 "Delete original entities after fitting [Yes/No] <No>: "
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0084 0.0897 0.0) (40 . 4.9561) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2652) (51 . 2.5136))
+== "_.FITARC" ("_D" "_N" E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_D" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _D"
+ :"_N" 1 "Delete original entities after fitting [Yes/No] <Yes>: _N"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0084 0.0897 0.0) (40 . 4.9561) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2652) (51 . 2.5136))
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0084 0.0897 0.0) (40 . 4.9561) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2652) (51 . 2.5136))
+== "_.FITLINE" ("_D" "" E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_D" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/selection options (?)]: _D"
+ :"" 1 "Delete original entities after fitting [Yes/No] <No>: "
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 6.0033 0.1399 0.0) (11 -0.0003 0.0166 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_E" "_Y" "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_E" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/selection options (?)]: _E"
+ :"_Y" 1 "Use entire drawing as input [Yes/No] <No>: _Y"
+ :"" 0 "Use entire drawing as input [Yes/No] <No>: _Y"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.5798 3.5431 0.0) (11 0.0924 -0.2322 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_E" "_N" "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_E" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/selection options (?)]: _E"
+ :"_N" 1 "Use entire drawing as input [Yes/No] <Yes>: _N"
+ :"" 0 "Use entire drawing as input [Yes/No] <Yes>: _N"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 9.0 5.0 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"" 0 ": _.FITLINE"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.5798 3.5431 0.0) (11 0.0924 -0.2322 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 3"
+ :"" 0 "Entities in set: 3"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 8.4501 5.6667 0.0) (11 0.6398 -0.7756 0.0) (210 0.0 0.0 1.0))
+== "_.FITARC" (E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :"" 0 "Entities in set: 4"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 1.3807 1.7987 0.0) (40 . 5.4536) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 5.822) (51 . 3.4164))
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.6564 -1.0934 0.0) (40 . 6.16) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.2466) (51 . 2.4205))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "OTHER") (62 . 4) (100 . "AcDbLine") (10 6.0033 0.1399 0.0) (11 -0.0003 0.0166 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -922337203685478.0 -922337203685478.0 -922337203685478.0) (11 -922337203685478.0 -922337203685478.0 -922337203685478.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.3865 2.3392 0.0) (11 0.0986 -0.1686 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.0422 1.8002 0.0) (11 0.0218 -0.1033 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -922337203685478.0 -922337203685478.0 -922337203685478.0) (11 -922337203685478.0 -922337203685478.0 -922337203685478.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.0 1.0 0.0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 2"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 5.0 6.0 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 5.2502 2.003 0.0) (11 -0.1618 0.6447 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_F" "_Y" E E E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_F" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/selection options (?)]: _F"
+ :"_Y" 1 "Fit in 3D [Yes/No] <No>: _Y"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :"" 0 "Entities in set: 4"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0454 0.0776 -0.0409) (11 5.0253 0.071 5.4773) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_F" "" E E E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_F" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/selection options (?)]: _F"
+ :"" 1 "Fit in 3D [Yes/No] <Yes>: "
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :"" 0 "Entities in set: 4"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.075 0.0) (11 5.0 0.075 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_F" "_N" E E E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_F" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/selection options (?)]: _F"
+ :"_N" 1 "Fit in 3D [Yes/No] <No>: _N"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :E 1 "Entities in set: 4"
+ :"" 0 "Entities in set: 4"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.075 0.0) (11 5.0 0.075 0.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_F" "_Y" E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_F" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _F"
+ :"_Y" 1 "Fit in 3D [Yes/No] <No>: _Y"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 0.9273))
+== "_.FITARC" ("_F" "_N")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_F" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _F"
+ :"_N" 1 "Fit in 3D [Yes/No] <Yes>: _N"
+== "_.FITARC" (E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :"" 0 "Entities in set: 6"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2832) (51 . 5.0))
+== "_.FITARC" ("_G" 60.0 E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :60.0 1 "Specify maximum angle gap <60>: 60"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :"" 0 "Entities in set: 6"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2832) (51 . 5.0))
+== "_.FITARC" ("_G" 90.0 E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :90.0 1 "Specify maximum angle gap <60>: 90"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :E 1 "Entities in set: 6"
+ :"" 0 "Entities in set: 6"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_G" 60.0 E E E E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :60.0 1 "Specify maximum angle gap <90>: 60"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :E 1 "Entities in set: 9"
+ :"" 0 "Entities in set: 9"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_G" 200.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :200.0 1 "Specify maximum angle gap <60>: 200"
+== "_.FITARC" ("_G" 0.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :0.0 1 "Specify maximum angle gap <60>: 0"
+== "_.FITARC" ("_G" 400.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :400.0 1 "Specify maximum angle gap <60>: 400"
+== "_.FITARC" ("_G" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :"" 1 "Specify maximum angle gap <60>: "
+== "_.FITARC" ("_G" 60.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Select fitting entities or [use Entire drawing/Fit in 3d/Delete original entities after fitting/maximum anGle gap/selection options (?)]: _G"
+ :60.0 1 "Specify maximum angle gap <60>: 60"
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0))
+== "_.FITARC" (E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entities in set: 2"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5708))
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 0 ": _.FITARC"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITARC" (E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entities in set: 2"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 1.0514 4.348 0.0) (40 . 4.198) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 2.9841) (51 . 0.0113))
+== "_.XFACES" ((1.0 1.0 2.0) (2.0 1.0 2.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 2.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :(2.0 1.0 2.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 0 "Select faces to extract [Move/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bbb96e49-f54a-4782-8e6a-dc65a3d5f669}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f49f5f98-d212-4b5d-a7e2-5da23a3d969f}"))
+== "_.XFACES" ((1.0 0.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 0.0 0.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 0 "Select faces to extract [Move/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{da562cd8-72d2-4fd4-a648-27b3026b7ce3}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{df20ae4e-905a-4201-989e-412dd2a5fc39}"))
+== "_.XFACES" ("_M" (1.0 1.0 2.0) "" (0.0 0.0 0.0) (10.0 0.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :"_M" 1 "Select faces to extract [Move/selection options (?)]: _M"
+ :(1.0 1.0 2.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 1 "Select faces to extract [Move/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Enter base point [Displacement] <Displacement>: "
+ :(10.0 0.0 0.0) 0 "Enter base point [Displacement] <Displacement>: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b12d762f-ef8a-4b59-a290-fa548de36b1a}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d9529775-933d-45c3-99df-a713bd2c6f4b}"))
+== "_.XFACES" ((1.0 1.0 2.0) "_M" (0.0 0.0 0.0) (10.0 0.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 2.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"_M" 1 "Select faces to extract [Move/selection options (?)]: _M"
+ :(0.0 0.0 0.0) 1 "Enter base point [Displacement] <Displacement>: "
+ :(10.0 0.0 0.0) 0 "Enter base point [Displacement] <Displacement>: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d73b17d9-c38e-4902-b38e-71f8cb62ac68}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{73828b65-b265-448d-bd07-3ab118010f1a}"))
+== "_.XFACES" ((1.0 1.0 2.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 2.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 0 "Select faces to extract [Move/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e939365a-8725-4531-8c2a-7620c9a6b7b6}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "OTHER") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f410ee31-cce3-44be-af81-b5929d763176}"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  REGION layer OTHER AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+== "_.XFACES" ((1.0 1.0 5.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 5.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 0 "Select faces to extract [Move/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dcf5abfd-6549-4b5d-a142-5194bf9d8ae0}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4568b3e6-0bc3-452f-b416-aed7bf704bcf}"))
+== "_.XFACES" ((0.0 0.0 5.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(0.0 0.0 5.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 0 "Select faces to extract [Move/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{97376b37-2b96-453c-a26c-844e2d2976cf}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{14596c68-d055-4ddd-852e-26459e413922}"))
+  3DSOLID layer 0 VOLUME 141.3674 CENTROID (0.0 0.0 2.5) box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+  REGION layer 0 AREA 28.2743 CENTROID (0.0 0.0) box (-3.0 -3.0 5.0)(3.0 3.0 5.0)
+== "_.XFACES" ((0.0 -3.0 2.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(0.0 -3.0 2.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 0 "Select faces to extract [Move/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8a0243aa-eec1-4d4b-85a1-366eca562ee5}") (100 . "AcDb3dSolid"))
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f30d6225-1e83-47a8-9079-5cbf7036d9ba}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  3DSOLID layer 0 VOLUME 141.3674 CENTROID (0.0 0.0 2.5) box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+  SURFACE layer 0 box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+== "_.XFACES" ((1.0 0.0 1.0) (4.0 1.0 1.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 0.0 1.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :(4.0 1.0 1.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 0 "Select faces to extract [Move/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3296932c-2eac-4b2b-bae2-bed02cc254e4}") (100 . "AcDb3dSolid"))
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{841cdafd-9230-434c-a505-26ebc680b4ae}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.XFACES" ((15.0 15.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(15.0 15.0 0.0) 1 "Select faces to extract [Move/selection options (?)]: "
+ :"" 1 "Invalid window specified."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ff71e4c5-78c3-42a8-89db-8be945a5712f}") (100 . "AcDb3dSolid"))
+END
