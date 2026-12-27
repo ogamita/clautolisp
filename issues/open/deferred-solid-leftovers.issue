@@ -38,7 +38,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 - BricsCAD V25 and V27 move a point given by =COMMAND= to =POLYSOLID=, =3DPOLY= and the like to a near end, middle or centre even while
   OSMODE is 0: in probes zoom to each case and keep the cases apart. The results of =solids-along-paths= and =-2= on them hold some
   such points; =-3= does not, but for "EXTRUDE a leaning one" on V25.
-- =SOLIDEDIT=, =LOFT=, =PRESSPULL=.
+- =LOFT=, =PRESSPULL=, =IMPRINT=.
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.
@@ -74,3 +74,14 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
     of surfaces, and =SurfaceType= in the language of the program ("Plan(e)" in a French AutoCAD);
   - a =SURFACE= in a DWG file, which is a =BODY= of the same faces there: LibreDWG 0.15 has no such type;
   - under the BricsCAD dialects the pieces of an exploded plane surface keep its layer; V27 put them on the layer 0.
+- FILLET and CHAMFER of solids, FILLETEDGE, CHAMFEREDGE, OFFSETEDGE and SOLIDEDIT are done in 2.6.241
+  (=cador/source/solid-edges.lisp=, =command-solid-edges.lisp=; =probes/sunset/probe-solid-edges.lsp=).
+  - *To be measured again*: on AutoCAD 2022 (2026-12-27) the picks of edges and flat faces of the probe found nothing, but
+    for the side of a cylinder; an offset of that side, shells inwards and outwards, Check and seParate were measured, and are
+    the same here. BricsCAD was not measured: the tunnel went down. The order of the prompts is that of the documentation. Open:
+    how an edge is picked in a script; the corner of three edges cut off (here the three cuts meet); which part keeps the name in
+    seParate (on AutoCAD the box drawn first, here the first lump); the messages.
+  - Not done: corners where edges that stand out meet edges that go in, or rounded edges of several radii; edges of ellipses,
+    and between a flat side and a round one that leans; Path of Extrude; Delete of faces that are not a whole hole or knob (such as
+    a rounded edge); Imprint; colours and materials of faces and edges; the option Expression; whether BricsCAD V27 has
+    FILLETEDGE, CHAMFEREDGE and OFFSETEDGE (V25 has not).

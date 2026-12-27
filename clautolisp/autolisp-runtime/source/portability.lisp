@@ -1702,7 +1702,8 @@ AutoCAD, of the first one on BricsCAD. Away from the solids the height is 15 % o
 command of AutoCAD only. So are BREAKATPOINT, HATCHSETORIGIN and HATCHSETBOUNDARY, and DIMROTATED asks for its angle first there; on
 BricsCAD it is DIMLINEAR. -GRADIENT is a command of BricsCAD. XEDGES takes meshes on AutoCAD, and makes a point of the top of a cone on
 BricsCAD. PLANESURF and THICKEN are commands of AutoCAD only. CONVTOSURFACE makes a surface that stands of a TRACE or a SOLID with a
-thickness on AutoCAD, a flat one on BricsCAD, and only on AutoCAD one of a 3DFACE whose corners are not in one plane."
+thickness on AutoCAD, a flat one on BricsCAD, and only on AutoCAD one of a 3DFACE whose corners are not in one plane. FILLETEDGE, CHAMFEREDGE and OFFSETEDGE
+are commands of AutoCAD only."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
@@ -1720,7 +1721,8 @@ thickness on AutoCAD, a flat one on BricsCAD, and only on AutoCAD one of a 3DFAC
    ("probe" . "probes/sunset/probe-section-commands.lsp") ("probe" . "probes/sunset/probe-section-commands-2.lsp")
    ("probe" . "probes/sunset/probe-more-commands-28.lsp") ("probe" . "probes/sunset/probe-more-commands-29.lsp")
    ("probe" . "probes/sunset/probe-surfaces-and-solids.lsp") ("probe" . "probes/sunset/probe-surfaces-and-solids-2.lsp")
-   ("probe" . "probes/sunset/probe-surfaces-and-solids-3.lsp") ("probe" . "probes/sunset/probe-surfaces-and-solids-4.lsp")))
+   ("probe" . "probes/sunset/probe-surfaces-and-solids-3.lsp") ("probe" . "probes/sunset/probe-surfaces-and-solids-4.lsp")
+   ("probe" . "probes/sunset/probe-solid-edges.lsp")))
 
 (register-dialect-warning
  :tag "layer-state"

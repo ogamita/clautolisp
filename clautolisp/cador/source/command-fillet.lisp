@@ -504,6 +504,11 @@ In a COMMAND, AutoCAD refuses Multiple and mEthod, and ends after the sizes."
                               :radius (and round (%num (%sysvar-value host "FILLETRAD" 0.0d0))))
                (setf tokens rest)
                (unless multiple (end tokens))))
+            ((multiple-value-bind (solid-p rest) (funcall (if round '%fillet-solid '%chamfer-solid) host tokens)
+               (when solid-p
+                 (setf tokens rest)
+                 (unless multiple (end tokens))
+                 t)))
             (t
              (multiple-value-bind (e1 p1 rest) (%take-pick host tokens)
                (multiple-value-bind (e2 p2 rest) (and e1 (%take-pick host rest))
