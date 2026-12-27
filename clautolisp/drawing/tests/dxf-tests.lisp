@@ -557,6 +557,24 @@ space."
                              collect (mapcar (lambda (code) (cdr (assoc code class))) '(1 2 3 91 281)))
                        #'string< :key #'first))))))
 
+;;; probes/sunset/probe-sections-8.lsp and a DXF file of AutoCAD 2022
+(test sections-in-a-dxf-file
+  (let ((d (make-drawing :version :ac1032)))
+    (add-entity d '((0 . "SECTIONOBJECT") (62 . 3) (100 . "AcDbSection") (90 . 1) (91 . 4) (1 . "A") (10 0d0 0d0 1d0) (40 . 5d0) (41 . 5d0)
+                    (70 . 70) (62 . 9) (92 . 2) (11 0d0 0d0 0d0) (11 9d0 0d0 0d0) (93 . 0)))
+    (add-entity d '((0 . "LINE") (10 0d0 0d0 0d0) (11 1d0 0d0 0d0)))
+    (let ((section (first (%objects-of-type "SECTIONOBJECT" (%file-objects d)))))
+      ;; the colour of the section is with the common groups, that of its indicator in its class
+      (is (equal '("8" "62" "100" "90") (let ((codes (mapcar #'princ-to-string (mapcar #'car section)))) (subseq (member "8" codes :test #'equal) 0 4))))
+      (is (equal '("70" "62" "92") (let ((codes (mapcar #'princ-to-string (mapcar #'car section)))) (subseq (member "70" codes :test #'equal) 0 3)))))
+    (is (equal '("AcDbSection") (loop for class in (%objects-of-type "CLASS" (%file-objects d))
+                                      when (equal "SECTIONOBJECT" (cdr (assoc 1 class))) collect (cdr (assoc 2 class)))))
+    ;; what the DWG converter does not know stays out, with its class
+    (let* ((clautolisp.drawing:*dxf-types-left-out* '("SECTIONOBJECT")) (objects (%file-objects d)))
+      (is (null (%objects-of-type "SECTIONOBJECT" objects)))
+      (is (= 1 (length (%objects-of-type "LINE" objects))))
+      (is (notany (lambda (class) (equal "SECTIONOBJECT" (cdr (assoc 1 class)))) (%objects-of-type "CLASS" objects))))))
+
 ;;; --- version output (drawing-codec-version-output.issue) ----------
 ;;; The writers honour the requested version: it becomes the file's
 ;;; $ACADVER, which a round-trip reads back into drawing-version.

@@ -77,9 +77,7 @@
           ((string-equal name "MenuBar") (%empty-collection host "AutoCAD.MenuBar"))
           ((string-equal name "MenuGroups") (%menu-groups host))
           ((string-equal name "NumTransactions") (length (%transactions host)))
-          ;; a drawing without sections has none
-          ((%bricscad-p) nil)
-          (t (%automation-error "Automation Error. The drawing has no section manager")))))
+          (t (funcall '%section-manager host)))))
 
 (defun %extra-property-read-only-p (object name)
   (null (third (%window-property object name))))

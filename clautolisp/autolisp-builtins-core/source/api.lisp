@@ -10461,7 +10461,7 @@ AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
     ("GetLoopAt" . 1) ("GetFont" . 5) ("GetGridSpacing" . 2) ("GetSnapSpacing" . 2)
     ("GetAllProfileNames" . 1) ("IsRemoteFile" . 1)
     ("GetDataType" . 2) ("GetDataType2" . 2) ("GetFormat2" . 1) ("GetCustomData" . 1) ("GetSubSelection" . 4)
-    ("SelectSubRegion" . 4) ("GetCellStyles" . 1))
+    ("SelectSubRegion" . 4) ("GetCellStyles" . 1) ("GenerateSectionGeometry" . 5))
   "Method -> how many of its last arguments are outputs, or of its first ones when the
 number is negative: quoted symbols it sets. The host is called without them and returns the
 list of their values; the method returns nil.")
@@ -10472,6 +10472,8 @@ list of their values; the method returns nil.")
                    ;; Select of a table, not that of a selection set, has a row and a column
                    (and (string-equal method "Select") (= 8 (length args)) 2)
                    0)))
+    ;; HitTest(Point, Hit, Segment, Place, SubItem) of a section; that of a table has four arguments
+    (when (and (string-equal method "HitTest") (= 5 (length args))) (setf count 4))
     (cond
       ;; CopyObjects(Objects, Owner [, IDPairs]): its value is not lost
       ((and (string-equal method "CopyObjects") (= 3 (length args))

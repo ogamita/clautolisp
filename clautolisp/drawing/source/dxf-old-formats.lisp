@@ -421,23 +421,28 @@ of these groups."
 
 (defvar *dxf-left-out* nil "The objects that the file being written does not have: a hash table by handle, or NIL.")
 
+;;; The converter that makes a DWG file of a DXF one does not know every type.
+
+(defvar *dxf-types-left-out* '() "The types whose objects the file being written shall not have.")
+
 (defun left-out-p (handle) (and *dxf-left-out* (stringp handle) (gethash handle *dxf-left-out*)))
 
 (defun left-out-objects (drawing format)
   "The objects of DRAWING that a file of FORMAT does not have, a hash table by handle; NIL when there is none."
-  (when (and (string<= "AC1015" format) (string< format "AC1021"))
+  (let ((oldp (and (string<= "AC1015" format) (string< format "AC1021"))) (types *dxf-types-left-out*))
+    (when oldp (setf types (append '("TABLECONTENT" "TABLEGEOMETRY" "CELLSTYLEMAP") types)))
     (let ((table (make-hash-table :test #'equalp)))
       (flet ((note (test)
                (map-entities (lambda (entity)
                                (let ((data (entity-handle-data entity)))
                                  (when (funcall test (cdr (assoc 0 data)) data) (setf (gethash (entity-handle-id entity) table) t))))
                              drawing)))
-        (note (lambda (type data)
-                (declare (ignore data)) (member type '("TABLECONTENT" "TABLEGEOMETRY" "CELLSTYLEMAP") :test #'equalp)))
+        (when types
+          (note (lambda (type data) (declare (ignore data)) (member type types :test #'equalp))))
         (unless (zerop (hash-table-count table))
-          (let ((*dxf-left-out* table))
+          (when oldp (let ((*dxf-left-out* table))
             (note (lambda (type data)
-                    (and (equalp type "XRECORD") (some (lambda (pair) (and (consp pair) (eql 360 (car pair)) (left-out-p (cdr pair)))) data)))))
+                    (and (equalp type "XRECORD") (some (lambda (pair) (and (consp pair) (eql 360 (car pair)) (left-out-p (cdr pair)))) data))))))
           table)))))
 
 (defun %without-left-out (data)
@@ -483,7 +488,7 @@ another object has the null pointer."
     (when (member type '("DATATABLE" "ACDBDATATABLE") :test #'equal)
       (setf data (data-table-for-format data format)))
     (if (or (not (stringp type)) (string<= "AC1032" format) (string< format "AC1015"))
-        data
+        (%without-left-out data)
         (flet ((before (version) (string< format version)))
           (let ((data (%without-left-out (%without-newer-groups data type format))))
             (when (before "AC1024") (setf data (%picture-size data 160 92)))

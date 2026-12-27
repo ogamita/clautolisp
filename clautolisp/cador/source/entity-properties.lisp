@@ -36,7 +36,7 @@ ENTITY, DATA (the groups of the entity), NAME, and in PUT VALUE, are bound."
 (defparameter *not-graphical-kinds*
   '(:dictionary :xrecord :group :dictionaryvar :layout :material :mlinestyle :mleaderstyle
     :tablestyle :visualstyle :scale :sun :acdbplaceholder :acdbdictionarywdflt :plotsettings
-    :sortentstable :field :fieldlist :imagedef :imagedef_reactor)
+    :sortentstable :field :fieldlist :imagedef :imagedef_reactor :section_settings :section_manager)
   "The kinds of the objects that are not in a block.")
 
 (defun %graphical-object-p (entity) (not (member (entity-handle-kind entity) *not-graphical-kinds*)))

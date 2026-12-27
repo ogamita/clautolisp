@@ -1,0 +1,57 @@
+Jog (progn (setq s1 (dv-s 8.0 0.0)) (vla-createjog s1 (dv-p 2.0 0.0)) (vla-get-vertices s1)) -> (0.0 0.0 0.0 2.0 0.0 0.0 2.0 2.0 0.0 8.0 2.0 0.0)
+Jog (progn (setq s2 (dv-s 100.0 50.0)) (vla-createjog s2 (dv-p 50.0 50.0)) (vla-get-vertices s2)) -> (0.0 50.0 0.0 50.0 50.0 0.0 50.0 75.0 0.0 100.0 75.0 0.0)
+Jog (progn (setq s3 (dv-s 40.0 90.0)) (vla-put-topheight s3 50.0) (vla-createjog s3 (dv-p 10.0 90.0)) (vla-get-vertices s3)) -> (0.0 90.0 0.0 10.0 90.0 0.0 10.0 100.0 0.0 40.0 100.0 0.0)
+Jog (progn (vla-createjog s3 (dv-p 20.0 100.0)) (vla-get-vertices s3)) -> (0.0 90.0 0.0 10.0 90.0 0.0 10.0 100.0 0.0 20.0 100.0 0.0 20.0 110.0 0.0 40.0 110.0 0.0)
+Names (mapcar 'vla-get-name (list s1 s2 s3)) -> ("" " (2)" " (3)")
+Names (progn (vla-delete s2) (vla-get-name (setq s4 (dv-s 10.0 150.0)))) -> " (2)"
+Names (vla-put-name s4 (vla-get-name s1)) -> nil
+Names (vla-get-name s4) -> " (2)"
+Names (vla-put-name s4 "") -> nil
+Names (progn (vla-put-name s4 "Four") (vla-get-name s4)) -> "Four"
+Vertices (vla-put-vertices s4 (dv-pts '(0.0 150.0 0.0 20.0 150.0 0.0))) -> nil
+Vertices   | "(NEW ((11 20.0 150.0 0.0)) GONE ((11 10.0 150.0 0.0)))"
+Vertices (vla-put-vertices s4 (dv-pts '(0.0 150.0 0.0 20.0 150.0 0.0 30.0 160.0 0.0))) -> nil
+Vertices   | "(NEW ((92 . 3) (11 30.0 160.0 0.0)) GONE ((92 . 2)))"
+Vertices (vla-put-coordinate s4 1 (dv-p 25.0 155.0)) -> nil
+Vertices   | "(NEW ((11 25.0 155.0 0.0) (11 35.0 165.0 0.0)) GONE ((11 20.0 150.0 0.0) (11 30.0 160.0 0.0)))"
+Vertices (vla-put-state s4 2) -> nil
+Vertices   | "(NEW ((90 . 2) (93 . 2) (12 29.2307692307692 193.846153846154 0.0) (12 -7.30769230769231 186.538461538462 0.0)) GONE ((90 . 1) (93 . 0)))"
+Vertices (vla-put-vertices s4 (dv-pts '(0.0 150.0 0.0 20.0 150.0 0.0 20.0 190.0 0.0 0.0 190.0 0.0))) -> nil
+Vertices   | "(NEW ((92 . 2) (11 20.0 150.0 0.0) (12 20.0 190.0 0.0) (12 0.0 190.0 0.0)) GONE ((92 . 3) (11 25.0 155.0 0.0) (11 35.0 165.0 0.0) (12 29.2307692307692 193.846153846154 0.0) (12 -7.30769230769231 186.538461538462 0.0)))"
+Vertices (list (vla-get-numvertices s4) (vla-get-state s4)) -> (4 2)
+Slice (list (vla-get-state2 s4) (vla-get-slicedepth s4) (vla-get-sectionplaneoffset s4)) -> error: no function definition <VLA-GET-STATE2> ; expected FUNCTION at [eval]
+Slice (vla-put-slicedepth s4 3.0) -> error: no function definition <VLA-PUT-SLICEDEPTH> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (vla-put-sectionplaneoffset s4 2.0) -> error: no function definition <VLA-PUT-SECTIONPLANEOFFSET> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (vla-put-state2 s4 8) -> error: no function definition <VLA-PUT-STATE2> ; expected FUNCTION at [eval]
+Slice   | "(NEW NIL GONE NIL)"
+Slice (list (vla-get-state s4) (vla-get-state2 s4) (vla-get-slicedepth s4) (vla-get-sectionplaneoffset s4)) -> error: no function definition <VLA-GET-STATE2> ; expected FUNCTION at [eval]
+Colour (vla-put-indicatorfillcolor s4 dv-col) -> nil
+Colour   | "(NEW NIL GONE NIL)"
+Colour (dv-text (vla-get-indicatorfillcolor s4)) -> "colour 1 method 195 entity -1023410175"
+Colour (dv-text (vla-get-indicatorfillcolor s1)) -> "colour 9 method 195 entity -1023410167"
+Item (vla-get-name (vla-item sm 0)) -> error: Automation Error 8020001c; [IAcadSectionManager] Error accessing [ITEM] method. ErrIndex=0;
+Index incorrect
+Item (vla-get-name (vla-item sm 1)) -> error: Automation Error 8020001c; [IAcadSectionManager] Error accessing [ITEM] method. ErrIndex=0;
+Index incorrect
+Item (vla-get-name (vla-item sm 2)) -> error: Automation Error 8020001c; [IAcadSectionManager] Error accessing [ITEM] method. ErrIndex=0;
+Index incorrect
+Item (vla-get-name (vla-item sm 3)) -> error: Automation Error E_FAIL; [IAcadSectionManager] function [ITEM] unspecified error
+
+Item (vla-get-name (vla-item sm 4)) -> error: Automation Error 8020001c; [IAcadSectionManager] Error accessing [ITEM] method. ErrIndex=0;
+Index incorrect
+Item (vla-get-name (vla-item sm "Four")) -> "Four"
+Item (vla-get-name (vla-item sm "four")) -> error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-get-name]
+Item (vla-get-name (vla-item sm "none")) -> error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-get-name]
+Item (progn (setq dv-r nil) (vlax-for dv-o sm (setq dv-r (cons (vla-get-name dv-o) dv-r))) (reverse dv-r)) -> ("" " (3)" "Four")
+Item (progn (vla-put-livesectionenabled s1 :vlax-true) (vla-put-livesectionenabled s4 :vlax-true) (list (vla-get-livesectionenabled s1) (vla-get-livesectionenabled s4))) -> (:VLAX-FALSE :VLAX-TRUE)
+Unique (mapcar '(lambda (dq-n) (vl-catch-all-apply 'vla-getuniquesectionname (list sm dq-n))) '("Four" "Five" "")) -> ("Four (2)" "Five" " (2)")
+Box (progn (vla-getboundingbox s4 'dv-a 'dv-b) (list (dv-text dv-a) (dv-text dv-b))) -> ("(0.0 150.0 0.0)" "(20.0 150.0 0.0)")
+Box (progn (vla-put-state s4 4) (vla-getboundingbox s4 'dv-a 'dv-b) (list (dv-text dv-a) (dv-text dv-b))) -> ("(0.0 150.0 0.0)" "(20.0 150.0 0.0)")
+Move (progn (vla-move s4 (dv-p 0.0 0.0) (dv-p 1.0 1.0)) (vla-get-vertices s4)) -> (1.0 151.0 0.0 21.0 151.0 0.0 21.0 191.0 0.0 1.0 191.0 0.0)
+Move (progn (vla-rotate s4 (dv-p 0.0 0.0) (/ pi 2.0)) (list (vla-get-vertices s4) (vla-get-viewingdirection s4) (vla-get-verticaldirection s4))) -> (#<variant 8197 ...> #<variant 8197 ...> #<variant 8197 ...>)
+Move (progn (vla-scaleentity s4 (dv-p 0.0 0.0) 2.0) (list (vla-get-vertices s4) (vla-get-topheight s4))) -> (#<variant 8197 ...> 5.0)
+Move (progn (setq dv-cp (vla-mirror s4 (dv-p 0.0 0.0) (dv-p 1.0 0.0))) (list (vla-get-name dv-cp) (vla-get-vertices dv-cp) (vla-get-viewingdirection dv-cp))) -> ("Four (2)" #<variant 8197 ...> #<variant 8197 ...>)
+Move (vla-get-count sm) -> 4
+end

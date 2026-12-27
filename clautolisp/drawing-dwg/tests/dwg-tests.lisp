@@ -685,3 +685,20 @@ R14, 1015 for R2000 ...), or 0."
                (is (equal "one\\Ptwo" (cdr (assoc 1 rest))))
                (is (equal '(12d0 5.5d0 6.7d0) (loop for code in '(41 42 43) collect (cdr (assoc code rest))))))))
       (ignore-errors (delete-file out)))))
+
+(test section-planes-stay-out-of-a-dwg-file-and-that-is-said
+  (let ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+        (out (format nil "~Aclal-dwg-section-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+        (said nil) (types '()))
+    (clautolisp.drawing:add-entity d '((0 . "SECTIONOBJECT") (8 . "0") (100 . "AcDbSection") (90 . 1) (91 . 4) (1 . "A") (10 0d0 0d0 1d0)
+                                       (40 . 5d0) (41 . 5d0) (70 . 70) (62 . 9) (92 . 2) (11 0d0 0d0 0d0) (11 9d0 0d0 0d0) (93 . 0)))
+    (clautolisp.drawing:add-entity d '((0 . "LINE") (8 . "0") (10 0d0 0d0 0d0) (11 1d0 0d0 0d0)))
+    (unwind-protect
+         (progn
+           (setf said (with-output-to-string (*error-output*) (clautolisp.drawing:write-drawing d out :format :dwg :version :ac1032)))
+           (clautolisp.drawing:map-entities (lambda (entity) (push (clautolisp.drawing:entity-handle-kind entity) types))
+                                            (clautolisp.drawing:read-drawing out))
+           (is (search "without 1 section plane:" said))
+           (is (member :line types))
+           (is (not (member :sectionobject types))))
+      (ignore-errors (delete-file out)))))

@@ -254,7 +254,9 @@ are missing are added. The XDATA cell (-3 ...) stays last."
              (common (loop for pair in rest
                            for position from 0
                            for code = (%dxf-code pair)
-                           when (or (member code *dxf-common-codes*)
+                           when (or (and (member code *dxf-common-codes*)
+                                         ;; after its marker a section has the colour of its indicator
+                                         (not (and (eql code 62) (<= start position) (equalp type "SECTIONOBJECT"))))
                                     (and (< position start) (member code *dxf-shared-codes*)))
                              collect pair))
              (own (remove-if (lambda (pair)

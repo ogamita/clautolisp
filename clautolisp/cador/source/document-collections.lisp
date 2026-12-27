@@ -1057,6 +1057,7 @@ SummaryInfo of this file, or NIL."
             (t (case type
                  (:group (values (entities (%group-handles host (%object-handle-of-kind object))) t))
                  (:hyperlinks (values (mapcar #'com-object->vla (%hyperlink-objects host object)) t))
+                 (:sections (values (funcall '%section-vlas host) t))
                  (:registered-applications (values (records :appid) t))
                  (:ucss (values (records :ucs) t))
                  (:viewports (values (records :vport) t))

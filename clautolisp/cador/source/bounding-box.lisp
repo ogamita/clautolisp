@@ -321,6 +321,7 @@ miter 13."
       (:leader (%all-group-points entity '(10)))
       (:tolerance (funcall '%tolerance-points host data))
       (:region (funcall '%region-box-points entity))
+      (:sectionobject (funcall '%section-box-points entity))
       ((:3dsolid :body :surface) (funcall '%solid-box-points entity))
       (:multileader (funcall '%multileader-points host data))
       (:acad_table (funcall '%table-points host data))

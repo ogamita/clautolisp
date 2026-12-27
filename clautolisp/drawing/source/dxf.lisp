@@ -416,6 +416,9 @@ records, whose (0 . TYPE) names the record type."
     ("PDFUNDERLAY" "AcDbPdfReference" nil 1153 t)
     ("RASTERVARIABLES" "AcDbRasterVariables" "ISM" 0)
     ("SCALE" "AcDbScale" nil 1153)
+    ("SECTIONOBJECT" "AcDbSection" nil 1025 t)
+    ("SECTION_MANAGER" "AcDbSectionManager" nil 1024)
+    ("SECTION_SETTINGS" "AcDbSectionSettings" nil 1024)
     ("SORTENTSTABLE" "AcDbSortentsTable" nil 0)
     ("SPATIAL_FILTER" "AcDbSpatialFilter" nil 0)
     ("SUN" "AcDbSun" "SCENEOE" 1153)
@@ -440,7 +443,7 @@ records, whose (0 . TYPE) names the record type."
   (let ((counts '()))
     (map-entities (lambda (entity)
                     (let ((class (%dxf-class (entity-handle-data entity))))
-                      (when class
+                      (when (and class (not (left-out-p (entity-handle-id entity))))
                         (let ((count (assoc (first class) counts :key #'first :test #'string=)))
                           (if count
                               (incf (cdr count))
@@ -1390,7 +1393,7 @@ space, which say so with 67. Those of a block are in BLOCKS."
      (map-entities (lambda (entity)
                      ;; the objects go to OBJECTS
                      (when (and (%space-block-p (entity-handle-block entity))
-                                (graphical-entity-p entity))
+                                (graphical-entity-p entity) (not (left-out-p (entity-handle-id entity))))
                        (dxf-write-object
                         (dxf-entity-data-with-owner drawing entity))))
                    drawing))))
@@ -1434,7 +1437,7 @@ those of a space, then its ENDBLK."
            (dxf-write-object block)
            (unless (%space-block-p name)
              (dolist (entity (block-entities drawing name))
-               (when (graphical-entity-p entity)
+               (when (and (graphical-entity-p entity) (not (left-out-p (entity-handle-id entity))))
                  ;; Same owner rule inside a block: the entity belongs to that
                  ;; block's record, and without group 330 libredwg drops it.
                  (dxf-write-object (dxf-entity-data-with-owner drawing entity)))))

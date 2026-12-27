@@ -14,20 +14,20 @@ and =entity-members-2=).
 clautolisp 2.6.225 got those of the application, the documents, the utility, the blocks and the layers (probes =application-members=
 and =application-members-2=), clautolisp 2.6.226 those of tables and table styles (probes =table-members= and =table-members-2=), and
 clautolisp 2.6.227 what still lacked of tables, table styles, groups and viewports (probes =last-members= to =last-members-3= and
-=viewport-members= to =viewport-members-3=).
+=viewport-members= to =viewport-members-3=). clautolisp 2.6.228 got the =Section= object, its settings and the manager of the
+sections (probes =sections= to =sections-8=).
 
 * What lacks
 
 - =Application=: =VBE=, =Eval=, =LoadDVB=, =RunMacro=, =UnloadDVB=, =ZoomPickWindow=; BricsCAD's =StatusBar=. =MenuGroups= has the main group
   only, without menus, and =MenuBar= is empty: clautolisp reads no menu file.
-- =Document=: =New=, =Open=; an object for =SectionManager=; BricsCAD's =FileDependencies=. =Export= of WMF, BMP and EPS files.
+- =Document=: =New=, =Open=; BricsCAD's =FileDependencies=. =Export= of WMF, BMP and EPS files.
 - =PreferencesProfiles=: =CopyProfile=, =ExportProfile=, =ImportProfile=, =RenameProfile=, =ResetProfile=. The preferences that no
   system variable holds are kept for the session only, and so are the paths of projects.
 - =Utility=: =GetSubEntity=, =GetRemoteFile=, =PutRemoteFile=, =LaunchBrowserDialog=.
-- Blocks: =AddSection=, =AddCustomObject=.
+- Blocks: =AddCustomObject=.
 - =TableStyle=: =SetTemplateId=. BricsCAD's =PreferencesOutput.PDF=, =StatusID= as a property, =ObjectId32ToObjectIdString=.
 - =AcCmColor.SetColorBookColor=: the colour books are files of the products.
-- The =Section= object.
 
 * Smaller differences
 
@@ -75,6 +75,17 @@ clautolisp 2.6.227 what still lacked of tables, table styles, groups and viewpor
 - The viewports of layouts of BricsCAD have the extended data =ACAD= =MVIEW= and a =SUN= (group 361), not here.
 - =Table.GetContentColor2= and =Table.GetGridColor2= end BricsCAD V25 and V27; here a dialect warning tells it. The methods of a =TableStyle=
   that return a colour were not asked there.
+- =GenerateSectionGeometry= cuts solids; the products also take a region, which gives lines, and here it is an error, as is a section
+  whose line turns by another angle than a right one. AutoCAD also draws a few lines before the section for a boundary, a volume, a jog
+  or a solid that stands askew, by a rule that the probes do not show. =BackgroundLinesHiddenLine= is kept and
+  changes nothing: the edges that the solid itself hides are drawn. The signs of the normals of circles and of BricsCAD's hatch differ in some cases, the edges of tori
+  and elliptic cones behind the section are not drawn.
+- With the state 0 AutoCAD gives a section corners that are no numbers, not here; the settings of the kind 8, which hang AutoCAD when
+  one of their members is read, are an error here, with a dialect warning.
+- LibreDWG 0.15 cannot write a section plane (its reader of DXF loses the name and the settings, and puts the back points over the
+  line; there is no writer of the settings): a DWG file is written without it, with a message on the error output, and a DXF file has it.
+- That a section is a slice (=State2= 2) is kept for the session: the command =SECTIONPLANE= of AutoCAD, which clautolisp does not
+  have, writes it as extended data (=IsSlice=), =State2= does not.
 
 * How to compare again
 
