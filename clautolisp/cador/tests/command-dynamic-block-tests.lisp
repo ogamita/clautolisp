@@ -419,3 +419,48 @@
       (is (null (clautolisp.cador::cador-dynamic-parameter-grips mock entity)))
       (is (null (clautolisp.cador::%drag-dynamic-grip
                  mock entity '(0.0d0 0.0d0) '(5.0d0 5.0d0)))))))
+
+(test a-linear-parameter-grip-re-instantiates-the-reference-on-drag
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (parameter grips, linear parameters):
+  ;; a linear parameter's grip sits at grip-base + direction*value (the moving end of the
+  ;; distance); dragging it projects the destination onto the direction to get the new
+  ;; scalar distance, re-instantiating the reference so the member moves by
+  ;; (value-base)*direction.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "LN"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "LN"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 2.0d0
+                             :direction '(1.0d0 0.0d0) :grip-base '(0.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    ;; instantiate at D=2 (dotted: a linear value is a scalar) and insert at (10,10)
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "LN" "((\"D\" . 2.0))" "10" "10"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep0 (clautolisp.cador::%entity-group-value entity 2)))
+      ;; one linear grip, at base (10,10) + grip-base (0,0) + dir (1,0) * value 2 = (12,10)
+      (let ((grips (clautolisp.cador::cador-dynamic-parameter-grips mock entity)))
+        (is (= 1 (length grips)))
+        (is (equal "D" (first (first grips))))
+        (is (< (abs (- (second (first grips)) 12.0d0)) 1d-6))
+        (is (< (abs (- (third (first grips)) 10.0d0)) 1d-6)))
+      ;; drag to (15,12): the destination projected onto (1,0) from the grip origin (10,10)
+      ;; is 5, so D becomes 5 and the member moves by (5-0)*(1,0) -> line (5,0)->(6,0). The
+      ;; perpendicular component (y) is dropped, as a linear grip is constrained to its axis.
+      (let ((newrep (clautolisp.cador::%drag-dynamic-grip
+                     mock entity '(12.0d0 10.0d0) '(15.0d0 12.0d0))))
+        (is (stringp newrep))
+        (is (not (equal rep0 newrep)))
+        (is (equal newrep (clautolisp.cador::%entity-group-value entity 2)))
+        (let* ((line (%dynblock-rep-line mock newrep))
+               (p1 (and line (clautolisp.cador::%entity-group-value line 10)))
+               (p2 (and line (clautolisp.cador::%entity-group-value line 11))))
+          (is (not (null line)))
+          (is (< (abs (- (first p1) 5.0d0)) 1d-6))
+          (is (< (abs (- (second p1) 0.0d0)) 1d-6))
+          (is (< (abs (- (first p2) 6.0d0)) 1d-6))
+          (is (< (abs (- (second p2) 0.0d0)) 1d-6)))))))

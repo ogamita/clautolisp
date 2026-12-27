@@ -1831,6 +1831,14 @@ the reference, so the moved geometry follows. The GUI reads the grips through
 visibility and lookup grips stay deferred. See the clautolisp user manual, /The CLAL-
 namespace/.
 
+*2.7.23*: *Dynamic-block parameter grips -- linear parameters.* CLAL-DYNGRIP now also
+drags a linear parameter's grip: the grip sits at the moving end of the distance
+(grip-base + direction * value), and dragging it projects the destination onto the
+direction to set the new scalar distance, re-instantiating the reference. A new optional
+=:grip-base= on a linear parameter places the grip's origin. Rotation, polar, flip,
+visibility and lookup grips stay deferred. See the clautolisp user manual, /The CLAL-
+namespace/.
+
 *2.7.19*: *External references -- the "Orphaned" status.* =-XREF ?= now reports a
 nested reference whose parent reference is itself Not Found (or Orphaned) with the
 vendors' "Orphaned" status, instead of dropping it. A nested reference's parent is

@@ -25,22 +25,27 @@ were deferred there and are gathered here so the parent could close.
   grip property, so it has no headless model; deferred until the insertion / GUI
   surface exists.
 
-- *Parameter grips.* DONE for POINT parameters (clautolisp 2.7.22): a dynamic-block
-  reference exposes one grip per point parameter at the parameter's current value
-  (cador-dynamic-parameter-grips), and the CLAL-DYNGRIP command (%drag-dynamic-grip) drags
-  the grip nearest the pick to a destination -- it sets that parameter's value and
-  re-instantiates the reference (%instantiate-dynamic-block), swapping the insert's block to
-  the new =*U= representation, so the moved geometry follows. The GUI read side is
-  cadgui-dynamic-grip-points (cadgui protocol.lisp). Tests:
-  a-point-parameter-grip-re-instantiates-the-reference-on-drag and
+- *Parameter grips.* DONE for POINT (clautolisp 2.7.22) and LINEAR (clautolisp 2.7.23)
+  parameters: a dynamic-block reference exposes one grip per point/linear parameter
+  (cador-dynamic-parameter-grips -- a point parameter's grip is its value point, a linear
+  parameter's grip is :grip-base + :direction * :value, the moving end of the distance), and
+  the CLAL-DYNGRIP command (%drag-dynamic-grip) drags the grip nearest the pick to a
+  destination -- it sets that parameter's value (%dynamic-grip-new-value: a point parameter
+  takes the destination in insert coordinates, a linear parameter the destination projected
+  onto :direction) and re-instantiates the reference (%instantiate-dynamic-block), swapping
+  the insert's block to the new =*U= representation, so the moved geometry follows. A new
+  optional =:grip-base= on a linear parameter places the grip origin (default the insert
+  base). The GUI read side is cadgui-dynamic-grip-points (cadgui protocol.lisp). Tests:
+  a-point-parameter-grip-re-instantiates-the-reference-on-drag,
+  a-linear-parameter-grip-re-instantiates-the-reference-on-drag and
   clal-dyngrip-on-a-non-dynamic-reference-is-a-no-op (cador), and
   cadgui-dynamic-grip-points-reports-a-selected-dynamic-reference-grip (cadgui).
-  STILL DEFERRED: grips for LINEAR / rotation / polar / flip / visibility / lookup
-  parameters. These need grip-anchor data the descriptor does not carry yet (a point
-  parameter's grip IS its value point, so it needs none; a linear grip sits at an anchor
-  plus direction*distance, a rotation grip at a radius-and-angle handle, etc.), plus the
-  drag-to-value inverse per parameter type. The re-instantiate-and-swap machinery is in
-  place and reused once the grip anchor and inverse exist for a type.
+  STILL DEFERRED: grips for ROTATION / polar / flip / visibility / lookup parameters.
+  Rotation and polar need a per-type drag-to-value inverse (an angle, or a distance-and-angle
+  pair) and a grip-anchor convention; flip/visibility/lookup are discrete-state grips (a
+  click cycling a value, not a drag), a different interaction. The grip-geometry dispatch
+  (%parameter-grip-offset), the drag-to-value dispatch (%dynamic-grip-new-value) and the
+  re-instantiate-and-swap machinery are in place and extended per type as each is added.
 
 - *Persistence.* DONE for clautolisp's own round-trip (clautolisp 2.7.21): the
   descriptor is flushed into the block's BLOCK_RECORD extension dictionary as an

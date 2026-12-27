@@ -5121,13 +5121,17 @@ clautolisp's own round-trip; clautolisp does not write AutoCAD's native
 dynamic-block form, so another product does not read it back as a dynamic
 block.
 
-A dynamic-block reference exposes a /parameter grip/ for each point
-parameter, at the parameter's current value. The command ~CLAL-DYNGRIP~
+A dynamic-block reference exposes a /parameter grip/ for each point and
+linear parameter. A point parameter's grip is at its current value point; a
+linear parameter's grip is at the moving end of the distance, its
+~:grip-base~ (an optional point, default the insertion point) plus its
+~:direction~ scaled by the current ~:value~. The command ~CLAL-DYNGRIP~
 drags the grip nearest the pick to a destination --
 ~(command "CLAL-DYNGRIP" (entsel) (getpoint))~ -- which sets that
-parameter's value and re-instantiates the reference, so its moved geometry
-follows. A non-dynamic reference, or one with no point-parameter grip, is a
-no-op. Only /point/ parameters carry a grip for now; linear, rotation,
+parameter's value (a point parameter takes the destination; a linear
+parameter takes the destination projected onto its direction) and
+re-instantiates the reference, so its moved geometry follows. A non-dynamic
+reference, or one with no draggable parameter grip, is a no-op. Rotation,
 polar, flip, visibility and lookup grips, and the graphical authoring
 surface, are not yet implemented.
 
