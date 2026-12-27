@@ -686,7 +686,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
              (ecase key
                (:check (%region-notice host "This object is a valid ShapeManager solid."))
                (:clean)
-               (:imprint (%region-notice host "SOLIDEDIT: clautolisp makes no imprints yet.") (throw 'no-more-answers t))
+               (:imprint (funcall '%imprint-objects host "SOLIDEDIT" solid (lambda (faces) (%edit-solid solid faces))))
                (:separate
                 (let ((lumps (%lumps-to-separate (%lumps-of-faces faces))))
                   (cond ((null (rest lumps)) (%region-notice host "The selected solid does not have multiple lumps."))

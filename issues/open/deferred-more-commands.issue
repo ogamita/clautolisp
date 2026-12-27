@@ -292,3 +292,11 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   and COPY share it is not measured (here they do not), nor why BricsCAD takes the distance itself for the factor in some runs of
   =probe-edit-options-2.lsp= to =-4.lsp=, perhaps where the entity is not in view. Not done: the surface that DMEXTRUDE makes of an open line, the advanced modes of DMFILLET and
   DMCHAMFER, and DIMMARKOVERRIDES, which changed nothing in the text of the dimension.
+- IMPRINT, MREDO, GROUPEDIT, LAYERPMODE, IMAGEQUALITY, RESETBLOCK and SHADE are done in 2.6.250
+  (=probes/sunset/probe-more-commands-32.lsp= and =-33.lsp=: AutoCAD 2022, BricsCAD V25 and V27). Not followed: IMPRINT of V25 puts the
+  outline of a solid or a region that is on the top of a box on its bottom. Of the parts that two imprints crossing each other make, the last one
+  is another one there than here. Not done: splines as imprints, and surfaces and regions that
+  get one. Not measured: MREDO after an UNDO of several steps (here it counts steps), an entity of several groups in GROUPEDIT (here the last
+  group). Measured, and to do: PROJECTGEOMETRY (lines and circles on the sides of a box). PRESSPULL of AutoCAD made a solid of the area
+  around a point twice, and found nothing at the other points of the scripts; it seems to go by what is on the screen. CONVTOMESH of BricsCAD
+  makes a MESH, whose points are not measured; DMCOPYFACES does not take points in a script.

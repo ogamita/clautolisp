@@ -43,7 +43,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   with a polygon, circles beside each other, a smooth way through three sections or more, a point (AutoCAD's option POint, rounded
   sides), LOFTNORMALS above 1 but for upright sides, the options Guides and Settings, a curved path, and =LOFTEDSURFACE= of open
   outlines or of the mode SUrface.
-- =PRESSPULL=, =IMPRINT=.
+- =PRESSPULL= (=IMPRINT= is done in 2.6.250).
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.
@@ -98,5 +98,5 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
     - Delete of the round corner of three rounded edges (992.718), and of a face of a step (the whole upper box goes).
     - The messages.
   - Not done: corners where edges that stand out meet edges that go in, or rounded edges of several radii; edges of ellipses,
-    and between a flat side and a round one that leans; Path of Extrude; Imprint; colours and materials of faces and edges; the
+    and between a flat side and a round one that leans; Path of Extrude; colours and materials of faces and edges; the
     option Expression.

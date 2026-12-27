@@ -833,13 +833,22 @@ why not."
 
 ;;; --- what it falls apart into -------------------------------------------------------------------------------------
 
+(defun %sides-as-exploded (faces)
+  "FACES in the order that EXPLODE has: of a box, whose six sides may come after new ones, the top is before the bottom and the left
+side before the right one."
+  (let* ((count (- (length faces) 6)) (box (when (<= 0 count) (nthcdr count faces))))
+    (flet ((opposite-p (a b) (< (%vlen (%v+ (sface-axis (nth a box)) (sface-axis (nth b box)))) 1d-9)))
+      (if (and box (every (lambda (face) (eq :plane (sface-kind face))) box) (opposite-p 0 1) (opposite-p 2 4) (opposite-p 3 5))
+          (append (subseq faces 0 count) (mapcar (lambda (place) (nth place box)) '(1 0 2 5 4 3)))
+          faces))))
+
 (defun %solid-parts (host data)
   "The groups of what a solid or a surface explodes into: a region for each flat face, a surface for each other one; the edges of a
 surface that stands on one line."
   (loop with faces = (%solid-faces data)
           initially (when (and (null (rest faces)) (equalp "EXTRUDEDSURFACE" (cdr (assoc 0 data))))
                       (return (funcall '%curves-of-edges (loop for face in faces append (sface-loops face)))))
-        for face in faces
+        for face in (%sides-as-exploded faces)
         collect (remove-if
                  (lambda (pair) (or (equal pair '(100 . "AcDbEntity")) (eql 8 (car pair))))
                  (if (eq :plane (sface-kind face))

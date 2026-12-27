@@ -114,18 +114,19 @@ function that gives the normal to the outside at a point."
                          ((< distance (+ least 1d-9)) (push (list loop at part) found)))))))
     (if (null found)
         (values t nil nil)
-        (values
-         (loop for (loop at part) in found
-               thereis
-               (let* ((edge (nth at loop)) (place (%redge-at edge part)) (up (funcall normal place)) (out (%v- point place)))
-                 (if (< 1d-9 part (- 1 1d-9))
-                     (plusp (%dot-product out (%cross-product up (%redge-way edge part))))
-                     ;; at a corner: between the edge that leaves it and the one that comes there
-                     (let* ((count (length loop)) (next (if (< part 1/2) edge (nth (mod (1+ at) count) loop)))
-                            (last (if (< part 1/2) (nth (mod (1- at) count) loop) edge)) 
-                            (length (* 1d-3 (min (%redge-length next) (%redge-length last)))) (away (%leaving next length)))
-                       (< (%turned-by away out up) (%turned-by away (%coming-from last length) up))))))
-         least (first (first found))))))
+        ;; of two loops that have an edge in common, the one that POINT is in
+        (let ((around
+                (loop for (loop at part) in found
+                      when (let* ((edge (nth at loop)) (place (%redge-at edge part)) (up (funcall normal place)) (out (%v- point place)))
+                             (if (< 1d-9 part (- 1 1d-9))
+                                 (plusp (%dot-product out (%cross-product up (%redge-way edge part))))
+                                 ;; at a corner: between the edge that leaves it and the one that comes there
+                                 (let* ((count (length loop)) (next (if (< part 1/2) edge (nth (mod (1+ at) count) loop)))
+                                        (last (if (< part 1/2) (nth (mod (1- at) count) loop) edge))
+                                        (length (* 1d-3 (min (%redge-length next) (%redge-length last)))) (away (%leaving next length)))
+                                   (< (%turned-by away out up) (%turned-by away (%coming-from last length) up)))))
+                        return loop)))
+          (values (and around t) least (or around (first (first found))))))))
 
 (defun %in-face-p (face point)
   "(values INSIDE DISTANCE): whether POINT on the surface of FACE is in FACE, and how far its edge is."
@@ -464,6 +465,8 @@ and a part goes when it is farther from the other surface, or from one of the bo
                          (when (near end (redge-from piece))
                            ;; the first one from the way back, turning to the right
                            (let ((angle (- +turn+ (%turned-by back (%leaving piece length) up))))
+                             ;; the way back itself comes last
+                             (when (< angle 1d-9) (setf angle +turn+))
                              (when (or (null least) (< angle least)) (setf next piece least angle)))))
                        (unless next (return-from %chained-on-surface nil))
                        (setf left (remove next left :test #'eq))

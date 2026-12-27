@@ -1,0 +1,388 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+NAME MREDO "MRETABLIR"
+NAME GROUPEDIT "MODIFIERGROUPE"
+NAME LAYERPMODE "CALQUEPMODE"
+NAME IMAGEQUALITY "QUALITEIMAGE"
+NAME RESETBLOCK "REINITBLOC"
+NAME IMPRINT "GRAVER"
+NAME PRESSPULL "APPTIRER"
+NAME PROJECTGEOMETRY "PROJETERGEOMETRIE"
+NAME DMCOPYFACES nil
+NAME CONVTOMESH nil
+NAME SHADE "OMBRAGE"
+after four U 1
+== "_.REDO" nil
+ :"_.REDO" 0 "_.REDO GROUPE (Expression Lisp)"
+  circles 2
+== "_.REDO" nil
+ :"_.REDO" 0 "Commande: _.REDO La commande RETABLIR doit être exécutée directement après la commande U ou ANNULER."
+  circles 2
+== "_.REDO" nil
+ :"_.REDO" 0 "Commande: _.REDO La commande RETABLIR doit être exécutée directement après la commande U ou ANNULER."
+  circles 2
+== "_.MREDO" (2 "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :2 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 2 GROUPE (Expression Lisp) GROUPE (Expression Lisp)"
+  circles 3
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 GROUPE (Expression Lisp)"
+  circles 4
+== "_.MREDO" ("_A" "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :"_A" 0 "Tout a été rétabli"
+  circles 5
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 Rien à rétablir"
+  circles 5
+== "_.MREDO" ("_L" "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :"_L" 0 "Entrez le nombre d'actions ou [Tout/Dernier]: _L GROUPE (Expression Lisp)"
+  circles 2
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 GROUPE (Expression Lisp)"
+  circles 3
+== "_.MREDO" ("" "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :"" 0 "Entrez le nombre d'actions ou [Tout/Dernier]: GROUPE (Expression Lisp)"
+  circles 2
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 GROUPE (Expression Lisp)"
+  circles 3
+== "_.MREDO" (9 "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :9 0 "Tout a été rétabli"
+  circles 5
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 Rien à rétablir"
+  circles 5
+== "_.MREDO" (0 "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :0 1 "Nécessite un entier entre 1 et 32767, ou une option."
+ :"" 0 "Entrez le nombre d'actions ou [Tout/Dernier]: GROUPE (Expression Lisp)"
+  circles 2
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 GROUPE (Expression Lisp)"
+  circles 3
+== "_.MREDO" (-1 "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :-1 1 "Nécessite un entier entre 1 et 32767, ou une option."
+ :"" 0 "Entrez le nombre d'actions ou [Tout/Dernier]: GROUPE (Expression Lisp)"
+  circles 2
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 GROUPE (Expression Lisp)"
+  circles 3
+== "_.MREDO" ("_X" 1 "" "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :"_X" 1 "Nécessite un entier entre 1 et 32767, ou une option."
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 GROUPE (Expression Lisp)"
+  circles 2
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 GROUPE (Expression Lisp)"
+  circles 3
+none left 0
+== "_.MREDO" (9 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :9 0 "Tout a été rétabli"
+  circles 5
+== "_.MREDO" (1 "")
+ :"_.MREDO" 1 "Commande: _.MREDO"
+ :1 0 "Entrez le nombre d'actions ou [Tout/Dernier]: 1 Rien à rétablir"
+  circles 1
+  group G1 ("about" 0 1) members 2
+== "_.GROUPEDIT" (E "_A" E "" "")
+ :"_.GROUPEDIT" 1 "Commande: _.GROUPEDIT"
+ :E 1 "Sélectionnez le groupe ou [Nom]:"
+ :"_A" 1 "Entrez une option [Ajouter objets/Supprimer objets/Renommer]: _A Sélectionnez les objets à ajouter au groupe"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets:"
+  group G1 ("about" 0 1) members 3
+== "_.GROUPEDIT" ("_N" "G1" "_R" E "" "")
+ :"_.GROUPEDIT" 1 "Commande: _.GROUPEDIT"
+ :"_N" 1 "Sélectionnez le groupe ou [Nom]: _N"
+ :"G1" 1 "Entrez un nom de groupe ou [?]: G1"
+ :"_R" 1 "Entrez une option [Ajouter objets/Supprimer objets/Renommer]: _R Sélectionnez les objets à supprimer du groupe..."
+ :E 1 "Supprimer les objets:   1 trouvé(s), 1 supprimé(s)"
+ :"" 0 "Supprimer les objets:"
+  group G1 ("about" 0 1) members 2
+== "_.GROUPEDIT" (E "_REN" "G2" "" "")
+ :"_.GROUPEDIT" 1 "Commande: _.GROUPEDIT"
+ :E 1 "Sélectionnez le groupe ou [Nom]:"
+ :"_REN" 1 "Entrez une option [Ajouter objets/Supprimer objets/Renommer]: _REN"
+ :"G2" 0 "Entrez un nouveau nom de groupe ou [?] <G1>: G2"
+  group G2 ("about" 0 1) members 2
+== "_.GROUPEDIT" ("_N" "NONE" "" "")
+ :"_.GROUPEDIT" 1 "Commande: _.GROUPEDIT"
+ :"_N" 1 "Sélectionnez le groupe ou [Nom]: _N"
+ :"NONE" 1 "Le groupe NONE n'est pas défini."
+ :"" 0 "Entrez un nom de groupe ou [?]:"
+  group G2 ("about" 0 1) members 2
+== "_.GROUPEDIT" ("_N" "G2" "_REN" "" "" "")
+ :"_.GROUPEDIT" 1 "Commande: _.GROUPEDIT"
+ :"_N" 1 "Sélectionnez le groupe ou [Nom]: _N"
+ :"G2" 1 "Entrez un nom de groupe ou [?]: G2"
+ :"_REN" 1 "Entrez une option [Ajouter objets/Supprimer objets/Renommer]: _REN"
+ :"" 0 "Entrez un nouveau nom de groupe ou [?] <G2>:"
+  group G2 ("about" 0 1) members 2
+== "_.GROUPEDIT" (E "" "")
+ :"_.GROUPEDIT" 1 "Commande: _.GROUPEDIT"
+ :E 1 "L'objet n'est pas un membre du groupe."
+ :"" 0 "Sélectionnez le groupe ou [Nom]:"
+  group G2 ("about" 0 1) members 2
+== "_.GROUPEDIT" ("_N" "G2" "_R" E E "" "")
+ :"_.GROUPEDIT" 1 "Commande: _.GROUPEDIT"
+ :"_N" 1 "Sélectionnez le groupe ou [Nom]: _N"
+ :"G2" 1 "Entrez un nom de groupe ou [?]: G2"
+ :"_R" 1 "Entrez une option [Ajouter objets/Supprimer objets/Renommer]: _R Sélectionnez les objets à supprimer du groupe..."
+ :E 1 "Supprimer les objets:   1 trouvé(s), 1 supprimé(s)"
+ :E 1 "Supprimer les objets:   1 trouvé(s), 1 supprimé(s), 0 au total"
+ :"" 0 "Supprimer les objets:"
+  group G2 ("about" 0 1) members 0
+== "_.LAYERPMODE" ("")
+ :"_.LAYERPMODE" 1 "Commande: _.LAYERPMODE"
+ :"" 0 "Entrez le mode CalqueP [ACtif/INactif] <ACtif>:"
+== "_.LAYERPMODE" ("_OFF")
+ :"_.LAYERPMODE" 1 "Commande: _.LAYERPMODE"
+ :"_OFF" 0 "Entrez le mode CalqueP [ACtif/INactif] <ACtif>: _OFF"
+== "_.LAYERP" nil
+ :"_.LAYERP" 0 "Calque-Précédent est désactivé. Utilisez CALQUEPMODE pour l'activer."
+  layer -7
+== "_.LAYERPMODE" ("_ON")
+ :"_.LAYERPMODE" 1 "Commande: _.LAYERPMODE"
+ :"_ON" 0 "Entrez le mode CalqueP [ACtif/INactif] <INactif>: _ON"
+== "_.LAYERP" nil
+ :"_.LAYERP" 0 "L'état précédent du calque a été rétabli."
+  layer -7
+== "_.LAYERPMODE" ("")
+ :"_.LAYERPMODE" 1 "Commande: _.LAYERPMODE"
+ :"" 0 "Entrez le mode CalqueP [ACtif/INactif] <ACtif>:"
+  vars nil
+== "_.IMAGEQUALITY" ("_D")
+ :"_.IMAGEQUALITY" 1 "Commande: _.IMAGEQUALITY"
+ :"_D" 0 "Entrez le paramètre de qualité d'image [Elevée/Brouillon] <Elevée>: _D"
+  vars ((0 . "RASTERVARIABLES") (100 . "AcDbRasterVariables") (90 . 0) (70 . 1) (71 . 0) (72 . 1))
+== "_.IMAGEQUALITY" ("")
+ :"_.IMAGEQUALITY" 1 "Commande: _.IMAGEQUALITY"
+ :"" 0 "Entrez le paramètre de qualité d'image [Elevée/Brouillon] <Brouillon>:"
+  vars ((0 . "RASTERVARIABLES") (100 . "AcDbRasterVariables") (90 . 0) (70 . 1) (71 . 0) (72 . 1))
+== "_.IMAGEQUALITY" ("_H")
+ :"_.IMAGEQUALITY" 1 "Commande: _.IMAGEQUALITY"
+ :"_H" 0 "Entrez le paramètre de qualité d'image [Elevée/Brouillon] <Brouillon>: _H"
+  vars ((0 . "RASTERVARIABLES") (100 . "AcDbRasterVariables") (90 . 0) (70 . 1) (71 . 1) (72 . 1))
+== "_.RESETBLOCK" (E "")
+ :"_.RESETBLOCK" 1 "Commande: _.RESETBLOCK"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 0 "Sélectionner des objets: 1 bloc réinitialisé."
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 "Commande: _.IMPRINT"
+ :E 1 "Sélectionnez une surface ou un solide 3D:"
+ :E 1 "Sélectionnez un objet auquel apposer une empreinte:"
+ :"_Y" 1 "Effacer l'objet source [Oui/Non] <N>: _Y"
+ :"" 0 "Sélectionnez un objet auquel apposer une empreinte:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.5) box (0.0 0.0 0.0)(1.0 3.0 0.0)
+  REGION layer 0 AREA 12.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 9.0 CENTROID (2.5 1.5) box (1.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 "Commande: _.IMPRINT"
+ :E 1 "Sélectionnez une surface ou un solide 3D:"
+ :E 1 "Sélectionnez un objet auquel apposer une empreinte:"
+ :"_Y" 1 "Effacer l'objet source [Oui/Non] <N>: _Y"
+ :"" 0 "Sélectionnez un objet auquel apposer une empreinte:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 9.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (1.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 2.0)(1.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_N" "")
+ :"_.IMPRINT" 1 "Commande: _.IMPRINT"
+ :E 1 "Sélectionnez une surface ou un solide 3D:"
+ :E 1 "Sélectionnez un objet auquel apposer une empreinte:"
+ :"_N" 1 "Effacer l'objet source [Oui/Non] <N>: _N"
+ :"" 0 "Sélectionnez un objet auquel apposer une empreinte:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  exploded:
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 "Commande: _.IMPRINT"
+ :E 1 "Sélectionnez une surface ou un solide 3D:"
+ :E 1 "Sélectionnez un objet auquel apposer une empreinte:"
+ :"_Y" 1 "Effacer l'objet source [Oui/Non] <N>: _Y"
+ :"" 0 "Sélectionnez un objet auquel apposer une empreinte:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 3.1416 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (1.0 0.5 2.0)(3.0 2.5 2.0)
+  REGION layer 0 AREA 8.8584 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 "Commande: _.IMPRINT"
+ :E 1 "Sélectionnez une surface ou un solide 3D:"
+ :E 1 "Sélectionnez un objet auquel apposer une empreinte:"
+ :"_Y" 1 "Effacer l'objet source [Oui/Non] <N>: _Y"
+ :"" 0 "Sélectionnez un objet auquel apposer une empreinte:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 11.2146 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 0.7854 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 2.0)(1.0 1.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 "Commande: _.IMPRINT"
+ :E 1 "Sélectionnez une surface ou un solide 3D:"
+ :E 1 "L'objet sélectionné doit couper les faces du solide."
+ :"_Y" 1 "Attend un point ou Dernier"
+ :"" 0 "Sélectionnez un objet auquel apposer une empreinte:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (1.0 -1.0 5.0)(1.0 4.0 5.0)
+  exploded:
+  LINE layer 0 box (1.0 -1.0 5.0)(1.0 4.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.PRESSPULL" ((2.0 1.5 0.0) 2.0 "")
+ :"_.PRESSPULL" 1 "Commande: _.PRESSPULL"
+ :(2.0 1.5 0.0) 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+ :2.0 1 "1 extrusion(s) créée(s)"
+ :"" 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.PRESSPULL" ((1.0 1.0 0.0) 2.0 "")
+ :"_.PRESSPULL" 1 "Commande: _.PRESSPULL"
+ :(1.0 1.0 0.0) 1 "Spécifiez la hauteur d'extrusion ou [Multiple]:"
+ :2.0 1 "1 extrusion(s) créée(s)"
+ :"" 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  CIRCLE layer 0 AREA 0.7854 box (1.5 1.0 0.0)(2.5 2.0 0.0)
+  3DSOLID layer 0 VOLUME 22.4292 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.PRESSPULL" ((2.0 1.5 0.0) -1.0 "")
+ :"_.PRESSPULL" 1 "Commande: _.PRESSPULL"
+ :(2.0 1.5 0.0) 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+ :-1.0 1 "Point 2D ou une entrée clavier."
+ :"" 0 "Sélectionnez un objet ou une zone délimitée:"
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+== "_.PRESSPULL" (E 2.0 "")
+ :"_.PRESSPULL" 1 "Commande: _.PRESSPULL"
+ :E 1 "Point 2D ou une entrée clavier."
+ :2.0 1 "Point 2D ou une entrée clavier."
+ :"" 0 "Sélectionnez un objet ou une zone délimitée:"
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+== "_.PRESSPULL" ((2.0 1.5 2.0) 1.0 "")
+ :"_.PRESSPULL" 1 "Commande: _.PRESSPULL"
+ :(2.0 1.5 2.0) 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+ :1.0 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+ :"" 0 "Sélectionnez un objet ou une zone délimitée:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.PRESSPULL" ((3.0 1.0 0.0) 2.0 "")
+ :"_.PRESSPULL" 1 "Commande: _.PRESSPULL"
+ :(3.0 1.0 0.0) 1 "Cliquez sur une face, une courbe ou à l'intérieur d'une zone délimitée"
+ :2.0 1 "Point 2D ou une entrée clavier."
+ :"" 0 "Sélectionnez un objet ou une zone délimitée:"
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+== "_.PROJECTGEOMETRY" (E "" E "" "")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{54bd848b-5079-8b43-8773-ffe4af86e086}") (100 . "AcDb3dSolid"))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 5.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -2.0 1.5 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 5.0)(3.0 2.5 5.0)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 2.0)(3.0 2.5 2.0)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 0.0)(3.0 2.5 0.0)
+== "_.PROJECTGEOMETRY" (E "" E "_U" "")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b485734a-76cb-bc44-b0cb-ff2d1a795534}") (100 . "AcDb3dSolid"))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.5 5.0) (11 6.0 1.5 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (-1.0 1.5 5.0)(6.0 1.5 5.0)
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer 0 box (4.0 1.5 0.0)(4.0 1.5 2.0)
+== "_.PROJECTGEOMETRY" (E "" E "_V" "")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_V" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{542369b3-ffe5-7446-b6ca-4f1b827592a7}") (100 . "AcDb3dSolid"))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.5 5.0) (11 6.0 1.5 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (-1.0 1.5 5.0)(6.0 1.5 5.0)
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer 0 box (4.0 1.5 0.0)(4.0 1.5 2.0)
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 1.0) (0.0 0.0 0.0) "" "")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_P" 1 "Spécifiez la direction de projection [Afficher/Scu/Points] <Afficher>: _P"
+ :(0.0 0.0 1.0) 1 "Spécifiez le point de départ de la direction:"
+ :(0.0 0.0 0.0) 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fa2d760b-99f6-f343-8c53-f7347c282836}") (100 . "AcDb3dSolid"))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.5 5.0) (11 6.0 1.5 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (-1.0 1.5 5.0)(6.0 1.5 5.0)
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (4.0 1.5 0.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+== "_.SHADE" nil
+ :"_.SHADE" 0 "Commande: _.SHADE Régénération du modèle."
+END
