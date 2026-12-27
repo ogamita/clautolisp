@@ -552,7 +552,7 @@ OPTIONS, (KEY . SPELLINGS). The products refuse the others and ask again. RETURN
       (when (equal "" token) (return nil))
       (let ((number (%command-token-number token)))
         (when (and number (member :number kinds)) (return number))
-        (when (and number (member :count kinds) (<= 1 number) (notany (lambda (c) (find c ".eE")) token)) (return (round number))))
+        (when (and number (member :count kinds) (<= 1 number) (notany (lambda (c) (find c ".eE")) token)) (return (values (round number)))))
       (let ((option (find-if (lambda (option) (apply #'%command-option-p token (rest option))) options)))
         (when option (return (values nil (first option)))))
       (when (member :point kinds)

@@ -1,0 +1,191 @@
+product "BricsCAD" "25.0 BricsCAD"
+  3DOSMODE 10
+  APERTURE 10
+  BLIPMODE 0
+  CPLOTSTYLE "ByColor"
+  PSTYLEMODE 1
+  LTSCALE 1.0
+== "_.-3DOSNAP" ("_VERT")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_VERT" 1 "Impossible de reconnaître le mode d'accrochage aux entités VERT"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZVER")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZVER" 0 ": _.-3DOSNAP"
+  3DOSMODE 2
+== "_.-3DOSNAP" ("_MID")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_MID" 1 "Impossible de reconnaître le mode d'accrochage aux entités MID"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZMID")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZMID" 0 ": _.-3DOSNAP"
+  3DOSMODE 4
+== "_.-3DOSNAP" ("_CEN")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_CEN" 1 "Impossible de reconnaître le mode d'accrochage aux entités CEN"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZCEN")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZCEN" 0 ": _.-3DOSNAP"
+  3DOSMODE 8
+== "_.-3DOSNAP" ("_KNOT")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_KNOT" 1 "Impossible de reconnaître le mode d'accrochage aux entités KNOT"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZKNO")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZKNO" 0 ": _.-3DOSNAP"
+  3DOSMODE 16
+== "_.-3DOSNAP" ("_PER")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_PER" 1 "Impossible de reconnaître le mode d'accrochage aux entités PER"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZPER")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZPER" 0 ": _.-3DOSNAP"
+  3DOSMODE 32
+== "_.-3DOSNAP" ("_NEA")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_NEA" 1 "Impossible de reconnaître le mode d'accrochage aux entités NEA"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZNEA")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZNEA" 0 ": _.-3DOSNAP"
+  3DOSMODE 64
+== "_.-3DOSNAP" ("_NON")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_NON" 0 ": _.-3DOSNAP"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZNON")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZNON" 0 ": _.-3DOSNAP"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZVER,_ZMID")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZVER,_ZMID" 0 ": _.-3DOSNAP"
+  3DOSMODE 6
+== "_.-3DOSNAP" ("_ZVER,_ZCEN,_ZNEA")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ZVER,_ZCEN,_ZNEA" 0 ": _.-3DOSNAP"
+  3DOSMODE 74
+== "_.-3DOSNAP" ("_OFF")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_OFF" 0 ": _.-3DOSNAP"
+  3DOSMODE 1
+== "_.-3DOSNAP" ("_ON")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_ON" 1 "Accrochages 3D : [proche (ZP)/sommet (ZSO)/milieu (ZMIL)/centre (ZCEN)/perpendiculaire (ZPER)/ZNœud/intersection (ZINT)/Nuage de Points le plus proche/SUpprimer les accrochages aux entités/Actif/Inactif] : _ON"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_BAD")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_BAD" 1 "Impossible de reconnaître le mode d'accrochage aux entités BAD"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_END")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"_END" 1 "Impossible de reconnaître le mode d'accrochage aux entités END"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("")
+ :"_.-3DOSNAP" 1 ": _.-3DOSNAP"
+ :"" 0 ": _.-3DOSNAP"
+  3DOSMODE 1
+ put 1 1
+  3DOSMODE 1
+ put 2 2
+  3DOSMODE 2
+ put 3 3
+  3DOSMODE 3
+ put 64 64
+  3DOSMODE 64
+ put 65 65
+  3DOSMODE 65
+ put 127 127
+  3DOSMODE 127
+ put 128 128
+  3DOSMODE 128
+ put 255 255
+  3DOSMODE 255
+== "_.ZVERTEX" nil
+ :"_.ZVERTEX" 0 "Accrochages 3D : [proche (ZP)/sommet (ZSO)/milieu (ZMIL)/centre (ZCEN)/perpendiculaire (ZPER)/ZNœud/intersection (ZINT)/Nuage de Points le plus proche/SUpprimer les accrochages aux entités/Actif/Inactif] : "
+  3DOSMODE 2
+== "_.ZVERTEX" nil
+ :"_.ZVERTEX" 0 ": _.ZVERTEX"
+  3DOSMODE 0
+== "_.ZMIDPOINT" nil
+ :"_.ZMIDPOINT" 0 ": _.ZVERTEX"
+  3DOSMODE 4
+== "_.ZMIDPOINT" nil
+ :"_.ZMIDPOINT" 0 ": _.ZMIDPOINT"
+  3DOSMODE 0
+== "_.ZCENTER" nil
+ :"_.ZCENTER" 0 ": _.ZMIDPOINT"
+  3DOSMODE 8
+== "_.ZCENTER" nil
+ :"_.ZCENTER" 0 ": _.ZCENTER"
+  3DOSMODE 0
+== "_.ZKNOT" nil
+ :"_.ZKNOT" 0 ": _.ZCENTER"
+  3DOSMODE 16
+== "_.ZKNOT" nil
+ :"_.ZKNOT" 0 ": _.ZKNOT"
+  3DOSMODE 0
+== "_.ZPERPENDICULAR" nil
+ :"_.ZPERPENDICULAR" 0 ": _.ZKNOT"
+  3DOSMODE 32
+== "_.ZPERPENDICULAR" nil
+ :"_.ZPERPENDICULAR" 0 ": _.ZPERPENDICULAR"
+  3DOSMODE 0
+== "_.ZNEAREST" nil
+ :"_.ZNEAREST" 0 ": _.ZPERPENDICULAR"
+  3DOSMODE 64
+== "_.ZNEAREST" nil
+ :"_.ZNEAREST" 0 ": _.ZNEAREST"
+  3DOSMODE 0
+== "_.ZNONE" nil
+ :"_.ZNONE" 0 ": _.ZNEAREST"
+  3DOSMODE 0
+== "_.ZNONE" nil
+ :"_.ZNONE" 0 ": _.ZNONE"
+  3DOSMODE 0
+== "_.APERTURE" (5)
+ :"_.APERTURE" 1 ": _.APERTURE"
+ :5 0 ": _.APERTURE"
+  APERTURE 5
+== "_.APERTURE" (0)
+ :"_.APERTURE" 1 ": _.APERTURE"
+ :0 1 "Une valeur positive est nécessaire. Veuillez réessayer."
+  APERTURE 5
+== "_.APERTURE" (51)
+ :"_.APERTURE" 1 ": _.APERTURE"
+ :51 1 "La taille de la cible d'accrochage est un nombre entre 1 et 50."
+  APERTURE 5
+== "_.APERTURE" (50)
+ :"_.APERTURE" 1 ": _.APERTURE"
+ :50 0 ": _.APERTURE"
+  APERTURE 50
+== "_.APERTURE" ("")
+ :"_.APERTURE" 1 ": _.APERTURE"
+ :"" 0 ": _.APERTURE"
+  APERTURE 50
+== "_.APERTURE" ("x")
+ :"_.APERTURE" 1 ": _.APERTURE"
+ :"x" 1 "Un entier (nombre entier) est nécessaire. Veuillez réessayer."
+  APERTURE 50
+== "_.APERTURE" (0 7)
+ :"_.APERTURE" 1 ": _.APERTURE"
+ :0 1 "Une valeur positive est nécessaire. Veuillez réessayer."
+ :7 0 "Une valeur positive est nécessaire. Veuillez réessayer."
+  APERTURE 7
+== "_.UNDOENT" (E "")
+ :"_.UNDOENT" 1 ": _.UNDOENT"
+ :E 1 "Sélectionnez une entité : "
+ :"" 1 "Annulez les modifications d'entités. Nombre d'étapes à annuler ou [Révisions/Quitter] <1> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 5.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+== "_.UNDOENT" (E "")
+ :"_.UNDOENT" 1 ": _.UNDOENT"
+ :E 1 "Sélectionnez une entité : "
+ :"" 1 "Annulez les modifications d'entités. Nombre d'étapes à annuler ou [Révisions/Quitter] <1> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 6.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+END

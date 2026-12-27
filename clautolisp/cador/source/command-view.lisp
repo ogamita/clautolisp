@@ -117,8 +117,10 @@ takes the clipping planes away (probe-dview, 2026-12-27)."
   (%zoom-extents host))
 
 (defun %cmd-vpoint (host tokens)
-  "VPOINT: the direction, a point, or Rotate with the angle in the plane XY and that from it."
-  (let ((token (and tokens (not (%note-input-end (first tokens))) (pop tokens))))
+  "VPOINT: the direction, a point, or Rotate with the angle in the plane XY and that from it. It is one of the world, unless
+WORLDVIEW is 0 (probe-solid-profiles-2, 2026-12-27)."
+  (let ((token (and tokens (not (%note-input-end (first tokens))) (pop tokens)))
+        (*command-ucs* (if (eql 0 (%sysvar-value host "WORLDVIEW" 1)) *command-ucs* nil)))
     (cond ((null token))
           ((%command-option-p token "r" "rotate")
            (let ((turn (%command-token-number (pop tokens))) (rise (%command-token-number (pop tokens))))

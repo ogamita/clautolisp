@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.252 / alfe 2.6.252 /
-read-autolisp 2.6.252). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.253 / alfe 2.6.253 /
+read-autolisp 2.6.253). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1875,6 +1875,13 @@ or the radius of a solid takes that of the last one: of any command on AutoCAD, 
 options STart angle and Reverse under the AutoCAD dialects only. Two faults of written drawings are repaired: AutoCAD opened no DWG
 file of a new drawing saved under a BricsCAD dialect (the name "." of no UCS was written as a name), and none of the formats 2000
 and 2004 with a revolved or swept surface.
+
+*2.6.253*: *The seen and the hidden edges of solids as lines.* In a viewport of a layout, SOLPROF draws the edges and the outlines
+of solids as the viewport shows them, those that are seen in one block and those that are hidden in another, each on its layer. From
+BricsCAD V27: -FLATSHOT, which makes one flat block of all the solids in the view, with its options. From BricsCAD: UNDOENT, which
+takes back changes of one object, and the commands ZVERTEX, ZMIDPOINT, ZCENTER, ZKNOT, ZPERPENDICULAR, ZNEAREST and ZNONE of the 3D
+object snaps. From both: -3DOSNAP and APERTURE; from AutoCAD: BLIPMODE. VPOINT takes its direction in the world when another UCS is
+current and WORLDVIEW is 1, as the products do.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
