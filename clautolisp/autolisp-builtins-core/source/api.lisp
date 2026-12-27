@@ -15317,7 +15317,7 @@ unknown name, as on BricsCAD."
   "Remember the current UCS for VL-UCS-PREVIOUS, then make ORIGIN XDIR YDIR
 current. Returns T."
   (let ((host (current-evaluation-host)))
-    (push (%current-ucs host) (gethash host *ucs-previous-stacks*))
+    (push-previous-ucs host (%current-ucs host))
     (%install-ucs host origin xdir ydir)
     (autolisp-true)))
 
@@ -15326,11 +15326,11 @@ current. Returns T."
 
 (defun builtin-vl-ucs-previous ()
   (let* ((host (current-evaluation-host))
-         (previous (pop (gethash host *ucs-previous-stacks*))))
+         (previous (pop-previous-ucs host)))
     (when previous
       (destructuring-bind (origin xdir ydir &optional name) previous
         (%install-ucs host origin xdir ydir)
-        (when name (host-set-derived-sysvar host "UCSNAME" name))))
+        (when (and name (not (equal name "*NO NAME*"))) (host-set-derived-sysvar host "UCSNAME" name))))
     nil))
 
 (defun %normal-axes (normal)

@@ -437,7 +437,9 @@ alone."
 
 (defun %sysvar-value (host name default)
   (let ((cell (ignore-errors (cador-sysvar host name))))
-    (if cell (sysvar-cell-value cell) default)))
+    (cond ((funcall '%ucs-variable host name))
+          (cell (sysvar-cell-value cell))
+          (t default))))
 
 (defun %mline-offsets (offsets scale justification)
   "The distances from the points, on their left, of the lines at OFFSETS, the highest first; the

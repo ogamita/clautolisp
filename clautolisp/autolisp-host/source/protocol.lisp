@@ -302,8 +302,27 @@ when the file cannot be read."))
 (defvar *ucs-previous-stacks*
   (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
       (make-hash-table :test 'eq))
-  "Host -> the UCSs UCS Previous and VL-UCS-PREVIOUS can return to, (ORIGIN X Y NAME), the most
+  "Host -> the UCSs UCS Previous and VL-UCS-PREVIOUS can return to, (PLACE ORIGIN X Y NAME), the most
 recent first.")
+
+(defun ucs-place (host)
+  "Whose current UCS it is: a sheet has its own, the model and the viewports share a history. The name of the layout, or :MODEL."
+  (flet ((value (name) (ignore-errors (host-getvar host name))))
+    (if (and (eql 0 (value "TILEMODE")) (eql 1 (value "CVPORT")))
+        (let ((name (value "CTAB")))
+          (string-upcase (if (stringp name) name (clautolisp.autolisp-runtime:autolisp-string-value name))))
+        :model)))
+
+(defun push-previous-ucs (host ucs)
+  "Remember UCS, (ORIGIN X Y NAME), which was the current one."
+  (push (cons (ucs-place host) ucs) (gethash host *ucs-previous-stacks*)))
+
+(defun pop-previous-ucs (host)
+  "The UCS that was current before there, taken off; NIL when there was none."
+  (let ((entry (assoc (ucs-place host) (gethash host *ucs-previous-stacks*) :test #'equal)))
+    (when entry
+      (setf (gethash host *ucs-previous-stacks*) (remove entry (gethash host *ucs-previous-stacks*) :test #'eq :count 1))
+      (rest entry))))
 
 (defgeneric host-set-derived-sysvar (host name value) (:documentation "Set a host-derived system variable, bypassing the cell's read-only flag. Used at launch time to populate SYSCODEPAGE / DWGCODEPAGE from the locale-resolved encoding; user code still sees a normal read-only sysvar through host-getvar / host-setvar afterwards. NAME must already exist in the catalogue — this never creates new sysvars."))
 (defgeneric host-define-sysvar (host name kind value read-only-p) (:documentation "Upsert a system-variable cell at launch time. When NAME already exists, set its value and read-only flag (KIND nil keeps the existing kind); otherwise create the cell with KIND / VALUE / READ-ONLY-P. Unlike host-set-derived-sysvar this CAN create new sysvars — used to apply dialect-dependent trust defaults (SECURELOAD / TRUSTEDPATHS read-only-ness) and to register the clautolisp-only trust sysvars. Returns the stored value. Reached only by the clautolisp engine (cador); live CAD backends signal not-supported."))

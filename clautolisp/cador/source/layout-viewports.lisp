@@ -237,7 +237,7 @@ the model on 80 % of what can be printed. AutoCAD makes only the first when some
               (let ((sheet (add (%viewport-data "0" centre sheet-width shown 1 1 centre shown :sheet)))
                     (entity (layout-entity layout)))
                 (when (or (%bricscad-p) (not filled))
-                  (add (%new-viewport-layers host (%viewport-data "0" at w h 2 2 view-centre view-height :view look))))
+                  (add (%new-viewport-layers host (funcall '%with-model-ucs host (%viewport-data "0" at w h 2 2 view-centre view-height :view look)))))
                 (when entity
                   (flet ((put (code x y) (%put-layout-group entity code (list (%num x) (%num y) 0.0d0))))
                     (put 10 (- left) (- bottom))
@@ -292,8 +292,9 @@ last one on BricsCAD."
 (defun %add-sheet-viewport (host centre width height view-centre view-height look)
   "A new viewport on the current sheet, on the current layer."
   (let ((entity (%host-add-entity host (%new-viewport-layers
-                                        host (%viewport-data (%current-layer-name host) centre width height 0 0
-                                                             view-centre view-height :view look))
+                                        host (funcall '%with-model-ucs host
+                                                      (%viewport-data (%current-layer-name host) centre width height 0 0
+                                                                      view-centre view-height :view look)))
                                   'command "*Paper_Space")))
     (when entity
       (setf (doc-session-last-viewport (cador-document-session host)) entity)

@@ -8,7 +8,7 @@
 
 Left by deferred-ucs-command (2.6.99). Probes: probes/sunset/probe-ucs-command*.lsp.
 
-- UCS: the option Face, the settings of NAmed, UCSVP, and the outline of entities in a tilted view.
+- UCS: the option Face, the settings of NAmed, and the outline of entities in a tilted view.
 - The names orthoGraphic gives on AutoCAD are in the language of the product (*HAUT* on a French one);
   clautolisp writes the English ones.
 - BricsCAD V25 reads three bare points another way than V27, whose way clautolisp has.
@@ -22,3 +22,7 @@ Left by deferred-ucs-command (2.6.99). Probes: probes/sunset/probe-ucs-command*.
 
 Done in 2.6.128: Apply, UCSFOLLOW, UCSBASE, the points typed at the prompts, the outlines of entities whose
 210 is not that of the world (=probes/sunset/probe-typed-input.lsp= and =-2=).
+
+Done in 2.6.234: a UCS for each sheet and viewport (=probes/sunset/probe-ucs-of-layouts.lsp= and =-2.lsp=). Left: a viewport whose UCSVP
+is 0 has on the products, once it is current again, the UCS that was current last, that of the sheet or that of the model, which was not
+told apart; here it keeps its own. AutoCAD's Previous on a sheet, after another sheet was shown, gives the UCSs of that one: not followed.
