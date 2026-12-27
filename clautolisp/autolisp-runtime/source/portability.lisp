@@ -1860,12 +1860,16 @@ LWPOLYLINE without the marker AcDbPolyline. Each product's dialects do as it doe
 others accept. ENTMAKE of a
 SPLINE with weights (41) whose flags (70) lack 4: AutoCAD drops the weights. The text of an MTEXT is in
 groups 3 of 250 characters and a last group 1, but when it fills the last part, a group 3 too on BricsCAD;
-for a filter of SSGET the group 1 is the last part on AutoCAD, which finds no 3, and the whole text on BricsCAD."
+for a filter of SSGET the group 1 is the last part on AutoCAD, which finds no 3, and the whole text on BricsCAD.
+A group of a class before, given again behind the last marker of an ATTDEF or a dimension: AutoCAD refuses the list, BricsCAD ignores
+the group. A second 90 behind the points of an LWPOLYLINE: AutoCAD makes a polyline without points, BricsCAD counts them itself, and so
+does clautolisp under every dialect."
  :rationale
  "The entity is not made, or not changed, on one of the products, and nothing says it.
 Pass the whole list of ENTGET with its markers."
  :references
- '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-geometry-entities.issue")))
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-geometry-entities.issue")
+   ("probe" . "probes/sunset/probe-entmod-group-twice.lsp") ("probe" . "probes/sunset/probe-entmod-group-twice-2.lsp")))
 
 (register-dialect-warning
  :tag "vl-exit-message"

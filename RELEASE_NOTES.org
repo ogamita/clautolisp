@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.239 / alfe 2.6.239 /
-read-autolisp 2.6.239). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.240 / alfe 2.6.240 /
+read-autolisp 2.6.240). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1796,6 +1796,11 @@ with a thickness become surfaces that stand on them, flat closed objects and reg
 solids, and solids surfaces and back. The new entities EXTRUDEDSURFACE, PLANESURFACE and SURFACE can be moved, turned, scaled and
 exploded, XEDGES draws their edges, and DXF files keep them. DWG files keep the first two, and a SURFACE as a BODY of the same
 faces, with a warning: LibreDWG does not know that type.
+
+*2.6.240*: *A group given twice.* ENTMOD, like ENTMAKE and ENTMAKEX, takes the last value of a group that an entity has only once,
+so that (entmod (append (entget e) '((39 . 4.0)))) changes the thickness; it kept both groups. This holds for lines, circles, arcs,
+points, texts, ellipses, faces, solids, inserts, leaders, attribute definitions and light polylines, whose one width (43) is now
+that of every point. ENTGET gives the thickness of a point after its position.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

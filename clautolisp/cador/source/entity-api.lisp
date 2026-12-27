@@ -582,7 +582,7 @@ an object a dictionary owns."
   ;; TYPE -> ((MARKER CODE...) ...), each code in the order listed; DEFAULTS
   ;; per type, synthesized when absent (measured types only).
   '(("LINE"    ("AcDbLine" 39 10 11 210))
-    ("POINT"   ("AcDbPoint" 39 10 210 50))
+    ("POINT"   ("AcDbPoint" 10 39 210 50))
     ("CIRCLE"  ("AcDbCircle" 39 10 40 210))
     ("ARC"     ("AcDbCircle" 39 10 40 210) ("AcDbArc" 50 51))
     ("TEXT"    ("AcDbText" 39 10 40 1 50 41 51 7 71 72 11 210) ("AcDbText" 73 74))
@@ -2443,17 +2443,83 @@ writes nothing, :UNKNOWN when that was not measured (nothing is written).")
                      :test #'equalp)
              t))))
 
-(defparameter *types-with-single-groups* '("LINE" "CIRCLE" "ARC" "POINT" "TEXT" "MTEXT")
-  "The types none of whose groups but 100, 102 and 330, and those of the contents and the columns of an MTEXT, is there
-more than once.")
+(defparameter *types-with-single-groups* '("LINE" "CIRCLE" "ARC" "POINT" "TEXT" "MTEXT" "ELLIPSE" "3DFACE" "SOLID" "TRACE"
+                                             "INSERT" "LEADER")
+  "The types none of whose groups but 100, 102 and 330, those of the contents and the columns of an MTEXT, and the points of a LEADER,
+is there more than once.")
+
+(defun %polyline-with-groups-once (pure)
+  "The groups PURE of an LWPOLYLINE, whose points keep their widths, their bulge and their number once each and what is given last; so
+does the polyline its own groups. Its one width for all (43) is that of every point, whatever they say. A second 90 makes AutoCAD forget
+the points before it; here they stay, as on BricsCAD, which counts them (probe-entmod-group-twice.lsp, -2)."
+  (let ((width (%has-group-p 43 pure)) (late nil) (result '()) (own '()) (point nil) (depth 0))
+    (dolist (pair pure)
+      (let ((code (and (consp pair) (car pair))))
+        (when (eql code 102) (setf depth (if (equal (cdr pair) "}") 0 1)))
+        (flet ((once (cells)
+                 ;; PAIR takes the place of the one in CELLS that has its code; true when there is one
+                 (let ((cell (find code cells :key #'caar)))
+                   (when cell (unless (eql code 90) (setf (car cell) pair)) t))))
+          (cond ((or (not (integerp code)) (plusp depth)) (push pair result))
+                ((eql code 10) (push pair result) (setf point '()))
+                ((member code '(40 41 42 91))
+                 (unless (once point) (push pair result) (push result point)))
+                ((member code '(38 39 43 70 90 210))
+                 (cond ((not (once own))
+                        (push pair result)
+                        (push result own)
+                        ;; with the groups of the polyline, where ENTGET has it
+                        (when (and (eql code 43) (%has-group-p 10 (rest result))) (setf late pair)))
+                       ((and (eql code 90) (%has-group-p 10 result))
+                        (funcall '%report-entity-group "LWPOLYLINE" "a second group 90 after the points"
+                                 "a polyline without the points before it" "the points stay"))))
+                (t (push pair result))))))
+    (when width (setf width (%last-group 43 pure)))
+    (setf result (nreverse result))
+    (when late
+      (let* ((groups (remove 43 result :key #'car)) (at (position 10 groups :key #'car)))
+        (setf result (append (subseq groups 0 at) (list (cons 43 width)) (nthcdr at groups)))))
+    (mapcar (lambda (pair) (if (and width (consp pair) (member (car pair) '(40 41))) (cons (car pair) width) pair)) result)))
+
+(defparameter *groups-of-last-class*
+  '(("ATTDEF" ("AcDbAttributeDefinition" 2 3 70 73 74 280)) ("DIMENSION" ("AcDbAlignedDimension" 12 13 14)))
+  "TYPE and the last class marker of its data with the groups of that class.")
+
+(defun %last-class-groups-once (pure)
+  "The groups PURE of an ATTDEF or an aligned DIMENSION with those of its last class once, with the value given last; NIL when AutoCAD
+refuses them: a group of a class before, given again behind the last marker, which BricsCAD ignores (probe-entmod-group-twice-2.lsp)."
+  (let* ((at (position-if (lambda (pair) (and (consp pair) (eql 100 (car pair)))) pure :from-end t))
+         ;; the lines of an attribute, behind the 101, have groups of their own
+         (codes (and at (not (%has-group-p 101 pure)) (cdr (assoc (cdr (nth at pure)) (rest (assoc (%data-type-string pure) *groups-of-last-class* :test #'equalp))
+                                    :test #'equalp)))))
+    (if (null codes)
+        pure
+        (let ((head (subseq pure 0 (1+ at))) (seen '()))
+          (append head
+                  (loop with own = (nthcdr (1+ at) pure)
+                        for pair in own
+                        for code = (and (consp pair) (car pair))
+                        if (and (member code codes) (member code seen)) do (progn)
+                        else if (member code codes) collect (progn (push code seen) (cons code (%last-group code own)))
+                        else if (and (integerp code) (< code 1000) (not (member code '(100 102 330 360))) (%has-group-p code head)
+                                     (not (member code +entity-common-groups+)))
+                               do (funcall '%report-entity-group (%data-type-string pure)
+                                           (format nil "a group ~D again, behind the marker of a class that does not have it" code)
+                                           "nil, nothing done" "the group is ignored")
+                                  (when (eq :autocad (%current-product)) (return-from %last-class-groups-once nil))
+                        else collect pair))))))
 
 (defun %with-groups-once (pure)
   "PURE, of one of these types, with each group once: where it is first, with the value given last, as the products make
-it (BricsCAD V26, 2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp)."
+it (BricsCAD V26, 2026-12-25: probes/sunset/probe-line-spacing-and-groups-twice.lsp; AutoCAD 2022, BricsCAD V25 and V27, 2026-12-27:
+probe-entmod-group-twice.lsp)."
   (if (not (member (%data-type-string pure) *types-with-single-groups* :test #'equalp))
-      pure
+      ;; what is not one of these types, but for the light polyline, stays
+      (if (equalp "LWPOLYLINE" (%data-type-string pure)) (%polyline-with-groups-once (%last-common-groups pure)) pure)
       (let ((seen '()) (depth 0)
-            (several (if (equalp "MTEXT" (%data-type-string pure)) '(1 3 48 49 50 75 76 78 79 100 102 330 360) '(100 102 330 360))))
+            (several (cond ((equalp "MTEXT" (%data-type-string pure)) '(1 3 48 49 50 75 76 78 79 100 102 330 360))
+                           ((equalp "LEADER" (%data-type-string pure)) '(10 100 102 330 360))
+                           (t '(100 102 330 360)))))
         (loop for pair in pure
               for code = (and (consp pair) (car pair))
               do (when (eql code 102) (setf depth (if (equal (cdr pair) "}") 0 1)))
@@ -2493,6 +2559,8 @@ and bricscad additionally warn."
   (let* ((pure (%normalise-text-alignment
                 (%normalise-entmade-arc-angles
                  (let ((pure (al-data->pure data operator-name host)))
+                   (when (member operator-name '(entmake entmakex))
+                     (setf pure (or (%last-class-groups-once pure) (return-from %host-add-entity (values nil nil)))))
                    (cond ((not (member operator-name '(entmake entmakex))) pure)
                          ((member (%data-type-string pure) '("ATTDEF" "ATTRIB") :test #'equalp) (funcall '%entmade-attribute pure))
                          (t (%with-one-content (%with-groups-once pure)))))
@@ -3570,7 +3638,9 @@ XData cell if any (see above)."
         (setf pure
               (if (eq :hatch (entity-handle-kind old))
                   (or (%entmodded-hatch host old pure) (return-from host-entmod nil))
-                  (%entmod-merged-groups old (%normalise-mtext-direction host pure old))))
+                  (%entmod-merged-groups old (%normalise-mtext-direction
+                                              host (%with-groups-once (or (%last-class-groups-once pure) (return-from host-entmod nil)))
+                                              old))))
         (when (equalp "MULTILEADER" (%data-type-string pure))
           (setf pure (funcall '%with-landing-at-text pure)))
         (when (equalp "ACAD_TABLE" (%data-type-string pure))
