@@ -124,15 +124,15 @@
 
 (defun %cmd-loft (host tokens)
   "LOFT: outlines one after the other, then RETURN, or Path and a line. Mode comes before the outlines."
-  (multiple-value-bind (surface tokens) (%take-solid-mode host tokens "LOFT")
+  (multiple-value-bind (mode tokens) (%take-solid-mode host tokens "LOFT" nil)
     (multiple-value-bind (entities rest) (%command-selection host tokens :groups nil)
       (multiple-value-bind (outlines others) (%outlines host entities)
         (cond ((%input-ended-early-p) rest)
               ((or (null (rest entities)) (and outlines others))
                (%command-notice host "LOFT: at least two outlines are needed, all closed or all open")
                rest)
-              ((or surface others)
-               (unless surface (%command-notice host "LOFT: clautolisp makes no surfaces, which open outlines give"))
+              ((or (eq mode :surface) others)
+               (unless (eq mode :surface) (%command-notice host "LOFT: clautolisp makes no surfaces, which open outlines give"))
                ;; what the products ask next
                (let ((*answers* rest)) (catch 'no-more-answers (%answer-loft-option)) *answers*))
               (t (%loft-outlines host outlines rest)))))))

@@ -1,0 +1,663 @@
+product "BricsCAD" "27.0 BricsCAD"
+CASE extrude line
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <0>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2a3fb195-bd74-4b01-a93f-3ab0f8b9d5c1}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+CASE extrude arc
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c0bc8c01-4da2-4891-a03e-201709fb71c2}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 17) (90 . 160) (310 . "A80000000000000040A60000000000003E0FC000") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.4634) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.3633) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.1415 0.0 0.0)(2.0 1.995 5.0)
+  exploded:
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 5.0)(2.0 1.995 5.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 0.0 5.0)
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  LINE layer 0 box (0.1415 1.995 0.0)(0.1415 1.995 5.0)
+CASE extrude polyline
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{efe28b9f-fefe-43b5-b113-b0823caf5529}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 432) (310 . "4410340C0000000000000000000000000000000000000000000041000000000000000000000000000000410000000000000001026000") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 3.5708) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 2.0 5.0)
+  exploded:
+  SURFACE layer 0 box (4.0 0.0 0.0)(5.0 2.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 5.0)
+CASE extrude down
+== "_.EXTRUDE" (E "" -5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :-5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: -5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0e4d4e24-0845-49d2-93dd-403f14bddecc}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (10 0.0 0.0 -5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 -5.0)(4.0 0.0 0.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 -5.0)(4.0 0.0 -5.0)
+  LINE layer 0 box (0.0 0.0 -5.0)(0.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 -5.0)(4.0 0.0 0.0)
+CASE extrude taper
+== "_.EXTRUDE" (E "" "_T" 10.0 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :"_T" 1 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <-5>: _T"
+ :10.0 1 "Specify angle of taper for extrusion <0>: 10"
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <-5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f7544970-f461-4789-846f-56ae89871ae5}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.1745) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.8816 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.8816 5.0)(4.0 0.8816 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.8816 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.8816 5.0)
+CASE extrude taper arc
+== "_.EXTRUDE" (E "" "_T" 10.0 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :"_T" 1 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: _T"
+ :10.0 1 "Specify angle of taper for extrusion <10>: 10"
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{da6953e9-6968-42e2-9abd-8cfe424d84c2}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 17) (90 . 160) (310 . "A80000000000000040A60000000000003E0FC000") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.1745) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.4634) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.3633) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0791 0.0 0.0)(2.0 1.995 5.0)
+  exploded:
+  ARC layer 0 AREA 0.3143 box (0.0791 0.0 5.0)(1.1184 1.1156 5.0)
+  LINE layer 0 box (1.1184 0.0 0.0)(2.0 0.0 5.0)
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  LINE layer 0 box (0.0791 1.1156 0.0)(0.1415 1.995 5.0)
+CASE extrude direction
+== "_.EXTRUDE" (E "" "_D" (0.0 0.0 0.0) (0.0 1.0 5.0))
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :"_D" 1 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: _D"
+ :(0.0 0.0 0.0) 1 "Specify start point of direction: "
+ :(0.0 1.0 5.0) 0 "Specify end point of direction: "
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8031618f-0ce0-4ab8-b648-680cb831f5f1}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (10 0.0 1.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 1.0 5.0)(4.0 1.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 1.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 1.0 5.0)
+CASE extrude two
+== "_.EXTRUDE" (E E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Both sides/ALign/set Limit] <5.099>: 5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ac90ca95-6533-4158-b787-15f13b5d7b35}") (100 . "AcDb3dSolid"))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dbcc4977-6742-4ecf-97c1-a362cfb622ed}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A80000000000001040AA4D0A") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 2.5) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  REGION layer 0 AREA 20.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 5.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+CASE extrude a leaning line
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{25c33707-8c95-4080-8dbf-6acad3183f4e}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 160) (310 . "A8000000000000104080000000000000840A656F") (10 0.0 5.0 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 1.5) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 5.0 3.0)
+  exploded:
+  LINE layer 0 box (0.0 5.0 0.0)(4.0 5.0 3.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 5.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 3.0)
+  LINE layer 0 box (4.0 0.0 3.0)(4.0 5.0 3.0)
+CASE extrude an upright line
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ef7ce97a-4b2a-4d6c-968a-f9856e46766d}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "AA80000000000000840A4000") (10 5.0 0.0 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 1.5) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 0.0 3.0)
+  exploded:
+  LINE layer 0 box (5.0 0.0 0.0)(5.0 0.0 3.0)
+  LINE layer 0 box (0.0 0.0 0.0)(5.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 3.0)
+  LINE layer 0 box (0.0 0.0 3.0)(5.0 0.0 3.0)
+CASE extrude mode
+== "_.EXTRUDE" ("_MO" "_SU" E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :"_MO" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: _MO"
+ :"_SU" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SU"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{88f91730-d976-4c5c-98f7-4d765aecda60}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 544) (310 . "0000904000000000000000000000000000000000000000000001040000000000000000000000000000010400000000000000840000000000000000000000000000008400") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 0) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  REGION layer 0 AREA 20.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 5.0)
+CASE extrude mode afterwards
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <5>: 5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6571b504-291a-4271-b4e4-2ac110a5f661}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 2.5) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  REGION layer 0 AREA 20.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 5.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE extrude mode circle
+== "_.EXTRUDE" ("_MO" "_SU" E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :"_MO" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: _MO"
+ :"_SU" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SU"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{866d8ae2-9faa-43c0-b8da-87b52983595d}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 18) (90 . 80) (310 . "A80000000000000040A4") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 0) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 5.0)
+  exploded:
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 -2.0 5.0)(2.0 2.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+CASE extrude mode region
+== "_.EXTRUDE" ("_MO" "_SU" E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :"_MO" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: _MO"
+ :"_SU" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SU"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{62936f44-f5d0-4a02-9924-c4381d9685d9}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 544) (310 . "0000904000000000000000000000000000008400000000000000000000000000000000000000000000010400000000000000000000000000000104000000000000008400") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 0) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  REGION layer 0 AREA 15.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 5.0)
+CASE extrude mode solid, line
+== "_.EXTRUDE" ("_MO" "_SO" E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :"_MO" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: _MO"
+ :"_SO" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SO"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+CASE extrude mode, end
+== "_.EXTRUDE" ("_MO" "_SO" E "" 5.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :"_MO" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: _MO"
+ :"_SO" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SO"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <5>: 5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{79522227-7977-4f55-a3a1-06044ba47aa8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 2.5) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  REGION layer 0 AREA 20.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 5.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE revolve line
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "")
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :"" 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: "
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c2b52e55-a1a6-483a-83cc-fab3eda8c113}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 224) (310 . "000000000000001028000000000000004000000000000002102A4080") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 6.2832) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (-2.0 0.0 -2.0)(2.0 3.0 2.0)
+  exploded:
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 0.0 -2.0)(2.0 0.0 2.0)
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 3.0 -2.0)(2.0 3.0 2.0)
+CASE revolve line 90
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :90.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 90"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{84f0372f-46f8-4a38-b9b5-e23622d90c94}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 224) (310 . "000000000000001028000000000000004000000000000002102A4000") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -2.0)(2.0 3.0 0.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 -2.0)(0.0 3.0 -2.0)
+  ARC layer 0 AREA 1.1416 box (0.0 0.0 -2.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 1.1416 box (0.0 3.0 -2.0)(2.0 3.0 0.0)
+CASE revolve leaning line
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :90.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 90"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1ff185d1-9c16-44ce-96a8-9d74b22c82e3}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 160) (310 . "00000000000000102900000000000002102A4000") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -2.0)(2.0 3.0 0.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 -2.0)(0.0 3.0 -1.0)
+  ARC layer 0 AREA 1.1416 box (0.0 0.0 -2.0)(2.0 0.0 0.0)
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 0.2854 box (0.0 3.0 -1.0)(1.0 3.0 0.0)
+CASE revolve line to the axis
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "")
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :"" 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: "
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{80d950c7-6fd4-4d44-bfa3-730545226356}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 160) (310 . "00000000000000102A00000000000002102A656E") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 6.2832) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (-2.0 0.0 -2.0)(2.0 3.0 2.0)
+  exploded:
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 0.0 -2.0)(2.0 0.0 2.0)
+  POINT layer 0 box (0.0 3.0 0.0)(0.0 3.0 0.0)
+CASE revolve flat line
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :90.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 90"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7f2a10b6-1068-4cd5-ae0e-611dc4b21ac3}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 96) (310 . "680000000000000840AA4000") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -3.0)(3.0 0.0 0.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 -3.0)(0.0 0.0 -1.0)
+  ARC layer 0 AREA 0.2854 box (0.0 0.0 -1.0)(1.0 0.0 0.0)
+  LINE layer 0 box (1.0 0.0 0.0)(3.0 0.0 0.0)
+  ARC layer 0 AREA 2.5686 box (0.0 0.0 -3.0)(3.0 0.0 0.0)
+CASE revolve arc
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :90.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 90"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bed5d8bd-0283-4e13-bf8a-3a29777a2f02}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 17) (90 . 224) (310 . "0000000000000510280000000000000040A60000000000003E0FC080") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -7.0)(7.0 1.995 0.0)
+  exploded:
+  ARC layer 0 AREA 1.005 box (0.0 0.0 -7.0)(0.0 1.995 -5.1415)
+  ARC layer 0 AREA 13.9845 box (0.0 0.0 -7.0)(7.0 0.0 0.0)
+  ARC layer 0 AREA 1.005 box (5.1415 0.0 0.0)(7.0 1.995 0.0)
+  ARC layer 0 AREA 7.5444 box (0.0 1.995 -5.1415)(5.1415 1.995 0.0)
+CASE revolve polyline
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :90.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 90"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dc461a92-a7b2-421a-91dd-c7b697d2d7bf}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 77) (90 . 400) (310 . "903000000000000004000000000000000000000000000000840000000000000F03F000000000000084000000000000008400") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -3.0)(3.0 3.0 0.0)
+  exploded:
+  SURFACE layer 0 box (0.0 1.0 -3.0)(3.0 3.0 0.0)
+  SURFACE layer 0 box (0.0 0.0 -3.0)(3.0 1.0 0.0)
+CASE revolve start
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "_ST" 30.0 60.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :"_ST" 1 "Unable to recognize entry. Please try again."
+ :30.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 30"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{cd42ab34-0bf8-4c83-b852-c2e2dcc4c2dc}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 224) (310 . "000000000000001028000000000000004000000000000002102A4000") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 0.5236) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (1.7321 0.0 -1.0)(2.0 3.0 0.0)
+  exploded:
+  LINE layer 0 box (1.7321 0.0 -1.0)(1.7321 3.0 -1.0)
+  ARC layer 0 AREA 0.0472 box (1.7321 0.0 -1.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 0.0472 box (1.7321 3.0 -1.0)(2.0 3.0 0.0)
+CASE revolve reverse
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "_R" 60.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :"_R" 1 "Unable to recognize entry. Please try again."
+ :60.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 60"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5c388c21-3690-481b-81bd-095da5e8f9d4}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 224) (310 . "000000000000001028000000000000004000000000000002102A7138") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 1.0472) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (1.0 0.0 -1.7321)(2.0 3.0 0.0)
+  exploded:
+  LINE layer 0 box (1.0 0.0 -1.7321)(1.0 3.0 -1.7321)
+  ARC layer 0 AREA 0.3623 box (1.0 0.0 -1.7321)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 0.3623 box (1.0 3.0 -1.7321)(2.0 3.0 0.0)
+CASE revolve object
+== "_.REVOLVE" (E "" "_Y" -90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :"_Y" 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: _Y"
+ :-90.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: -90"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4cb4d3e5-da06-459f-b449-aeca7b793e04}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 224) (310 . "000000000000001018000000000000004000000000000002102A4000") (10 0.0 0.0 0.0) (11 0.0 1.0 0.0) (40 . -1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (0.0 1.0 0.0)(2.0 3.0 2.0)
+  exploded:
+  LINE layer 0 box (0.0 1.0 2.0)(0.0 3.0 2.0)
+  ARC layer 0 AREA 1.1416 box (0.0 1.0 0.0)(2.0 1.0 2.0)
+  LINE layer 0 box (2.0 1.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 1.1416 box (0.0 3.0 0.0)(2.0 3.0 2.0)
+CASE revolve mode circle
+== "_.REVOLVE" ("_MO" "_SU" E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :"_MO" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: _MO"
+ :"_SU" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SU"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :90.0 0 "Specify angle of revolution or [Auto/Create/Both sides] <360>: 90"
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{836bd351-ea68-4a13-a927-0a9ec96213af}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 18) (90 . 80) (310 . "000000000000051029A4") (10 0.0 1.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  REVOLVEDSURFACE layer 0 box (0.0 -1.0 -6.0)(6.0 1.0 0.0)
+  exploded:
+  CIRCLE layer 0 AREA 3.1416 box (0.0 -1.0 -6.0)(0.0 1.0 -4.0)
+  CIRCLE layer 0 AREA 3.1416 box (4.0 -1.0 0.0)(6.0 1.0 0.0)
+CASE revolve mode, end
+== "_.REVOLVE" ("_MO" "_SO" E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 ": _.REVOLVE"
+ :"_MO" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: _MO"
+ :"_SO" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SO"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to revolve or set [MOde/selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Specify first point on axis or define axis by [Xaxis/Yaxis/Zaxis/2Points/Entity/Last/View] <2Points>: "
+ :(0.0 1.0 0.0) 1 "Specify end point of axis or <use axis parallel to view direction>: "
+ :90.0 0 "Specify angle of revolution or [Auto/Subtract/Create/Unite/Both sides] <360>: 90"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ea962496-fb94-40ad-ac04-cdd5253bea67}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.674 CENTROID (3.2149 0.0 -3.2149) box (0.0 -1.0 -6.0)(6.0 1.0 0.0)
+  exploded:
+  SURFACE layer 0 box (0.0 -1.0 -6.0)(6.0 1.0 0.0)
+  REGION layer 0 AREA 3.1416 CENTROID (0.0 0.0) box (0.0 -1.0 -6.0)(0.0 1.0 -4.0)
+  REGION layer 0 AREA 3.1416 CENTROID (5.0 0.0) box (4.0 -1.0 0.0)(6.0 1.0 0.0)
+CASE sweep line along line
+== "_.SWEEP" (E "" E)
+ :"_.SWEEP" 1 ": _.SWEEP"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select profile entities or [MOde/Interactive/Circle/selection options (?)]: "
+ :E 0 "1 found."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e69fd7b9-886d-4e20-8be1-acd40b6364bd}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 19) (90 . 96) (310 . "68000000000000F0BFA98000") (91 . 19) (90 . 96) (310 . "AA80000000000001440A4000") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . -1.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . -1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . -1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . -1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 1) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (-1.0 0.0 0.0)(1.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  LINE layer 0 box (-1.0 0.0 5.0)(1.0 0.0 5.0)
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 0.0 5.0)
+  LINE layer 0 box (-1.0 0.0 0.0)(1.0 0.0 0.0)
+  LINE layer 0 box (-1.0 0.0 0.0)(-1.0 0.0 5.0)
+CASE sweep arc along line
+== "_.SWEEP" (E "" E)
+ :"_.SWEEP" 1 ": _.SWEEP"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select profile entities or [MOde/Interactive/Circle/selection options (?)]: "
+ :E 0 "1 found."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bc104bb6-3e59-45c6-aa18-480e8052e26a}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 17) (90 . 288) (310 . "3716CD49F004885000D8FBF16FCCFF5BF80000000000000040A63FBFFFFFFFFFFDCFC000") (91 . 19) (90 . 224) (310 . "000000000000091028000000000000244080000000000001440A4000") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.4634) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.3633) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 10.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 1) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (8.6781 -1.3633 0.0)(10.5366 0.6317 5.0)
+  exploded:
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  ARC layer 0 AREA 1.005 box (8.6781 -1.3633 5.0)(10.5366 0.6317 5.0)
+  LINE layer 0 box (10.5366 -1.3633 0.0)(10.5366 -1.3633 5.0)
+  ARC layer 0 AREA 1.005 box (8.6781 -1.3633 0.0)(10.5366 0.6317 0.0)
+  LINE layer 0 box (8.6781 0.6317 0.0)(8.6781 0.6317 5.0)
+CASE sweep polyline along line
+== "_.SWEEP" (E "" E)
+ :"_.SWEEP" 1 ": _.SWEEP"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select profile entities or [MOde/Interactive/Circle/selection options (?)]: "
+ :E 0 "1 found."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 7.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5f3aa5e9-4544-4574-b28c-320e00269163}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 77) (90 . 432) (310 . "446640D030000000000002CC0000000000000000000000000000024C0000000000000000000000000000024C00000000000000040980") (91 . 19) (90 . 224) (310 . "000000000000091028000000000000244000000000000007102A4000") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . -1.0) (46 . 0.0) (46 . 0.0) (46 . 4.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . -1.0) (47 . 0.0) (47 . 0.0) (47 . 10.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 1) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 7.0 0.0)
+  SWEPTSURFACE layer 0 box (9.0 0.0 0.0)(14.0 7.0 2.0)
+  exploded:
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 7.0 0.0)
+  SURFACE layer 0 box (9.0 0.0 0.0)(10.0 7.0 2.0)
+  REGION layer 0 AREA 28.0 CENTROID (12.0 3.5) box (10.0 0.0 0.0)(14.0 7.0 0.0)
+CASE extrude path
+== "_.EXTRUDE" (E "" "_P" E)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :"_P" 1 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: _P"
+ :E 0 "1 found."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fcf5c63f-617d-4137-b25b-c4be79533b67}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (91 . 19) (90 . 224) (310 . "000000000000091028000000000000244080000000000001440A4000") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 10.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+CASE sweep mode circle
+== "_.SWEEP" ("_MO" "_SU" E "" E)
+ :"_.SWEEP" 1 ": _.SWEEP"
+ :"_MO" 1 "Select profile entities or [MOde/Interactive/Circle/selection options (?)]: _MO"
+ :"_SU" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SU"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select profile entities or [MOde/Interactive/Circle/selection options (?)]: "
+ :E 0 "1 found."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{30c6860d-6cc6-42a0-a022-3767b09bd222}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 37) (70 . 1) (91 . 19) (90 . 96) (310 . "AA80000000000001440A42CC") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 1) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (-1.0 -1.0 0.0)(1.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 5.0)(1.0 1.0 5.0)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+CASE sweep mode, end
+== "_.SWEEP" ("_MO" "_SO" E "" E)
+ :"_.SWEEP" 1 ": _.SWEEP"
+ :"_MO" 1 "Select profile entities or [MOde/Interactive/Circle/selection options (?)]: _MO"
+ :"_SO" 1 "Choose type of created entity [SOlid/SUrface] <SOlid>: _SO"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select profile entities or [MOde/Interactive/Circle/selection options (?)]: "
+ :E 0 "1 found."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b5ec8b90-ae37-490b-be83-0e7f058a4ae9}") (100 . "AcDb3dSolid"))
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  3DSOLID layer 0 VOLUME 15.7075 CENTROID (0.0 0.0 2.5) box (-1.0 -1.0 0.0)(1.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  SURFACE layer 0 box (-1.0 -1.0 0.0)(1.0 1.0 5.0)
+  REGION layer 0 AREA 3.1416 CENTROID (0.0 0.0) box (-1.0 -1.0 5.0)(1.0 1.0 5.0)
+  REGION layer 0 AREA 3.1416 CENTROID (0.0 0.0) box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+CASE height 7
+== "_.EXTRUDE" (E "" 7.0)
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :7.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <0>: 7"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2fcb07ec-d91b-47c9-ad5e-fa1695b70ee8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 84.0 CENTROID (2.0 1.5 3.5) box (0.0 0.0 0.0)(4.0 3.0 7.0)
+  exploded:
+  REGION layer 0 AREA 28.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 21.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 28.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 7.0)
+  REGION layer 0 AREA 21.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 7.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE height of RETURN
+== "_.EXTRUDE" (E "" "")
+ :"_.EXTRUDE" 1 ": _.EXTRUDE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :"" 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <7>: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e664ee97-8d67-4fa2-bef5-e97924511bcd}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 84.0 CENTROID (2.0 1.5 3.5) box (0.0 0.0 0.0)(4.0 3.0 7.0)
+  exploded:
+  REGION layer 0 AREA 28.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 21.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 28.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 7.0)
+  REGION layer 0 AREA 21.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 7.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE box
+== "_.BOX" ((0.0 0.0 0.0) (1.0 1.0 0.0) 3.0)
+ :"_.BOX" 1 ": _.BOX"
+ :(0.0 0.0 0.0) 1 "Set corner of box or [Center] <2.5,2,0>: "
+ :(1.0 1.0 0.0) 1 "Set opposite corner or [Cube/Length of side]: "
+ :3.0 0 "Set opposite corner or [Cube/Length of side]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{18488238-3573-4799-8ac5-88b341340e3d}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 3.0 CENTROID (0.5 0.5 1.5) box (0.0 0.0 0.0)(1.0 1.0 3.0)
+  exploded:
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 3.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 0.0)(1.0 1.0 0.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 0.0) box (0.0 0.0 0.0)(1.0 0.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.0 0.5) box (0.0 0.0 0.0)(0.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.0) box (0.0 1.0 0.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (1.0 0.5) box (1.0 0.0 0.0)(1.0 1.0 3.0)
+CASE box, height of RETURN
+== "_.BOX" ((0.0 0.0 0.0) (1.0 1.0 0.0) "")
+ :"_.BOX" 1 ": _.BOX"
+ :(0.0 0.0 0.0) 1 "Set corner of box or [Center] <1,1,0>: "
+ :(1.0 1.0 0.0) 1 "Set opposite corner or [Cube/Length of side]: "
+ :"" 0 "Set opposite corner or [Cube/Length of side]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8431df55-57df-4d78-8970-61f92b33e28f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 3.0 CENTROID (0.5 0.5 1.5) box (0.0 0.0 0.0)(1.0 1.0 3.0)
+  exploded:
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 3.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 0.0)(1.0 1.0 0.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 0.0) box (0.0 0.0 0.0)(1.0 0.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.0 0.5) box (0.0 0.0 0.0)(0.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.0) box (0.0 1.0 0.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (1.0 0.5) box (1.0 0.0 0.0)(1.0 1.0 3.0)
+CASE cylinder
+== "_.CYLINDER" ((0.0 0.0 0.0) 2.0 4.0)
+ :"_.CYLINDER" 1 ": _.CYLINDER"
+ :(0.0 0.0 0.0) 1 "Select center point or [3Point/2Point/Tangent-tangent-radius/Elliptical]: "
+ :2.0 1 "Radius of base of cylinder or [Diameter]: 2"
+ :4.0 0 "Radius of base of cylinder or [Diameter]: 2"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0e00f319-dd8e-4a0d-a265-7e48b53999d7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.2635 CENTROID (0.0 0.0 2.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 4.0)(2.0 2.0 4.0)
+CASE cylinder of RETURN
+== "_.CYLINDER" ((0.0 0.0 0.0) "" "")
+ :"_.CYLINDER" 1 ": _.CYLINDER"
+ :(0.0 0.0 0.0) 1 "Select center point or [3Point/2Point/Tangent-tangent-radius/Elliptical]: "
+ :"" 1 "Radius of base of cylinder or [Diameter] <2>: "
+ :"" 0 "Radius of base of cylinder or [Diameter] <2>: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{810d80b7-1cb7-4f40-a331-0d5eb8d712f2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.2635 CENTROID (0.0 0.0 2.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 4.0)(2.0 2.0 4.0)
+CASE sphere
+== "_.SPHERE" ((0.0 0.0 0.0) 3.0)
+ :"_.SPHERE" 1 ": _.SPHERE"
+ :(0.0 0.0 0.0) 1 "Center of sphere: "
+ :3.0 0 "Center of sphere: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{98853a61-0e59-49ee-b57d-2d3bde4c7027}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 113.0973 CENTROID (0.0 0.0 0.0) box (-3.0 -3.0 -3.0)(3.0 3.0 3.0)
+  exploded:
+  SURFACE layer 0 box (-3.0 -3.0 -3.0)(3.0 3.0 3.0)
+CASE sphere of RETURN
+== "_.SPHERE" ((0.0 0.0 0.0) "")
+ :"_.SPHERE" 1 ": _.SPHERE"
+ :(0.0 0.0 0.0) 1 "Center of sphere: "
+ :"" 1 "Please enter a distance, pick a second point, or choose an option."
+  exploded:
+CASE cylinder after the sphere
+== "_.CYLINDER" ((0.0 0.0 0.0) "" "")
+ :"_.CYLINDER" 1 ": _.CYLINDER"
+ :(0.0 0.0 0.0) 1 "Select center point or [3Point/2Point/Tangent-tangent-radius/Elliptical]: "
+ :"" 1 "Radius of base of cylinder or [Diameter] <2>: "
+ :"" 0 "Radius of base of cylinder or [Diameter] <2>: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{61fc0baf-6922-4bc4-957c-6045e7753bf2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.2635 CENTROID (0.0 0.0 2.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 4.0)(2.0 2.0 4.0)
+CASE cone after the sphere
+== "_.CONE" ((0.0 0.0 0.0) "" "")
+ :"_.CONE" 1 ": _.CONE"
+ :(0.0 0.0 0.0) 1 "Select center point or [3Point/2Point/Tangent-tangent-radius/Elliptical]: "
+ :"" 1 "Radius of base of cone or [Diameter] <2>: "
+ :"" 0 "Radius of base of cone or [Diameter] <2>: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fd42a39b-69ca-4e70-a2d4-cc68edfabfd7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 16.7542 CENTROID (0.0 0.0 1.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+CASE torus
+== "_.TORUS" ((0.0 0.0 0.0) 5.0 1.0)
+ :"_.TORUS" 1 ": _.TORUS"
+ :(0.0 0.0 0.0) 1 "Center of whole torus <0,0,0>: "
+ :5.0 1 "Set Radius of whole torus or [Diameter]: 5"
+ :1.0 0 "Set Radius of whole torus or [Diameter]: 5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f0b4d9af-330a-439e-9ce4-a67e46f18cac}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 98.696 CENTROID (0.0 0.0 0.0) box (-6.0 -6.0 -1.0)(6.0 6.0 1.0)
+  exploded:
+  SURFACE layer 0 box (-6.0 -6.0 -1.0)(6.0 6.0 1.0)
+CASE torus of RETURN
+== "_.TORUS" ((0.0 0.0 0.0) "" "")
+ :"_.TORUS" 1 ": _.TORUS"
+ :(0.0 0.0 0.0) 1 "Center of whole torus <0,0,0>: "
+ :"" 1 "Please enter a distance, pick a second point, or choose an option."
+ :"" 1 "Please enter a distance, pick a second point, or choose an option."
+  exploded:
+CASE pyramid of RETURN
+== "_.PYRAMID" ((0.0 0.0 0.0) "" "")
+ :"_.PYRAMID" 1 ": _.PYRAMID"
+ :(0.0 0.0 0.0) 1 "Specify center point or [Edge/Sides]: "
+ :"" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Unable to recognize entry. Please try again."
+  exploded:
+CASE wedge of RETURN
+== "_.WEDGE" ((0.0 0.0 0.0) (1.0 1.0 0.0) "")
+ :"_.WEDGE" 1 ": _.WEDGE"
+ :(0.0 0.0 0.0) 1 "Set corner of wedge or [Center] <0,0,0>: "
+ :(1.0 1.0 0.0) 1 "Set opposite corner or [Cube/Length of side]: "
+ :"" 0 "Set opposite corner or [Cube/Length of side]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3f1979d3-6eea-401f-beda-fbe0303f840c}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1.5 CENTROID (0.3333 0.5 1.0) box (0.0 0.0 0.0)(1.0 1.0 3.0)
+  exploded:
+  REGION layer 0 AREA 3.1623 CENTROID (0.5 0.5) box (0.0 0.0 0.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.0 0.5) box (0.0 0.0 0.0)(0.0 1.0 3.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 0.0)(1.0 1.0 0.0)
+  REGION layer 0 AREA 1.5 CENTROID (0.3333 1.0) box (0.0 1.0 0.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 1.5 CENTROID (0.3333 0.0) box (0.0 0.0 0.0)(1.0 0.0 3.0)
+END

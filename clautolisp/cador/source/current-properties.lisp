@@ -121,7 +121,8 @@ thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPA
 (defun %of-a-sweep-p (pair data)
   "Whether PAIR is one of the own groups of the surface of DATA that was swept: its 48 is no scale of a linetype."
   (and (eql 48 (car pair))
-       (member pair (member "AcDbExtrudedSurface" data :key (lambda (group) (and (consp group) (%com-string (cdr group)))) :test #'equal) :test #'eq)))
+       (member pair (member-if (lambda (group) (and (consp group) (member (%com-string (cdr group)) '("AcDbExtrudedSurface" "AcDbSweptSurface") :test #'equal))) data)
+               :test #'eq)))
 
 (defun %with-true-color-index (data)
   "The groups DATA with the nearest index, 62, when they have a true colour, 420, and no index."

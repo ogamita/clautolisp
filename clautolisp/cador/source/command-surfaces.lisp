@@ -5,7 +5,7 @@
 
 (in-package #:clautolisp.cador)
 
-(defparameter *surface-kinds* '(:surface :planesurface :extrudedsurface)
+(defparameter *surface-kinds* '(:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface)
   "The surfaces whose faces are read; what else there may be has faces that are not known here.")
 
 (defun %surface-p (entity) (and (member (entity-handle-kind entity) *surface-kinds*) t))
@@ -25,9 +25,9 @@
 (defun %with-look-of (source data)
   "DATA of a new entity with the layer and the look of SOURCE, from which it is made."
   (let ((look (loop for code in '(8 6 62 370 48 60 420 430 440) for value = (%group (entity-handle-data source) code)
-                    ;; the 48 of an EXTRUDEDSURFACE is another one
+                    ;; the 48 of these is another one
                     when (and value (not (and (eql code 48)
-                                              (eq :extrudedsurface (entity-handle-kind source))))) collect (cons code value))))
+                                              (member (entity-handle-kind source) '(:extrudedsurface :sweptsurface))))) collect (cons code value))))
     (append (subseq data 0 2) look (remove 8 (nthcdr 2 data) :key #'car :count 1))))
 
 (defun %put-converted (host source data)
@@ -69,10 +69,13 @@ need, which is not counted, all full of CC; on BricsCAD a line and an arc have 8
              (loop for start from 0 below (length text) by 254 collect (cons 310 (subseq text start (min (length text)
                                                                                                          (+ start 254)))))))))
 
+(defvar *profile-keeps-thickness* t
+  "Whether BricsCAD writes the thickness into the profile of a polyline. Measured: CONVTOSURFACE does, EXTRUDE, REVOLVE and SWEEP do not.")
+
 (defun %polyline-profile (points bulges closed elevation thickness normal)
   "The groups of the profile of a polyline, whose POINTS are in its plane. Only BricsCAD keeps its THICKNESS there."
   (let* ((bent (notevery #'zerop bulges)) (high (/= 0 elevation)) (leaning (< 1d-12 (%vlen (%v- normal *z-axis*))))
-         (thick (%bricscad-p)) (flags (+ (if leaning 1 0) (if thick 2 0) (if high 8 0) (if bent 16 0) (if closed 512 0))))
+         (thick (and *profile-keeps-thickness* (%bricscad-p))) (flags (+ (if leaning 1 0) (if thick 2 0) (if high 8 0) (if bent 16 0) (if closed 512 0))))
     (apply #'%profile-groups 77 closed
            (append (list (list :short flags))
                    (when high (list (list :real elevation)))
@@ -134,10 +137,10 @@ need, which is not counted, all full of CC; on BricsCAD a line and an arc have 8
              (list along across (%cross-product along across))))
           (t (list x y z)))))
 
-(defun %extruded-groups (profile way middle closed axes)
+(defun %extruded-groups (profile way middle closed axes &optional (taper 0.0d0))
   "The groups of an EXTRUDEDSURFACE after those of every surface. MIDDLE is the point in the middle of its curve, %MIDDLE-OF-EDGES."
   (append (list (cons 100 "AcDbExtrudedSurface")) profile (list (cons 10 way)) (%surface-matrix 40)
-          (list (cons 42 0.0d0) (cons 43 0.0d0) (cons 44 0.0d0) (cons 45 0.0d0))
+          (list (cons 42 taper) (cons 43 0.0d0) (cons 44 0.0d0) (cons 45 0.0d0))
           (unless (%bricscad-p) (list (cons 48 1.0d0)))
           (list (cons 49 0.0d0)) (%surface-matrix 46 middle axes) (%surface-matrix 47)
           (list (cons 290 0) (cons 70 0) (cons 71 (if (%bricscad-p) 1 2)) (cons 292 1) (cons 293 0) (cons 294 0)
@@ -223,11 +226,15 @@ CAPPED when they have a floor and a ceiling too. NIL for others. UP is the way u
                             (nthcdr 12 numbers))))
           (loop for pair in data collect (if (eql code (car pair)) (cons code (pop new)) pair))))))
 
-(defun %profile-of-chain (edges closed way)
-  "The groups of the profile of EDGES, which have no other object than the surface that stands on them."
-  (let* ((up (%vunit way)) (normal (if (minusp (or (find-if (lambda (x) (< 1d-9 (abs x))) (reverse up)) 1)) (%v* -1 up) up))
+(defun %profile-of-chain (edges closed way &optional normal)
+  "The groups of the profile of EDGES, which have no other object than the surface that stands on them. WAY goes up from their plane,
+or 0,0,0 when NORMAL is given."
+  (let* ((up (if normal way (%vunit way))) (normal (or normal (if (minusp (or (find-if (lambda (x) (< 1d-9 (abs x))) (reverse up)) 1)) (%v* -1 up) up)))
          (edge (first edges)))
     (cond ((rest edges) (%profile-of-edges edges closed way normal))
+          ((and (redge-centre edge) (< 1d-9 (abs (- 1 (redge-ratio edge)))))
+           (%profile-groups 35 t (list :point (redge-centre edge)) (list :point (redge-axis edge)) (list :point (redge-major edge))
+                            (list :real (redge-ratio edge)) (list :real (redge-start edge)) (list :real (+ (redge-start edge) (redge-sweep edge)))))
           ((null (redge-centre edge))
            (%profile-groups 19 nil (list :point (redge-from edge)) (list :point (redge-to edge)) (list :point normal)))
           (closed (%profile-groups 18 t (list :point (redge-centre edge)) (list :real (%vlen (redge-major edge)))
@@ -509,8 +516,8 @@ closed ones the mean of 20 at equal distances, both ends too; the centre of a ci
 (define-entity-property "SurfaceType" (:planesurface :extrudedsurface)
   :get (%al-string (if (eq :planesurface (entity-handle-kind entity)) "Planar" "Extrusion")))
 
-(define-entity-property "UIsolineDensity" (:surface :planesurface :extrudedsurface) :get (%group data 71 6))
-(define-entity-property "VIsolineDensity" (:surface :planesurface :extrudedsurface) :get (%group data 72 6))
+(define-entity-property "UIsolineDensity" (:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface) :get (%group data 71 6))
+(define-entity-property "VIsolineDensity" (:surface :planesurface :extrudedsurface :revolvedsurface :sweptsurface) :get (%group data 72 6))
 
 (defun %way-of-extrusion (data) (%3d (or (cdr (assoc 10 (member "AcDbExtrudedSurface" data :key #'cdr :test #'equal))) '(0 0 0))))
 

@@ -434,6 +434,12 @@ Checked against the same solids saved by AutoCAD 2022 as 2018 and as 2000."
     (is (equal '((:integer . 0) (:ref . 4)) (last (coedge 21500 "coedge $-1 -1 $-1 $0 $0 $-1 $1 forward $2 $3 #") 2)))
     (is (equal '((:integer . 5) (:ref . 4)) (last (coedge 21800 "coedge $-1 -1 $-1 $0 $0 $-1 $1 forward $2 5 $3 #") 2)))))
 
+(test no-ucs-is-written-as-an-empty-name
+  ;; GETVAR of UCSBASE is "." on BricsCAD; AutoCAD 2022 refused each DWG file with that name in it.
+  (dolist (name '("UCSBASE" "PUCSBASE"))
+    (is (equal '(2 . "") (clautolisp.drawing::dxf-header-pair name ".")) "~A" name)
+    (is (equal '(2 . "MINE") (clautolisp.drawing::dxf-header-pair name "MINE")) "~A" name)))
+
 (test classes-of-the-format-of-2000-have-no-count
   ;; AutoCAD 2022 refuses a file of 2000 with a group 91 in a CLASS.
   (dolist (case '((:ac1015 nil) (:ac1018 t)))

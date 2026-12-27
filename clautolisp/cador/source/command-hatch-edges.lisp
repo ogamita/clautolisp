@@ -147,7 +147,7 @@ ellipse stay."
         (flet ((draw (groups)
                  (%command-entity host (list* (first groups) (cons 100 "AcDbEntity") (cons 8 (%current-layer-name host)) (rest groups)))))
           (let ((kind (%com-string (cdr (assoc 0 data)))))
-            (cond ((member kind '("3DSOLID" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE") :test #'equalp)
+            (cond ((member kind '("3DSOLID" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE") :test #'equalp)
                     (mapc #'draw (%curves-of-edges (loop for face in (%solid-faces data) append (sface-loops face)))))
                   ((equalp kind "REGION") (mapc #'draw (%curves-of-edges (loop for face in (%region-faces data) append (rface-loops face)))))
                   ((and (equalp kind "MESH") (not (%bricscad-p)))

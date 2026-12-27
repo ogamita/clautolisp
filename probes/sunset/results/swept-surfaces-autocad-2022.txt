@@ -1,0 +1,781 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+CASE extrude line
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression]: 5"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d09b7884-8eda-1148-8a4a-5f5f86111f7f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+CASE extrude arc
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bf3fd06c-3885-7b45-86b3-880272e82266}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 17) (90 . 152) (310 . "A80000000000000040A60000000000003E0FCCCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.4634) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.3633) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.1415 0.0 0.0)(2.0 1.995 5.0)
+  exploded:
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  LINE layer 0 box (0.1415 1.995 0.0)(0.1415 1.995 5.0)
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 5.0)(2.0 1.995 5.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 0.0 5.0)
+CASE extrude polyline
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 1.0) (91 . 0) (10 4.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{82e646b5-dd64-4d4a-91a2-65e1a75989ad}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 424) (310 . "4410340C0000000000000000000000000000000000000000000041000000000000000000000000000000410000000000000001026CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 3.5708) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LWPOLYLINE layer 0 AREA 5.5708 box (0.0 0.0 0.0)(5.0 2.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 2.0 5.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 5.5708 box (0.0 0.0 0.0)(5.0 2.0 0.0)
+  SURFACE layer 0 box (4.0 0.0 0.0)(5.0 2.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 5.0)
+CASE extrude down
+== "_.EXTRUDE" (E "" -5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :-5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: -5"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{054a2675-e564-6f42-9fe3-229fe16d1194}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (10 0.0 0.0 -5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 -5.0)(4.0 0.0 0.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 -5.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 -5.0)(4.0 0.0 -5.0)
+  LINE layer 0 box (0.0 0.0 -5.0)(0.0 0.0 0.0)
+CASE extrude taper
+== "_.EXTRUDE" (E "" "_T" 10.0 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :"_T" 1 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <-5.0000>: _T"
+ :10.0 1 "Spécifiez l'angle d'extrusion ou [Expression] <0>: 10"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <-5.0000>: 5"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{90b6b7ec-5a20-ff4c-a3e0-f04c0aba8a64}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.1745) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.8816 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.8816 5.0)(4.0 0.8816 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.8816 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.8816 5.0)
+CASE extrude taper arc
+== "_.EXTRUDE" (E "" "_T" 10.0 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :"_T" 1 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: _T"
+ :10.0 1 "Spécifiez l'angle d'extrusion ou [Expression] <10>: 10"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1f8f516f-6c57-7641-b33b-f3f7d400d44e}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 17) (90 . 152) (310 . "A80000000000000040A60000000000003E0FCCCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.1745) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.4634) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.3633) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0791 0.0 0.0)(2.0 1.995 5.0)
+  exploded:
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  ARC layer 0 AREA 0.3143 box (0.0791 0.0 5.0)(1.1184 1.1156 5.0)
+  LINE layer 0 box (1.1184 0.0 0.0)(2.0 0.0 5.0)
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  LINE layer 0 box (0.0791 1.1156 0.0)(0.1415 1.995 5.0)
+CASE extrude direction
+== "_.EXTRUDE" (E "" "_D" (0.0 0.0 0.0) (0.0 1.0 5.0))
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :"_D" 1 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: _D"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de la direction:"
+ :(0.0 1.0 5.0) 0 "Spécifiez l'extrémité de la direction:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dc27c746-dddd-3b4d-9a52-1d246cf22f7f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (10 0.0 1.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 1.0 5.0)
+  LINE layer 0 box (0.0 1.0 5.0)(4.0 1.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 1.0 5.0)
+CASE extrude two
+== "_.EXTRUDE" (E E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s), 2 au total"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <1.0000>: 5"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9dae0e71-5483-174d-a309-efe13f353885}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{86e756d4-7213-6a42-b4f3-0cdb522b6629}") (100 . "AcDb3dSolid"))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 2.5) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 5.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE extrude a leaning line
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{abdff019-f7a5-ed4b-804a-dd64b09883a0}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 152) (310 . "A8000000000000104080000000000000840A4CCC") (10 0.0 5.0 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 0.8) (46 . 0.6) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.6) (46 . -0.8) (46 . 0.0) (46 . 1.5) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 3.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 5.0 3.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 3.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 3.0)
+  LINE layer 0 box (4.0 0.0 3.0)(4.0 5.0 3.0)
+  LINE layer 0 box (0.0 5.0 0.0)(4.0 5.0 3.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 5.0 0.0)
+CASE extrude an upright line
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5f85e082-de66-f144-bea0-1005495d2335}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 88) (310 . "AA80000000000000840A4CCC") (10 5.0 0.0 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . -1.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.5) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 3.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(5.0 0.0 3.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 3.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 3.0)
+  LINE layer 0 box (0.0 0.0 3.0)(5.0 0.0 3.0)
+  LINE layer 0 box (5.0 0.0 0.0)(5.0 0.0 3.0)
+  LINE layer 0 box (0.0 0.0 0.0)(5.0 0.0 0.0)
+CASE extrude mode
+== "_.EXTRUDE" ("_MO" "_SU" E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_SU" 1 "Sélectionnez les objets à extruder ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b7635953-eab8-cb44-b35a-fec6bf49e911}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 544) (310 . "000090400000000000000000000000000000000000000000000104000000000000000000000000000001040000000000000084000000000000000000000000000000840CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.8921) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.4237) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 5.0)
+CASE extrude mode afterwards
+== "_.EXTRUDE" (E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{21407a7d-80a3-444f-b3bf-62f5dcee467d}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 544) (310 . "000090400000000000000000000000000000000000000000000104000000000000000000000000000001040000000000000084000000000000000000000000000000840CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.8921) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.4237) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 12.0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 5.0)
+CASE extrude mode circle
+== "_.EXTRUDE" ("_MO" "_SU" E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les objets à extruder ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b386eddb-4e75-4a47-a33c-920c8c41bb79}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 18) (90 . 80) (310 . "A80000000000000040A4CC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 5.0)
+  exploded:
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 0.0 5.0)
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 -2.0 5.0)(2.0 2.0 5.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 0.0 5.0)
+CASE extrude mode region
+== "_.EXTRUDE" ("_MO" "_SU" E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SU" 1 "Sélectionnez les objets à extruder ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{cda25015-1bec-df45-ad1a-54283b1aea0d}"))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dffd0196-1bda-7f4e-b607-3c8bde328753}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 616) (310 . "0040A8000000000000F0BF41000000000000043000000000000002100000000000000000000000000000021000000000000000000000000000000000000000000000043000000000000000000CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.1079) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.5763) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 5.0)
+CASE extrude mode solid, line
+== "_.EXTRUDE" ("_MO" "_SO" E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SO" 1 "Sélectionnez les objets à extruder ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SO"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e26cae7d-a0ba-ea45-858c-e88cdbb31ce5}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+CASE extrude mode, end
+== "_.EXTRUDE" ("_MO" "_SO" E "" 5.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_SO" 1 "Sélectionnez les objets à extruder ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SO"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :5.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: 5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4c52abe4-ee85-ee40-86da-fd650ae8a4c7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 2.5) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+  exploded:
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 15.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 20.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 5.0)(4.0 3.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE revolve line
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "")
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :"" 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 2.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c3d9db0b-47d9-bd46-a97c-969d37fa316f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 216) (310 . "000000000000001028000000000000004000000000000002102A4CCC") (10 0.0 1.5 0.0) (11 0.0 1.0 0.0) (40 . 6.2832) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (-2.0 0.0 -2.0)(2.0 3.0 2.0)
+  exploded:
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 3.0 -2.0)(2.0 3.0 2.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 0.0 -2.0)(2.0 0.0 2.0)
+CASE revolve line 90
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 2.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ad30a831-609f-8743-8846-7191f8d21786}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 216) (310 . "000000000000001028000000000000004000000000000002102A4CCC") (10 0.0 1.5 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -2.0)(2.0 3.0 0.0)
+  exploded:
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 1.1416 box (0.0 3.0 -2.0)(2.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 -2.0)(0.0 3.0 -2.0)
+  ARC layer 0 AREA 1.1416 box (0.0 0.0 -2.0)(2.0 0.0 0.0)
+CASE revolve leaning line
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 1.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{16b597d7-ae03-234b-b072-54500829bfd6}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 152) (310 . "00000000000000102900000000000002102A4CCC") (10 0.0 1.5 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -2.0)(2.0 3.0 0.0)
+  exploded:
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 0.2854 box (0.0 3.0 -1.0)(1.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 -2.0)(0.0 3.0 -1.0)
+  ARC layer 0 AREA 1.1416 box (0.0 0.0 -2.0)(2.0 0.0 0.0)
+CASE revolve line to the axis
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "")
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :"" 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 0.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e0a08d26-91f6-1149-b127-c4e98ee7ae0f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 152) (310 . "00000000000000102A00000000000002102A4CCC") (10 0.0 1.5 0.0) (11 0.0 1.0 0.0) (40 . 6.2832) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (-2.0 0.0 -2.0)(2.0 3.0 2.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 3.0 0.0)
+  CIRCLE layer 0 AREA 12.5664 box (-2.0 0.0 -2.0)(2.0 0.0 2.0)
+CASE revolve flat line
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 3.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bef3673e-cd9c-b940-b72c-eecbf42159b1}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 88) (310 . "680000000000000840AA4CCC") (10 0.0 0.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (1.0 0.0 0.0)(3.0 0.0 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -3.0)(3.0 0.0 0.0)
+  exploded:
+  LINE layer 0 box (1.0 0.0 0.0)(3.0 0.0 0.0)
+  LINE layer 0 box (1.0 0.0 0.0)(3.0 0.0 0.0)
+  ARC layer 0 AREA 2.5686 box (0.0 0.0 -3.0)(3.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 -3.0)(0.0 0.0 -1.0)
+  ARC layer 0 AREA 0.2854 box (0.0 0.0 -1.0)(1.0 0.0 0.0)
+CASE revolve arc
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 0.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3253f51f-2316-3a41-945d-5dac4954dab1}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 17) (90 . 216) (310 . "0000000000000510280000000000000040A60000000000003E0FCCCC") (10 0.0 0.9975 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  ARC layer 0 AREA 1.005 box (5.1415 0.0 0.0)(7.0 1.995 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -7.0)(7.0 1.995 0.0)
+  exploded:
+  ARC layer 0 AREA 1.005 box (5.1415 0.0 0.0)(7.0 1.995 0.0)
+  ARC layer 0 AREA 1.005 box (5.1415 0.0 0.0)(7.0 1.995 0.0)
+  ARC layer 0 AREA 13.9845 box (0.0 0.0 -7.0)(7.0 0.0 0.0)
+  ARC layer 0 AREA 1.005 box (0.0 0.0 -7.0)(0.0 1.995 -5.1415)
+  ARC layer 0 AREA 7.5444 box (0.0 1.995 -5.1415)(5.1415 1.995 0.0)
+CASE revolve polyline
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7f15bbf0-e970-b64a-ae01-f2753f9bf441}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 77) (90 . 400) (310 . "903000000000000004000000000000000000000000000000840000000000000F03F00000000000008400000000000000840CCC") (10 0.0 1.5 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LWPOLYLINE layer 0 AREA 1.0 box (2.0 0.0 0.0)(3.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -3.0)(3.0 3.0 0.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 1.0 box (2.0 0.0 0.0)(3.0 3.0 0.0)
+  SURFACE layer 0 box (0.0 1.0 -3.0)(3.0 3.0 0.0)
+  SURFACE layer 0 box (0.0 0.0 -3.0)(3.0 1.0 0.0)
+CASE revolve start
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "_ST" 30.0 60.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :"_ST" 1 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: _ST"
+ :30.0 1 "Spécifiez l'angle de départ <0.0>: 30"
+ :60.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/EXpression] <360>: 60"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 2.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{02111ce4-fd4f-f240-8287-25860d92148a}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 472) (310 . "2AD3163A1EADBECFE3FFFFFFFFFFFFBEFCAB4C58E87AB6FB3F00000000000002100FFFFFFFFFFFFEFBF3FFFFFFFFFFFF7CFE2AD3163A1EADBACFCCCC") (10 0.0 1.5 0.0) (11 0.0 1.0 0.0) (40 . 1.0472) (41 . 0.5236) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 0.0 -2.0)(1.7321 3.0 -1.0)
+  exploded:
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (1.7321 0.0 -1.0)(1.7321 3.0 -1.0)
+  ARC layer 0 AREA 0.3623 box (0.0 3.0 -2.0)(1.7321 3.0 -1.0)
+  LINE layer 0 box (0.0 0.0 -2.0)(0.0 3.0 -2.0)
+  ARC layer 0 AREA 0.3623 box (0.0 0.0 -2.0)(1.7321 0.0 -1.0)
+CASE revolve reverse
+== "_.REVOLVE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "_R" 60.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :"_R" 1 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: _R"
+ :60.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 60"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 2.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{554c4469-23c7-9c41-8a52-e3e1aa019cce}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 216) (310 . "000000000000001028000000000000004000000000000002102A4CCC") (10 0.0 1.5 0.0) (11 0.0 -1.0 0.0) (40 . 1.0472) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (1.0 0.0 0.0)(2.0 3.0 1.7321)
+  exploded:
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 0.3623 box (1.0 3.0 0.0)(2.0 3.0 1.7321)
+  LINE layer 0 box (1.0 0.0 1.7321)(1.0 3.0 1.7321)
+  ARC layer 0 AREA 0.3623 box (1.0 0.0 0.0)(2.0 0.0 1.7321)
+CASE revolve object
+== "_.REVOLVE" (E "" "_Y" -90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :"_Y" 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>: _Y"
+ :-90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: -90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 1.0 0.0) (11 2.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8997d1cf-eb5b-474e-91a1-cf35d76584f8}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 19) (90 . 216) (310 . "000000000000001018000000000000004000000000000002102A4CCC") (10 0.0 2.0 0.0) (11 0.0 1.0 0.0) (40 . -1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  LINE layer 0 box (2.0 1.0 0.0)(2.0 3.0 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 1.0 0.0)(2.0 3.0 2.0)
+  exploded:
+  LINE layer 0 box (2.0 1.0 0.0)(2.0 3.0 0.0)
+  LINE layer 0 box (2.0 1.0 0.0)(2.0 3.0 0.0)
+  ARC layer 0 AREA 1.1416 box (0.0 3.0 0.0)(2.0 3.0 2.0)
+  LINE layer 0 box (0.0 1.0 2.0)(0.0 3.0 2.0)
+  ARC layer 0 AREA 1.1416 box (0.0 1.0 0.0)(2.0 1.0 2.0)
+CASE revolve mode circle
+== "_.REVOLVE" ("_MO" "_SU" E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_SU" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 0.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  ((0 . "REVOLVEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2d4bd571-f7d7-6046-b243-8171daf6867f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbRevolvedSurface") (90 . 18) (90 . 80) (310 . "000000000000051029A4CC") (10 0.0 0.0 0.0) (11 0.0 1.0 0.0) (40 . 1.5708) (41 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 0.0) (42 . 1.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (46 . 0.0) (290 . 0) (291 . 0))
+  CIRCLE layer 0 AREA 3.1416 box (4.0 -1.0 0.0)(6.0 1.0 0.0)
+  REVOLVEDSURFACE layer 0 box (0.0 -1.0 -6.0)(6.0 1.0 0.0)
+  exploded:
+  CIRCLE layer 0 AREA 3.1416 box (4.0 -1.0 0.0)(6.0 1.0 0.0)
+  CIRCLE layer 0 AREA 3.1416 box (4.0 -1.0 0.0)(6.0 1.0 0.0)
+  ARC layer 0 AREA 10.2743 box (0.0 0.0 -6.0)(6.0 0.0 0.0)
+  CIRCLE layer 0 AREA 3.1416 box (0.0 -1.0 -6.0)(0.0 1.0 -4.0)
+  ARC layer 0 AREA 10.2743 box (0.0 0.0 -6.0)(6.0 0.0 0.0)
+CASE revolve mode, end
+== "_.REVOLVE" ("_MO" "_SO" E "" (0.0 0.0 0.0) (0.0 1.0 0.0) 90.0)
+ :"_.REVOLVE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SO" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SO"
+ :E 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets qui subiront une révolution ou [MOde]:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de l'axe ou définissez l'axe par [Objet/X/Y/Z] <Objet>:"
+ :(0.0 1.0 0.0) 1 "Spécifiez l'extrémité de l'axe:"
+ :90.0 0 "Spécifiez un angle de révolution ou [angle de DEpart/Inverser/EXpression] <360>: 90"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ea1d7e64-c95e-3f4b-b636-9dd4dca8b4c1}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.674 CENTROID (3.2149 0.0 -3.2149) box (0.0 -1.0 -6.0)(6.0 1.0 0.0)
+  exploded:
+  SURFACE layer 0 box (0.0 -1.0 -6.0)(6.0 1.0 0.0)
+  REGION layer 0 AREA 3.1416 CENTROID (5.0 0.0) box (4.0 -1.0 0.0)(6.0 1.0 0.0)
+  REGION layer 0 AREA 3.1416 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 -1.0 -6.0)(0.0 1.0 -4.0)
+CASE sweep line along line
+== "_.SWEEP" (E "" E)
+ :"_.SWEEP" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à balayer ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à balayer ou [MOde]:"
+ :E 0 "Sélectionnez la trajectoire de balayage ou [Alignement/point de Base/Echelle/baSculement]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a03d1dbb-52ed-0046-8352-0ec9f4060d97}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 19) (90 . 88) (310 . "A80000000000000040AA4CCC") (91 . 19) (90 . 88) (310 . "AA80000000000001440A4CCC") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 1) (71 . 2) (292 . 1) (293 . 0) (294 . 1) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (0.0 0.0 0.0)(2.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(2.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(2.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+CASE sweep arc along line
+== "_.SWEEP" (E "" E)
+ :"_.SWEEP" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à balayer ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à balayer ou [MOde]:"
+ :E 0 "Sélectionnez la trajectoire de balayage ou [Alignement/point de Base/Echelle/baSculement]:"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0c95f334-98e1-2945-ab5b-57619546f151}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 17) (90 . 344) (310 . "3716CD49F00488500158FBF16FCCFF5BF80200000000000040A4000000000000B03C00C0000000003E0FCCCC") (91 . 19) (90 . 216) (310 . "000000000000091028000000000000244080000000000001440A4CCC") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 1.4634) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 1.3633) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 10.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 1) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (8.6781 -1.3633 0.0)(10.5366 0.6317 5.0)
+  exploded:
+  ARC layer 0 AREA 1.005 box (0.1415 0.0 0.0)(2.0 1.995 0.0)
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  ARC layer 0 AREA 1.005 box (8.6781 -1.3633 0.0)(10.5366 0.6317 0.0)
+  LINE layer 0 box (8.6781 0.6317 0.0)(8.6781 0.6317 5.0)
+  ARC layer 0 AREA 1.005 box (8.6781 -1.3633 5.0)(10.5366 0.6317 5.0)
+  LINE layer 0 box (10.5366 -1.3633 0.0)(10.5366 -1.3633 5.0)
+CASE sweep polyline along line
+== "_.SWEEP" (E "" E)
+ :"_.SWEEP" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à balayer ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à balayer ou [MOde]:"
+ :E 0 "Sélectionnez la trajectoire de balayage ou [Alignement/point de Base/Echelle/baSculement]:"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 1.0) (91 . 0) (10 4.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 7.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{cd51bf4a-dc65-e64f-a003-2318c30facea}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 77) (90 . 432) (310 . "446640D03BBF4EE2A81B719C061BC9901074D7ABC5E7A7795C0DB24C01C6F66C041939EBC5E7A7795C0DB24C001000000000000C098CCC") (91 . 19) (90 . 216) (310 . "000000000000091028000000000000244000000000000007102A4CCC") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 3.5708) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 10.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . -1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 1) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LWPOLYLINE layer 0 AREA 5.5708 box (0.0 0.0 0.0)(5.0 2.0 0.0)
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 7.0 0.0)
+  SWEPTSURFACE layer 0 box (6.4292 0.0 -2.0)(11.4292 7.0 0.0)
+  exploded:
+  LWPOLYLINE layer 0 AREA 5.5708 box (0.0 0.0 0.0)(5.0 2.0 0.0)
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 7.0 0.0)
+  SURFACE layer 0 box (10.4292 0.0 -2.0)(11.4292 7.0 0.0)
+  REGION layer 0 AREA 28.0 CENTROID (8.4292 3.5) box (6.4292 0.0 0.0)(10.4292 7.0 0.0)
+CASE extrude path
+== "_.EXTRUDE" (E "" "_P" E)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :"_P" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :E 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <5.0000>: _P Sélectionnez le chemin d'extrusion ou [Angle d'extrusion]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{98bb7a3d-72d9-5543-af68-f0f26eea3cb2}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 19) (90 . 88) (310 . "A80000000000001040AA4CCC") (91 . 19) (90 . 216) (310 . "000000000000001028000000000000004080000000000001440A4CCC") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 10.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 18.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 3) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (10.0 0.0 0.0)(10.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(4.0 0.0 0.0)
+  LINE layer 0 box (4.0 0.0 0.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 5.0)(4.0 0.0 5.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+CASE sweep mode circle
+== "_.SWEEP" ("_MO" "_SU" E "" E)
+ :"_.SWEEP" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :"_SU" 1 "Sélectionnez les objets à balayer ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SU"
+ :E 1 "Sélectionnez les objets à balayer ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à balayer ou [MOde]:"
+ :E 0 "Sélectionnez la trajectoire de balayage ou [Alignement/point de Base/Echelle/baSculement]:"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "SWEPTSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{086744b6-876c-7e41-9a14-e74f3f8d2e2e}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbSweptSurface") (90 . 18) (90 . 16) (310 . "A9A4CC") (91 . 19) (90 . 88) (310 . "AA80000000000001440A4CCC") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 0.0) (41 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 1) (71 . 2) (292 . 1) (293 . 0) (294 . 1) (295 . 1) (296 . 1) (11 0.0 0.0 0.0))
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  SWEPTSURFACE layer 0 box (-1.0 -1.0 0.0)(1.0 1.0 5.0)
+  exploded:
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 0.0 5.0)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 5.0)(1.0 1.0 5.0)
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 0.0 5.0)
+CASE sweep mode, end
+== "_.SWEEP" ("_MO" "_SO" E "" E)
+ :"_.SWEEP" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_MO" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Surface"
+ :"_SO" 1 "Sélectionnez les objets à balayer ou [MOde]: _MO Mode de création de profils fermés [SOlide/SUrface] <Solide>: _SO"
+ :E 1 "Sélectionnez les objets à balayer ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à balayer ou [MOde]:"
+ :E 0 "Sélectionnez la trajectoire de balayage ou [Alignement/point de Base/Echelle/baSculement]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d67e0fdc-4ac0-5746-9ded-3e3f02084cb9}") (100 . "AcDb3dSolid"))
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  3DSOLID layer 0 VOLUME 15.708 CENTROID (0.0 0.0 2.5) box (-1.0 -1.0 0.0)(1.0 1.0 5.0)
+  exploded:
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 5.0)
+  SURFACE layer 0 box (-1.0 -1.0 0.0)(1.0 1.0 5.0)
+  REGION layer 0 AREA 3.1416 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (-1.0 -1.0 5.0)(1.0 1.0 5.0)
+  REGION layer 0 AREA 3.1416 CENTROID (0.0 0.0) box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+CASE height 7
+== "_.EXTRUDE" (E "" 7.0)
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :7.0 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <1.0000>: 7"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{346b55bb-83a5-4241-92cd-17f13c58708b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 84.0 CENTROID (2.0 1.5 3.5) box (0.0 0.0 0.0)(4.0 3.0 7.0)
+  exploded:
+  REGION layer 0 AREA 21.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 7.0)
+  REGION layer 0 AREA 28.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 21.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 28.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 7.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE height of RETURN
+== "_.EXTRUDE" (E "" "")
+ :"_.EXTRUDE" 1 "Densité filaire courante: ISOLINES=4, Mode de création de profils fermés = Solide"
+ :E 1 "Sélectionnez les objets à extruder ou [MOde]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les objets à extruder ou [MOde]:"
+ :"" 0 "Spécifiez la hauteur de l'extrusion ou [Direction/Chemin/angle d'Extrusion/exPression] <7.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9fc44646-4d31-f541-b9a9-ccb99b84f35a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 84.0 CENTROID (2.0 1.5 3.5) box (0.0 0.0 0.0)(4.0 3.0 7.0)
+  exploded:
+  REGION layer 0 AREA 21.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 3.0 7.0)
+  REGION layer 0 AREA 28.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 3.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 21.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (4.0 0.0 0.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 28.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(4.0 0.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 7.0)(4.0 3.0 7.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+CASE box
+== "_.BOX" ((0.0 0.0 0.0) (1.0 1.0 0.0) 3.0)
+ :"_.BOX" 1 "Commande: _.BOX"
+ :(0.0 0.0 0.0) 1 "Spécifiez le premier coin ou [Centre]:"
+ :(1.0 1.0 0.0) 1 "Spécifiez un autre coin ou [Cube/Longueur]:"
+ :3.0 0 "Spécifiez la hauteur ou [2Point] <7.0000>: 3"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f186df06-0c28-144c-8877-1497613a3616}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 3.0 CENTROID (0.5 0.5 1.5) box (0.0 0.0 0.0)(1.0 1.0 3.0)
+  exploded:
+  REGION layer 0 AREA 1.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 3.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 0.0)(1.0 1.0 0.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(1.0 0.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 1.0 0.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (1.0 0.0 0.0)(1.0 1.0 3.0)
+CASE box, height of RETURN
+== "_.BOX" ((0.0 0.0 0.0) (1.0 1.0 0.0) "")
+ :"_.BOX" 1 "Commande: _.BOX"
+ :(0.0 0.0 0.0) 1 "Spécifiez le premier coin ou [Centre]:"
+ :(1.0 1.0 0.0) 1 "Spécifiez un autre coin ou [Cube/Longueur]:"
+ :"" 0 "Spécifiez la hauteur ou [2Point] <3.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a6f20a27-4cc6-5548-a4e6-58d43a334ca6}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 3.0 CENTROID (0.5 0.5 1.5) box (0.0 0.0 0.0)(1.0 1.0 3.0)
+  exploded:
+  REGION layer 0 AREA 1.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 3.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 0.0)(1.0 1.0 0.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(1.0 0.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 1.0 0.0)(1.0 1.0 3.0)
+  REGION layer 0 AREA 3.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (1.0 0.0 0.0)(1.0 1.0 3.0)
+CASE cylinder
+== "_.CYLINDER" ((0.0 0.0 0.0) 2.0 4.0)
+ :"_.CYLINDER" 1 "Commande: _.CYLINDER"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]:"
+ :2.0 1 "Spécifiez le rayon de base ou [Diamètre]: 2"
+ :4.0 0 "Spécifiez la hauteur ou [2Point/extrémité Axe] <3.0000>: 4"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{73ff56a5-4a50-254a-a699-0c3a8a90a93a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.2655 CENTROID (0.0 0.0 2.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  REGION layer 0 AREA 12.5664 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (-2.0 -2.0 4.0)(2.0 2.0 4.0)
+CASE cylinder of RETURN
+== "_.CYLINDER" ((0.0 0.0 0.0) "" "")
+ :"_.CYLINDER" 1 "Commande: _.CYLINDER"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]:"
+ :"" 1 "Spécifiez le rayon de base ou [Diamètre] <2.0000>:"
+ :"" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe] <4.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d6fed38f-94e6-6a47-a836-259df72f5de3}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.2655 CENTROID (0.0 0.0 2.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  REGION layer 0 AREA 12.5664 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (-2.0 -2.0 4.0)(2.0 2.0 4.0)
+CASE sphere
+== "_.SPHERE" ((0.0 0.0 0.0) 3.0)
+ :"_.SPHERE" 1 "Commande: _.SPHERE"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central ou [3P/2P/Ttr]:"
+ :3.0 0 "Spécifiez le rayon ou [Diamètre] <2.0000>: 3"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6881cc52-e957-4b47-ae8c-fffeefb20a72}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 113.097 CENTROID (0.0 0.0 0.0) box (-3.0 -3.0 -3.0)(3.0 3.0 3.0)
+  exploded:
+  SURFACE layer 0 box (-3.0 -3.0 -3.0)(3.0 3.0 3.0)
+CASE sphere of RETURN
+== "_.SPHERE" ((0.0 0.0 0.0) "")
+ :"_.SPHERE" 1 "Commande: _.SPHERE"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central ou [3P/2P/Ttr]:"
+ :"" 0 "Spécifiez le rayon ou [Diamètre] <3.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d5abfc4b-a8d7-1c44-9fdb-ac02cd415c76}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 113.097 CENTROID (0.0 0.0 0.0) box (-3.0 -3.0 -3.0)(3.0 3.0 3.0)
+  exploded:
+  SURFACE layer 0 box (-3.0 -3.0 -3.0)(3.0 3.0 3.0)
+CASE cylinder after the sphere
+== "_.CYLINDER" ((0.0 0.0 0.0) "" "")
+ :"_.CYLINDER" 1 "Commande: _.CYLINDER"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]:"
+ :"" 1 "Spécifiez le rayon de base ou [Diamètre] <3.0000>:"
+ :"" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe] <4.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{eb746c3a-b80b-5a48-bc4f-cfb3483a3a19}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 113.097 CENTROID (0.0 0.0 2.0) box (-3.0 -3.0 0.0)(3.0 3.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-3.0 -3.0 0.0)(3.0 3.0 4.0)
+  REGION layer 0 AREA 28.2743 CENTROID (0.0 0.0) box (-3.0 -3.0 0.0)(3.0 3.0 0.0)
+  REGION layer 0 AREA 28.2743 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (-3.0 -3.0 4.0)(3.0 3.0 4.0)
+CASE cone after the sphere
+== "_.CONE" ((0.0 0.0 0.0) "" "")
+ :"_.CONE" 1 "Commande: _.CONE"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central de la base ou [3P/2P/Ttr/Elliptique]:"
+ :"" 1 "Spécifiez le rayon de base ou [Diamètre] <3.0000>:"
+ :"" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe/rayon Supérieur] <4.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5c573d22-5a36-ad4d-84c5-63b72a5872e3}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 37.6991 CENTROID (0.0 0.0 1.0) box (-3.0 -3.0 0.0)(3.0 3.0 4.0)
+  exploded:
+  SURFACE layer 0 box (-3.0 -3.0 0.0)(3.0 3.0 4.0)
+  REGION layer 0 AREA 28.2743 CENTROID (0.0 0.0) box (-3.0 -3.0 0.0)(3.0 3.0 0.0)
+CASE torus
+== "_.TORUS" ((0.0 0.0 0.0) 5.0 1.0)
+ :"_.TORUS" 1 "Commande: _.TORUS"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central ou [3P/2P/Ttr]:"
+ :5.0 1 "Spécifiez le rayon ou [Diamètre] <3.0000>: 5"
+ :1.0 0 "Spécifiez le rayon du tube ou [2Point/Diamètre]: 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d26fecaf-885a-7e40-9a9e-967c59a67402}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 98.696 CENTROID (0.0 0.0 0.0) box (-6.0 -6.0 -1.0)(6.0 6.0 1.0)
+  exploded:
+  SURFACE layer 0 box (-6.0 -6.0 -1.0)(6.0 6.0 1.0)
+CASE torus of RETURN
+== "_.TORUS" ((0.0 0.0 0.0) "" "")
+ :"_.TORUS" 1 "Commande: _.TORUS"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central ou [3P/2P/Ttr]:"
+ :"" 1 "Spécifiez le rayon ou [Diamètre] <5.0000>:"
+ :"" 0 "Spécifiez le rayon du tube ou [2Point/Diamètre] <1.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9f74b27f-3f39-1144-9a0d-bd169db61545}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 98.696 CENTROID (0.0 0.0 0.0) box (-6.0 -6.0 -1.0)(6.0 6.0 1.0)
+  exploded:
+  SURFACE layer 0 box (-6.0 -6.0 -1.0)(6.0 6.0 1.0)
+CASE pyramid of RETURN
+== "_.PYRAMID" ((0.0 0.0 0.0) "" "")
+ :"_.PYRAMID" 1 " 4 côtés circonscrits"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point central de la base ou [Arête/Côtés]:"
+ :"" 1 "Spécifiez le rayon de base ou [Inscrit] <5.0000>:"
+ :"" 0 "Spécifiez la hauteur ou [2Point/extrémité Axe/rayon Supérieur] <4.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{65e1e51c-edb2-aa4c-9af1-d57fc6a832b5}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 66.6667 CENTROID (0.0 0.0 1.0) box (-3.5355 -3.5355 0.0)(3.5355 3.5355 4.0)
+  exploded:
+  REGION layer 0 AREA 50.0 CENTROID (0.0 0.0) box (-3.5355 -3.5355 0.0)(3.5355 3.5355 0.0)
+  REGION layer 0 AREA 18.8746 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (-3.5355 -3.5355 0.0)(3.5355 0.0 4.0)
+  REGION layer 0 AREA 18.8746 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (-3.5355 -3.5355 0.0)(0.0 3.5355 4.0)
+  REGION layer 0 AREA 18.8746 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (-3.5355 0.0 0.0)(3.5355 3.5355 4.0)
+  REGION layer 0 AREA 18.8746 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 -3.5355 0.0)(3.5355 3.5355 4.0)
+CASE wedge of RETURN
+== "_.WEDGE" ((0.0 0.0 0.0) (1.0 1.0 0.0) "")
+ :"_.WEDGE" 1 "Commande: _.WEDGE"
+ :(0.0 0.0 0.0) 1 "Spécifiez le premier coin ou [Centre]:"
+ :(1.0 1.0 0.0) 1 "Spécifiez un autre coin ou [Cube/Longueur]:"
+ :"" 0 "Spécifiez la hauteur ou [2Point] <4.0000>:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{311f4ad9-0f76-7f40-b266-5eb6c9e5e6df}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 2.0 CENTROID (0.3333 0.5 1.3333) box (0.0 0.0 0.0)(1.0 1.0 4.0)
+  exploded:
+  REGION layer 0 AREA 4.1231 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(1.0 1.0 4.0)
+  REGION layer 0 AREA 4.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(0.0 1.0 4.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 0.0)(1.0 1.0 0.0)
+  REGION layer 0 AREA 2.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 1.0 0.0)(1.0 1.0 4.0)
+  REGION layer 0 AREA 2.0 CENTROID (ERROR "Erreur Automation La région ne se situe pas sur le plan du SCU") box (0.0 0.0 0.0)(1.0 0.0 4.0)
+END

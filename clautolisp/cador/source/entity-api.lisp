@@ -3548,7 +3548,7 @@ XData cell if any (see above)."
         (lambda (pair)
           (and (clautolisp.drawing:graphical-entity-p entity)
                ;; the 48 of a surface that was swept is another one
-               (not (and (eql 48 (car pair)) (eq :extrudedsurface (entity-handle-kind entity))))
+               (not (and (eql 48 (car pair)) (member (entity-handle-kind entity) '(:extrudedsurface :sweptsurface))))
                (funcall '%default-common-group-p pair)))
         (cond
          ((not (clautolisp.drawing:graphical-entity-p entity)) (%entmod-object-groups entity pure))

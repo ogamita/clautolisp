@@ -31,8 +31,8 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   =SLICE= or =SECTION= that lies on an edge to its end or middle, even while OSMODE is 0: give points away from the objects.
 
 - Paths: a corner between a line and an arc, or between two arcs, in =SWEEP= and =EXTRUDE= (the products mitre it); an arc that does not
-  start square to an outline that is not turned; splines, ellipses and helices; the options Scale and Twist of =SWEEP=; =SWEEP= and
-  =EXTRUDE= of open curves, which make surfaces. All these are left as they are, with a message.
+  start square to an outline that is not turned; splines, ellipses and helices; the options Scale and Twist of =SWEEP=. All these are
+  left as they are, with a message.
 - =POLYSOLID=: the option Separate Off of BricsCAD (one solid); a 3D polyline as the object, of which BricsCAD makes a wall in a strange
   plane; after an object that crosses itself the products ask for another, here the command ends.
 - BricsCAD V25 and V27 move a point given by =COMMAND= to =POLYSOLID=, =3DPOLY= and the like to a near end, middle or centre even while
@@ -47,10 +47,19 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 - =SolidType= and =Position= of solids made by a command, and the sizes that =LIST= shows of them, under the AutoCAD dialects:
   AutoCAD keeps them in history objects (=ACSH_BOX_CLASS= ..., group 350). The dialects give what AutoCAD gives for a solid of
   =AddBox=, which has none.
-- =EXTRUDE= and =REVOLVE= of open curves and of splines (AutoCAD makes surfaces of the open ones), of leaning, tapered or revolved
-  parts of ellipses, and a taper of an outline with an arc that does not go on smoothly into the next side; the option
+- =EXTRUDE=, =REVOLVE= and =SWEEP= of splines, of leaning, tapered or revolved parts of ellipses, and a taper of an outline with an arc that does not go on smoothly into the next side; the option
   Expression; =CYLINDER= and =CONE= with 3P work, with Ttr not.
-- RETURN for a size does not take the one of the last solid.
+- Surfaces of =EXTRUDE=, =REVOLVE= and =SWEEP= are done in 2.6.252, and RETURN for a size (=cador/source/command-swept-surfaces.lisp=;
+  =probes/sunset/probe-swept-surfaces.lsp=, =-2=, =-3=, AutoCAD 2022, BricsCAD V25 and V27). What differs still:
+  - =SWEEP= of a polyline along a path in its plane that goes back along x: AutoCAD puts its middle on the other side.
+  - AutoCAD gives a wrong box for a moved or scaled REVOLVEDSURFACE or SWEPTSURFACE (that of before, or half of it); here it is the
+    right one. The group 10 of such a revolved one and the profile of such a swept one after =SCALE= differ too.
+  - =SWEEP= of a closed outline to a surface on BricsCAD writes 90 37 and 70 1 for the profile, a region without its body. LibreDWG
+    0.15 cannot write that to a DWG file, so the outline is kept as it is on AutoCAD.
+  - The corner where the profile of a REGION begins, the pieces of closed round surfaces in =EXPLODE= (AutoCAD draws the line where
+    they close twice), and the order of the sides of an extruded solid there.
+  - =THICKEN= of a revolved or a swept surface: AutoCAD makes a solid of it, here nothing.
+  - =PYRAMID= with RETURN for the height on BricsCAD makes a solid of the volume 0; here it is refused.
 - Solids of opened files with an edge or a surface other than planes, cylinders, cones, spheres and tori, lines, circles and
   ellipses: they are kept and moved, but have no numbers, no box and no picture.
 - =STLOUT=, =ACISOUT= and =ACISIN= are done in 2.6.204 (=cador/source/solid-mesh.lisp=, =command-solid-files.lisp=;
@@ -63,8 +72,8 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 - A pick, a crossing window and an object snap use the box of the solid.
 - The wording of =MASSPROP= and =LIST= under the BricsCAD dialects, and the order of the parts that its =EXPLODE= makes, were not
   measured. Principal directions of a solid with two equal moments are arbitrary, also in the products.
-- Solids of an opened file of the format of 2000 (ACIS 4.0, edges without parameters) are kept as text: no numbers, no box, no
-  picture. Those with a record that is not known are written to an older format as they are, which AutoCAD may refuse.
+- Solids of a file written to an older format with a record that is not known are written as they are, which AutoCAD may refuse. (Solids
+  of files of 2000, without parameters on their edges, are read: volumes, boxes and pictures are those of the other formats.)
 - Files of release 12 leave solids out ([[file:deferred-release-12-leftovers.issue][deferred-release-12-leftovers]]).
 - PLANESURF, CONVTOSURFACE, CONVTOSOLID and THICKEN are done in 2.6.239 (=cador/source/command-surfaces.lisp=;
   =probes/sunset/probe-surfaces-and-solids.lsp= to =-4.lsp=, AutoCAD 2022, BricsCAD V25 and V27). Not done:
@@ -75,7 +84,7 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   - in the group 310 of an EXTRUDEDSURFACE the outline of an old polyline, a wide one or a TRACE is kept as that of a light
     polyline (type 77), where the products have their own types (15, 37, 502); the point of the group 46 of a flat line that
     does not go along x is assumed;
-  - the properties =MaintainAssociativity=, =WireframeType=, =SurfTrimAssociativity=, =EdgeExtensionDistances= and =Direction=
+  - the properties =MaintainAssociativity=, =WireframeType=, =SurfTrimAssociativity= and =EdgeExtensionDistances=
     of surfaces, and =SurfaceType= in the language of the program ("Plan(e)" in a French AutoCAD);
   - a =SURFACE= in a DWG file, which is a =BODY= of the same faces there: LibreDWG 0.15 has no such type;
   - under the BricsCAD dialects the pieces of an exploded plane surface keep its layer; V27 put them on the layer 0.

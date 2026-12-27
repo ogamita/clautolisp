@@ -14,19 +14,48 @@ TOKENS then."
                 (point () (given (%command-token-point (first ,tokens))))
                 (number () (given (%command-token-number (first ,tokens))))
                 (two-points () (let ((from (point))) (%v- (point) from)))
-                (distance (base) (given (or (%command-token-number (first ,tokens))
-                                            (let ((point (%command-token-point (first ,tokens)))) (and point (%vlen (%v- point base)))))))
-                (height (base)
-                  (if (option "2p" "2point")
-                      (%vlen (two-points))
+                ;; RETURN takes what is REMEMBERED, if there is something
+                (again (remembered) (and remembered (option "") (progn (%report-last-size) remembered)))
+                (distance (base &optional remembered)
+                  (or (again remembered)
                       (given (or (%command-token-number (first ,tokens))
-                                 (let ((point (%command-token-point (first ,tokens))))
-                                   (and point (let ((rise (- (third point) (third base)))) (if (zerop rise) (%vlen (%v- point base)) rise)))))))))
-         (declare (ignorable #'stop #'option #'given #'point #'number #'two-points #'distance #'height))
+                                 (let ((point (%command-token-point (first ,tokens)))) (and point (%vlen (%v- point base))))))))
+                (height (base &optional remembered)
+                  (cond ((again remembered))
+                        ((option "2p" "2point") (%vlen (two-points)))
+                        (t (given (or (%command-token-number (first ,tokens))
+                                      (let ((point (%command-token-point (first ,tokens))))
+                                        (and point (let ((rise (- (third point) (third base))))
+                                                     (if (zerop rise) (%vlen (%v- point base)) rise))))))))))
+         (declare (ignorable #'stop #'option #'given #'point #'number #'two-points #'again #'distance #'height))
          ,@body)
        ,tokens)))
 
+(defun %report-last-size ()
+  (clautolisp.autolisp-runtime:report-vendor-divergence
+   "solid" "COMMAND" "RETURN for the size of a solid" "the size of the last solid of any command"
+   "the size of the last solid of a like command, where there is one"))
+
 (defun %draw-solid (host faces) (%command-entity host (%solid-data host faces)))
+
+;;; Measured 2026-12-27: RETURN takes the size of the last time. AutoCAD has one height for all of these and EXTRUDE, one radius for all
+;;; round ones and the corners of PYRAMID, and one for the tube of TORUS. BricsCAD has a height for BOX and WEDGE, one for EXTRUDE, a
+;;; radius and a height for CYLINDER and CONE, and refuses it for the others.
+
+(defun %last-size-key (kind name)
+  "The key that the KIND of size, :HEIGHT, :RADIUS or :TUBE, of the command NAME has among the choices of a drawing, or NIL."
+  (if (%command-bricscad-p)
+      (cond ((member name '("CYLINDER" "CONE") :test #'string=) (if (eq kind :height) :round-height :round-radius))
+            ((not (eq kind :height)) nil)
+            ((member name '("BOX" "WEDGE") :test #'string=) :box-height)
+            ((string= name "EXTRUDE") :extrusion-height))
+      (ecase kind (:height :solid-height) (:radius :solid-radius) (:tube :solid-tube))))
+
+(defun %last-size (host kind name)
+  (let ((key (%last-size-key kind name))) (and key (getf (cador-edit-choices host) key))))
+
+(defun %keep-size (host kind name size)
+  (let ((key (%last-size-key kind name))) (when key (setf (getf (cador-edit-choices host) key) size)) size))
 
 (defun %refuse-solid (host name size)
   (%note-refused-input "~A of ~A, which it refuses" size name)
@@ -38,15 +67,16 @@ TOKENS then."
   (with-solid-input (tokens)
     (let* ((centred (option "c" "center" "ce")) (from (point)) (sizes nil) (height nil))
       (cond ((option "c" "cube") (setf sizes (let ((side (distance from))) (list side side)) height (first sizes)))
-            ((option "l" "length") (setf sizes (let* ((length (distance from)) (width (distance from))) (list length width)) height (height from)))
+            ((option "l" "length") (setf sizes (let* ((length (distance from)) (width (distance from))) (list length width)) height (height from (%last-size host :height name))))
             (t (let* ((way (%v- (point) from)))
                  (setf sizes (list (first way) (second way))
-                       height (cond ((/= 0 (third way)) (third way)) (t (let ((height (height from))) (if centred (/ height 2) height))))
+                       height (cond ((/= 0 (third way)) (third way)) (t (let ((height (height from (%last-size host :height name)))) (if centred (/ height 2) height))))
                        sizes (if centred (%v* 2 sizes) sizes) height (if centred (* 2 height) height)
                        from (if centred (%v- from (list (/ (first sizes) 2) (/ (second sizes) 2) (/ height 2))) from)
                        centred nil))))
       (when centred (setf from (%v- from (%v* 1/2 (append sizes (list height))))))
       (let ((to (%v+ from (append sizes (list height)))))
+        (unless (zerop height) (%keep-size host :height name height))
         (cond ((some #'zerop (cons height sizes)) (%refuse-solid host name 0))
               ((string= name "BOX") (%draw-solid host (%box-faces (mapcar #'min from to) (mapcar #'max from to))))
               (t (%draw-solid host (%wedge-faces (subseq from 0 2) (subseq to 0 2) (third from) (third to)))))))))
@@ -96,8 +126,10 @@ TOKENS then."
                    (let ((across (%cross-product *z-axis* first)) (length (%vlen first)))
                      (setf centre at
                            major (if (< second length) first (%v* (/ second length) across)) ratio (/ (min second length) (max second length)))))))
-              (t (let* ((at (point)) (diameter (option "d" "diameter")) (length (distance at)))
+              (t (let* ((at (point)) (diameter (option "d" "diameter"))
+                        (length (distance at (let ((last (%last-size host :radius name))) (and last (if diameter (* 2 last) last))))))
                    (if (radius (if diameter (/ length 2) length)) (setf centre at) (%refuse-solid host name length)))))))
+    (when centre (%keep-size host :radius name (%vlen major)))
     (values centre major ratio axis tokens)))
 
 (defun %cmd-cylinder-or-cone (host tokens name)
@@ -116,7 +148,8 @@ TOKENS then."
                                         major (let ((flat (%v- major (%v* (%dot-product major axis) axis))))
                                                 (%v* (%vlen major) (if (< (%vlen flat) (* 1d-6 (%vlen major))) (first (%plane-axes axis)) (%vunit flat))))))
                                 length)
-                              (height centre))))
+                              (height centre (%last-size host :height name)))))
+              (unless (zerop height) (%keep-size host :height name height))
               (when (minusp height) (setf axis (%v* -1 axis) height (- height)))
               (if (zerop height)
                   (%refuse-solid host name 0)
@@ -145,7 +178,8 @@ TOKENS then."
         (with-solid-input (tokens)
           (let ((radius (cond ((option "2p" "2point") (%vlen (two-points)))
                               ((option "d" "diameter") (/ (distance centre) 2))
-                              (t (distance centre)))))
+                              (t (distance centre (%last-size host :tube "TORUS"))))))
+            (when (plusp radius) (%keep-size host :tube "TORUS" radius))
             (if (plusp radius)
                 (%draw-solid host (%round-face centre axis (%vunit major) (%vlen major) radius))
                 (%refuse-solid host "TORUS" radius)))))))
@@ -166,21 +200,26 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
             (progn
               (setf centre (point))
               (loop (cond ((option "i" "inscribed") (setf inscribed t chosen t)) ((option "c" "circumscribed") (setf inscribed nil chosen t)) (t (return))))
-              (let ((toward (and (not (%command-token-number (first tokens))) (%command-token-point (first tokens)))) (length (distance centre)))
+              (let* ((toward (and (not (%command-token-number (first tokens))) (%command-token-point (first tokens))))
+                     ;; what is kept is the distance to a corner
+                     (last (again (%last-size host :radius "PYRAMID")))
+                     (length (cond ((null last) (distance centre)) (inscribed last) (t (* last (cos half))))))
                 (unless (plusp length) (%refuse-solid host "PYRAMID" length) (stop))
-                (when (and (not chosen) (null toward))
+                (when (and (not chosen) (null toward) (null last))
                   (clautolisp.autolisp-runtime:report-vendor-divergence
                    "solid" "COMMAND" (if inscribed "the radius of the PYRAMID to a corner" "the radius of the PYRAMID to the middle of a side")
                    "to the middle of a side" "to a corner"))
                 (when toward
                   (setf turn (+ (atan (- (second toward) (second centre)) (- (first toward) (first centre))) (if inscribed half 0))))
                 (setf radius (if inscribed length (/ length (cos half)))))))
+        (%keep-size host :radius "PYRAMID" radius)
         (when (option "t" "top")
           (setf top (/ (distance centre) (if inscribed 1 (cos half)))))
         (let ((height (if (option "a" "axis")
                           (let* ((way (%v- (point) centre))) (when (plusp (%vlen way)) (setf axis (%vunit way))) (%vlen way))
-                          (height centre))))
+                          (height centre (%last-size host :height "PYRAMID")))))
           (when (zerop height) (%refuse-solid host "PYRAMID" 0) (stop))
+          (%keep-size host :height "PYRAMID" height)
           (when (minusp height) (setf axis (%v* -1 axis) height (- height)))
           (let* ((axes (if (equal axis *z-axis*) *identity-rows* (%plane-axes axis))) (end (%v+ centre (%v* height axis))))
             (flet ((corners (at radius)
@@ -209,59 +248,103 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
     (:plane "the axis is not in the plane of the outline")
     (:crossed "the outline is on both sides of the axis")))
 
-(defun %take-solid-mode (host tokens name)
-  "(values SURFACE REST) after the options MOde: SURFACE is true, with a notice, when it is asked for."
-  (loop while (%command-option-p (first tokens) "mo" "mode")
-        do (pop tokens)
-           (when (%command-option-p (pop tokens) "su" "surface")
-             (%command-notice host "~A: clautolisp makes solids only, no surfaces" name)
-             (return-from %take-solid-mode (values t tokens))))
-  (values nil tokens))
+;;; Measured 2026-12-27 (probe-swept-surfaces): an open curve makes a surface, and in the mode SUrface so does a closed one or a region.
+;;; AutoCAD keeps the mode for the next commands, and the curves of a surface stay; on BricsCAD the mode is for one command, with the
+;;; mode SOlid an open curve makes nothing, and the curves go as those of a solid.
+
+(defun %take-solid-mode (host tokens name &optional (surfaces t))
+  "(values MODE REST) after the options MOde: MODE is :SURFACE, :SOLID, or :AUTO when BricsCAD is given none. Without SURFACES the
+command makes none, and says so."
+  (let ((mode (cond ((%command-bricscad-p) :auto) (surfaces (getf (cador-edit-choices host) :profile-mode :solid)) (t :solid))) (given nil))
+    (loop while (%command-option-p (first tokens) "mo" "mode")
+          do (pop tokens)
+             (let ((token (pop tokens)))
+               (setf mode (cond ((%command-option-p token "su" "surface") :surface) ((%command-option-p token "so" "solid") :solid) (t mode))
+                     given t))
+             (cond ((not surfaces)
+                    (when (eq mode :surface)
+                      (%command-notice host "~A: clautolisp makes solids only, no surfaces" name)
+                      (return-from %take-solid-mode (values mode tokens))))
+                   ((not (%command-bricscad-p)) (setf (getf (cador-edit-choices host) :profile-mode) mode))))
+    (when (and surfaces (eq mode :surface) (not given) (not (%input-ended-early-p)))
+      (clautolisp.autolisp-runtime:report-vendor-divergence
+       "solid" "COMMAND" (format nil "~A after the MOde SUrface of an earlier command" name) "a surface" "a solid of a closed outline"))
+    (values mode tokens)))
 
 (defun %take-solid-profiles (host tokens name)
-  "(values OUTLINES REST): what EXTRUDE and REVOLVE select, after their option MOde."
-  (multiple-value-bind (surface tokens) (%take-solid-mode host tokens name)
-    (if surface
-        (values nil tokens)
-        (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
-          (multiple-value-bind (found others) (%outlines host entities)
-            (when (and others (not (%input-ended-early-p)))
-              (%command-notice host "~A: ~D object~:P left out, open or with a spline: clautolisp makes no surfaces" name (length others)))
-            (values found rest))))))
+  "(values PROFILES REST): what EXTRUDE, REVOLVE and SWEEP select, after their option MOde: (ENTITY . FACES) for what makes a solid, a
+SURFACE-PROFILE for what makes a surface."
+  (multiple-value-bind (mode tokens) (%take-solid-mode host tokens name)
+    (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
+      (let ((profiles '()) (left 0))
+        (dolist (entity entities)
+          (let ((outline (and (not (eq mode :surface)) (first (%outlines host (list entity))))))
+            (if outline
+                (push outline profiles)
+                (let ((found (funcall '%surface-profiles host entity (eq mode :surface))))
+                  (when (and found (eq mode :solid) (not (%input-ended-early-p)))
+                    (clautolisp.autolisp-runtime:report-vendor-divergence
+                     "solid" "COMMAND" (format nil "~A of an open curve in the mode SOlid" name) "a surface" "nothing for the MOde SOlid"))
+                  (cond ((null found) (incf left))
+                        ((and (eq mode :solid) (%command-bricscad-p)) (incf left))
+                        (t (setf profiles (append (reverse found) profiles))))))))
+        (when (and (plusp left) (not (%input-ended-early-p)))
+          (%command-notice host "~A: ~D object~:P left out" name left))
+        (setf profiles (nreverse profiles))
+        ;; measured: BricsCAD makes the solids first
+        (values (if (%command-bricscad-p) (append (remove-if-not #'consp profiles) (remove-if #'consp profiles)) profiles) rest)))))
 
-(defun %make-solids (host name outlines function)
-  "A solid of what FUNCTION makes of the faces of each of OUTLINES, which go away unless DELOBJ is 0."
-  (loop for (entity . faces) in outlines
-        do (let ((solids (loop for face in faces
-                               collect (multiple-value-bind (made why) (funcall function face)
-                                         (or made (progn (%command-notice host "~A: ~A" name (%why-no-solid why)) nil))))))
-             (when (and solids (notany #'null solids))
-               (unless (eql 0 (%sysvar-value host "DELOBJ" 3)) (%erase-entity-and-run host entity))
-               (dolist (solid solids) (%host-add-entity host (%solid-data host solid) 'command))))))
+(defun %make-solids (host name profiles solid surface &optional (why #'%why-no-solid) (keep nil))
+  "What the function SOLID makes of the ENTITY and each of the FACES of a profile, or SURFACE, the groups of one, of a SURFACE-PROFILE. The
+entities go away unless DELOBJ is 0 or KEEP. The value is whether there is something new."
+  (let ((any nil))
+    (dolist (profile profiles any)
+      (let* ((surface-p (not (consp profile))) (entity (if surface-p (funcall '%surface-profile-entity profile) (first profile)))
+             (made (loop for face in (if surface-p (list profile) (rest profile))
+                         collect (multiple-value-bind (made reason) (if surface-p (funcall surface face) (funcall solid entity face))
+                                   (cond ((null made) (%command-notice host "~A: ~A" name (funcall why reason)) nil)
+                                         (surface-p made)
+                                         (t (%solid-data host made)))))))
+        (when (and made (notany #'null made))
+          (setf any t)
+          (when surface-p
+            (clautolisp.autolisp-runtime:report-vendor-divergence
+             "solid" "COMMAND" (format nil "the curve of the surface of ~A" name) "it stays" "it goes, unless DELOBJ is 0"))
+          (unless (or keep (eql 0 (%sysvar-value host "DELOBJ" 3)) (and surface-p (not (%command-bricscad-p))))
+            (%erase-entity-and-run host entity))
+          (dolist (data made) (%host-add-entity host data 'command)))))))
 
 (defun %cmd-extrude (host tokens)
-  "EXTRUDE: outlines, then the height or Direction and two points, after Taper angle and its value."
-  (multiple-value-bind (outlines tokens) (%take-solid-profiles host tokens "EXTRUDE")
-    (if (null outlines)
+  "EXTRUDE: outlines and open curves, after MOde; then the height or RETURN for that of the last time, or Direction and two points, or
+Path, after Taper angle and its value."
+  (multiple-value-bind (profiles tokens) (%take-solid-profiles host tokens "EXTRUDE")
+    (if (null profiles)
         tokens
         (let ((taper 0.0d0) (way nil) (height nil))
           (with-solid-input (tokens)
             (loop while (option "t" "taper") do (setf taper (given (%command-token-angle (first tokens)))))
             (cond ((option "d" "direction") (setf way (two-points)))
-                  ((option "p" "path") (setf tokens (funcall '%extrude-by-path host tokens outlines)) (stop))
+                  ((option "p" "path") (setf tokens (funcall '%extrude-by-path host tokens profiles)) (stop))
                   ((%command-option-p (first tokens) "x" "expression")
                    (%command-notice host "EXTRUDE: the option Expression is not supported")
                    (stop))
-                  (t (setf height (height '(0.0d0 0.0d0 0.0d0)))))
-            (%make-solids host "EXTRUDE" outlines
-                          (lambda (face) (%extruded-faces face (or way (%v* height (rface-normal face))) taper))))))))
+                  (t (setf height (height '(0.0d0 0.0d0 0.0d0) (%last-size host :height "EXTRUDE")))))
+            ;; measured: after a direction AutoCAD has the height 1, and BricsCAD the length of it
+            (let ((size (cond (height) ((%command-bricscad-p) (%vlen way)) (t 1.0d0))))
+              (unless (zerop size) (%keep-size host :height "EXTRUDE" size)))
+            (%make-solids host "EXTRUDE" profiles
+                          (lambda (entity face)
+                            (declare (ignore entity))
+                            (%extruded-faces face (or way (%v* height (rface-normal face))) taper))
+                          (lambda (profile) (funcall '%extruded-surface host profile way height taper))))))))
 
 (defun %cmd-revolve (host tokens)
-  "REVOLVE: outlines, then the axis: two points, Object, X, Y or Z; then the angle, after STart angle and Reverse."
-  (multiple-value-bind (outlines tokens) (%take-solid-profiles host tokens "REVOLVE")
-    (if (null outlines)
+  "REVOLVE: outlines and open curves, after MOde; then the axis: two points, Object, X, Y or Z; then the angle, after STart angle and
+Reverse, which BricsCAD does not have."
+  (multiple-value-bind (profiles tokens) (%take-solid-profiles host tokens "REVOLVE")
+    (if (null profiles)
         tokens
-        (let* ((frame (%ucs-frame host)) (base (first frame)) (axis nil) (start 0.0d0) (turned nil))
+        (let* ((frame (%ucs-frame host)) (base (first frame)) (end nil) (axis nil) (start 0.0d0) (turned nil))
           (with-solid-input (tokens)
             (cond ((option "x") (setf axis (second frame)))
                   ((option "y") (setf axis (third frame)))
@@ -277,16 +360,23 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
                        ;; from the end nearer to the pick to the other one
                        (let ((from (%3d (%group data 10))) (to (%3d (%group data 11))))
                          (when (and point (< (%vlen (%v- (%3d point) to)) (%vlen (%v- (%3d point) from)))) (rotatef from to))
-                         (setf base from axis (%v- to from))))))
-                  (t (setf base (point) axis (%v- (point) base))))
+                         (setf base from end to axis (%v- to from))))))
+                  (t (setf base (point) end (point) axis (%v- end base))))
             (when (zerop (%vlen axis)) (stop))
-            (loop (cond ((option "st" "start") (setf start (given (%command-token-angle (first tokens)))))
-                        ((option "r" "reverse") (setf turned (not turned)))
-                        (t (return))))
+            (flet ((report (what) (clautolisp.autolisp-runtime:report-vendor-divergence
+                                   "solid" "COMMAND" (format nil "the option ~A of REVOLVE" what) "there" "refused")))
+              (loop (cond ((option "st" "start") (report "STart angle")
+                           (unless (%command-bricscad-p) (setf start (given (%command-token-angle (first tokens))))))
+                          ((option "r" "reverse") (report "Reverse")
+                           (unless (%command-bricscad-p) (setf turned (not turned))))
+                          (t (return)))))
             (let ((angle (if (equal "" (first tokens)) (progn (pop tokens) +turn+) (given (%command-token-angle (first tokens))))))
               (when (zerop angle) (%refuse-solid host "REVOLVE" 0) (stop))
-              (%make-solids host "REVOLVE" outlines
-                            (lambda (face) (%revolved-faces face base axis (if turned (- angle) angle) start)))))))))
+              (%make-solids host "REVOLVE" profiles
+                            (lambda (entity face)
+                              (declare (ignore entity))
+                              (%revolved-faces face base axis (if turned (- angle) angle) start))
+                            (lambda (profile) (funcall '%revolved-surface host profile base (or end base) axis angle start turned)))))))))
 
 (define-cador-command "BOX" '%cmd-box)
 (define-cador-command "WEDGE" '%cmd-wedge)
