@@ -217,8 +217,7 @@
       (cadgui-workspace-shutdown ws))))
 
 (test cadgui-typed-getpoint-prompt-reaches-requests-as-a-cl-string
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; A get* typed as a FORM on the MDI command line -- (getpoint "...") -- must
   ;; surface its command-specific prompt to the driver AS A CL STRING. The
   ;; builtin binds *cador-read-prompt* to an AUTOLISP-STRING (not a CL string),
@@ -289,8 +288,7 @@
       (cadgui-workspace-shutdown ws))))
 
 (test cadgui-structured-interaction-request-answer-and-entity-event-stream
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; Action-layer slice C: structured interaction. A scripted driver reads the
   ;; app's REQUEST (which document awaits input), answers it with a point, and
   ;; reads the structured EVENT STREAM -- including the :entity-created event the
@@ -343,8 +341,7 @@
       (cadgui-workspace-shutdown ws)))))
 
 (test cadgui-pending-request-carries-the-get-family-type
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; Each parked read reports the PRECISE get-family it expects -- :string, then
   ;; :keyword, then :point -- not a generic :input. The kind is threaded from the
   ;; host-get* method through cador's prompt-api park META into pending-requests,
@@ -391,8 +388,7 @@
       (cadgui-workspace-shutdown ws)))))
 
 (test cadgui-pending-request-marks-an-untitled-save-for-a-file-dialog
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; A file-path getstring (the untitled save-on-quit "Save drawing as:" read,
   ;; signalled by binding cador's *cador-read-file*) with FILEDIA on (default) is
   ;; marked :dialog :file, so the live driver pops a QFileDialog. :type stays
@@ -418,8 +414,7 @@
       (cadgui-workspace-shutdown ws)))))
 
 (test cadgui-pending-request-carries-the-command-prompt
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; Slice 5: a parked read's command-specific prompt (and any INITGET keywords)
   ;; is threaded to pending-requests, so the live shell mirrors the BricsCAD-shape
   ;; text onto the document command line (via cadgui-gui-await's prompt arg). A

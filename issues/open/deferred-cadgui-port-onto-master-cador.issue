@@ -98,35 +98,30 @@ side table is now addressed per document and no longer leaks. The remaining
 question is only the storage FORM (global hash keyed by document key vs a
 DOC-SESSION slot like master's cador-pickfirst); the behaviour is now correct.
 
-** *cador-ui-projection* is defined but not consulted by read-prompt-line
-The epic's read-prompt-line honoured *cador-ui-projection* to project a
-prompt line through the console path under the GUI; master's read-prompt-line
-(cador/source/prompt-api.lisp) does not read the variable. cadgui-support
-defines the variable so the cadgui dynamic binding compiles and runs, but the
-projection has no effect yet. Decide whether master's read-prompt-line should
-consult it (and port that branch) or whether the GUI drives prompts another
-way now.
+** *cador-ui-projection* is defined but not consulted -- RESOLVED (2.7.4)
+Now consulted: %cador-read-meta suppresses the read's :DIALOG disposition when
+*cador-ui-projection* is non-NIL (a dash-projected command keeps its reads on the
+command line, no modal), matching the vendors' dash-command convention. The
+variable moved from cadgui-support.lisp to prompt-api.lisp.
 
-** *cador-read-input-kind* is defined but master's get-family does not set it
-cadgui's input stream (cadgui/source/input.lisp) reads
-clautolisp.cador::*cador-read-input-kind* to publish the pending input mode to
-the GUI shell -- so a SELECT :string discriminator reads as a rubber-band box
-rather than a point pick. The epic bound this special in each cador get-family
-reader (its prompt-api); master's typed-input %ask has only the WANTED
-description string and never binds it. cadgui-support defines the variable (so
-the GUI reference is never unbound -- it was unbound on a spawned document
-thread) with the historical :point default, but master always presents :point.
-Port the per-read binding into master's get-family (bind *cador-read-input-kind*
-to :integer / :real / :point / :string / :angle / :distance / :keyword around
-the matching host-get* read, e.g. via a :kind keyword threaded through %ask).
+** *cador-read-input-kind* is defined but master's get-family does not set it -- RESOLVED (2.7.4)
+Now bound per read, exactly as suggested here: %ask gained a :kind keyword
+(getint :integer, getreal :real, getpoint :point, getkword :keyword), %ask-way a
+kind arg (getdist :distance, getangle/getorient :angle), %ask-pick :entity, and
+host-getstring binds :string. The same :kind is the META's :kind the cadgui
+driver reads. The variable moved from cadgui-support.lisp to prompt-api.lisp.
+(The dynamic binding is per-thread, so cadgui/source/input.lisp:54 -- read on the
+driver thread -- still sees the global default; the get-family kind now reaches
+the GUI through the park META, the reliable cross-thread channel.)
 
-** *cador-read-file* defined but master's commands do not consult it
-cadgui's multidoc tests bind clautolisp.cador::*cador-read-file* to simulate a
-command reading from a file/script (FILEDIA suppressed). The epic defined it in
-cador's prompt-api and its commands consulted it; master has neither. cadgui-
-support defines the special (so the binding is dynamic, not lexical), but
-master's command code ignores it. Port the FILEDIA-suppression check onto
-master's affected commands so a file/script context is honoured.
+** *cador-read-file* defined but master's commands do not consult it -- RESOLVED (2.7.4)
+Now consulted: when *cador-read-file* is bound, %cador-read-meta marks the read's
+park META :DIALOG :FILE (when FILEDIA is on), so the cadgui driver pops a file
+dialog -- exercised by cadgui-pending-request-marks-an-untitled-save-for-a-file-dialog.
+The variable moved from cadgui-support.lisp to prompt-api.lisp. (This wires the
+file-dialog disposition on the READ path, which is what the cadgui tests need; a
+separate FILEDIA-suppression pass over individual file COMMANDS -- -WBLOCK etc. --
+remains its own concern if one surfaces.)
 
 ** scene-view rendering fidelity that master's cador does not yet provide
 The scene-view-tests suite (cador/tests/scene-view-tests.lisp) was written
@@ -176,6 +171,11 @@ command-xref were dropped in favour of master's command surface. If the GUI
 genuinely needs dynamic-block or grip-edit command behaviour that master does
 not provide, re-introduce it against master's command API (not by restoring
 the old files, which assume the old cador).
+command-grip IS now re-introduced this way: CLAL-GRIPEDIT (%grip-nearest /
+%apply-grip / %cmd-gripedit + define-cador-command) lives in cadgui-support.lisp
+against master's entity-mutation API, not the old file (2.7.3). The others
+(dynamic-block / layout / tangent / xref) remain dropped pending a demonstrated
+GUI need.
 
 ** Skipped cadgui integration tests (20) -- master-base reconciliation
 The master-base merge took master's cador command surface, pick/selection
@@ -262,15 +262,48 @@ under the epic either). Deferred with the rest of cadgui's user-facing docs (the
 epic seeds its spec/user-manual tracks as stubs; this command lands there when
 cadgui's user docs are written, before cadgui ships under make install).
 
-*** Structured interaction / pending-request / get-family input path (multidoc-tests.lisp)
-The pending-request descriptor, *cador-read-input-kind* / *cador-read-file*
-and typed-getpoint-as-CL-string path must be reconciled with master's
-read-prompt-line / get-family model:
+*** Structured interaction / pending-request / get-family input path -- DONE (2.7.4)
+The get-family read-descriptor is now produced on master's cador read path and
+threaded to the cadgui driver as the scheduler park META (its 4th element). All
+five tests are un-skipped and green:
 - cadgui-typed-getpoint-prompt-reaches-requests-as-a-cl-string
 - cadgui-structured-interaction-request-answer-and-entity-event-stream
 - cadgui-pending-request-carries-the-get-family-type
 - cadgui-pending-request-marks-an-untitled-save-for-a-file-dialog
 - cadgui-pending-request-carries-the-command-prompt
 
+How it was reconciled onto master:
+- scheduler-park gained an &optional META, pushed as a 4th element of the
+  (:park sc request meta) notification; scheduler-serve-park destructures it with
+  &optional (so the cadtui / headless 3-element consumers are unaffected). The
+  cadgui driver already read (fourth ev) -- the epic's 4-element park shape that
+  the master merge had flattened to 3.
+- The read-descriptor dynamic vars (*cador-read-meta* new; *cador-read-input-kind*,
+  *cador-read-file*, *cador-ui-projection* MOVED from cadgui-support.lisp to
+  prompt-api.lisp, the earliest cador file on the read path) plus the helpers
+  %cador-prompt-string / %cador-dialog-sysvar-on-p / %cador-read-meta build the
+  descriptor plist (:kind [:prompt] [:keywords] [:dialog :file]).
+- Every typed reader binds *cador-read-meta* around its read: %ask gained a :kind
+  keyword (getint :integer, getreal :real, getpoint :point, getkword :keyword),
+  %ask-way a kind arg (getdist :distance, getangle/getorient :angle), %ask-pick
+  passes :entity, and host-getstring builds its own :string descriptor.
+- :prompt is coerced to a CL string (the builtins pass an AUTOLISP-STRING, which
+  the C-side ecl_to_string would collapse to ""). :dialog is :file for a file
+  read (*cador-read-file*) with FILEDIA on, :keyword for a KEYWORD read carrying
+  INITGET options with CMDDIA on, and suppressed entirely under
+  *cador-ui-projection* (a dash-projected command).
+
+This closes the loose ends "*cador-ui-projection* ... not consulted",
+"*cador-read-input-kind* ... master's get-family does not set it" and
+"*cador-read-file* ... master's commands do not consult it" above, which were all
+the same missing seam (see their Resolved notes).
+
+With this, ALL 20 skipped cadgui integration tests are reconciled onto master's
+cador (action choreography 2.7.1, pick/selection readers 2.7.2, grip mutation
+2.7.3, structured interaction 2.7.4). The remaining OPEN loose ends are the
+non-test items: per-document pick state as a DOC-SESSION slot, scene-view
+rendering fidelity, and the dropped epic command files other than command-grip
+(restored as CLAL-GRIPEDIT in 2.7.3).
+
 * Resolved tail
-(none yet)
+(none yet -- the issue stays open on the non-test loose ends above.)

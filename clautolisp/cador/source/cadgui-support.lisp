@@ -327,33 +327,8 @@ drives it as (command \"CLAL-GRIPEDIT\" (entsel) (getpoint)))."
 
 (define-cador-command "CLAL-GRIPEDIT" '%cmd-gripedit)
 
-;;; --- prompt projection flag (was prompt-api) ---------------------------
-
-(defvar *cador-ui-projection* nil
-  "When bound to :CONSOLE, cador's prompt readers under the GUI project their
-line through the console path.  Defined here for the cadgui port; master's
-read-prompt-line does not yet consult it (see the deferred port issue).")
-
-(defvar *cador-read-input-kind* nil
-  "The kind of input (:POINT :STRING :INTEGER :REAL :ANGLE :DISTANCE :KEYWORD
-...) a get-family read is currently blocked on, or NIL when none is in flight.
-The cadgui input stream reads it (cadgui/source/input.lisp) to publish the
-pending input mode to the GUI shell -- so a SELECT :STRING discriminator can be
-told from a plain point pick -- defaulting to :POINT when it is NIL.
-
-Defined here for the cadgui port so the GUI reference never finds it unbound
-(it is unbound on a spawned document thread otherwise).  The epic bound it in
-each cador get-family reader; master's typed-input %ask does NOT set it yet, so
-under this port the GUI always sees the :POINT default.  Wiring master's
-get-family to bind it per read is a documented port loose end (see the deferred
-port issue).")
-
-(defvar *cador-read-file* nil
-  "True while cador is reading commands from a file / script rather than
-interactively, so a command suppresses its file-dialog (FILEDIA) prompt and
-takes its arguments from the stream.  Defined here for the cadgui port so a
-caller that binds it dynamically (cadgui's multidoc tests, the GUI script
-path) gets a real special rather than a lexical binding.  The epic defined it
-in cador's prompt-api; master's command code does not consult it yet -- wiring
-the FILEDIA suppression onto master's commands is a documented port loose end
-(see the deferred port issue).")
+;;; The get-family read-descriptor dynamic vars (*cador-ui-projection*,
+;;; *cador-read-input-kind*, *cador-read-file*) and the park-META helpers that
+;;; consult them now live in prompt-api.lisp -- the earliest cador file on the
+;;; read path, so the typed readers bind them per read and %cador-maybe-park-read
+;;; threads the descriptor to the cadgui driver. (They were port stubs here.)

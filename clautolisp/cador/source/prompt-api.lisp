@@ -38,6 +38,79 @@ initget is issued."
     (values (if state (initget-bits state) 0)
             (if state (initget-keywords state) '()))))
 
+;;; --- get-family read descriptor: the park META the cadgui GUI reads --------
+;;;
+;;; When an interactive get* (getpoint / getstring / getkword / ... / entsel)
+;;; blocks a scheduler context, %cador-maybe-park-read threads a read-descriptor
+;;; plist to the driver as the park notification's META (its 4th element). The
+;;; cadgui multiplexing driver (clautolisp/cadgui/source/multidoc.lisp) surfaces
+;;; it to the GUI / an AI driver as a typed, prompted, optionally dialog-bound
+;;; pending request; the headless and cadtui drivers ignore META. The typed
+;;; readers (typed-input.lisp) and host-getstring bind *CADOR-READ-META* around
+;;; their read via %CADOR-READ-META below. (These defvars live here, the earliest
+;;; cador file on the read path, so the readers downstream can bind them.)
+
+(defvar *cador-read-meta* nil
+  "NIL, or the get-family read-descriptor plist (:KIND K [:PROMPT P] [:KEYWORDS
+KW] [:DIALOG D :FILE F]) the readers bind around the read a context is about to
+block on. %CADOR-MAYBE-PARK-READ passes it to the scheduler as the park META.
+NIL (the default) parks with no descriptor -- a read untied to any get*.")
+
+(defvar *cador-read-input-kind* nil
+  "The get-family kind (:POINT :STRING :INTEGER :REAL :ANGLE :DISTANCE :KEYWORD
+:ENTITY) a read is currently blocked on, or NIL when none is in flight. Bound by
+the typed readers alongside *CADOR-READ-META*; the cadgui input stream
+(clautolisp/cadgui/source/input.lisp) publishes it so its echo matches the read.")
+
+(defvar *cador-read-file* nil
+  "True while a get* read is asking for a FILE PATH (the untitled save-on-quit
+\"Save drawing as:\" read, say). A caller binds it around host-getstring so the
+read's park META is marked :DIALOG :FILE (when FILEDIA is on), and the cadgui
+driver pops a file dialog. Headless / cadtui ignore it.")
+
+(defvar *cador-ui-projection* nil
+  "NIL, or :CONSOLE when a command was dash-projected (-QUIT etc.) so its reads
+stay on the command line. When non-NIL, %CADOR-READ-META suppresses the :DIALOG
+disposition regardless of FILEDIA / CMDDIA, matching the vendors' dash-command
+convention. Bound by the cadgui workspace per command (multidoc.lisp).")
+
+(defun %cador-prompt-string (prompt)
+  "PROMPT (an AutoLISP string, a CL string, or NIL) as a plain CL string, or NIL.
+The get* builtins pass an AUTOLISP-STRING; the cadgui driver needs a CL string in
+the META so ecl_to_string on the C side does not collapse it to \"\"."
+  (typecase prompt
+    (null nil)
+    (string prompt)
+    (clautolisp.autolisp-runtime:autolisp-string
+     (clautolisp.autolisp-runtime:autolisp-string-value prompt))
+    (t (princ-to-string prompt))))
+
+(defun %cador-dialog-sysvar-on-p (host name)
+  "True unless the dialog-toggle sysvar NAME (CMDDIA / FILEDIA, default 1) reads
+as exactly 0. An unreadable or non-numeric value counts as on."
+  (let ((v (ignore-errors (host-getvar host name))))
+    (not (and (realp v) (zerop v)))))
+
+(defun %cador-read-meta (host &key (kind :input) prompt keywords)
+  "The get-family read-descriptor plist for a read of KIND, with PROMPT and
+INITGET KEYWORDS, to bind to *CADOR-READ-META*. Carries :PROMPT (coerced to a CL
+string) and :KEYWORDS only when supplied, and :DIALOG (:keyword / :file) + :FILE
+only when the read should drive a GUI modal: :file for a file read
+(*CADOR-READ-FILE*) with FILEDIA on, :keyword for a KEYWORD read with INITGET
+options and CMDDIA on, and never when *CADOR-UI-PROJECTION* forces the read onto
+the command line."
+  (let* ((cl-prompt (%cador-prompt-string prompt))
+         (file-read (and *cador-read-file* t))
+         (dialog (cond (*cador-ui-projection* nil)
+                       ((and file-read (%cador-dialog-sysvar-on-p host "FILEDIA")) :file)
+                       ((and (eq kind :keyword) keywords
+                             (%cador-dialog-sysvar-on-p host "CMDDIA")) :keyword)
+                       (t nil))))
+    (append (list :kind (or kind :input))
+            (when cl-prompt (list :prompt cl-prompt))
+            (when keywords (list :keywords keywords))
+            (when dialog (list :dialog dialog :file file-read)))))
+
 (defun cador-write-prompt (host string)
   ;; CADOR-CONSOLE-WRITE finishes the output: when the sink is a live
   ;; terminal (interactive REPL) the prompt must reach the screen before the
@@ -85,7 +158,8 @@ shared across all documents)."
                   (clautolisp.autolisp-runtime:scheduler-current-context scheduler))))
     (if (and scheduler sc
              (clautolisp.autolisp-runtime:scheduler-on-context-thread-p scheduler))
-        (clautolisp.autolisp-runtime:scheduler-park scheduler sc reader)
+        (clautolisp.autolisp-runtime:scheduler-park scheduler sc reader
+                                                    *cador-read-meta*)
         (funcall reader))))
 
 (defun %pending-input-line (host)
@@ -258,7 +332,12 @@ running totals are combined at the end."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host :line (getf controls :read-spaces))))
+    ;; thread the get-family descriptor to the (cadgui) driver through the park
+    ;; META: a :STRING read, with the prompt as a CL string and -- when the
+    ;; caller marked a file read (*CADOR-READ-FILE*) -- a :FILE dialog.
+    (let* ((*cador-read-input-kind* :string)
+           (*cador-read-meta* (%cador-read-meta host :kind :string :prompt prompt))
+           (line (read-prompt-line host :line (getf controls :read-spaces))))
       (cond
         ((eq line :eof) nil)
         (t (clautolisp.autolisp-runtime:make-autolisp-string line))))))

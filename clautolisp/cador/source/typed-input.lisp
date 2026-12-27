@@ -246,11 +246,16 @@ letter: between it and WORD nothing is taken, but on AutoCAD."
 (defun %refuse-input (host wanted keywords)
   (cador-write-prompt host (format nil "~%Requires ~A~:[~; or an option keyword~].~%" wanted keywords)))
 
-(defun %ask (host prompt wanted reader &key check (bits nil bits-p) keywords (return-errno 0))
+(defun %ask (host prompt wanted reader &key check (bits nil bits-p) keywords (return-errno 0)
+                                            (kind :input))
   "Ask with PROMPT until the line typed is good. READER gives the value of a line, or NIL; CHECK, of the
-value and the bits of INITGET, says whether it is allowed. WANTED names what is asked for."
+value and the bits of INITGET, says whether it is allowed. WANTED names what is asked for. KIND is the
+get-family kind (:point / :string / :keyword / :integer / :real / :distance / :angle / :entity) threaded to
+the (cadgui) driver through the park META, with PROMPT and the INITGET KEYWORDS, so a parked read surfaces
+as a typed, prompted, optionally dialog-bound request."
   (multiple-value-bind (bits keywords) (if bits-p (values bits keywords) (cador-take-initget host))
-    (progn
+    (let ((*cador-read-input-kind* kind)
+          (*cador-read-meta* (%cador-read-meta host :kind kind :prompt prompt :keywords keywords)))
       (flet ((text (string) (clautolisp.autolisp-runtime:make-autolisp-string string)))
         (loop
           (when prompt (host-prompt host prompt))
@@ -275,23 +280,26 @@ value and the bits of INITGET, says whether it is allowed. WANTED names what is 
 
 (defmethod host-getint ((host cador) prompt &key controls)
   (declare (ignore controls))
-  (%ask host prompt "an integer between -32768 and 32767" #'%typed-integer :check #'%number-allowed-p))
+  (%ask host prompt "an integer between -32768 and 32767" #'%typed-integer :check #'%number-allowed-p
+        :kind :integer))
 
 (defmethod host-getreal ((host cador) prompt &key controls)
   (declare (ignore controls))
-  (%ask host prompt "a number" (lambda (text) (%typed-number host text nil)) :check #'%number-allowed-p))
+  (%ask host prompt "a number" (lambda (text) (%typed-number host text nil)) :check #'%number-allowed-p
+        :kind :real))
 
 (defmethod host-getpoint ((host cador) prompt &key base controls)
   (declare (ignore controls))
   (%ask host prompt "a point" (lambda (text) (%typed-point host text base))
-        :check (lambda (point bits) (or (logtest 8 bits) (not (%outside-limits-p host point))))))
+        :check (lambda (point bits) (or (logtest 8 bits) (not (%outside-limits-p host point))))
+        :kind :point))
 
 (defmethod host-getcorner ((host cador) prompt &key base controls)
   (host-getpoint host prompt :base base :controls controls))
 
-(defun %ask-way (host prompt base wanted typed way check)
+(defun %ask-way (host prompt base wanted typed way check kind)
   "A distance or an angle: TYPED gives that of a text; or two points, or one seen from BASE: WAY gives that
-from one to the other."
+from one to the other. KIND (:distance / :angle) is threaded to the driver through the park META."
   (multiple-value-bind (bits keywords) (cador-take-initget host)
     (flet ((ask (prompt from)
              (%ask host prompt wanted
@@ -304,7 +312,7 @@ from one to the other."
                                  (from (funcall way (%3d from) point bits))
                                  (t (cons :point point))))))
                    :check (lambda (value bits) (or (consp value) (funcall check value bits)))
-                   :bits bits :keywords keywords)))
+                   :bits bits :keywords keywords :kind kind)))
       (let ((answer (ask prompt base)))
         (if (and (consp answer) (eq :point (car answer)))
             (ask "Specify second point: " (rest answer))
@@ -318,7 +326,7 @@ from one to the other."
   (declare (ignore controls))
   (%ask-way host prompt base "a distance or two points" (lambda (text) (%typed-number host text))
             (lambda (from to bits) (let ((way (%v- to from))) (%vlen (if (logtest 64 bits) (%flat way) way))))
-            #'%number-allowed-p))
+            #'%number-allowed-p :distance))
 
 (defun %ask-angle (host prompt base orient)
   "GETANGLE, whose 0 is at ANGBASE, or with ORIENT GETORIENT, whose 0 is at the east. Both answer
@@ -335,7 +343,8 @@ counterclockwise."
               (lambda (from to bits)
                 (declare (ignore bits))
                 (%whole-turn (- (%point-angle from to) (if orient 0 zero))))
-              (lambda (value bits) (not (and (logtest 2 bits) (zerop value)))))))
+              (lambda (value bits) (not (and (logtest 2 bits) (zerop value))))
+              :angle)))
 
 (defmethod host-getangle ((host cador) prompt &key base controls)
   (declare (ignore controls))
@@ -347,7 +356,7 @@ counterclockwise."
 
 (defmethod host-getkword ((host cador) prompt &key controls)
   (declare (ignore controls))
-  (%ask host prompt "a keyword" (constantly nil)))
+  (%ask host prompt "a keyword" (constantly nil) :kind :keyword))
 
 ;;; --- ENTSEL, NENTSEL, NENTSELP ------------------------------------------------------------------------
 
@@ -385,7 +394,8 @@ there is nothing at the point, and 52 for RETURN; or a keyword."
           (cond (entity (setf (cador-pending-input host) rest)
                         (funcall answer (%note-gui-pick host entity) (if point (%3d point) (list 0.0d0 0.0d0 0.0d0))))
                 (t (pop (cador-pending-input host)) (%nothing-there))))
-        (let ((point (%ask host prompt "one object" (lambda (text) (%typed-point host text)) :return-errno 52)))
+        (let ((point (%ask host prompt "one object" (lambda (text) (%typed-point host text))
+                           :return-errno 52 :kind :entity)))
           (if (consp point)
               (let ((entity (%pick-entity host (%xy (%world-point host point)))))
                 (cond (entity (when (%bricscad-p) (host-set-derived-sysvar host "LASTPOINT" (copy-list point)))
