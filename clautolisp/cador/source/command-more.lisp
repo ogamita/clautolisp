@@ -12,14 +12,19 @@
   "QSELECT: build the implied (pickfirst) selection from a property filter.
 The products' Quick Select is a GUI dialog; clautolisp is headless, so QSELECT
 takes the filter on the command line:
-  QSELECT <type> [<property> <value>]
-<type> is a DXF entity type (LINE, CIRCLE, ...) or * / ALL for any type;
-<property> is Layer, Color or LType with its value. The matching graphical
-objects of the current space become the implied (pickfirst) selection -- what
-the dialog's Apply with 'Include in new selection set' does -- and the count is
-echoed under CMDECHO."
+  QSELECT <type> [<property> <value>] [Exclude] [Append]
+<type> is a DXF entity type (LINE, CIRCLE, INSERT, ...) or * / ALL for any type;
+<property> is Layer, Color, LType or Name (the block name of an INSERT) with its
+value. The matching graphical objects of the current space become the implied
+(pickfirst) selection -- what the dialog's Apply does. Exclude (or X) takes the
+complement -- every object that does NOT match -- as the dialog's 'Exclude from
+new selection set' does; Append (or A) unions the result with the current
+pickfirst set ('Append to current selection set'). The count is echoed under
+CMDECHO."
   (let ((type (first tokens))
-        (filter '()))
+        (filter '())
+        (exclude nil)
+        (append nil))
     (cond
       ((or (null type) (%note-input-end type)) (return-from %cmd-qselect tokens))
       (t (pop tokens)
@@ -29,7 +34,8 @@ echoed under CMDECHO."
       (when (and (stringp prop) (not (%note-input-end prop)) (not (equal prop "")))
         (let ((group (cond ((%command-option-p prop "la" "layer") 8)
                            ((%command-option-p prop "c" "color" "colour") 62)
-                           ((%command-option-p prop "lt" "ltype" "linetype") 6))))
+                           ((%command-option-p prop "lt" "ltype" "linetype") 6)
+                           ((%command-option-p prop "n" "name") 2))))
           (when group
             (pop tokens)
             (let ((value (first tokens)))
@@ -40,15 +46,30 @@ echoed under CMDECHO."
                                 (or (ignore-errors (round (%num value))) value)
                                 value))
                       filter)))))))
+    ;; Trailing apply-mode keywords, in any order.
+    (loop for k = (first tokens)
+          while (and (stringp k) (not (%note-input-end k)) (not (equal k ""))
+                     (or (%command-option-p k "x" "exclude")
+                         (%command-option-p k "a" "append")))
+          do (if (%command-option-p k "x" "exclude") (setf exclude t) (setf append t))
+             (pop tokens))
     (let* ((filter (nreverse filter))
-           (found (remove-if-not (lambda (entity)
-                                   (and (%in-active-space-p host entity)
-                                        (or (null filter)
-                                            (entity-matches-filter-p entity filter))))
-                                 (reverse (%selectable-entities host)))))
-      (setf (cador-pickfirst host) (make-pickset :members found))
+           (space (remove-if-not (lambda (e) (%in-active-space-p host e))
+                                 (reverse (%selectable-entities host))))
+           (matching (remove-if-not (lambda (e) (or (null filter)
+                                                    (entity-matches-filter-p e filter)))
+                                    space))
+           (result (if exclude
+                       (remove-if (lambda (e) (member e matching)) space)
+                       matching)))
+      (when append
+        (let ((current (and (cador-pickfirst host)
+                            (pickset-members (cador-pickfirst host)))))
+          (setf result (append result
+                               (remove-if (lambda (e) (member e result)) current)))))
+      (setf (cador-pickfirst host) (make-pickset :members result))
       (when (%cador-cmdecho-on-p host)
-        (%say "~D object~:P selected." (length found)))))
+        (%say "~D object~:P selected." (length result)))))
   tokens)
 
 (defun %cmd-oops (host tokens)

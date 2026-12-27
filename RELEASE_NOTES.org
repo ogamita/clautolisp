@@ -1771,6 +1771,12 @@ Color / LType). The matching objects of the current space become the implied
 command's pickfirst -- and the count is echoed under CMDECHO. See the spec
 QSELECT Command Entry.
 
+*2.7.14*: *QSELECT gains Exclude, Append and the Name property.* =Exclude= (or
+=X=) selects the complement -- every object that does not match the filter;
+=Append= (or =A=) unions the result with the current pickfirst set; and the
+=Name= property (DXF group 2) selects an INSERT by its block name, e.g.
+=QSELECT INSERT Name DESK=. See the spec QSELECT Command Entry.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

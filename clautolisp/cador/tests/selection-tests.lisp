@@ -541,3 +541,23 @@ CIRCLE with xdata under application MYAPP."
       ;; and that implied selection is readable through (ssget "_I")
       (let ((set (host-ssget mock nil :mode (al-mode "_I"))))
         (is (eql 1 (host-sslength mock set)))))))
+
+(test qselect-exclude-and-append-apply-modes
+  (let ((mock (make-cador)))
+    ;; seed-three-lines: LINE on L1, LINE on L2, CIRCLE on L1.
+    (seed-three-lines mock)
+    (flet ((pf-count ()
+             (length (clautolisp.cador:pickset-members
+                      (clautolisp.cador::cador-pickfirst mock)))))
+      ;; Exclude: the complement of the circles is the two lines
+      (clautolisp.autolisp-host:host-command mock '("_.QSELECT" "CIRCLE" "Exclude"))
+      (is (eql 2 (pf-count)))
+      ;; Append unions with the current pickfirst: lines (2) then + circle (1) = 3
+      (clautolisp.autolisp-host:host-command mock '("_.QSELECT" "LINE"))
+      (is (eql 2 (pf-count)))
+      (clautolisp.autolisp-host:host-command mock '("_.QSELECT" "CIRCLE" "Append"))
+      (is (eql 3 (pf-count)))
+      ;; the Name property (DXF group 2) is accepted and filters: no line/circle
+      ;; carries a block name, so an explicit Name match selects nothing
+      (clautolisp.autolisp-host:host-command mock '("_.QSELECT" "*" "Name" "NOSUCH"))
+      (is (eql 0 (pf-count))))))

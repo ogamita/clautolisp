@@ -98,9 +98,18 @@ as the implied selection via =(setf (cador-pickfirst host) (make-pickset ...))=
 CMDECHO. Test: qselect-builds-the-implied-selection-from-a-property-filter
 (cador selection-tests), which also reads the result back through (ssget "_I").
 Spec QSELECT Command Entry flipped to implemented (0.14.96); RELEASE_NOTES 2.7.13.
-NOT yet re-ported from the epic: the Exclude / Append apply-modes and the Name
-(group 2) property of the 2.5.210 increment -- a bounded follow-up on top of this
-base, left for a later pass.
+
+*Exclude / Append / Name re-ported (clautolisp 2.7.14).* The 2.5.210 extensions
+are now back on top of the 2.7.13 base: =%cmd-qselect= parses trailing =Exclude=
+(or =X=) -- the complement of the filter over the active space -- and =Append=
+(or =A=) -- a union with the current pickfirst set, creation order, no
+duplicates -- in either order, and the property vocabulary gained =Name= (DXF
+group 2) so =QSELECT INSERT Name DESK= selects an INSERT by its block name. Test:
+qselect-exclude-and-append-apply-modes (cador selection-tests). Spec QSELECT note
+and RELEASE_NOTES updated (spec 0.14.97). So QSELECT now matches the epic's full
+headless surface. Still deferred (genuinely GUI): the Quick Select dialog itself
+(DCL) with its per-property comparison operators (< > != wildcards) and the full
+property bag.
 
 ** Grip-based selection
 

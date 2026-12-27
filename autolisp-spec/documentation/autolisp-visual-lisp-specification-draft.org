@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.96
+#+VERSION: 0.14.97
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -152582,16 +152582,18 @@ clautolisp implementation deviation -- not part of the normative specification a
 Implemented, headless. QSELECT is a GUI dialog in both products; clautolisp has
 no dialog, so it takes the filter on the command line:
 
-  QSELECT <type> [<property> <value>]
+  QSELECT <type> [<property> <value>] [Exclude] [Append]
 
-<type> is a DXF entity type (LINE, CIRCLE, ...) or * / ALL for any type;
-<property> is Layer, Color or LType with its value. The matching graphical
-objects of the current space become the implied (pickfirst) selection -- what
-the dialog's Apply with "Include in new selection set" does -- readable through
-(ssget "_I") and by a following command's pickfirst. The count is echoed under
-CMDECHO. The dialog's richer operators (per-property comparison, Append vs
-Exclude, Apply to current selection) are not modelled; the filter is an
-equality match over the three common properties.
+<type> is a DXF entity type (LINE, CIRCLE, INSERT, ...) or * / ALL for any type;
+<property> is Layer, Color, LType or Name (the block name of an INSERT, DXF
+group 2) with its value. The matching graphical objects of the current space
+become the implied (pickfirst) selection -- what the dialog's Apply does --
+readable through (ssget "_I") and by a following command's pickfirst. Exclude
+(or X) takes the complement (every object that does not match), as the dialog's
+"Exclude from new selection set" does; Append (or A) unions the result with the
+current pickfirst set ("Append to current selection set"). The count is echoed
+under CMDECHO. The filter is an equality match over the common properties; the
+dialog's per-property comparison operators (< > != wildcards) are not modelled.
 
 Support tier: implemented (2D, the command-line filter form).
 
