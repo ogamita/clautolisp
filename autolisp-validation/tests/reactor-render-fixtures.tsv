@@ -1,0 +1,46 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CAD-313-POSITIVE-EXAMPLE	CAD-313	positive	scenario	(vlr-command-reactor nil '((:vlr-modified . cb)))	Verified target event table; :vlr-modified belongs to object family, cb is otherwise valid.	finding
+CAD-313-NEGATIVE-EXAMPLE	CAD-313	negative	scenario	(vlr-command-reactor nil '((:vlr-commandWillStart . cb)))	Same target; verified command event and compatible callback.	no-finding
+CAD-313-UNKNOWN-EXAMPLE	CAD-313	unknown	scenario	(vlr-command-reactor nil pairs)	Event list contents unknown.	inconclusive
+CAD-314-POSITIVE-EXAMPLE	CAD-314	positive	scenario	(vlr-object-reactor owners nil '((:vlr-modified cb)))	Verified target requires dotted symbol pair, owners valid.	finding
+CAD-314-NEGATIVE-EXAMPLE	CAD-314	negative	scenario	(vlr-object-reactor owners nil '((:vlr-modified . cb)))	Same target, verified callback pair.	no-finding
+CAD-314-UNKNOWN-EXAMPLE	CAD-314	unknown	scenario	(vlr-object-reactor owners nil pairs)	Callback pair shape unknown.	inconclusive
+CAD-319-POSITIVE-EXAMPLE	CAD-319	positive	scenario	(vlr-remove-all)	Verified target has active unrelated required subscription; only own reactor eligible.	finding
+CAD-319-NEGATIVE-EXAMPLE	CAD-319	negative	scenario	(vlr-remove my-reactor)	Verified own reactor, unrelated reactors untouched.	no-finding
+CAD-319-UNKNOWN-EXAMPLE	CAD-319	unknown	scenario	(vlr-remove-all)	Actual active subscriptions unknown.	inconclusive
+CAD-320-POSITIVE-EXAMPLE	CAD-320	positive	scenario	(mapcar 'vlr-add (vlr-remove-all :vlr-command-reactor))	Verified grouped return with type header and affected reactor list.	finding
+CAD-320-NEGATIVE-EXAMPLE	CAD-320	negative	scenario	(foreach group (vlr-remove-all :vlr-command-reactor) (foreach r (cdr group) (vlr-add r)))	Verified grouped result; both loops process correct level; all reactors authorized.	no-finding
+CAD-320-UNKNOWN-EXAMPLE	CAD-320	unknown	scenario	(mapcar 'vlr-add (remove-for-test))	Helper return shape unknown.	inconclusive
+CAD-323-POSITIVE-EXAMPLE	CAD-323	positive	scenario	(defun reaction (r payload) (entget payload))	Verified registration as measured ACDB objectModified handler; payload list contains database and ename.	finding
+CAD-323-NEGATIVE-EXAMPLE	CAD-323	negative	scenario	(defun reaction (r payload) (entget (cadr payload)))	Same measured event; verified second payload item live ename.	no-finding
+CAD-323-UNKNOWN-EXAMPLE	CAD-323	unknown	scenario	(defun reaction (r payload) (entget payload))	Event registration and parameter shape not resolved.	inconclusive
+CAD-325-POSITIVE-EXAMPLE	CAD-325	positive	scenario	(defun xchange (owner r args) (record-xdata-change owner))	Verified object modifiedXData callback, measured BricsCAD V25.2 ENTMOD without -3 group, no actual XDATA change; helper treats notification as confirmed change.	finding
+CAD-325-NEGATIVE-EXAMPLE	CAD-325	negative	scenario	(defun xchange (owner r args) (if (actual-xdata-change-p owner) (record-xdata-change owner)))	Verified helper compares before/after XDATA snapshots.	no-finding
+CAD-325-UNKNOWN-EXAMPLE	CAD-325	unknown	scenario	(defun xchange (owner r args) (record-xdata-change owner))	Target/version and actual operation unknown.	inconclusive
+CAD-326-POSITIVE-EXAMPLE	CAD-326	positive	scenario	(vla-put-Color obj (vla-get-Color obj))	Verified BricsCAD measured target, unchanged-property assignment; required callback not otherwise triggered.	finding
+CAD-326-NEGATIVE-EXAMPLE	CAD-326	negative	scenario	(progn (vla-put-Color obj (vla-get-Color obj)) (refresh-index obj))	Verified explicit idempotent update meets project obligation without event dependence.	no-finding
+CAD-326-UNKNOWN-EXAMPLE	CAD-326	unknown	scenario	(vla-put-Color obj color)	Target or previous property value unknown.	inconclusive
+CAD-330-POSITIVE-EXAMPLE	CAD-330	positive	scenario	(vlr-sysvar-reactor nil '((:vlr-sysVarWillChange . after-change)))	Verified target supports actual before event and callback reads new value as already committed.	finding
+CAD-330-NEGATIVE-EXAMPLE	CAD-330	negative	scenario	(vlr-sysvar-reactor nil '((:vlr-sysVarChanged . after-change)))	Verified after event and compatible callback.	no-finding
+CAD-330-UNKNOWN-EXAMPLE	CAD-330	unknown	scenario	(vlr-sysvar-reactor nil pairs)	Event phase and callback assumptions unknown.	inconclusive
+CMD-220-POSITIVE-EXAMPLE	CMD-220	positive	scenario	"(command ""_-PAN"" p q)"	Verified BricsCAD perspective active, target -PAN requires off.	finding
+CMD-220-NEGATIVE-EXAMPLE	CMD-220	negative	scenario	"(progn (setvar ""PERSPECTIVE"" 0) (command ""_-PAN"" p q))"	Verified effective mode off and supported trace.	no-finding
+CMD-220-UNKNOWN-EXAMPLE	CMD-220	unknown	scenario	"(command ""_-PAN"" p q)"	Effective perspective unknown.	inconclusive
+CMD-222-POSITIVE-EXAMPLE	CMD-222	positive	scenario	"(progn (command ""_-RENDER"" preset ""_Viewport"") (consume-image output))"	Verified viewport-only branch, no file-producing effect; consumer needs fresh file.	finding
+CMD-222-NEGATIVE-EXAMPLE	CMD-222	negative	scenario	"(progn (command ""_-RENDER"" preset ""_File"" output) (consume-image output))"	Verified file branch and successful output; trace abstracted.	no-finding
+CMD-222-UNKNOWN-EXAMPLE	CMD-222	unknown	scenario	"(command ""_-RENDER"" preset dest)"	Destination unresolved.	inconclusive
+CMD-247-POSITIVE-EXAMPLE	CMD-247	positive	scenario	"(command ""_SHAREVIEW"")"	Verified AutoCAD entire-drawing share selection and upload approved only for one layout; successful selection assumed.	finding
+CMD-247-NEGATIVE-EXAMPLE	CMD-247	negative	scenario	"(command ""_SHAREVIEW"")"	Verified active layout selection limited to approved content; upload authorized.	no-finding
+CMD-247-UNKNOWN-EXAMPLE	CMD-247	unknown	scenario	"(command ""_SHAREVIEW"")"	Share selection and disclosure policy unknown.	inconclusive
+CAD-337-POSITIVE-EXAMPLE	CAD-337	positive	scenario	"(progn (setvar ""DRAWINGVIEWQUALITY"" 0) (command ""_VIEWBASE"") (annotate-edge view))"	Verified BricsCAD draft mode, success trace and helper requires annotatable edge.	finding
+CAD-337-NEGATIVE-EXAMPLE	CAD-337	negative	scenario	"(progn (setvar ""DRAWINGVIEWQUALITY"" 1) (command ""_VIEWBASE"") (annotate-edge view))"	Verified precise quality; generated edge supports annotation.	no-finding
+CAD-337-UNKNOWN-EXAMPLE	CAD-337	unknown	scenario	"(progn (command ""_VIEWBASE"") (annotate-edge view))"	Effective quality unspecified.	inconclusive
+CAD-339-POSITIVE-EXAMPLE	CAD-339	positive	scenario	"(progn (setvar ""WORLDVIEW"" 1) (command ""_VPOINT"" dir))"	Verified target WCS mode, vector supplied in rotated UCS with WCS-different meaning.	finding
+CAD-339-NEGATIVE-EXAMPLE	CAD-339	negative	scenario	"(progn (setvar ""WORLDVIEW"" 1) (command ""_VPOINT"" (trans dir 1 0 T)))"	Verified displacement conversion from UCS to WCS and same intent.	no-finding
+CAD-339-UNKNOWN-EXAMPLE	CAD-339	unknown	scenario	"(command ""_VPOINT"" dir)"	Effective frame and vector provenance unknown.	inconclusive
+CAD-344-POSITIVE-EXAMPLE	CAD-344	positive	scenario	"(progn (setvar ""RENDERMATERIALDOWNLOAD"" 1) (command ""_RENDER""))"	Verified BricsCAD missing material, automatic fetch and explicit offline policy.	finding
+CAD-344-NEGATIVE-EXAMPLE	CAD-344	negative	scenario	"(progn (setvar ""RENDERMATERIALDOWNLOAD"" 0) (command ""_RENDER""))"	Verified missing-resource download disabled; no network effect from this mechanism.	no-finding
+CAD-344-UNKNOWN-EXAMPLE	CAD-344	unknown	scenario	"(command ""_RENDER"")"	Effective setting and resources unknown.	inconclusive
+CAD-363-POSITIVE-EXAMPLE	CAD-363	positive	scenario	(collect-visible-cloud-points cloud)	Verified cloud using reduced realtime/LOD display and helper returns only visible points, full scan completeness required.	finding
+CAD-363-NEGATIVE-EXAMPLE	CAD-363	negative	scenario	(collect-all-source-points cloud)	Verified complete reader contract independent of display; same full-scan requirement.	no-finding
+CAD-363-UNKNOWN-EXAMPLE	CAD-363	unknown	scenario	(collect-visible-cloud-points cloud)	Display reduction and actual required coverage unknown.	inconclusive

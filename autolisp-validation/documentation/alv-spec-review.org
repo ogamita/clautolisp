@@ -993,6 +993,48 @@ No unconditional target error follows from these contradictions.
 28 tooling tests and deterministic regeneration checks pass. No vendor
 runtime or analyzer executed.
 
+* Semantic review pass 14 (registry revision 0.20)
+
+Review 198 further system variables, 119 command entries and two
+reactor normative sections, revisiting 41 earlier decisions. Add
+102 atomic candidates / 306 scenario definitions, for 1,073 rules and
+3,219 scenarios. Add 45 supplemental source-level scenarios for fifteen
+predicates. The 48-row source-digested event evidence catalogue covers
+19 reactor constructor families, specific measured and documented event
+contracts, partial ontology statements, unresolved inconsistencies and
+model-only veto semantics. Constructor availability is not evidence
+of every event name, signature or permission. No native payload or
+target support is filled by analogy.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 927 | 276 | 303 |
+| Mapped | 1956 | 807 | 481 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 140 | 82 | 2 |
+| Pending | 1690 | 675 | 835 |
+
+1,165 of 1,840 system variables and 786 of 1,621 command entries have
+individual decisions. Generated sysvar, binary and command-effect
+triples remain unchanged. Rules specify event family membership, callback
+bindings and persistence, owner and notification scope, grouped removal,
+measured object/database payload and trigger divergence, phase,
+cancellation and duplicate effects; rendering destination, viewport
+state and coordinate frames, style-dependent display, materials and
+lighting, point-cloud display versus source geometry, and sharing scope.
+
+Unresolved total increases by 13: five bit-label ambiguities
+(ANTIALIASRENDER, ANTIALIASSCREEN, OBSCUREDLTYPE, PERSPECTIVE, VIEWMODE),
+two numeric-versus-string point-cloud settings, VSAZEBRADIRECTION's
+command-name mismatch, LIGHTINGUNITS and SPOTLIGHT's naming mismatch,
+the host-ontology normative section and two notification functions
+with inconsistent scope-symbol spelling. The ontology also names a
+document reactor without a matching constructor entry, conflates
+objectModified and owner modified labels, and describes model-only
+veto behavior. Do not infer native callback return-value veto.
+29 tooling tests and deterministic regeneration checks pass. No vendor
+runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

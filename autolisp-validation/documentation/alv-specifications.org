@@ -387,3 +387,29 @@ values, output-unit conversion and representation/accuracy contracts.
 A report or successful export alone cannot certify manufacturability.
 Require target-qualified evidence and explicit project tolerance or
 preservation obligations; uncertain cases remain inconclusive.
+
+* Reactors, events, rendering and visualization (revision 0.20)
+
+Analyze subscriptions as event-driven call-graph edges, not sequential
+calls at registration. Track constructor family, event symbol,
+callback symbol/namespace, arity and payload schema, owner set,
+associated/active/event document identity, notification scope, phase,
+persistence, and enabled/disabled state. A persistent symbol must
+resolve after reopen; account for cancellation and failure cleanup,
+overlapping owner/database notifications, reversible erasure and
+re-entrancy. Model-only veto semantics are not native evidence.
+Apply target/version-qualified measured behavior only to applicable
+hosts. The curated =rules/spec-reactor-event-contracts-0.14.87.tsv=
+contains partial contracts; an unknown event/payload must remain
+unknown rather than guessed. When registration bindings are
+dynamically constructed, use code/data flow to resolve them where
+possible and report incomplete coverage when required.
+
+Separately model current viewport, UCS/WCS vectors, visual style,
+navigation and appearance as state distinct from persistent geometry.
+Render destination, output file identity and completion are distinct;
+a crop or UI window does not prove a full rendered artifact exists.
+Display suppression, point-cloud sampling and temporary visual
+overrides are not proof of absent geometry. Evaluate rendering network
+effects and shared-view disclosure scope against explicit project
+obligations.

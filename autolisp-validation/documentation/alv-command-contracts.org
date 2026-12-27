@@ -177,6 +177,20 @@ not unconditional absence. Conflicting BIMPATCH availability remains
 unresolved. =tests/bim-mechanical-fixtures.tsv= contains 36 conditional
 source examples, not native command recordings.
 
+* Reactors, rendering and visualization (revision 0.20)
+
+CAD-313–368 and CMD-217–262 specify event-driven effects and
+rendering/view operations. The 48-row event evidence table lists
+19 constructors and known event facts without extrapolating
+missing native event support or payload shape. Constructor callbacks
+can execute outside ordinary flow and in another document context.
+Keep measured native object/database overlap, change ordering and
+cador model-only behavior distinct. Rendering commands require proven
+destination, quality, actual artifact and view context; view-style
+changes do not imply persistent entity modifications. Shared-view
+scope and metadata are explicit policy obligations. The 45 concrete
+source examples are conditional scenarios, not confirmed host traces.
+
 * Generation
 
 =make spec-review= creates the ledger, both sysvar suites and the command

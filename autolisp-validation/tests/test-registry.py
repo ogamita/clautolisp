@@ -564,6 +564,69 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(pending_bim, [])
         self.assertTrue({"SMDEFAULTHEMGAPVALUE", "SMDEFAULTGUSSETDEPTHVALUE", "SMSMARTFEATURES", "BIMPATCH"} <= unresolved)
 
+    def test_reactor_render_review_and_source_fixtures(self):
+        import csv
+        from collections import Counter
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("CAD-313", "event-contracts", "commandWillStart"),
+            ("CAD-314", "callback-graph", "dotted"),
+            ("CAD-319", "project-contracts", "reactor"),
+            ("CAD-320", "def-use", "group"),
+            ("CAD-323", "event-contracts", "ename"),
+            ("CAD-325", "host-state", "ENTMOD"),
+            ("CAD-326", "callback-graph", "BricsCAD"),
+            ("CAD-330", "event-contracts", "will-change"),
+            ("CMD-220", "sysvar-contracts", "perspective"),
+            ("CMD-222", "file-contracts", "disk image"),
+            ("CMD-247", "project-contracts", "layout"),
+            ("CAD-337", "object-contracts", "draft"),
+            ("CAD-339", "geometry-contracts", "WCS"),
+            ("CAD-344", "project-contracts", "download"),
+            ("CAD-363", "selection-contracts", "points")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            fixtures = " ".join(x["fixture"] for x in r["test-map"].values())
+            self.assertIn(sample.lower(), fixtures.lower())
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        with (ROOT / "tests" / "reactor-render-fixtures.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(cases), 45)
+        self.assertEqual(len({r["case-id"] for r in cases}), len(cases))
+        for r in cases:
+            self.assertIn("ALV-"+r["rule-suffix"], by_id)
+            self.assertEqual(r["status"], "scenario")
+            self.assertEqual(r["expect"], {"positive": "finding", "negative": "no-finding", "unknown": "inconclusive"}[r["kind"]])
+            self.assertTrue(r["source"].startswith("(") and r["context"])
+        for suffix in {r["rule-suffix"] for r in cases}:
+            self.assertEqual(Counter(r["kind"] for r in cases if r["rule-suffix"] == suffix),
+                             {"positive": 1, "negative": 1, "unknown": 1})
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = list(csv.DictReader(stream, delimiter="\t"))
+        for kind, count in (("command-entry", 786), ("system-variable-entry", 1165)):
+            self.assertGreaterEqual(sum(r["kind"] == kind and r["semantic-status"] != "pending" for r in entries), count)
+        unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
+        self.assertTrue({"POINTCLOUDEYEDOMELIGHTING", "VIEWMODE", "LIGHTINGUNITS", "VLR-SET-NOTIFICATION", "SPOTLIGHT"} <= unresolved)
+        source_rows = {r["id"]: r for r in entries}
+        with (ROOT / "rules" / "spec-reactor-event-contracts-0.14.87.tsv").open() as stream:
+            event_rows = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(event_rows), 48)
+        self.assertEqual(len({(r["family"], r["event"]) for r in event_rows}), len(event_rows))
+        self.assertEqual(sum(r["event"] == "*" for r in event_rows), 19)
+        for r in event_rows:
+            self.assertEqual(r["source-sha256"], source_rows[r["source-id"]]["sha256"])
+            self.assertIn(r["status"], {"partial", "measured", "documented", "unresolved", "model-only"})
+            self.assertTrue(r["target-qualification"] and r["notes"])
+            if r["event"] == "*":
+                self.assertEqual(r["payload"], "unknown")
+                self.assertEqual(r["status"], "partial")
+        table = {(r["family"], r["event"]): r for r in event_rows}
+        self.assertEqual(table[("document", ":vlr-beginDocumentClose")]["status"], "unresolved")
+        self.assertEqual(table[("veto", ":vlr-commandWillStart")]["status"], "model-only")
+        self.assertEqual(table[("acdb", ":vlr-objectModified")]["status"], "measured")
+        self.assertEqual(table[("toolbar", ":vlr-toolbarBitmapSizeChanged")]["status"], "documented")
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.19. Registry tooling implemented; no analyzer yet.
+Status: discovery and specification, revision 0.20. Registry tooling implemented; no analyzer yet.
 
 ## Phase 0 — inventory and decisions
 
@@ -10,7 +10,7 @@ Status: discovery and specification, revision 0.19. Registry tooling implemented
 - [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
 - [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
 - [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
-- [x] Formalize registry in data-only S-expressions (971 candidates; 2913 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
+- [x] Formalize registry in data-only S-expressions (1073 candidates; 3219 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
 - [x] Specify default Unix diagnostics and additive/primary JUnit XML reporting.
 - [x] Inventory and structurally triage all 4,727 AutoLISP Spec 0.14.87 sections, reconcile companion name inventories, add 94 specific candidates and 606 draft sysvar scenario triples; review ledger and reproducible checks.
 - [ ] Complete semantic adjudication of all remaining generic/section triage rows, resolve conflicts and exact target/version evidence, including dictionary key grammar; validate full command automata and alias/option contexts.
@@ -27,7 +27,8 @@ Status: discovery and specification, revision 0.19. Registry tooling implemented
 - [x] Review 158 further system variables and 100 commands for exchange, persistence, publication, clipboard and external resources; add 49 predicates and 24 source-level scenarios.
 - [x] Review 104 further system variables and 166 command entries for external references, blocks, layout and document lifecycle, mechanical components and constraints; add 64 predicates, generalize CMD-092 and add 30 source-level scenarios.
 - [x] Review 162 further system variables and 177 commands for BIM, 2D and 3D constraints, direct modeling, mechanical and sheet-metal features; add 102 predicates and 36 source-level scenarios; generalize CMD-154 to BIMPROPAGATE.
-- [ ] Resolve outstanding evidence gaps; review 873 pending individual sysvars and 954 pending command entries; validate actual command automata and event-family callback contracts.
+- [x] Review 198 further system variables and 119 command entries, plus two reactor normative sections and revisit 41 decisions. Add 102 predicates, 45 source examples, and a 48-row source-digested reactor/event evidence catalogue covering 19 constructor families.
+- [ ] Resolve outstanding evidence gaps; review 675 pending individual sysvars and 835 pending command entries; validate actual command automata and complete target/event-family callback contracts (the 48-row evidence catalogue is partial).
 - [ ] Materialize runnable fixtures for each atomic ID, exact spans, rule-level contracts and parameters, uncertainty/target cases, precision limits and profile defaults; review independent semantic evidence and remaining overlap.
 - [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
 - [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.

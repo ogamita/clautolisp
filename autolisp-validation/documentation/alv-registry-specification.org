@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.19. The registry and documentation tooling exist; the ALV
+Revision 0.20. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.19).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.20).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -276,3 +276,16 @@ CMD-169 is selected by security profile and distinguishes approval
 of an executable BIM Python script from path syntax validation.
 The 36 extra conditional source-level scenarios are in
 =tests/bim-mechanical-fixtures.tsv=.
+
+* Revision 0.20 — reactors, events, rendering and visualization
+
+102 candidates (CAD-313–368, CMD-217–262; 1,073 total, 3,219 scenarios).
+The additional version-qualified =spec-reactor-event-contracts-0.14.87.tsv=
+is a curated evidence catalogue of 48 rows including 19 constructor
+families, linked by source section ID and SHA-256 to the review ledger.
+It is explicitly partial: status distinguishes measured, documented,
+partial, unresolved and model-only evidence. Unknown callback arity,
+payload or native veto behavior does not imply a diagnostic. Measured
+event sequences are scoped to the pinned probe hosts. The 45 source-level
+scenarios in =tests/reactor-render-fixtures.tsv= assume verified host
+and project context; they do not execute an analyzer or vendor runtime.
