@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui CIRCLE tangent: curved-object cases (Ttt with circles/arcs, arc tangents)
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: deferred-cadgui-circle-tangent-geometry
@@ -203,3 +203,32 @@ not enumerate tangent-object shapes, as with the 2.5.157/208/250/271/278/300/316
   (=%iw-line-circle=, =%iw-circle-circle=, the ellipse conic code).
 - [[deferred-cadgui-circle-tangent-geometry]] (the parent that wired the
   line/circle cases).
+
+* Resolved -- re-ported to master's cador (clautolisp 2.7.17, 2026-12-27)
+
+The 2.7.0 "master base + port cadgui" merge took master's cador, which did NOT
+carry this epic's =command-tangent.lisp=; the solver + the =CLAL-CIRCLE-TTR= /
+=CLAL-CIRCLE-TTT= engine commands were dropped (the issue file survived the
+merge, the code did not). The whole increment was recovered from the pre-merge
+epic history (clautolisp 2.5.157 .. 2.5.322, the series tip 250819a8) and
+re-ported onto master's cador:
+
+- =clautolisp/cador/source/command-tangent.lisp= restored verbatim (1037 lines),
+  wired into =clautolisp.asd=. The only epic-vs-master drift was the no-token
+  interactive fallback: the epic's ad-hoc =%cmd-prompt-point= / =%cmd-prompt-radius=
+  helpers (absent in master) are replaced by master's host input protocol
+  (=host-getpoint= / =host-getdist=), guarded so a headless host returns NIL and
+  the command aborts cleanly. Everything else -- the solver, the arc-sweep /
+  polyline-span / ellipse reductions, the Apollonius path -- compiled unchanged.
+- The 24 CIRCLE-TTR / CIRCLE-TTT tests were recovered from the epic
+  =command-tests.lisp= into a dedicated =clautolisp/cador/tests/command-tangent-tests.lisp=
+  (so they no longer interleave with master's command-tests): all green.
+- Spec: a =*** clautolisp= note on the CIRCLE Command Entry now documents the two
+  CLAL- extension commands (the epic had deferred the spec text); spec 0.14.100.
+  RELEASE_NOTES 2.7.17.
+
+All acceptance criteria above are met by the re-ported code. The genuinely
+residual cases -- two-or-more ellipses in Ttt, tracing a true 3D polyline (vs the
+XY reduction), and pick-side refinement for near-symmetric configurations pending
+a vendor probe -- are carried forward to
+[[deferred-cadgui-circle-tangent-residual-cases]].
