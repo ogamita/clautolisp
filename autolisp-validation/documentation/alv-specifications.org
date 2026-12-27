@@ -413,3 +413,16 @@ Display suppression, point-cloud sampling and temporary visual
 overrides are not proof of absent geometry. Evaluate rendering network
 effects and shared-view disclosure scope against explicit project
 obligations.
+
+* Drawing access, collaboration and customization (revision 0.21)
+
+Model document identity, access mode, unsaved edits and lifetime across
+close/reopen, partial loading, reference dependencies and actual local or
+remote artifact completion. Distinguish application settings and project
+state, local/roaming roots, workspace persistence, command rebinding,
+menu group membership, panel visibility and actual executable command
+admission. Remote effects and dependency transfer require declared
+project authorization when the relevant policy profile is chosen.
+The analyzer must not infer exact notification/bit modes from vague
+aggregate descriptions, infer exclusive access from WHOHAS, or infer
+signature validation from absence of a SIGWARN warning.

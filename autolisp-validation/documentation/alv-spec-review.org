@@ -1035,6 +1035,38 @@ veto behavior. Do not infer native callback return-value veto.
 29 tooling tests and deterministic regeneration checks pass. No vendor
 runtime or analyzer executed.
 
+* Semantic review pass 15 (registry revision 0.21)
+
+Review 57 previously pending system variables and 58 command entries
+from the immutable 0.14.87 source. Add 61 candidate predicates / 183
+scenario definitions (CAD-369–395, CMD-263–296); totals 1,134 rules,
+3,402 scenarios. Add 45 supplemental conditional source-level examples
+for fifteen predicates. No prior semantic decisions are changed.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 993 | 310 | 335 |
+| Mapped | 1993 | 820 | 505 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 152 | 92 | 4 |
+| Pending | 1575 | 618 | 777 |
+
+1,222 of 1,840 system variables and 844 of 1,621 commands have
+individual decisions. Generated sysvar, binary and command-effect
+triples remain unchanged. Review covers drawing access, collaboration,
+dependency packaging, file paths, customization and workspace state,
+native command rebinding, signatures, hyperlinks and standards checks.
+No native prompt grammar, license state or exact mask is inferred from
+an aggregate description alone. Twelve new unresolved entries include
+eight bit-label/encoding ambiguities (APPAUTOLOAD, INPUTHISTORYMODE,
+PROMPTMENU, PROMPTMENUFLAGS, MENUECHO, PROMPTOPTIONFORMAT, RUNASLEVEL,
+CLEANSCREENOPTIONS), RE_INIT's action-like read-only description,
+DBCSTATE's UI state versus drawing persistence, and the two
+SIGVALIDATE variant entries with inconsistent cross-dialect evidence.
+
+30 tooling tests and deterministic regeneration checks pass. No vendor
+runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

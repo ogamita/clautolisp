@@ -197,3 +197,16 @@ source examples are conditional scenarios, not confirmed host traces.
 catalogue and triples. =make check-spec-review= fails on stale generated
 outputs. Semantic adjudication is recorded separately in the decision
 ledger: extraction does not make the 1,621 command entries reviewed.
+
+* Drawing, collaboration and customization (revision 0.21)
+
+CMD-263–296 specifies dependencies in transmittal and online save,
+revert state and handle lifetime, irreversible partial load, opening
+versus completing transfer dialogs, customization-group dependencies,
+workspace deletion, last-tool replay, plugin reload scope, command LOAD
+versus Lisp LOAD, reinitializing PGP aliases and native dispatch with
+period prefix, digital signature lifecycle, hyperlink side effects,
+standards checks, local versus published revisions and UI visibility.
+A report, UI change or command completion alone is not proof of the
+required downstream effect. Target-qualified trace and intent facts
+are prerequisites; unknown cases remain inconclusive.

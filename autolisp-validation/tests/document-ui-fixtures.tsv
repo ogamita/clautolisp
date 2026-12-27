@@ -1,0 +1,46 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CAD-370-POSITIVE-EXAMPLE	CAD-370	positive	scenario	"(strcat (getvar ""DRAWINGPATH"") ""/index.csv"")"	Verified BricsCAD Windows DRAWINGPATH is shortcut directory, differs from required active drawing folder.	finding
+CAD-370-NEGATIVE-EXAMPLE	CAD-370	negative	scenario	"(strcat (getvar ""DWGPREFIX"") ""index.csv"")"	Verified saved active drawing path and authorized sibling output.	no-finding
+CAD-370-UNKNOWN-EXAMPLE	CAD-370	unknown	scenario	"(strcat (getvar ""DRAWINGPATH"") ""/index.csv"")"	Required output directory and active drawing path unknown.	inconclusive
+CAD-372-POSITIVE-EXAMPLE	CAD-372	positive	scenario	"(progn (setvar ""VISRETAIN"" 0) (setvar ""VISRETAINMODE"" mode) (reload-with-retention))"	Verified AutoCAD mode valid; helper relies on mode despite VISRETAIN=0.	finding
+CAD-372-NEGATIVE-EXAMPLE	CAD-372	negative	scenario	"(progn (setvar ""VISRETAIN"" 1) (setvar ""VISRETAINMODE"" mode) (reload-with-retention))"	Verified effective state and requested mode; authorized.	no-finding
+CAD-372-UNKNOWN-EXAMPLE	CAD-372	unknown	scenario	(reload-with-retention)	Effective VISRETAIN unknown.	inconclusive
+CAD-377-POSITIVE-EXAMPLE	CAD-377	positive	scenario	"(progn (setvar ""WSAUTOSAVE"" 1) (temporary-ui-change))"	Verified target auto-saves temporary changes and project forbids persistence.	finding
+CAD-377-NEGATIVE-EXAMPLE	CAD-377	negative	scenario	(with-ephemeral-workspace 'temporary-ui-change)	Verified helper prevents persistence and restores UI.	no-finding
+CAD-377-UNKNOWN-EXAMPLE	CAD-377	unknown	scenario	(temporary-ui-change)	Effective autosave and persistence unknown.	inconclusive
+CAD-378-POSITIVE-EXAMPLE	CAD-378	positive	scenario	"(progn (setvar ""RUNASLEVEL"" 2) (use-level-two))"	Verified current higher licensed level, change needs restart; helper needs effective level 2.	finding
+CAD-378-NEGATIVE-EXAMPLE	CAD-378	negative	scenario	(if (effective-level-two-p) (use-level-two))	Verified predicate represents effective level 2.	no-finding
+CAD-378-UNKNOWN-EXAMPLE	CAD-378	unknown	scenario	(use-level-two)	Effective level unknown.	inconclusive
+CAD-384-POSITIVE-EXAMPLE	CAD-384	positive	scenario	"(setvar ""HYPERLINKBASE"" ""D:/other/"")"	Verified relative hyperlink resolves differently and intended old destination required.	finding
+CAD-384-NEGATIVE-EXAMPLE	CAD-384	negative	scenario	"(migrate-links-and-base ""D:/other/"")"	Verified helper preserves every intended relative destination.	no-finding
+CAD-384-UNKNOWN-EXAMPLE	CAD-384	unknown	scenario	"(setvar ""HYPERLINKBASE"" base)"	Base value or links unknown.	inconclusive
+CAD-389-POSITIVE-EXAMPLE	CAD-389	positive	scenario	"(strcat (getvar ""WORKINGFOLDER"") ""/out.csv"")"	Verified AutoCAD process cwd differs from required document output directory.	finding
+CAD-389-NEGATIVE-EXAMPLE	CAD-389	negative	scenario	"(strcat (getvar ""DWGPREFIX"") ""out.csv"")"	Verified saved drawing and authorized output beside it.	no-finding
+CAD-389-UNKNOWN-EXAMPLE	CAD-389	unknown	scenario	"(strcat (getvar ""WORKINGFOLDER"") ""/out.csv"")"	Process cwd or intended output location unknown.	inconclusive
+CMD-265-POSITIVE-EXAMPLE	CMD-265	positive	scenario	"(progn (command ""_REVERT"" ""_Yes"") (continue-job))"	Verified target prompt and confirmation; required unsaved changes exist.	finding
+CMD-265-NEGATIVE-EXAMPLE	CMD-265	negative	scenario	"(progn (save-and-check-drawing) (command ""_REVERT""))"	Verified save preserves changes and no pending edits before revert.	no-finding
+CMD-265-UNKNOWN-EXAMPLE	CMD-265	unknown	scenario	"(command ""_REVERT"")"	Unsaved change state and authorization unknown.	inconclusive
+CMD-266-POSITIVE-EXAMPLE	CMD-266	positive	scenario	"(progn (setq e (entlast)) (command ""_REVERT"" ""_Yes"") (entget e))"	Verified revert closes/reopens and e is old document handle.	finding
+CMD-266-NEGATIVE-EXAMPLE	CMD-266	negative	scenario	"(progn (command ""_REVERT"" ""_Yes"") (entget (lookup-reopened-entity)))"	Verified target successful revert and helper resolves live entity in reopened document.	no-finding
+CMD-266-UNKNOWN-EXAMPLE	CMD-266	unknown	scenario	"(progn (command ""_REVERT"") (entget e))"	Command completion and e origin unknown.	inconclusive
+CMD-268-POSITIVE-EXAMPLE	CMD-268	positive	scenario	"(progn (command ""_PARTIALOAD"") (command ""_UNDO"" 1) (assume-unloaded))"	Verified partially open AutoCAD drawing loaded additional geometry; undo cannot unload it.	finding
+CMD-268-NEGATIVE-EXAMPLE	CMD-268	negative	scenario	(progn (reopen-with-original-partial-selection) (check-loaded-set))	Verified helper reopens with original subset and verifies state.	no-finding
+CMD-268-UNKNOWN-EXAMPLE	CMD-268	unknown	scenario	"(command ""_PARTIALOAD"")"	No downstream assumption about undo established.	inconclusive
+CMD-273-POSITIVE-EXAMPLE	CMD-273	positive	scenario	"(progn (command ""_CUIEXPORT"") (read-exported-cui))"	Verified transfer tab opened without transfer/apply; consumer expects new file.	finding
+CMD-273-NEGATIVE-EXAMPLE	CMD-273	negative	scenario	(progn (complete-authorized-cui-transfer) (read-exported-cui))	Verified transfer completed and output file confirmed.	no-finding
+CMD-273-UNKNOWN-EXAMPLE	CMD-273	unknown	scenario	"(progn (command ""_CUIEXPORT"") (read-exported-cui))"	Interactive outcome unknown.	inconclusive
+CMD-277-POSITIVE-EXAMPLE	CMD-277	positive	scenario	"(command ""_EXECUTETOOL"")"	Verified last palette tool not the explicitly intended one.	finding
+CMD-277-NEGATIVE-EXAMPLE	CMD-277	negative	scenario	(invoke-verified-tool intended-tool)	Verified helper dispatches intended tool.	no-finding
+CMD-277-UNKNOWN-EXAMPLE	CMD-277	unknown	scenario	"(command ""_EXECUTETOOL"")"	Last-tool identity unknown.	inconclusive
+CMD-279-POSITIVE-EXAMPLE	CMD-279	positive	scenario	"(command ""_LOAD"" ""model.lsp"")"	Verified host LOAD command loads SHX; intent is evaluate provided Lisp file.	finding
+CMD-279-NEGATIVE-EXAMPLE	CMD-279	negative	scenario	"(load ""model.lsp"")"	Verified authorized LSP path and intended evaluation.	no-finding
+CMD-279-UNKNOWN-EXAMPLE	CMD-279	unknown	scenario	"(command ""_LOAD"" path)"	Path type and intent unknown.	inconclusive
+CMD-282-POSITIVE-EXAMPLE	CMD-282	positive	scenario	"(command ""LINE"" p1 p2 """")"	Verified command override active; intent requires built-in LINE, override differs.	finding
+CMD-282-NEGATIVE-EXAMPLE	CMD-282	negative	scenario	"(command ""_.LINE"" p1 p2 """")"	Verified period bypass and global builtin name.	no-finding
+CMD-282-UNKNOWN-EXAMPLE	CMD-282	unknown	scenario	"(command ""LINE"" p1 p2 """")"	Override state or intent unknown.	inconclusive
+CMD-285-POSITIVE-EXAMPLE	CMD-285	positive	scenario	"(command ""_ATTACHURL"" ""_Area"" p1 p2 url)"	Verified target creates polyline; policy forbids new geometry.	finding
+CMD-285-NEGATIVE-EXAMPLE	CMD-285	negative	scenario	"(command ""_ATTACHURL"" ""_Object"" ss """" url)"	Verified target trace attaches to existing objects without creating geometry.	no-finding
+CMD-285-UNKNOWN-EXAMPLE	CMD-285	unknown	scenario	"(command ""_ATTACHURL"" option)"	Selected option and geometry policy unknown.	inconclusive
+CMD-296-POSITIVE-EXAMPLE	CMD-296	positive	scenario	"(progn (command ""_COMMANDLINEHIDE"") (assume-command-input-disabled))"	Verified dynamic input still accepts commands; helper declares access blocked.	finding
+CMD-296-NEGATIVE-EXAMPLE	CMD-296	negative	scenario	"(progn (command ""_COMMANDLINEHIDE"") (verify-command-admission-policy))"	Verified independent enforcement and no reliance on panel visibility.	no-finding
+CMD-296-UNKNOWN-EXAMPLE	CMD-296	unknown	scenario	"(command ""_COMMANDLINEHIDE"")"	No command-input prohibition claim.	inconclusive

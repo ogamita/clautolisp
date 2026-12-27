@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.20. The registry and documentation tooling exist; the ALV
+Revision 0.21. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.20).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.21).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -289,3 +289,14 @@ payload or native veto behavior does not imply a diagnostic. Measured
 event sequences are scoped to the pinned probe hosts. The 45 source-level
 scenarios in =tests/reactor-render-fixtures.tsv= assume verified host
 and project context; they do not execute an analyzer or vendor runtime.
+
+* Revision 0.21 — drawing access, collaboration and customization
+
+61 candidates (CAD-369–395, CMD-263–296; 1,134 total, 3,402 scenarios).
+Distinguish report from lock, local from remote artifact, dependency scope,
+configuration root from working directory, group identity from filename,
+UI state from actual operation, signature warnings from validation, and
+command aliases from native dispatch. Infer only verified target, host,
+path and declared intent/policy facts; unresolved option values are not
+invented. =tests/document-ui-fixtures.tsv= includes 45 conditional source
+examples. No analyzer or vendor runtime executed.
