@@ -330,3 +330,12 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
 - Measured and not followed: OPTIMIZE of BricsCAD (=probes/sunset/probe-more-commands-38.lsp=, V25 and V27) makes lines level that are
   0.01 off and closes the gaps between them, by settings that it does not show. CLIPDISPLAY changed nothing in the data of the insert, and
   LTSCALE of AutoCAD asks again at its prompt when 0 is given.
+- DMSTRETCH, TCONNECT, SELECTALIGNEDSOLIDS, SELECTALIGNEDFACES, SELECTCONNECTEDSOLIDS, SELECTCONNECTEDFACES and DMSELECTEDGES (BricsCAD)
+  are done in 2.6.257 (=probes/sunset/probe-more-commands-40.lsp= and =-41.lsp=: BricsCAD V25 and V27). Not followed: the lengths of
+  DMSTRETCH in V25, which also go by the view; the second one of two solids, that DMSTRETCH leaves twice in the drawing; a point that is
+  on a side itself in a view that leans, where V27 takes the side behind it. Not done: DMSTRETCH of balls, rings and leaning cones, and its
+  continuity G1 where a side leans (here G0); Disconnect of TCONNECT, and TCONNECT to surfaces and regions. Not measured:
+  SELECTALIGNEDSOLIDS where no other solid has a side in the plane (here nothing is selected, as in SELECTCONNECTEDSOLIDS, where this is
+  measured); solids that are wholly past the second point of DMSTRETCH (here they move along).
+- Measured and not done: DMTWIST of BricsCAD, whose sides are twisted surfaces that cador does not have. REVCLOUDPROPERTIES of AutoCAD 2022
+  takes a revision cloud in a script and changes nothing (=probes/sunset/probe-more-commands-41.lsp=).

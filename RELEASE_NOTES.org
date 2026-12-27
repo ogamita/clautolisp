@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.256 / alfe 2.6.256 /
-read-autolisp 2.6.256). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.257 / alfe 2.6.257 /
+read-autolisp 2.6.257). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1901,6 +1901,12 @@ polylines to where they meet, each with its nearest one, and makes one polyline 
 arcs of one circle one arc. LCONNECT makes the corner of two upright walls, as a mitre or with one of them going through. ISODRAFT
 sets the isometric planes of the snap. CVADD and CVREMOVE add a control vertex or an edit point to a spline and take one away, as
 AutoCAD does.
+
+*2.6.257*: *Solids stretched, connected and selected by their sides.* From BricsCAD: DMSTRETCH gives the part of solids between two
+planes another length, and the rest follows; TCONNECT brings picked sides of solids to the nearest solid or to the side that is
+picked next, and with KEEPCONNECTIONS takes what both have away from the other one; SELECTALIGNEDSOLIDS, SELECTALIGNEDFACES,
+SELECTCONNECTEDSOLIDS, SELECTCONNECTEDFACES and DMSELECTEDGES select the solids with a side in the same plane, those that touch a
+side, or those whose sides are picked. Sides are picked in TCONNECT and DMSELECTEDGES where SELECTIONMODES has the bit 2, as there.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

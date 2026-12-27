@@ -9,6 +9,9 @@
 
 (defvar *solid-size* 1.0d0 "How large the solids are that are put together.")
 
+(defvar *parts-only-touch* nil
+  "True where the two solids that are put together have only parts of flat sides in common, so that no other surfaces meet inside them.")
+
 (define-condition unknown-meeting (error) () (:documentation "Two surfaces meet in a curve that is not known here."))
 
 ;;; --- one surface --------------------------------------------------------------------------------------------------
@@ -590,7 +593,7 @@ nothing is left, NIL when it cannot be told."
         (dolist (b other)
           (unless (or (%same-surface-p a b) (%apart-p a b)) (setf curves (append (handler-case (%surfaces-meet a b)
                                                                                               (unknown-meeting ()
-                                                                                                (if (if (eq :plane (sface-kind a)) (%really-apart-p b a) (%really-apart-p a b)) '() (error 'unknown-meeting))))
+                                                                                                (if (or *parts-only-touch* (if (eq :plane (sface-kind a)) (%really-apart-p b a) (%really-apart-p a b))) '() (error 'unknown-meeting))))
                                                                                             curves)))))
       (setf curves (%distinct-pieces curves))
       ;; cut
