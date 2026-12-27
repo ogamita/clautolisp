@@ -1,0 +1,109 @@
+product "BricsCAD" "25.0 BricsCAD"
+CELTSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+CENTERLTSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+CHAMFERA from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+CHAMFERB from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+CHAMFERC from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+CIRCLERAD from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMALTF from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMALTRND from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMASZ from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMDLE from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMDLI from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMEXE from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMEXO from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMJOGANG from 8.726646241976E-02 to 1.570796326952E+00 -0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 7
+DIMLFAC +0 +1 +90 +180 +10 errno -1e20 taken 7 string refused 7
+DIMRND from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMSCALE from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMTFAC from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMTSZ from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DIMTXT from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DONUTID from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+DONUTOD from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+FACETRES from 9.999999900000E-03 to 1.000000000010E+01 -0 +1 -90 -180 +10 errno -1e20 refused 7 string refused 7
+FILLETRAD from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+GFCLRLUM from -1.000000000000E-10 to 1.000000000100E+00 +0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 7
+HPSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+HPSPACE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+LATITUDE from -9.000000000010E+01 to 9.000000000010E+01 +0 +1 +90 -180 +10 errno -1e20 refused 7 string refused 7
+LENSLENGTH -0 -1 -90 -180 -10 errno -1e20 refused 20 string refused 20
+LOFTANG1 from -1.000000000000E-10 to 6.283185307286E+00 +0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 7
+LOFTANG2 from -1.000000000000E-10 to 6.283185307286E+00 +0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 7
+LOFTMAG1 from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+LOFTMAG2 from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+LONGITUDE from -1.800000000001E+02 to 1.800000000001E+02 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+LTSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+MLEADERSCALE from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+MSOLESCALE from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+PLINEWID from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+PSOLHEIGHT +0 +1 +90 +180 +10 errno -1e20 taken 7 string refused 7
+PSOLWIDTH from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+PSVPSCALE from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+STEPSIZE from 9.999000000000E-07 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+STEPSPERSEC from 9.999999999000E-01 to 3.000000000011E+01 -0 +1 -90 -180 +10 errno -1e20 refused 7 string refused 7
+TEXTSIZE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+TRACEWID from -1.000000000000E-10 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+TSPACEFAC from 2.499999998884E-01 to 4.000000000100E+00 -0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 7
+AMSYMSCALE from 9.999999999000E-01 to 1.000000000100E+00 -0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 7
+CIRCULARARROWLEADERROTATION from 1.999999999990E+01 to 3.200000000001E+02 -0 -1 +90 +180 -10 errno -1e20 refused 7 string refused 7
+CVANGLESAMPLINGINTERVAL +0 +1 +90 +180 +10 errno -1e20 taken 7 string taken 7
+FILLETWELDINGMAXGAPRATIO from -1.000000000000E-10 to 8.000000001000E-01 +0 -1 -90 -180 -10 errno -1e20 refused 7 string taken 7
+FILLETWELDINGZSIZE from -1.000000000000E-10 to 5.000000000010E+01 +0 +1 -90 -180 +10 errno -1e20 refused 7 string taken 7
+SKETCHINC from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMCONVERTMAXIMALBEVELANGLE from -1.000000000000E-10 to 9.000000000010E+01 +0 +1 +90 -180 +10 errno -1e20 refused 7 string taken 7
+SMCONVERTMINIMALBEVELANGLE from -1.000000000000E-10 to 9.000000000010E+01 +0 +1 +90 -180 +10 errno -1e20 refused 7 string taken 7
+SMCONVERTWRONGFEATURETHICKNESSDEVIATIONVALUE from -1.000000000000E-10 to 1.000000000000E+06 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTBENDLINEEXTENTVALUE from -9.999405136412E+05 to 1.000000000000E+06 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTBENDRADIUSVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTBENDRELIEFWIDTHVALUE from -1.000000000000E-10 to 1.000000000000E+06 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTCORNERRELIEFDIAMETERVALUE from -1.000000000100E+00 to 1.000000000000E+06 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTFLANGESPLITEXTENSIONVALUE from -1.000000000000E-10 to 1.000000000000E+06 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTFLANGESPLITGAPVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTGUSSETDEPTHVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTGUSSETFILLETRADIUSVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTGUSSETWIDTHVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTHEMRELATIVEBENDDEDUCTION from -1.000000000000E-10 to 1.000000000010E+01 +0 +1 -90 -180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTJOGANGLEVALUE from -1.000000000000E-10 to 1.800000000001E+02 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTJOGHEIGHTVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTJOGRADIUSVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTJUNCTIONGAPVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTKFACTOR from -1.000000000000E-10 to 1.000000000100E+00 +0 +1 -90 -180 -10 errno -1e20 refused 7 string taken 7
+SMDEFAULTRELIEFEXTENSIONVALUE from -1.000000000000E-10 to 1.000000000000E+06 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTRIBFILLETRADIUSVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTRIBPROFILERADIUSVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTRIBROUNDRADIUSVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTSHARPBENDRADIUSLIMITRATIO from -1.000000000000E-10 to 1.000000000000E+06 +0 +1 +90 +180 +10 errno -1e20 refused 7 string taken 7
+SMDEFAULTTABCHAMFERDISTANCEVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTTABCLEARANCEVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTTABDISTANCEVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTTABFILLETRADIUSVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTTABHEIGHTVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SMDEFAULTTABLENGTHVALUE from 9.999990000000E-05 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+SNAPANG -7 reads -0.7168146928
+SNAPANG -6 reads -6
+SNAPANG -0.3 reads -0.3
+SNAPANG 0.04 reads 0.04
+SNAPANG 0.06 reads 0.06
+SNAPANG 0.24 reads 0.24
+SNAPANG 0.26 reads 0.26
+SNAPANG 0.5 reads 0.5
+SNAPANG 1.24 reads 1.24
+SNAPANG 1.26 reads 1.26
+SNAPANG 6 reads 6
+SNAPANG 6.2831853 reads 6.2831853
+SNAPANG 6.4 reads 0.1168146928
+SNAPANG 7 reads 0.7168146928
+SNAPANG -2 reads -2
+TEXTSIZE 0.04 reads 0.04
+TEXTSIZE 0.06 reads 0.06
+TEXTSIZE 0.24 reads 0.24
+TEXTSIZE 0.26 reads 0.26
+TEXTSIZE 0.5 reads 0.5
+TEXTSIZE 1.24 reads 1.24
+TEXTSIZE 1.26 reads 1.26
+TEXTSIZE 6 reads 6
+TEXTSIZE 6.2831853 reads 6.2831853
+TEXTSIZE 6.4 reads 6.4
+TEXTSIZE 7 reads 7
+END

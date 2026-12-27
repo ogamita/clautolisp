@@ -1842,6 +1842,22 @@ V27 it sets -1, and \"ByBlock\" -2. The AutoCAD dialects signal, the others take
  '(("clautolisp: the ticket" . "issues/open/deferred-current-properties-leftovers.issue")))
 
 (register-dialect-warning
+ :tag "sysvar-range"
+ :title "A number that one product refuses for a system variable"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [sysvar-range] in C:DEMO: SETVAR given 0.0 for DIMLFAC: an error on AutoCAD, it is taken on BricsCAD"
+ :dialects
+ "The BricsCAD dialects refuse what BricsCAD refuses, the others what AutoCAD refuses."
+ :rationale
+ "Most real variables have the same limits on both products: a scale is above 0, a length is not negative. DIMLFAC and DONUTOD take 0,
+PSOLHEIGHT any number and TEXTSIZE no negative one on BricsCAD only; AutoCAD keeps a negative TEXTSIZE as a positive one and lets SKETCHINC be
+negative. LENSLENGTH is read-only on BricsCAD."
+ :references '(("probe-real-variables.lsp" . "probes/sunset/probe-real-variables.lsp")
+               ("probe-real-variables-2.lsp" . "probes/sunset/probe-real-variables-2.lsp")))
+
+(register-dialect-warning
  :tag "trans-space"
  :title "TRANS to or from what is no coordinate system"
  :kind :vendor-divergence

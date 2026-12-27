@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.253 / alfe 2.6.253 /
-read-autolisp 2.6.253). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.254 / alfe 2.6.254 /
+read-autolisp 2.6.254). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1882,6 +1882,13 @@ BricsCAD V27: -FLATSHOT, which makes one flat block of all the solids in the vie
 takes back changes of one object, and the commands ZVERTEX, ZMIDPOINT, ZCENTER, ZKNOT, ZPERPENDICULAR, ZNEAREST and ZNONE of the 3D
 object snaps. From both: -3DOSNAP and APERTURE; from AutoCAD: BLIPMODE. VPOINT takes its direction in the world when another UCS is
 current and WORLDVIEW is 1, as the products do.
+
+*2.6.254*: *SETVAR refuses the numbers that the products refuse.* 85 real variables have limits, measured on AutoCAD 2022 and
+BricsCAD V25 and V27: LTSCALE, CELTSCALE, DIMTXT and the scales of hatches are above 0, lengths such as FILLETRAD, DIMASZ or
+PLINEWID are not negative, FACETRES goes from 0.01 to 10, LATITUDE from -90 to 90. Until now nearly any number was stored. The few
+variables that differ (DIMLFAC, DONUTOD, PSOLHEIGHT, SKETCHINC, TEXTSIZE, LENSLENGTH) follow the product of the dialect, with the
+new warning sysvar-range. SNAPANG is brought into one turn; TEXTSIZE under the AutoCAD dialects keeps a negative number as a
+positive one; LENSLENGTH can be set there. The names of these variables as commands ask again after such a number.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

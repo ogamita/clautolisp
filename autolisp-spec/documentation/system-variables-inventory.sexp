@@ -14546,7 +14546,7 @@
   :name "LENSLENGTH"
   :type :real
   :default 50.0000
-  :read-only T
+  :read-only NIL
   :range NIL
   :bitcoded NIL
   :scope :drawing
