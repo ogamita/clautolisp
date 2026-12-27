@@ -357,6 +357,85 @@ extension/operator catalogues, sysvar domain and side effects, and
 command automata. Confirm positive, negative and unknown expectations
 independently when runnable ALV fixtures and vendor probes exist.
 
+* Semantic review pass 3 (registry revision 0.9)
+
+The immutable spec snapshot is unchanged. Review of chapters 16–21 adds
+271 curated function-entry decisions and 43 atomic candidates, with 475
+total rules and 1,425 scenario definitions. All vendor-facing function
+entries in these chapters are now assigned a decision. The 43
+CLAL-/AUTOLISP- implementation-specific entries of chapter 16 are
+deliberately deferred to the extension pass. System variables and command
+entries in these chapters remain pending except for prior decisions.
+A decision is a review of the cited text, not an exhaustive proof of
+all applicable hazards or a vendor test.
+
+| Semantic disposition | Sections |
+|----------------------+----------|
+| Candidate | 85 |
+| Mapped | 327 |
+| Unresolved | 6 |
+| Pending | 4309 |
+| Total | 4727 |
+
+** Selected contract decisions
+
+- LOAD extensionless search may select different artifacts (.des/.lsp
+  versus .vlx/.fas/.lsp); VL-LOAD-ALL requires an explicit extension
+  under the documented Autodesk contract. ARXLOAD on already-loaded
+  application and ARXUNLOAD on locked application have distinct checks.
+- INITDIA and INITCOMMANDVERSION are host-state latches, not persistent
+  policies. SETFUNHELP registration is removed by DEFUN; successful
+  registration does not verify help topic or command provider.
+- MENUGROUP on Autodesk macOS/Web returns the supplied name regardless
+  of load; MENUCMD has a BricsCAD-specific supported menu-area subset;
+  screen functions can be recognized no-ops.
+- CVUNIT temperature conversions require an offset, VPORTS bounds
+  depend on TILEMODE, ENTSEL pick point may be off-entity, numeric
+  GETPOINT invokes direct-distance input from LASTPOINT. GETSTRING
+  documented 132-character AutoCAD limit requires an explicit length
+  obligation before a finding.
+- SSGETFIRST returns an obsolete NIL first slot; SSNAMEX includes
+  erased-entity descriptors, and discrepancies concerning NIL index,
+  implied selection ID, polygon order, circle-fence multiplicity and
+  rectangle coordinate precision are separate atomic predicates.
+  The source cites 2026-12-24 probes on AutoCAD 2022 and BricsCAD
+  V25/V27. Generic shape checks are retained for independent defects.
+- LAYERSTATE-SAVE NIL mask is documented failure in AutoCAD but saves
+  everything in measured BricsCAD V26 macOS. LAYERSTATE-RESTORE list
+  versus T result, viewport flag prerequisite, and ambiguous empty
+  layer-state result require separate checks. The measured BricsCAD
+  current-layer restoration irrespective of mask remains target evidence
+  for further host-state contract review.
+- DCL DIMX_TILE/DIMY_TILE are maximum zero-based coordinates, not pixel
+  counts; START_LIST index is meaningful only for operation 1.
+- Native GETPROPERTYVALUE/SETPROPERTYVALUE schemas differ from ActiveX
+  names. Numeric Boolean 0 is truthy in Lisp. ISPROPERTYREADONLY
+  returns 0/1; SETPROPERTYVALUE successful result is NIL on AutoCAD
+  2022 and T on BricsCAD V25/V27; property writability differs too.
+  These are based on the 2026-12-23 probes named in the spec.
+- SAFEARRAY conversion returns nested lists for rank > 1; default
+  integer VARIANT is VBLong, not VBInteger; get-or-create object
+  reference ownership does not imply exclusive application ownership.
+- Curve parameters are not arc length; GETDISTATPOINT/GETPARAMATPOINT
+  require on-curve WCS point. LDATA NIL may be stored, and public/private
+  keys coexist across separate namespace context.
+- Reactor disable, persistence release, and owner teardown are distinct
+  state transitions. ALL-DOCUMENTS notification cannot assume the
+  active drawing is the originating one. Exact callback event/arity
+  tables remain to be formalized per family.
+
+The decisions map shared predicate families to multiple operators without
+multiplying IDs. Specialized predicates suppress only the same cause,
+not independent correctness or portability obligations. VLAX-MAP-COLLECTION
+aggregate result remains explicitly unresolved. No vendor probes, analyzer
+execution, or destructive CAD commands were performed.
+
+The registry checks (15 unit tests), deterministic documentation and full
+source-digest ledger regeneration pass. The 605 draft sysvar scenario
+triples remain unchanged. Next: review implementation extensions and
+remaining vendor-specific function entries, then reconcile per-variable
+and per-command contracts. Command transition automatons remain unverified.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

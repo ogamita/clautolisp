@@ -149,6 +149,25 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("ALV-CAD-136", records[-1]["specific"])
         self.assertEqual(list(triage.sysvar_cases(records, source)), [])
 
+    def test_cad_contracts_distinguish_independent_causes(self):
+        registry, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("DIA-148", "host-state", "T"),
+            ("DIA-149", "object-contracts", "NIL"),
+            ("OBJ-016", "object-contracts", "0"),
+            ("SEL-013", "selection-contracts", "erased"),
+            ("DCL-009", "dcl-tiles", "1+"),
+            ("GEO-014", "geometry-contracts", "GETPOINTATPARAM"),
+            ("CAD-146", "event-contracts", "VLR-PERS-RELEASE")):
+            rule = by_id["ALV-"+suffix]
+            self.assertIn(fact, rule["requires"])
+            self.assertIn(sample.lower(), rule["test-map"]["positive"]["fixture"].lower())
+            self.assertEqual(set(rule["test-map"]), {"positive", "negative", "unknown"})
+        decisions = (ROOT / "rules" / "spec-review-decisions.tsv").read_text()
+        self.assertIn("DIA-144,DIA-145,DIA-146,DIA-151,DIA-152", decisions)
+        self.assertIn("DIA-149,DIA-150", decisions)
+
     def test_spec_derived_candidate_rules(self):
         _, rules = doc.load_registry(ROOT / "rules")
         ids = {r["id"]: r for r in rules}
