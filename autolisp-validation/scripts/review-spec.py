@@ -155,10 +155,11 @@ def load_decisions(path, records, rules):
             raise ValueError("Invalid semantic-decision header")
         for r in reader:
             ident = r["id"]
-            links = ["ALV-"+x for x in r["rule-suffixes"].split(",")]
+            links = ["ALV-"+x for x in r["rule-suffixes"].split(",") if x]
             if (ident in decisions or digests.get(ident) != r["sha256"]
                     or r["status"] not in {"mapped", "candidate", "unresolved", "no-new-rule"}
-                    or not r["note"].strip() or not set(links) <= known):
+                    or not r["note"].strip() or not set(links) <= known
+                    or (not links and r["status"] != "no-new-rule")):
                 raise ValueError("Invalid or stale semantic decision: " + ident)
             decisions[ident] = dict(status=r["status"], rules=links, note=r["note"])
     return decisions

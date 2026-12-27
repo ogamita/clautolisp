@@ -1,0 +1,239 @@
+#+title: ALV — Phase 0 study and design decisions
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 1, 2026-12-27. Design decisions, not native verification or production
+implementation. Source baseline: clautolisp branch feat-autolisp-validation,
+commit fe908150ef777a052b72efcd73884c0c71fee576; spec header 0.14.87.
+See [[file:alv-spec-review.org][specification review]], [[file:alv-code-flow.org][code flow]],
+[[file:alv-research.org][research agenda]] and [[file:alv-specifications.org][preliminary specifications]].
+
+* Lisp analysis: surveyed implementation and limits
+
+No repository named lisp-analyse was found in the accessible Informatimago
+GitHub/GitLab projects. The closest identified implementation is the
+[[https://gitlab.com/com-informatimago/com-informatimago/-/tree/6f1c3efcf16a8c3519ebf88d5f961041446f9edc][Informatimago Common Lisp collection at 6f1c3efc]].
+If lisp-analyse denotes a different implementation, its path and revision
+remain an open input; this study must not be misrepresented as its review.
+
+| Source (relative to that revision) | Observed technique | ALV decision |
+|------------------------------------+--------------------+--------------|
+| tools/analyze.lisp | Quickloads XREF, installs custom reader, sorts input paths, invokes xref-files. Documents caller/reader/setter DB, inverse relationships, file dependency inference and persistence. | Graph of typed references, inverse index, deterministic export; do not execute setup or assume file dependencies imply loading order. |
+| tools/analyse-patchwork.lisp | read-sources, find-forms, intern-class, adjacency-list, reachable-list, classify-classes; custom reader for Patchwork syntax. | Separate read/index/graph passes; cycle-safe traversal and SCCs; no CLOS class semantics in AutoLISP. |
+| common-lisp/lisp-sexp/source-form.lisp | CLOS representation of CL lambda lists; parse-lambda-list, make-parameter-list and make-lambda-list. | Separate syntax and normalized binding model; implement AutoLISP slash locals, exact spans and target extensions; do not accept CL keyword/destructuring forms by analogy. |
+| common-lisp/lisp-sexp/source-form-test.lisp | Unit tests for lambda-list structure. | Table-driven round-trip, malformed, ambiguity and target-specific fixtures; no import of CL expected semantics. |
+
+The two drivers and source-form source have AGPL-3-or-later headers.
+No source has been copied, loaded, or executed. The driver has hard-coded
+local inputs and Quicklisp setup; a source analyzer must not load it.
+The XREF dependency implementation itself was not obtained; the
+[[https://www.cs.cmu.edu/afs/cs/project/ai-repository/ai/lang/lisp/code/tools/xref/0.html][CMU XREF description]]
+corroborates the reference graph design, including cycles, but does not
+establish the exact Informatimago fork or its license/test suite.
+Before reusing XREF code, pin that implementation and review licensing and
+tests. ALV will implement a separate target-aware index without a runtime
+dependency on CL XREF. Call/reference edge distinctions: direct designator,
+possible indirect target, unresolved, dynamic read, dynamic write, definition,
+load and callback registration. Each edge has origin span, context, target set
+and evidence. A caller graph is not a call tree: recursion and mutual
+recursion require SCCs; unresolved edges survive export. A dependency graph
+is not itself a load schedule.
+
+* Reuse inventory
+
+Existing sources are inspected as data. The implementation uses project
+APIs where their contract suffices, not native Lisp or CAD execution.
+
+| Existing source | Candidate reusable interface | Required gap/adaptation |
+|-----------------+------------------------------+-------------------------|
+| clautolisp/autolisp-reader/source/package.lisp, model.lisp | read-forms-from-file/string/stream, read-concrete-from-file, tokenize, read-result-objects/diagnostics, source-span, find-autolisp-dialect, reader-options-from-dialect | Retain exact byte and decoded spans, comments and malformed recovery; target-specific options; no CL read/eval or source loading. |
+| clautolisp/autolisp-compiler/source/package.lisp | split-usubr-lambda-list, existing dynamic-frame semantics | Reuse only independently audited pure helpers; never compile/transpile to evaluate analyzed code; add IR and CFG. |
+| clautolisp/autolisp-runtime/source/package.lisp | Document, blackboard, namespace, dynamic frames and symbol lookup interfaces | Runtime cells are implementation details, not native Lisp-2. Model effects, do not access live state. |
+| clautolisp/autolisp-runtime/source/portability.lisp, operator-availability.lisp, operator-versions.lisp | find-dialect-warning, map-portability-constructs, portability-construct-supported-p and generated operator tables | Track source/version and evidence level; availability in emulation is not native host availability. |
+| clautolisp/autolisp-builtins-core/source/api.lisp | builtin-arity, builtin declaration/wrapper metadata, defun-q list ref/set semantics, load path resolution | Contract arity differs from CL lambda list; extract data without loading runtime; path and trust facts must be explicit, not actual file execution. |
+| clautolisp/cador/source/sysvar-api.lisp, sysvar-validation-data.lisp | Host get/set interface, snapshot/restore; validation ranges and coercions | Extract declarative contracts; separate emulated vs native measured facts, holes, widths and scope. No host get/set in ALV. |
+| autolisp-spec/documentation/aliases.sexp, command-prompts-measured.sexp, command-prompts-notes.sexp; probes/README.org | Pinned evidence inventories, localized names, measured prompt fragments | No complete prompt automata; preserve driver, platform, version, locale, options, UI state and measurement provenance. |
+| probe-results and autolisp-front-end/tests/scenarios | Existing isolated vendor probes and input examples | Use only approved original fixtures, with target identity and expected observation. Do not execute probes on production drawings. |
+
+Evidence precedence is scoped, not a single universal ordering: exact matching
+native probe or vendor contract (retain contradictions), source implementation
+for selected emulated engine, specification synthesis, candidate inference.
+A narrower contract may override a broad one only in its stated context.
+
+* Command alias, option and version evidence
+
+Inspected the pinned operator-versions.lisp (blob
+043d5a46fcb20e82b732372a3f23469efd15606d): interval rows use inclusive
+SINCE, exclusive UNTIL and NIL for unbounded. Multiple periods are
+alternatives, not an intersection. Unversioned emulation dialects do
+not gate; BricsCAD minor-release evidence is collapsed to major in this
+runtime table. ALV must retain the more precise evidence when available.
+
+The pinned aliases.sexp (blob f48829872602ae456e5c6645dae17c5f2804ab8b)
+stores vendor-shipped last-definition-wins aliases by locale/product/version;
+the chapter 28 specification reports platform variation not represented
+in these keys. A native ALV finding must use actual target table/overrides
+or flag the missing platform evidence. A keyboard alias is not intrinsically
+a command identifier. AutoCAD 2022 fr_FR programmatic driver probes reject
+L; BricsCAD V27 en_US/fr_FR accepts L under command/command-s/vl-cmdf in
+the measured cases, whereas GETCNAME L returns NIL. Preserve the distinction
+between aliases and names, typed input and script/driver input, period
+(native dispatch) and underscore (international). Name wins over alias in
+the measured BricsCAD case. Locale fallback defined for emulation is not
+evidence of native support. Related candidates CAD-004, CMD-001/002/003,
+CMD-282 and DIA-117 retain distinct ownership.
+
+The option-keywords.sexp schema adds locale, product, command, version,
+international/local word and measured/documented evidence. The normative
+spec describes 315 paired accepted-word probes in AutoCAD 2022 fr_FR;
+a prompt's displayed capital letters need not be an accepted abbreviation
+(the measured ELLIPSE rotation case). Option identity also depends on
+prompt state and PROMPTOPTIONTRANSLATEKEYWORDS; a literal name/data
+string must never be treated as an option solely by spelling.
+ALV-CAD-385 handles translation state under verified BricsCAD contracts.
+The inspected command-prompts-measured.sexp (blob
+238e0c0202819ccb4c0fe79c6f4946fc6dd0b51b) includes recorded token/prompt
+traces, e.g. AutoCAD 2022 fr accoreconsole -ARRAY rectangular branch:
+selection, terminal selection, rectangular option, rows, columns, spacing,
+terminal prompt. Such a trace proves only the observed path, not all
+unobserved alternatives or other releases. Represent exact traces as
+partial state transitions with an explicit unknown outgoing set; do not
+infer a complete automaton, command side effect or failure from a missing
+edge. The probe harness documents native and clautolisp baseline capture,
+with metadata and separate review/push; do not run it as part of static
+analysis. Dictionary key grammar still needs the target-specific probes
+described in alv-spec-review.org; SNVALID is not a verified universal
+dictionary-key refinement.
+
+* Safety and static-analysis prior art
+
+| Reference | Adopted ALV approach |
+|-----------+----------------------|
+| [[https://misra.org.uk/compliance/][MISRA compliance guidance]] | Rule classification, documented deviations and traceable review; use ALV-specific rules and no claim of MISRA compliance. |
+| [[https://cmu-sei.github.io/secure-coding-standards/sei-cert-cpp-coding-standard/front-matter/introduction/rules-versus-recommendations/][SEI CERT rules vs recommendations]] | Separate correctness/security obligations from discretionary maintainability; severity is not confidence. |
+| [[https://docs.adacore.com/spark2014-docs/html/ug/en/tutorial.html][SPARK/GNATprove tutorial]] | Separate initialization/data-flow from proof obligations; restricted subset, explicit contracts, checked/unknown results. |
+| [[https://www.faa.gov/airports/resources/advisory_circulars/index.cfm/go/document.information/documentNumber/20-115D][FAA AC 20-115D]] | Traceability, independently reviewed requirements/tests and evidence records; no tool qualification or DO-178C compliance claim. |
+| [[https://clang.llvm.org/docs/ClangStaticAnalyzer.html][Clang Static Analyzer]] | Path-sensitive interprocedural summaries with budget cutoffs and diagnostic witness paths; don't assume C semantics. |
+| [[https://github.com/clj-kondo/clj-kondo][clj-kondo]] and [[https://github.com/emacs-elsa/Elsa][Elsa]] | Lisp-aware syntax and reusable rule configuration; never execute arbitrary project macros or infer CL lexical scope. |
+
+The pre-existing 1,497 candidate predicates and registry controls implement
+the design inventory, not those external standards. In particular
+ALV-SEC-001/101/103 address code, load and command injection; ALV-RES-*
+addresses resource ownership; ALV-BIND-* dynamic state; ALV-CALL-105
+termination obligations; ALV-PROJ-* dependency and architecture.
+No certification, proof of absence of defects, or metrics from tool execution.
+
+* Project descriptors and legacy source
+
+ALPM v1.1.2 specification (definition format 1), repository
+[[https://gitlab.com/ogamita/alpm][ogamita/alpm]], documentation/alpm-specification.org
+and documentation/vlisp-project-files.org. The latter is observed reverse
+engineering, not a vendor standard. Adapter design:
+
+- ALPM: accept only literal (alpm-define-system 1 'PLIST) declarations,
+  one or more per file. Require name; validate documented system keys
+  and file keys; reject unknown version and unknown keys, preserve
+  arbitrary inert properties metadata. Resolve pathname and encoding
+  relative to descriptor, exports, explicit system/file depends-on,
+  serial order, generated-exports as an uncertainty boundary. Missing
+  generated source or external provider is not proof of missing symbol.
+  No loading of .alpm code, dynamic registry discovery, or arbitrary forms.
+- PRJ: data-only VLISP-PROJECT-LIST plist, case-insensitive key matching,
+  :OWN-LIST preserves source order, optional .lsp suffix resolution,
+  :NAME symbol, :FAS-DIRECTORY/:TMP-DIRECTORY, :PROJECT-KEYS and
+  :CONTEXT-ID as observed fields. Preserve raw unknown keys with spans,
+  flag uncertain semantics rather than treating as known build flags.
+- PRV: data-only PRV-DEF tagged/dotted association list. Preserve
+  :LOAD-FILE-LIST order and recursively expand :PRJ, distinguish
+  :REQUIRE-FILE-LIST resources from source, preserve opaque FAS/VLX/DES
+  as external providers, not read as text. Empty :SEPARATE-NAMESPACE
+  cell is not T. Do not grant visibility isolation unless target confirms
+  it. :ACTIVE-X, :PROTECTED, :OPTIMIZATION, output/temp directories
+  are delivery metadata and never interpreted as executable code.
+- Resolve paths under explicit project roots, detect cycles, collisions,
+  duplicates, encoding conflicts, missing input and uncertain file kind.
+  Preserve provenance (descriptor span and source span in expanded graph).
+  Required load order and inferred dependency edges are separate.
+  Never start VLISP/DEScoder, execute a descriptor or expand external commands.
+
+Public legacy examples inspected in [[https://gitlab.com/ogamita/outils-autolisp][ogamita/outils-autolisp]]:
+autolisp-macro/macro.lsp (m:macroexpand-1, m:expand-rec, m:meval and
+mload; evaluation-based expansion is opaque unless an audited declarative
+summary exists); autolisp-macro/reactor.lsp (object callbacks differ in
+signature; registration and teardown are separate effects);
+autolisp-formatter/src/fmt-main.lsp (multi-function token/node pipeline,
+file operations and status propagation); autolisp-validation/src/autolisp-validation.lsp
+(native probe harness, not static analyzer). Revisit multi-file dependencies
+and public ALPM cyclic/missing/encoding/project fixtures during implementation.
+No private customer project copied and no false-positive baseline yet:
+without an analyzer or approved representative multi-file corpus it cannot
+be measured. Use anonymized/public examples with permission.
+
+* Initial policy and formal subset
+
+Proposed decisions for Phase 1, subordinate to explicit user/project config:
+
+- Default reader-only profile if no target specified; do not guess native
+  AutoCAD/BricsCAD release or locale. Explicit target list for portability;
+  default confidence and severity are the registry's separate levels.
+- CLI: deterministic standard Unix diagnostics, optional JUnit report,
+  stdout/stderr separation. Exit 0 for no blocking findings in a completed
+  requested analysis, 1 for blocking findings, 2 for usage/config/input or
+  internal failure, 3 for incomplete required coverage unless a blocking
+  finding/failure already determines exit 1/2. Unresolved summary always
+  visible; disabled checks are not claimed to have passed.
+- Configuration remains the data-only registry/config schema, no executable
+  hooks from untrusted files. Extension API initially receives immutable IR,
+  declared facts and diagnostics; trusted implementation plugins later,
+  no plugin execution implicitly authorized by project configuration.
+- Entry roots: ordered top-level forms, C: commands, explicitly exported
+  names, registered callbacks and declared external callers. A project
+  is open-world unless explicitly declared closed; no dead-code verdict
+  from an incomplete root set. Namespace = document, VLX or declared
+  emulation context, plus dynamic invocation stack.
+
+Let a state be (target, namespace, dynamic frames, value store, heap/effects,
+control state, provenance). Lookup searches the current dynamic frames
+then applicable namespace; writes update resolved binding, or global cell
+subject to target semantics. Slash locals begin NIL, callable and value
+names obey Lisp-1. Top-level loads execute in descriptor order in the
+*model*, never in the runtime. Ordinary argument forms are visited in order;
+special forms have explicit transfer functions. Only NIL is false.
+Quoted objects are values (not call graph edges), improper lists remain
+distinct from proper lists. Function lists obtained by DEFUN-Q or ordinary
+assignment are callable when their target grammar permits. Transformations
+must preserve known syntax and origin; EVAL/indirect calls add executable
+edges only when resolved. Callback edges carry event family, target,
+owner, callback argument tuple and lifetime; unknown event contract means
+inconclusive. Each abstract value contains possible kinds/values, source
+origins, trust, and completeness. Join unions finite sets and widens to
+unknown at a configurable bound; recursion uses SCC fixed points with
+widening. Opaque native effects invalidate affected facts, conservatively
+all reachable shared state if no summary. Exceptional exits participate
+in resource restoration checks.
+
+Prototype scripts/code-flow-model.py is deliberately smaller: inert Python
+symbols/tuples, bounded deterministic transfer of QUOTE, LIST, CONS, APPEND,
+CAR, CDR, symbol-only SUBST, SETQ, known-condition IF, PROGN, DEFUN-Q,
+DEFUN-Q-LIST-REF/SET; it records EVAL and callable-list sink values without
+executing them. Unknown branch/opaque call invalidates bindings and records
+incompleteness. It does NOT model all native grammar, dynamic frames, trust,
+alias mutation, callbacks, full branch joins, source spans, interprocedural
+execution or checked CAD effects. Its unit tests are executable oracle
+examples, not tests of production rule implementations. Phase 2 must
+integrate the full data-flow design and target contracts.
+
+* Completion boundary
+
+Every section has a disposition and source digest. The generated
+rules/spec-evidence-backlog-0.14.87.tsv preserves all unresolved records
+and notes; tests/rule-fixture-worklist.tsv lists every scenario's rule,
+outcome, required facts, applicability and parameters. Worklist rows are
+not runnable source fixtures. The 922 unresolved records need independent
+semantic evidence or targeted source adjudication (454 system variables,
+404 commands, 53 functions, 2 special forms, 3 types, 5 sections and 1
+normative-rules section). Do not erase or mark verified simply because
+Phase 1 can proceed in parallel. In particular dictionary key grammar,
+native prompt automata, aliases/option context, target/event callback
+contracts, and native platform versions remain open. No native CAD
+invocations performed. See PLAN.md for gating and subsequent work.

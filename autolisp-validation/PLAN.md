@@ -1,20 +1,24 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.25. Registry tooling implemented; no analyzer yet.
+Status: discovery and specification, revision 0.26. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence, exact lisp-analyse identification and runnable fixture/baseline work stay open. Phase 1 can start; no production analyzer yet.
+
+See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, provenance and limits.
 
 ## Phase 0 — inventory and decisions
 
-- [ ] Survey lisp-analyse (including the informatimago implementation); map algorithms, dialect assumptions, license and tests. Do not copy Common Lisp semantics blindly.
-- [ ] Inventory existing reader diagnostics, source-map, compiler, portability families, availability/version tables, builtin signatures, system variables and probe evidence; identify reusable APIs and gaps.
-- [ ] Study MISRA, CERT, SPARK/GNATprove, avionics practices, general linters and static analyzers; derive AutoLISP-specific rules, not a claim of compliance.
-- [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
-- [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
+- [x] Survey the accessible Informatimago XREF drivers and source-form implementation, algorithms, dialect assumptions, license and tests.
+- [ ] Identify and review the exact lisp-analyse implementation if distinct from the surveyed drivers; obtain its source and dependency revisions.
+- [x] Inventory existing reader diagnostics, source-map, compiler, portability families, availability/version tables, builtin signatures, system variables and probe evidence; identify reusable APIs and gaps.
+- [x] Study MISRA, CERT, SPARK/GNATprove, avionics practices, general linters and static analyzers; derive AutoLISP-specific rules, not a claim of compliance.
+- [x] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
+- [x] Elaborate the 4,491 scenario worklist with explicit facts and expected outcomes; runnable fixtures remain below.
 - [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
 - [x] Formalize registry in data-only S-expressions (1497 candidates; 4491 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
 - [x] Specify default Unix diagnostics and additive/primary JUnit XML reporting.
 - [x] Inventory and structurally triage all 4,727 AutoLISP Spec 0.14.87 sections, reconcile companion name inventories, add 94 specific candidates and 606 draft sysvar scenario triples; review ledger and reproducible checks.
-- [ ] Complete semantic adjudication of all remaining generic/section triage rows, resolve conflicts and exact target/version evidence, including dictionary key grammar; validate full command automata and alias/option contexts.
-- [ ] Implement bounded data-to-code flow across EVAL, DEFUN-Q, list functions and runtime transformations; warn on unresolved executable content.
+- [x] Review all 180 remaining pending general, reader, normative, type and index sections; 4,727 decisions (2,079 mapped, 1,610 candidate, 116 no-new-rule, 922 unresolved).
+- [ ] Complete residual description-specific adjudication and resolve exact target/version evidence, including dictionary key grammar, command automata and alias/option contexts; generated evidence backlog preserves 922 records.
+- [x] Implement and unit-test a bounded, inert code-value design prototype across EVAL, DEFUN-Q and selected list functions; unknown executable content remains explicit. Production integration is in Phase 2.
 - [x] Adjudicate core language entries in chapters 3–15 and four targeted sysvars (147 decisions); add 37 candidates and correct ERRNO draft count to 605. Preserve explicit pending/unresolved coverage.
 - [x] Adjudicate 271 vendor-facing function entries in chapters 16–21; add 43 candidate predicates for CAD, DCL, automation and reactor contracts.
 - [x] Review all 43 chapter 16 implementation extensions, 16 packaging functions, 63 Express Tools entries and 161 BricsCAD extensions; add 60 rules and 84 generated binary test triples.
@@ -35,10 +39,11 @@ Status: discovery and specification, revision 0.25. Registry tooling implemented
 - [x] Record source-linked decisions for the remaining 474 system variables and 574 commands; add 61 target-qualified candidate rules and 183 conditional source scenarios. All 1,840 sysvars and 1,621 commands now have decisions.
 - [ ] Resolve 454 system-variable and 404 command evidence gaps, including 698 new residual decisions requiring description-specific or target evidence; validate actual command automata and complete target/event-family callback contracts (the 48-row evidence catalogue is partial).
 - [ ] Materialize runnable fixtures for each atomic ID, exact spans, rule-level contracts and parameters, uncertainty/target cases, precision limits and profile defaults; review independent semantic evidence and remaining overlap.
-- [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
-- [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.
-- [ ] Decide default dialect/profile, severity vs confidence, remaining CLI/exit details, config syntax, extension API, namespace/entry-point assumptions and limits.
-- [ ] Define the formal semantic subset including dynamic scope, name resolution, quoted forms, callbacks and dialect-specific constructs.
+- [x] Study public legacy code (macro, reactor, formatter and native probe harness) and project formats; record analysis implications.
+- [ ] Collect approved representative multi-file CAD corpus and measure false-positive baselines once the analyzer exists.
+- [x] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.
+- [x] Decide default dialect/profile, severity vs confidence, remaining CLI/exit details, config syntax, extension API, namespace/entry-point assumptions and limits.
+- [x] Define the formal semantic subset including dynamic scope, name resolution, quoted forms, callbacks and dialect-specific constructs.
 
 ## Phase 1 — minimal static validator
 
@@ -52,6 +57,7 @@ Status: discovery and specification, revision 0.25. Registry tooling implemented
 
 - [ ] Declarative PRJ/PRV and ALPM adapters; dependency graph, provenance, ordered top-level forms, exports, namespaces and external assumptions.
 - [ ] Control-flow graphs, reaching definitions, liveness, call graphs, dynamic scope/capture and escaping function values.
+- [ ] Integrate bounded data-to-code flow (EVAL, callable lists, DEFUN-Q, runtime transformations), dynamic frames and source provenance; report unresolved sinks.
 - [ ] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.
 - [ ] Project-specific rules, configuration inheritance, waivers, baseline and SARIF.
 - [ ] Implement separate exception files and next-form/line and nested push/exception/pop comments according to documentation/alv-exceptions.org; test authorization, scope isolation and audit.

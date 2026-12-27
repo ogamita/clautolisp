@@ -135,10 +135,13 @@ class RegistryTests(unittest.TestCase):
             ledger = list(triage.review(source, rules, decisions))
             self.assertEqual(ledger[-1]["semantic"]["rules"], ["ALV-BIND-114"])
             for bad in (line.replace(record["sha256"], "0"*64),
-                        line.replace("BIND-114", "BAD-999"), line + line):
+                        line.replace("BIND-114", "BAD-999"),
+                        line.replace("BIND-114", ""), line + line):
                 p.write_text(header + bad)
                 with self.assertRaises(ValueError):
                     triage.load_decisions(p, records, rules)
+            p.write_text(header + line.replace("candidate", "no-new-rule").replace("BIND-114", ""))
+            self.assertEqual(triage.load_decisions(p, records, rules)[record["id"]]["rules"], [])
 
     def test_errno_documented_readonly_conflict_not_generated_as_rejected_write(self):
         _, rules = doc.load_registry(ROOT / "rules")
@@ -853,7 +856,8 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(any(r["semantic-status"] == "unresolved" for r in rows))
         with (ROOT / "rules/spec-review-decisions.tsv").open() as stream:
             decisions = list(csv.DictReader(stream, delimiter="\t"))
-        residual = decisions[-1048:]
+        residual = [r for r in decisions if ledger[r["id"]]["kind"] in
+                    ("system-variable-entry", "command-entry")][-1048:]
         self.assertEqual(Counter(ledger[r["id"]]["kind"] for r in residual),
                          {"system-variable-entry": 474, "command-entry": 574})
         for r in residual:
@@ -881,6 +885,27 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(r["expect"], {"positive": "finding", "negative": "no-finding",
                                            "unknown": "inconclusive"}[r["kind"]])
             self.assertTrue(r["source"].startswith("(") and r["context"])
+
+    def test_complete_section_decisions_and_evidence_worklist(self):
+        import csv
+        from collections import Counter
+        def read(path):
+            with (ROOT / path).open(encoding="utf-8", newline="") as stream:
+                return list(csv.DictReader(stream, delimiter="\t"))
+        ledger = read("documentation/alv-spec-review-0.14.87.tsv")
+        self.assertEqual(len(ledger), 4727)
+        self.assertFalse(any(r["semantic-status"] == "pending" for r in ledger))
+        self.assertTrue(all(r["semantic-note"] for r in ledger))
+        unresolved = {r["id"]: r["sha256"] for r in ledger
+                      if r["semantic-status"] == "unresolved"}
+        backlog = read("rules/spec-evidence-backlog-0.14.87.tsv")
+        self.assertEqual({r["id"]: r["sha256"] for r in backlog}, unresolved)
+        self.assertTrue(all(r["verification"] == "unverified" for r in backlog))
+        cases = read("tests/rule-fixture-worklist.tsv")
+        _, rules = doc.load_registry(ROOT / "rules")
+        self.assertEqual({r["id"] for r in cases},
+                         {t["id"] for rule in rules for t in rule["test-map"].values()})
+        self.assertTrue(all(r["execution"] == "scenario-only" for r in cases))
 
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"

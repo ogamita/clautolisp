@@ -7,6 +7,7 @@ check-rule-docs:
 	$(PYTHON) scripts/generate-rule-docs.py --check
 test-registry: check-rule-docs
 	$(PYTHON) tests/test-registry.py
+	$(PYTHON) tests/test-code-flow-model.py
 spec-review-summary:
 	$(PYTHON) scripts/inventory-spec.py --summary ../autolisp-spec/documentation/autolisp-visual-lisp-specification-draft.org
 
@@ -27,3 +28,9 @@ check-spec-review:
 	$(PYTHON) scripts/review-spec.py "$(SPEC)" --ledger "$(SPEC_LEDGER)" --sysvar-cases "$(SPEC_SYSVAR_CASES)" --binary-cases "$(SPEC_BINARY_CASES)" --check
 	$(PYTHON) scripts/generate-sysvar-contracts.py "$(SPEC)" --catalogue "$(SPEC_SYSVAR_CONTRACTS)" --cases "$(SPEC_SYSVAR_CONTRACT_CASES)" --check
 	$(PYTHON) scripts/generate-command-contracts.py "$(SPEC)" --catalogue "$(SPEC_COMMAND_CONTRACTS)" --cases "$(SPEC_COMMAND_CASES)" --check
+
+.PHONY: phase0-inventory check-phase0-inventory
+phase0-inventory:
+	$(PYTHON) scripts/phase0-inventory.py
+check-phase0-inventory:
+	$(PYTHON) scripts/phase0-inventory.py --check

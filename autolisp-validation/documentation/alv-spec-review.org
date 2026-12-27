@@ -1230,3 +1230,24 @@ AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,
 DICTSEARCH, DICTNEXT, DICTREMOVE, DICTRENAME and VLE-DICTSEARCH,
 at the immutable source revision given above. Paraphrased facts;
 new predicates and test scenarios are implementation-defined.
+
+* Revision 0.26: remaining section decisions and evidence backlog
+
+The final 180 previously pending items were reviewed: reader syntax,
+evaluation and binding rules, runtime type classes, predefined values,
+normative chapter rules, command-wide localization/alias/option context,
+packaging, source notes, indices and glossary. Context-only sections have
+an explicit no-new-rule disposition without artificial diagnostic links.
+The loader requires a valid rule link for all other statuses. All 4,727
+sections now have a digest-linked disposition: 2,079 mapped, 1,610
+candidate, 116 no-new-rule, 922 unresolved, zero pending. Eight new
+unresolved sections retain missing target/source evidence; the previous
+914 unresolved decisions were not promoted to verified.
+
+See [[file:alv-phase-0-study.org][Phase 0 study]] for sources, reusable APIs,
+semantic subset and project adapter decisions. The generated
+[[file:../rules/spec-evidence-backlog-0.14.87.tsv][evidence backlog]]
+preserves every unresolved obligation and source digest; it is not a
+claim that native contracts were measured. The corresponding
+[[file:../tests/rule-fixture-worklist.tsv][fixture worklist]] indexes the
+4,491 registry scenarios by required facts and expected outcomes.
