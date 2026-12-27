@@ -1253,7 +1253,7 @@ Deferred cadgui sub-features (filed off the phase work):
 - TODO  [[file:deferred-cadgui-block-editor.issue][deferred-cadgui-block-editor]] (P2)
 - DONE  [[file:../closed/deferred-cadgui-dynamic-blocks.issue][deferred-cadgui-dynamic-blocks]] (P2) -- re-ported to master 2.7.18; residuals in deferred-cadgui-dynamic-blocks-residual-cases
 - TODO  [[file:deferred-cadgui-dynamic-blocks-residual-cases.issue][deferred-cadgui-dynamic-blocks-residual-cases]] (P3) -- alignment param, grips, DWG persistence, graphical authoring
-- TODO  [[file:deferred-cadgui-xrefs.issue][deferred-cadgui-xrefs]] (P2)
+- DONE  [[file:../closed/deferred-cadgui-xrefs.issue][deferred-cadgui-xrefs]] (P2) -- full xref surface; Orphaned status landed 2.7.19 (last open item)
 - TODO  [[file:deferred-cadgui-app-shell-palettes.issue][deferred-cadgui-app-shell-palettes]] (P3) -- workable on poseidon: the Qt palette framework (item 7, deferred) builds and tests there, offscreen + Xvfb.
 - DONE  [[file:../closed/deferred-cadgui-circle-tangent-curved.issue][deferred-cadgui-circle-tangent-curved]] (P3) -- re-ported to master 2.7.17; residuals in deferred-cadgui-circle-tangent-residual-cases
 - TODO  [[file:deferred-cadgui-circle-tangent-residual-cases.issue][deferred-cadgui-circle-tangent-residual-cases]] (P3) -- two-ellipse Ttt, true 3D polyline, pick-side refinement

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.100
+#+VERSION: 0.14.101
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -107404,10 +107404,11 @@ listing.
 The ? listing carries a Status column (Xref name / Status / Xref type / Path).
 The status is derived, holding no extra state: "Loaded" when the file was read in
 and an INSERT uses it, "Unreferenced" when it is loaded but no INSERT uses it,
-"Unloaded" when the user unloaded it while the file is still resolvable, and
-"Not Found" when the file cannot be resolved. (The vendors also have "Orphaned"
-for a nested reference under a not-found parent; cador does not distinguish that
-yet and reports such a one by its own file.)
+"Unloaded" when the user unloaded it while the file is still resolvable,
+"Not Found" when the file cannot be resolved, and "Orphaned" for a nested
+reference whose parent reference is itself Not Found or Orphaned. A nested
+reference's parent is recorded when it is spliced in, so a reference kept after
+its parent becomes unresolvable is listed Orphaned rather than dropped.
 
 When a reference's file cannot be found -- on Reload, or at open time, which
 reloads each loaded reference -- cador prints "; cador: cannot find the external

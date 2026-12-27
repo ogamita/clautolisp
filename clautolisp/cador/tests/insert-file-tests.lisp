@@ -277,3 +277,49 @@ ENTITIES. Its base point is 1,1."
       (let ((listing (get-output-stream-string (cador-prompt-output mock))))
         (is (search "Status" listing))
         (is (search "Not Found" listing))))))
+
+(defun %if-build-parent-referencing (parent-path child-path)
+  "Write to PARENT-PATH a drawing that externally references the part at CHILD-PATH,
+so attaching PARENT-PATH brings the child in as a nested reference."
+  (let ((builder (make-cador)))
+    (%if-command builder "_.-XREF" "_A" child-path "0,0" "" "" "" "")
+    (clautolisp.cador::cador-save-drawing builder (cador-active-drawing builder)
+                                          parent-path :format :dxf-ascii)))
+
+(test a-nested-reference-is-orphaned-when-its-parent-cannot-be-resolved
+  ;; -XREF ? reports a nested reference whose parent reference is Not Found as
+  ;; Orphaned and keeps it listed (the parent is recorded at splice time, so the
+  ;; status survives the parent becoming unresolvable). It is Loaded again once the
+  ;; parent is restored.
+  (let* ((directory (%log-temp-directory))
+         (bpath (concatenate 'string directory "b.dxf"))
+         (apath (concatenate 'string directory "a.dxf")))
+    (unwind-protect
+         (progn
+           (ensure-directories-exist directory)
+           (%if-write-part bpath)
+           (%if-build-parent-referencing apath bpath)
+           ;; attach A, which brings B in as a nested reference
+           (let ((mock (%ct-run (list "_.-XREF" "_A" apath "0,0" "" "" "" ""))))
+             (is (string= "Loaded" (clautolisp.cador::%reference-status mock "a")))
+             (is (string= "Loaded" (clautolisp.cador::%reference-status mock "b")))
+             (is (not (clautolisp.cador::%nested-reference-p mock "a")))
+             (is (clautolisp.cador::%nested-reference-p mock "b"))
+             ;; A's file vanishes; reload cannot resolve it
+             (delete-file apath)
+             (%if-command mock "_.-XREF" "_R" "a")
+             (is (string= "Not Found" (clautolisp.cador::%reference-status mock "a")))
+             ;; B survives, Orphaned, and -XREF ? lists it so
+             (is (member "b" (clautolisp.cador::%reference-names mock) :test #'string-equal))
+             (is (string= "Orphaned" (clautolisp.cador::%reference-status mock "b")))
+             (get-output-stream-string (cador-prompt-output mock))
+             (%if-command mock "_.-XREF" "?" "*")
+             (let ((listing (get-output-stream-string (cador-prompt-output mock))))
+               (is (search "Orphaned" listing)))
+             ;; the parent is restored: B is Loaded again, no longer Orphaned
+             (%if-build-parent-referencing apath bpath)
+             (%if-command mock "_.-XREF" "_R" "a")
+             (is (string= "Loaded" (clautolisp.cador::%reference-status mock "a")))
+             (is (string= "Loaded" (clautolisp.cador::%reference-status mock "b")))))
+      (uiop:delete-directory-tree (uiop:ensure-directory-pathname directory)
+                                  :validate t :if-does-not-exist :ignore))))

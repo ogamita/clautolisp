@@ -154,6 +154,12 @@ whose new name is taken goes, and the other is used for it."
 
 (defvar *references-being-loaded* '() "Their names: one in itself is left out.")
 
+(defvar *xref-parent-not-found* nil
+  "While a parent reference that cannot be resolved is being emptied, its name. Its
+childless nested references are then kept as orphans (their parent recorded) instead
+of being detached, so -XREF ? can report them Orphaned. NIL in every other path,
+including a normal reload-refresh, where a childless nested reference is detached.")
+
 (defun %reference-file (host path &optional from)
   "The file that the PATH of a reference means: as it is, or from the directory of the drawing FROM, a path, or
 its name alone there; NIL when it is not found."
@@ -235,11 +241,15 @@ references among them, in which it does not look."
         (cond ((or (logtest 8 (%header-flags source block))
                    (member block *references-being-loaded* :test #'string-equal))
                (%leave-out-of source block))
-              ((clautolisp.drawing:find-block (cador-active-drawing host) block))
+              ((clautolisp.drawing:find-block (cador-active-drawing host) block)
+               ;; already present: NAME is (also) its parent -- record so an Orphaned
+               ;; status survives NAME becoming Not Found.
+               (setf (gethash block (cador-reference-parents host)) name))
               (t (let* ((file (cdr (assoc 1 (clautolisp.drawing:find-block source block))))
                         (found (and (stringp file) (%reference-file host file path))))
                    (when found
-                     (cador-define-external-reference host file block nil found)))))))
+                     (cador-define-external-reference host file block nil found)
+                     (setf (gethash block (cador-reference-parents host)) name)))))))
     (%leave-out-unused-anonymous-blocks source)
     (%rename-records source (%reference-mapping host name source))
     (let ((clautolisp.drawing:*inserting-reference* t))
@@ -262,9 +272,14 @@ references among them, in which it does not look."
       (dolist (kind '(:ltype :style :dimstyle))
         (dolist (record (%table-names drawing kind))
           (when (%starts-with-p prefix record) (remhash record (cador-table host kind)))))
-      ;; a reference that only this one had goes with it
+      ;; a reference that only this one had goes with it -- unless this one is being
+      ;; emptied because it cannot be resolved, when the childless nested reference is
+      ;; kept as an orphan (its parent recorded) so -XREF ? can report it Orphaned.
       (dolist (other references)
-        (unless (%inserts-of host other) (%detach-reference host other))))))
+        (unless (%inserts-of host other)
+          (if *xref-parent-not-found*
+              (setf (gethash other (cador-reference-parents host)) *xref-parent-not-found*)
+              (%detach-reference host other)))))))
 
 (defun %forget-block (host name)
   (remhash name (cador-table host :block-record))
@@ -278,17 +293,25 @@ references among them, in which it does not look."
         (push entity inserts)))
     (nreverse inserts)))
 
-(defun %reference-status (host name)
+(defun %reference-status (host name &optional seen)
   "The status of the external reference NAME, as -XREF ? reports it:
 \"Loaded\" when its file was read in and it is inserted, \"Unreferenced\" when it
 is loaded but no INSERT uses it, \"Unloaded\" when the user unloaded it but the
-file is still resolvable, \"Not Found\" when its file cannot be resolved. (The
-vendors also have \"Orphaned\" for a nested reference whose parent is not found;
-cador does not distinguish that yet and reports such a one by its own file.)"
-  (cond ((%loaded-reference-p host name)
-         (if (%inserts-of host name) "Loaded" "Unreferenced"))
-        ((%reference-file host (or (%block-header-group host name 1) "")) "Unloaded")
-        (t "Not Found")))
+file is still resolvable, \"Not Found\" when its file cannot be resolved, and
+\"Orphaned\" for a nested reference whose parent reference is itself Not Found or
+Orphaned (its parent is recorded at splice time, so the status survives the parent
+becoming unresolvable). SEEN guards the parent walk against a cycle."
+  (let ((parent (gethash name (cador-reference-parents host))))
+    (cond ((and (stringp parent)
+                (not (member name seen :test #'string-equal))
+                (%external-reference-p host parent)
+                (member (%reference-status host parent (cons name seen))
+                        '("Not Found" "Orphaned") :test #'string=))
+           "Orphaned")
+          ((%loaded-reference-p host name)
+           (if (%inserts-of host name) "Loaded" "Unreferenced"))
+          ((%reference-file host (or (%block-header-group host name 1) "")) "Unloaded")
+          (t "Not Found"))))
 
 (defun %report-reference (operator given autocad bricscad)
   (clautolisp.autolisp-runtime:report-vendor-divergence "external-reference" operator given autocad bricscad))
@@ -321,7 +344,9 @@ there: it is not loaded any more then."
         (when (and (stringp stored) (string/= stored ""))
           (%say "; cador: cannot find the external reference file ~A for ~A -- it is not loaded."
                 stored name)))
-      (%unload-reference host name))
+      ;; NAME could not be resolved: keep its childless nested references as orphans.
+      (let ((*xref-parent-not-found* name))
+        (%unload-reference host name)))
     (when source
       (when (%loaded-reference-p host name) (%empty-reference host name))
       (when (eql 0 (%sysvar-value host "VISRETAIN" 1)) (%remove-reference-layers host name))
@@ -391,6 +416,7 @@ there: it is not loaded any more then."
   (dolist (insert (%inserts-of host name)) (%erase-entity-and-run host insert))
   (%remove-reference-layers host name)
   (%forget-block host name)
+  (remhash name (cador-reference-parents host))
   t)
 
 ;;; --- Binding -------------------------------------------------------------------------------------------

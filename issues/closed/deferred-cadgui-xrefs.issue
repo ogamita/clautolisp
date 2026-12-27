@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: External references (xrefs) -- XREF / XATTACH / XBIND / XCLIP / XOPEN
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-3-2d-parity
@@ -36,9 +36,10 @@ block-record view).
       reads the file, creates the xref block (70 bit 4 + group-1 path), copies the
       external model space in as members, and INSERTs it. "Renders" is the GUI's job;
       the block + INSERT the renderer draws from are in place.
-- [~] Overlay vs attach, reload/unload/detach, and XCLIP behave per the vendors. --
-      PARTIAL: Overlay (70 bit 16) + Detach (2.5.203), Reload / Unload / Path (2.5.228) and
-      Bind (2.5.229) done; per-symbol XBIND / XCLIP / XOPEN remain (see Remaining).
+- [X] Overlay vs attach, reload/unload/detach, and XCLIP behave per the vendors. --
+      DONE: Overlay (70 bit 16) + Detach (2.5.203), Reload / Unload / Path (2.5.228),
+      Bind (2.5.229), per-symbol XBIND (2.5.280 / 2.5.297 / 2.5.303), XCLIP (merged
+      tree), XOPEN (2.7.8) and the Orphaned status (2.7.19) all done (see Remaining).
 - [X] vlax IsXRef reports the truth. Headless cador tests; suites green. -- DONE
       (clautolisp 2.5.203): =%block-record-xref-p= drives IsXRef; three cador tests.
 
@@ -210,8 +211,11 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
   an-external-reference-reports-its-resolution-status,
   a-missing-xref-file-is-reported-and-listed-as-not-found (cador insert-file-tests).
   Spec -XREF Command Entry + clautolisp user manual (external references) +
-  RELEASE_NOTES updated; spec 0.14.94. NOT yet distinguished: the vendors'
-  "Orphaned" status (a nested reference under a not-found parent).
+  RELEASE_NOTES updated; spec 0.14.94.
+- The vendors' "Orphaned" status (a nested reference whose parent cannot be
+  resolved): DONE (clautolisp 2.7.19). See the Progress note below -- it required a
+  reference-lifecycle change, not a status tweak (the 2.7.18 Finding below), and so
+  was the last open item of this issue.
 
 * MERGE NOTE (2.7.8): this issue's "DONE (2.5.x)" notes describe the EPIC's xref implementation, which the 2.7.0 merge superseded
 
@@ -280,3 +284,43 @@ behaviour is retained (a reasonable, if non-vendor, behaviour). Everything else 
 xref surface (XATTACH / XREF / XBIND / XCLIP / XOPEN, namespacing, overlay nesting,
 resolution, and the Loaded / Unloaded / Unreferenced / Not Found statuses) is
 implemented and tested on master.
+
+* Progress -- the "Orphaned" status (clautolisp 2.7.19, 2026-12-27)
+
+Supersedes the 2.7.18 Finding above (which left it deferred): the lifecycle change it
+called for was taken (pjb decision, 2026-12-27). A nested reference whose parent
+reference is itself Not Found or Orphaned is now reported "Orphaned" by -XREF ? and
+kept listed, instead of being dropped when its parent fails.
+
+- =model.lisp=: a new per-document =reference-parents= table (child-name -> parent-name),
+  accessor =cador-reference-parents=.
+- =external-references.lisp=: =%load-reference= records a nested reference's parent when
+  it is spliced in (the recursion runs through =%load-reference=, so every parent->child
+  edge of the tree is recorded at its own level); the insert-ownership link that would
+  otherwise be lost on unload is thus captured persistently. A new dynamic
+  =*xref-parent-not-found*= is bound to the parent's name in =%reload-reference='s
+  resolve-failure branch; while it is set, =%empty-reference= KEEPS a childless nested
+  reference (recording its parent) instead of detaching it -- so only a parent that
+  cannot be resolved orphans its children, while a normal reload-refresh still detaches a
+  childless nested reference. =%reference-status= gained an Orphaned branch, checked
+  first and recursively (SEEN-guarded against a cycle): a reference whose recorded parent
+  resolves to Not Found or Orphaned is Orphaned, whatever its own file state.
+  =%detach-reference= clears the parent entry.
+- =command-reports.lisp='s -XREF ? listing shows "Orphaned" with no change (it formats
+  whatever =%reference-status= returns).
+- Test: a-nested-reference-is-orphaned-when-its-parent-cannot-be-resolved
+  (cador insert-file-tests) -- builds A referencing B, attaches A (B nested, both
+  Loaded), deletes A's file and reloads (A Not Found, B kept and Orphaned, -XREF ?
+  lists it Orphaned), then restores A and reloads (B Loaded again). Whole cador suite
+  green; full clautolisp + alfe suites green.
+- Docs: spec -XREF implementation note (spec 0.14.101), clautolisp user manual (external
+  references Status column), RELEASE_NOTES 2.7.19.
+
+* Resolved -- DONE (clautolisp 2.7.19, 2026-12-27)
+
+Every acceptance criterion is met and every item in Remaining is DONE: XATTACH / overlay /
+detach / reload / unload / path / Bind / per-symbol XBIND / XCLIP / XOPEN / dependent-symbol
+and nested-block namespacing / overlay-vs-attach nesting / resolution-and-notification, and
+now the Orphaned status (2.7.19) -- which was the last open item. vlax IsXRef is real. The
+xref surface is complete and tested at the headless (cador) level; graphical rendering of a
+reference is the GUI's job and belongs to the cadgui rendering work, not to this issue.

@@ -2072,7 +2072,9 @@ provides that surface through the host backend:
   block that refers to a drawing file, and inserts it. The command-line ~-XREF~
   attaches, overlays, binds, detaches, reloads, unloads and re-paths references,
   and its ~?~ lists them with a Status column (Loaded / Unreferenced / Unloaded /
-  Not Found). When a reference's file cannot be found -- on reload, or when a
+  Not Found / Orphaned -- the last for a nested reference whose parent reference
+  is itself Not Found or Orphaned, which clautolisp keeps and lists rather than
+  dropping). When a reference's file cannot be found -- on reload, or when a
   drawing that has one is opened (opening reloads each loaded reference) --
   clautolisp prints a ~; cador: cannot find the external reference file <path> for
   <name> -- it is not loaded.~ notice on the command output and keeps the
