@@ -77,6 +77,25 @@
     (%along-view (%from-screen centre (%sysvar-value host "TARGET" '(0 0 0)) direction (%num (%sysvar-value host "VIEWTWIST" 0)))
                  direction 0d0)))
 
+(defun %look-of-new-viewport (host centre)
+  "Target, direction and twist of a new viewport on the sheet that shows CENTRE in the middle: those of the model's view. The
+target of BricsCAD is where a line of sight through the origin meets the plane of CENTRE."
+  (let ((direction (%3d (%sysvar-value host "VIEWDIR" '(0 0 1)))))
+    (list (if (%bricscad-p)
+              (let ((unit (%vunit direction))) (%v* (%dot-product unit (%3d centre)) unit))
+              (%3d (%sysvar-value host "TARGET" '(0 0 0))))
+          direction
+          (%num (%sysvar-value host "VIEWTWIST" 0)))))
+
+(defmethod host-sheet-view ((host cador))
+  (let* ((shown (and (eql 0 (cador-tilemode host)) (remove-if #'%sheet-p (%shown-viewports host))))
+         (viewport (or (and (%bricscad-p) (find (doc-session-newest-viewport (cador-document-session host)) shown))
+                       (first shown))))
+    (when viewport
+      (multiple-value-bind (target direction twist) (%viewport-look viewport)
+        (list target direction twist (%3d (%entity-group-value viewport 12)) (%3d (%entity-group-value viewport 10))
+              (/ (%num (%entity-group-value viewport 41)) (%num (%entity-group-value viewport 45))))))))
+
 ;;; --- DVIEW -------------------------------------------------------------------------------------------------
 
 (defstruct (view-state (:conc-name view-))

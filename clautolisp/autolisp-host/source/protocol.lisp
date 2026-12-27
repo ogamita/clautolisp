@@ -145,6 +145,10 @@ them: a list of (ID (LLX LLY) (URX URY)), the current viewport first -- model
 space (TILEMODE 1): the tiled viewports, corners in [0,1] of the screen;
 paper space (TILEMODE 0): viewport 1 (the sheet) then the floating ones, in
 paper units."))
+(defgeneric host-sheet-view (host)
+  (:documentation "How the sheet shows the model through the viewport that is current, or was the last to be: a list
+(TARGET DIRECTION TWIST PLACE CENTRE SCALE). PLACE is what the middle of the viewport shows, across and up from the target,
+CENTRE is that middle on the sheet. NIL in the Model tab and for a sheet without viewports."))
 (defgeneric host-open-startup-drawing (host path)
   (:documentation "Make the drawing file at PATH the host's FIRST document, in
 place of the untitled startup drawing -- the drawing argument of the command
@@ -411,6 +415,7 @@ international names after a _; one that the language does not have becomes empty
 (defmethod host-current-document  ((host host))               (signal-host-not-supported host 'current-document))
 (defmethod host-document-list     ((host host))               (signal-host-not-supported host 'document-list))
 (defmethod host-viewports ((host host)) (signal-host-not-supported host 'viewports))
+(defmethod host-sheet-view ((host host)) nil)
 (defmethod host-open-document-from-file ((host host) path &key format read-only)
   (declare (ignore path format read-only))
   (signal-host-not-supported host 'open-document-from-file))

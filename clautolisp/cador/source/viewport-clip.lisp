@@ -164,8 +164,8 @@ one follows, and when it is a viewport with a boundary it goes back to that; bot
 (defun %mview-boundary (host boundary)
   "Make a viewport on the sheet with BOUNDARY, that shows the whole model."
   (multiple-value-bind (centre width height) (%box-of host boundary)
-    (multiple-value-bind (view-centre view-height) (%fitted-view host width height)
-      (let ((viewport (%add-sheet-viewport host centre width height view-centre view-height)))
+    (multiple-value-bind (view-centre view-height look) (%fitted-view host width height)
+      (let ((viewport (%add-sheet-viewport host centre width height view-centre view-height look)))
         (when viewport (%clip host viewport boundary))))))
 
 (defun %take-boundary (host tokens)

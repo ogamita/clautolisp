@@ -150,7 +150,8 @@
    ;; analytic curve model shared by vlax-curve-* and the cador ActiveX
    ;; geometric properties (cador-curve-length-and-sampling.issue)
    (:file "autolisp-host/source/curve-geometry")
-   (:file "autolisp-host/source/smooth-curves"))
+   (:file "autolisp-host/source/smooth-curves")
+   (:file "autolisp-host/source/view-variables"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/autolisp-host/tests")))
   :perform (asdf:test-op (op system)

@@ -67,6 +67,8 @@
                 #:host-document-list
                 #:host-open-startup-drawing
                 #:host-viewports
+                #:host-sheet-view
+                #:view-variable-in-ucs
                 #:host-open-document-from-file
                 #:host-document-of
                 #:host-sysvar-scope

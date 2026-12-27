@@ -33,7 +33,7 @@
   "Document.GetVariable: a VARIANT. An unknown name is an error on AutoCAD, nil on
 BricsCAD."
   (let* ((name (%require-com-string-argument args "GetVariable"))
-         (value (host-getvar host name)))
+         (value (view-variable-in-ucs host name (host-getvar host name))))
     (cond ((integerp value) (%com-variant :short value))
           ((realp value) (%com-variant :double (coerce value 'double-float)))
           ((consp value) (%wrap-com-point (mapcar (lambda (x) (coerce x 'double-float)) value)))

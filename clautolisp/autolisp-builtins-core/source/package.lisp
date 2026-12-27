@@ -198,6 +198,8 @@
                 #:host-sysvar-names
                 #:host-sysvar-access
                 #:host-set-derived-sysvar
+                #:host-sheet-view
+                #:view-variable-in-ucs
                 #:host-command-log
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
