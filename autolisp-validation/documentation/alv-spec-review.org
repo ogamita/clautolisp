@@ -951,6 +951,48 @@ mode encoding or cross-version equivalence is inferred without evidence.
 27 tooling tests and deterministic regeneration checks pass. No vendor
 runtime or analyzer executed.
 
+* Semantic review pass 13 (registry revision 0.19)
+
+Review 162 further system variables and 177 command entries, revisiting
+11 earlier decisions. Add 102 atomic candidates / 306 scenario definitions,
+for 971 rules and 2,913 scenarios. Generalize CMD-154 to include
+BIMPROPAGATE and its search-space branch. Add 36 supplemental
+source-level scenarios for twelve predicates. No pending command entry
+with the prefixes BIM, BM, DM, SM, DC, GC or the names AUTOCONSTRAIN,
+GEOMCONSTRAINT, DIMCONSTRAINT remains in the pinned snapshot. This is
+a semantic decision milestone, not complete verified target coverage.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 820 | 230 | 259 |
+| Mapped | 1757 | 664 | 407 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 127 | 73 | 1 |
+| Pending | 2009 | 873 | 954 |
+
+967 of 1,840 system variables and 667 of 1,621 command entries have
+individual decisions. Generated sysvar, binary and command-effect
+triples remain unchanged. The new rules concern BIM geometry and
+spatial scope, generated detail/section file writes, associative
+dimensions and openings, 2D/3D constraint degrees of freedom and
+selection order, topology/feature identity, mechanical welding and
+assembly representations, sheet-metal recognition, unfolding, export
+units and thickness-relative quantities. CAD-307 applies the same
+mode/value predicate to 19 explicitly named pairs; do not infer mode
+integer encodings or apply one unit interpretation to every setting.
+
+New unresolved entries: four bit-coded settings
+(SMASSEMBLYEXPORTSOLIDTYPESINREPORTS, SMDEFAULTFORMFEATUREUNFOLDMODE,
+SMSMARTFEATURES, LICFLAGS); SMDEFAULTHEMGAPVALUE integer/decimal-range
+conflict; SMDEFAULTGUSSETDEPTHVALUE and its type partner's depth/height
+mismatch; SMDEFAULTRELIEFEXTENSIONTYPE and VALUE self-reference;
+SMJUNCTIONCREATEHEALCOINCIDENT referring to an obsolete command; and
+three SMCONTOURSLAYER fields with inconsistent layer names. BIMPATCH
+has contradictory V25 compatibility and removal-as-of-21.2 prose.
+No unconditional target error follows from these contradictions.
+28 tooling tests and deterministic regeneration checks pass. No vendor
+runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

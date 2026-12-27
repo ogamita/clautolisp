@@ -514,6 +514,56 @@ class RegistryTests(unittest.TestCase):
         unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
         self.assertTrue({"PARAMETERCOPYMODE", "CONSTRAINTBARMODE", "DMRECOGNIZE", "BOMFILTERSETTINGS"} <= unresolved)
 
+    def test_bim_mechanical_review_and_source_fixtures(self):
+        import csv
+        from collections import Counter
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("CMD-142", "geometry-contracts", "UCS"),
+            ("CMD-154", "project-contracts", "Entire drawing"),
+            ("CMD-162", "geometry-contracts", "coplanar"),
+            ("CMD-164", "def-use", "Automatic"),
+            ("CMD-171", "object-contracts", "nonassociative"),
+            ("CMD-175", "geometry-contracts", "point"),
+            ("CMD-184", "command-traces", "tube radius"),
+            ("CMD-188", "lifetimes", "edge"),
+            ("CMD-205", "file-contracts", "units"),
+            ("CAD-293", "abstract-values", "minimum"),
+            ("CAD-303", "geometry-contracts", "bend"),
+            ("CAD-307", "geometry-contracts", "thickness")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            fixtures = " ".join(x["fixture"] for x in r["test-map"].values())
+            self.assertIn(sample.lower(), fixtures.lower())
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        refs = by_id["ALV-CMD-154"]["references"]
+        self.assertIn("AutoLISP Spec 0.14.87 / Command Entry: BIMPROPAGATE", refs)
+        pairs = by_id["ALV-CAD-307"]["references"]
+        self.assertEqual(len(pairs), 38)
+        self.assertIn("AutoLISP Spec 0.14.87 / System Variable Entry: SMDEFAULTTABLENGTHTYPE", pairs)
+        self.assertIn("AutoLISP Spec 0.14.87 / System Variable Entry: SMDEFAULTTABLENGTHVALUE", pairs)
+        with (ROOT / "tests" / "bim-mechanical-fixtures.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(cases), 36)
+        self.assertEqual(len({r["case-id"] for r in cases}), len(cases))
+        for r in cases:
+            self.assertIn("ALV-"+r["rule-suffix"], by_id)
+            self.assertEqual(r["status"], "scenario")
+            self.assertEqual(r["expect"], {"positive": "finding", "negative": "no-finding", "unknown": "inconclusive"}[r["kind"]])
+            self.assertTrue(r["source"].startswith("(") and r["context"])
+        for suffix in {r["rule-suffix"] for r in cases}:
+            self.assertEqual(Counter(r["kind"] for r in cases if r["rule-suffix"] == suffix),
+                             {"positive": 1, "negative": 1, "unknown": 1})
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = list(csv.DictReader(stream, delimiter="\t"))
+        for kind, count in (("command-entry", 667), ("system-variable-entry", 967)):
+            self.assertGreaterEqual(sum(r["kind"] == kind and r["semantic-status"] != "pending" for r in entries), count)
+        unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
+        pending_bim = [r["id"] for r in entries if r["kind"] == "command-entry" and r["semantic-status"] == "pending" and r["id"].split("Entry: ")[-1].startswith(("BIM", "BM", "DM", "SM", "DC", "GC", "AUTOCONSTRAIN", "GEOMCONSTRAINT", "DIMCONSTRAINT"))]
+        self.assertEqual(pending_bim, [])
+        self.assertTrue({"SMDEFAULTHEMGAPVALUE", "SMDEFAULTGUSSETDEPTHVALUE", "SMSMARTFEATURES", "BIMPATCH"} <= unresolved)
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

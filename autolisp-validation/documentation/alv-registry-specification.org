@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.18. The registry and documentation tooling exist; the ALV
+Revision 0.19. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.18).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.19).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -262,3 +262,17 @@ source settings and a proven target contract are prerequisites, not
 assumptions. Security-policy predicate CAD-271 also belongs to the
 security profile. =tests/reference-command-fixtures.tsv= adds 30
 conditional source-level examples. No code analyzer is implemented.
+
+* Revision 0.19 — BIM, constraints and mechanical features
+
+102 new candidates (CMD-141–216, CAD-287–312; 971 total, 2,913
+scenarios). CMD-154 revision 2 adds the BIMPROPAGATE search-space
+case without a new ID. Represent geometry/coordinate facts, feature
+identity, selection scope and downstream obligations separately;
+a completed command is not proof of constraint satisfaction, valid
+geometry or manufactured output. CAD-307 uses 19 explicit paired
+mode/value source contracts, not hardcoded shared mode encodings.
+CMD-169 is selected by security profile and distinguishes approval
+of an executable BIM Python script from path syntax validation.
+The 36 extra conditional source-level scenarios are in
+=tests/bim-mechanical-fixtures.tsv=.

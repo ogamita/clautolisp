@@ -370,3 +370,20 @@ constraint recalculation obligations independently from command completion.
 Do not infer runtime prompt choices or legal masks from merged
 descriptions. Measured DXF code-page behaviors are version-qualified
 rather than universal cross-dialect rules.
+
+* BIM, geometry constraints and mechanical features (revision 0.19)
+
+Track classified entity/feature type, spatial hierarchy, reference
+coordinate system, selected object/subentity identity, protected
+geometry, current constraint degrees of freedom, effective recalculation
+mode, generated file and entity set, and required output geometry
+and metadata independently. Model geometry constraints as relations,
+not as full object fixation. Selection order can move a reference
+entity; a successful topology edit may invalidate subentity references.
+Mechanical features can change type or be removed while their geometry
+remains. Sheet-metal defaults may be document initialization values;
+distinguish thickness ratios, absolute lengths, angles and sentinel
+values, output-unit conversion and representation/accuracy contracts.
+A report or successful export alone cannot certify manufacturability.
+Require target-qualified evidence and explicit project tolerance or
+preservation obligations; uncertain cases remain inconclusive.

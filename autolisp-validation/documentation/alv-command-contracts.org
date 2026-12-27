@@ -161,6 +161,22 @@ may affect all instances. The 30 extra source examples in
 recorded command transcripts. Abstracted traces require independent
 validation against actual hosts.
 
+* BIM, constraints and mechanical features (revision 0.19)
+
+CMD-141–216 and CAD-287–312 specify BIM spatial and detail propagation
+scope, output document identity, model/section and axis contracts,
+curve/face selection and geometry constraint semantics, mechanical
+feature operations, and sheet-metal output/units and representation.
+Validate selected object kind, dimensional and coordinate semantics,
+protected selection, feature lifetimes, and output obligations rather
+than assuming completion proves suitable geometry. CAD-307 relates
+19 explicitly named type/value pairs to actual thickness and
+project intent; no common integer mode mapping is inferred.
+Documented deprecated command names remain migration-policy candidates,
+not unconditional absence. Conflicting BIMPATCH availability remains
+unresolved. =tests/bim-mechanical-fixtures.tsv= contains 36 conditional
+source examples, not native command recordings.
+
 * Generation
 
 =make spec-review= creates the ledger, both sysvar suites and the command

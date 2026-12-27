@@ -1,0 +1,37 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CMD-142-POSITIVE-EXAMPLE	CMD-142	positive	scenario	"(command ""_BIMAPPLYPROFILE"" path """")"	Verified BricsCAD target and planar-path branch; path outside current UCS XY plane; trace abstracted.	finding
+CMD-142-NEGATIVE-EXAMPLE	CMD-142	negative	scenario	"(command ""_BIMAPPLYPROFILE"" path """")"	Verified path in current UCS XY plane, same branch.	no-finding
+CMD-142-UNKNOWN-EXAMPLE	CMD-142	unknown	scenario	"(command ""_BIMAPPLYPROFILE"" path """")"	Plane and current UCS relation unknown.	inconclusive
+CMD-154-POSITIVE-EXAMPLE	CMD-154	positive	scenario	"(command ""_BIMPROPAGATE"" selected ""_Entire"")"	Verified Entire drawing branch, one matching base solid excluded by edit policy; successful trace abstracted.	finding
+CMD-154-NEGATIVE-EXAMPLE	CMD-154	negative	scenario	"(command ""_BIMPROPAGATE"" selected search-space)"	Verified selected search space contains only approved matches; trace abstracted.	no-finding
+CMD-154-UNKNOWN-EXAMPLE	CMD-154	unknown	scenario	"(command ""_BIMPROPAGATE"" selected scope)"	Effective search scope unknown.	inconclusive
+CMD-162-POSITIVE-EXAMPLE	CMD-162	positive	scenario	"(command ""_BIMSTRUCTURALCONNECT"" a b """")"	Verified BricsCAD, selected structural solids have skew noncoplanar axes.	finding
+CMD-162-NEGATIVE-EXAMPLE	CMD-162	negative	scenario	"(command ""_BIMSTRUCTURALCONNECT"" a b """")"	Verified supported coplanar profile axes.	no-finding
+CMD-162-UNKNOWN-EXAMPLE	CMD-162	unknown	scenario	"(command ""_BIMSTRUCTURALCONNECT"" a b """")"	Axes coplanarity unknown.	inconclusive
+CMD-164-POSITIVE-EXAMPLE	CMD-164	positive	scenario	"(progn (command ""_BIMUPDATESPACE"") (space-area space))"	Verified BricsCAD, Manual space update method, modified boundaries and consumer requires refreshed area; helper contract known.	finding
+CMD-164-NEGATIVE-EXAMPLE	CMD-164	negative	scenario	"(progn (command ""_BIMUPDATESPACE"") (space-area space))"	Verified Automatic update method and successful recalculation; same helper and intent.	no-finding
+CMD-164-UNKNOWN-EXAMPLE	CMD-164	unknown	scenario	"(progn (command ""_BIMUPDATESPACE"") (space-area space))"	Space update method unknown.	inconclusive
+CMD-171-POSITIVE-EXAMPLE	CMD-171	positive	scenario	"(command ""_DCCONVERT"" dims """")"	Verified selected dims includes nonassociative dimension; consumer requires conversion of all; trace abstracted.	finding
+CMD-171-NEGATIVE-EXAMPLE	CMD-171	negative	scenario	"(command ""_DCCONVERT"" dims """")"	Verified all selected dimensions associative and supported.	no-finding
+CMD-171-UNKNOWN-EXAMPLE	CMD-171	unknown	scenario	"(command ""_DCCONVERT"" dims """")"	Associativity of selection unknown.	inconclusive
+CMD-175-POSITIVE-EXAMPLE	CMD-175	positive	scenario	"(command ""_GCFIX"" pt)"	Verified point-only Fix branch on line; consumer assumes line cannot rotate around point.	finding
+CMD-175-NEGATIVE-EXAMPLE	CMD-175	negative	scenario	"(command ""_GCFIX"" line)"	Verified whole-object Fix branch with full immobility; trace abstracted.	no-finding
+CMD-175-UNKNOWN-EXAMPLE	CMD-175	unknown	scenario	"(command ""_GCFIX"" thing)"	Point versus entity branch unknown.	inconclusive
+CMD-184-POSITIVE-EXAMPLE	CMD-184	positive	scenario	"(command ""_DMRADIUS3D"" torus radius)"	Verified rotation-radius branch; project requires tube radius value; trace abstracted.	finding
+CMD-184-NEGATIVE-EXAMPLE	CMD-184	negative	scenario	"(command ""_DMRADIUS3D"" torus ""_Tube"" radius)"	Verified Tube radius branch; intended tube radius; trace abstracted.	no-finding
+CMD-184-UNKNOWN-EXAMPLE	CMD-184	unknown	scenario	"(command ""_DMRADIUS3D"" torus opt radius)"	Effective radius branch unknown.	inconclusive
+CMD-188-POSITIVE-EXAMPLE	CMD-188	positive	scenario	"(progn (command ""_DMSIMPLIFY"" solid """") (use-edge edge))"	Verified cached subentity removed by chosen simplification; helper needs live edge.	finding
+CMD-188-NEGATIVE-EXAMPLE	CMD-188	negative	scenario	"(progn (command ""_DMSIMPLIFY"" solid """") (setq edge (find-required-edge solid)) (use-edge edge))"	Verified reacquisition obtains live matching edge; trace abstracted.	no-finding
+CMD-188-UNKNOWN-EXAMPLE	CMD-188	unknown	scenario	"(progn (command ""_DMSIMPLIFY"" solid """") (use-edge edge))"	Survival of edge identity unknown.	inconclusive
+CMD-205-POSITIVE-EXAMPLE	CMD-205	positive	scenario	"(progn (command ""_SMEXPORTOSM"" part path) (read-osm-length path))"	Verified MEASUREMENT and INSUNITS imply inch output from mm source; consumer reads output number as mm; trace abstracted.	finding
+CMD-205-NEGATIVE-EXAMPLE	CMD-205	negative	scenario	"(progn (command ""_SMEXPORTOSM"" part path) (read-osm-length-mm path))"	Verified helper converts actual OSM length units to required mm.	no-finding
+CMD-205-UNKNOWN-EXAMPLE	CMD-205	unknown	scenario	"(progn (command ""_SMEXPORTOSM"" part path) (read-osm-length path))"	Output unit or consumer interpretation unknown.	inconclusive
+CAD-293-POSITIVE-EXAMPLE	CAD-293	positive	scenario	"(progn (setvar ""SMCONVERTMINIMALBEVELANGLE"" 60.0) (setvar ""SMCONVERTMAXIMALBEVELANGLE"" 30.0))"	Verified target accepts individual range checks; effective attempted lower angle exceeds upper angle.	finding
+CAD-293-NEGATIVE-EXAMPLE	CAD-293	negative	scenario	"(progn (setvar ""SMCONVERTMINIMALBEVELANGLE"" 30.0) (setvar ""SMCONVERTMAXIMALBEVELANGLE"" 60.0))"	Verified resulting ordered bounds.	no-finding
+CAD-293-UNKNOWN-EXAMPLE	CAD-293	unknown	scenario	"(setvar ""SMCONVERTMINIMALBEVELANGLE"" 60.0)"	Effective maximal angle unknown.	inconclusive
+CAD-303-POSITIVE-EXAMPLE	CAD-303	positive	scenario	"(progn (setvar ""SMSPLITCONVERTBENDTOJUNCTION"" 1) (command ""_SMSPLIT"" e cut))"	Verified setting enabled, split crosses bend, both sides must retain bend geometry; trace abstracted.	finding
+CAD-303-NEGATIVE-EXAMPLE	CAD-303	negative	scenario	"(progn (setvar ""SMSPLITCONVERTBENDTOJUNCTION"" 0) (command ""_SMSPLIT"" e cut))"	Verified disabled and bend geometry retained on both sides wrt this setting.	no-finding
+CAD-303-UNKNOWN-EXAMPLE	CAD-303	unknown	scenario	"(command ""_SMSPLIT"" e cut)"	Effective conversion setting unknown.	inconclusive
+CAD-307-POSITIVE-EXAMPLE	CAD-307	positive	scenario	"(progn (setvar ""SMDEFAULTTABLENGTHTYPE"" mode) (setvar ""SMDEFAULTTABLENGTHVALUE"" 3.0) (command ""_SMTAB"" e))"	Verified mode selects thickness ratio; thickness 2 drawing units; user intent 3 units, not resulting 6; trace abstracted.	finding
+CAD-307-NEGATIVE-EXAMPLE	CAD-307	negative	scenario	"(progn (setvar ""SMDEFAULTTABLENGTHTYPE"" mode) (setvar ""SMDEFAULTTABLENGTHVALUE"" 1.5) (command ""_SMTAB"" e))"	Verified ratio mode, thickness 2 and desired length 3 drawing units.	no-finding
+CAD-307-UNKNOWN-EXAMPLE	CAD-307	unknown	scenario	"(progn (setvar ""SMDEFAULTTABLENGTHVALUE"" 3.0) (command ""_SMTAB"" e))"	Effective absolute/ratio mode unknown.	inconclusive
