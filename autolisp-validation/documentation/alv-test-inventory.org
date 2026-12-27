@@ -1,0 +1,137 @@
+#+title: ALV — Initial Acceptance Test Inventory
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 0.1. Study plan, no tests executed. All scenarios are generic
+or newly authored; do not import proprietary source code or test
+fixtures into this public repository.
+
+* Method
+
+Separate language conformance tests (does a target accept and evaluate
+a construct?) from analyzer tests (does ALV produce the correct fact,
+finding, span, confidence and coverage?). For each rule require:
+positive example, negative near miss, unresolved case, source span,
+related evidence, target applicability and stable rule ID; validate
+repeatability regardless of rule order. Parameterize by dialect,
+encoding, input adapter and policy as appropriate.
+
+Each inventory row is a scenario family, not a single pytest/FiveAM
+test. Split into executable fixtures only after semantics are agreed.
+
+* Reader and source preservation
+
+| ID | Test family |
+|----+-------------|
+| AT-READ-01 | Empty source, whitespace and comments only: valid source, no executable forms |
+| AT-READ-02 | Case variants in symbols and special operators; preserve original string spelling |
+| AT-READ-03 | Proper lists, dotted tails that are lists or atoms, nested dotted data; malformed dot positions |
+| AT-READ-04 | Single/multiple quotes, quoted list and quoted operator names; no execution |
+| AT-READ-05 | Comments between tokens, inside quoted list, at EOF, block comments, malformed block |
+| AT-READ-06 | Multiline strings, escapes, CR/LF/CRLF, target-specific symbol alphabet |
+| AT-READ-07 | UTF-8/legacy encodings, BOM, invalid bytes; positions and decoded character offsets |
+| AT-READ-08 | Incomplete string/list, surplus parenthesis, malformed quote and recovery; later files still checked |
+| AT-READ-09 | Deep but valid structures under a budget; explicit incomplete result if budget exhausted |
+| AT-READ-10 | Number vs symbol and target numeric literal limits, preserve literal spelling |
+
+* Binding, calls and flow
+
+| ID | Test family |
+|----+-------------|
+| AT-BIND-01 | SETQ to a slash-local, a parameter, a declared global, and an undeclared global |
+| AT-BIND-02 | Argument used as value, never used, overwritten before read, appears only in quoted data |
+| AT-BIND-03 | Local read, dead store, uninitialized local, output binding, transitive dynamic read |
+| AT-BIND-04 | Duplicate local/argument and case-insensitive duplicates; report precise span |
+| AT-BIND-05 | A nested callable reads/writes an enclosing dynamic binding; contrasting unrelated caller |
+| AT-BIND-06 | A nested binding shadows parent; a sibling binding does not magically become visible |
+| AT-BIND-07 | Higher-order callback at multiple levels; downward invocation, upward escape |
+| AT-BIND-08 | Dynamic binding across known call chains (including mutual recursion and unknown indirect calls) |
+| AT-BIND-09 | Direct and indirect callable name shadowing, function redefinition, target lookup semantics |
+| AT-BIND-10 | FOREACH variable binding/lifetime: compare actual target semantics rather than assume |
+| AT-BIND-11 | Role-based naming, short identifier thresholds, declared exceptions |
+| AT-BIND-12 | Free read vs free write vs quoted identifier vs actual invocation of symbol |
+| AT-FLOW-01 | Definite vs possible assignment along branches, short circuit and loops |
+| AT-FLOW-02 | Known wrong arity, correct arity, externally declared and unresolved call |
+| AT-FLOW-03 | NIL checks refine abstract type; ignored return vs used return and exceptional exit |
+| AT-FLOW-04 | Call/effect graphs reach fixed point; repeated validation does not modify facts |
+| AT-FLOW-05 | Same source produces deterministic diagnostics, no duplicate findings due to shared child traversal |
+
+Illustrative independently authored cases (not yet assertions about
+all dialects):
+
+#+begin_src lisp
+(defun example-read (value / saved)
+  (setq saved value)
+  saved)
+
+(defun example-shadow (value / temp)
+  (setq temp value)
+  (mapcar '(lambda (temp) (+ temp 2)) '(4 8)))
+#+end_src
+
+The first is a normal local read/write. In the second, the inner
+parameter shadows the outer binding: use of the inner name does not
+by itself prove use of the outer local. Exact results must follow
+the target's semantics and rule policy.
+
+* Project and dependency analysis
+
+| ID | Test family |
+|----+-------------|
+| AT-PROJ-01 | Single source, ordered source list, separate namespaces |
+| AT-PROJ-02 | PRJ/PRV descriptor variants, source resolution and missing file |
+| AT-PROJ-03 | ALPM v1 data-only system definitions, dependencies, encoding and exports |
+| AT-PROJ-04 | Valid diamond graph, actual cycle, repeated source identity |
+| AT-PROJ-05 | Literal load vs conditional/deferred load vs quoted or computed target |
+| AT-PROJ-06 | Unknown external/compiled library, explicit external contracts |
+| AT-PROJ-07 | Search-order priority, ambiguous case/path, target Windows paths on POSIX |
+| AT-PROJ-08 | Missing dependency or parse failure localized to source and predecessor site |
+| AT-PROJ-09 | Dependency traversal budget, long chains, cyclic aliases |
+| AT-PROJ-10 | Distinct projects do not share configuration or undeclared global definitions |
+| AT-PROJ-11 | Project metadata and Lisp source never executed while analyzing |
+| AT-PROJ-12 | Build artifact provenance/checksum mismatch: optional separate delivery-integrity gate |
+
+* Policy, diagnostics, baseline and configuration
+
+| ID | Test family |
+|----+-------------|
+| AT-POL-01 | Rule severity and parameter validation; strict rejection of unknown keys/IDs |
+| AT-POL-02 | Ordered config precedence, per-file or role overrides, locked policy |
+| AT-POL-03 | Explicit global/dynamic/unused-signature contracts scoped to their intended symbols |
+| AT-POL-04 | Waiver applies to one rule and one scope, never to sibling or child implicitly |
+| AT-POL-05 | Quoted data or string cannot create an analyzer directive |
+| AT-POL-06 | Missing reason, invalid, duplicate, stale and expired waiver are visible |
+| AT-POL-07 | Stable fingerprint under whitespace/comment/canonical symbol case changes; structural mutation changes identity |
+| AT-POL-08 | Distinguish invalid source, incomplete analysis, invalid config and rule violation |
+| AT-POL-09 | Valid empty corpus does not mask invalid config; explicit required coverage policy |
+| AT-POL-10 | Machine-readable schema and stable sort; relevant span and trace for cross-file findings |
+| AT-POL-11 | Baseline new/persisting/resolved/waived distinction; no automatic baseline overwrite |
+| AT-POL-12 | Multiple targets, same source and differing applicability, severity, certainty |
+
+* CAD contract fixtures
+
+| ID | Test family |
+|----+-------------|
+| AT-CAD-01 | Numeric domain/units and point/vector coordinate-frame facts |
+| AT-CAD-02 | Selection/entity nullable result checked before use vs unchecked |
+| AT-CAD-03 | DXF data shape and entity-kind-dependent required/optional fields |
+| AT-CAD-04 | File handles, dialogs, COM objects or reactors: lifetime across normal and exceptional exits |
+| AT-CAD-05 | Sysvar save/restore across branches, nested calls and cleanup |
+| AT-CAD-06 | Known command/option valid vs invalid for explicit target and locale |
+| AT-CAD-07 | Known token trace terminates vs leaves command active; unknown token trace |
+| AT-CAD-08 | Interactive pause or callback in different driver/context contracts |
+| AT-CAD-09 | Direct and transitive command/I/O effect in a declared computation role |
+| AT-CAD-10 | Unknown vendor command or extension vs verified missing API |
+| AT-CAD-11 | Command result or entity creation result refined only through verified contract |
+| AT-CAD-12 | Command entry callable declaration, collisions, documentation of host-dispatch requirements |
+
+See [[file:alv-cad-rule-families.org][CAD contracts]] for the operator and command classification.
+Include named vendor probes for target divergences, separate from
+the normal ALV test run.
+
+* Source Notes
+
+Implementation-defined acceptance test proposals. No private source,
+test names, identifiers, paths or specific application details are
+required. Each test must be independently realized and validated
+before being represented as coverage.

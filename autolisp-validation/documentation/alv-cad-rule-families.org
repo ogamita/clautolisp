@@ -1,0 +1,175 @@
+#+title: ALV — CAD Operator and Command Contracts
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 0.1. Independent proposed specification. All semantic
+assertions about a CAD product must be established separately from
+official documentation, local AutoLISP Spec entries or versioned probes.
+No command is executed on analyzed input.
+
+* Distinct validation domains
+
+An AutoLISP operator invocation, a CAD command invocation, a system
+variable access, and a member call on a host object are different
+semantic events. Analyzing (command ...) as an ordinary variadic Lisp
+function can only check the Lisp call signature, not the command's
+prompt protocol. Keep generic language rules and per-operator rules
+orthogonal: a type mismatch rule can use an operator's argument
+contract, whereas a rule about CAD object ownership needs specific
+semantic facts.
+
+* Target contract registry
+
+The effective target includes product, version, edition, platform,
+locale, document/namespace, optional libraries (including Express
+Tools and DOSLib), interactive/batch context, and known sysvars.
+Reuse the existing dialect resolver and operator availability tables.
+A target may have several compatible contracts; unknown facets must
+not be guessed. An unavailable contract is not proof of an unavailable
+operator. Report conditional applicability and unknown target facts.
+
+Each operator record should have:
+
+- canonical name, aliases, category, kind (function/special operator),
+  product/version/platform conditions and provenance;
+- arity and argument alternatives (including nil, omitted arguments
+  if supported, keywords, flags, dependent types, ranges and units);
+- result types, nil/error/exception conditions, predicate/refinement
+  facts, result-use requirements if an applicable policy requests them;
+- read/write/host effects, state transition, resource acquisition or
+  release, callback signatures, allowed contexts and failure paths;
+- target-specific divergence and documented uncertainty;
+- named specialized validators where facts cannot be captured in
+  ordinary signatures; each with a separate stable rule ID.
+
+Generate basic metadata from the dictionary and verify against probes;
+maintain semantic annotations where the dictionary is not yet machine
+readable. No second list of dialect spellings. Extend the shared
+metadata rather than hard-coding the same operator semantics in every
+rule. External/project contracts use the same schema with provenance.
+
+* Operator family inventory
+
+The following IDs identify candidate validation families, not finished
+rules. Split each into atomic checks, define applicability and create
+positive, negative, unknown and target-variant tests. The names are
+representative, not a closed list.
+
+| Family | Representative operators | Facts and checks |
+|--------+--------------------------+------------------|
+| OP-NUM | + - * / rem fix float expt sqrt log | Integer vs real, ranges, division, overflow, domains, numeric result coercion |
+| OP-LIST | car cdr cons append nth length assoc subst member | Proper/improper list shape, index, pair shape, absent keys, element vs list |
+| OP-SORT | vl-sort vl-sort-i | Ordering predicate, comparator contract, multiplicity requirements and target behavior |
+| OP-STR | strcat substr strcase wcmatch read | String types and bounds, wildcards, escape/encoding rules, data vs generated code |
+| OP-HOF | apply mapcar vl-remove-if vl-every function | Callable type, arity, argument lists, extent and capture |
+| OP-REFLECT | eval read set boundp atoms-family | Dynamic symbol/code resolution, effects, analysis completeness |
+| OP-INPUT | getpoint getdist getreal getint getkword initget | Cancel/NIL, input alternatives, flags, allowed keywords, sequencing |
+| OP-ERROR | *error* vl-catch-all-apply vl-catch-all-error-p | Handler context, error values, propagation and restoration |
+| OP-FILE | open close read-line write-line findfile vl-file-* | Descriptor lifecycle, modes, return values, path and encoding contracts |
+| OP-SYSVAR | getvar setvar | Known variable, types/ranges, mutability, scope, temporary changes |
+| OP-GEO | trans distance polar angle inters | Point/angle units, coordinate frame, point vs displacement, dimension |
+| OP-SEL | ssget ssname sslength ssadd ssdel ssmemb | Selection availability, index/range, filter schema, lifetime and context |
+| OP-ENTITY | entget entmake entmakex entmod entupd entdel entnext entlast | Entity kind, validity, DXF schema, ownership, mutation and creation results |
+| OP-TABLE | tblsearch tblobjname tblnext dictsearch dictadd | Symbol table/dictionary kind, names, existence, duplicate entries |
+| OP-OBJ | vlax-* vla-* vlax-curve-* | Object class, member availability, variant/safearray types, release and document identity |
+| OP-REACT | vlr-* | Callback arity, permitted effects, lifecycle, reentrancy, document context |
+| OP-DCL | load_dialog new_dialog action_tile set_tile get_tile start_dialog | Dialog lifecycle, key validity, callback dispatch, result and context |
+| OP-MODULE | load autoload vl-load-com vl-doc-* vl-vlx-* | Dependencies, library initialization, exports, namespaces, load time |
+| OP-COMMAND | command command-s vl-cmdf | Driver evaluation behavior, token protocol, allowed context; see next section |
+| OP-EXTERNAL | startapp vl-registry-* vl-file-* | Path validation, environment dependencies, external side effects |
+| OP-VENDOR | vla-* vlax-* acet-* dos_* vle-* and other extension families | Product-dependent availability and behavior; require versioned facts |
+
+Not every family needs specialized code: generic type, control-flow,
+taint, effect and resource passes should provide reusable facts. A
+specific operator contract drives checks over those facts. Ensure
+quoted data containing an operator name is not mistaken for an invocation.
+
+* CAD command protocol
+
+A command contract is separately versioned by target, command identity,
+and state. It describes a finite-state prompt protocol (or a bounded
+abstract interpretation of a richer grammar), not a fixed sequence
+of required strings. State may depend on product/version/locale,
+system variables, command options, document state, selected entities
+or interactive responses. Store known transitions, accepted types,
+explicit termination/cancel states, effects, and provenance.
+
+Recognize known literal command and option names without blindly
+lowercasing arbitrary strings. Record internationalization, native
+command vs redefinition, command-line vs dialog variants and any
+prefix/modifier combinations according to the particular target.
+The tokens passed to command, command-s and vl-cmdf must be analyzed
+using each operator's own documented semantics, including evaluation
+order, partial execution and pause/continuation behavior; do not assume
+the same contract in all products.
+
+Candidate command-specific checks:
+
+- CMD-NAME: unknown, unavailable, obsolete or ambiguous command or
+  command option for the declared product/version/locale.
+- CMD-LOCALE: locale-dependent literal names/options without a
+  configured portability strategy; no blanket warning on data strings.
+- CMD-DRIVER: unsupported driver/argument combinations, interactive
+  pauses, exception-handler or reactor context; compare target contracts.
+- CMD-TOKEN: wrong token type, invalid option, too few or too many
+  tokens for a proven prompt state, premature termination, unintended
+  consumption of following command input.
+- CMD-STATE: command invocation while another is active, wrong prompt
+  phase, cancellation and repeated/continuation calls; use unknown if
+  active state cannot be established.
+- CMD-GEO: coordinate frame and current drawing settings affecting
+  the interpretation of computed points, distances and angles.
+- CMD-RESULT: prove intended effect from an explicit postcondition or
+  observed return contract, not simply from the existence of a call.
+- CMD-CONTEXT: UI/batch, modal dialog, reactor, error handler or
+  project layer restrictions; permitted by known target and policy.
+- CMD-BOUNDARY: dynamically constructed token stream or unknown
+  command definition; report uncertainty, allow declared contract.
+- CMD-ENTRY: command entry functions and host dispatch signatures,
+  shared command names, collisions and visibility.
+- CMD-STATE-CLEANUP: temporary changes to command-related sysvars,
+  expected undo boundaries, termination and cancellation paths.
+- CMD-API-POLICY: prefer direct entity/host APIs over prompt automation
+  where project policy requests it AND a semantically equivalent
+  supported API exists. Never auto-replace without equivalence proof.
+
+Representative command families to inventory separately: geometry
+creation (LINE, CIRCLE, PLINE, ARC); edits (MOVE, COPY, ROTATE, SCALE,
+ERASE, TRIM, EXTEND); blocks and attributes (INSERT, BLOCK, ATTEDIT);
+layer and symbol tables (-LAYER and related commands); drawing
+settings and views (UCS, ZOOM); undo/checkpoints (UNDO and U);
+file/document management (OPEN, SAVEAS, WBLOCK, XREF); vendor-specific
+commands and command-line variants. Start with a small subset and
+grow from measured documentation and probes; this is not a claim
+that any exact prompt sequence is common across vendors.
+
+* Example design: an abstract command trace
+
+For a known command with an explicit initial state, generate
+successor states for each known token; a token of unknown value may
+branch to multiple possible states, subject to a finite budget. If
+every reachable state rejects a token under the known target
+assumptions, emit a confirmed finding. If only some reject it, emit
+a possible finding (or unresolved if insufficient facts). Report the
+related token span, state, expected shapes and contract version.
+Allow dynamic continuation across calls only when the driver and
+known state permit it. Never implicitly start CAD to infer the state.
+
+* Test priorities
+
+1. Metadata schema, known/unknown target applicability, arity, type
+   alternatives and source provenance; test without a CAD.
+2. Generic nil/range/type/effect/resource checking over operators.
+3. Per-target command grammar for a small verified subset, both
+   literal and abstract token traces.
+4. Context/resource/error paths, mixed-target behavior and vendor
+   probes, including fixtures proving portability warnings.
+5. Increase operator/command coverage by measured corpus usage.
+   Record supported, partially supported and unknown separately.
+
+* Source Notes
+
+Implementation-defined study proposal. Language evidence must be
+linked to AutoLISP Spec entries, vendor documentation and/or named
+probe results before a contract is accepted. No original vendor
+documentation or private project examples are included here.

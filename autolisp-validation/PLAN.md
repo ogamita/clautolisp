@@ -7,6 +7,8 @@ Status: discovery and specification, revision 0.1. No implementation yet.
 - [ ] Survey lisp-analyse (including the informatimago implementation); map algorithms, dialect assumptions, license and tests. Do not copy Common Lisp semantics blindly.
 - [ ] Inventory existing reader diagnostics, source-map, compiler, portability families, availability/version tables, builtin signatures, system variables and probe evidence; identify reusable APIs and gaps.
 - [ ] Study MISRA, CERT, SPARK/GNATprove, avionics practices, general linters and static analyzers; derive AutoLISP-specific rules, not a claim of compliance.
+- [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
+- [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
 - [ ] Expand each candidate to one stable rule identifier, examples and counterexamples, required facts, evidence level, precision limits, defaults and fixtures; review duplicates.
 - [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
 - [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.

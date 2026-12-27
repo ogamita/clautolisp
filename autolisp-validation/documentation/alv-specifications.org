@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision: 0.1 (2026-12-27). Status: study draft; proposed requirements,
+Revision: 0.2 (2026-12-27). Status: study draft; proposed requirements,
 not a normative claim about any vendor's semantics.
 
 * Scope and terminology
@@ -239,6 +239,18 @@ User code must never run by default; no network or CAD calls by default.
 
 ** Source Notes
 Implementation-defined draft. [[https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html][OASIS SARIF 2.1.0]] for interchange.
+
+* Operator and command contracts
+
+Distinguish generic AutoLISP call contracts, host-object members,
+system variables and CAD command prompt protocols. Provide a versioned
+metadata registry and target-specific rules; use abstract traces for
+command token streams and explicit unknown state rather than executing
+the CAD. See [[file:alv-cad-rule-families.org][CAD operator and command contract design]].
+
+** Source Notes
+Implementation-defined proposal. Vendor semantics require separately
+verified sources and probes.
 
 * Testing and acceptance
 

@@ -2,7 +2,9 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.1. Inventory, not implemented. IDs are proposed stable
+Revision 0.2. Inventory, not implemented. See also
+[[file:alv-cad-rule-families.org][operator and command families]] and
+[[file:alv-test-inventory.org][acceptance test inventory]]. IDs are proposed stable
 mnemonics; each bullet is a candidate family until split into atomic
 testable rules. Every eventual rule specifies prerequisites, violation,
 exceptions, evidence, message, location, level per profile, examples,
