@@ -73,6 +73,16 @@ zero-based start and exclusive end including the original BOM and CRLF.
 The reader distinguishes unclosed lists, missing quote operands, malformed
 applications, declarations, assignments and COND clauses.
 
+** Load the versioned registry and validate data-only configuration
+
+Use --config FILE with a UTF-8 policy. For example,
+(alv-policy :schema 1 :profiles ("calls-preview") :targets ("strict")
+ :globals ("settings") :require-declarations t
+ :rules (("ALV-CALL-002" :level :warning))).
+Levels are :off, :info, :warning and :error. Explicit command line profile
+and dialect options override policy defaults. Each run selects one profile
+and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit 2.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

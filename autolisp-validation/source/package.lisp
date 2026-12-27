@@ -19,4 +19,5 @@
    #:abstract-cell-value-known-p #:abstract-cell-declaration
    #:invocation-frame #:make-frame-for-definition #:resolve-dynamic-cell
    #:read-dynamic-value #:write-abstract-cell-value #:abstract-boundp-result
+   #:registry-revision #:rule-revision #:parse-policy
    #:write-unix-report #:exit-status #:main))

@@ -276,6 +276,15 @@
                   (finding-id (first (analysis-diagnostics
                                       (analyze-files (list path) :external-format :utf-8)))))
            "explicit encoding conflict"))
+  (check (equal "0.25" (registry-revision)) "embedded registry revision")
+  (check (= 2 (rule-revision "ALV-CALL-002")) "signature rule revision")
+  (dolist (text '("#.(error 1)" "(alv-policy :schema 1 :schema 1)"
+                  "(alv-policy :schema 1 :rules ((\"UNKNOWN\" :level :off)))"
+                  "(alv-policy :schema 1 :rules ((\"ALV-CALL-002\" :level :bogus)))"
+                  "(alv-policy :schema 1 :rules ((\"ALV-CALL-002\" :level :off) (\"ALV-CALL-002\" :level :off)))"))
+    (check (handler-case (progn (parse-policy text) nil) (error () t)) "invalid policy rejected"))
+  (check (parse-policy "(alv-policy :schema 1 :globals (\"foo\") :rules ((\"ALV-CALL-002\" :level :warning)))")
+         "valid policy")
   (test-loop-calls)
   (test-branch-calls)
   (test-direct-calls)

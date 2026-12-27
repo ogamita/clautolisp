@@ -10,6 +10,7 @@
                (:file "source/calls")
                (:file "source/input")
                (:file "source/reader")
+               (:file "source/policy")
                (:file "source/reporting")
                (:file "source/cli"))
   :in-order-to ((asdf:test-op (asdf:test-op "autolisp-validation/tests"))))

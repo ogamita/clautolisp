@@ -1,12 +1,12 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--global NAME] [--require-declarations] [--] FILE ...~%~
+  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--config FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
                   Experimental: correctness coverage is incomplete (exit 2).~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
-      (let ((dialect "strict") (profile "correctness") (encoding nil)
+      (let ((dialect nil) (profile nil) (policy nil) (encoding nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
@@ -16,6 +16,9 @@
                    ((and options-p (string= argument "--")) (setf options-p nil))
                    ((and options-p (string= argument "--require-declarations"))
                     (setf require-declarations t))
+                   ((and options-p (string= argument "--config"))
+                    (unless (and arguments (null policy)) (error "Expected one --config FILE"))
+                    (setf policy (parse-policy (uiop:read-file-string (pop arguments) :external-format :utf-8))))
                    ((and options-p (string= argument "--global"))
                     (unless (and arguments (plusp (length (first arguments))))
                       (error "Missing global name"))
@@ -29,6 +32,10 @@
                    ((and options-p (plusp (length argument)) (char= (char argument 0) #\-))
                     (error "Unknown option: ~A" argument))
                    (t (push argument paths)))))
+        (setf dialect (or dialect (first (getf policy :targets)) "strict")
+              profile (or profile (first (getf policy :profiles)) "correctness")
+              globals (append globals (getf policy :globals))
+              require-declarations (or require-declarations (getf policy :require-declarations)))
         (unless paths (error "No input files supplied"))
         (unless (member profile '("correctness" "syntax-preview" "calls-preview") :test #'string=)
           (error "Unsupported profile: ~A" profile))
@@ -39,6 +46,7 @@
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
+          (apply-policy analysis policy)
           (write-unix-report analysis)
           (if (string= profile "correctness")
               (format *error-output* "alv: error: required correctness coverage is not implemented~%")

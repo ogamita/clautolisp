@@ -63,6 +63,12 @@ def test_program(source, *, installed=False):
         check([*preview, "wide.lsp"], 2, "ALV-READ-001")
         (root / "legacy.lsp").write_bytes(b";\xe9\r\n(cond 7)")
         check([*preview, "--encoding", "cp1252", "legacy.lsp"], 1, "legacy.lsp:2:7:")
+        policy = root / "policy.sexp"
+        policy.write_text('(alv-policy :schema 1 :profiles ("calls-preview") '
+                          ':rules (("ALV-CALL-002" :level :warning)))', encoding="utf-8")
+        check(["--config", policy.name, "provider.lsp", "caller.lsp"], 0, "warning: HELPER")
+        policy.write_text('#.(error "unsafe")', encoding="utf-8")
+        check(["--config", policy.name, "caller.lsp"], 2, "Unsupported data token")
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")
