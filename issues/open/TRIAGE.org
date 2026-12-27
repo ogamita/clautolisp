@@ -1226,11 +1226,12 @@ Epic index (the active, authoritative one):
   Qt6 GUI CAD host on embedded ECL. Phases 1 (ECL port), 2 (cadgui host),
   the Action Layer and the dimension/leader suite are DONE; phases 3-6 are
   scoped-and-deferred in their sub-issues.
-- NEXT  [[file:qt6-drawing-canvas-first-increment.issue][qt6-drawing-canvas-first-increment]]
-  (P3, branch ecl-qt6-cad) -- SUPERSEDED: this 823-line file is the epic's
-  predecessor; cadgui-release-3.0-epic was restructured out of it (its footer
-  says so). *Flagged for pjb confirm-close* -- both carry #+STATUS: NEXT and
-  only one can be the live index. Still present on origin/master open/ too.
+- DONE  [[file:../closed/qt6-drawing-canvas-first-increment.issue][qt6-drawing-canvas-first-increment]]
+  (P3, branch ecl-qt6-cad) -- SUPERSEDED, closed 2026-12-27 (pjb confirm-close):
+  the epic's 823-line predecessor; cadgui-release-3.0-epic was restructured out
+  of it and is the live index. Its deep historical rationale stays in git
+  history. (Still present on origin/master open/ -- folds in at the next master
+  sweep / the epic's merge-back.)
 
 Immediate qt6-gui work (the merge's own loose ends -- effectively NEXT here):
 - TODO  [[file:deferred-cadgui-port-onto-master-cador.issue][deferred-cadgui-port-onto-master-cador]]

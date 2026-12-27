@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: qt6-drawing-canvas-first-increment — a Qt6 interactive canvas on top of the cador engine (increment 1)
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: epic
 #+DEPENDS: -
@@ -821,3 +821,28 @@ over the surface):
 
 Decision to be recorded here once the evaluation (small spikes: a Qt6 window
 painting a trivial display list from embedded ECL, offscreen capture) is done.
+
+* Resolved -- superseded by cadgui-release-3.0-epic (confirm-close by pjb, 2026-12-27)
+
+This file is the predecessor of the release-3.0 epic. On 2026-11-16 pjb
+restructured it into a concise master/index issue plus per-phase sub-issues;
+that index is now =cadgui-release-3.0-epic.issue=, whose footer records that
+"the full historical rationale ... is preserved in this file's git history
+under its former name qt6-drawing-canvas-first-increment.issue". The two files
+coexisted (both carrying #+STATUS: NEXT) on the qt6-gui branch after the 2.7.0
+master->qt6-gui merge; only one can be the live epic index, and it is
+=cadgui-release-3.0-epic.issue=.
+
+Closing this one as superseded, confirmed by pjb (2026-12-27):
+- the architecture decisions, phase order and status board are carried, current,
+  in [[file:cadgui-release-3.0-epic.issue][cadgui-release-3.0-epic]];
+- the small-spike evaluation this file left open ("Decision to be recorded here")
+  WAS done -- the two spikes under =clautolisp/tools/clautolisp-gui-qt/spike-ecl-embed/=
+  (ECL-in-Qt6 offscreen render; nested-event-loop interactive input) settled the
+  Qt-binding question in favour of an own thin Qt6 Widgets C++ shell embedding
+  ECL in-process, recorded in the epic's "Settled architecture decisions";
+- the deep historical rationale (the alternative calendar estimations, the
+  subprocess protocol-v2 sketch, the binding survey) stays in this file's git
+  history, as the epic's footer says.
+
+No code change; issues-only.
