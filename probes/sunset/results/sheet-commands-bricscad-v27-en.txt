@@ -1,0 +1,120 @@
+AddPViewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(0 0 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=4 51=0 68=3 69=3 90=557152
+AddPViewport on VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(0 0 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=4 51=0 68=3 69=3 90=557152
+ENTMAKE VIEWPORT 10=(5 9 0 ) 40=4 41=2 12=(0 0 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=-1 51=0 68=4 69=4 90=557152
+plan viewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(10 5 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=10 51=0 68=1 69=5 90=819296
+plan to the sheet -> nil ends 0 new CVPORT 5 TILEMODE 0 CTAB Layout1
+  it erased
+  it erased
+  it erased
+  last CIRCLE 10=(3 3 0 ) 40=0.4 210=(0 0 1 ) 67=1 410="Layout1"
+plan to the model -> nil ends 0 new CVPORT 2 TILEMODE 0 CTAB Layout1
+  it erased
+  it erased
+  it erased
+  last CIRCLE 10=(-2.19084 -6.34512 2.23607 ) 40=0.04192 210=(0.44721 0 0.89443 ) 67=0 410="Model"
+twist viewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(6.16025 9.33013 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=10 51=0.5236 68=1 69=5 90=819296
+twist to the sheet -> nil ends 0 new CVPORT 5 TILEMODE 0 CTAB Layout1
+  it erased
+  it erased
+  it erased
+  last CIRCLE 10=(3.26795 2 0 ) 40=0.4 210=(0 0 1 ) 67=1 410="Layout1"
+twist to the model -> nil ends 0 new CVPORT 2 TILEMODE 0 CTAB Layout1
+  it erased
+  it erased
+  it erased
+  last CIRCLE 10=(-2.19084 -6.34512 2.23607 ) 40=0.04192 210=(0.44721 0 0.89443 ) 67=0 410="Model"
+points viewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(5 -4.47214 0 ) 16=(5 0 10 ) 17=(1 0 2 ) 42=50 43=0 44=0 45=10 51=0 68=1 69=5 90=819296
+points to the sheet -> nil ends 0 new CVPORT 5 TILEMODE 0 CTAB Layout1
+  it erased
+  it erased
+  it erased
+  last CIRCLE 10=(-5 -2.68328 1.34164 ) 40=0.4 210=(0 0.44721 0.89443 ) 67=1 410="Layout1"
+points to the model -> nil ends 0 new CVPORT 2 TILEMODE 0 CTAB Layout1
+  it erased
+  it erased
+  it erased
+  last CIRCLE 10=(-2.19084 -6.34512 2.23607 ) 40=0.04192 210=(0.44721 0 0.89443 ) 67=0 410="Model"
+VPMAX of the viewport -> nil ends 0 CVPORT 5 TILEMODE 0 CTAB Layout1
+  viewport VIEWPORT 10=(128.5 97.5 0 ) 40=314.226 41=260.16561 12=(318.75 241.25 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=650.41403 51=0 68=1 69=5 90=819296
+VPMIN -> nil ends 0 CVPORT 1 TILEMODE 0 CTAB Layout1
+  viewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(10 5 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=10 51=0 68=2 69=5 90=819296
+MSPACE -> nil ends 0 CVPORT 5 TILEMODE 0 CTAB Layout1
+  viewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(10 5 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=10 51=0 68=1 69=5 90=819296
+VPMAX in it -> nil ends 0 CVPORT 5 TILEMODE 0 CTAB Layout1
+  viewport VIEWPORT 10=(128.5 97.5 0 ) 40=314.226 41=260.16561 12=(318.75 241.25 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=650.41403 51=0 68=1 69=5 90=819296
+VPMAX again -> nil ends 0 CVPORT 5 TILEMODE 0 CTAB Layout1
+  viewport VIEWPORT 10=(128.5 97.5 0 ) 40=314.226 41=260.16561 12=(318.75 241.25 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=650.41403 51=0 68=1 69=5 90=819296
+VPMIN again -> nil ends 0 CVPORT 5 TILEMODE 0 CTAB Layout1
+  viewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(10 5 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=10 51=0 68=1 69=5 90=819296
+VPMIN once more -> nil ends 0 CVPORT 5 TILEMODE 0 CTAB Layout1
+  viewport VIEWPORT 10=(5 3 0 ) 40=8 41=4 12=(10 5 0 ) 16=(0 0 1 ) 17=(0 0 0 ) 42=50 43=0 44=0 45=10 51=0 68=1 69=5 90=819296
+SETBYLAYERMODE 255
+_.SETBYLAYER Yes Yes -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6=nil 48=2 62=nil 370=-1 420=nil 430=nil 440=nil
+  b 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+  c 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+_.SETBYLAYER No Yes -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6=nil 48=2 62=nil 370=-1 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=nil
+  c 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+_.SETBYLAYER returns -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6=nil 48=2 62=nil 370=-1 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=nil
+  c 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+_.-SETBYLAYER Yes Yes -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6=nil 48=2 62=nil 370=-1 420=nil 430=nil 440=nil
+  b 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+  c 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+_.-SETBYLAYER No Yes -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6=nil 48=2 62=nil 370=-1 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=nil
+  c 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+_.-SETBYLAYER returns -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6=nil 48=2 62=nil 370=-1 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=nil
+  c 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+mode 1 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6="Continuous" 48=2 62=nil 370=30 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=nil 370=-2 420=nil 430=nil 440=33554559
+  c 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+mode 2 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6=nil 48=2 62=1 370=30 420=nil 430=nil 440=nil
+  b 6=nil 48=nil 62=0 370=-2 420=nil 430=nil 440=33554559
+  c 6=nil 48=nil 62=148 370=-1 420=1193046 430=nil 440=nil
+mode 4 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6="Continuous" 48=2 62=1 370=-1 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-1 420=nil 430=nil 440=33554559
+  c 6=nil 48=nil 62=148 370=-1 420=1193046 430=nil 440=nil
+mode 8 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6="Continuous" 48=2 62=1 370=30 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=33554559
+  c 6=nil 48=nil 62=148 370=-1 420=1193046 430=nil 440=nil
+mode 16 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6="Continuous" 48=2 62=1 370=30 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=33554559
+  c 6=nil 48=nil 62=148 370=-1 420=1193046 430=nil 440=nil
+mode 32 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6="Continuous" 48=2 62=1 370=30 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=33554559
+  c 6=nil 48=nil 62=148 370=-1 420=1193046 430=nil 440=nil
+mode 64 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6="Continuous" 48=2 62=1 370=30 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=33554559
+  c 6=nil 48=nil 62=148 370=-1 420=1193046 430=nil 440=nil
+mode 128 -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  a 6="Continuous" 48=2 62=1 370=30 420=nil 430=nil 440=nil
+  b 6="ByBlock" 48=nil 62=0 370=-2 420=nil 430=nil 440=nil
+  c 6=nil 48=nil 62=148 370=-1 420=1193046 430=nil 440=nil
+a block, No -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  insert 6=nil 48=nil 62=3 370=-1 420=nil 430=nil 440=nil
+  in it 6=nil 48=nil 62=1 370=-1 420=nil 430=nil 440=nil
+  in it 6=nil 48=nil 62=0 370=-1 420=nil 430=nil 440=nil
+a block, not ByBlock -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  insert 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+  in it 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+  in it 6=nil 48=nil 62=0 370=-1 420=nil 430=nil 440=nil
+a block -> nil ends 0 CVPORT 2 TILEMODE 1 CTAB Model
+  insert 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+  in it 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+  in it 6=nil 48=nil 62=nil 370=-1 420=nil 430=nil 440=nil
+END

@@ -146,6 +146,7 @@
   (let ((layout (%find-layout host name)))
     (when layout
       (let ((model-p (string-equal "Model" (layout-name layout))))
+        (funcall '%restore-maximized-viewport host)
         (unless model-p (%put-layout-first host layout))
         (cador-set-sysvar host "TILEMODE" (if model-p 1 0))
         (cador-set-sysvar host "CTAB" (layout-name layout))

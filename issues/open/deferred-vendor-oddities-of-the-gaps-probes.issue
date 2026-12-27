@@ -25,3 +25,8 @@ most look like bugs of the product.
 | (command "_LINE" "pas-un-point" "") in a command run by a script | AutoCAD calls *error* with "Fonction annulee" and drops the script; nil under vl-catch-all-apply | nil |
 | CMDACTIVE after -LAYER Set of a missing layer | BricsCAD V25: 4 | 0 |
 | (strlen (read "\"\\U+00E9\"")) in a file it loads | AutoCAD keeps the 7 characters \U+00E9; BricsCAD V27 has made an e-acute of it before READ (seen in probe-activex-step3b.lsp, from the sizes of a file) | 6 on AutoCAD, the backslash is dropped |
+
+* BricsCAD: 370 of a new entity (2026-12-27)
+
+In =probes/sunset/probe-sheet-commands-2.lsp= =ENTGET= of a =LINE= that =ENTMAKE= made without a 370 has =(370 . -1)= on V25 and V27, right
+after others were made with 370 30 and -2; in other probes there is no 370. When it is there was not looked into.

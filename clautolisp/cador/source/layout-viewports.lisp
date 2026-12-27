@@ -64,16 +64,23 @@
         do (unless (eql place (%viewport-place entity)) (%entity-set-group entity 68 place))))
 
 (defun %make-viewport-current (host entity)
-  (unless (%sheet-p entity) (setf (doc-session-newest-viewport (cador-document-session host)) nil))
+  (unless (%sheet-p entity) (setf (doc-session-last-viewport (cador-document-session host)) entity))
   (%place-viewports (cons entity (remove entity (%shown-viewports host)))))
 
 (defun %go-to-sheet (host)
   (let ((sheet (find-if #'%sheet-p (%sheet-viewports host))))
     (when sheet (%make-viewport-current host sheet))))
 
+(defun %last-viewport (host)
+  "The viewport of the sheet that is current, or was the last to be or to be made; NIL when none is on."
+  (let ((shown (%shown-viewports host)))
+    (cond ((and shown (not (%sheet-p (first shown)))) (first shown))
+          ((and (%bricscad-p) (find (doc-session-last-viewport (cador-document-session host)) shown)))
+          (t (find-if-not #'%sheet-p shown)))))
+
 (defun %go-to-model (host)
   "Make current the viewport of the sheet that was the last to be; NIL when none is on."
-  (let ((entity (find-if-not #'%sheet-p (%shown-viewports host))))
+  (let ((entity (%last-viewport host)))
     (when entity (%make-viewport-current host entity) entity)))
 
 (defun %viewport-corners (entity)
@@ -289,7 +296,7 @@ last one on BricsCAD."
                                                              view-centre view-height :view look))
                                   'command "*Paper_Space")))
     (when entity
-      (setf (doc-session-newest-viewport (cador-document-session host)) entity)
+      (setf (doc-session-last-viewport (cador-document-session host)) entity)
       (%place-new-viewport host entity))))
 
 ;;; --- The commands --------------------------------------------------------------------------------------
@@ -418,20 +425,28 @@ that have a name."
       tokens)))
 
 (defun %through-viewport (entity to-model)
-  "The motion from the sheet to the model TO-MODEL through the viewport ENTITY, or the one back."
-  (let* ((on-sheet (%3d (%entity-group-value entity 10)))
-         (shown (%v+ (%3d (%entity-group-value entity 12)) (%3d (%entity-group-value entity 17))))
-         (scale (/ (%num (%entity-group-value entity 45)) (%num (%entity-group-value entity 41))))
-         (motion (%scaling (if to-model on-sheet shown) (if to-model scale (/ scale)))))
-    (setf (motion-target motion) (if to-model shown on-sheet))
-    motion))
+  "The motion from the sheet to the model TO-MODEL through the viewport ENTITY, or the one back: what is moved looks the same,
+also when the view is turned (probe-sheet-commands.lsp)."
+  (multiple-value-bind (target direction twist) (funcall '%viewport-look entity)
+    (let* ((rows (append (funcall '%screen-axes direction twist) (list (%vunit direction))))
+           (scale (/ (%num (%entity-group-value entity 41)) (%num (%entity-group-value entity 45))))
+           ;; where the target is on the sheet
+           (place (%v- (%3d (%entity-group-value entity 10)) (%v* scale (%3d (%entity-group-value entity 12))))))
+      (if to-model
+          (make-motion :linear (mapcar (lambda (row) (%v* (/ scale) row)) (apply #'mapcar #'list rows))
+                       :base place :target target :scale (/ scale))
+          (make-motion :linear (mapcar (lambda (row) (%v* scale row)) rows) :base target :target place :scale scale)))))
 
 (defun %cmd-chspace (host tokens)
   "CHSPACE: what is selected goes from the sheet to the model through the viewport that was the last to be
 current, or back, and looks the same on the sheet."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (let* ((to-model (not (%in-model-space-p host)))
-           (viewport (and (eql 0 (cador-tilemode host)) (find-if-not #'%sheet-p (%shown-viewports host))))
+           (viewport (and (eql 0 (cador-tilemode host))
+                          (if (and to-model (%command-bricscad-p))
+                              ;; the first of the sheet, whichever was current before
+                              (first (sort (remove-if #'%sheet-p (%shown-viewports host)) #'< :key #'%viewport-number))
+                              (%last-viewport host))))
            (entities (remove-if-not (lambda (entity)
                                       (and (%in-active-space-p host entity)
                                            (not (equalp "VIEWPORT" (%data-type-string (entity-handle-data entity))))))

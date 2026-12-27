@@ -297,8 +297,10 @@ that is not part of a drawing."))
   (pickfirst nil)
   ;; the members of the last selection SSGET made, for its "_P"
   (previous-selection '())
-  ;; the viewport of the sheet that MVIEW made last, while none was current since: BricsCAD's TRANS goes through it
-  (newest-viewport nil)
+  ;; the viewport of the sheet that was the last to be current or to be made: MSPACE goes to it, BricsCAD's TRANS through it
+  (last-viewport nil)
+  ;; what VPMAX made larger: (VIEWPORT (CODE VALUE...) FROM-SHEET), for VPMIN
+  (maximized-viewport nil)
   ;; how that selection took them, as PICKSET-PICKED
   (previous-picked '())
   ;; the handles of what the last ERASE, -BLOCK or -WBLOCK took away, for OOPS

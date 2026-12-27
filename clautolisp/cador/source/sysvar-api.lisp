@@ -696,6 +696,8 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
          (when (and (string-equal string "CLAYER") (zerop *cador-command-nesting*)
                     (not (equalp coerced (sysvar-cell-value cell))))
            (push (funcall '%layer-state host) (cador-layer-states host)))
+         ;; no viewport stays maximized in a sheet that is left
+         (when (string-equal string "TILEMODE") (funcall '%restore-maximized-viewport host))
          (unless (funcall '%put-paper-limit host string coerced)
            (setf (sysvar-cell-value cell) coerced))
          (cond ((string-equal string "CTAB") (%make-layout-current host coerced))
