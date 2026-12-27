@@ -1,8 +1,25 @@
-#+title: ALV — User Manual (placeholder)
+#+title: ALV — User Manual
 #+language: en
 
-Status: not implemented. See [[file:alv-specifications.org][draft specifications]]
-and [[file:alv-rule-configuration.org][policy design]].
+* Build and run the standalone preview
+
+From =autolisp-validation/= with the reader dependencies available to ASDF,
+build the SBCL executable and run a syntax check.
+
+#+begin_src sh
+make build-programs
+tools/alv/bin/alv --profile syntax-preview tests/phase1-a.lsp tests/phase1-b.lsp
+#+end_src
+
+Use =make build-programs ALV_IMPL=ccl= to select CCL. Each build writes
+=tools/alv/bin/alv= and retains the corresponding =alv-sbcl= or =alv-ccl=
+image beside it. Copy the executable to a compatible host or directory
+and invoke it directly. Run =make test-standalone= to check both builds.
+
+Use =--help= for usage and =--= before a filename beginning with a dash.
+The syntax preview returns 0 for a completed check without errors, 1 for
+syntax errors and 2 for input or option failures. The default correctness
+profile returns 2 because its analysis is incomplete.
 
 * Intended workflow
 
@@ -57,7 +74,7 @@ alv --ignore-exceptions --show-waived project.alpm
 #+end_example
 
 Actual option names, precedence, default profile activation and exit codes are
-pending specification review. No executable currently exists.
+pending specification review for the proposed features above.
 
 * Refactoring advice (planned)
 
@@ -76,7 +93,7 @@ See [[file:alv-spec-review.org][review report]] for coverage limitations.
 
 * Experimental Phase 1 development preview
 
-The initial source-only library and CLI are described in
+The library and CLI are described in
 [[file:alv-phase-1-implementation.org][Phase 1 implementation]]. The proposed
 production options above are not yet all available. The preview has
 =--dialect=, =--encoding=, and =--profile syntax-preview=; without an explicit

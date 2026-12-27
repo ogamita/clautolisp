@@ -1,17 +1,23 @@
-.TH ALV 1 "2026-12-27" "Specification draft"
+.TH ALV 1 "2026-12-27" "Phase 1 preview"
 .SH NAME
-alv \- proposed AutoLISP static validation tool
+alv \- check AutoLISP source syntax without executing it
 .SH SYNOPSIS
 .B alv
-.RI [ options ] " source.lsp ..."
-.br
-.B alv
-.RI [ options ] " project.prj | project.prv | project.alpm"
+.RB [ \-\-dialect " NAME" ]
+.RB [ \-\-encoding " NAME" ]
+.RB [ \-\-profile " syntax-preview|correctness" ]
+.RB [ \-\- ]
+.I source.lsp ...
 .SH DESCRIPTION
-Placeholder manual page for an unimplemented program.
-The planned tool checks syntax, target compatibility, semantic issues
-and project rules without executing the analyzed program.
-Options and exit status are not finalized.
+Read files in argument order and check reader syntax and selected form shapes.
+The default dialect is strict and the default encoding is UTF-8.
+Unix diagnostics go to standard error in file, line, column and rule order.
+Identical findings appear once. UTF-8 errors include a zero-based byte offset.
+Use \-\-help to print usage.
+.SH EXIT STATUS
+With \-\-profile syntax-preview, 0 indicates completion without detected errors,
+1 indicates syntax errors and 2 indicates an operational or input failure.
+The default correctness profile returns 2 because required coverage is incomplete.
 .SH REPORTING (PROPOSED)
 Default Unix compiler-style diagnostics on stderr:
 path:line:column: level: message [rule-id].
@@ -35,11 +41,3 @@ Proposed options: --exceptions FILE, --ignore-exceptions,
 --list-exceptions, and --show-waived. These are not available yet.
 .SH SEE ALSO
 read-autolisp(1), clautolisp(1), alfe(1)
-
-.SH SPECIFICATION STATUS
-The candidate rule catalogue includes target-dependent CAD contracts.
-Unverified contracts are not confirmed diagnostics. The analyzer is not yet implemented.
-
-.SH DEVELOPMENT PREVIEW
-The experimental source-only implementation supports a narrow Unix diagnostic preview; see alv-phase-1-implementation.org. The full correctness profile reports incomplete coverage (exit 2). No standalone executable is yet built or installed.
-The Unix preview orders diagnostics by file, line, column and rule ID and prints identical findings once. UTF-8 decoding errors include a zero-based byte offset.

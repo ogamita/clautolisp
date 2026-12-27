@@ -5,6 +5,14 @@
 Revision: 0.7 (2026-12-27). Status: study draft; proposed requirements,
 not a normative claim about any vendor's semantics.
 
+* Phase 1 executable contract
+
+The SBCL and CCL executables accept the same arguments as the development
+CLI and run independently of the source tree. Help goes to standard output.
+Unix diagnostics and coverage notices go to standard error. The preview
+returns 0 for a completed run without errors, 1 for syntax errors and 2
+for operational failures or incomplete required coverage.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

@@ -55,7 +55,8 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 
 - [x] Add initial portable ASDF library, reader adapter and development alv CLI.
 - [x] Run phase 1 runtime tests on thalassa under SBCL 2.6.9 and CCL 1.12.1.
-- [ ] Build and verify standalone delivery.
+- [x] Build standalone alv with SBCL and CCL and test relocated executables on thalassa.
+- [ ] Stage and install the standalone program with the repository distribution.
 - [x] Initial reader acquisition, source spans, structural checks for a restricted syntax preview and Unix diagnostics.
 - [ ] Complete rule-level reader/shape coverage (including exact target grammar), operational error cases and byte spans.
 - [x] Sort Unix diagnostics by source location and rule and collapse duplicate findings while preserving ordered input and raw results.

@@ -35,7 +35,7 @@ phase0-inventory:
 check-phase0-inventory:
 	$(PYTHON) scripts/phase0-inventory.py --check
 
-# Development entry points; standalone build/staging is a later Phase 1 task.
+# Source tests and standalone programs.
 SBCL ?= sbcl
 CCL ?= ccl
 .PHONY: test-alv-sbcl test-alv-ccl
@@ -43,3 +43,25 @@ test-alv-sbcl: ## Run the ALV Lisp tests under SBCL with existing ASDF dependenc
 	"$(SBCL)" --noinform --no-userinit --non-interactive --load scripts/test-alv.lisp
 test-alv-ccl: ## Run the ALV Lisp tests under CCL with existing ASDF dependencies
 	"$(CCL)" --no-init --quiet --batch --load scripts/test-alv.lisp
+
+ALV_BIN := tools/alv/bin
+ALV_IMPL ?= sbcl
+EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
+.PHONY: build build-programs build-alv-sbcl build-alv-ccl
+build: build-programs
+build-programs: build-alv-$(ALV_IMPL) ## Build alv with ALV_IMPL=sbcl (default) or ccl
+	cp "$(ALV_BIN)/alv-$(ALV_IMPL)$(EXE)" "$(ALV_BIN)/alv$(EXE).tmp"
+	mv -f "$(ALV_BIN)/alv$(EXE).tmp" "$(ALV_BIN)/alv$(EXE)"
+
+build-alv-sbcl: ## Build the standalone SBCL image
+	"$(SBCL)" --noinform --no-userinit --non-interactive --load tools/alv/generate-alv.lisp
+
+build-alv-ccl: ## Build the standalone CCL image
+	"$(CCL)" --no-init --quiet --batch --load tools/alv/generate-alv.lisp
+
+.PHONY: test-standalone-sbcl test-standalone-ccl test-standalone
+test-standalone: test-standalone-sbcl test-standalone-ccl
+test-standalone-sbcl: build-alv-sbcl
+	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alv-sbcl$(EXE)"
+test-standalone-ccl: build-alv-ccl
+	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alv-ccl$(EXE)"

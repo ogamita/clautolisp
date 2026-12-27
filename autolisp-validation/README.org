@@ -3,14 +3,15 @@
 
 * Purpose
 
-=alv= is the proposed standalone static validator for AutoLISP and Visual
+=alv= is an experimental standalone static validator for AutoLISP and Visual
 LISP programs. It complements =read-autolisp= (reader), =clautolisp=
 (execution), =alfe= (engine frontend), and =autolisp-test= (conformance).
 It reports source-located errors, warnings and other diagnostics according
 to a selected target dialect and project-specific policy.
 
-Status: specification study, not implemented. The registry and documentation tooling exist, but no ALV analyzer
-executable or certification claim exists.
+Build the phase 1 preview from this directory with =make build-programs=.
+Run =tools/alv/bin/alv --profile syntax-preview tests/phase1-a.lsp=.
+See the [[file:documentation/alv-user-manual.org][user manual]] for the CCL build and exit statuses.
 
 * Documents
 

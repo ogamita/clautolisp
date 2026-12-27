@@ -4849,5 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Build the standalone =alv= syntax preview with SBCL or CCL using
+=make -C autolisp-validation build-programs=. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 The Unix preview sorts and deduplicates diagnostics. Invalid UTF-8 reports
 the byte offset on SBCL and CCL. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

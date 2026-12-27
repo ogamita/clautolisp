@@ -1,5 +1,7 @@
 #+title: ALV command-line executable
 
-Reserved for the thin standalone CLI, SBCL and CCL entry points and
-version/help definitions. No executable, ASDF system or build target
-yet. Follow repository shared CLI, build and release rules when adding.
+=generate-alv.lisp= uses the image generator shared with =read-autolisp=.
+It removes the program name from the host argument list and exits with
+the status returned by =clautolisp.alv:main=. From the ALV directory,
+=make build-programs= selects SBCL and =make build-programs ALV_IMPL=ccl=
+selects CCL. =make test-standalone= builds and exercises both images.

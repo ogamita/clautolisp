@@ -83,8 +83,16 @@ only this narrow subset: 0 no detected error, 1 detected syntax
 error, 2 operational/input failure. A preview pass is not equivalent
 to a clean full-profile result. Reader spans are line/column spans,
 not byte offsets. UTF-8 decoding failures report the zero-based file byte
-offset of the malformed sequence, including any leading BOM in the count. No project execution, JUnit, JSON, config, waiver,
-standalone build, installation or shipping claim is made.
+offset of the malformed sequence, including any leading BOM in the count. Project execution, JUnit, JSON, configuration, waivers and installation
+remain outside the preview.
+
+* Standalone executable
+
+The build uses the existing =read-autolisp= image generator for argument
+handling, SBCL core saving and CCL kernel embedding. The entry point
+passes the CLI status to UIOP after flushing both output streams.
+=make test-standalone= copies each image to a temporary directory and
+runs it there with an isolated home and executable search path.
 
 From the ALV directory, after provisioning the existing reader
 dependencies (ASDF, Babel, trivial-gray-streams):
