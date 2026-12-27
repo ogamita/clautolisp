@@ -40,8 +40,7 @@
           (push (cons key finding) entries))))
     (mapcar #'cdr (sort entries #'diagnostic-key< :key #'car))))
 
-(defun write-unix-report (analysis &optional (stream *error-output*))
-  (dolist (finding (ordered-report-findings analysis))
+(defun write-unix-finding (finding stream)
     (let ((span (finding-span finding))
           (path (diagnostic-path finding)))
       (format stream "~A:" (printable path))
@@ -49,9 +48,14 @@
         (format stream "~D:~D:"
                 (clautolisp.autolisp-reader:source-span-start-line span)
                 (clautolisp.autolisp-reader:source-span-start-column span)))
-      (format stream " ~A: ~A [~A]~%"
+      (format stream " ~A: ~A [~A]"
               (string-downcase (symbol-name (finding-severity finding)))
               (printable (finding-message finding)) (finding-id finding))))
+
+(defun write-unix-report (analysis &optional (stream *error-output*))
+  (dolist (finding (ordered-report-findings analysis))
+    (write-unix-finding finding stream)
+    (terpri stream))
   analysis)
 
 (defun exit-status (analysis &key (profile "correctness"))

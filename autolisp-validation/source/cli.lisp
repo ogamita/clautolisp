@@ -1,12 +1,13 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--config FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
+  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit] [--output FILE] [--junit FILE] [--config FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
                   Experimental: correctness coverage is incomplete (exit 2).~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
       (let ((dialect nil) (profile nil) (policy nil) (encoding nil)
+            (format "unix") (output nil) (junit nil) (config nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
@@ -18,16 +19,24 @@
                     (setf require-declarations t))
                    ((and options-p (string= argument "--config"))
                     (unless (and arguments (null policy)) (error "Expected one --config FILE"))
-                    (setf policy (parse-policy (uiop:read-file-string (pop arguments) :external-format :utf-8))))
+                    (setf config (pop arguments)
+                          policy (parse-policy (uiop:read-file-string config :external-format :utf-8))))
                    ((and options-p (string= argument "--global"))
                     (unless (and arguments (plusp (length (first arguments))))
                       (error "Missing global name"))
                     (push (pop arguments) globals))
-                   ((and options-p (member argument '("--dialect" "--profile" "--encoding") :test #'string=))
+                   ((and options-p (member argument '("--dialect" "--profile" "--encoding" "--format" "--output" "--junit") :test #'string=))
                     (unless arguments (error "Missing argument for ~A" argument))
                     (let ((value (pop arguments)))
                       (cond ((string= argument "--dialect") (setf dialect value))
                             ((string= argument "--profile") (setf profile value))
+                            ((string= argument "--format") (setf format value))
+                            ((string= argument "--output")
+                             (when output (error "Duplicate --output"))
+                             (setf output value))
+                            ((string= argument "--junit")
+                             (when junit (error "Duplicate --junit"))
+                             (setf junit value))
                             (t (setf encoding (intern (string-upcase value) "KEYWORD"))))))
                    ((and options-p (plusp (length argument)) (char= (char argument 0) #\-))
                     (error "Unknown option: ~A" argument))
@@ -42,12 +51,14 @@
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
+        (check-destinations (if config (cons config paths) paths) output junit format)
         (let ((analysis (analyze-files (nreverse paths) :dialect dialect
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
           (apply-policy analysis policy)
-          (write-unix-report analysis)
+          (emit-report analysis profile format output)
+          (when junit (emit-report analysis profile "junit" junit))
           (if (string= profile "correctness")
               (format *error-output* "alv: error: required correctness coverage is not implemented~%")
               (format *error-output* "alv: note: ~A only; full correctness not evaluated~%" profile))

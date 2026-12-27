@@ -83,6 +83,10 @@ Levels are :off, :info, :warning and :error. Explicit command line profile
 and dialect options override policy defaults. Each run selects one profile
 and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit 2.
 
+** Render Unix, JSON, S-expression and JUnit reports
+
+Choose --format unix|json|sexp|junit. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

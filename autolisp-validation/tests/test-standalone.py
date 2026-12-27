@@ -1,4 +1,6 @@
 """Exercise a relocated executable or the launcher in an installed prefix."""
+import json
+import xml.etree.ElementTree as ET
 import os
 from pathlib import Path
 import shutil
@@ -69,6 +71,25 @@ def test_program(source, *, installed=False):
         check(["--config", policy.name, "provider.lsp", "caller.lsp"], 0, "warning: HELPER")
         policy.write_text('#.(error "unsafe")', encoding="utf-8")
         check(["--config", policy.name, "caller.lsp"], 2, "Unsupported data token")
+        (root / "a&b.lsp").write_bytes(b"(car) (car)")
+        report = root / "report.json"
+        xml = root / "report.xml"
+        check([*calls, "--format", "json", "--output", report.name,
+               "--junit", xml.name, "a&b.lsp"], 1)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        assert data["exit"] == 1 and len(data["findings"]) == 2
+        assert data["findings"][0]["byteStart"] == 0
+        assert data["findings"][1]["byteEnd"] == 11
+        assert data["findings"][1]["revision"] == 2
+        suite = ET.parse(xml).getroot()
+        assert suite.get("failures") == "1"
+        assert suite.find(".//failure").text.count("a&b.lsp") == 2
+        check([*calls, "--format", "sexp", "--output", "report.sexp", "a&b.lsp"], 1)
+        assert "ALV-CALL-002" in (root / "report.sexp").read_text()
+        check([*calls, "--output", "a&b.lsp", "a&b.lsp"], 2, "conflict")
+        assert (root / "a&b.lsp").read_bytes() == b"(car) (car)"
+        check([*calls, "--format", "junit", "--output", xml.name, "missing.lsp"], 2)
+        assert ET.parse(xml).getroot().find(".//error") is not None
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")

@@ -53,6 +53,8 @@ Use --config FILE with a UTF-8 policy. For example,
 Levels are :off, :info, :warning and :error. Explicit command line profile
 and dialect options override policy defaults. Each run selects one profile
 and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit 2.
+.PP
+Choose --format unix|json|sexp|junit. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

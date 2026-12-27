@@ -85,7 +85,7 @@
 
 (defun validate-fields (fields allowed)
   (unless (and (listp fields) (evenp (length fields))) (error "Expected key/value pairs"))
-  (loop for (key value) on fields by #'cddr with seen = nil
+  (loop for (key) on fields by #'cddr with seen = nil
         do (unless (and (member key allowed) (not (member key seen)))
              (error "Unknown or duplicate policy key ~A" key))
            (push key seen)))
@@ -116,6 +116,9 @@
     policy))
 
 (defun apply-policy (analysis policy)
+  (setf (analysis-disabled analysis)
+        (loop for (id . fields) in (getf policy :rules)
+              when (eq (getf fields :level) :off) collect id))
   (setf (analysis-diagnostics analysis)
         (loop for finding in (analysis-diagnostics analysis)
               for entry = (assoc (finding-id finding) (getf policy :rules) :test #'equal)
