@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.229 / alfe 2.6.229 /
-read-autolisp 2.6.229). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.230 / alfe 2.6.230 /
+read-autolisp 2.6.230). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1730,6 +1730,12 @@ the notes of the versions of visual styles, multileaders and their styles, which
 LibreDWG writes empty texts, and the version of the ACIS text. A table still comes into a DWG file without its cells, and BricsCAD
 then shows nothing of a drawing saved as 2007 or older: save such a drawing as DXF. The same goes for drawings of other programs
 with rarer objects, which AutoCAD may still refuse as DWG once clautolisp has saved them.
+
+*2.6.230*: *Tables and fields in DWG files.* A table now comes into a DWG file with its place, cells, texts, merged cells, blocks,
+colours, lines and styles, in all the formats from 2000 to 2018; until now it had none of them, and BricsCAD showed nothing at all
+of a drawing with a table saved as 2007 or older. A drawing with a field, which AutoCAD refused as a DWG file, opens too. In DXF
+files older than 2010 a table no longer loses whether its title is suppressed. Reading a table from a DWG file still gives one
+without rows: use DXF to bring a table into clautolisp.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

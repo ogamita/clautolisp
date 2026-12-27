@@ -24,9 +24,10 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
         drawing))))
 
 ;;; LibreDWG 0.15 takes a section plane of a DXF file without its name and its settings and puts its back points over its
-;;; line, and has no writer of its settings: AutoCAD would get something else. They stay out, which is said.
+;;; line, and has no writer of its settings: AutoCAD would get something else. They stay out, which is said. The content of a
+;;; table, which it does not read either, is in the table already, and AutoCAD makes such an object again when it saves.
 
-(defparameter *types-without-dwg* '("SECTIONOBJECT" "SECTION_MANAGER" "SECTION_SETTINGS")
+(defparameter *types-without-dwg* '("SECTIONOBJECT" "SECTION_MANAGER" "SECTION_SETTINGS" "TABLECONTENT" "TABLEGEOMETRY")
   "The types that LibreDWG does not bring from a DXF file to a DWG file.")
 
 (defun %say-what-is-lost (drawing)

@@ -316,6 +316,37 @@ if [ -f "$lr/src/bits.c" ]; then
     echo "warning: bit_write_T16 of LibreDWG has changed: does AutoCAD open a DWG of the format 2004 still?" >&2
 fi
 
+# The cells of tables in the formats up to 2007 (AutoCAD 2022, 2026-12-27):
+# - the first handle of a text cell is that of its field, and LibreDWG keeps it
+#   where the text style of the cell comes afterwards: it gets a place of its
+#   own, the handle of the value, that such a cell does not use;
+# - a cell with a field has no text of its own before 2007;
+# - in the format 2007 the text is in the value only, as in the DXF file, and
+#   LibreDWG reads and writes one string more, so that each text goes to
+#   another cell;
+# - a cell with a block says whether it has attributes (kept in the flags of
+#   the value, that nothing else uses), and then how many, which LibreDWG
+#   leaves out, and only then whether it has a look of its own, as a text cell;
+# - whether the header is suppressed is there only when the table says so, as
+#   everything else that it says for all the cells;
+# - no handle comes with the background colour of the data cells: LibreDWG read
+#   there the first text style.
+if [ -f "$lr/src/dwg2.spec" ] && ! grep -q 'cell,value.data_handle, 5, 344' "$lr/src/dwg2.spec"; then
+  sed -e 's/SUB_FIELD_HANDLE0 (cell,text_style, 3, 344);/SUB_FIELD_HANDLE0 (cell,value.data_handle, 5, 344);/' \
+      -e 's/^\( *\)SUB_FIELD_T (cell,text_value, (dat->version < R_2007 ? 1 : 0));$/\1PRE (R_2007a) { if (!FIELD_VALUE (cell.value.data_handle) || !FIELD_VALUE (cell.value.data_handle)->absolute_ref) { SUB_FIELD_T (cell,text_value, 1); } }/' \
+      -e '/SUB_FIELD_BD (cell,block_scale, 144);/{' -e 'n' -e 's/(cell,additional_data_flag, 0)/(cell,value.flags, 0)/' -e '}' \
+      -e 's/if (FIELD_VALUE (cell\.additional_data_flag))$/if (FIELD_VALUE (cell.value.flags))/' \
+      -e 's/REPEAT2 (cell\.num_attr_defs, cell\.attr_defs, Dwg_TABLE_AttrDef)/SUB_FIELD_BS (cell,num_attr_defs, 179); &/' \
+      -e 's/(cell\.attr_defs\[rcount2\],index, 179)/(cell.attr_defs[rcount2],index, 0)/' \
+      -e 's/if (FIELD_VALUE (cell\.additional_data_flag) == 1)$/if (FIELD_VALUE (cell.type) == 2) { SUB_FIELD_B (cell,additional_data_flag, 0); } &/' \
+      -e 's/^\( *\)FIELD_B (header_suppressed, 281); .*$/\1if (table_flag \& 0x0002) FIELD_B (header_suppressed, 281);/' \
+      -e '/^ *FIELD_HANDLE (title_row_style_override, ANYCODE, 7);$/d' \
+      "$lr/src/dwg2.spec" > "$lr/src/dwg2.spec.tmp.$$" \
+    && mv "$lr/src/dwg2.spec.tmp.$$" "$lr/src/dwg2.spec"
+  [ "$(grep -c 'cell,value\.data_handle, 5, 344\|cell\.value\.data_handle)->absolute_ref\|cell,value\.flags, 0\|cell\.value\.flags))\|cell,num_attr_defs, 179\|rcount2\],index, 0)\|type) == 2) { SUB_FIELD_B (cell,additional\|0x0002) FIELD_B (header_suppressed' "$lr/src/dwg2.spec")" = 8 ] && ! grep -q '(title_row_style_override' "$lr/src/dwg2.spec" ||
+    echo "warning: the cells of tables in LibreDWG have changed: are they right up to the format 2007 still?" >&2
+fi
+
 # The value handed to cmake. On MSYS2/MinGW pass the BASENAME, not the absolute
 # POSIX path: MSYS2 converts a path-shaped argument to Windows form
 # (/mingw64/bin/gcc -> C:/msys64/mingw64/bin/gcc) at the process boundary, and
