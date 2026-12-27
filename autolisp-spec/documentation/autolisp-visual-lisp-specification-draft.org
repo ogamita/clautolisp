@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.97
+#+VERSION: 0.14.98
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -129147,8 +129147,14 @@ dimension
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+Implemented, headless. Bare DIMINSPECT opens the Inspection dialog in the
+products; clautolisp has no dialog, so it runs the -DIMINSPECT command-line
+sequence (see that entry), as VPORTS / QSELECT / REINIT do for their dialog
+spellings.
+
+Support tier: implemented (headless, via -DIMINSPECT).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-CC40F9D5-D70D-41D0-8AEC-3775045A502E.htm
@@ -149366,8 +149372,14 @@ plot
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+Implemented, headless. Bare PLOT opens the Plot dialog in the products;
+clautolisp has no dialog, so it runs the -PLOT command-line sequence (which
+writes the layout or model to a PDF file; see that entry), as VPORTS / QSELECT /
+REINIT do for their dialog spellings.
+
+Support tier: implemented (headless, via -PLOT).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-3F5861A1-9A63-42A6-8F12-3395771BAA6D.htm
@@ -161957,8 +161969,14 @@ table
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+Implemented, headless. Bare TABLE opens the Insert Table dialog in the products;
+clautolisp has no dialog, so it runs the -TABLE command-line sequence (which
+builds the ACAD_TABLE entity; see that entry), as VPORTS / QSELECT / REINIT do
+for their dialog spellings.
+
+Support tier: implemented (headless, via -TABLE).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-367470A6-6E6E-4181-9E53-9B0EC88F50DC.htm

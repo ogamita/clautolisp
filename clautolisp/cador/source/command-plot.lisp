@@ -454,3 +454,6 @@ the box that is plotted, or NIL for a layout, its width and its height."
                    (yes-or-no nil)))))))
 
 (define-cador-command "-PLOT" '%cmd-plot)
+;; Bare PLOT opens the Plot dialog in the products; clautolisp is headless, so it
+;; runs the -PLOT command-line sequence (which writes a PDF), as VPORTS / QSELECT do.
+(define-cador-command "PLOT" '%cmd-plot)

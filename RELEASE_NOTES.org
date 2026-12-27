@@ -1777,6 +1777,14 @@ QSELECT Command Entry.
 =Name= property (DXF group 2) selects an INSERT by its block name, e.g.
 =QSELECT INSERT Name DESK=. See the spec QSELECT Command Entry.
 
+*2.7.15*: *The dialog commands TABLE, DIMINSPECT and PLOT run headless.* Each
+opens a dialog in the products; clautolisp has none, so the bare name now runs
+the command-line sequence of its =-= form -- =TABLE= builds the ACAD_TABLE entity
+(as =-TABLE=), =DIMINSPECT= adds inspection data (as =-DIMINSPECT=), and =PLOT=
+writes the layout or model to a PDF (as =-PLOT=) -- the same headless
+dialog-to-command-line convention as VPORTS / QSELECT / REINIT. See the spec
+TABLE, DIMINSPECT and PLOT Command Entries.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

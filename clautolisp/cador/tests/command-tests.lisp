@@ -963,3 +963,14 @@ aliases are ALIASES."
                (clautolisp.cador::cador-model-viewports dash)))
     (is (eq (gethash "VPORTS" clautolisp.cador::*cador-commands*)
             (gethash "-VPORTS" clautolisp.cador::*cador-commands*)))))
+
+(test bare-dialog-commands-alias-their-command-line-forms
+  ;; The GUI dialog commands TABLE / DIMINSPECT / PLOT resolve, headless, to the
+  ;; same handler as their -command-line forms, as VPORTS / QSELECT / REINIT do
+  ;; (deferred-cadgui-* phase-3 reconciliation, 2.7.15).
+  (is (eq (gethash "TABLE" clautolisp.cador::*cador-commands*)
+          (gethash "-TABLE" clautolisp.cador::*cador-commands*)))
+  (is (eq (gethash "DIMINSPECT" clautolisp.cador::*cador-commands*)
+          (gethash "-DIMINSPECT" clautolisp.cador::*cador-commands*)))
+  (is (eq (gethash "PLOT" clautolisp.cador::*cador-commands*)
+          (gethash "-PLOT" clautolisp.cador::*cador-commands*))))

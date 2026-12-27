@@ -327,6 +327,39 @@ R2018 write) keep their own deferred-tail issues. The remaining breadth issues
 to pass over the same way are circle-tangent-curved (the Apollonius solver) and
 the heavy tails of app-shell-palettes and layouts-plotting.
 
+** Phase-3 deferred-tail gap sweep (clautolisp 2.7.13 .. , 2026-12-27)
+
+A systematic feature-verification of every phase-3 deferred-tail issue against the
+MERGED tree (not the epic-era "DONE (2.5.x)" notes, and by feature, not by epic
+function name -- the merge re-implemented most of this under master's own names).
+Findings:
+
+- Already present in master's own shape (NO work needed): the Add / Remove / Undo
+  / typed-Previous selection sub-modes (+cadgui-select-body+, cadgui actions.lisp);
+  grip-based selection (cadgui multidoc/protocol + cador CLAL-GRIPEDIT); the DIM*
+  mutation family DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK / DIMJOGLINE / QDIM /
+  DIM; floating viewports MVIEW / MSPACE / PSPACE / VPLAYER; the ACAD_TABLE entity
+  + -TABLE command + entmake; FIELD evaluation (fields.lisp + UPDATEFIELD); the
+  LAYOUT model; RENAME; LAYER LWeight / Plot / stAte + full layer-states;
+  MENULOAD / CUILOAD; the -PLOT -> PDF writer; the -DIMINSPECT command-line form.
+
+- Genuinely absent and IMPLEMENTED this pass (headless, the one-line GUI-command
+  aliases following the VPORTS / QSELECT / REINIT dialog-to-command-line
+  convention): bare TABLE -> -TABLE, bare DIMINSPECT -> -DIMINSPECT, bare PLOT ->
+  -PLOT (clautolisp 2.7.15); and QSELECT (2.7.13 / 2.7.14), REINIT + no-dash
+  VPORTS (2.7.12). CIRCLE Ttt (next; see below).
+
+- Genuinely absent and DEFERRED (not headless-bounded or genuinely hard, kept in
+  their own issues): CIRCLE Ttt with curved objects + ellipse tangents (the
+  Apollonius / numerical-ellipse geometry, [[deferred-cadgui-circle-tangent-curved]]
+  -- note the whole command-tangent.lisp was never ported; master has only Ttr via
+  %nearest-touch); parametric constraints entirely (greenfield solver,
+  [[deferred-cadgui-parametric-constraints]]); the palette framework (GUI;
+  PROPERTIES / TOOLPALETTES are recognised no-ops); the plot dialogs with no
+  command-line analog (PAGESETUP / PUBLISH / PREVIEW / PLOTTERMANAGER); bare FIELD
+  (field evaluation already present; the interactive command is low value);
+  EXPORTPDF (next -- a thin wrapper over the -PLOT PDF path).
+
 * Dependencies / sequencing
 
 After [[cadgui-2-qt6-gui-host]] (the canvas + input + regen) and on

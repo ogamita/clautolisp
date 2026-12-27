@@ -318,3 +318,6 @@ the rate; or Remove and the dimensions."
 
 (define-cador-command "DIMJOGLINE" '%cmd-dimjogline)
 (define-cador-command "-DIMINSPECT" '%cmd-diminspect)
+;; Bare DIMINSPECT opens the Inspection dialog in the products; clautolisp is
+;; headless, so it runs the -DIMINSPECT command-line sequence, as VPORTS / QSELECT do.
+(define-cador-command "DIMINSPECT" '%cmd-diminspect)

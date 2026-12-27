@@ -119,3 +119,6 @@ or two corners. What it is told is kept for the next table."
   tokens)
 
 (define-cador-command "-TABLE" '%cmd-table)
+;; Bare TABLE opens the Insert Table dialog in the products; clautolisp is
+;; headless, so it runs the -TABLE command-line sequence, as VPORTS / QSELECT do.
+(define-cador-command "TABLE" '%cmd-table)
