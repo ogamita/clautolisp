@@ -436,6 +436,126 @@ triples remain unchanged. Next: review implementation extensions and
 remaining vendor-specific function entries, then reconcile per-variable
 and per-command contracts. Command transition automatons remain unverified.
 
+* Semantic review pass 4 (registry revision 0.10)
+
+This pass focuses on dialect extensions, on the same immutable AutoLISP
+Spec snapshot. 283 additional function-entry decisions and 60 new
+atomic rules bring the register to 535 candidates and 1,605 POS/NEG/
+UNKNOWN scenarios. The new decisions cover all 43 clautolisp-specific
+function entries of chapter 16, all 16 packaging/namespace entries of
+chapter 22, all 63 Express Tools entries of chapter 23, and 161 of the
+534 BricsCAD extension entries of chapter 24. A reviewed entry with an
+incomplete contract is explicitly unresolved, not certified. The
+remaining 373 individual BricsCAD extension entries are pending; the
+full structural inventory already includes them.
+
+| Semantic disposition | Sections |
+|----------------------+----------|
+| Candidate | 204 |
+| Mapped | 474 |
+| Unresolved | 23 |
+| Pending | 4026 |
+| Total | 4727 |
+
+** Important findings
+
+- VLISP-COMPILE BricsCAD V26 accepts but ignores the AutoCAD mode
+  argument; product artefact compatibility remains a separate rule.
+  Blackboards exclude function objects, VLX error transfer has a
+  context restriction, and separate namespace predicates do not
+  encompass document-namespace loading.
+- Persistent configuration operations must distinguish deleting a key
+  from deleting a value. Express Tools file operations have
+  target-specific sentinel, wildcard, replacement and file creation
+  semantics. ACET-INI-GET ignores supplied default when file absent
+  on measured BricsCAD V26 macOS; ACET-INI-SET omission can delete
+  existing data, rather than update or create a missing file.
+- ACET-ANGLE-EQUAL measured error on BricsCAD V26 macOS, viewport
+  conversion measured NIL, overlapping substring counts differ between
+  AutoCAD and BricsCAD. Treat these as qualified observations, not
+  evidence about all platforms and versions.
+- VLE-MEMBER, VLE-TBLSEARCH and VLE-DICTSEARCH return predicates
+  instead of the original suffix/alist. VLE-EXTENSIONS-ACTIVE is a
+  variable, despite appearing in a function catalogue. VLE list
+  operations may pad with NIL, retain split delimiter, or leave
+  absent keys unchanged; VLE-STRING-SPLIT uses delimiter characters.
+- VLE-ENTGET distinguishes effective defaults from explicit DXF
+  group presence; VLE-ENTMOD may succeed when no change occurred.
+  ISPROPERTYVALID returns a qualified property name in repeated
+  BricsCAD V25/V27 probes, not literal T.
+- Native VL-LAYERSTATES-SAVE rejects an occupied name on measured
+  BricsCAD V26 macOS; VL-LAYERSTATES-RESTORE uses explicit restore
+  mask, not the saved mask, by default all. A successful scale
+  removal sentinel need not establish change.
+- ACET-SS-NEW with NIL selects the whole drawing in the measured
+  configuration; ACET-EXPLODE may give a truthy empty selection set;
+  ACET-TABLE-PURGE may return T without removal; ACET-GENERAL-PROPS-
+  SET-PAIRS may return changed data without changing the entity.
+  ACET-FILE-BACKUP may create a file despite NIL return. These checks
+  require the actual effect obligation, not simply API invocation.
+- CLAL BOM sniffer does not validate entire source encoding; MockHost
+  command log proves token delivery, not drawing mutation; absent
+  option translation does not prove absence of command option.
+  Debug hooks may no-op outside a debug session; optimization can
+  eliminate required instrumentation; encoding lint T is completion
+  not a clean diagnostic report. Clipboard read is data until proven
+  executable sink and may prefer external clipboard over local copy.
+  Pending exit status does not terminate execution.
+
+** Binary stream contracts and generated test data
+
+The 40 numeric VLE READ/WRITE entries establish signed/unsigned
+8/16/32/64-bit and IEEE binary32/binary64 fields, little/big endian.
+The two string I/O entries have distinct fixed-length and NUL-terminated
+framing contracts. The cited round-trip/EOF measurements are BricsCAD
+V27.1.07 Windows, 2026-12-10; declarations and exact host integer
+representation must be checked before applying a test. No vendor
+execution is implied.
+
+Nine atomic rule IDs IO-032..040 describe independent failure causes:
+field wrap, byte order, signedness, numeric EOF, string EOF, oversized
+string count, framing, binary32 precision, embedded-NUL truncation.
+The generator creates an additional 84 draft test triples in
+[[file:../tests/spec-binary-cases-0.14.87.tsv][binary cases]], with source
+section SHA-256, width, endianness and representation. Counts:
+
+| Rule | Draft triples |
+|------+---------------|
+| IO-032 integer range | 14 |
+| IO-033 endian mismatch | 32 |
+| IO-034 signedness | 16 |
+| IO-035 numeric EOF | 20 |
+| IO-039 binary32 precision | 2 |
+
+No endian case for 8-bit fields (one byte), and no signed 64-bit
+overflow literal is constructed for a 64-bit Lisp. The unsigned
+negative case uses -1, representable as exact signed integer. High-bit
+read scenarios require verified host representability; never infer
+unsigned 64-bit arithmetic support from field size alone.
+Signedness cases are reads with high bit set; write range wrapping is
+separate. Positive/negative outcomes apply to the stated rule only,
+not to the entire program. Unknown schema, width, exact target value
+or stream state does not establish a confirmed finding.
+
+=make spec-review= and =make check-spec-review= now include
+=SPEC_BINARY_CASES= alongside =SPEC_SYSVAR_CASES=. The generator requires
+the exact source description to corroborate field width, type,
+endianness, wrap and EOF clauses, and fails closed on changed evidence.
+The 605 sysvar draft triples are unchanged. Registry, deterministic
+documentation and review ledger checks pass (17 unit tests).
+
+** Remaining dialect review
+
+The 373 pending BricsCAD entries include many secondary VLE, ACET,
+DOS, geometric, list and other extensions. Do not equate catalogue
+presence, generated triage or a vendor-defined return field with a
+verified contract. Further review must examine these entries and
+target/platform/edition availability, including chapters 25–27
+environment profiles and delivery, before claiming exhaustive
+dialect coverage. The 17 newly unresolved entries in Express Tools
+retain explicit return/protocol evidence gaps. No vendor runtime or
+ALV analyzer was executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

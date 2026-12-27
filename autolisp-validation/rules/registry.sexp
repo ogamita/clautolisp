@@ -1,5 +1,5 @@
 ;; ALV registry root; data only. Rule volumes and profiles are canonical.
-(:alv-registry :schema 1 :revision "0.9"
+(:alv-registry :schema 1 :revision "0.10"
  :default-profiles ("correctness")
  :command-alternatives "command-alternatives.sexp"
  :volumes ("language.sexp" "cad.sexp" "project.sexp")
@@ -109,4 +109,19 @@
   (:generic "ALV-OBJ-004" :specific ("ALV-DIA-150") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
   (:generic "ALV-OBJ-009" :specific ("ALV-OBJ-016") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
   (:generic "ALV-OBJ-001" :specific ("ALV-OBJ-017") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-DIA-003" :specific ("ALV-DIA-153" "ALV-DIA-154" "ALV-DIA-155" "ALV-DIA-156") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-CALL-003" :specific ("ALV-TYPE-142") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-113" :specific ("ALV-TYPE-141") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-RES-109" :specific ("ALV-CAD-152" "ALV-CAD-153") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-CAD-126" :specific ("ALV-CAD-154") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-103" :specific ("ALV-TYPE-140") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-CMD-007" :specific ("ALV-CAD-162") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-FLOW-006" :specific ("ALV-CAD-160") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-101" :specific ("ALV-IO-032") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-103" :specific ("ALV-IO-039") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-002" :specific ("ALV-IO-035") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-001" :specific ("ALV-IO-037") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-IO-016" :specific ("ALV-IO-038") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-113" :specific ("ALV-IO-041") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-FLOW-004" :specific ("ALV-CAD-166") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
  ))

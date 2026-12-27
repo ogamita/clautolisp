@@ -2301,4 +2301,95 @@
     (:id "ALV-TYPE-139-NEG" :kind :negative :status :scenario :fixture "(nth 0 '(a)) or (nth 0 '(1 . 2)) under measured contract; no NIL-list finding" :expect :no-finding)
     (:id "ALV-TYPE-139-UNKNOWN" :kind :unknown :status :scenario :fixture "(nth 0 xs) where list shape and NIL possibility are unresolved" :expect :inconclusive)
    ))
+  (:id "ALV-TYPE-140" :revision 1 :category :type :volume :language
+   :title "32-bit compatibility conversion wraps out-of-range value despite exactness obligation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "32-bit compatibility conversion wraps out-of-range value despite exactness obligation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-INT64TO32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-ATOI32")
+   :tests (
+    (:id "ALV-TYPE-140-POS" :kind :positive :status :scenario :fixture "BricsCAD x64 (vle-atoi32 \"2684354560\") gives -1610612736; contract preserves nonnegative quantity" :expect :finding)
+    (:id "ALV-TYPE-140-NEG" :kind :negative :status :scenario :fixture "Validate signed 32-bit bounds or preserve wide integer using verified target path" :expect :no-finding)
+    (:id "ALV-TYPE-140-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-141" :revision 1 :category :type :volume :language
+   :title "Optimized VLE predicate consumed as original search result"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Optimized VLE predicate consumed as original search result" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-MEMBER" "AutoLISP Spec 0.14.87 / Function Entry: VLE-TBLSEARCH" "AutoLISP Spec 0.14.87 / Function Entry: VLE-DICTSEARCH")
+   :tests (
+    (:id "ALV-TYPE-141-POS" :kind :positive :status :scenario :fixture "Measured VLE-DICTSEARCH returns T for present key; (cdr (assoc 1 (vle-dictsearch d k))) expects alist" :expect :finding)
+    (:id "ALV-TYPE-141-NEG" :kind :negative :status :scenario :fixture "Use DICTSEARCH for record, MEMBER for suffix, or use VLE only as predicate" :expect :no-finding)
+    (:id "ALV-TYPE-141-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-142" :revision 1 :category :type :volume :language
+   :title "VLE capability variable invoked as function"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :bindings :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "VLE capability variable invoked as function" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-EXTENSIONS-ACTIVE")
+   :tests (
+    (:id "ALV-TYPE-142-POS" :kind :positive :status :scenario :fixture "BricsCAD V25/V27 (vle-extensions-active) signals error" :expect :finding)
+    (:id "ALV-TYPE-142-NEG" :kind :negative :status :scenario :fixture "Read vle-extensions-active as variable in a verified dialect" :expect :no-finding)
+    (:id "ALV-TYPE-142-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-143" :revision 1 :category :type :volume :language
+   :title "Out-of-range list update pads with NIL despite required list shape"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Out-of-range list update pads with NIL despite required list shape" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-PUT-NTH" "AutoLISP Spec 0.14.87 / Function Entry: ACET-LIST-INSERT-NTH")
+   :tests (
+    (:id "ALV-TYPE-143-POS" :kind :positive :status :scenario :fixture "Contract no NIL fillers; (vle-put-nth '(a) 3 'b) pads before B" :expect :finding)
+    (:id "ALV-TYPE-143-NEG" :kind :negative :status :scenario :fixture "Validate index within intended length or explicitly allow padding" :expect :no-finding)
+    (:id "ALV-TYPE-143-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-144" :revision 1 :category :type :volume :language
+   :title "Functional VLE edit assumed to guarantee requested change despite absent key or index"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Functional VLE edit assumed to guarantee requested change despite absent key or index" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-PUT-NTH" "AutoLISP Spec 0.14.87 / Function Entry: VLE-REMOVE-NTH" "AutoLISP Spec 0.14.87 / Function Entry: VLE-SET-CDRASSOC" "AutoLISP Spec 0.14.87 / Function Entry: VLE-SET-CASSOC")
+   :tests (
+    (:id "ALV-TYPE-144-POS" :kind :positive :status :scenario :fixture "Known absent key; VLE-SET-CDRASSOC result treated as proof key was created" :expect :finding)
+    (:id "ALV-TYPE-144-NEG" :kind :negative :status :scenario :fixture "Validate key/index and insert explicitly if absent; unchanged result permitted only by contract" :expect :no-finding)
+    (:id "ALV-TYPE-144-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-145" :revision 1 :category :type :volume :language
+   :title "Split list delimiter incorrectly assumed removed"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Split list delimiter incorrectly assumed removed" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-LIST-SPLIT")
+   :tests (
+    (:id "ALV-TYPE-145-POS" :kind :positive :status :scenario :fixture "List splitting contract excludes separator; (vle-list-split '(a sep b) 'sep) right list starts with SEP" :expect :finding)
+    (:id "ALV-TYPE-145-NEG" :kind :negative :status :scenario :fixture "Remove leading delimiter after verifying found; preserve missing-item behavior" :expect :no-finding)
+    (:id "ALV-TYPE-145-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-146" :revision 1 :category :type :volume :language
+   :title "Delimiter character set mistaken for multi-character separator"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Delimiter character set mistaken for multi-character separator" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-STRING-SPLIT")
+   :tests (
+    (:id "ALV-TYPE-146-POS" :kind :positive :status :scenario :fixture "Contract split only literal \"::\"; (vle-string-split \"::\" \"a:b::c\") splits on individual colon" :expect :finding)
+    (:id "ALV-TYPE-146-NEG" :kind :negative :status :scenario :fixture "Use verified substring splitter or explicitly intend character set" :expect :no-finding)
+    (:id "ALV-TYPE-146-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
 ))

@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.9. The registry and documentation tooling exist; the ALV
+Revision 0.10. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.9).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.10).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -178,3 +178,10 @@ Revision 0.9 extends the semantic decision register to 418 rows and the
 rule registry to 475 candidates. Distinct host-state, selection geometry,
 object property, DCL lifecycle and reactor lifetime predicates are linked
 to source-entry digests; same-cause ownership continues to apply.
+
+Revision 0.10 adds dialect-extension predicates and a generated draft
+binary-field scenario inventory (84 triples) alongside the 605 sysvar
+triples. Width, signedness, byte order and precision are facts from the
+verified operator and external schema, not unconstrained configuration
+knobs. Cases include exact source digests and explicit unknown evidence.
+The 701 decisions and 535 rules do not certify every extension.

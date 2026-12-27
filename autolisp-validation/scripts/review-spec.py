@@ -252,6 +252,77 @@ def render_ledger(records):
     return "\n".join(rows) + "\n"
 
 
+BINARY_OPERATOR = re.compile(r"Function Entry: (VLE-(READ|WRITE)-(U?INT(8|16|32|64)|FLOAT|DOUBLE)(-BE)?)$")
+
+
+def binary_cases(records, text):
+    """Draft per-operator field-contract cases, never run vendor code.
+
+    Only generate cases when the exact source description corroborates width,
+    endianness and representation; keep 64-bit representability explicit.
+    """
+    lines = text.splitlines(keepends=True)
+    for i, record in enumerate(records):
+        m = BINARY_OPERATOR.fullmatch(record["heading"])
+        if not m:
+            continue
+        name, op, kind, width, be = m.groups()
+        bits = int(width or (32 if kind == "FLOAT" else 64))
+        endian = "big" if be else "little"
+        signed = "unsigned" if kind.startswith("UINT") else "signed"
+        end = records[i+1]["line"]-1 if i+1 < len(records) else len(lines)
+        fields = sections("".join(lines[record["line"]-1:end]))
+        desc = fields.get("Description", "")
+        if f"{bits}-bit" not in desc or f"{endian}-endian" not in desc:
+            raise ValueError("Binary field evidence changed: "+name)
+        if width and not re.search(r"\b" + signed + r" integer\b", desc):
+            raise ValueError("Binary signedness evidence changed: "+name)
+        if not width and "IEEE 754" not in desc:
+            raise ValueError("Binary floating format evidence changed: "+name)
+        if op == "WRITE" and width and "wrapped into it" not in desc:
+            raise ValueError("Binary overflow evidence changed: "+name)
+        if op == "READ" and "NIL at end of file" not in fields.get("Return Values", ""):
+            raise ValueError("Binary EOF evidence changed: "+name)
+
+        def case(rule, pos, neg, unknown):
+            return (name, rule, str(bits), endian, signed if width else "ieee754",
+                    "draft-target-schema-required", pos, neg, unknown, record["sha256"])
+
+        lisp = name.lower()
+        if op == "WRITE" and width and not (bits == 64 and signed == "signed"):
+            # Avoid a signed-64 overflow literal not representable in a
+            # 64-bit Lisp. Negative -1 is representable for unsigned fields.
+            bad = -1 if signed == "unsigned" else 2**(bits-1)
+            good = 0 if signed == "unsigned" else bad-1
+            yield case("IO-032", f"Exact field required; ({lisp} f {bad})",
+                       f"Exact field required; ({lisp} f {good})",
+                       "Field width/signedness or exact target integer not established")
+        if bits > 8:
+            opposite = "little" if be else "big"
+            call = f"({lisp} f" + (" 258)" if op == "WRITE" else ")")
+            yield case("IO-033", f"{op} {bits}-bit {opposite}-endian schema; {call}",
+                       f"{op} {bits}-bit {endian}-endian schema; {call}",
+                       "External schema byte order unknown")
+        if op == "READ" and width:
+            other = "signed" if signed == "unsigned" else "unsigned"
+            yield case("IO-034", f"All-one bytes, {other} schema (and exact representation verified); ({lisp} f)",
+                       f"Same bytes, {signed} schema (and exact representation verified); ({lisp} f)",
+                       "Schema signedness or host representability unknown")
+        if op == "READ":
+            yield case("IO-035", f"Known EOF; (+ 1 ({lisp} f))",
+                       f"(setq v ({lisp} f)) (if (numberp v) (+ 1 v))",
+                       "Stream state or EOF feasibility unknown")
+        if op == "WRITE" and kind == "FLOAT":
+            yield case("IO-039", f"Exact round trip required; ({lisp} f 16777217)",
+                       f"Exact round trip required; ({lisp} f 16777216)",
+                       "Precision obligation or reaching value unknown")
+
+
+def render_binary_cases(records, text):
+    header = "operator\trule-suffix\tbits\tendian\trepresentation\tstatus\tpositive\tnegative\tunknown\tsource-sha256"
+    return "\n".join([header] + ["\t".join(x) for x in binary_cases(records, text)]) + "\n"
+
+
 def summary(records, text, rules):
     by_kind = collections.Counter(r["kind"] for r in records)
     by_disposition = collections.Counter(r["disposition"] for r in records)
@@ -269,6 +340,8 @@ def summary(records, text, rules):
         "entries_mentioning_autocad": sum(r["autocad_mention"] for r in core),
         "entries_mentioning_bricscad": sum(r["bricscad_mention"] for r in core),
         "explicit_rule_links": len({i for r in records for i in r["specific"]}),
+        "draft_binary_scenarios_by_rule": dict(sorted(collections.Counter(
+            case[1] for case in binary_cases(records, text)).items())),
         "draft_sysvar_scenarios_by_rule": dict(sorted(collections.Counter(
             case[1] for case in sysvar_cases(records, text)).items())),
     }
@@ -281,6 +354,7 @@ def main():
     parser.add_argument("--decisions", type=Path)
     parser.add_argument("--ledger", type=Path)
     parser.add_argument("--sysvar-cases", type=Path)
+    parser.add_argument("--binary-cases", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     text = args.spec.read_text(encoding="utf-8")
@@ -303,6 +377,14 @@ def main():
                 return 1
         else:
             args.sysvar_cases.write_bytes(rendered)
+    if args.binary_cases:
+        rendered = render_binary_cases(records, text).encode("utf-8")
+        if args.check:
+            if args.binary_cases.read_bytes() != rendered:
+                print("Spec binary scenarios stale", file=sys.stderr)
+                return 1
+        else:
+            args.binary_cases.write_bytes(rendered)
     print(json.dumps(summary(records, text, rules), indent=2))
     return 0
 

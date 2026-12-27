@@ -13,8 +13,9 @@ spec-review-summary:
 SPEC ?= ../autolisp-spec/documentation/autolisp-visual-lisp-specification-draft.org
 SPEC_LEDGER ?= documentation/alv-spec-review-0.14.87.tsv
 SPEC_SYSVAR_CASES ?= tests/spec-sysvar-cases-0.14.87.tsv
+SPEC_BINARY_CASES ?= tests/spec-binary-cases-0.14.87.tsv
 .PHONY: spec-review check-spec-review
 spec-review:
-	$(PYTHON) scripts/review-spec.py "$(SPEC)" --ledger "$(SPEC_LEDGER)" --sysvar-cases "$(SPEC_SYSVAR_CASES)"
+	$(PYTHON) scripts/review-spec.py "$(SPEC)" --ledger "$(SPEC_LEDGER)" --sysvar-cases "$(SPEC_SYSVAR_CASES)" --binary-cases "$(SPEC_BINARY_CASES)"
 check-spec-review:
-	$(PYTHON) scripts/review-spec.py "$(SPEC)" --ledger "$(SPEC_LEDGER)" --sysvar-cases "$(SPEC_SYSVAR_CASES)" --check
+	$(PYTHON) scripts/review-spec.py "$(SPEC)" --ledger "$(SPEC_LEDGER)" --sysvar-cases "$(SPEC_SYSVAR_CASES)" --binary-cases "$(SPEC_BINARY_CASES)" --check

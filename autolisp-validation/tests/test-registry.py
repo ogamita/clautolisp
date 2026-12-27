@@ -149,6 +149,40 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("ALV-CAD-136", records[-1]["specific"])
         self.assertEqual(list(triage.sysvar_cases(records, source)), [])
 
+    def test_binary_field_cases_are_target_qualified_and_deterministic(self):
+        import csv
+        with (ROOT / "tests" / "spec-binary-cases-0.14.87.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(cases), 84)
+        self.assertEqual(len({(r["operator"], r["rule-suffix"]) for r in cases}), len(cases))
+        self.assertFalse(any(r["bits"] == "8" and r["rule-suffix"] == "IO-033" for r in cases))
+        self.assertFalse(any(r["operator"] in ("VLE-WRITE-INT64", "VLE-WRITE-INT64-BE")
+                             and r["rule-suffix"] == "IO-032" for r in cases))
+        self.assertTrue(all(r["status"] == "draft-target-schema-required" for r in cases))
+        _, rules = doc.load_registry(ROOT / "rules")
+        known = {r["id"]: r for r in rules}
+        for c in cases:
+            self.assertIn("AutoLISP Spec 0.14.87 / Function Entry: "+c["operator"],
+                          known["ALV-"+c["rule-suffix"]]["references"])
+            self.assertEqual(len(c["source-sha256"]), 64)
+
+    def test_binary_field_evidence_change_fails_closed(self):
+        source = ("#+VERSION: test\n* 24 BricsCAD Extensions\n"
+                  "** Function Entry: VLE-WRITE-UINT8\n*** Description\n"
+                  "Writes VALUE as a 8-bit unsigned integer, little-endian; one outside the field is wrapped into it.\n"
+                  "*** Return Values\nVALUE.\n")
+        _, rules = doc.load_registry(ROOT / "rules")
+        records = list(triage.review(source, rules))
+        cases = list(triage.binary_cases(records, source))
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0][1], "IO-032")
+        self.assertIn("f -1", cases[0][6])
+        for bad in (source.replace("unsigned", "signed"),
+                    source.replace("8-bit", "16-bit"),
+                    source.replace("wrapped into it", "rejected")):
+            with self.assertRaises(ValueError):
+                list(triage.binary_cases(list(triage.review(bad, rules)), bad))
+
     def test_cad_contracts_distinguish_independent_causes(self):
         registry, rules = doc.load_registry(ROOT / "rules")
         by_id = {r["id"]: r for r in rules}

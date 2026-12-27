@@ -52,7 +52,7 @@ this initial documentation commit.
 
 * AutoLISP Spec review
 
-Registry revision 0.9 contains 475 candidate rules and 1,425 acceptance
+Registry revision 0.10 contains 535 candidate rules and 1,605 acceptance
 scenarios. =make spec-review= builds the complete section triage ledger and
-605 draft sysvar triples and joins 418 curated semantic decisions; =make check-spec-review= checks for drift.
+605 draft sysvar triples, 84 draft binary field triples and joins 701 semantic decisions; =make check-spec-review= checks for drift.
 See [[file:documentation/alv-spec-review.org][review findings and remaining semantic work]].

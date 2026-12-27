@@ -2913,4 +2913,693 @@
     (:id "ALV-DIA-152-NEG" :kind :negative :status :scenario :fixture "Retain original supplied coordinates or compare returned bounds with verified tolerance" :expect :no-finding)
     (:id "ALV-DIA-152-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
+  (:id "ALV-DIA-153" :revision 1 :category :dia :volume :cad
+   :title "Compilation mode relied upon where ignored"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :project-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Compilation mode relied upon where ignored" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLISP-COMPILE")
+   :tests (
+    (:id "ALV-DIA-153-POS" :kind :positive :status :scenario :fixture "Project requires direct cross-file linking and passes 'lsa to BricsCAD V26 VLISP-COMPILE whose mode is ignored" :expect :finding)
+    (:id "ALV-DIA-153-NEG" :kind :negative :status :scenario :fixture "Use product-specific build contract and verify linkage rather than assume mode semantics" :expect :no-finding)
+    (:id "ALV-DIA-153-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-149" :revision 1 :category :cad :volume :cad
+   :title "Function value stored in blackboard despite excluded type"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :namespace :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Function value stored in blackboard despite excluded type" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-BB-SET")
+   :tests (
+    (:id "ALV-CAD-149-POS" :kind :positive :status :scenario :fixture "Under Autodesk contract (vl-bb-set 'callback (function ...)) stores function value" :expect :finding)
+    (:id "ALV-CAD-149-NEG" :kind :negative :status :scenario :fixture "Store supported data or resolvable symbolic provider name, not function object" :expect :no-finding)
+    (:id "ALV-CAD-149-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-150" :revision 1 :category :cad :volume :cad
+   :title "VLX error transfer invoked outside its error-handler context"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :namespace :callback-graph :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "VLX error transfer invoked outside its error-handler context" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-EXIT-WITH-VALUE" "AutoLISP Spec 0.14.87 / Function Entry: VL-EXIT-WITH-ERROR")
+   :tests (
+    (:id "ALV-CAD-150-POS" :kind :positive :status :scenario :fixture "Verified ordinary VLX function calls VL-EXIT-WITH-VALUE outside *error*" :expect :finding)
+    (:id "ALV-CAD-150-NEG" :kind :negative :status :scenario :fixture "Use normal function return; invoke namespace transfer only in verified VLX error handler" :expect :no-finding)
+    (:id "ALV-CAD-150-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-151" :revision 1 :category :cad :volume :cad
+   :title "Separate-namespace VLX query mistaken for all loaded modules"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :namespace :load-graph :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Separate-namespace VLX query mistaken for all loaded modules" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-VLX-LOADED-P" "AutoLISP Spec 0.14.87 / Function Entry: VL-UNLOAD-VLX")
+   :tests (
+    (:id "ALV-CAD-151-POS" :kind :positive :status :scenario :fixture "Project has document-namespace VLX; VL-VLX-LOADED-P falsely assumed proof of absence then duplicate load" :expect :finding)
+    (:id "ALV-CAD-151-NEG" :kind :negative :status :scenario :fixture "Distinguish separate namespace from document load with verified manifest" :expect :no-finding)
+    (:id "ALV-CAD-151-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-019" :revision 1 :category :io :volume :cad
+   :title "Registry write or deletion uses prohibited hive"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Registry write or deletion uses prohibited hive" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-REGISTRY-DELETE" "AutoLISP Spec 0.14.87 / Function Entry: VL-REGISTRY-WRITE")
+   :tests (
+    (:id "ALV-IO-019-POS" :kind :positive :status :scenario :fixture "Autodesk documented contract; (vl-registry-write \"HKEY_LOCAL_MACHINE\\\\Software\\\\ALV\" \"k\" \"v\")" :expect :finding)
+    (:id "ALV-IO-019-NEG" :kind :negative :status :scenario :fixture "Use allowed user-level key in declared capability boundary" :expect :no-finding)
+    (:id "ALV-IO-019-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-020" :revision 1 :category :io :volume :cad
+   :title "Omitted registry value name deletes entire key despite single-value intent"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Omitted registry value name deletes entire key despite single-value intent" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-REGISTRY-DELETE")
+   :tests (
+    (:id "ALV-IO-020-POS" :kind :positive :status :scenario :fixture "Contract deletes only named value; (vl-registry-delete key) deletes key" :expect :finding)
+    (:id "ALV-IO-020-NEG" :kind :negative :status :scenario :fixture "Supply verified value name" :expect :no-finding)
+    (:id "ALV-IO-020-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-152" :revision 1 :category :cad :volume :cad
+   :title "DBMOD restoration claimed without successful push"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "DBMOD restoration claimed without successful push" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACAD-PUSH-DBMOD" "AutoLISP Spec 0.14.87 / Function Entry: ACAD-POP-DBMOD")
+   :tests (
+    (:id "ALV-CAD-152-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS POP returns T even without push; fresh routine POP relies on restored state" :expect :finding)
+    (:id "ALV-CAD-152-NEG" :kind :negative :status :scenario :fixture "Establish balanced push/pop across exit paths and verify state" :expect :no-finding)
+    (:id "ALV-CAD-152-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-021" :revision 1 :category :io :volume :cad
+   :title "Negative missing-file attribute sentinel treated as truthy success"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Negative missing-file attribute sentinel treated as truthy success" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-FILE-ATTR")
+   :tests (
+    (:id "ALV-IO-021-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS (acet-file-attr missing) returns -1; IF treats it as present" :expect :finding)
+    (:id "ALV-IO-021-NEG" :kind :negative :status :scenario :fixture "Compare documented missing sentinel explicitly or verify existence" :expect :no-finding)
+    (:id "ALV-IO-021-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-022" :revision 1 :category :io :volume :cad
+   :title "Directory-containing ACET file pattern used where separate directory required"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Directory-containing ACET file pattern used where separate directory required" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-FILE-DIR")
+   :tests (
+    (:id "ALV-IO-022-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS (acet-file-dir \"/tmp/*.lsp\" 0) gives NIL" :expect :finding)
+    (:id "ALV-IO-022-NEG" :kind :negative :status :scenario :fixture "Supply basename pattern and directory as third argument; verify attributes" :expect :no-finding)
+    (:id "ALV-IO-022-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-023" :revision 1 :category :io :volume :cad
+   :title "File operation overwrites existing destination despite preservation obligation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "File operation overwrites existing destination despite preservation obligation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-FILE-MOVE" "AutoLISP Spec 0.14.87 / Function Entry: DOS_COPY")
+   :tests (
+    (:id "ALV-IO-023-POS" :kind :positive :status :scenario :fixture "Known existing destination, measured BricsCAD V26 macOS ACET-FILE-MOVE replaces it" :expect :finding)
+    (:id "ALV-IO-023-NEG" :kind :negative :status :scenario :fixture "Check destination absent or use explicitly authorized replacement" :expect :no-finding)
+    (:id "ALV-IO-023-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-024" :revision 1 :category :io :volume :cad
+   :title "Wildcard removal assumed supported where only one file is removed"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Wildcard removal assumed supported where only one file is removed" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-FILE-REMOVE")
+   :tests (
+    (:id "ALV-IO-024-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS ACET-FILE-REMOVE with \"*.tmp\" returns NIL" :expect :finding)
+    (:id "ALV-IO-024-NEG" :kind :negative :status :scenario :fixture "Enumerate verified intended files and handle each removal result" :expect :no-finding)
+    (:id "ALV-IO-024-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-025" :revision 1 :category :io :volume :cad
+   :title "INI default assumed to apply to missing file"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "INI default assumed to apply to missing file" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-INI-GET")
+   :tests (
+    (:id "ALV-IO-025-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS missing file yields NIL despite explicit string default" :expect :finding)
+    (:id "ALV-IO-025-NEG" :kind :negative :status :scenario :fixture "Handle file absence separately from missing key default" :expect :no-finding)
+    (:id "ALV-IO-025-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-026" :revision 1 :category :io :volume :cad
+   :title "Omitted INI value deletes key or section despite update intent"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Omitted INI value deletes key or section despite update intent" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-INI-SET")
+   :tests (
+    (:id "ALV-IO-026-POS" :kind :positive :status :scenario :fixture "Measured ACET-INI-SET with file section key but no value deletes key; contract preserves it" :expect :finding)
+    (:id "ALV-IO-026-NEG" :kind :negative :status :scenario :fixture "Pass valid value for update; explicit deletion only when intended" :expect :no-finding)
+    (:id "ALV-IO-026-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-027" :revision 1 :category :io :volume :cad
+   :title "INI setter assumed to create missing file"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "INI setter assumed to create missing file" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-INI-SET")
+   :tests (
+    (:id "ALV-IO-027-POS" :kind :positive :status :scenario :fixture "Known absent INI file; ACET-INI-SET returns NIL on BricsCAD V26 macOS" :expect :finding)
+    (:id "ALV-IO-027-NEG" :kind :negative :status :scenario :fixture "Create appropriate file first or handle NIL without claiming persistence" :expect :no-finding)
+    (:id "ALV-IO-027-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-154" :revision 1 :category :dia :volume :cad
+   :title "Angle comparison relies on measured defective extension"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Angle comparison relies on measured defective extension" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-ANGLE-EQUAL")
+   :tests (
+    (:id "ALV-DIA-154-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS probe calls ACET-ANGLE-EQUAL and receives error" :expect :finding)
+    (:id "ALV-DIA-154-NEG" :kind :negative :status :scenario :fixture "Use separately verified normalized tolerance test or exclude affected configuration" :expect :no-finding)
+    (:id "ALV-DIA-154-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-155" :revision 1 :category :dia :volume :cad
+   :title "Viewport conversion relies on measured NIL result"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Viewport conversion relies on measured NIL result" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-MS-TO-PS" "AutoLISP Spec 0.14.87 / Function Entry: ACET-PS-TO-MS")
+   :tests (
+    (:id "ALV-DIA-155-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS even with viewport argument returns NIL; code consumes number" :expect :finding)
+    (:id "ALV-DIA-155-NEG" :kind :negative :status :scenario :fixture "Use verified viewport scaling computation and check viewport validity" :expect :no-finding)
+    (:id "ALV-DIA-155-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-156" :revision 1 :category :dia :volume :cad
+   :title "Overlapping substring matches assumed identical across targets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Overlapping substring matches assumed identical across targets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-STR-M-FIND")
+   :tests (
+    (:id "ALV-DIA-156-POS" :kind :positive :status :scenario :fixture "Measured AutoCAD 2022 and BricsCAD V26 macOS search \"ana\" in \"banana\" yields (2) vs (2 4)" :expect :finding)
+    (:id "ALV-DIA-156-NEG" :kind :negative :status :scenario :fixture "Implement verified overlapping/nonoverlapping algorithm according to contract" :expect :no-finding)
+    (:id "ALV-DIA-156-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-GEO-015" :revision 1 :category :geo :volume :cad
+   :title "Shared vector tolerance altered outside sanctioned setter or leaked beyond scope"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Shared vector tolerance altered outside sanctioned setter or leaked beyond scope" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-VECTOR-SETTOLERANCE" "AutoLISP Spec 0.14.87 / Function Entry: VLE_G_VECTOL")
+   :tests (
+    (:id "ALV-GEO-015-POS" :kind :positive :status :scenario :fixture "Routine writes VLE_G_VECTOL directly to alter vector tolerance under documented instruction to use setter" :expect :finding)
+    (:id "ALV-GEO-015-NEG" :kind :negative :status :scenario :fixture "Use VLE-VECTOR-GETTOLERANCE and SETTOLERANCE with required restoration" :expect :no-finding)
+    (:id "ALV-GEO-015-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-153" :revision 1 :category :cad :volume :cad
+   :title "Nested VLE transactions assumed independent"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :lifetimes :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Nested VLE transactions assumed independent" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-START-TRANSACTION" "AutoLISP Spec 0.14.87 / Function Entry: VLE-END-TRANSACTION")
+   :tests (
+    (:id "ALV-CAD-153-POS" :kind :positive :status :scenario :fixture "Outer start, inner start then inner end; outer code assumes transaction still active under single-global-transaction contract" :expect :finding)
+    (:id "ALV-CAD-153-NEG" :kind :negative :status :scenario :fixture "Coordinate ownership and avoid nested independent transaction boundaries" :expect :no-finding)
+    (:id "ALV-CAD-153-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-154" :revision 1 :category :cad :volume :cad
+   :title "Queued expression assumed complete before dependent operation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Queued expression assumed complete before dependent operation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLAX-QUEUEEXPR")
+   :tests (
+    (:id "ALV-CAD-154-POS" :kind :positive :status :scenario :fixture "Known queued creation followed immediately by ENTLAST expecting created entity" :expect :finding)
+    (:id "ALV-CAD-154-NEG" :kind :negative :status :scenario :fixture "Use synchronous API or verified completion continuation" :expect :no-finding)
+    (:id "ALV-CAD-154-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-155" :revision 1 :category :cad :volume :cad
+   :title "Queued command string lacks required terminating input"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-traces :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Queued command string lacks required terminating input" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLAX-QUEUEEXPR")
+   :tests (
+    (:id "ALV-CAD-155-POS" :kind :positive :status :scenario :fixture "Verified noninteractive command string requires trailing space or return but omitted" :expect :finding)
+    (:id "ALV-CAD-155-NEG" :kind :negative :status :scenario :fixture "Supply verified complete queued input including required terminator" :expect :no-finding)
+    (:id "ALV-CAD-155-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DXF-018" :revision 1 :category :dxf :volume :cad
+   :title "VLE default-valued group lookup mistaken for evidence of explicit stored DXF group"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :dxf-schema :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "VLE default-valued group lookup mistaken for evidence of explicit stored DXF group" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-ENTGET" "AutoLISP Spec 0.14.87 / Function Entry: VLE-ENTGET-M")
+   :tests (
+    (:id "ALV-DXF-018-POS" :kind :positive :status :scenario :fixture "Known ByLayer color with no 62 in ENTGET; (vle-entget 62 e) returns 256 and interpreted as physically stored group" :expect :finding)
+    (:id "ALV-DXF-018-NEG" :kind :negative :status :scenario :fixture "Inspect ENTGET association for presence, VLE for effective/default value" :expect :no-finding)
+    (:id "ALV-DXF-018-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DXF-019" :revision 1 :category :dxf :volume :cad
+   :title "Successful VLE modification treated as proof of actual change"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :dxf-schema :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Successful VLE modification treated as proof of actual change" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-ENTMOD" "AutoLISP Spec 0.14.87 / Function Entry: VLE-ENTMOD-M")
+   :tests (
+    (:id "ALV-DXF-019-POS" :kind :positive :status :scenario :fixture "Known original group equal to requested value; VLE-ENTMOD returns T for identical value" :expect :finding)
+    (:id "ALV-DXF-019-NEG" :kind :negative :status :scenario :fixture "Compare before/after when actual change is required" :expect :no-finding)
+    (:id "ALV-DXF-019-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-OBJ-018" :revision 1 :category :obj :volume :cad
+   :title "ISPROPERTYVALID compared to T despite returning property name"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :object-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "ISPROPERTYVALID compared to T despite returning property name" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ISPROPERTYVALID")
+   :tests (
+    (:id "ALV-OBJ-018-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V25/V27 (eq (ispropertyvalid e \"Length\") T) false for valid \"Length~Native\"" :expect :finding)
+    (:id "ALV-OBJ-018-NEG" :kind :negative :status :scenario :fixture "Use non-NIL test and preserve full name when needed" :expect :no-finding)
+    (:id "ALV-OBJ-018-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-156" :revision 1 :category :cad :volume :cad
+   :title "BricsCAD native layer-state save assumed to overwrite existing state"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "BricsCAD native layer-state save assumed to overwrite existing state" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-LAYERSTATES-SAVE")
+   :tests (
+    (:id "ALV-CAD-156-POS" :kind :positive :status :scenario :fixture "Known name already present; VL-LAYERSTATES-SAVE returns NIL on measured V26 macOS" :expect :finding)
+    (:id "ALV-CAD-156-NEG" :kind :negative :status :scenario :fixture "Check existing state and explicit verified replacement procedure" :expect :no-finding)
+    (:id "ALV-CAD-156-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-157" :revision 1 :category :cad :volume :cad
+   :title "Native layer-state restore assumes saved property mask used by default"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Native layer-state restore assumes saved property mask used by default" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-LAYERSTATES-RESTORE")
+   :tests (
+    (:id "ALV-CAD-157-POS" :kind :positive :status :scenario :fixture "Measured V26 macOS restore with omitted mask restores all regardless of saved mask; contract limits properties" :expect :finding)
+    (:id "ALV-CAD-157-NEG" :kind :negative :status :scenario :fixture "Pass explicit mask and account for current-layer restoration" :expect :no-finding)
+    (:id "ALV-CAD-157-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-158" :revision 1 :category :cad :volume :cad
+   :title "Scale removal return treated as proof protected current scale removed"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Scale removal return treated as proof protected current scale removed" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-ANNOTATIVE-REMOVESCALE")
+   :tests (
+    (:id "ALV-CAD-158-POS" :kind :positive :status :scenario :fixture "Measured documented example current 1:1 stays while return T" :expect :finding)
+    (:id "ALV-CAD-158-NEG" :kind :negative :status :scenario :fixture "Verify resulting scale list and current/reference eligibility" :expect :no-finding)
+    (:id "ALV-CAD-158-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-SEL-014" :revision 1 :category :sel :volume :cad
+   :title "NIL ACET-SS-NEW start assumed to select only new entities"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :selection-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "NIL ACET-SS-NEW start assumed to select only new entities" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SS-NEW")
+   :tests (
+    (:id "ALV-SEL-014-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS NIL selects entire drawing including insert attributes; contract limits to new entities" :expect :finding)
+    (:id "ALV-SEL-014-NEG" :kind :negative :status :scenario :fixture "Record verified pre-operation marker or track actual created identities" :expect :no-finding)
+    (:id "ALV-SEL-014-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-SEL-015" :revision 1 :category :sel :volume :cad
+   :title "Truthy empty result of ACET-EXPLODE assumed creation success"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :selection-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Truthy empty result of ACET-EXPLODE assumed creation success" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-EXPLODE")
+   :tests (
+    (:id "ALV-SEL-015-POS" :kind :positive :status :scenario :fixture "Known nonexplodable entity returns empty set on measured BricsCAD V26 macOS, entity unchanged" :expect :finding)
+    (:id "ALV-SEL-015-NEG" :kind :negative :status :scenario :fixture "Verify SSLENGTH positive and expected resulting identity/effect" :expect :no-finding)
+    (:id "ALV-SEL-015-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-159" :revision 1 :category :cad :volume :cad
+   :title "ACET table purge success sentinel mistaken for actual removal"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "ACET table purge success sentinel mistaken for actual removal" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-TABLE-PURGE")
+   :tests (
+    (:id "ALV-CAD-159-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS T even when no entry purged" :expect :finding)
+    (:id "ALV-CAD-159-NEG" :kind :negative :status :scenario :fixture "Verify table record absence and handle protected records" :expect :no-finding)
+    (:id "ALV-CAD-159-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-160" :revision 1 :category :cad :volume :cad
+   :title "ACET property setter result mistaken for in-place entity mutation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "ACET property setter result mistaken for in-place entity mutation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GENERAL-PROPS-SET-PAIRS")
+   :tests (
+    (:id "ALV-CAD-160-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS ENAME case returns updated list but entity unchanged; result discarded" :expect :finding)
+    (:id "ALV-CAD-160-NEG" :kind :negative :status :scenario :fixture "Use verified mutation operation on resulting entity data and check effect" :expect :no-finding)
+    (:id "ALV-CAD-160-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-028" :revision 1 :category :io :volume :cad
+   :title "NIL backup result mistaken for no backup side effect"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "NIL backup result mistaken for no backup side effect" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-FILE-BACKUP")
+   :tests (
+    (:id "ALV-IO-028-POS" :kind :positive :status :scenario :fixture "Measured V26 macOS creates a_bak.txt yet returns NIL; code retries assuming no backup" :expect :finding)
+    (:id "ALV-IO-028-NEG" :kind :negative :status :scenario :fixture "Verify backup path and expected bytes, not Lisp truth of return" :expect :no-finding)
+    (:id "ALV-IO-028-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-029" :revision 1 :category :io :volume :cad
+   :title "Extension parser treats dot in directory as filename extension"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Extension parser treats dot in directory as filename extension" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET::FILETYPE")
+   :tests (
+    (:id "ALV-IO-029-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS (acet::filetype \"/a.b/c\") returns \".b/c\"" :expect :finding)
+    (:id "ALV-IO-029-NEG" :kind :negative :status :scenario :fixture "Extract verified basename before extension or use appropriate path component API" :expect :no-finding)
+    (:id "ALV-IO-029-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-030" :revision 1 :category :io :volume :cad
+   :title "NIL file-to-list result treated as proof file absent"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "NIL file-to-list result treated as proof file absent" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-FILE->LIST")
+   :tests (
+    (:id "ALV-IO-030-POS" :kind :positive :status :scenario :fixture "Documented missing file or empty file both yield NIL" :expect :finding)
+    (:id "ALV-IO-030-NEG" :kind :negative :status :scenario :fixture "Check existence independently and distinguish valid empty input" :expect :no-finding)
+    (:id "ALV-IO-030-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-031" :revision 1 :category :io :volume :cad
+   :title "BOM sniffer assumed to validate full encoding"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "BOM sniffer assumed to validate full encoding" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CLAL-FILE-ENCODING")
+   :tests (
+    (:id "ALV-IO-031-POS" :kind :positive :status :scenario :fixture "Known UTF-8 bytes with no BOM returns \"ANSI\"; code assumes content cannot be UTF-8" :expect :finding)
+    (:id "ALV-IO-031-NEG" :kind :negative :status :scenario :fixture "Distinguish BOM detection from full content validation and declared encoding" :expect :no-finding)
+    (:id "ALV-IO-031-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-161" :revision 1 :category :cad :volume :cad
+   :title "Missing translation mistaken for unsupported command option"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Missing translation mistaken for unsupported command option" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CLAL-OPTION-KEYWORDS" "AutoLISP Spec 0.14.87 / Function Entry: CLAL-OPTION-KEYWORD")
+   :tests (
+    (:id "ALV-CAD-161-POS" :kind :positive :status :scenario :fixture "CLAL-OPTION-KEYWORD returns NIL for untranslated English keyword; code rejects valid international option" :expect :finding)
+    (:id "ALV-CAD-161-NEG" :kind :negative :status :scenario :fixture "Use verified command grammar and international spelling; NIL translation not absence" :expect :no-finding)
+    (:id "ALV-CAD-161-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-162" :revision 1 :category :cad :volume :cad
+   :title "MockHost command log mistaken for evidence drawing was modified"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-traces :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "MockHost command log mistaken for evidence drawing was modified" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CLAL-COMMAND-LOG")
+   :tests (
+    (:id "ALV-CAD-162-POS" :kind :positive :status :scenario :fixture "Default MockHost records LINE token trace but has no command engine; code treats log as modification proof" :expect :finding)
+    (:id "ALV-CAD-162-NEG" :kind :negative :status :scenario :fixture "Use log for token assertions and separate verified drawing-effect evidence" :expect :no-finding)
+    (:id "ALV-CAD-162-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-163" :revision 1 :category :cad :volume :cad
+   :title "Setting pending process status mistaken for terminating execution"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Setting pending process status mistaken for terminating execution" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: AUTOLISP-SET-STATUS" "AutoLISP Spec 0.14.87 / Function Entry: AUTOLISP-STATUS")
+   :tests (
+    (:id "ALV-CAD-163-POS" :kind :positive :status :scenario :fixture "Set status 1 then code assumes no following side effect; status is only pending" :expect :finding)
+    (:id "ALV-CAD-163-NEG" :kind :negative :status :scenario :fixture "Explicitly stop evaluation or return from batch according to verified CLI contract" :expect :no-finding)
+    (:id "ALV-CAD-163-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-164" :revision 1 :category :cad :volume :cad
+   :title "Optimization change drops instrumentation despite required debug capability"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Optimization change drops instrumentation despite required debug capability" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CLAL-OPTIMIZE" "AutoLISP Spec 0.14.87 / Function Entry: CLAL-OPTIMIZATION")
+   :tests (
+    (:id "ALV-CAD-164-POS" :kind :positive :status :scenario :fixture "Set DEBUG below SPACE then compile and require instrumented fork" :expect :finding)
+    (:id "ALV-CAD-164-NEG" :kind :negative :status :scenario :fixture "Choose qualities satisfying documented instrumentation condition before compilation" :expect :no-finding)
+    (:id "ALV-CAD-164-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-032" :revision 1 :category :io :volume :cad
+   :title "Binary integer field silently wraps out-of-range exact value"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Binary integer field silently wraps out-of-range exact value" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT64-BE")
+   :tests (
+    (:id "ALV-IO-032-POS" :kind :positive :status :scenario :fixture "BricsCAD V27.1 Windows field schema unsigned 8-bit exact value; (vle-write-uint8 f 256) wraps to 0; a value must be representable as exact target integer first" :expect :finding)
+    (:id "ALV-IO-032-NEG" :kind :negative :status :scenario :fixture "Validate target integer and field-specific signed bounds; (vle-write-uint8 f 255); deliberate modular wrap not a finding" :expect :no-finding)
+    (:id "ALV-IO-032-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-033" :revision 1 :category :io :volume :cad
+   :title "Binary field byte order differs from declared schema"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Binary field byte order differs from declared schema" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-FLOAT" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-FLOAT" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-FLOAT-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-FLOAT-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-DOUBLE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-DOUBLE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-DOUBLE-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-DOUBLE-BE")
+   :tests (
+    (:id "ALV-IO-033-POS" :kind :positive :status :scenario :fixture "Schema big-endian uint16; (vle-write-uint16 f 258) writes little-endian 02 01" :expect :finding)
+    (:id "ALV-IO-033-NEG" :kind :negative :status :scenario :fixture "Use (vle-write-uint16-be f 258) for 01 02; byte order irrelevant for 8-bit fields" :expect :no-finding)
+    (:id "ALV-IO-033-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-034" :revision 1 :category :io :volume :cad
+   :title "Binary integer field signedness incompatible with declared schema"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Binary integer field signedness incompatible with declared schema" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-INT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-UINT64-BE")
+   :tests (
+    (:id "ALV-IO-034-POS" :kind :positive :status :scenario :fixture "Schema signed int16; read unsigned uint16 for bytes FF FF and interpret as signed -1" :expect :finding)
+    (:id "ALV-IO-034-NEG" :kind :negative :status :scenario :fixture "Use signed read for signed field, or explicitly convert under width-aware policy" :expect :no-finding)
+    (:id "ALV-IO-034-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-035" :revision 1 :category :io :volume :cad
+   :title "Binary numeric EOF NIL reaches required numeric consumer"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Binary numeric EOF NIL reaches required numeric consumer" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT8" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT8-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT16" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT16-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT32" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT32-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-INT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT64" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-UINT64-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-FLOAT" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-FLOAT-BE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-DOUBLE" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-DOUBLE-BE")
+   :tests (
+    (:id "ALV-IO-035-POS" :kind :positive :status :scenario :fixture "Read at verified end of file; (+ 1 (vle-read-int16 f))" :expect :finding)
+    (:id "ALV-IO-035-NEG" :kind :negative :status :scenario :fixture "Guard NIL before numeric operations, distinguish zero from EOF" :expect :no-finding)
+    (:id "ALV-IO-035-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-036" :revision 1 :category :io :volume :cad
+   :title "Binary string EOF empty string tested only for Lisp truth"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Binary string EOF empty string tested only for Lisp truth" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-STRING")
+   :tests (
+    (:id "ALV-IO-036-POS" :kind :positive :status :scenario :fixture "Read loop (while (setq s (vle-read-string f 8)) ...) at EOF returns empty string which is truthy" :expect :finding)
+    (:id "ALV-IO-036-NEG" :kind :negative :status :scenario :fixture "Use verified field length or stream boundary; empty valid field not distinguishable from EOF by truth alone" :expect :no-finding)
+    (:id "ALV-IO-036-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-037" :revision 1 :category :io :volume :cad
+   :title "Binary string requested count exceeds supplied string length"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Binary string requested count exceeds supplied string length" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-STRING")
+   :tests (
+    (:id "ALV-IO-037-POS" :kind :positive :status :scenario :fixture "(vle-write-string f \"abc\" 4) errors on measured BricsCAD V27.1 Windows" :expect :finding)
+    (:id "ALV-IO-037-NEG" :kind :negative :status :scenario :fixture "Use count 3 for exact three bytes, or explicitly pad string according to format" :expect :no-finding)
+    (:id "ALV-IO-037-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-038" :revision 1 :category :io :volume :cad
+   :title "NUL-terminated versus fixed-width binary string framing mismatches schema"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "NUL-terminated versus fixed-width binary string framing mismatches schema" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-STRING" "AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-STRING")
+   :tests (
+    (:id "ALV-IO-038-POS" :kind :positive :status :scenario :fixture "Schema exactly three nonterminated bytes; (vle-write-string f \"abc\" 0) appends NUL and shifts next field" :expect :finding)
+    (:id "ALV-IO-038-NEG" :kind :negative :status :scenario :fixture "Use (vle-write-string f \"abc\" 3) or explicitly match NUL-terminated schema" :expect :no-finding)
+    (:id "ALV-IO-038-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-039" :revision 1 :category :io :volume :cad
+   :title "Binary32 write loses precision required by external field contract"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Binary32 write loses precision required by external field contract" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-FLOAT" "AutoLISP Spec 0.14.87 / Function Entry: VLE-WRITE-FLOAT-BE")
+   :tests (
+    (:id "ALV-IO-039-POS" :kind :positive :status :scenario :fixture "Exact integer 16777217 written as IEEE binary32 real; exact roundtrip required" :expect :finding)
+    (:id "ALV-IO-039-NEG" :kind :negative :status :scenario :fixture "Write verified binary64 or use integer format when schema permits; allow rounding only if contract specifies it" :expect :no-finding)
+    (:id "ALV-IO-039-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-040" :revision 1 :category :io :volume :cad
+   :title "Embedded NUL in fixed-width binary field silently truncates returned text"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Embedded NUL in fixed-width binary field silently truncates returned text" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-READ-STRING")
+   :tests (
+    (:id "ALV-IO-040-POS" :kind :positive :status :scenario :fixture "Known field bytes 41 00 42; (vle-read-string f 3) consumes three bytes but returns prefix A, lossless field required" :expect :finding)
+    (:id "ALV-IO-040-NEG" :kind :negative :status :scenario :fixture "Read exact bytes using verified binary numeric API, or constrain field to non-NUL text" :expect :no-finding)
+    (:id "ALV-IO-040-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-041" :revision 1 :category :io :volume :cad
+   :title "External process exit code interpreted as Lisp Boolean"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "External process exit code interpreted as Lisp Boolean" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SYS-COMMAND" "AutoLISP Spec 0.14.87 / Function Entry: ACET-SYS-WAIT")
+   :tests (
+    (:id "ALV-IO-041-POS" :kind :positive :status :scenario :fixture "Documented successful process exit 0 and failed -1 both Lisp truthy; (if (acet-sys-command cmd) ...) assumes success" :expect :finding)
+    (:id "ALV-IO-041-NEG" :kind :negative :status :scenario :fixture "Compare explicit required exit code and handle -1/error/time-out" :expect :no-finding)
+    (:id "ALV-IO-041-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-042" :revision 1 :category :io :volume :cad
+   :title "Spawn result interpreted as exit code without wait flag"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Spawn result interpreted as exit code without wait flag" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SYS-SPAWN")
+   :tests (
+    (:id "ALV-IO-042-POS" :kind :positive :status :scenario :fixture "Documented flags 0 returns process ID, code compares it to expected exit code 0" :expect :finding)
+    (:id "ALV-IO-042-NEG" :kind :negative :status :scenario :fixture "Set wait flag where synchronous result required or use process ID with verified wait" :expect :no-finding)
+    (:id "ALV-IO-042-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-165" :revision 1 :category :cad :volume :cad
+   :title "Debugger hook operation assumed to take effect outside active debugger"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Debugger hook operation assumed to take effect outside active debugger" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CLAL-BREAK" "AutoLISP Spec 0.14.87 / Function Entry: CLAL-NAV-FUNCTION" "AutoLISP Spec 0.14.87 / Function Entry: CLAL-NAV-FILE" "AutoLISP Spec 0.14.87 / Function Entry: CLAL-NAV-DIRECTORY" "AutoLISP Spec 0.14.87 / Function Entry: CLAL-SELECT-FILE")
+   :tests (
+    (:id "ALV-CAD-165-POS" :kind :positive :status :scenario :fixture "Known no debug session, CLAL-BREAK relied on as mandatory stop" :expect :finding)
+    (:id "ALV-CAD-165-NEG" :kind :negative :status :scenario :fixture "Require active debugger hook or use explicit runtime assertion independent of debugger" :expect :no-finding)
+    (:id "ALV-CAD-165-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-166" :revision 1 :category :cad :volume :cad
+   :title "Linter completion T mistaken for proof no diagnostic emitted"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Linter completion T mistaken for proof no diagnostic emitted" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CLAL-LINT-ENCODING-EXTENSIONS")
+   :tests (
+    (:id "ALV-CAD-166-POS" :kind :positive :status :scenario :fixture "CLAL-LINT-ENCODING-EXTENSIONS reports encoding extension then returns T; caller treats T as clean" :expect :finding)
+    (:id "ALV-CAD-166-NEG" :kind :negative :status :scenario :fixture "Collect diagnostic stream or use verified explicit diagnostic result instead of completion sentinel" :expect :no-finding)
+    (:id "ALV-CAD-166-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-167" :revision 1 :category :cad :volume :cad
+   :title "Pasted sexp assumed equal to in-process copied value despite external clipboard"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Pasted sexp assumed equal to in-process copied value despite external clipboard" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CLAL-CLIPBOARD-COPY-SEXP" "AutoLISP Spec 0.14.87 / Function Entry: CLAL-CLIPBOARD-PASTE-SEXP")
+   :tests (
+    (:id "ALV-CAD-167-POS" :kind :positive :status :scenario :fixture "Copy then external clipboard changes before paste; system clipboard preferred and parsed as different object" :expect :finding)
+    (:id "ALV-CAD-167-NEG" :kind :negative :status :scenario :fixture "Keep own explicit object reference or verify parsed clipboard value before use" :expect :no-finding)
+    (:id "ALV-CAD-167-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
 ))
