@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.233 / alfe 2.6.233 /
-read-autolisp 2.6.233). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.234 / alfe 2.6.234 /
+read-autolisp 2.6.234). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1761,6 +1761,13 @@ values of fields were empty; a hatch of one colour lost the point it was made fr
 pyramid was left out. The current colour (CECOLOR) and the colours of dimension lines, extension lines and dimension text (DIMCLRD,
 DIMCLRE, DIMCLRT), also those of dimension styles, are now right when a DWG file since 2004 is read: CECOLOR was always ByLayer, and
 the styles had large negative numbers.
+
+*2.6.234*: *Each layout and each viewport with its own UCS.* The model, every sheet and every viewport on a sheet now keep a current
+UCS and an elevation of their own, as in AutoCAD and BricsCAD: UCSORG, UCSXDIR, UCSYDIR, UCSNAME, WORLDUCS and ELEVATION change when
+one goes from the one to the other, and points of commands and TRANS go by them. A new viewport begins with the UCS of the model.
+UCS Previous goes back on a sheet in the UCSs of that sheet, and in a viewport in those of the model. Files are written and read
+with all of them: a drawing saved in a layout used to open there with the UCS of the model. UCS World sets the elevation to 0, and
+so does, in the AutoCAD dialects, a UCS that is made the ActiveUCS.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

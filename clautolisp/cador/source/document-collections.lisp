@@ -476,6 +476,12 @@ that are not perpendicular."
                                                        (equalp x '(1 0 0)) (equalp y '(0 1 0)))
                                                   1 0)))
           do (host-set-derived-sysvar host variable value))
+    ;; AutoCAD takes the elevation of the record too
+    (let ((elevation (%num (or (cdr (assoc 146 (symbol-table-record-data (cador-find-table-record host :ucs name)))) 0))))
+      (unless (= elevation (%num (%sysvar-value host "ELEVATION" 0)))
+        (funcall '%report-member "a UCS made the ActiveUCS while ELEVATION is another than that of the UCS"
+                 "ELEVATION becomes that of the UCS" "ELEVATION stays")
+        (unless (%bricscad-p) (host-set-derived-sysvar host "ELEVATION" elevation))))
     nil))
 
 (defun %ucs-matrix (host object args)

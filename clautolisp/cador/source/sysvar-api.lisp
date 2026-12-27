@@ -391,7 +391,8 @@ clock."
     "DWGNAME" "DWGTITLED" "DBMOD"
     "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS" "VPLAYEROVERRIDES"
     "LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE"
-    "VIEWDIR" "TARGET" "VIEWTWIST" "LENSLENGTH" "FRONTZ" "BACKZ" "VIEWMODE"))
+    "VIEWDIR" "TARGET" "VIEWTWIST" "LENSLENGTH" "FRONTZ" "BACKZ" "VIEWMODE"
+    "UCSORG" "UCSXDIR" "UCSYDIR" "UCSNAME" "WORLDUCS" "ELEVATION" "UCSVP"))
 
 (defvar *drawing-open-julian*
   (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
@@ -503,6 +504,9 @@ where the session cannot say."
                           "VIEWMODE")
                  :test #'string-equal)
          (or (funcall '%paper-sysvar host string) (stored)))
+        ;; layout-ucs.lisp: that of the model, of the sheet or of the viewport that is current.
+        ((member string '("UCSORG" "UCSXDIR" "UCSYDIR" "UCSNAME" "WORLDUCS" "ELEVATION" "UCSVP") :test #'string-equal)
+         (or (funcall '%ucs-variable host string) (stored)))
         ;; layouts.lisp: that of the block *Paper_Space, or Model.
         ((string-equal string "CTAB") (%current-layout-name host))
         ((string-equal string "LOCALE")
@@ -698,7 +702,7 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
            (push (funcall '%layer-state host) (cador-layer-states host)))
          ;; no viewport stays maximized in a sheet that is left
          (when (string-equal string "TILEMODE") (funcall '%restore-maximized-viewport host))
-         (unless (funcall '%put-paper-limit host string coerced)
+         (unless (or (funcall '%put-paper-limit host string coerced) (funcall '%put-ucs-variable host string coerced))
            (setf (sysvar-cell-value cell) coerced))
          (cond ((string-equal string "CTAB") (%make-layout-current host coerced))
                ((and (string-equal string "TILEMODE") (eql 0 coerced)) (funcall '%show-layout host)))
@@ -759,7 +763,8 @@ side callers don't need to know which catalogue is installed."
     (when cell
       (let ((coerced (coerce-sysvar-value
                       (sysvar-cell-kind cell) value string)))
-        (setf (sysvar-cell-value cell) coerced)
+        (unless (funcall '%put-ucs-variable host string coerced)
+          (setf (sysvar-cell-value cell) coerced))
         coerced))))
 
 (defmethod host-define-sysvar ((host cador) name kind value read-only-p)

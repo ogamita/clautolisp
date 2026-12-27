@@ -111,6 +111,8 @@
                 #:host-command-aliases
                 #:host-option-keywords
                 #:*ucs-previous-stacks*
+                #:push-previous-ucs
+                #:pop-previous-ucs
                 #:host-getvar
                 #:host-setvar
                 #:host-set-derived-sysvar

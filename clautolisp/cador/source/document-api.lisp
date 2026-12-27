@@ -102,6 +102,7 @@ GETVAR answered nil there. Returns DRAWING."
              (when (and cell *drawing-has-dimension-styles-p* (not (gethash (sysvar-cell-value cell) styles)))
                (ensure-default-table-record host :dimstyle (sysvar-cell-value cell))))
            (funcall 'cador-load-active-vport host)
+           (funcall '%load-sheet-ucs host file-cells)
            (funcall '%load-dictionary-variables host drawing))
       (setf (cador-active-drawing host) active))
     (unless (eq shared (clautolisp.drawing:drawing-header-variables drawing))
@@ -137,6 +138,7 @@ DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
     ;; the viewport sysvars go into the VPORT *Active record, as both CADs
     ;; write them (viewports.lisp)
     (when (eq drawing (cador-active-drawing host))
+      (funcall '%store-ucss host)
       (funcall 'cador-sync-active-vport host))
     ;; and a file has the objects that every drawing has
     (%ensure-default-objects host drawing)

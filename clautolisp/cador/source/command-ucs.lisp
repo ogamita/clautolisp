@@ -86,8 +86,7 @@
           for value in frame
           do (host-set-derived-sysvar host variable (copy-list value)))
     (host-set-derived-sysvar host "WORLDUCS" (if world 1 0))
-    (host-set-derived-sysvar host "UCSNAME"
-                             (if (and (string= name "") (not world) (%bricscad-p)) "*NO NAME*" name))
+    (host-set-derived-sysvar host "UCSNAME" name)
     ;; the points of this command that follow are in the new one
     (setf *command-ucs* (and (not world) frame))
     (clrhash *command-points*)
@@ -97,12 +96,11 @@
 
 (defun %change-ucs (host origin x y &optional (name ""))
   "Make ORIGIN, X, Y the current UCS; UCS Previous and VL-UCS-PREVIOUS go back."
-  (push (append (%ucs-frame host) (list (%getvar-string host "UCSNAME" "")))
-        (gethash host *ucs-previous-stacks*))
+  (push-previous-ucs host (append (%ucs-frame host) (list (%getvar-string host "UCSNAME" ""))))
   (%install-ucs host (list origin (%tidy (%vunit x)) (%tidy (%vunit y))) name))
 
 (defun %previous-ucs (host)
-  (let ((previous (pop (gethash host *ucs-previous-stacks*))))
+  (let ((previous (pop-previous-ucs host)))
     (when previous
       (destructuring-bind (origin x y &optional (name "")) previous
         (%install-ucs host (list origin x y) (if (string= name "*NO NAME*") "" name))))))
@@ -262,7 +260,8 @@ NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one besi
            (pop tokens)
            (cond
              ((or (equal token "") (option-p "w" "world"))
-              (%change-ucs host (list 0.0d0 0.0d0 0.0d0) (list 1.0d0 0.0d0 0.0d0) (list 0.0d0 1.0d0 0.0d0)))
+              (%change-ucs host (list 0.0d0 0.0d0 0.0d0) (list 1.0d0 0.0d0 0.0d0) (list 0.0d0 1.0d0 0.0d0))
+              (host-set-derived-sysvar host "ELEVATION" 0.0d0))
              ((option-p "o" "origin" "m" "move")
               (let ((at (world (first tokens))))
                 (when at (pop tokens) (%change-ucs host at x y))))
