@@ -15,6 +15,19 @@
         for entity = (clautolisp.cador::cador-find-entity-by-handle mock handle)
         when entity collect (clautolisp.cador::entity-handle-kind entity)))
 
+(defun %be-block-first-line (mock name)
+  "The first LINE member entity of block NAME, or NIL."
+  (loop for handle in (clautolisp.cador::%block-entity-handles mock name)
+        for entity = (clautolisp.cador::cador-find-entity-by-handle mock handle)
+        when (and entity (eq (clautolisp.cador::entity-handle-kind entity) :line))
+          return entity))
+
+(defun %be-first-model-ename (mock)
+  "The ename of the first *Model_Space entity of MOCK (a member copy, while a
+block is open for editing)."
+  (clautolisp.cador::handle->ename
+   mock (first (clautolisp.cador::%block-entity-handles mock "*Model_Space"))))
+
 (test bedit-redefines-a-block-and-references-reflect-it
   ;; -BEDIT opens a block (a new one here), command draws append to it, BCLOSE
   ;; Save commits -- and because an INSERT renders the block's current members by
@@ -79,6 +92,54 @@
     (%if-command mock "_.BCLOSE" "_D")
     (is (= 1 (count :line (%be-block-kinds mock "B"))))
     (is (not (clautolisp.cador::%open-block-editor mock)))))
+
+(test bedit-move-of-an-existing-member-is-saved-into-the-block
+  ;; Editing an EXISTING member in place: during a BEDIT session the block's
+  ;; members are ordinary model-space copies (the pre-edit model is pushed aside),
+  ;; so MOVE transforms one with no special-casing, and BCLOSE Save writes the
+  ;; moved member back into the block definition.
+  (let ((mock (make-cador)))
+    (%if-command mock "_.-BEDIT" "B")
+    (%if-command mock "_.LINE" "0,0" "1,1" "")
+    (%if-command mock "_.BCLOSE" "_S")
+    ;; reopen; the line is now a model-space copy -- move it by (10,0)
+    (%if-command mock "_.-BEDIT" "B")
+    (%if-command mock "_.MOVE" (%be-first-model-ename mock) "" "0,0" "10,0")
+    (%if-command mock "_.BCLOSE" "_S")
+    (let ((line (%be-block-first-line mock "B")))
+      (is (not (null line)))
+      (is (%ct-near '(10 0 0) (clautolisp.cador::%entity-group-value line 10)))
+      (is (%ct-near '(11 1 0) (clautolisp.cador::%entity-group-value line 11))))))
+
+(test bedit-stretch-of-an-existing-member-is-saved-into-the-block
+  ;; STRETCH of an open block's existing member: a crossing window over one end
+  ;; moves that vertex, and BCLOSE Save commits the stretched member.
+  (let ((mock (make-cador)))
+    (%if-command mock "_.-BEDIT" "B")
+    (%if-command mock "_.LINE" "0,0" "4,0" "")
+    (%if-command mock "_.BCLOSE" "_S")
+    (%if-command mock "_.-BEDIT" "B")
+    ;; crossing window around the (4,0) end only; stretch it to (6,1)
+    (%if-command mock "_.STRETCH" "_C" "3,-1" "5,1" "" "4,0" "6,1")
+    (%if-command mock "_.BCLOSE" "_S")
+    (let ((line (%be-block-first-line mock "B")))
+      (is (not (null line)))
+      (is (%ct-near '(0 0 0) (clautolisp.cador::%entity-group-value line 10)))
+      (is (%ct-near '(6 1 0) (clautolisp.cador::%entity-group-value line 11))))))
+
+(test bedit-erase-of-an-existing-member-removes-it-from-the-block
+  ;; ERASE of an open block's existing member drops it; BCLOSE Save keeps only the
+  ;; surviving members.
+  (let ((mock (make-cador)))
+    (%if-command mock "_.-BEDIT" "B")
+    (%if-command mock "_.LINE" "0,0" "1,1" "")
+    (%if-command mock "_.LINE" "2,2" "3,3" "")
+    (%if-command mock "_.BCLOSE" "_S")
+    (is (= 2 (count :line (%be-block-kinds mock "B"))))
+    (%if-command mock "_.-BEDIT" "B")
+    (%if-command mock "_.ERASE" (%be-first-model-ename mock) "")
+    (%if-command mock "_.BCLOSE" "_S")
+    (is (= 1 (count :line (%be-block-kinds mock "B"))))))
 
 (test refset-remove-keeps-an-object-out-of-the-saved-block
   ;; REFSET Remove takes a drawn object out of the working set, so REFCLOSE Save

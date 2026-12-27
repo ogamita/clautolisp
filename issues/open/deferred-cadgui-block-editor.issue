@@ -125,7 +125,16 @@ doc-session slot (=model.lisp=):
 - The GUI in-canvas block-editing mode (the cadgui block-editor space and its chrome)
   -- this is the headless core; the live editor is a cadgui-layer deliverable.
 - Editing EXISTING members in place during a session (move / stretch / rotate a member):
-  the headless session appends and can erase, but moving a member needs the pick loop.
+  DONE (clautolisp 2.7.20, headless -- no pick loop needed). %edit-block-alone pushes
+  the model aside and clones the block's members into model space as ordinary NIL-owner
+  entities, so MOVE / STRETCH / ERASE (and every other transform) act on them with no
+  special-casing and BCLOSE Save commits the result. Regression tests in
+  cador/tests/block-editor-tests.lisp: bedit-move-of-an-existing-member-is-saved-into-the-block
+  (MOVE a member by a displacement; the saved block's line reflects it),
+  bedit-stretch-of-an-existing-member-is-saved-into-the-block (a crossing window stretches
+  one end), bedit-erase-of-an-existing-member-removes-it-from-the-block (ERASE drops a
+  member). The interactive pick loop is the GUI's job, below; selecting a member by ename
+  or window is the headless path these tests drive.
 - The faded (unselected) context display of REFEDIT, and nested REFEDIT.
 - Parameter / action authoring (the editor is where dynamic-block parameters are drawn)
   -- see [[deferred-cadgui-dynamic-blocks]].
