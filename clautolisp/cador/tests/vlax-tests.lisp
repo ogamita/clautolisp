@@ -2,6 +2,10 @@
 
 (in-suite cador-suite)
 
+(defun %unique-temporary-path (name type)
+  "The clock of the process and the default random state give the same name to two runs of the suite side by side."
+  (format nil "/tmp/~A-~36R.~A" name (random (expt 36 10) (make-random-state t)) type))
+
 ;;; --- Phase 13: COM bridge on cador ----------------------------
 
 (test vlax-create-object-returns-vla-wrapping-id
@@ -841,8 +845,7 @@ merely because an ATTDEF came back."
 (test vlax-document-saveas-persists-the-drawing
   (let* ((host (make-cador))
          (doc (%a1-active-document host))
-         (path (format nil "/tmp/cador-a1-saveas-~D.dxf"
-                       (get-internal-real-time))))
+         (path (%unique-temporary-path "cador-a1-saveas" "dxf")))
     (unwind-protect
          (progn
            (host-vlax-invoke-method host doc "SaveAs" (list path))
@@ -897,7 +900,7 @@ merely because an ATTDEF came back."
 (test vlax-saveas-writes-dxf-by-default-for-unknown-extension
   (let* ((host (make-cador))
          (doc (%a1-active-document host))
-         (path (format nil "/tmp/cador-deffmt-~D.out" (get-internal-real-time))))
+         (path (%unique-temporary-path "cador-deffmt" "out")))
     (unwind-protect
          (progn
            (host-vlax-invoke-method host doc "SaveAs" (list path))
@@ -911,7 +914,7 @@ merely because an ATTDEF came back."
   ;; Even with the default set to DWG, a .dxf destination writes DXF.
   (let* ((host (make-cador))
          (doc (%a1-active-document host))
-         (path (format nil "/tmp/cador-deffmt-~D.dxf" (get-internal-real-time))))
+         (path (%unique-temporary-path "cador-deffmt" "dxf")))
     (cador-set-sysvar host "CLAUTOLISPDEFAULTDRAWINGFORMAT" "DWG")
     (unwind-protect
          (progn
@@ -1005,7 +1008,7 @@ merely because an ATTDEF came back."
 
 (defun %temp-template ()
   "A readable drawing file to name as a template."
-  (let ((path (format nil "/tmp/cador-template-~D.dxf" (random 1000000))))
+  (let ((path (%unique-temporary-path "cador-template" "dxf")))
     (with-open-file (out path :direction :output :if-exists :supersede)
       (write-string "0
 EOF
@@ -1082,7 +1085,7 @@ entirely silent under --dialect autocad."
   ;; when the path extension is unknown (container DXF is a real codec).
   (let* ((host (make-cador))
          (doc (%a1-active-document host))
-         (path (format nil "/tmp/cador-ver-~D.out" (get-internal-real-time))))
+         (path (%unique-temporary-path "cador-ver" "out")))
     (cador-set-sysvar host "CLAUTOLISPDEFAULTDRAWINGFORMAT" "DXF-2013")
     (unwind-protect
          (progn

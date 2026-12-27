@@ -1,0 +1,189 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+? a box above and below
+a box above and below => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 6.2) (41 . 4.2) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 1.0) (11 30.0 50.0 1.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 6.2 4.2 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a box above
+a box above => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.3) (41 . 0.3) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 1.0) (11 30.0 50.0 1.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 5.3 0.3 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a box below
+a box below => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 0.45) (41 . 10.45) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 1.0) (11 30.0 50.0 1.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 0.45 10.45 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a line
+a line => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  LINE
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 1.0) (11 30.0 50.0 1.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a 3DFACE
+a 3DFACE => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  3DFACE
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 1.0) (11 30.0 50.0 1.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a line and a box
+a line and a box => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  LINE
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 6.2) (41 . 4.2) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 1.0) (11 30.0 50.0 1.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 6.2 4.2 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? two boxes
+two boxes => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  3DSOLID
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 7.5) (41 . 5.5) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 1.0) (11 30.0 50.0 1.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 7.5 5.5 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a line, front
+a line, front => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  LINE
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 252.0) (41 . 252.0) (70 . 70) (62 . 9) (92 . 2) (11 -42.0 148.5 210.0) (11 462.0 148.5 210.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 210.0 252.0 252.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a 3DFACE, front
+a 3DFACE, front => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  3DFACE
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 252.0) (41 . 252.0) (70 . 70) (62 . 9) (92 . 2) (11 -42.0 148.5 210.0) (11 462.0 148.5 210.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 210.0 252.0 252.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a line and a box, front
+a line and a box, front => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  LINE
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.2) (41 . 5.2) (70 . 70) (62 . 9) (92 . 2) (11 1.0 6.0 2.0) (11 13.0 6.0 2.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 2.0 5.2 5.2 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? top
+top => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  LINE
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.2) (41 . 5.2) (70 . 70) (62 . 9) (92 . 2) (11 1.0 6.0 2.0) (11 13.0 6.0 2.0) (93 . 0) (360 . E))
+  ("Plan de coupe (2)" 1 -1 2.0 3.9 3.9 (0.0 0.0 -1.0) (0.0 1.0 0.0) (0.0 0.0 -1.0))
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (2)") (10 0.0 1.0 0.0) (40 . 3.9) (41 . 3.9) (70 . 70) (62 . 9) (92 . 2) (11 1.0 6.0 2.0) (11 13.0 6.0 2.0) (93 . 0) (360 . E))
+  ("Plan de coupe (2)" 1 -1 2.0 3.9 3.9 (0.0 0.0 -1.0) (0.0 1.0 0.0) (0.0 0.0 -1.0))
+? a box, left
+a box, left => 110 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  3DSOLID
+  ((90 . 1) (91 . 1) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.2) (41 . 5.2) (70 . 70) (62 . 9) (92 . 2) (11 7.0 2.4 2.0) (11 7.0 9.6 2.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 2.0 5.2 5.2 (1.0 0.0 0.0) (0.0 0.0 1.0) (-1.0 0.0 0.0))
+? draw, a corner that is not square
+draw, a corner that is not square => 1111110 of 7 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 3) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (11 13.0 5.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, two heights
+draw, two heights => 1111110 of 7 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 3) (11 0.0 0.0 1.0) (11 10.0 0.0 4.0) (11 10.0 6.0 7.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 1.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, straight on
+draw, straight on => 1111110 of 7 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 0.0 0.0) (11 20.0 0.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, side beyond the end
+draw, side beyond the end => 11111110 of 8 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  ((90 . 1) (91 . 1) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 4) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (11 10.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 -1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, side on the line
+draw, side on the line => 111110 of 6 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, side by a return
+draw, side by a return => 111110 of 6 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, the same point again
+draw, the same point again => 1111110 of 7 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? nothing
+nothing => 10 of 3 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+? a point and nothing
+a point and nothing => 110 of 4 last prompt "Commande: (load \"C:/msys64/home/USER/clal-geo-ap343/driver.lsp\")"
+? a word that it does not know
+a word that it does not know => 1110 of 4 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? type on both
+type on both => 11110 of 5 last prompt "Point ou option nécessaire."
+  ((90 . 2) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 2) (12 20.0 5.8 0.0) (12 0.0 5.8 0.0) (360 . E))
+  ("Plan de coupe (1)" 2 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? slice of 10
+slice of 10 => 110 of 3 last prompt "Point ou option nécessaire."
+  ((90 . 2) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 10.0 5.0 0.0) (93 . 2) (12 10.0 5.4 0.0) (12 0.0 5.4 0.0) (360 . E))
+  ("Plan de coupe (1)" 2 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? slice of 20 with a box
+slice of 20 with a box => 110 of 3 last prompt "Point ou option nécessaire."
+  3DSOLID
+  ((90 . 2) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 7.2) (41 . 3.2) (70 . 70) (62 . 9) (92 . 2) (11 0.0 50.0 0.0) (11 20.0 50.0 0.0) (93 . 2) (12 20.0 50.24 0.0) (12 0.0 50.24 0.0) (360 . E))
+  ("Plan de coupe (1)" 2 -1 0.0 7.2 3.2 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? slice, front
+slice, front => 110 of 3 last prompt "Point ou option nécessaire."
+  3DSOLID
+  ((90 . 2) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.2) (41 . 5.2) (70 . 70) (62 . 9) (92 . 2) (11 1.0 6.0 2.0) (11 13.0 6.0 2.0) (93 . 2) (12 13.0 6.24 2.0) (12 1.0 6.24 2.0) (360 . E))
+  ("Plan de coupe (1)" 2 -1 2.0 5.2 5.2 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? slice, drawn
+slice, drawn => 1110 of 8 last prompt "Point ou option nécessaire."
+  ((90 . 2) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (93 . 2) (12 10.0 0.4 0.0) (12 0.0 0.4 0.0) (360 . E))
+  ("Plan de coupe (1)" 2 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? boundary of 10
+boundary of 10 => 11110 of 5 last prompt "Point ou option nécessaire."
+  ((90 . 2) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 10.0 5.0 0.0) (93 . 2) (12 10.0 15.0 0.0) (12 0.0 15.0 0.0) (360 . E))
+  ("Plan de coupe (1)" 2 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? boundary, front
+boundary, front => 110 of 3 last prompt "Point ou option nécessaire."
+  3DSOLID
+  ((90 . 2) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.2) (41 . 5.2) (70 . 70) (62 . 9) (92 . 2) (11 1.0 6.0 2.0) (11 13.0 6.0 2.0) (93 . 2) (12 13.0 18.0 2.0) (12 1.0 18.0 2.0) (360 . E))
+  ("Plan de coupe (1)" 2 -1 2.0 5.2 5.2 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? volume, drawn
+volume, drawn => 1111111110 of 10 last prompt "Point ou option nécessaire."
+  ((90 . 4) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 4) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (11 10.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 2) (12 20.0 20.0 0.0) (12 0.0 20.0 0.0) (360 . E))
+  ("Plan de coupe (1)" 4 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? type plane again
+type plane again => 11110 of 5 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION
+LIVESECTION => 10 of 2 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION again
+LIVESECTION again => 10 of 2 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? nothing done, two sections
+nothing done, two sections => 0 of 1 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (2)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (2)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 15.0 0.0) (11 20.0 15.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (2)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION of the first
+LIVESECTION of the first => 10 of 2 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (2)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (2)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 0.0 15.0 0.0) (11 20.0 15.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (2)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION of a box
+LIVESECTION of a box => 111 of 3 last prompt "Point ou option nécessaire."
+  3DSOLID
+? SECTIONPLANEJOG by its name
+SECTIONPLANEJOG by its name => 110 of 3 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 4) (11 0.0 5.0 0.0) (11 5.0 5.0 0.0) (11 5.0 10.0 0.0) (11 20.0 10.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? SECTIONPLANEJOG again
+SECTIONPLANEJOG again => 110 of 3 last prompt "Point ou option nécessaire."
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 6) (11 0.0 5.0 0.0) (11 2.0 5.0 0.0) (11 2.0 10.0 0.0) (11 5.0 10.0 0.0) (11 5.0 15.0 0.0) (11 20.0 15.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? SECTIONPLANEJOG, reversed, with a box
+SECTIONPLANEJOG, reversed, with a box => 110 of 3 last prompt "Point ou option nécessaire."
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 7.2) (41 . 3.2) (70 . 70) (62 . 9) (92 . 4) (11 20.0 5.0 0.0) (11 5.0 5.0 0.0) (11 5.0 0.0 0.0) (11 0.0 0.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 7.2 3.2 (0.0 -1.0 0.0) (0.0 0.0 1.0) (0.0 -1.0 0.0))
+? face from above
+face from above => 10 of 2 last prompt "Point ou option nécessaire."
+  3DSOLID
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 1.0 0.0) (40 . 3.9) (41 . 3.9) (70 . 70) (62 . 9) (92 . 2) (11 2.0 6.0 5.8586) (11 12.0 6.0 5.8586) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 5.8586 3.9 3.9 (0.0 0.0 -1.0) (0.0 1.0 0.0) (0.0 0.0 -1.0))
+? 3DFACE
+3DFACE => 110 of 3 last prompt "Point ou option nécessaire."
+  3DFACE
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 7.0 6.0 0.0) (11 12.0 6.0 0.0) (93 . 0) (360 . E))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+END

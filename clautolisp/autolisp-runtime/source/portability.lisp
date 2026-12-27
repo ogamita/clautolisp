@@ -1695,7 +1695,11 @@ area of a turned text are turned on AutoCAD only.
 first whether to overwrite it. -ARRAY makes its copies row after row on
 BricsCAD, column after column on AutoCAD; an array that is not associative keeps the original as its first item on AutoCAD, and has only
 new objects on BricsCAD. AutoCAD asks for the options of ARRAYRECT, ARRAYPOLAR, ARRAYPATH and ARRAY in two ways, by
-INITCOMMANDVERSION; BricsCAD has the second one."
+INITCOMMANDVERSION; BricsCAD has the second one.
+A section of SECTIONPLANE is live on AutoCAD at once, and the next ones have its Type; on BricsCAD neither. Its Orthographic goes
+10 % beyond the solids on AutoCAD, exactly as far on BricsCAD, and the side of a line with corners is that of the nearest part on
+AutoCAD, of the first one on BricsCAD. Away from the solids the height is 15 % of theirs on AutoCAD, 5 on BricsCAD. SECTIONPLANEJOG is a
+command of AutoCAD only."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
@@ -1709,7 +1713,8 @@ INITCOMMANDVERSION; BricsCAD has the second one."
    ("probe" . "probes/sunset/probe-curves-offset.lsp") ("probe" . "probes/sunset/probe-curves-offset-2.lsp")
    ("probe" . "probes/sunset/probe-trim-extend-5.lsp") ("probe" . "probes/sunset/probe-trim-extend-6.lsp")
    ("probe" . "probes/sunset/probe-mtext-command.lsp") ("probe" . "probes/sunset/probe-mtext-command-2.lsp")
-   ("probe" . "probes/sunset/probe-hyperlink-command.lsp") ("probe" . "probes/sunset/probe-regions.lsp")))
+   ("probe" . "probes/sunset/probe-hyperlink-command.lsp") ("probe" . "probes/sunset/probe-regions.lsp")
+   ("probe" . "probes/sunset/probe-section-commands.lsp") ("probe" . "probes/sunset/probe-section-commands-2.lsp")))
 
 (register-dialect-warning
  :tag "layer-state"

@@ -1,0 +1,132 @@
+product "BricsCAD" "25.0 BricsCAD"
+? two points
+two points => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? two points, reversed
+two points, reversed => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 20.0 5.0 0.0) (11 0.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 -1.0 0.0) (0.0 0.0 1.0) (0.0 -1.0 0.0))
+? two points, slanted, high
+two points, slanted, high => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 0.0 3.0) (11 10.0 10.0 8.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 3.0 5.0 5.0 (-0.7071 0.7071 0.0) (0.0 0.0 1.0) (-0.7071 0.7071 0.0))
+? same point twice
+same point twice => 111 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+? two points with a box
+two points with a box => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.75) (41 . 0.75) (70 . 70) (92 . 2) (11 -5.0 15.0 0.0) (11 25.0 15.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.75 0.75 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw
+draw => 111110 of 6 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 2) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (93 . 2) (12 10.0 10.0 0.0) (12 0.0 10.0 0.0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 2 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, jogged
+draw, jogged => 11111110 of 8 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 2) (91 . 0) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 4) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (11 10.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 2) (12 20.0 -20.0 0.0) (12 0.0 -20.0 0.0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 2 0 0.0 5.0 5.0 (0.0 -1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? draw, one point
+draw, one point => 1110 of 5 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+? draw, crossing itself
+draw, crossing itself => 11111110 of 8 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 2) (91 . 0) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 4) (11 0.0 0.0 0.0) (11 10.0 0.0 0.0) (11 10.0 -5.0 0.0) (11 10.5 -5.0 0.0) (93 . 2) (12 10.5 -10.5 0.0) (12 0.0 -10.5 0.0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 2 0 0.0 5.0 5.0 (0.0 -1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? orthographic _F
+orthographic _F => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 3.25) (41 . 3.25) (70 . 70) (92 . 2) (11 0.0 5.0 2.5) (11 20.0 5.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.5 3.25 3.25 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? orthographic _A
+orthographic _A => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 0) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 3.25) (41 . 3.25) (70 . 70) (92 . 2) (11 0.0 5.0 2.5) (11 20.0 5.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.5 3.25 3.25 (0.0 -1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? orthographic _T
+orthographic _T => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 1.0 0.0) (40 . 6.5) (41 . 6.5) (70 . 70) (92 . 2) (11 0.0 5.0 2.5) (11 20.0 5.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.5 6.5 6.5 (0.0 0.0 -1.0) (0.0 1.0 0.0) (0.0 0.0 -1.0))
+? orthographic _B
+orthographic _B => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 0) (1 . "Plan de coupe (1)") (10 0.0 1.0 0.0) (40 . 6.5) (41 . 6.5) (70 . 70) (92 . 2) (11 0.0 5.0 2.5) (11 20.0 5.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.5 6.5 6.5 (0.0 0.0 1.0) (0.0 1.0 0.0) (0.0 0.0 -1.0))
+? orthographic _L
+orthographic _L => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 0) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 3.25) (41 . 3.25) (70 . 70) (92 . 2) (11 10.0 0.0 2.5) (11 10.0 10.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.5 3.25 3.25 (1.0 0.0 0.0) (0.0 0.0 1.0) (-1.0 0.0 0.0))
+? orthographic _R
+orthographic _R => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 3.25) (41 . 3.25) (70 . 70) (92 . 2) (11 10.0 0.0 2.5) (11 10.0 10.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.5 3.25 3.25 (-1.0 0.0 0.0) (0.0 0.0 1.0) (-1.0 0.0 0.0))
+? orthographic front, nothing there
+orthographic front, nothing there => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 252.0) (41 . 252.0) (70 . 70) (92 . 2) (11 -42.0 148.5 210.0) (11 462.0 148.5 210.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 210.0 252.0 252.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? orthographic by name
+orthographic by name => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 0) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 252.0) (41 . 252.0) (70 . 70) (92 . 2) (11 -42.0 148.5 210.0) (11 462.0 148.5 210.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 210.0 252.0 252.0 (0.0 -1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? type, as it stays
+type, as it stays => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? in a UCS
+in a UCS => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 5.0 5.0 2.0) (11 5.0 15.0 2.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.0 5.0 5.0 (-1.0 0.0 0.0) (0.0 0.0 1.0) (-1.0 0.0 0.0))
+? in a UCS, orthographic front
+in a UCS, orthographic front => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 3.25) (41 . 3.25) (70 . 70) (92 . 2) (11 0.0 5.0 4.5) (11 0.0 25.0 4.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 4.5 3.25 3.25 (-1.0 0.0 0.0) (0.0 0.0 1.0) (-1.0 0.0 0.0))
+? in a UCS that stands
+in a UCS that stands => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 1.0 0.0 0.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 5.0 5.0 2.0) (11 5.0 15.0 2.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.0 5.0 5.0 (0.0 0.0 1.0) (1.0 0.0 0.0) (0.0 0.0 1.0))
+? a point on a face
+a point on a face => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 3.25) (41 . 5.75) (70 . 70) (92 . 2) (11 10.0 5.0 5.0) (11 20.0 5.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 5.0 3.25 5.75 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? a point on the edge of a face
+a point on the edge of a face => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  3DSOLID
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 3.25) (41 . 3.25) (70 . 70) (92 . 2) (11 10.0 0.0 2.5) (11 20.0 5.0 2.5) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 2.5 3.25 3.25 (-0.4472 0.8944 0.0) (0.0 0.0 1.0) (-0.4472 0.8944 0.0))
+? SECTIONPLANEJOG
+SECTIONPLANEJOG => 0 of 3 last prompt ""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? JOGSECTION
+JOGSECTION => 0 of 3 last prompt ""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? SECTIONPLANEJOG, a point off the line
+SECTIONPLANEJOG, a point off the line => 0 of 3 last prompt ""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION
+LIVESECTION => 10 of 2 last prompt ""
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION again
+LIVESECTION again => 10 of 2 last prompt ""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 0 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION by its name
+LIVESECTION by its name => 10 of 2 last prompt ""
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (1)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? LIVESECTION of the other
+LIVESECTION of the other => 10 of 2 last prompt ""
+  ((90 . 1) (91 . 4) (1 . "Plan de coupe (1)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 5.0 0.0) (11 20.0 5.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (2)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+  ((90 . 1) (91 . 5) (1 . "Plan de coupe (2)") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (92 . 2) (11 0.0 15.0 0.0) (11 20.0 15.0 0.0) (93 . 0) (360 . E) (-3 ("BrxDisplay" (1070 . 1))))
+  ("Plan de coupe (2)" 1 -1 0.0 5.0 5.0 (0.0 1.0 0.0) (0.0 0.0 1.0) (0.0 1.0 0.0))
+? SPLANE
+SPLANE => 0 of 3 last prompt ""
+END

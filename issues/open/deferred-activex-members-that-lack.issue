@@ -84,8 +84,8 @@ sections (probes =sections= to =sections-8=).
   one of their members is read, are an error here, with a dialect warning.
 - LibreDWG 0.15 cannot write a section plane (its reader of DXF loses the name and the settings, and puts the back points over the
   line; there is no writer of the settings): a DWG file is written without it, with a message on the error output, and a DXF file has it.
-- That a section is a slice (=State2= 2) is kept for the session: the command =SECTIONPLANE= of AutoCAD, which clautolisp does not
-  have, writes it as extended data (=IsSlice=), =State2= does not.
+- That a section is a slice (=State2= 2) is kept for the session. ENTGET shows no extended data on a slice that AutoCAD's SECTIONPLANE
+  has made. The command is here since 2.6.236; what it lacks: [[file:deferred-section-commands-leftovers.issue][deferred-section-commands-leftovers]].
 
 * How to compare again
 
