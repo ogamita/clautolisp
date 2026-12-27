@@ -172,7 +172,7 @@ that name; NIL otherwise."
   (%text-token token))
 
 (defparameter *commands-of-one-call*
-  '("NEW" "CLOSEALL" "LOAD" "MENULOAD" "CUILOAD" "U" "REDO")
+  '("NEW" "CLOSEALL" "LOAD" "MENULOAD" "CUILOAD" "U" "REDO" "MREDO")
   "The commands that are never open: running them again is no way to go on.")
 
 (defun %header-values (drawing)
@@ -1846,7 +1846,7 @@ tokens it did not consume.")
 
 (defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT" "BSAVE" "MEASUREGEOM" "DIMJOGLINE" "-DIMINSPECT" "SECTIONPLANEJOG"
     "HATCHSETBOUNDARY" "HATCHSETORIGIN" "BREAKATPOINT" "PLANESURF" "THICKEN" "FILLETEDGE"
-    "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP" "3DMOVE" "3DSCALE")
+    "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP" "3DMOVE" "3DSCALE" "MREDO" "GROUPEDIT")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT" "-BLOCKREPLACE"

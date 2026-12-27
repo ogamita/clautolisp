@@ -1,0 +1,307 @@
+product "BricsCAD" "25.0 BricsCAD"
+== "_.SOLIDEDIT" ("_B" "_I" E E "_Y" "" "" "")
+ :"_.SOLIDEDIT" 1 ": _.SOLIDEDIT"
+ :"_B" 1 "Entrez une option pour l'édition de solide [Face/Arête/Corps/annUler/Quitter] : _B"
+ :"_I" 1 "Entrez une option d'édition de corps [Graver/Séparer/Coque/Nettoyer/Vérifier/Annuler/Quitter] : _I"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ? [Oui/Non] <Non> : _Y"
+ :"" 1 "Sélectionnez une entité pour l'empreinte [sélectionner les options (?)] : "
+ :"" 1 "Entrez une option d'édition de corps [Graver/Séparer/Coque/Nettoyer/Vérifier/Annuler/Quitter] : "
+ :"" 0 "Entrez une option d'édition de corps [Graver/Séparer/Coque/Nettoyer/Vérifier/Annuler/Quitter] : "
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 9.0 CENTROID (2.5 1.5) box (1.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.5) box (0.0 0.0 2.0)(1.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.SOLIDEDIT" ("_B" "_I" E E "_Y" E "_Y" "" "" "")
+ :"_.SOLIDEDIT" 1 ": _.SOLIDEDIT"
+ :"_B" 1 "Entrez une option pour l'édition de solide [Face/Arête/Corps/annUler/Quitter] : _B"
+ :"_I" 1 "Entrez une option d'édition de corps [Graver/Séparer/Coque/Nettoyer/Vérifier/Annuler/Quitter] : _I"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ? [Oui/Non] <Non> : _Y"
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ? [Oui/Non] <Oui> : _Y"
+ :"" 1 "Sélectionnez une entité pour l'empreinte [sélectionner les options (?)] : "
+ :"" 1 "Entrez une option d'édition de corps [Graver/Séparer/Coque/Nettoyer/Vérifier/Annuler/Quitter] : "
+ :"" 0 "Entrez une option d'édition de corps [Graver/Séparer/Coque/Nettoyer/Vérifier/Annuler/Quitter] : "
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 2.0 CENTROID (0.5 2.0) box (0.0 1.0 2.0)(1.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (2.5 0.5) box (1.0 0.0 2.0)(4.0 1.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (2.5 2.0) box (1.0 1.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 2.0)(1.0 1.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" E "_N" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :E 1 "1 trouvé(s)."
+ :"_N" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _N"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _N"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (-1.0 1.0 2.0)(5.0 1.0 2.0)
+  exploded:
+  LINE layer 0 box (-1.0 1.0 2.0)(5.0 1.0 2.0)
+  REGION layer 0 AREA 2.0 CENTROID (0.5 2.0) box (0.0 1.0 2.0)(1.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (2.5 0.5) box (1.0 0.0 2.0)(4.0 1.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (2.5 2.0) box (1.0 1.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 1.0 CENTROID (0.5 0.5) box (0.0 0.0 2.0)(1.0 1.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"" 1 "Effacer l'objet source ?[Oui/Non] <Non> : "
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : "
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (1.0 -1.0 2.0)(1.0 4.0 2.0)
+  exploded:
+  LINE layer 0 box (1.0 -1.0 2.0)(1.0 4.0 2.0)
+  REGION layer 0 AREA 9.0 CENTROID (2.5 1.5) box (1.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.5) box (0.0 0.0 2.0)(1.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 5.0 CENTROID (2.9 1.1) box (1.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 7.0 CENTROID (1.3571 1.7857) box (0.0 0.0 2.0)(3.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 2.0 CENTROID (2.0 1.5) box (1.0 1.0 2.0)(3.0 2.0 2.0)
+  REGION layer 0 AREA 10.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 9.0 CENTROID (1.8333 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (2.5 1.5) box (1.0 1.0 2.0)(4.0 2.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 10.4292 CENTROID (2.0 1.662) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 1.5708 CENTROID (2.0 0.4244) box (1.0 0.0 2.0)(3.0 1.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 6.0 CENTROID (2.6667 1.0) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (1.3333 2.0) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 4.0 CENTROID (3.0 0.0) box (2.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 4.0 CENTROID (1.0 0.0) box (0.0 0.0 0.0)(2.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 3.1416 CENTROID (2.0 1.5) box (1.0 0.5 0.0)(3.0 2.5 0.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 8.8584 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 3.1416 CENTROID (2.0 1.5) box (1.0 0.5 0.0)(3.0 2.5 0.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 8.8584 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 37.6987 CENTROID (0.0 0.0 1.5) box (-2.0 -2.0 0.0)(2.0 2.0 3.0)
+  exploded:
+  REGION layer 0 AREA 6.2832 CENTROID (0.0 -0.8488) box (-2.0 -2.0 3.0)(2.0 0.0 3.0)
+  SURFACE layer 0 box (-2.0 -2.0 0.0)(2.0 2.0 3.0)
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 0.0)(2.0 2.0 0.0)
+  REGION layer 0 AREA 6.2832 CENTROID (0.0 0.8488) box (-2.0 0.0 3.0)(2.0 2.0 3.0)
+== "_.IMPRINT" (E E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 0.7854 CENTROID (0.4244 0.4244) box (0.0 0.0 0.0)(1.0 1.0 0.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 11.2146 CENTROID (2.1103 1.5753) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "Différents objets doivent être sélectionnés."
+ :"_Y" 1 "Un point est nécessaire. Veuillez réessayer."
+ :"" 0 "Un point est nécessaire. Veuillez réessayer."
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" ((2.0 0.0 2.0) E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :(2.0 0.0 2.0) 1 "Sélectionnez un solide 3D, une surface ou une région [sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 9.0 CENTROID (2.5 1.5) box (1.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.5) box (0.0 0.0 2.0)(1.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+after three U 1
+REDO 2
+REDO 3
+REDO 4
+after UNDO 2 2
+REDO 3
+END

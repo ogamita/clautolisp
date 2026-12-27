@@ -279,7 +279,8 @@ is found that has a new name since."
 
 (defun %note-layer-state (host command before)
   "COMMAND has run; the layers were BEFORE then. Keep that for LAYERP when it changed one."
-  (unless (member command '("LAYERP" "UNDO" "U" "REDO" "OPEN" "NEW") :test #'string-equal)
+  (unless (or (getf (cador-edit-choices host) :layerp-off)
+              (member command '("LAYERP" "UNDO" "U" "REDO" "MREDO" "OPEN" "NEW") :test #'string-equal))
     (let ((after (%layer-state host)))
       ;; a layer that -LAYER made has what New gives it
       (when (member command '("LAYER" "-LAYER") :test #'string-equal)
@@ -303,8 +304,8 @@ is found that has a new name since."
         (multiple-value-prog1 (funcall function) (%note-layer-state host "" before)))))
 
 (defun %cmd-layerp (host tokens)
-  "LAYERP: the layers are as they were before the last command that changed one."
-  (let ((state (pop (cador-layer-states host))))
+  "LAYERP: the layers are as they were before the last command that changed one, unless LAYERPMODE is off."
+  (let ((state (unless (getf (cador-edit-choices host) :layerp-off) (pop (cador-layer-states host)))))
     (when state
       (clautolisp.drawing:map-table-records
        (lambda (record)

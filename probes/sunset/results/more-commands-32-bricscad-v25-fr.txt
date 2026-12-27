@@ -1,0 +1,269 @@
+product "BricsCAD" "25.0 BricsCAD"
+NAME MREDO nil
+NAME GROUPEDIT nil
+NAME LAYERPMODE nil
+NAME IMAGEQUALITY "QUALITEIMAGE"
+NAME RESETBLOCK "REINITBLOC"
+NAME IMPRINT "GRAVER"
+NAME PRESSPULL nil
+NAME PROJECTGEOMETRY "PROJETERGEOMETRIE"
+NAME DMCOPYFACES "DMCOPIERFACES"
+NAME CONVTOMESH "CONVENMAILLAGE"
+NAME SHADE "OMBRAGE"
+after four U 1
+== "_.REDO" nil
+ :"_.REDO" 0 ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+  circles 1
+== "_.REDO" nil
+ :"_.REDO" 0 ": _.REDO"
+  circles 1
+== "_.REDO" nil
+ :"_.REDO" 0 ": _.REDO"
+  circles 1
+== "_.MREDO" (2 "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" ("_A" "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" ("_L" "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" ("" "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (9 "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (0 "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (-1 "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" ("_X" 1 "" "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+none left 1
+== "_.MREDO" (9 "")
+ :"_.MREDO" 0 ""
+  circles 1
+== "_.MREDO" (1 "")
+ :"_.MREDO" 0 ""
+  circles 1
+  vars ((0 . "RASTERVARIABLES") (100 . "AcDbRasterVariables") (90 . 0) (70 . 1) (71 . 1) (72 . 3))
+== "_.IMAGEQUALITY" ("_D")
+ :"_.IMAGEQUALITY" 1 ""
+ :"_D" 0 ""
+  vars ((0 . "RASTERVARIABLES") (100 . "AcDbRasterVariables") (90 . 0) (70 . 1) (71 . 0) (72 . 3))
+== "_.IMAGEQUALITY" ("")
+ :"_.IMAGEQUALITY" 1 ""
+ :"" 0 ""
+  vars ((0 . "RASTERVARIABLES") (100 . "AcDbRasterVariables") (90 . 0) (70 . 1) (71 . 0) (72 . 3))
+== "_.IMAGEQUALITY" ("_H")
+ :"_.IMAGEQUALITY" 1 ""
+ :"_H" 0 ""
+  vars ((0 . "RASTERVARIABLES") (100 . "AcDbRasterVariables") (90 . 0) (70 . 1) (71 . 1) (72 . 3))
+== "_.RESETBLOCK" (E "")
+ :"_.RESETBLOCK" 1 ""
+ :E 1 ""
+ :"" 0 "Ce n'est pas une commande BricsCAD. Avez-vous essayé RETABLIR ou Ctrl+Y ?"
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.5) box (0.0 0.0 0.0)(1.0 3.0 0.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 9.0 CENTROID (2.5 1.5) box (1.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 9.0 CENTROID (2.5 1.5) box (1.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 3.0 CENTROID (0.5 1.5) box (0.0 0.0 2.0)(1.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_N" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_N" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _N"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _N"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  exploded:
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 3.1416 CENTROID (2.0 1.5) box (1.0 0.5 2.0)(3.0 2.5 2.0)
+  REGION layer 0 AREA 8.8584 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 1 "1 trouvé(s)."
+ :"_Y" 1 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+ :"" 0 "Effacer l'objet source ?[Oui/Non] <Non> : _Y"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  exploded:
+  REGION layer 0 AREA 11.2146 CENTROID (2.1103 1.5753) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 0.7854 CENTROID (0.4244 0.4244) box (0.0 0.0 2.0)(1.0 1.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.IMPRINT" (E E "_Y" "")
+ :"_.IMPRINT" 1 ": _.IMPRINT"
+ :E 1 "1 trouvé(s)."
+ :E 0 "no intersection edges"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (1.0 -1.0 5.0)(1.0 4.0 5.0)
+  exploded:
+  LINE layer 0 box (1.0 -1.0 5.0)(1.0 4.0 5.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 0.0) box (0.0 0.0 0.0)(4.0 0.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (0.0 1.5) box (0.0 0.0 0.0)(0.0 3.0 2.0)
+  REGION layer 0 AREA 8.0 CENTROID (2.0 3.0) box (0.0 3.0 0.0)(4.0 3.0 2.0)
+  REGION layer 0 AREA 6.0 CENTROID (4.0 1.5) box (4.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.PROJECTGEOMETRY" (E "" E "" "")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3b1b8085-9cf9-4050-9a8d-28fb6b70513e}") (100 . "AcDb3dSolid"))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 5.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -2.0 1.5 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 5.0)(3.0 2.5 5.0)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 2.0)(3.0 2.5 2.0)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 0.0)(3.0 2.5 0.0)
+== "_.PROJECTGEOMETRY" (E "" E "_U" "")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0bf2e5b0-699e-4184-ba8c-e641342c5cd6}") (100 . "AcDb3dSolid"))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.5 5.0) (11 6.0 1.5 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (-1.0 1.5 5.0)(6.0 1.5 5.0)
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (4.0 1.5 0.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+== "_.PROJECTGEOMETRY" (E "" E "_V" "")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_V" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _V"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{093094bd-34c4-4d35-88c9-b67636a7e2da}") (100 . "AcDb3dSolid"))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.5 5.0) (11 6.0 1.5 5.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (-1.0 1.5 5.0)(6.0 1.5 5.0)
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (4.0 1.5 0.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 1.0) (0.0 0.0 0.0) "" "")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_P" 1 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _P"
+ :(0.0 0.0 1.0) 1 "Spécifiez l'origine de la direction : "
+ :(0.0 0.0 0.0) 0 ""
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6d2e29bd-759f-4dc5-844b-30272a2aaf00}") (100 . "AcDb3dSolid"))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.0 1.5 5.0) (11 6.0 1.5 5.0) (210 0.0 0.0 1.0))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  LINE layer 0 box (-1.0 1.5 5.0)(6.0 1.5 5.0)
+== "_.DMCOPYFACES" ((2.0 1.0 2.0) "" (0.0 0.0 0.0) (10.0 0.0 0.0) "" "")
+ :"_.DMCOPYFACES" 1 ": _.DMCOPYFACES"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 0 "Pas assez d'entités sélectionnées."
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMCOPYFACES" ((2.0 1.0 2.0) "" "" "" "")
+ :"_.DMCOPYFACES" 1 ": _.DMCOPYFACES"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 0 "Pas assez d'entités sélectionnées."
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.CONVTOMESH" (E "" "")
+ :"_.CONVTOMESH" 1 ": _.CONVTOMESH"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  MESH layer 0 box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.CONVTOMESH" (E "" "")
+ :"_.CONVTOMESH" 1 ": _.CONVTOMESH"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  MESH layer 0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+== "_.SHADE" nil
+ :"_.SHADE" 0 ": _.SHADE"
+END

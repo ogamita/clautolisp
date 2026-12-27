@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.249 / alfe 2.6.249 /
-read-autolisp 2.6.249). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.250 / alfe 2.6.250 /
+read-autolisp 2.6.250). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1855,6 +1855,11 @@ curves, DMROTATE turns about an axis, DMMOVE, DMEXTRUDE and DMDELETE; and ENDPOI
 object snap. From AutoCAD: 3DMOVE and 3DSCALE, and 3DROTATE with a base point and an angle, which did nothing. MOVE and COPY take
 RETURN at the base point and then the displacement, and RETURN for the last one. SCALE by a point gives the factor that AutoCAD and
 BricsCAD give: the distance over half the longest side of what is scaled.
+
+*2.6.250*: *Imprints, and groups by GROUPEDIT.* IMPRINT, and Imprint of Body of SOLIDEDIT, draw the edges of lines, arcs, circles,
+ellipses, polylines, regions and solids on the sides of a solid and divide them there, as AutoCAD and BricsCAD do. From AutoCAD:
+MREDO, which brings several undone steps back, GROUPEDIT and LAYERPMODE; from both: IMAGEQUALITY, RESETBLOCK, and SHADE, which is
+accepted. EXPLODE of a box gives its sides in the order of the products, the top first.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

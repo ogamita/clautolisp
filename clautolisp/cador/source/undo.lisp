@@ -40,6 +40,7 @@ are always kept.")
   (drawing nil)            ; the drawing the history belongs to
   (entries '())            ; newest first, (KIND . SNAPSHOT)
   (redos '())              ; what REDO brings back, the next one first: see %NOTE-REDO
+  (redo-count 0)           ; how many of them the last U or UNDO took back
   (redo-mark nil)          ; the drawing after the last of them: %REDO-MARK
   (depth 0)                ; 1 while a group is open
   (enabled t)              ; UNDO Control All/One (UNDOCTL bit 1)
@@ -130,7 +131,7 @@ disabled."
   (let ((state (%undo-state host)))
     (when (and (undo-state-enabled state)
                (zerop (undo-state-depth state))
-               (not (member name '("UNDO" "U" "REDO") :test #'string-equal)))
+               (not (member name '("UNDO" "U" "REDO" "MREDO") :test #'string-equal)))
       (when (undo-state-one state)
         (setf (undo-state-entries state) '()))
       (setf (undo-state-redos state) '())
@@ -188,34 +189,42 @@ open group, nothing happens."
 
 (defun %call-noting-redo (host state function)
   "Call FUNCTION, an undo command, which calls the function it gets before each step that it takes back."
-  (let ((noted nil) (redos (and (%command-bricscad-p) (%redo-valid-p host state) (undo-state-redos state))))
+  (let ((noted 0) (redos (and (%redo-valid-p host state) (undo-state-redos state))))
     (prog1 (funcall function
                     (lambda ()
-                      (unless noted (setf (undo-state-redos state) redos))
-                      (when (or (not noted) (%command-bricscad-p))
-                        (push (list* (undo-state-depth state) (undo-state-entries state)
-                                     (clautolisp.drawing:copy-drawing (cador-active-drawing host)))
-                              (undo-state-redos state)))
-                      (setf noted t)))
-      (when noted (setf (undo-state-redo-mark state) (%redo-mark host))))))
+                      (when (zerop noted) (setf (undo-state-redos state) redos))
+                      (push (list* (undo-state-depth state) (undo-state-entries state)
+                                   (clautolisp.drawing:copy-drawing (cador-active-drawing host)))
+                            (undo-state-redos state))
+                      (incf noted)))
+      (when (plusp noted) (setf (undo-state-redo-count state) noted (undo-state-redo-mark state) (%redo-mark host))))))
 
-(defun cador-redo (host)
-  "REDO: bring back what the last U or UNDO took away. NIL when there is nothing."
+(defun cador-redo-steps (host count)
+  "Bring back COUNT of the undone steps, or all there are. How many, or NIL when there is nothing."
   (let ((state (%undo-state host)))
     (cond ((%redo-valid-p host state)
-           (when (rest (undo-state-redos state))
-             (%report-edit-option "REDO after several undone steps" "the last U or UNDO" "one step"))
-           (destructuring-bind (depth entries . snapshot) (pop (undo-state-redos state))
-             (%match-block-names host snapshot)
-             (clautolisp.drawing:restore-drawing (cador-active-drawing host) snapshot
-                                                 :header-variable-p #'drawing-saved-sysvar-p)
-             (funcall '%note-refedit host)
-             (funcall '%note-block-editor host)
-             (setf (undo-state-depth state) depth
-                   (undo-state-entries state) entries
-                   (undo-state-redo-mark state) (%redo-mark host)))
-           t)
+           (let ((count (min count (length (undo-state-redos state)))))
+             (destructuring-bind (depth entries . snapshot) (nth (1- count) (undo-state-redos state))
+               (%match-block-names host snapshot)
+               (clautolisp.drawing:restore-drawing (cador-active-drawing host) snapshot
+                                                   :header-variable-p #'drawing-saved-sysvar-p)
+               (funcall '%note-refedit host)
+               (funcall '%note-block-editor host)
+               (setf (undo-state-redos state) (nthcdr count (undo-state-redos state))
+                     (undo-state-redo-count state) 0
+                     (undo-state-depth state) depth
+                     (undo-state-entries state) entries
+                     (undo-state-redo-mark state) (%redo-mark host)))
+             count))
           (t (setf (undo-state-redos state) '()) nil))))
+
+(defun cador-redo (host)
+  "REDO: bring back what the last U or UNDO took away, right after it; one step on BricsCAD. NIL when there is nothing."
+  (let ((state (%undo-state host)))
+    (when (and (rest (undo-state-redos state)) (%redo-valid-p host state))
+      (%report-edit-option "REDO after several undone steps" "the last U or UNDO" "one step"))
+    (let ((count (if (%command-bricscad-p) 1 (undo-state-redo-count state))))
+      (and (plusp count) (cador-redo-steps host count) t))))
 
 (defun cador-undo-steps (host &optional (count 1))
   "U / UNDO COUNT: undo the COUNT newest steps. Returns how many were undone."
