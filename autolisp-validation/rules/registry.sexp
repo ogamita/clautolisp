@@ -1,5 +1,5 @@
 ;; ALV registry root; data only. Rule volumes and profiles are canonical.
-(:alv-registry :schema 1 :revision "0.11"
+(:alv-registry :schema 1 :revision "0.12"
  :default-profiles ("correctness")
  :command-alternatives "command-alternatives.sexp"
  :volumes ("language.sexp" "cad.sexp" "project.sexp")
@@ -125,4 +125,10 @@
   (:generic "ALV-TYPE-113" :specific ("ALV-IO-041") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
   (:generic "ALV-FLOW-004" :specific ("ALV-CAD-166") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
   (:generic "ALV-TYPE-001" :specific ("ALV-TYPE-149" "ALV-SEL-018") :relation :more-specific :when :same-cause :description "Return representation predicate owns an identical evidenced type mismatch; retain independent findings.")
+  (:generic "ALV-DIA-003" :specific ("ALV-DIA-162" "ALV-DIA-163" "ALV-DIA-165" "ALV-DIA-166" "ALV-DIA-167" "ALV-DIA-168" "ALV-DIA-169" "ALV-DIA-170" "ALV-DIA-171" "ALV-DIA-172" "ALV-DIA-173" "ALV-DIA-174" "ALV-DIA-175" "ALV-DIA-176" "ALV-DIA-177" "ALV-DIA-178" "ALV-DIA-179") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-TYPE-001" :specific ("ALV-CAD-184" "ALV-CAD-185" "ALV-CAD-192" "ALV-TYPE-157" "ALV-SEL-021" "ALV-IO-049" "ALV-TYPE-162") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-SEC-105" :specific ("ALV-IO-047") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-CAD-118" :specific ("ALV-SEL-019") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-DIA-102" :specific ("ALV-DIA-165" "ALV-DIA-177") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-DXF-019" :specific ("ALV-DIA-174") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
  ))

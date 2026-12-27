@@ -234,6 +234,35 @@ class RegistryTests(unittest.TestCase):
         for name in ("VL-NANP", "VLE-SUNID", "ACET-UCS-GET"):
             self.assertEqual(decisions["24 BricsCAD Extensions / Function Entry: "+name+"#1"]["status"], "unresolved")
 
+    def test_final_bricscad_extension_review(self):
+        registry, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("CAD-185", "abstract-values", "1.5"),
+            ("DIA-166", "geometry-contracts", "different centers"),
+            ("GEO-034", "object-contracts", "without bulge"),
+            ("TYPE-157", "def-use", "selectionset records"),
+            ("DIA-179", "project-contracts", "equal-key"),
+            ("CAD-200", "host-state", "CMDDIA=0"),
+            ("IO-050", "file-contracts", "/p/")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            self.assertIn(sample.lower(), r["test-map"]["positive"]["fixture"].lower())
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        import csv
+        with (ROOT / "rules" / "spec-review-decisions.tsv").open() as stream:
+            decisions = {r["id"]: r for r in csv.DictReader(stream, delimiter="\t")}
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = [r for r in csv.DictReader(stream, delimiter="\t")
+                       if r["id"].startswith("24 BricsCAD Extensions / Function Entry:")]
+        self.assertEqual(len(entries), 534)
+        self.assertTrue(all(r["id"] in decisions for r in entries))
+        for name in ("DOC_CLIPBOARD", "VL-ENABLE-USER-CANCEL", "VLE-FILE-ENCODING"):
+            self.assertEqual(decisions["24 BricsCAD Extensions / Function Entry: "+name+"#1"]["status"], "unresolved")
+        for suffix in ("IO-047", "IO-048"):
+            r = by_id["ALV-"+suffix]
+            self.assertIn("required-parameters-resolved", r["applicability"])
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

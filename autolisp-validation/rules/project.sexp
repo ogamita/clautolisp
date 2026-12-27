@@ -712,7 +712,7 @@
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ((:trust-policy :type :contract-ref :default :required :unit :none :description "Named project or externally supplied contract for this obligation"))
    :message "Untrusted data reaches executable evaluation sink without trust refinement" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-SEC-001")
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SS-SORT" "catalogue@c0be72cd:ALV-SEC-001")
    :tests (
     (:id "ALV-SEC-001-POS" :kind :positive :status :scenario :fixture "external text parsed then EVAL receives result" :expect :finding)
     (:id "ALV-SEC-001-NEG" :kind :negative :status :scenario :fixture "parse and validate as data without execution" :expect :no-finding)
@@ -803,7 +803,7 @@
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ((:trust-policy :type :contract-ref :default :required :unit :none :description "Named project or externally supplied contract for this obligation"))
    :message "Untrusted value controls external process invocation" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-SEC-102")
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: DOS_COMMAND" "catalogue@c0be72cd:ALV-SEC-102")
    :tests (
     (:id "ALV-SEC-102-POS" :kind :positive :status :scenario :fixture "external string forms interpreter argument without validated contract" :expect :finding)
     (:id "ALV-SEC-102-NEG" :kind :negative :status :scenario :fixture "fixed executable and approved argument schema" :expect :no-finding)

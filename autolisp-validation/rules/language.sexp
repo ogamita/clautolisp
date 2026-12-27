@@ -956,7 +956,7 @@
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness" "assurance") :waiver :policy
    :parameters ()
    :message "Executable value at EVAL or equivalent sink cannot be resolved statically" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-CALL-007" "AutoLISP Spec / Function Entry: EVAL")
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SS-SORT" "catalogue@c0be72cd:ALV-CALL-007" "AutoLISP Spec / Function Entry: EVAL")
    :tests (
     (:id "ALV-CALL-007-POS" :kind :positive :status :scenario :fixture "EVAL receives list assembled using runtime-dependent unknown operators or forms; warn about incomplete code coverage" :expect :finding)
     (:id "ALV-CALL-007-NEG" :kind :negative :status :scenario :fixture "EVAL receives a finite set of forms reconstructed through QUOTE, LIST, CONS, APPEND or SUBST; analyze all as code with provenance" :expect :no-finding)
@@ -1333,7 +1333,7 @@
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Quantity unit mismatches consumer contract" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-TYPE-006")
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-DTOR" "AutoLISP Spec 0.14.87 / Function Entry: ACET-RTOD" "AutoLISP Spec 0.14.87 / Function Entry: SLEEP" "catalogue@c0be72cd:ALV-TYPE-006")
    :tests (
     (:id "ALV-TYPE-006-POS" :kind :positive :status :scenario :fixture "degree-tagged value passed to radians-only interface" :expect :finding)
     (:id "ALV-TYPE-006-NEG" :kind :negative :status :scenario :fixture "explicit degree-to-radian conversion" :expect :no-finding)
@@ -2373,7 +2373,7 @@
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Split list delimiter incorrectly assumed removed" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-LIST-SPLIT")
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LIST-SPLIT" "AutoLISP Spec 0.14.87 / Function Entry: VLE-LIST-SPLIT")
    :tests (
     (:id "ALV-TYPE-145-POS" :kind :positive :status :scenario :fixture "List splitting contract excludes separator; (vle-list-split '(a sep b) 'sep) right list starts with SEP" :expect :finding)
     (:id "ALV-TYPE-145-NEG" :kind :negative :status :scenario :fixture "Remove leading delimiter after verifying found; preserve missing-item behavior" :expect :no-finding)
@@ -2521,5 +2521,382 @@
     (:id "ALV-TYPE-151-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS (dos_strtokens \"a,,b,\" \",\" T) consumed under nonempty-token invariant though last item empty" :expect :finding)
     (:id "ALV-TYPE-151-NEG" :kind :negative :status :scenario :fixture "Filter empty strings explicitly or guarantee no trailing separator" :expect :no-finding)
     (:id "ALV-TYPE-151-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-162" :revision 1 :category :dia :volume :language
+   :title "Emulated license level mistaken for proof of native CAD feature"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Emulated license level mistaken for proof of native CAD feature" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLE-LICENSELEVEL")
+   :tests (
+    (:id "ALV-DIA-162-POS" :kind :positive :status :scenario :fixture "Non-BricsCAD emulation returns PROFESSIONAL but caller dispatches BricsCAD-only capability on that membership" :expect :finding)
+    (:id "ALV-DIA-162-NEG" :kind :negative :status :scenario :fixture "Check actual operator/product capability independently of emulated label" :expect :no-finding)
+    (:id "ALV-DIA-162-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-163" :revision 1 :category :dia :volume :language
+   :title "Backspace stripping assumed effective on measured AutoCAD"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Backspace stripping assumed effective on measured AutoCAD" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-BS-STRIP")
+   :tests (
+    (:id "ALV-DIA-163-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 measured ACET-BS-STRIP leaves embedded character 8; caller requires no backspace in result" :expect :finding)
+    (:id "ALV-DIA-163-NEG" :kind :negative :status :scenario :fixture "Use verified explicit character filtering on required targets" :expect :no-finding)
+    (:id "ALV-DIA-163-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-152" :revision 1 :category :type :volume :language
+   :title "Empty bit decomposition mistaken for an error with valid zero mask"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Empty bit decomposition mistaken for an error with valid zero mask" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-CALC-BITLIST")
+   :tests (
+    (:id "ALV-TYPE-152-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS (acet-calc-bitlist 0) returns NIL; code rejects valid zero mask as failed conversion" :expect :finding)
+    (:id "ALV-TYPE-152-NEG" :kind :negative :status :scenario :fixture "Validate mask domain separately and treat NIL as empty decomposition for zero" :expect :no-finding)
+    (:id "ALV-TYPE-152-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-153" :revision 1 :category :type :volume :language
+   :title "Negative mask decomposition assumed to expose set sign bits"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Negative mask decomposition assumed to expose set sign bits" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-CALC-BITLIST")
+   :tests (
+    (:id "ALV-TYPE-153-POS" :kind :positive :status :scenario :fixture "Measured AutoCAD 2022 (acet-calc-bitlist -1) returns NIL, consumed as full signed mask expansion" :expect :finding)
+    (:id "ALV-TYPE-153-NEG" :kind :negative :status :scenario :fixture "Require nonnegative bounded bitmask or use explicitly verified signed bit algorithm" :expect :no-finding)
+    (:id "ALV-TYPE-153-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-164" :revision 1 :category :dia :volume :language
+   :title "Windows association lookup relied on under Linux or macOS"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Windows association lookup relied on under Linux or macOS" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-FILENAME-ASSOCIATED-APP")
+   :tests (
+    (:id "ALV-DIA-164-POS" :kind :positive :status :scenario :fixture "Non-Windows target uses ACET-FILENAME-ASSOCIATED-APP to select mandatory application" :expect :finding)
+    (:id "ALV-DIA-164-NEG" :kind :negative :status :scenario :fixture "Use verified platform-specific association mechanism or configure application explicitly" :expect :no-finding)
+    (:id "ALV-DIA-164-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-165" :revision 1 :category :dia :volume :language
+   :title "Unused arc-bulge point arguments passed NIL on target that rejects them"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Unused arc-bulge point arguments passed NIL on target that rejects them" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-ARC-BULGE")
+   :tests (
+    (:id "ALV-DIA-165-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 measured (acet-geom-arc-bulge nil nil 0) errors although BricsCAD returns 0.0" :expect :finding)
+    (:id "ALV-DIA-165-NEG" :kind :negative :status :scenario :fixture "Supply valid points on both targets or compute verified tangent of quarter sweep" :expect :no-finding)
+    (:id "ALV-DIA-165-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-166" :revision 1 :category :dia :volume :language
+   :title "Nonhorizontal arc center calculation differs across CAD targets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Nonhorizontal arc center calculation differs across CAD targets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-ARC-CENTER")
+   :tests (
+    (:id "ALV-DIA-166-POS" :kind :positive :status :scenario :fixture "Same three points (1 0 2),(0 1 3),(-1 0 2) yield different centers on measured AutoCAD 2022 and BricsCAD V26 macOS" :expect :finding)
+    (:id "ALV-DIA-166-NEG" :kind :negative :status :scenario :fixture "Use verified spatial circumcenter calculation or explicit plane transform" :expect :no-finding)
+    (:id "ALV-DIA-166-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-167" :revision 1 :category :dia :volume :language
+   :title "Arc recognition relies on measured defective extension"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Arc recognition relies on measured defective extension" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-IS-ARC")
+   :tests (
+    (:id "ALV-DIA-167-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS measured ACET-GEOM-IS-ARC call faults even for four concyclic points" :expect :finding)
+    (:id "ALV-DIA-167-NEG" :kind :negative :status :scenario :fixture "Use independently verified concyclicity test on affected version or target guard" :expect :no-finding)
+    (:id "ALV-DIA-167-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-168" :revision 1 :category :dia :volume :language
+   :title "Polyline arc-info tail assumed documented start and end angles on measured BricsCAD"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Polyline arc-info tail assumed documented start and end angles on measured BricsCAD" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-PLINE-ARC-INFO")
+   :tests (
+    (:id "ALV-DIA-168-POS" :kind :positive :status :scenario :fixture "Measured semicircle yields ((1 0) 1 pi pi 1); fourth and fifth values used as start/end angles although measured length and height" :expect :finding)
+    (:id "ALV-DIA-168-NEG" :kind :negative :status :scenario :fixture "Use verified field schema or compute actual angular endpoints" :expect :no-finding)
+    (:id "ALV-DIA-168-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-169" :revision 1 :category :dia :volume :language
+   :title "Band containment relies on measured ray-crossing implementation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Band containment relies on measured ray-crossing implementation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-POINT-INSIDE")
+   :tests (
+    (:id "ALV-DIA-169-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS point (1 0.5) near segment (0 0)-(4 0), halfwidth 1, expected T but returns NIL" :expect :finding)
+    (:id "ALV-DIA-169-NEG" :kind :negative :status :scenario :fixture "Use independently verified distance-to-segment band containment" :expect :no-finding)
+    (:id "ALV-DIA-169-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-170" :revision 1 :category :dia :volume :language
+   :title "Vector or point result assumed fixed dimensionality across measured targets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Vector or point result assumed fixed dimensionality across measured targets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-ARC-CENTER" "AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-DELTA-VECTOR" "AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-VECTOR-ADD" "AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-VECTOR-SCALE")
+   :tests (
+    (:id "ALV-DIA-170-POS" :kind :positive :status :scenario :fixture "2D input ACET-GEOM-VECTOR-SCALE yields three coordinates on BricsCAD V26 macOS and two on AutoCAD 2022; CADDR consumed as numeric" :expect :finding)
+    (:id "ALV-DIA-170-NEG" :kind :negative :status :scenario :fixture "Normalize result dimensions explicitly and check target contract" :expect :no-finding)
+    (:id "ALV-DIA-170-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-171" :revision 1 :category :dia :volume :language
+   :title "Opposite-vector angle assumed identical across measured targets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Opposite-vector angle assumed identical across measured targets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-VECTOR-D-ANGLE")
+   :tests (
+    (:id "ALV-DIA-171-POS" :kind :positive :status :scenario :fixture "Opposite nonzero vectors return pi on BricsCAD V26 macOS and zero on AutoCAD 2022; code requires pi" :expect :finding)
+    (:id "ALV-DIA-171-NEG" :kind :negative :status :scenario :fixture "Use verified dot-product angle calculation with nonzero vectors" :expect :no-finding)
+    (:id "ALV-DIA-171-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-172" :revision 1 :category :dia :volume :language
+   :title "Unlock-all snapshot consumed as list despite measured comma-separated string"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Unlock-all snapshot consumed as list despite measured comma-separated string" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LAYER-UNLOCK-ALL")
+   :tests (
+    (:id "ALV-DIA-172-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS returns comma-separated names when layers unlocked; FOREACH expects list" :expect :finding)
+    (:id "ALV-DIA-172-NEG" :kind :negative :status :scenario :fixture "Use verified snapshot representation or save layer flags independently" :expect :no-finding)
+    (:id "ALV-DIA-172-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-154" :revision 1 :category :type :volume :language
+   :title "Association grouping assumed to sort keys"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Association grouping assumed to sort keys" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LIST-GROUP-BY-ASSOC")
+   :tests (
+    (:id "ALV-TYPE-154-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS groups keys in reverse encounter order; caller requires sorted output" :expect :finding)
+    (:id "ALV-TYPE-154-NEG" :kind :negative :status :scenario :fixture "Explicitly sort grouped result by declared comparator" :expect :no-finding)
+    (:id "ALV-TYPE-154-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-155" :revision 1 :category :type :volume :language
+   :title "Adjacent duplicate removal assumed global"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Adjacent duplicate removal assumed global" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LIST-REMOVE-ADJACENT-DUPS")
+   :tests (
+    (:id "ALV-TYPE-155-POS" :kind :positive :status :scenario :fixture "Measured (acet-list-remove-adjacent-dups '(1 1 2 1)) retains separated 1, violating unique-item contract" :expect :finding)
+    (:id "ALV-TYPE-155-NEG" :kind :negative :status :scenario :fixture "Use verified global deduplication or group equal keys before adjacent removal" :expect :no-finding)
+    (:id "ALV-TYPE-155-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-156" :revision 1 :category :type :volume :language
+   :title "Fuzzy deduplication assumed pairwise tolerance uniqueness"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fuzzy deduplication assumed pairwise tolerance uniqueness" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LIST-REMOVE-DUPLICATES")
+   :tests (
+    (:id "ALV-TYPE-156-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 measured (1.0 1.05 2.0 1.02) at 0.1 retains both 1.0 and 1.05 despite required pairwise spacing" :expect :finding)
+    (:id "ALV-TYPE-156-NEG" :kind :negative :status :scenario :fixture "Check all retained pairs under declared metric/tolerance or implement verified clustering" :expect :no-finding)
+    (:id "ALV-TYPE-156-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-173" :revision 1 :category :dia :volume :language
+   :title "Polyline creation return assumed entity name on all targets despite documented void"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Polyline creation return assumed entity name on all targets despite documented void" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LWPLINE-MAKE")
+   :tests (
+    (:id "ALV-DIA-173-POS" :kind :positive :status :scenario :fixture "Measured BricsCAD V26 macOS ENAME differs from documented void; caller unconditionally uses returned value in portability profile" :expect :finding)
+    (:id "ALV-DIA-173-NEG" :kind :negative :status :scenario :fixture "Verify target return contract and resolve actual created entity without relying on void" :expect :no-finding)
+    (:id "ALV-DIA-173-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-174" :revision 1 :category :dia :volume :language
+   :title "Successful segment-list apply assumed in-place mutation on measured BricsCAD"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :object-contracts :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Successful segment-list apply assumed in-place mutation on measured BricsCAD" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-PLINE-SEGMENT-LIST-APPLY")
+   :tests (
+    (:id "ALV-DIA-174-POS" :kind :positive :status :scenario :fixture "Measured V26 macOS call with ENAME returns T but polyline unchanged; code assumes new geometry" :expect :finding)
+    (:id "ALV-DIA-174-NEG" :kind :negative :status :scenario :fixture "Verify actual entity geometry or use verified modification path" :expect :no-finding)
+    (:id "ALV-DIA-174-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-157" :revision 1 :category :type :volume :language
+   :title "Explode result passed as definition records despite measured two-slot wrapper"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Explode result passed as definition records despite measured two-slot wrapper" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-PLINES-EXPLODE" "AutoLISP Spec 0.14.87 / Function Entry: ACET-PLINES-REBUILD")
+   :tests (
+    (:id "ALV-TYPE-157-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS ACET-PLINES-EXPLODE returns (selectionset records); full result passed to ACET-PLINES-REBUILD which expects second element" :expect :finding)
+    (:id "ALV-TYPE-157-NEG" :kind :negative :status :scenario :fixture "Discriminate target-specific return shape and extract records" :expect :no-finding)
+    (:id "ALV-TYPE-157-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-175" :revision 1 :category :dia :volume :language
+   :title "SHX reload relies on missing internal function on measured host"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :availability :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "SHX reload relies on missing internal function on measured host" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SHX-RELOAD")
+   :tests (
+    (:id "ALV-DIA-175-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS measured ACET-SHX-RELOAD errors because required internal function missing" :expect :finding)
+    (:id "ALV-DIA-175-NEG" :kind :negative :status :scenario :fixture "Guard verified working target or use supported font-reload mechanism" :expect :no-finding)
+    (:id "ALV-DIA-175-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-158" :revision 1 :category :type :volume :language
+   :title "Unsupported list value silently fails custom-variable persistence"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Unsupported list value silently fails custom-variable persistence" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-VAR-SETVAR")
+   :tests (
+    (:id "ALV-TYPE-158-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS mode 1 ACET-VAR-SETVAR of '(1 2.5 \"a\") returns NIL and value not saved; caller expects persistence" :expect :finding)
+    (:id "ALV-TYPE-158-NEG" :kind :negative :status :scenario :fixture "Use supported string/number encoding and check success" :expect :no-finding)
+    (:id "ALV-TYPE-158-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-176" :revision 1 :category :dia :volume :language
+   :title "Adaptive raster mode used on measured host where it faults"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Adaptive raster mode used on measured host where it faults" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET::ARC-POINT-LIST")
+   :tests (
+    (:id "ALV-DIA-176-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS ACET::ARC-POINT-LIST alt T errors despite documented adaptive resolution" :expect :finding)
+    (:id "ALV-DIA-176-NEG" :kind :negative :status :scenario :fixture "Use verified NIL mode or independent arc sampling under required tolerance" :expect :no-finding)
+    (:id "ALV-DIA-176-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-159" :revision 1 :category :type :volume :language
+   :title "Popup menu index interpreted against list including separators"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Popup menu index interpreted against list including separators" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: DOS_POPUPMENU")
+   :tests (
+    (:id "ALV-TYPE-159-POS" :kind :positive :status :scenario :fixture "Menu contains empty separator before target item; selected index excludes separators but used against raw menu list" :expect :finding)
+    (:id "ALV-TYPE-159-NEG" :kind :negative :status :scenario :fixture "Map selectable menu entries without separators and guard cancellation" :expect :no-finding)
+    (:id "ALV-TYPE-159-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-177" :revision 1 :category :dia :volume :language
+   :title "NIL scaling factor relies on target-specific default"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "NIL scaling factor relies on target-specific default" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-POINT-SCALE")
+   :tests (
+    (:id "ALV-DIA-177-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 measured ACET-GEOM-POINT-SCALE with NIL errors despite BricsCAD factor default 1.0" :expect :finding)
+    (:id "ALV-DIA-177-NEG" :kind :negative :status :scenario :fixture "Pass explicit factor 1.0 or perform verified identity operation" :expect :no-finding)
+    (:id "ALV-DIA-177-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-178" :revision 1 :category :dia :volume :language
+   :title "Spatial point scaling relies on divergent measured geometry"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Spatial point scaling relies on divergent measured geometry" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-GEOM-POINT-SCALE")
+   :tests (
+    (:id "ALV-DIA-178-POS" :kind :positive :status :scenario :fixture "Inputs (2 4 6),(1 1 1),2 yield (3 7 11) on BricsCAD V26 macOS and (4.74166 12.225 1) on AutoCAD 2022" :expect :finding)
+    (:id "ALV-DIA-178-NEG" :kind :negative :status :scenario :fixture "Use explicit verified affine scaling around reference point" :expect :no-finding)
+    (:id "ALV-DIA-178-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-179" :revision 1 :category :dia :volume :language
+   :title "Indexed sort assumed stable among equal keys"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Indexed sort assumed stable among equal keys" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LIST-ISORT")
+   :tests (
+    (:id "ALV-DIA-179-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 reverses equal-key records ((3 1) (1 1) (2 1)) while BricsCAD V26 macOS preserves order; consumer depends on original tie order" :expect :finding)
+    (:id "ALV-DIA-179-NEG" :kind :negative :status :scenario :fixture "Use explicit stable sort or unique secondary key" :expect :no-finding)
+    (:id "ALV-DIA-179-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-160" :revision 1 :category :type :volume :language
+   :title "Subscripted duplicate attribute tags used as original insertion tag keys"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Subscripted duplicate attribute tags used as original insertion tag keys" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-ATT-SUBSCRIPT-DUPLICATES")
+   :tests (
+    (:id "ALV-TYPE-160-POS" :kind :positive :status :scenario :fixture "ACET-ATT-SUBSCRIPT-DUPLICATES on case-insensitive duplicate TAG rows returns indexed names then used unchanged to update original tag" :expect :finding)
+    (:id "ALV-TYPE-160-NEG" :kind :negative :status :scenario :fixture "Retain original tag and attribute identity separately from display/disambiguation labels" :expect :no-finding)
+    (:id "ALV-TYPE-160-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-161" :revision 1 :category :type :volume :language
+   :title "Dotted-pair predicate mistaken for general improper-list test"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Dotted-pair predicate mistaken for general improper-list test" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-LIST-IS-DOTTED-PAIR")
+   :tests (
+    (:id "ALV-TYPE-161-POS" :kind :positive :status :scenario :fixture "Measured predicate returns NIL for (1 2 . 3); code treats NIL as proof of proper list" :expect :finding)
+    (:id "ALV-TYPE-161-NEG" :kind :negative :status :scenario :fixture "Use verified proper-list traversal rather than negate dotted-pair predicate" :expect :no-finding)
+    (:id "ALV-TYPE-161-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-162" :revision 1 :category :type :volume :language
+   :title "Multi-keyword selection used as a single string"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Multi-keyword selection used as a single string" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-UI-M-GET-NAMES")
+   :tests (
+    (:id "ALV-TYPE-162-POS" :kind :positive :status :scenario :fixture "Documented wildcard * returns list of multiple uppercase choices; passed to STRCASE as though GETKWORD result" :expect :finding)
+    (:id "ALV-TYPE-162-NEG" :kind :negative :status :scenario :fixture "Process list of keywords and validate allowed cardinality" :expect :no-finding)
+    (:id "ALV-TYPE-162-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
 ))

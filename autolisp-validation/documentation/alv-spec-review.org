@@ -630,6 +630,97 @@ The registry and generated documentation checks, source-digest
 ledger check, and 18 unit tests pass. Tests are scenario definitions
 and registry tooling, not executable ALV analyzer or CAD runtime tests.
 
+* Semantic review pass 6 (registry revision 0.12)
+
+The final 217 pending BricsCAD extension function entries have been
+individually reviewed against the same immutable AutoLISP Spec 0.14.87.
+New decisions: 80 candidate, 114 mapped, 5 no-new-rule, 18 unresolved.
+Added 74 atomic rules and 222 POS/NEG/UNKNOWN acceptance scenarios.
+The ledger now contains 1,074 semantic decisions and the registry
+652 candidates / 1,956 scenarios. The generated 605 sysvar and 84
+binary-field draft triples are unchanged.
+
+| Disposition | All sections | Chapter 24 function entries |
+|-------------+--------------+-----------------------------|
+| Candidate | 335 | 209 |
+| Mapped | 681 | 290 |
+| No new rule | 5 | 5 |
+| Unresolved | 53 | 30 |
+| Pending | 3653 | 0 |
+| Total | 4727 | 534 |
+
+All 1,051 function entries in the specification now have a recorded
+semantic decision. This means review/triage is complete for that entry
+kind, not that every return value, argument or target behavior is known.
+
+** Findings by family
+
+- Viewport overrides: NIL removes color, linetype, lineweight,
+  transparency or truecolor overrides rather than leaving them alone.
+  Transparency has integer and real domains (0..255 versus 0..1.0).
+  Lineweight belongs to a discrete documented set. A successful
+  setter is not a prior-value snapshot. VLE-FASTCOM returns current
+  status after the call; display refresh preserves temporary graphics.
+  The VLE-LICENSELEVEL emulation labels are not native capability proof.
+- Geometry: measured BricsCAD V26 macOS three-point arc angle is
+  unsigned and limited to the minor angle; an oriented sweep requires
+  a verified calculation. AutoCAD 2022 and BricsCAD differ for spatial
+  arc centers, opposite-vector angles, point scaling and some 2D
+  vector result dimensions. ACET-GEOM-IS-ARC and adaptive raster mode
+  fault in the cited BricsCAD measurements. The documented arc-info
+  tail and measured length/height values differ; zero bulge faults.
+  Virtual intersection extension is distinct from finite intersection.
+  Zero-vector parallelism and closed curve equal endpoints cannot
+  establish valid direction or zero curve length.
+- Polyline operations: segment-list extraction can rasterize arcs;
+  giving ENAME to segment-list-apply may return T without mutation.
+  The explode result is a two-element wrapper on measured BricsCAD;
+  rebuild consumes its records slot and measured rebuild loses widths.
+  TEXT and MTEXT rotate about different pivots. Conversion to MTEXT
+  leaves the original entity in the drawing.
+- Data and filtering: ACET-GETVAR multi-query returned first found
+  value, attribute query modes yield distinct schemas and suppressing
+  a missing-tag hint is not successful mutation. ACET-LIST-GROUP-BY-ASSOC
+  did not sort; indexed sort tie order differs across measured hosts;
+  adjacent deduplication is not global, and fuzzy deduplication is
+  not a pairwise-spacing guarantee. ACET-SS-MOD returns a wrapper,
+  annotation filtering replaces inserts with attributes, and clearing
+  previous selection invalidates later previous-selection retrieval.
+- UI and I/O: progress meter lifecycle, string reset and absolute vs
+  incremental positions are separate checks. Dialog table selection
+  can fall back to command-line, allow nonexistent names, or select
+  multiple entries; keyword list input is not GETKWORD-like scalar
+  input. DOS_GETFILEM has a directory header, DOS_POPUPMENU excludes
+  separator rows from indices, DOS_FILEEX timestamps are measured
+  epoch seconds. DOS_COMMAND returns the executed string rather than
+  an exit status. ACET-FILE-BACKUP-DELETE is global; NIL saveMode in
+  custom-variable writes selects dictionary and registry.
+- Code flow: ACET-SS-SORT explicitly evaluates a filter expression
+  before applying it to ENTGET. Reuse CALL-007 and SEC-001: follow
+  proven quoted code to the executable sink and flag unresolved or
+  untrusted executable content as applicable; do not report inert
+  quoted data as a call. FUNCALL is undocumented on BricsCAD and
+  APPLY is the portable alternative when its callable contract holds.
+
+** Evidence gaps and next review
+
+The source has terse or conflicting entries for cancellation,
+SAFEARRAY mode, encoding, optimizer aliases, clipboard spelling,
+string splitting, geometry tolerances and some viewport operations.
+The exact qualified host/version behavior of these entries remains
+unresolved (30 chapter 24 rows). Vendor runtime probes were not run
+in this pass; all observations are from the pinned source.
+
+Next: chapters 25–27 environment profiles and delivery contracts,
+1,836 pending system-variable entries, 1,621 pending command entries,
+and normative/structural sections. Review the exact command automata
+and option contexts and materialize executable regression fixtures
+before claiming full dialect conformance.
+
+Registry, generated Org docs, source-digest ledger and scenario
+checks pass (19 tooling unit tests). The scenario definitions are
+not executable ALV tests; no analyzer or vendor runtime executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

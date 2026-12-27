@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.11. The registry and documentation tooling exist; the ALV
+Revision 0.12. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.11).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.12).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -194,3 +194,14 @@ observations. Existing same-cause predicates are reused for rounding,
 Do not infer a live runtime contract from a catalogue entry or an
 unresolved decision. The 217 remaining BricsCAD function entries and
 other unreviewed sections remain pending.
+
+Revision 0.12 closes the pending individual function-entry review with
+217 further semantic decisions (1,074 overall) and 74 atomic predicates.
+The 652 candidates have 1,956 scenario definitions. Same-cause ownership
+reuses existing contract predicates for argument types, dynamic executable
+values, DXF and state effects, and separates target-specific representation
+and effect failures. Backup retention and custom-variable storage scope
+require named project contract parameters; absence is not a successful check.
+All 1,051 function entries have a decision, not a proof of runtime semantics.
+The 53 unresolved decisions overall remain separate from 3,653 pending
+non-function sections, including commands and system variables.
