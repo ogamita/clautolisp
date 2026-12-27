@@ -1,0 +1,82 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+NAME MAPTRIM nil c: nil
+NAME SIMPLIFY nil c: nil
+NAME DIMLEADER nil c: nil
+NAME DIMSTYLESET nil c: nil
+NAME GENERATEBOUNDARY nil c: nil
+NAME NCOPY "NCOPIE" c: nil
+NAME VIEWGO "ACCESVUE" c: nil
+NAME BREP "REPCONTOUR" c: nil
+NAME LAYERPMODE "CALQUEPMODE" c: nil
+== "_.NCOPY" ((3.5 0.0 0.0) "" (0.0 0.0 0.0) (0.0 10.0 0.0))
+ :"_.NCOPY" 1 "Paramètre courant: Insérer"
+ :(3.5 0.0 0.0) 1 "Paramètre courant: Insérer"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :(0.0 10.0 0.0) 0 "Commande:"
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (62 . 0) (100 . "AcDbLine") (10 0.0 10.0 0.0) (11 4.0 10.0 0.0) (210 0.0 0.0 1.0))
+== "_.NCOPY" ((3.0 2.0 0.0) "" (0.0 0.0 0.0) (0.0 10.0 0.0) "")
+ :"_.NCOPY" 1 "Paramètre courant: Insérer"
+ :(3.0 2.0 0.0) 1 "Paramètre courant: Insérer"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :(0.0 10.0 0.0) 0 "Commande:"
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "NCL") (100 . "AcDbCircle") (10 2.0 12.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+== "_.NCOPY" ((5.0 8.0 0.0) "" "_D" (1.0 2.0 0.0))
+ :"_.NCOPY" 1 "Paramètre courant: Insérer"
+ :(5.0 8.0 0.0) 1 "Paramètre courant: Insérer"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>: _D"
+ :(1.0 2.0 0.0) 0 "Commande:"
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 5.0 5.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 1.5708) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (62 . 0) (100 . "AcDbLine") (10 6.0 7.0 0.0) (11 6.0 15.0 0.0) (210 0.0 0.0 1.0))
+== "_.NCOPY" ((3.5 0.0 0.0) "" "_M" (0.0 0.0 0.0) (0.0 10.0 0.0) (0.0 20.0 0.0) "")
+ :"_.NCOPY" 1 "Paramètre courant: Insérer"
+ :(3.5 0.0 0.0) 1 "Paramètre courant: Insérer"
+ :"" 1 "Sélectionner des objets:"
+ :"_M" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>: _M"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :(0.0 10.0 0.0) 1 "Spécifiez le second point ou [Réseau] <utiliser le premier point comme déplacement>:"
+ :(0.0 20.0 0.0) 1 "Spécifiez le second point ou [réseAu/Quitter/annUler] <Quitter>:"
+ :"" 0 "Commande:"
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (62 . 0) (100 . "AcDbLine") (10 0.0 10.0 0.0) (11 4.0 10.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (62 . 0) (100 . "AcDbLine") (10 0.0 20.0 0.0) (11 4.0 20.0 0.0) (210 0.0 0.0 1.0))
+== "_.NCOPY" ((3.5 0.0 0.0) "" (0.0 0.0 0.0) "_A" 3 (0.0 10.0 0.0))
+ :"_.NCOPY" 1 "Paramètre courant: Insérer"
+ :(3.5 0.0 0.0) 1 "Paramètre courant: Insérer"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :"_A" 1 "Spécifiez le second point ou [Réseau] <utiliser le premier point comme déplacement>: _A"
+ :3 1 "Entrez le nombre d'éléments en réseau: 3"
+ :(0.0 10.0 0.0) 0 "Commande:"
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (62 . 0) (100 . "AcDbLine") (10 0.0 10.0 0.0) (11 4.0 10.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (62 . 0) (100 . "AcDbLine") (10 0.0 20.0 0.0) (11 4.0 20.0 0.0) (210 0.0 0.0 1.0))
+== "_.NCOPY" ((3.5 0.0 0.0) "" (0.0 0.0 0.0) (0.0 10.0 0.0))
+ :"_.NCOPY" 1 "Paramètre courant: Insérer"
+ :(3.5 0.0 0.0) 1 "Paramètre courant: Insérer"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :(0.0 10.0 0.0) 0 "Commande:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 10.0 0.0) (11 4.0 10.0 0.0) (210 0.0 0.0 1.0))
+== "_.VIEWGO" ("VG1")
+ :"_.VIEWGO" 1 "Commande: _.VIEWGO"
+ :"VG1" 0 "Entrez le nom de la vue à laquelle accéder:VG1"
+view ((0.0 0.0 0.0) 80.0)
+== "_.VIEWGO" ("nosuch" "")
+ :"_.VIEWGO" 1 "Commande: _.VIEWGO"
+ :"nosuch" 0 "La vue \"nosuch\" est introuvable."
+view ((0.0 0.0 0.0) 80.0)
+== "_.BREP" (E "")
+ :"_.BREP" 1 "Commande: _.BREP"
+ :E 1 "Sélectionnez des solides ou des surfaces:   1 trouvé(s)"
+ :"" 0 "Sélectionnez des solides ou des surfaces:"
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.LAYERPMODE" ("")
+ :"_.LAYERPMODE" 1 "Commande: _.LAYERPMODE"
+ :"" 0 "Entrez le mode CalqueP [ACtif/INactif] <ACtif>:"
+END

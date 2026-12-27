@@ -1,0 +1,184 @@
+product "BricsCAD" "25.0 BricsCAD"
+NAME MAPTRIM "AJUSTERVIALIMITE" c: nil
+NAME SIMPLIFY "SIMPLIFIER" c: nil
+NAME DIMLEADER "COTREP" c: nil
+NAME DIMSTYLESET "PARAMCOTSTYLE" c: nil
+NAME GENERATEBOUNDARY "GENERERCONTOUR" c: nil
+NAME NCOPY nil c: SUBR
+NAME VIEWGO nil c: nil
+NAME BREP nil c: nil
+NAME LAYERPMODE nil c: nil
+== "_.MAPTRIM" (E "_ALL" "" "" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 trouvé(s)."
+ :"_ALL" 1 "Entités dans le jeu : 8"
+ :"" 1 "Sélectionnez les entités à ajuster ou [Automatique/sélectionner les options (?)] <Automatique> : "
+ :"" 1 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : "
+ :"" 0 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.0 9.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.MAPTRIM" (E "_ALL" "" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 trouvé(s)."
+ :"_ALL" 1 "Entités dans le jeu : 8"
+ :"" 1 "Sélectionnez les entités à ajuster ou [Automatique/sélectionner les options (?)] <Automatique> : "
+ :"_I" 1 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _I"
+ :"_I" 0 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 0.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 20.0 0.0 0.0) (11 20.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.0 9.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_ALL" "" "_O" "_D" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 trouvé(s)."
+ :"_ALL" 1 "Entités dans le jeu : 8"
+ :"" 1 "Sélectionnez les entités à ajuster ou [Automatique/sélectionner les options (?)] <Automatique> : "
+ :"_O" 1 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _O"
+ :"_D" 0 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.MAPTRIM" (E "_A" "_I" "_D" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 trouvé(s)."
+ :"_A" 1 "Sélectionnez les entités à ajuster ou [Automatique/sélectionner les options (?)] <Automatique> : _A"
+ :"_I" 1 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _I"
+ :"_D" 0 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 0.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 20.0 0.0 0.0) (11 20.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 trouvé(s)."
+ :"_A" 1 "Sélectionnez les entités à ajuster ou [Automatique/sélectionner les options (?)] <Automatique> : _A"
+ :"_O" 1 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _O"
+ :"_I" 0 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.0 9.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.MAPTRIM" ("_D" (0.0 0.0 0.0) (10.0 0.0 0.0) (10.0 10.0 0.0) (0.0 10.0 0.0) "" "_A" "_O" "_D" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :"_D" 1 "Sélectionnez une limite d'ajustement ou [Définir/sélectionner les options (?)] : _D"
+ :(0.0 0.0 0.0) 1 "Premier point du polygone : "
+ :(10.0 0.0 0.0) 1 "Spécifiez le point final ou [Annuler] : "
+ :(10.0 10.0 0.0) 1 "Spécifiez le point final ou [Annuler] : "
+ :(0.0 10.0 0.0) 1 "Spécifiez le point final ou [Annuler] : "
+ :"" 1 "Spécifiez le point final ou [Annuler] : "
+ :"_A" 1 "Sélectionnez les entités à ajuster ou [Automatique/sélectionner les options (?)] <Automatique> : _A"
+ :"_O" 1 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _O"
+ :"_D" 0 "Entrez la méthode d'ajustement : [Intérieur/Extérieur] <Extérieur> : _O"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.SIMPLIFY" (E "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"" 0 "1 la polyligne a été simplifiée"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.4 -0.8) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"_A" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_F" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.4 -0.8) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_S" "" "" "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "1 la polyligne a été simplifiée"
+ :"_S" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.4 -0.8) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.DIMLEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) "" "abc" "")
+ :"_.DIMLEADER" 1 ": _.DIMLEADER"
+ :(0.0 0.0 0.0) 1 "Origine de la ligne de repère multiple : "
+ :(3.0 4.0 0.0) 1 "Point suivant : "
+ :"" 1 "Vers le point [Format/annUler/Annotation] <Annotation> : "
+ :"abc" 1 "Première ligne de texte d'annotation <options> : abc"
+ :"" 0 "Première ligne de texte d'annotation <options> : abc"
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 0) (73 . 0) (74 . 0) (75 . 1) (40 . 2.5409) (41 . 5.4724) (76 . 3) (10 0.0 0.0 0.0) (10 0.5 4.0 0.0) (10 3.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+  ((0 . "MTEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbMText") (10 3.625 4.625 0.0) (40 . 2.5) (41 . 0.0) (46 . 0.0) (71 . 7) (72 . 1) (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 5.4724) (43 . 2.5409) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+== "_.DIMLEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) (8.0 4.0 0.0) "_A" "" "_N")
+ :"_.DIMLEADER" 1 ": _.DIMLEADER"
+ :(0.0 0.0 0.0) 1 "Origine de la ligne de repère multiple : "
+ :(3.0 4.0 0.0) 1 "Point suivant : "
+ :(8.0 4.0 0.0) 1 "Vers le point [Format/annUler/Annotation] <Annotation> : "
+ :"_A" 1 "Vers le point [Format/annUler/Annotation] <Annotation> : _A"
+ :"" 1 "Première ligne de texte d'annotation <options> : "
+ :"_N" 0 "Première ligne de texte d'annotation <options> : "
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 0) (73 . 3) (74 . 1) (75 . 0) (40 . 0.0) (41 . 0.0) (76 . 3) (10 0.0 0.0 0.0) (10 3.0 4.0 0.0) (10 8.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+== "_.DIMLEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) "_F" "_SP" (8.0 4.0 0.0) "" "abc" "")
+ :"_.DIMLEADER" 1 ": _.DIMLEADER"
+ :(0.0 0.0 0.0) 1 "Origine de la ligne de repère multiple : "
+ :(3.0 4.0 0.0) 1 "Point suivant : "
+ :"_F" 1 "Vers le point [Format/annUler/Annotation] <Annotation> : _F"
+ :"_SP" 1 "[Flèche/Aucun/SPline/Droite/Quitter] <Quitter> : _SP"
+ :(8.0 4.0 0.0) 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "[Flèche/Aucun/SPline/Droite/Quitter] <Quitter> : "
+ :"abc" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Vers le point [Format/annUler/Annotation] <Annotation> : "
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 1) (73 . 3) (74 . 1) (75 . 0) (40 . 0.0) (41 . 0.0) (76 . 2) (10 0.0 0.0 0.0) (10 3.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+== "_.LEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) "" "abc" "")
+ :"_.LEADER" 1 ": _.LEADER"
+ :(0.0 0.0 0.0) 1 "Origine de la ligne de repère multiple : "
+ :(3.0 4.0 0.0) 1 "Point suivant : "
+ :"" 1 "Vers le point [Format/annUler/Annotation] <Annotation> : "
+ :"abc" 1 "Première ligne de texte d'annotation <options> : abc"
+ :"" 0 "Première ligne de texte d'annotation <options> : abc"
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 0) (73 . 0) (74 . 0) (75 . 1) (40 . 2.5409) (41 . 5.4724) (76 . 3) (10 0.0 0.0 0.0) (10 0.5 4.0 0.0) (10 3.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+  ((0 . "MTEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbMText") (10 3.625 4.625 0.0) (40 . 2.5) (41 . 0.0) (46 . 0.0) (71 . 7) (72 . 1) (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 5.4724) (43 . 2.5409) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+== "_.DIMSTYLESET" nil
+ :"_.DIMSTYLESET" 0 ": _.DIMSTYLESET"
+== "_.DIMSTYLESET" ("?")
+ :"_.DIMSTYLESET" 0 ": _.DIMSTYLESET"
+== "_.DIMSTYLESET" ("Standard")
+ :"_.DIMSTYLESET" 0 ": _.DIMSTYLESET"
+== "_.GENERATEBOUNDARY" ((1.0 1.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(1.0 1.0 0.0) 1 "Sélectionnez un point dans une zone planaire fermée, une face plane ou une hachure pour générer un contour [sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0))
+== "_.GENERATEBOUNDARY" ((5.0 5.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(5.0 5.0 0.0) 1 "Sélectionnez un point dans une zone planaire fermée, une face plane ou une hachure pour générer un contour [sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0))
+== "_.GENERATEBOUNDARY" ((5.0 1.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(5.0 1.0 0.0) 1 "Sélectionnez un point dans une zone planaire fermée, une face plane ou une hachure pour générer un contour [sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 5.0 8.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 5.0 8.0 0.0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0))
+== "_.GENERATEBOUNDARY" ((5.0 1.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(5.0 1.0 0.0) 1 "Sélectionnez un point dans une zone planaire fermée, une face plane ou une hachure pour générer un contour [sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+END

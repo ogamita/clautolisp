@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.247 / alfe 2.6.247 /
-read-autolisp 2.6.247). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.248 / alfe 2.6.248 /
+read-autolisp 2.6.248). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1843,6 +1843,11 @@ circle, that is nearest to the points of the entities selected, in the plane of 
 in 3d, Delete and maximum anGle gap are kept from one time to the next, as there. XFACES of BricsCAD copies picked faces of solids:
 a flat one as a region, faces that meet or are curved as a surface, with Move for a displacement. MODEL goes to the model; BricsCAD
 V25 does not have it.
+
+*2.6.248*: *MAPTRIM, NCOPY and others.* MAPTRIM of BricsCAD cuts entities at a closed boundary and takes what is inside or outside
+away; what crosses it and cannot be cut stays or goes, as asked. DIMLEADER of BricsCAD is LEADER, and DIMSTYLESET tells the current
+dimension style. NCOPY of AutoCAD copies parts of blocks without exploding them, with Displacement, Multiple and Array; VIEWGO shows
+a named view, and BREP is accepted. FITLINE and FITARC with Entire drawing leave out what is in the definitions of blocks.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

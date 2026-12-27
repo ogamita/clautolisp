@@ -276,3 +276,10 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   far from any is a little off in BricsCAD, which stops looking for it earlier; Move of XFACES on V25, which puts a face with the
   displacement 1,2,3 to 0,3,2. Not measured: which of the two faces an edge stands for (here the one that faces the viewer more).
   FITPOLYLINE is not done: it fits piece after piece to the place of the cursor.
+- MAPTRIM, DIMLEADER and DIMSTYLESET of BricsCAD, and NCOPY, VIEWGO and BREP of AutoCAD, are done in 2.6.248
+  (=probes/sunset/probe-trim-commands.lsp= and =-2.lsp=: AutoCAD 2022, BricsCAD V25 and V27). In a script VIEWGO of AutoCAD leaves
+  VIEWCTR and VIEWSIZE as they are, though the view is there; here it shows the view, as its documentation says. Not measured: MAPTRIM of
+  hatches, regions and dimensions (here they are as texts, that cannot be cut) and Delete of a curve that only touches the boundary
+  (here it goes); Bind of NCOPY, which is for external references (here as Insert); the words of DIMSTYLESET. Not done: SIMPLIFY of
+  BricsCAD, which moves the vertices that it keeps by a rule that is not known, and GENERATEBOUNDARY, which goes by the place of the cursor.
+  TJUST, TEXTFIT, TEXTMASK, TEXTUNMASK, TCIRCLE and TFRAMES are commands in none of the products (GETCNAME gives nil), but functions.
