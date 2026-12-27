@@ -25,6 +25,10 @@ and possible loop bodies. FOREACH temporarily binds its iteration variable. Dyna
 Calls with distinct arguments can reach a recursive base case. Repeated
 contexts conservatively invalidate possible writes through the call chain.
 Unknown callees discard the remaining value assumptions.
+.PP
+Place one &REST name after required parameters and before slash locals.
+Extra arguments form a list, empty for an exact call. Strict mode rejects
+the extension and AutoCAD profiles issue a portability warning.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

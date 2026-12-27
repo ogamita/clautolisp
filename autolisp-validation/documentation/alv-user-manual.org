@@ -77,6 +77,12 @@ Calls with distinct arguments can reach a recursive base case. Repeated
 contexts conservatively invalidate possible writes through the call chain.
 Unknown callees discard the remaining value assumptions.
 
+** Check variadic DEFUN signatures
+
+Place one &REST name after required parameters and before slash locals.
+Extra arguments form a list, empty for an exact call. Strict mode rejects
+the extension and AutoCAD profiles issue a portability warning.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

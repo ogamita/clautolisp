@@ -185,12 +185,14 @@
                ;; change any global, including previously known functions.
                ((null arity) (invalidate frames))
                ((or (and (integerp arity) (/= arity (length args)))
+                    (and (consp arity) (< (length args) (second arity)))
                     (and (eq arity :one-or-more) (null args)))
-                (unless (member arity (gethash form reported))
+                (unless (member arity (gethash form reported) :test #'equal)
                   (push arity (gethash form reported))
                   (add-finding analysis "ALV-CALL-002"
-                               (if (eq arity :one-or-more)
-                                   (format nil "~A expects at least 1 argument, got 0" (name-of head))
+                               (if (or (consp arity) (eq arity :one-or-more))
+                                   (format nil "~A expects at least ~D argument~:P, got ~D"
+                                           (name-of head) (if (consp arity) (second arity) 1) (length args))
                                    (format nil "~A expects ~D argument~:P, got ~D"
                                            (name-of head) arity (length args)))
                                :span (object-span form)))
@@ -212,11 +214,14 @@
                     (t
                      (let ((frame (make-frame-for-definition target)))
                        (setf (invocation-frame-arguments frame) values)
-                       (loop for binding in (definition-bindings target)
-                             for value in values
-                             do (store-result (gethash (binding-name binding)
-                                                       (invocation-frame-cells frame))
-                                              value))
+                       (loop with pending = values
+                             for binding in (definition-bindings target)
+                             until (eq :local (binding-kind binding))
+                             do (store-result
+                                 (gethash (binding-name binding) (invocation-frame-cells frame))
+                                 (if (eq :rest (binding-kind binding))
+                                     (when pending (make-known-list :elements pending))
+                                     (pop pending))))
                        (sequence-of (definition-body target) (cons frame frames) use)))))))))
          (assign (symbol value frames caller)
            (let ((result (visit value frames caller))
@@ -410,7 +415,7 @@
                   (t (invalidate frames)))))
              ((typep form 'clautolisp.autolisp-reader:cons-object) (invalidate frames))
              (t form))))
-      (unless (or (analysis-incomplete-p analysis) (analysis-diagnostics analysis))
+      (unless (or (analysis-incomplete-p analysis) (find :error (analysis-diagnostics analysis) :key #'finding-severity))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
           (sequence-of forms nil nil))))
     analysis))

@@ -71,7 +71,6 @@
                     "(defun f (x) x) (if flag (setq f nil)) (f)"
                     "(defun f (x) x) '(f) (quote (f))"
                     "(defun f (x x) x) (f)"
-                    "(defun f (x &rest args) x) (f)"
                     "(defun f () (f)) (f)"
                     "(defun g (/ sqrt) (h)) (defun h () (sqrt)) (g)"
                     "(list (car nil) (cdr nil) (cons 1 nil) (strlen) (sqrt 4))"
@@ -221,6 +220,17 @@
   (check (null (analysis-diagnostics
                 (analyze-string "(defun f (x) (if x (f nil) (setq sqrt nil))) (f t) (sqrt)")))
          "recursive global write invalidates a signature")
+  (flet ((ids (text dialect)
+           (mapcar #'finding-id (analysis-diagnostics (analyze-string text :dialect dialect)))))
+    (check (equal '("ALV-CALL-002") (ids "(defun f (a &rest r / x) r) (f)" "bricscad-v26"))
+           "mandatory parameters precede rest")
+    (check (null (ids "(defun f (a &rest r / x) r) (f 1) (f 1 2 3)" "clautolisp"))
+           "rest accepts any excess")
+    (check (equal '("ALV-SYN-002") (ids "(defun f (&rest a b) a)" "lax")) "extra rest parameter")
+    (check (equal '("ALV-DIA-103") (ids "(defun f (&rest a) a)" "autocad-2022")) "rest portability")
+    (check (equal '("ALV-CALL-002")
+                  (ids "(defun h (x) x) (defun f (&rest r) (if r (h))) (f) (f 1)" "clautolisp"))
+           "empty rest is NIL and extra arguments form a list"))
   (test-loop-calls)
   (test-branch-calls)
   (test-direct-calls)
