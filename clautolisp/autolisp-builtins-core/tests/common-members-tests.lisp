@@ -164,3 +164,53 @@
                    "(setq v (vla-add (vla-get-viewports doc) \"DVP\")) (defun q (x y / r) (setq r (vlax-make-safearray vlax-vbDouble '(0 . 1))) (vlax-safearray-fill r (list x y)) (vlax-make-variant r)) (vla-put-arcsmoothness v 500) (vla-put-snapbasepoint v (q 1. 2.)) (vla-put-width v 30.0) (setq w (vla-get-width v)) (vla-put-height v 5.0) (vla-setgridspacing v 2.0 3.0) (vla-getgridspacing v 'gx 'gy) (setq r (list (vla-get-arcsmoothness v) (vlax-safearray->list (vlax-variant-value (vla-get-snapbasepoint v))) w (vla-get-height v) (vla-get-width v) gx gy) s (vla-add (vla-get-views doc) \"DVV\")) (vla-put-height s 77.0) (vla-put-width s 99.0) (vla-setview v s) (append r (list (vla-get-height v) (vla-get-width v)))")
     (%members-give dialect "(\"sheets\" 0)" "(setq s (vla-add (vla-get-views doc) \"DVV\")) (vla-put-categoryname s \"sheets\") (list (vla-get-categoryname s) (vla-get-layoutid s))"))
   (%members-give :autocad-2022 "ERR" "(vla-put-arcsmoothness (vla-add (vla-get-viewports doc) \"DVP\") 0)"))
+
+(defparameter *spline-source*
+  "(defun reals (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l)))) l))) (setq s (vla-addspline ms (reals '(0. 0. 0. 1. 2. 0. 3. 2. 0. 4. 0. 0.)) (vlax-3d-point '(1. 1. 0.)) (vlax-3d-point '(1. -1. 0.)))) (defun g (c / r) (foreach q (entget (vlax-vla-object->ename s)) (if (= c (car q)) (setq r (cons (cdr q) r)))) (reverse r)) (defun pt (p) (strcat (rtos (car p) 2 3) \" \" (rtos (cadr p) 2 3))) (setvar \"DIMZIN\" 0) (defun bad (f l) (if (vl-catch-all-error-p (vl-catch-all-apply f l)) 'err)) ")
+
+(test spline-closed-and-raised
+  ;; probes/sunset/probe-entity-members.lsp and -2
+  (flet ((gives (dialect expected source) (is (string-equal expected (%activex-print dialect (concatenate 'string *spline-source* source))) "~A ~A" dialect source)))
+    ;; through its fit points, and open again
+    (gives :autocad-2022 "(\"-0.259 0.607\" 7 3115 5 (6 1064 4 \"0.191 0.809\"))"
+           "(vla-put-closed2 s :vlax-true) (list (pt (nth 1 (g 10))) (length (g 10)) (car (g 70)) (vla-get-numberoffitpoints s) (progn (vla-put-closed2 s :vlax-false) (list (length (g 10)) (car (g 70)) (length (g 11)) (pt (nth 1 (g 10))))))")
+    ;; by its control points
+    (gives :autocad-2022 "((\"3.587 0.755\" \"3.649 0.351\") 9 2059 (:vlax-true 6) (6 8 \"0.527 0.527\" \"3.473 0.527\"))"
+           "(vla-purgefitdata s) (vla-put-closed2 s :vlax-true) (list (list (pt (car (g 10))) (pt (cadr (g 10)))) (length (g 10)) (car (g 70)) (list (vla-get-isperiodic s) (vla-get-numberofcontrolpoints s)) (progn (vla-put-closed2 s :vlax-false) (list (length (g 10)) (car (g 70)) (pt (nth 1 (g 10))) (pt (nth 4 (g 10))))))")
+    (gives :autocad-2022 "(\"0.395 0.395\" \"0.671 2.199\" 9 14 4 err err)"
+           "(vla-elevateorder s 5) (list (pt (nth 1 (g 10))) (pt (nth 3 (g 10))) (length (g 10)) (length (g 40)) (vla-get-degree2 s) (bad 'vla-elevateorder (list s 4)) (bad 'vla-elevateorder (list s 27)))")
+    (gives :autocad-2022 "(4 4 4)" "(mapcar '(lambda (n) (vla-put-degree2 s n) (vla-get-degree2 s)) '(4 2 11))")
+    ;; weights
+    (gives :autocad-2022 "(err err (1.0 2.0 3.0 1.0 1.0 1.0) \"1.750\" \"0.452 0.452\")"
+           "(list (bad 'vla-put-weights (list s (reals '(1. 1. 1. 1. 1. 1.)))) (progn (vla-setweight s 1 2.0) (bad 'vla-put-weights (list s (reals '(1. 2.))))) (progn (vla-put-weights s (reals '(1. 2. 3. 1. 1. 1.))) (vlax-safearray->list (vlax-variant-value (vla-get-weights s)))) (progn (vla-put-weights s (reals '(1. 2. 1. 1. 1. 1.))) (vla-elevateorder s 5) (rtos (nth 1 (g 41)) 2 3)) \"0.452 0.452\")")
+    ;; made by its control points, and by points again
+    (gives :autocad-2022 "(1 0 1288 4 15)"
+           "(vla-put-splinemethod s 1) (list (vla-get-splinemethod s) (progn (vla-put-splinemethod s 0) (vla-get-splinemethod s)) (car (g 70)) (vla-get-numberoffitpoints s) (vla-get-knotparameterization s))")
+    (gives :bricscad-v27 "(err err err err 0)"
+           "(list (bad 'vla-get-closed2 (list s)) (bad 'vla-put-degree2 (list s 4)) (bad 'vla-elevateorder (list s 5)) (progn (vla-purgefitdata s) (bad 'vla-purgefitdata (list s))) (vla-get-numberoffitpoints s))")))
+
+(test members-of-hatches-references-and-meshes
+  (flet ((gives (dialect expected source) (is (string-equal expected (%activex-print dialect source)) "~A ~A" dialect source)))
+    (let ((hatch "(defun objs (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbobject (cons 0 (1- (length l)))) l))) (setq c (vla-addcircle ms (vlax-3d-point '(0. 0. 0.)) 5.0) k (vla-addcircle ms (vlax-3d-point '(0. 0. 0.)) 2.0) h (vla-addhatch ms 1 \"SOLID\" :vlax-true)) (vla-appendouterloop h (objs (list c))) (vla-appendinnerloop h (objs (list k))) (defun at (i / lo) (vla-getloopat h i 'lo) (mapcar 'vla-get-radius (vlax-safearray->list lo))) (list (at 0) (at 1) (vl-catch-all-error-p (vl-catch-all-apply 'at '(2))))")
+          (block "(setq b (vla-add (vla-get-blocks doc) (vlax-3d-point '(0. 0. 0.)) \"DVB\")) (vla-addline b (vlax-3d-point '(0. 0. 0.)) (vlax-3d-point '(1. 1. 0.))) (setq i (vla-insertblock ms (vlax-3d-point '(4. 0. 0.)) \"DVB\" 1. 1. 1. 0.)) (vla-resetblock i) (vla-converttostaticblock i \"DVS\") (list (vla-get-name i) (vla-get-count (vla-item (vla-get-blocks doc) \"DVS\")) (vla-get-count b) (progn (vla-converttoanonymousblock i) (substr (vla-get-name i) 1 2)) (vl-catch-all-error-p (vl-catch-all-apply 'vla-converttostaticblock (list i \"DVB\"))))")
+          (mesh "(defun reals (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l)))) l))) (setq m (vla-add3dmesh ms 2 2 (reals '(0. 0. 0. 0. 1. 0. 1. 0. 0. 1. 1. 0.)))) (list (vl-catch-all-error-p (vl-catch-all-apply 'vla-appendvertex (list m (reals '(5. 5. 5.))))) (progn (vla-appendvertex m (reals '(2. 0. 0. 2. 1. 0.))) (list (vla-get-mvertexcount m) (length (vlax-safearray->list (vlax-variant-value (vla-get-coordinates m)))))))"))
+      (dolist (dialect '(:autocad-2022 :bricscad-v27)) (gives dialect "((5.0) (2.0) T)" hatch))
+      (gives :autocad-2022 "(\"DVS\" 1 1 \"*U\" T)" block)
+      (gives :bricscad-v27 "(\"DVS\" 1 1 \"*U\" nil)" block)
+      (gives :autocad-2022 "(T (3 18))" mesh)
+      (gives :bricscad-v27 "(nil (2 12))" mesh))))
+
+(test position-and-history-of-a-solid
+  (flet ((gives (dialect expected source) (is (string-equal expected (%activex-print dialect source)) "~A ~A" dialect source)))
+    (let ((source "(setq b (vla-addbox ms (vlax-3d-point '(6. 0. 0.)) 2. 3. 4.)) (vla-put-history b :vlax-true) (list (vla-get-history b) (vla-get-showhistory b) (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-put-position (list b (vlax-3d-point '(7. 1. 0.))))) 'err (mapcar '(lambda (x) (atof (rtos x 2 3))) (vlax-safearray->list (vlax-variant-value (vla-get-centroid b))))))"))
+      (gives :autocad-2022 "(:vlax-true :vlax-false err)" source)
+      (gives :bricscad-v27 "(:vlax-true :vlax-false (7.0 1.0 2.0))" source))))
+
+(test names-of-a-colour-and-of-a-multileader
+  (flet ((gives (dialect expected source) (is (string-equal expected (%activex-print dialect source)) "~A ~A" dialect source)))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (gives dialect "(\"MyBook$MyColour\" 660510 \"MyBook\" \"MyColour\" T nil)"
+             "(setq l (vla-addline ms (vlax-3d-point '(0. 0. 0.)) (vlax-3d-point '(1. 1. 0.))) c (vla-get-truecolor l)) (vla-setrgb c 10 20 30) (vla-setnames c \"MyColour\" \"MyBook\") (vla-put-truecolor l c) (setq e (entget (vlax-vla-object->ename l)) d (vla-get-truecolor l)) (list (cdr (assoc 430 e)) (cdr (assoc 420 e)) (vla-get-bookname d) (vla-get-colorname d) (vl-catch-all-error-p (vl-catch-all-apply 'vla-setcolorbookcolor (list c \"NoBook\" \"None\"))) (vla-delete c))"))
+    (let ((leader "(defun reals (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l)))) l))) (defun try (f v) (if (vl-catch-all-error-p (vl-catch-all-apply f (list m v))) 'err 'ok)) (setq m (vla-addmleader ms (reals '(0. 0. 0. 5. 5. 0.)) 0)) (vla-put-textstring m \"note\") (vla-put-textheight m 4.0) (vla-put-textlinespacingstyle m 2) (list (try 'vla-put-leaderlinetype \"Continuous\") (vla-get-leaderlinetype m) (try 'vla-put-leaderlinetype \"nothere\") (try 'vla-put-stylename \"Standard\") (try 'vla-put-stylename \"nothere\") (try 'vla-put-textdirection 9) (progn (vla-put-textdirection m 1) (vla-get-textdirection m)) (vla-get-textlinespacingstyle m) (try 'vla-put-textlinespacingfactor 9.0) (try 'vla-put-textlinespacingdistance 6.0) (vla-get-textlinespacingfactor m))"))
+      (gives :autocad-2022 "(ok \"Continuous\" err ok err err 1 2 err ok 0.9)" leader)
+      (gives :bricscad-v27 "(ok \"\" ok ok err ok 1 2 err err 1.0)" leader))))

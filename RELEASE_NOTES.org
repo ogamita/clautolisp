@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.222 / alfe 2.6.222 /
-read-autolisp 2.6.222). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.223 / alfe 2.6.223 /
+read-autolisp 2.6.223). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1668,6 +1668,14 @@ properties of lengths and of alternate units, which the products do not give the
 =CopyFrom= of a dimension style (from the drawing, a dimension or, in AutoCAD, another style: this ends BricsCAD V25 and V27),
 =Replace= of a dictionary, =SetView=, =Width=, =ArcSmoothness=, =SnapBasePoint= and the spacings of the grid and the snap of a
 viewport of the model, =CategoryName=, =LayerState= and =LayoutId= of a view.
+
+*2.6.223*: *Splines, hatches, references and multileaders in ActiveX.* A =Spline= can be closed and opened (=Closed2=), get a higher
+degree (=Degree2=, =ElevateOrder=) and other =Weights=, and be made by its control points or by points again (=SplineMethod=);
+=FitPoints= gives the points of one that keeps none. =Hatch.GetLoopAt= gives the objects of a boundary. An insert has
+=ConvertToStaticBlock=, =ConvertToAnonymousBlock= and =ResetBlock=, a mesh =AppendVertex=, which adds a row, a leader =Evaluate=. A
+solid can be asked to record its =History=, and moves in BricsCAD when its =Position= is put. Of a multileader, =LeaderLinetype=,
+=StyleName=, =TextDirection= and the spacing of lines can be set. =SetNames= of a colour gives it the names of a colour book, which
+an entity keeps; clautolisp has no colour books, and =SetColorBookColor= refuses all.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

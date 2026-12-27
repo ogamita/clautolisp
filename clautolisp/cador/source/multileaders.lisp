@@ -631,7 +631,9 @@ that its options put in place of those of the style."
          new)))
 
 (define-entity-property "StyleName" (:multileader)
-  :get (%al-string (%leader-style-name host (%part-group data :entity 340))))
+  :get (%al-string (%leader-style-name host (%part-group data :entity 340)))
+  ;; the entity keeps what it has
+  :put (%put-leader-part data :entity 340 (or (%leader-style-handle host (%string-value value name)) (%refuse-value name value))))
 
 (define-entity-property "ScaleFactor" (:multileader)
   :get (%num (%part-group data :entity 45 1.0d0))
@@ -783,18 +785,30 @@ that its options put in place of those of the style."
   :get (%part-group data :entity 171 -2)
   :put (%own-value (%put-leader-part data :entity 171 (%integer-value value name)) #x8))
 (define-entity-property "LeaderLinetype" (:multileader)
-  ;; BricsCAD V25 and V27 give no name for ByBlock
-  :get (let ((ltype (or (%record-name-of-handle host :ltype (%part-group data :entity 341)) "ByBlock")))
-         (%al-string (if (and (%bricscad-p) (string-equal ltype "ByBlock")) "" ltype))))
-(define-entity-property "TextDirection" (:multileader) :get (%part-group data :context 172 5))
-(define-entity-property "TextLineSpacingStyle" (:multileader) :get (%part-group data :context 170 1))
+  ;; BricsCAD V25 and V27 give no name for ByBlock, and change nothing
+  :get (let ((ltype (or (funcall '%linetype-of-handle host (%part-group data :entity 341)) "ByBlock")))
+         (%al-string (if (and (%bricscad-p) (string-equal ltype "ByBlock")) "" ltype)))
+  :put (unless (%bricscad-p)
+         (let ((record (cador-find-table-record host :ltype (%string-value value name))))
+           (unless record (%refuse-value name value))
+           (%own-value (%put-leader-part data :entity 341 (symbol-table-record-id record)) #x4))))
+(define-entity-property "TextDirection" (:multileader)
+  :get (%part-group data :context 172 5)
+  :put (let ((direction (%integer-value value name)))
+         (if (<= 1 direction 5) (%put-leader-part data :context 172 direction) (%refuse-unless-bricscad name value))))
+(define-entity-property "TextLineSpacingStyle" (:multileader)
+  :get (%part-group data :context 170 1) :put (%put-leader-part data :context 170 (%integer-value value name 1 2)))
 (define-entity-property "TextLineSpacingFactor" (:multileader)
   :get (%num (%part-group data :context 45 1.0d0))
-  :put (%put-leader-part data :context 45 (%real-value value name)))
+  :put (%put-leader-part data :context 45 (%real-value value name :from 1/4 :to 4)))
 (define-entity-property "TextLineSpacingDistance" (:multileader)
   :get (if (%bricscad-p)
            (%automation-error "Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet")
-           (* 5/3 (%num (%part-group data :context 45 1.0d0)) (%num (%part-group data :context 41 1.0d0)))))
+           (* 5/3 (%num (%part-group data :context 45 1.0d0)) (%num (%part-group data :context 41 1.0d0))))
+  :put (if (%bricscad-p)
+           (%automation-error "Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet")
+           (%put-leader-part data :context 45 (%real-value (/ (%real-value value name) (* 5/3 (%num (%part-group data :context 41 1.0d0))))
+                                                           name :from 1/4 :to 4))))
 
 ;;; --- The leaders and their lines ------------------------------------------------------------------------------------
 

@@ -1,0 +1,194 @@
+start
+Spline groups (70 . 1064) (71 . 3) (72 . 10) (73 . 6) (74 . 4) (42 . 1e-09) (43 . 1e-10) (44 . 1e-10) (12 0.707106781186547 -0.707106781186547 0.0) (13 0.0 0.0 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23606797749979) (40 . 4.23606797749979) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (10 0.0 0.0 0.0) (10 0.52704627669473 -0.52704627669473 0.0) (10 0.415382788402218 2.8879067446813 0.0) (10 3.48451826889367 2.19333120240893 0.0) (10 3.82190544204767 0.757777293285867 0.0) (10 4.0 0.0 0.0) (11 0.0 0.0 0.0) (11 1.0 2.0 0.0) (11 3.0 2.0 0.0) (11 4.0 0.0 0.0)
+Spline Measurement error: Automation Error. Property [MEASUREMENT] not available
+Spline Closed :VLAX-FALSE
+Spline Closed2 error: Automation Error. Property [CLOSED2] not available
+Spline Degree 3
+Spline Degree2 error: Automation Error. Property [DEGREE2] not available
+Spline IsRational :VLAX-FALSE
+Spline IsPeriodic :VLAX-FALSE
+Spline IsPlanar :VLAX-TRUE
+Spline FitTolerance 1e-10
+Spline KnotParameterization error: Automation Error. Property [KNOTPARAMETERIZATION] not available
+Spline SplineFrame error: Automation Error. Property [SPLINEFRAME] not available
+Spline SplineMethod error: Automation Error. Property [SPLINEMETHOD] not available
+Spline NumberOfControlPoints 6
+Spline NumberOfFitPoints 4
+Spline Knots (0.0 0.0 0.0 0.0 2.23606797749979 4.23606797749979 6.47213595499958 6.47213595499958 6.47213595499958 6.47213595499958)
+Spline Weights array that has no list, -1
+Spline Area 6.58983858537812
+Spline Closed2 :VLAX-TRUE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+Spline Closed2 :VLAX-FALSE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+Spline Degree2 4 -> error: Automation Error. Property [DEGREE2] not available now error: Automation Error. Property [DEGREE2] not available |
+Spline Degree2 3 -> error: Automation Error. Property [DEGREE2] not available now error: Automation Error. Property [DEGREE2] not available |
+Spline Degree2 2 -> error: Automation Error. Property [DEGREE2] not available now error: Automation Error. Property [DEGREE2] not available |
+Spline Degree2 11 -> error: Automation Error. Property [DEGREE2] not available now error: Automation Error. Property [DEGREE2] not available |
+Spline FitTolerance 0.5 -> nil now 0.5 | (44 . 0.5) (40 . 1.90478222876045) (40 . 3.76867524935422) (40 . 5.56629153896274) (40 . 5.56629153896274) (40 . 5.56629153896274) (40 . 5.56629153896274) (10 0.4489614768354 -0.448961476702546 0.0) (10 0.819789473052604 2.30290917740559 0.0) (10 3.22858564555521 1.67795343935008 0.0) (10 3.85682650004956 0.60919114267234 0.0)
+Spline FitTolerance 0.0 -> nil now 0.0 | (44 . 0.0) (40 . 2.23606797749979) (40 . 4.23606797749979) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (10 0.52704627669473 -0.52704627669473 0.0) (10 0.415382788402218 2.8879067446813 0.0) (10 3.48451826889367 2.19333120240893 0.0) (10 3.82190544204767 0.757777293285867 0.0)
+Spline KnotParameterization 1 -> error: Automation Error. Property [KNOTPARAMETERIZATION] not available now error: Automation Error. Property [KNOTPARAMETERIZATION] not available |
+Spline KnotParameterization 2 -> error: Automation Error. Property [KNOTPARAMETERIZATION] not available now error: Automation Error. Property [KNOTPARAMETERIZATION] not available |
+Spline KnotParameterization 3 -> error: Automation Error. Property [KNOTPARAMETERIZATION] not available now error: Automation Error. Property [KNOTPARAMETERIZATION] not available |
+Spline KnotParameterization 0 -> error: Automation Error. Property [KNOTPARAMETERIZATION] not available now error: Automation Error. Property [KNOTPARAMETERIZATION] not available |
+Spline KnotParameterization 7 -> error: Automation Error. Property [KNOTPARAMETERIZATION] not available now error: Automation Error. Property [KNOTPARAMETERIZATION] not available |
+Spline SplineFrame 1 -> error: Automation Error. Property [SPLINEFRAME] not available now error: Automation Error. Property [SPLINEFRAME] not available |
+Spline SplineFrame 0 -> error: Automation Error. Property [SPLINEFRAME] not available now error: Automation Error. Property [SPLINEFRAME] not available |
+Spline SplineFrame 5 -> error: Automation Error. Property [SPLINEFRAME] not available now error: Automation Error. Property [SPLINEFRAME] not available |
+Spline SplineMethod 1 -> error: Automation Error. Property [SPLINEMETHOD] not available now error: Automation Error. Property [SPLINEMETHOD] not available |
+Spline SplineMethod 0 -> error: Automation Error. Property [SPLINEMETHOD] not available now error: Automation Error. Property [SPLINEMETHOD] not available |
+Spline SplineMethod 1 -> error: Automation Error. Property [SPLINEMETHOD] not available now error: Automation Error. Property [SPLINEMETHOD] not available |
+Spline SplineMethod 2 -> error: Automation Error. Property [SPLINEMETHOD] not available now error: Automation Error. Property [SPLINEMETHOD] not available |
+Spline Measurement after error: Automation Error. Property [MEASUREMENT] not available
+Spline fit ElevateOrder -> error: Automation Error E_NOTIMPL; [IOdaSpline] function [ELEVATEORDER] not implemented yet
+ |
+Spline elevated groups (70 . 1064) (71 . 3) (72 . 10) (73 . 6) (74 . 4) (42 . 1e-09) (43 . 1e-10) (44 . 1e-10) (12 0.707106781186547 -0.707106781186547 0.0) (13 0.0 0.0 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.23606797749979) (40 . 4.23606797749979) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (40 . 6.47213595499958) (10 0.0 0.0 0.0) (10 0.52704627669473 -0.52704627669473 0.0) (10 0.415382788402218 2.8879067446813 0.0) (10 3.48451826889367 2.19333120240893 0.0) (10 3.82190544204767 0.757777293285867 0.0) (10 4.0 0.0 0.0) (11 0.0 0.0 0.0) (11 1.0 2.0 0.0) (11 3.0 2.0 0.0) (11 4.0 0.0 0.0)
+Spline fit ElevateOrder -> error: Automation Error E_NOTIMPL; [IOdaSpline] function [ELEVATEORDER] not implemented yet
+ |
+Spline fit ElevateOrder -> error: Automation Error E_NOTIMPL; [IOdaSpline] function [ELEVATEORDER] not implemented yet
+ |
+Spline weights Weights (1.0 2.0 1.0) -> nil now array that has no list, -1 | (70 . 8) (74 . 0) -(44 . 1e-10) -(12 0.707106781186547 -0.707106781186547 0.0) -(13 0.0 0.0 0.0) -(11 0.0 0.0 0.0) -(11 1.0 2.0 0.0) -(11 3.0 2.0 0.0) -(11 4.0 0.0 0.0)
+Spline weights Weights (1.0 2.0 1.0 1.0 1.0 1.0 1.0) -> nil now array that has no list, -1 |
+Spline weights Weights (1.0 1.0 1.0 1.0 1.0 1.0 1.0) -> nil now array that has no list, -1 |
+Spline weights Weights (1.0 -2.0 1.0 1.0 1.0 1.0 1.0) -> nil now array that has no list, -1 |
+Spline knots Knots (0.0 0.0 0.0 0.0 1.0 3.0 9.0 9.0 9.0 9.0) -> nil now (0.0 0.0 0.0 0.0 1.0 3.0 9.0 9.0 9.0 9.0) | (70 . 8) (74 . 0) (40 . 1.0) (40 . 3.0) (40 . 9.0) (40 . 9.0) (40 . 9.0) (40 . 9.0) -(44 . 1e-10) -(12 0.707106781186547 -0.707106781186547 0.0) -(13 0.0 0.0 0.0) -(11 0.0 0.0 0.0) -(11 1.0 2.0 0.0) -(11 3.0 2.0 0.0) -(11 4.0 0.0 0.0)
+Spline knots Knots (0.0 1.0) -> nil now (0.0 0.0 0.0 0.0 1.0 3.0 9.0 9.0 9.0 9.0) |
+Spline purged PurgeFitData -> error: Automation Error E_FAIL; [IOdaSpline] function [PURGEFITDATA] unspecified error
+ |
+Spline purged KnotParameterization error: Automation Error. Property [KNOTPARAMETERIZATION] not available
+Spline purged SplineMethod error: Automation Error. Property [SPLINEMETHOD] not available
+Spline purged FitTolerance 1e-10
+Spline purged Closed2 :VLAX-TRUE -> error: Automation Error. Property [CLOSED2] not available now error: Automation Error. Property [CLOSED2] not available |
+FAILED (setq dv-h (vla-addhatch dv-ms 0 "SOLID" :vlax-true)) error: Automation Error 80200131; [IAcadModelSpace] Error accessing [ADDHATCH] method. ErrIndex=0;
+Nom incorrect pour le motif de hachures
+FAILED (vla-appendouterloop dv-h (dv-objects (list dv-c))) error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-appendouterloop]
+FAILED (vla-appendinnerloop dv-h (dv-objects (list dv-c2))) error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-appendinnerloop]
+Hatch NumberOfLoops error: bad argument type <NIL> ; expected VLA-OBJECT at [vlax-get-property]
+Hatch GetLoopAt 0 error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-getloopat]
+  loop nil #<catch-all-apply-error>
+Hatch GetLoopAt 1 error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-getloopat]
+  loop nil #<catch-all-apply-error>
+Hatch GetLoopAt 2 error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-getloopat]
+  loop nil #<catch-all-apply-error>
+Hatch GetLoopAt -1 error: bad argument type <NIL> ; expected VLA-OBJECT at [vla-getloopat]
+  loop nil #<catch-all-apply-error>
+AttDef MTextAttribute :VLAX-FALSE
+AttDef MTextAttributeContent "val"
+AttDef MTextBoundaryWidth 0.0
+AttDef MTextDrawingDirection 1
+AttDef MTextAttribute :VLAX-TRUE -> nil now :VLAX-TRUE | (11 0.0 2.5 0.0) (74 . 3) (101 . "Embedded Object") (10 0.0 2.5 0.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "TAG") (11 1.0 0.0 0.0) (42 . 6.87926330150068) (43 . 2.58526603001364) (73 . 1) (44 . 1.0) (75 . 0)
+AttDef MTextAttributeContent "one\\Ptwo" -> nil now "one\\Ptwo" | (1 . "one\\Ptwo") (42 . 5.56616643929059) (43 . 6.70759436107322)
+AttDef TextString "one\\Ptwo"
+AttDef MTextBoundaryWidth 12.5 -> nil now 12.5 | (41 . 12.5)
+AttDef MTextBoundaryWidth 0.0 -> nil now 0.0 | (41 . 0.0)
+AttDef MTextBoundaryWidth -1.0 -> nil now 0.0 |
+AttDef MTextDrawingDirection 5 -> nil now 5 | (72 . 5)
+AttDef MTextDrawingDirection 3 -> nil now 3 | (72 . 3) (42 . 13.5119372442019) (43 . 2.48465211459754)
+AttDef MTextDrawingDirection 1 -> nil now 1 | (72 . 1) (42 . 6.51546157344247) (43 . 14.3616416552979)
+AttDef MTextDrawingDirection 9 -> error: Automation Error 80200005; [IAcadAttribute] Error accessing [MTEXTDRAWINGDIRECTION] property. ErrIndex=0;
+Paramètre incorrect.
+ now 1 |
+AttDef TextString "three" -> nil now "three" | (1 . "three") (1 . "three") (42 . 7.75409276944066) (43 . 2.54092769440655)
+AttDef MTextAttributeContent "three"
+AttDef UpdateMTextAttribute -> nil |
+AttDef MTextAttribute :VLAX-FALSE -> nil now :VLAX-FALSE | -(101 . "Embedded Object") -(46 . 0.0) -(42 . 7.75409276944066) -(43 . 2.54092769440655) -(44 . 1.0) -(75 . 0)
+Attrib MTextAttribute :VLAX-FALSE
+Attrib MTextAttributeContent "three"
+Attrib MTextBoundaryWidth 0.0
+Attrib MTextDrawingDirection 1
+Attrib MTextAttribute :VLAX-TRUE -> nil now :VLAX-TRUE | (101 . "Embedded Object") (10 40.0 2.5 0.0) (41 . 0.0) (46 . 0.0) (71 . 1) (72 . 1) (11 1.0 0.0 0.0) (42 . 7.75409276944066) (43 . 2.54092769440655) (73 . 1) (44 . 1.0) (75 . 0)
+Attrib MTextAttributeContent "one\\Ptwo" -> nil now "one\\Ptwo" | (1 . "one\\Ptwo") (42 . 5.56616643929059) (43 . 6.70759436107322)
+Attrib TextString "one\\Ptwo"
+Attrib MTextBoundaryWidth 12.5 -> nil now 12.5 | (41 . 12.5)
+Attrib MTextBoundaryWidth 0.0 -> nil now 0.0 | (41 . 0.0)
+Attrib MTextBoundaryWidth -1.0 -> nil now 0.0 |
+Attrib MTextDrawingDirection 5 -> nil now 5 | (72 . 5)
+Attrib MTextDrawingDirection 3 -> nil now 3 | (72 . 3) (42 . 13.5119372442019) (43 . 2.48465211459754)
+Attrib MTextDrawingDirection 1 -> nil now 1 | (72 . 1) (42 . 6.51546157344247) (43 . 14.3616416552979)
+Attrib MTextDrawingDirection 9 -> error: Automation Error 80200005; [IAcadAttributeReference] Error accessing [MTEXTDRAWINGDIRECTION] property. ErrIndex=0;
+Paramètre incorrect.
+ now 1 |
+Attrib TextString "three" -> nil now "three" | (42 . 7.75409276944066) (43 . 2.54092769440655)
+Attrib MTextAttributeContent "three"
+Attrib UpdateMTextAttribute -> nil |
+Attrib MTextAttribute :VLAX-FALSE -> nil now :VLAX-FALSE | -(101 . "Embedded Object") -(46 . 0.0) -(42 . 7.75409276944066) -(43 . 2.54092769440655) -(44 . 1.0) -(75 . 0)
+Insert name "DVB" effective "DVB" dynamic :VLAX-FALSE
+Insert ResetBlock -> nil |
+Insert ConvertToStaticBlock -> nil | (2 . "DVSTATIC")
+Insert name "DVSTATIC" block made
+Insert ConvertToStaticBlock -> nil |
+Insert ConvertToAnonymousBlock -> nil | (2 . "*U3")
+Insert name "*U3" effective "*U3"
+Mesh M 2 N 3
+Mesh AppendVertex -> nil |
+Mesh M 2 N 3 error: Automation Error E_FAIL; [IAcadPolygonMesh] function [COORDINATES] unspecified error
+
+Mesh AppendVertex -> nil |
+Mesh M 2 N 3 error: Automation Error E_FAIL; [IAcadPolygonMesh] function [COORDINATES] unspecified error
+
+Box groups (70 . 1) (1 . "700 0 1 0 ") (1 . "@33 Open Design Alliance ACIS Builder @14 ACIS 34.0.1 NT @24 Sun Dec 27 03:19:04 2026 ") (1 . "1 9.9999999999999995e-007 1e-010 ") (1 . "body $-1 -1 $-1 $1 $-1 $2 #") (1 . "lump $-1 -1 $-1 $-1 $3 $0 #") (1 . "transform $-1 -1 1 0 0 0 1 0 0 0 1 60 0 0 1 no_rotate no_reflect no_shear #") (1 . "shell $-1 -1 $-1 $-1 $-1 $4 $-1 $1 #") (1 . "face $-1 -1 $-1 $5 $6 $3 $-1 $7 forward single #") (1 . "face $-1 -1 $-1 $8 $9 $3 $-1 $10 reversed single #") (1 . "loop $-1 -1 $-1 $-1 $11 $4 #") (1 . "plane-surface $-1 -1 $-1 0 0 2 0 0 1 1 0 0 forward_v I I I I #") (1 . "face $-1 -1 $-1 $12 $13 $3 $-1 $14 reversed single #") (1 . "loop $-1 -1 $-1 $-1 $15 $5 #") (1 . "plane-surface $-1 -1 $-1 0 0 -2 0 0 1 1 0 0 forward_v I I I I #") (1 . "coedge $-1 -1 $-1 $16 $17 $18 $19 forward $6 $-1 #") (1 . "face $-1 -1 $-1 $20 $21 $3 $-1 $22 reversed single #") (1 . "loop $-1 -1 $-1 $-1 $23 $8 #") (1 . "plane-surface $-1 -1 $-1 0 -1.5 0 0 1 0 0 0 1 forward_v I I I I #") (1 . "coedge $-1 -1 $-1 $24 $25 $26 $27 forward $9 $-1 #") (1 . "coedge $-1 -1 $-1 $28 $11 $29 $30 forward $6 $-1 #") (1 . "coedge $-1 -1 $-1 $11 $28 $31 $32 forward $6 $-1 #") (1 . "coedge $-1 -1 $-1 $33 $34 $11 $19 reversed $35 $-1 #") (1 . "edge $-1 -1 $-1 $36 -1.5 $37 1.5 $18 $38 forward @7 unknown #") (1 . "face $-1 -1 $-1 $39 $40 $3 $-1 $41 reversed single #") (1 . "loop $-1 -1 $-1 $-1 $42 $12 #") (1 . "plane-surface $-1 -1 $-1 -1 0 0 1 0 0 0 0 -1 forward_v I I I I #") (1 . "coedge $-1 -1 $-1 $43 $31 $44 $45 forward $13 $-1 #") (1 . "coedge $-1 -1 $-1 $46 $15 $43 $47 forward $9 $-1 #") (1 . "coedge $-1 -1 $-1 $15 $46 $48 $49 forward $9 $-1 #") (1 . "coedge $-1 -1 $-1 $34 $33 $15 $27 reversed $35 $-1 #") (1 . "edge $-1 -1 $-1 $50 -1.5 $51 1.5 $26 $52 forward @7 unknown #") (1 . "coedge $-1 -1 $-1 $17 $16 $53 $54 forward $6 $-1 #") (1 . "coedge $-1 -1 $-1 $55 $56 $16 $30 reversed $40 $-1 #") (1 . "edge $-1 -1 $-1 $37 -1 $57 1 $29 $58 forward @7 unknown #") (1 . "coedge $-1 -1 $-1 $23 $59 $17 $32 reversed $13 $-1 #") (1 . "edge $-1 -1 $-1 $60 -1 $36 1 $31 $61 forward @7 unknown #") (1 . "coedge $-1 -1 $-1 $26 $18 $59 $62 forward $35 $-1 #") (1 . "coedge $-1 -1 $-1 $18 $26 $55 $63 reversed $35 $-1 #") (1 . "loop $-1 -1 $-1 $-1 $33 $39 #") (1 . "vertex $-1 -1 $-1 $19 $64 #") (1 . "vertex $-1 -1 $-1 $19 $65 #") (1 . "straight-curve $-1 -1 $-1 1 0 2 0 1 0 I I #") (1 . "face $-1 -1 $-1 $-1 $35 $3 $-1 $66 reversed single #") (1 . "loop $-1 -1 $-1 $-1 $55 $20 #") (1 . "plane-surface $-1 -1 $-1 0 1.5 0 0 -1 0 0 0 -1 forward_v I I I I #") (1 . "coedge $-1 -1 $-1 $67 $53 $56 $68 forward $21 $-1 #") (1 . "coedge $-1 -1 $-1 $59 $23 $24 $47 reversed $13 $-1 #") (1 . "coedge $-1 -1 $-1 $53 $67 $23 $45 reversed $21 $-1 #") (1 . "edge $-1 -1 $-1 $60 -2 $69 2 $44 $70 forward @7 unknown #") (1 . "coedge $-1 -1 $-1 $25 $24 $67 $71 forward $9 $-1 #") (1 . "edge $-1 -1 $-1 $51 -1 $69 1 $43 $72 forward @7 unknown #") (1 . "coedge $-1 -1 $-1 $56 $55 $25 $49 reversed $40 $-1 #") (1 . "edge $-1 -1 $-1 $73 -1 $50 1 $48 $74 forward @7 unknown #") (1 . "vertex $-1 -1 $-1 $27 $75 #") (1 . "vertex $-1 -1 $-1 $62 $76 #") (1 . "straight-curve $-1 -1 $-1 1 0 -2 0 -1 0 I I #") (1 . "coedge $-1 -1 $-1 $42 $44 $28 $54 reversed $21 $-1 #") (1 . "edge $-1 -1 $-1 $57 -1.5 $60 1.5 $53 $77 forward @7 unknown #") (1 . "coedge $-1 -1 $-1 $48 $29 $34 $63 forward $40 $-1 #") (1 . "coedge $-1 -1 $-1 $29 $48 $42 $68 reversed $40 $-1 #") (1 . "vertex $-1 -1 $-1 $30 $78 #") (1 . "straight-curve $-1 -1 $-1 0 1.5 2 -1 0 0 I I #") (1 . "coedge $-1 -1 $-1 $31 $43 $33 $62 reversed $13 $-1 #") (1 . "vertex $-1 -1 $-1 $54 $79 #") (1 . "straight-curve $-1 -1 $-1 0 -1.5 2 1 0 0 I I #") (1 . "edge $-1 -1 $-1 $36 -2 $51 2 $33 $80 forward @7 unknown #") (1 . "edge $-1 -1 $-1 $37 -2 $50 2 $34 $81 forward @7 unknown #") (1 . "point $-1 -1 $-1 1 -1.5 2 #") (1 . "point $-1 -1 $-1 1 1.5 2 #") (1 . "plane-surface $-1 -1 $-1 1 0 0 -1 0 0 0 0 1 forward_v I I I I #") (1 . "coedge $-1 -1 $-1 $44 $42 $46 $71 reversed $21 $-1 #") (1 . "edge $-1 -1 $-1 $57 -2 $73 2 $56 $82 forward @7 unknown #") (1 . "vertex $-1 -1 $-1 $71 $83 #") (1 . "straight-curve $-1 -1 $-1 -1 -1.5 0 0 0 -1 I I #") (1 . "edge $-1 -1 $-1 $69 -1.5 $73 1.5 $67 $84 forward @7 unknown #") (1 . "straight-curve $-1 -1 $-1 0 -1.5 -2 -1 0 0 I I #") (1 . "vertex $-1 -1 $-1 $49 $85 #") (1 . "straight-curve $-1 -1 $-1 0 1.5 -2 1 0 0 I I #") (1 . "point $-1 -1 $-1 1 1.5 -2 #") (1 . "point $-1 -1 $-1 1 -1.5 -2 #") (1 . "straight-curve $-1 -1 $-1 -1 0 2 0 -1 0 I I #") (1 . "point $-1 -1 $-1 -1 1.5 2 #") (1 . "point $-1 -1 $-1 -1 -1.5 2 #") (1 . "straight-curve $-1 -1 $-1 1 -1.5 0 0 0 -1 I I #") (1 . "straight-curve $-1 -1 $-1 1 1.5 0 0 0 -1 I I #") (1 . "straight-curve $-1 -1 $-1 -1 1.5 0 0 0 -1 I I #") (1 . "point $-1 -1 $-1 -1 -1.5 -2 #") (1 . "straight-curve $-1 -1 $-1 -1 0 -2 0 1 0 I I #") (1 . "point $-1 -1 $-1 -1 1.5 -2 #") (1 . "End-of-ACIS-data ") (290 . 1) (2 . "{33c9bdc6-b449-43a8-a22f-f2d0b27771d2}")
+Box Measurement error: Automation Error. Property [MEASUREMENT] not available
+Box SolidType error: Automation Error E_NOTIMPL; [IAcad3DSolid] function [SOLIDTYPE] not implemented yet
+
+Box History :VLAX-FALSE
+Box ShowHistory :VLAX-FALSE
+Box Position (60.0 0.0 -2.0)
+Box Position (60.0 0.0 -2.0)
+Box Centroid (60.0 0.0 0.0)
+Box Volume 24.0
+Box History :VLAX-TRUE -> nil now :VLAX-TRUE | (350 . ename of "ACSH_HISTORY_CLASS")
+Box History :VLAX-FALSE -> nil now :VLAX-FALSE |
+Box ShowHistory :VLAX-TRUE -> nil now :VLAX-TRUE |
+Box ShowHistory :VLAX-FALSE -> nil now :VLAX-FALSE |
+Box Position (61.0 1.0 0.0) -> nil now (61.0 1.0 0.0) | (1 . "transform $-1 -1 1 0 0 0 1 0 0 0 1 61 1 2 1 no_rotate no_reflect no_shear #") (2 . "{628cfad8-1fac-4558-b46c-bcb308ca273e}") -(350 . ename of "ACSH_HISTORY_CLASS")
+Box Measurement after error: Automation Error. Property [MEASUREMENT] not available
+Leader Evaluate -> nil |
+MLeader LeaderLinetype ""
+MLeader StyleName "Standard"
+MLeader TextDirection 5
+MLeader TextLineSpacingDistance error: Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet
+L'objet de classification AcDbLinetypeTableRecord ne peut pas être diffusé sur AcDbEntity.
+MLeader TextLineSpacingStyle 1
+MLeader TextLineSpacingFactor 1.0
+MLeader TextString "note" -> nil now "note" | (10 93.0 5.0 0.0) (304 . "note") (340 . ename of "STYLE") (12 95.0 7.03274215552524 0.0) (141 . 1.5) (90 . 263168)
+MLeader LeaderLinetype "Continuous" -> nil now "" |
+MLeader LeaderLinetype "ByLayer" -> nil now "" |
+MLeader LeaderLinetype "ByBlock" -> nil now "" |
+MLeader LeaderLinetype "nothere" -> nil now "" |
+MLeader StyleName "Standard" -> nil now "Standard" |
+MLeader StyleName "nothere" -> error: Automation Error 80200015; [IAcadMLeader] Error accessing [STYLENAME] property. ErrIndex=0;
+ID d'objet null now error: Automation Error 80200015; [IAcadMLeader] Error accessing [STYLENAME] property. ErrIndex=0;
+ID d'objet null: <object> (0) |
+MLeader TextDirection 5 -> nil now 5 |
+MLeader TextDirection 1 -> nil now 1 | (172 . 1)
+MLeader TextDirection 9 -> nil now 1 |
+MLeader TextLineSpacingDistance 6.0 -> error: Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet
+ |
+MLeader TextLineSpacingDistance 0.0 -> error: Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet
+ now error: Automation Error E_NOTIMPL; [IAcadMLeader] function [TEXTLINESPACINGDISTANCE] not implemented yet
+ |
+MLeader TextLineSpacingStyle 2 -> nil now 2 | (170 . 2)
+MLeader TextLineSpacingStyle 1 -> nil now 1 |
+MLeader TextLineSpacingStyle 7 -> error: Automation Error 80200005; [IAcadMLeader] Error accessing [TEXTLINESPACINGSTYLE] property. ErrIndex=0;
+Paramètre incorrect.
+ now 1 |
+MLeader TextLineSpacingFactor 1.5 -> nil now 1.5 | (45 . 1.5)
+MLeader TextLineSpacingFactor 9.0 -> error: Automation Error 80200005; [IAcadMLeader] Error accessing [TEXTLINESPACINGFACTOR] property. ErrIndex=0;
+Paramètre incorrect.
+ now 1.5 |
+FAILED (setq dv-co (dv-try 'vla-getinterfaceobject (list dv-app (strcat (if (getvar "VENDORNAME") "BricscadDb" "AutoCAD") ".AcCmColor" (if (getvar "VENDORNAME") "" (strcat "." (substr (getvar "ACADVER") 1 2))))))) error: Automation Error E_FAIL; [IAcadApplication] function [GETINTERFACEOBJECT] unspecified error
+
+colour none error: Automation Error E_FAIL; [IAcadApplication] function [GETINTERFACEOBJECT] unspecified error
+
+colour new ColorMethod 192 ColorIndex 256 EntityColor -1073741824 Red 0 Green 0 Blue 0 ColorName "" BookName ""
+colour SetRGB nil
+colour rgb ColorMethod 194 ColorIndex 168 EntityColor -1039526882 Red 10 Green 20 Blue 30 ColorName "" BookName ""
+colour SetNames nil
+colour named ColorMethod 194 ColorIndex 168 EntityColor -1039526882 Red 10 Green 20 Blue 30 ColorName "MyColour" BookName "MyBook"
+colour SetColorBookColor nil
+colour book ColorMethod 194 ColorIndex 168 EntityColor -1039526882 Red 10 Green 20 Blue 30 ColorName "RAL 1006" BookName "RAL CLASSIC"
+colour SetColorBookColor of none nil
+colour put nil
+circle (62 . 168) (420 . 660510) (430 . "NOBOOK$NONE")
+colour Delete nil
+colour deleted ColorMethod 194 ColorIndex 168 EntityColor -1039526882 Red 10 Green 20 Blue 30 ColorName "NONE" BookName "NOBOOK"
+end
