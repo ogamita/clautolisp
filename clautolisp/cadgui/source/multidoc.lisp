@@ -415,6 +415,11 @@ it current)."
                      :context ctx :document-key cador-key))
          (doc       (%make-cadgui-doc :key key :cador-key cador-key :host host
                                       :drawing drawing :stream stream :context sc :input input)))
+    ;; A freshly opened document has nothing picked. The GUI last-pick side
+    ;; table is keyed by the (reused) document key, so drop any stale pick left
+    ;; under this key by an earlier document -- the MDI peer of the clear
+    ;; cadgui-start does for the single-session document.
+    (clautolisp.cador:clear-cador-last-pick host cador-key)
     ;; The activation hook keys on the namespace's cador document key.
     (setf (clautolisp.autolisp-runtime:document-namespace-host-document-key ns) cador-key)
     (clautolisp.autolisp-runtime:scheduler-register-context
@@ -569,7 +574,7 @@ on the shared host), for the window to overdraw highlighted, or NIL. Same
 (:POLYLINE HANDLE LAYER ACI CLOSED POINTS) format as cadgui-selection-geometry --
 the MDI peer of that single-session reader (cadgui-interactive-ux-pass1 B3)."
   (let* ((host (cadgui-doc-host doc))
-         (entity (clautolisp.cador:cador-last-pick host)))
+         (entity (clautolisp.cador:cador-last-pick host (cadgui-doc-cador-key doc))))
     (when entity
       (let ((item (clautolisp.cador:cador-entity-scene-item host entity)))
         (and item (list item))))))
@@ -579,7 +584,7 @@ the MDI peer of that single-session reader (cadgui-interactive-ux-pass1 B3)."
 -- for the window to draw the grip handles, or NIL. The MDI peer of
 cadgui-grip-points (cadgui-interactive-ux-pass1 B3)."
   (let* ((host (cadgui-doc-host doc))
-         (entity (clautolisp.cador:cador-last-pick host)))
+         (entity (clautolisp.cador:cador-last-pick host (cadgui-doc-cador-key doc))))
     (when entity (clautolisp.cador:entity-grip-points entity))))
 
 (defun cadgui-doc-grip-at-point (doc wx wy tolerance)
@@ -589,7 +594,7 @@ the press grabbed a grip -- start a grip drag that feeds CLAL-GRIPEDIT the grip
 point and the drop point on release -- or is an ordinary click
 (cadgui-interactive-ux-pass1 B3d)."
   (let* ((host (cadgui-doc-host doc))
-         (entity (clautolisp.cador:cador-last-pick host)))
+         (entity (clautolisp.cador:cador-last-pick host (cadgui-doc-cador-key doc))))
     (when entity
       (clautolisp.cador:grip-at-point entity wx wy tolerance))))
 
@@ -602,7 +607,8 @@ this on an idle click so a click selects a hovered entity and shows its grips wi
 no command running (cadgui-interactive-ux-pass1 B3c)."
   (clautolisp.cador:cador-pick-first-entity
    (cadgui-doc-host doc)
-   (list (coerce wx 'double-float) (coerce wy 'double-float))))
+   (list (coerce wx 'double-float) (coerce wy 'double-float))
+   (cadgui-doc-cador-key doc)))
 
 (defun cadgui-doc-snap-points (doc)
   "DOC's object-snap candidate points as (TYPE X Y) for every model-space entity,

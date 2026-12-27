@@ -325,6 +325,7 @@
    #:cador-command-name
    #:cador-known-command-p
    #:cador-last-pick
+   #:clear-cador-last-pick
    #:cador-pick-first-entity
    #:set-cador-pick-tolerance
    #:entity-grip-points

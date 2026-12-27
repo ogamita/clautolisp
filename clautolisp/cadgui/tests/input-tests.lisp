@@ -72,8 +72,7 @@
   (is (string= "2.5,-3.0" (cadgui-point-line 2.5 -3))))
 
 (test cadgui-entsel-sets-the-selection-for-highlight
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; A canvas entsel records the picked entity as the GUI selection; the shell
   ;; reads cadgui-selection-geometry to overdraw it highlighted.
   (let ((*cadgui-session* nil))
@@ -108,8 +107,7 @@
 ;;; :radius). These assert the read side; the render is a display behaviour.
 
 (test cadgui-grip-points-reports-a-selected-lines-grips
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; A picked LINE shows two :VERTEX grips (its endpoints) and a :MOVE grip (its
   ;; midpoint).
   (let ((*cadgui-session* nil))
@@ -127,8 +125,7 @@
         (is (equal '(5d0 0d0)  (rest (third grips)))))))))  ; midpoint :move grip
 
 (test cadgui-grip-points-reports-a-selected-circles-grips
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; A picked CIRCLE shows a :MOVE centre grip and four :RADIUS quadrant grips.
   (let ((*cadgui-session* nil))
     (cadgui-start)
@@ -178,8 +175,7 @@
       (cadgui-workspace-shutdown ws))))
 
 (test cadgui-sample-c-command-getpoints-then-entsels-end-to-end
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; cadgui-2-qt6-gui-host acceptance box 4: a SAMPLE user-defined C: command that
   ;; calls getpoint THEN entsel runs end to end, each input satisfied by a scripted
   ;; canvas click through the slice-D GUI input bridge (*cadgui-input-hook*). The

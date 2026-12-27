@@ -21,6 +21,11 @@ empty). The embedded-ECL Qt6 shell calls this once at startup. Returns the
 session."
   (let ((host (clautolisp.cador:make-cador)))    ; master's cador seeds a startup drawing by default
     (cadgui-install-input host)
+    ;; A fresh session has nothing picked. cador's last-pick side table is keyed
+    ;; by the document key, which make-cador reuses for the default startup
+    ;; drawing, so a prior session's pick would otherwise leak into this one (and
+    ;; grip/selection readers would report stale grips before any pick).
+    (setf (clautolisp.cador:cador-last-pick host) nil)
     (setf *cadgui-session* (make-cadgui-session :host host))))
 
 (defun cadgui-session-or-start ()

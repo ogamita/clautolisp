@@ -47,12 +47,35 @@ end should dispatch it as a command, not evaluate it as a lisp symbol)."
 (defvar *cadgui-pick-tolerance* (make-hash-table :test 'equal)
   "Document key -> the GUI pick tolerance (world units), or NIL for exact.")
 
-(defun cador-last-pick (host)
-  "The entity the GUI last picked in HOST's active document, or NIL."
-  (gethash (cador-active-document-key host) *cadgui-last-pick*))
+(defun cador-last-pick (host &optional (key (cador-active-document-key host)))
+  "The entity the GUI last picked in document KEY of HOST, or NIL. KEY defaults
+to the active document; an MDI reader passes a specific document's key so it
+reports THAT document's pick rather than whichever document is active (the table
+is keyed by the document key, shared across hosts, so reading the active key
+would surface another document's pick)."
+  (gethash key *cadgui-last-pick*))
 
-(defun (setf cador-last-pick) (entity host)
-  (setf (gethash (cador-active-document-key host) *cadgui-last-pick*) entity))
+(defun (setf cador-last-pick) (entity host &optional (key (cador-active-document-key host)))
+  (setf (gethash key *cadgui-last-pick*) entity))
+
+(defun clear-cador-last-pick (host key)
+  "Drop the GUI last-pick of document KEY (so the grip/selection readers report
+nothing there), as when a fresh document is created: it has nothing picked yet.
+KEY is a cador document key, which need not be the active one -- so a document
+can be cleared at open time, before it is activated. The side table is keyed by
+the (reused) document key, so without this a prior document's pick under the same
+key would leak into a freshly opened one."
+  (declare (ignore host))
+  (remhash key *cadgui-last-pick*))
+
+;; Route cador's pick-notification hook (typed-input.lisp %ask-pick) to the GUI
+;; last-pick table, so an entsel/nentsel during a command -- the verb-noun pick --
+;; records the entity the GUI then highlights, the peer of cador-pick-first-entity's
+;; noun-verb idle-click pick. master's host-entsel does not know this side table;
+;; this is the seam. (headless cador installs the hook too and writes the table;
+;; nothing reads it there, so it is a harmless per-pick hash write.)
+(setf clautolisp.cador::*cador-note-pick*
+      (lambda (host entity) (setf (cador-last-pick host) entity)))
 
 (defun set-cador-pick-tolerance (host key tolerance)
   "Set the GUI pick tolerance (drawing units, or NIL for the exact headless
@@ -63,16 +86,17 @@ view scale for the document it is about to feed a pick to."
 
 ;;; --- pick-first (noun-verb) selection (was command-geometry) ------------
 
-(defun cador-pick-first-entity (host point)
-  "Pick-first (noun-verb) selection: the entity under POINT (within the
-document's GUI pick tolerance) becomes the current pick -- so the grip readers
-then return its grips -- and is returned; NIL when nothing is hit, which also
-clears the current pick."
-  (let* ((key (cador-active-document-key host))
-         (tol (gethash key *cadgui-pick-tolerance*))
+(defun cador-pick-first-entity (host point &optional (key (cador-active-document-key host)))
+  "Pick-first (noun-verb) selection in document KEY (default the active one): the
+entity under POINT (within KEY's GUI pick tolerance) becomes that document's
+current pick -- so the grip readers for KEY then return its grips -- and is
+returned; NIL when nothing is hit, which also clears KEY's pick. An MDI caller
+passes the specific document's key so the pick and the readers agree on it even
+when that document is not the host's active one."
+  (let* ((tol (gethash key *cadgui-pick-tolerance*))
          (*pick-tolerance* (or tol *pick-tolerance*))
          (entity (and (consp point) (%pick-entity host point))))
-    (setf (cador-last-pick host) entity)
+    (setf (cador-last-pick host key) entity)
     entity))
 
 ;;; --- entity grip geometry (was command-grip) ---------------------------

@@ -86,6 +86,18 @@ multi-document driver. Decide: add the two slots to master's DOC-SESSION
 (cador/source/model.lisp) and route cadgui-support through them, or confirm
 the active-key form is sufficient and document it.
 
+UPDATE (2.7.2): the acute bug the active-key form caused -- the MDI readers read
+the HOST's active-document key, so a pick recorded for one document surfaced for
+another, and the per-pick hook (above) made that leak visible, regressing the
+cadgui-doc-* tests -- is fixed by keying the MDI path explicitly by the document:
+cador-last-pick / (setf cador-last-pick) / cador-pick-first-entity take an
+optional KEY (default the active one); clear-cador-last-pick drops a specific
+key at cadgui-open-document; and cadgui-doc-selection-geometry / -grip-points /
+-grip-at-point / -pick-at-point pass their own document's cador-key. So the
+side table is now addressed per document and no longer leaks. The remaining
+question is only the storage FORM (global hash keyed by document key vs a
+DOC-SESSION slot like master's cador-pickfirst); the behaviour is now correct.
+
 ** *cador-ui-projection* is defined but not consulted by read-prompt-line
 The epic's read-prompt-line honoured *cador-ui-projection* to project a
 prompt line through the console path under the GUI; master's read-prompt-line
@@ -199,15 +211,45 @@ and what they needed, were NOT seven command-string rewrites:
   two trimmed segments' endpoints in the opposite order. Corrected the two
   expected tuples.
 
-*** Pick / selection / grip entity model (input-tests.lisp, actions-tests.lisp)
-cadgui-support's cador-pick-first-entity / entity-grip-points and the
-(cadgui-selection) seam must be reconciled with master's entity representation:
+*** Pick / selection READERS (input-tests.lisp, actions-tests.lisp) -- DONE (2.7.2)
+The six reader tests are reconciled and un-skipped; green. The seam was that
+master's host-entsel/%ask-pick does NOT know cadgui's cador-last-pick side table
+(it is master's entsel; the epic's cador had a GUI-aware one). Added a
+pick-notification hook in cador core -- *cador-note-pick* / %note-gui-pick in
+typed-input.lisp %ask-pick (the single entsel/nentsel/nentselp pick primitive) --
+which cadgui-support routes to cador-last-pick. So an entsel records the entity
+the GUI highlights; cadgui-selection / cadgui-grip-points then read it.
 - cadgui-entsel-sets-the-selection-for-highlight
 - cadgui-sample-c-command-getpoints-then-entsels-end-to-end
 - cadgui-grip-points-reports-a-selected-lines-grips
 - cadgui-grip-points-reports-a-selected-circles-grips
 - cadgui-grip-points-reports-the-selections-grips
 - cadgui-grip-points-reports-polyline-vertex-and-edge-grips
+
+Two traps fixed along the way:
+- NAME COLLISION: the new helper was first called %note-pick, which already
+  exists in command-api.lisp (1-arg, command point-state); redefining it broke
+  every command that picks (PEDIT/TRIM/FILLET/...). Renamed to %note-gui-pick.
+- PER-DOCUMENT LEAK: *cadgui-last-pick* is keyed by the (reused) document key,
+  so a prior document's pick leaked into a freshly opened one (regressing the
+  pre-existing cadgui-doc-* MDI tests once the hook recorded more picks). Added
+  clear-cador-last-pick (cadgui-support), called at cadgui-open-document (the MDI
+  peer of the clear cadgui-start already did). The issue's open question below --
+  side table vs DOC-SESSION slot (master's cador-pickfirst is on doc-session) --
+  still stands as the proper long-term form.
+
+*** Grip MUTATION via CLAL-GRIPEDIT (actions-tests.lisp) -- still deferred
+The :grip-stretch action runs (command "CLAL-GRIPEDIT" (entsel) (getpoint)), but
+master's cador has no CLAL-GRIPEDIT: the epic's command-grip.lisp (commit
+85da4253) was dropped in the merge and only entity-grip-points + the snap helpers
+were recovered, not %cmd-gripedit / %grip-nearest / %apply-grip / the
+define-cador-command. Porting them needs %apply-grip rewritten onto master's
+entity-mutation API: :move -> %entity-translate (now (host entity dx dy dz)),
+:radius -> %entity-set-group 40, but :vertex must stop mutating (cdr pair) in
+place (master rebuilds group data with %put-group / %replace-run and
+(setf (entity-handle-data entity) ...), as %cmd-stretch does), and the polyline
+:edge grip role must be handled (the epic ecase had only :move/:radius/:vertex).
+These two stay skipped:
 - cadgui-grip-stretch-action-drags-a-line-endpoint-grip
 - cadgui-grip-stretch-drags-a-polyline-edge-grip
 

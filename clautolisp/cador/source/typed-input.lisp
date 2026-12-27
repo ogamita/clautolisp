@@ -358,6 +358,21 @@ counterclockwise."
   (clautolisp.autolisp-runtime:set-autolisp-errno 7)
   nil)
 
+(defvar *cador-note-pick* nil
+  "NIL, or a function (HOST ENTITY) that %ask-pick calls after any successful
+entsel/nentsel pick, so a host layer -- the cadgui GUI -- can record the last
+picked entity for its selection highlight (the verb-noun peer of cador's
+noun-verb cador-pick-first-entity). Headless cador leaves the recorded table
+unread; the hook is a harmless side table there.")
+
+(defun %note-gui-pick (host entity)
+  "Record ENTITY as HOST's last pick through *cador-note-pick* (a no-op when the
+hook is unset) and return ENTITY, so %ask-pick can thread it through:
+(funcall answer (%note-gui-pick host entity) ...). Named apart from the
+unrelated 1-arg %note-pick in command-api.lisp (command point-state tracking)."
+  (when *cador-note-pick* (funcall *cador-note-pick* host entity))
+  entity)
+
 (defun %ask-pick (host prompt answer)
   "What ANSWER gives for an entity and the point where it was picked: from the input a LISP command was given by
 COMMAND (an (ename point) pick, an ename, or a point on an object), else from a typed point. NIL with ERRNO 7 when
@@ -368,13 +383,13 @@ there is nothing at the point, and 52 for RETURN; or a keyword."
           (cador-take-initget host)
           (when prompt (host-prompt host prompt))
           (cond (entity (setf (cador-pending-input host) rest)
-                        (funcall answer entity (if point (%3d point) (list 0.0d0 0.0d0 0.0d0))))
+                        (funcall answer (%note-gui-pick host entity) (if point (%3d point) (list 0.0d0 0.0d0 0.0d0))))
                 (t (pop (cador-pending-input host)) (%nothing-there))))
         (let ((point (%ask host prompt "one object" (lambda (text) (%typed-point host text)) :return-errno 52)))
           (if (consp point)
               (let ((entity (%pick-entity host (%xy (%world-point host point)))))
                 (cond (entity (when (%bricscad-p) (host-set-derived-sysvar host "LASTPOINT" (copy-list point)))
-                              (funcall answer entity point))
+                              (funcall answer (%note-gui-pick host entity) point))
                       (t (%nothing-there))))
               point)))))
 
