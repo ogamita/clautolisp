@@ -223,3 +223,10 @@ Implementation-defined study proposal. Language evidence must be
 linked to AutoLISP Spec entries, vendor documentation and/or named
 probe results before a contract is accepted. No original vendor
 documentation or private project examples are included here.
+
+* Command-to-API recommendations
+
+See [[file:alv-command-migration.org][ALV-CMD-015 migration design]] and the
+[[file:alv-command-alternatives.org][generated candidate inventory]].
+A command-name match is insufficient: use target-specific option traces,
+observational equivalence and policy before recommending a replacement.

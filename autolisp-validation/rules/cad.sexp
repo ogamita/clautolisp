@@ -845,18 +845,19 @@
     (:id "ALV-CMD-014-NEG" :kind :negative :status :scenario :fixture "zero-argument wrapper" :expect :no-finding)
     (:id "ALV-CMD-014-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-015" :revision 1 :category :cmd :volume :cad
-   :title "Prompt automation violates direct-API policy with equivalent supported API"
-   :class :p :scope :command-token :requires (:source-spans :ast :policy :command-contracts :command-traces :project-contracts)
-   :applicability (:source-available :policy-selected :required-parameters-resolved) :status :candidate :implementation :none
-   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("architecture") :waiver :policy
-   :parameters ((:approved-adapters :type :string-list :default :required :unit :names :description "Approved API adapters and equivalence contracts"))
-   :message "Prompt automation violates direct-API policy with equivalent supported API" :anchor "Offending token and related prompt state"
-   :references ("catalogue@c0be72cd:ALV-CMD-015")
+  (:id "ALV-CMD-015" :revision 2 :category :cmd :volume :cad
+   :title "Command invocation has an applicable programmatic alternative under migration policy"
+   :class :p :scope :command-token :requires (:source-spans :ast :policy :command-contracts :command-traces :command-alternatives :project-contracts :code-flow :effects :host-state :abstract-values)
+   :applicability (:source-available :policy-selected :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("architecture" "refactoring") :waiver :policy
+   :parameters ((:approved-adapters :type :string-list :default () :unit :names :description "Additional approved project adapters with versioned equivalence contracts")
+    (:preferred-apis :type :string-list :default ("autolisp" "activex") :unit :names :description "Ordered allowed API families; target availability and proof obligations dominate preferences"))
+   :message "Command invocation has an applicable programmatic alternative under migration policy" :anchor "Offending token and related prompt state"
+   :references ("catalogue@c0be72cd:ALV-CMD-015" "command-alternatives.sexp" "AutoLISP Spec / command and operator entries")
    :tests (
-    (:id "ALV-CMD-015-POS" :kind :positive :status :scenario :fixture "known equivalent direct operation but forbidden automation selected" :expect :finding)
-    (:id "ALV-CMD-015-NEG" :kind :negative :status :scenario :fixture "approved direct API" :expect :no-finding)
-    (:id "ALV-CMD-015-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
+    (:id "ALV-CMD-015-POS" :kind :positive :status :scenario :fixture "Known terminal ERASE trace for a live eligible entity; verified equivalence recipe in target with all preconditions proven; warning includes structured suggestion" :expect :finding)
+    (:id "ALV-CMD-015-NEG" :kind :negative :status :scenario :fixture "Already uses approved direct API, or interactive operation intentionally has no applicable equivalent; no recommendation" :expect :no-finding)
+    (:id "ALV-CMD-015-UNKNOWN" :kind :unknown :status :scenario :fixture "Unknown command/option, target, snap state or required equivalence precondition: no concrete replacement or confirmed equivalence finding; report missing evidence under required coverage policy." :expect :inconclusive)
    ))
   (:id "ALV-DXF-001" :revision 1 :category :dxf :volume :cad
    :title "Required DXF creation group missing"

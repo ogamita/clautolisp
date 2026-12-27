@@ -153,3 +153,11 @@ These are proposed tests, not run; XML rendering is not implemented.
 * Source Notes
 
 Implementation-defined presentation and CI interchange convention.
+
+* Refactoring suggestions
+
+A diagnostic may carry related transformation suggestions with alternative
+ID, target, span, evidence, proof status, assumptions, and an expression
+only when established. Render them as Unix notes and as related text in
+the existing JUnit testcase, not extra failures. See
+[[file:alv-command-migration.org][command migration design]].

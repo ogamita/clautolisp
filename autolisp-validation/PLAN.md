@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.5. Registry tooling implemented; no analyzer yet.
+Status: discovery and specification, revision 0.6. Registry tooling implemented; no analyzer yet.
 
 ## Phase 0 — inventory and decisions
 
@@ -47,3 +47,9 @@ Status: discovery and specification, revision 0.5. Registry tooling implemented;
 - [ ] Review all four documentation tracks on every user-visible change.
 
 Acceptance: each implemented rule has a precise specification, positive and negative tests (including dialects and unknown cases), stable ID, location and useful message. An incomplete analysis cannot masquerade as a clean one.
+
+## Command-to-API migration
+
+- [ ] Expand independent candidate inventory by command and option trace.
+- [ ] Establish dialect/version/platform contracts and machine-checkable proof obligations.
+- [ ] Implement and test ALV-CMD-015 and structured suggestions (see documentation/alv-command-migration.org).

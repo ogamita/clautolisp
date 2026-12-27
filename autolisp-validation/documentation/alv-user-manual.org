@@ -58,3 +58,10 @@ alv --ignore-exceptions --show-waived project.alpm
 
 Actual option names, precedence, default profile activation and exit codes are
 pending specification review. No executable currently exists.
+
+* Refactoring advice (planned)
+
+Select the optional =refactoring= profile for =ALV-CMD-015= suggestions.
+It is not enabled by the default correctness profile. Prefer direct
+AutoLISP APIs where verified and portable, or select ActiveX where
+supported. Review suggestions before changing code; no automatic edits.

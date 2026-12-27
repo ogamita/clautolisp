@@ -1,8 +1,10 @@
 ;; ALV registry root; data only. Rule volumes and profiles are canonical.
-(:alv-registry :schema 1 :revision "0.5"
+(:alv-registry :schema 1 :revision "0.6"
  :default-profiles ("correctness")
+ :command-alternatives "command-alternatives.sexp"
  :volumes ("language.sexp" "cad.sexp" "project.sexp")
  :profiles (
+  (:id "refactoring" :description "Opt-in actionable command-to-API recommendations" :includes ())
   (:id "reader-only" :description "Encoding and reader syntax; no semantic rules" :includes ())
   (:id "correctness" :description "Reader, grammar and intrinsic or contract-backed likely defects" :includes ("reader-only"))
   (:id "portability" :description "Dialect, platform, version and locale contracts" :includes ())
@@ -38,6 +40,7 @@
   (:id :project-contracts :requires (:policy :external-contracts))
   (:id :availability :requires (:target :operator-contracts))
   (:id :command-contracts :requires (:target))
+  (:id :command-alternatives :requires (:command-contracts :operator-contracts :target))
   (:id :command-traces :requires (:command-contracts :abstract-values :effects))
   (:id :host-state :requires (:effects :abstract-values))
   (:id :sysvar-contracts :requires (:target))

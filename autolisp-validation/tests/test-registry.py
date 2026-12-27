@@ -46,6 +46,32 @@ class RegistryTests(unittest.TestCase):
             path = ROOT / "documentation" / ("alv-rules-" + volume + ".org")
             self.assertEqual(path.read_bytes(), doc.render(registry, rules, volume).encode("utf-8"))
 
+    def test_command_alternatives_and_generated_docs(self):
+        registry, rules = doc.load_registry(ROOT / "rules")
+        rule = next(r for r in rules if r["id"] == "ALV-CMD-015")
+        self.assertIn("refactoring", rule["profiles"])
+        self.assertNotIn("refactoring", registry["default-profiles"])
+        self.assertIn("command-alternatives", rule["requires"])
+        entries = registry["alternatives-data"]
+        self.assertEqual(len(entries), len({a["id"] for a in entries}))
+        self.assertTrue(any(a["status"] == "no-direct-alternative" for a in entries))
+        self.assertTrue(all(a["status"] != "verified" for a in entries))
+        path = ROOT / "documentation" / "alv-command-alternatives.org"
+        self.assertEqual(path.read_bytes(), doc.render_alternatives(registry).encode("utf-8"))
+
+    def test_command_alternatives_reject_duplicate_and_unverified_status(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "rules"
+            shutil.copytree(ROOT / "rules", root)
+            p = root / "command-alternatives.sexp"
+            original = p.read_text()
+            for modified in (original.replace('"LINE-SEGMENT"', '"ERASE-SINGLE"', 1),
+                             original.replace(":status :candidate", ":status :verified", 1)):
+                with self.subTest(modified=modified[:80]), self.assertRaises(doc.RegistryError):
+                    p.write_text(modified)
+                    doc.load_registry(root)
+
     def test_dictionary_key_contract(self):
         _, rules = doc.load_registry(ROOT / "rules")
         r = next(r for r in rules if r["id"] == "ALV-DICT-001")

@@ -1,0 +1,107 @@
+#+title: ALV — Command-to-API migration diagnostics
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 0.1. Specification, not an implemented refactoring engine.
+
+* Rule and policy
+
+=ALV-CMD-015= is one policy rule, not one rule per command. Opt in via
+the =refactoring= profile (also part of =architecture=); correctness
+alone does not enable it. Approved project adapters may provide
+additional alternatives with their own versioned contracts.
+The canonical candidate inventory is =rules/command-alternatives.sexp=;
+its [[file:alv-command-alternatives.org][human-readable table]] is generated.
+Each alternative identifies a command, eligible invocation drivers,
+API family, API names, matching pattern, proof obligations, proposed
+advice, references and status. Prose match and obligation fields are
+study requirements, not executable predicates or equivalence proofs.
+Candidate and no-direct-alternative records alone cannot establish
+a finding. A future verified recipe needs a machine-checkable matcher,
+argument mapping, target/version/platform contract, applicability
+predicate and evidence with positive, negative and unknown fixtures.
+
+* Analysis
+
+- Follow code flow, bindings, abstract string values and command
+  prompt traces, including traces divided across calls. Resolve aliases,
+  localization, global/builtin prefixes and command redefinition;
+  do not infer identity from spelling alone.
+- Distinguish COMMAND's interleaving with command execution from
+  COMMAND-S and VL-CMDF argument evaluation and their target contracts.
+  Preserve argument evaluation order and multiplicity, termination,
+  prompts, pauses, cancellation and errors.
+- Match the actual option sequence, including selection semantics,
+  rather than only the command name. Resolve target support for both
+  command and proposed function, including ActiveX availability.
+- Preserve observable drawing/document/space identity, UCS/WCS/OCS,
+  object snaps, defaults, layer, entity properties, system variables,
+  undo, reactors, selection effects, return value and failure behavior.
+  A project contract may explicitly allow differences; report them.
+- Rank eligible recipes by configured preferred API families. An
+  approved adapter needs the same evidence as a built-in recipe.
+- A confirmed suggestion requires all obligations to hold. A possible
+  suggestion may identify a feasible proven branch, explicitly guarded
+  by its path condition; it must not claim unconditional equivalence.
+  Unknown obligations give no replacement expression and no confirmed
+  migration warning; report analysis coverage when requested.
+- Emit at most one finding per invocation/trace and rule, with
+  multiple eligible alternatives as related suggestions. Other
+  correctness rules (e.g. unsupported option or command state) are
+  independent findings and remain active.
+
+* Diagnostic payload
+
+Each suggestion records stable alternative ID, matched source span,
+target, API family, API names, proof status, assumptions, evidence,
+unmet obligations (if any), and suggested expression only when its
+preconditions and observable semantics are established. Suggestions
+are advice, never automatic edits in the initial scope. They inherit
+the rule's waiver and severity policy; no independent CI failures.
+A project may prefer native portable AutoLISP to ActiveX.
+
+Illustrative Unix output for a hypothetical verified target and
+already-established trace (not output of an implemented analyzer):
+
+#+begin_example
+drawing.lsp:42:3: warning: ORTHO has a programmatic alternative [ALV-CMD-015]
+drawing.lsp:42:3: note: ORTHO-EXPLICIT: consider (setvar "ORTHOMODE" 1)
+#+end_example
+
+The same diagnostic and suggestion text are preserved in the JUnit
+report; no additional testcase or failure is created for the note.
+
+* Acceptance matrix (additional design scenarios)
+
+| Case | Expected outcome |
+|------+------------------|
+| Verified explicit ORTHO on; return ignored; equivalent effects | Finding, SETVAR suggestion |
+| Verified completed ERASE of one live eligible entity | Finding, ENTDEL suggestion |
+| ERASE selection of unsupported entity / already deleted entity | No ENTDEL recommendation |
+| LINE with multiple segments or unsupported option | No single-segment recommendation |
+| LINE from known points but UCS, snaps or defaults unresolved | Inconclusive, no replacement |
+| CIRCLE with diameter / tangent prompt | No center-radius recommendation |
+| LAYER creates layer or sets several properties | No CLAYER-only recommendation |
+| SETVAR angle with different command/API units | No literal substitution without unit conversion |
+| PAUSE / interactive selection or incomplete trace | No direct rewrite |
+| Dynamic string resolved to known command via data flow | Same decision as literal |
+| Dynamic string with unknown command or option | Inconclusive |
+| COMMAND argument observes a side effect of earlier prompt | No eager evaluation rewrite without proof |
+| Return value observed and API return differs | No replacement unless handled |
+| ActiveX unsupported on selected target | No ActiveX suggestion |
+| EXPLODE output or original lifetime unresolved | No unconditional deletion suggestion |
+| Actual UNDO or selection-sensitive STRETCH | No direct alternative finding |
+| Already calls direct API / profile disabled / valid exception | No active migration finding |
+
+* Review backlog
+
+Inventory command operations rather than command names; include DXF,
+native AutoLISP, ActiveX and explicit project-adapter alternatives.
+Capture candidate references from public target documentation; keep
+private project-specific tables and proprietary adapters in private
+policy repositories. Validate supported option traces against
+AutoCAD and BricsCAD separately, including host/version/platform
+differences. Use isolated synthetic drawings for future conformance
+probes, never execute analyzed source. Prefer generic verified
+alternatives to bespoke adapters; explicitly record operations for
+which no direct replacement exists.

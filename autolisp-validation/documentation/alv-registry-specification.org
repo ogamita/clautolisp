@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.5. The registry and documentation tooling exist; the ALV
+Revision 0.6. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.5).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.6).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -151,3 +151,12 @@ contracts. Registry changes regenerate the docs in the same commit.
 
 Implementation-defined registry schema and proposed defaults.
 AutoLISP vendor semantics remain subject to version-specific evidence.
+
+* Extension: command alternatives
+
+The root field =:command-alternatives= names a data-only registry file.
+Its schema 1 has tag =:alv-command-alternatives=, =:schema= and =:entries=.
+See [[file:alv-command-migration.org][migration semantics]] and
+[[file:alv-command-alternatives.org][generated entries]]. Candidate entries
+are study data, not verified or executable contracts. The documentation
+generator checks entry IDs, fields, driver/API families and consistency.
