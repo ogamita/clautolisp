@@ -87,11 +87,16 @@
                                   collect (if (%point-loop-p loop) loop (loop for edge in loop append (%redge-pieces edge points)))))
                       new)))))
 
+(defun %reach-of (faces edges)
+  "How large what FACES and EDGES take up together is at most."
+  (let ((points (append (loop for face in faces append (%sface-box-points face)) (loop for edge in edges append (%redge-box-points edge)))))
+    (loop for point in points maximize (%vlen (%v- point (first points))))))
+
 (defun %edges-to-imprint (host entity faces)
   "The edges that ENTITY draws on the solid of FACES, or NIL for what cannot be read."
   (cond ((%region-p entity) (loop for face in (%region-faces (entity-handle-data entity)) append (reduce #'append (rface-loops face))))
         ((or (%solid-p entity) (%surface-p entity))
-         (let ((sides (%solid-faces (entity-handle-data entity))))
+         (let* ((sides (%solid-faces (entity-handle-data entity))) (*solid-size* (%reach-of (append sides faces) '())))
            (append
             (loop for side in sides append (loop for loop in (sface-loops side) unless (%point-loop-p loop) append loop))
             ;; where its sides go through those of the solid

@@ -33,6 +33,9 @@
      ("(setq b (bx) l (entmakex '((0 . \"LINE\") (10 2.0 0.0 -1.0) (11 2.0 0.0 5.0)))) (command \"_.IMPRINT\" b l \"_Y\" \"\") (pa b)" "(24.0 4.0 12.0 12.0 4.0 6.0 8.0 6.0)")
      ("(setq b (bx)) (command \"_.CYLINDER\" '(2.0 1.5 2.0) 1.0 1.0) (setq l (entlast)) (command \"_.IMPRINT\" b l \"_Y\" \"\") (pa b)" "(24.0 3.14 8.86 12.0 8.0 6.0 8.0 6.0)")
      ("(setq b (bx)) (command \"_.CIRCLE\" '(2.0 1.5 2.0) 1.0) (command \"_.REGION\" \"_L\" \"\") (setq l (entlast)) (command \"_.IMPRINT\" b l \"_Y\" \"\") (pa b)" "(24.0 3.14 8.86 12.0 8.0 6.0 8.0 6.0)")
+     ;; a box through a large one, 2 by 2 at the corner
+     ("(command \"_.BOX\" o '(40.0 30.0 20.0)) (setq b (entlast)) (command \"_.BOX\" '(-1.0 -1.0 -1.0) '(2.0 2.0 21.0)) (setq l (entlast)) (command \"_.IMPRINT\" b l \"_Y\" \"\") (vl-sort (cdr (pa b)) '(lambda (a b) (<= a b)))"
+      "(4.0 4.0 40.0 40.0 560.0 600.0 760.0 800.0 1196.0 1196.0)")
      ;; what divides nothing
      ("(setq b (bx) l (ar 1.5 0.0 3.141592653589793)) (command \"_.IMPRINT\" b l \"_Y\" \"\") (list (there l) (pa b))" "(0 (24.0 12.0 12.0 8.0 6.0 8.0 6.0))")
      ("(setq b (bx) l (entmakex '((0 . \"LINE\") (10 1.0 1.5 -1.0) (11 1.0 1.5 5.0)))) (command \"_.IMPRINT\" b l \"_Y\" \"\") (list (there l) (pa b))" "(0 (24.0 12.0 12.0 8.0 6.0 8.0 6.0))")

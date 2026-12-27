@@ -1,0 +1,519 @@
+product "BricsCAD" "25.0 BricsCAD"
+CASE line that ends inside
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 2.0 0.0)
+CASE line on the top
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.25 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.25 2.0)(3.0 2.0 2.0)
+CASE line over the edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 0.0 0.0) (11 3.0 0.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 0.0 2.0) (11 1.0 0.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 2.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 3.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (3.0 0.0 0.0)(3.0 0.0 2.0)
+  LINE layer 0 box (1.0 0.0 2.0)(3.0 0.0 2.0)
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 0.0 2.0)
+  LINE layer 0 box (1.0 0.0 0.0)(3.0 0.0 0.0)
+CASE line beside
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 ""
+CASE line that leans
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.25 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.25 2.0) (11 0.0 1.25 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 0.0 1.25 2.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.25 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (0.0 1.25 0.0)(0.0 1.25 2.0)
+  LINE layer 0 box (0.0 1.25 2.0)(3.0 2.0 2.0)
+CASE line along the direction
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 ""
+CASE arc
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -2.0 1.5 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 1.6416) (51 . 3.1416))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5))
+  ARC layer 0 AREA 0.2513 box (2.0707 1.5 2.0)(3.0 2.4975 2.0)
+  ARC layer 0 AREA 0.2513 box (2.0707 1.5 0.0)(3.0 2.4975 0.0)
+CASE circle over the edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 4.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.5 0.0) (11 4.0 0.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -4.0 1.5 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.5 2.0) (11 4.0 2.5 0.0) (210 0.0 0.0 1.0))
+  ARC layer 0 AREA 1.5708 box (3.0 0.5 0.0)(4.0 2.5 0.0)
+  LINE layer 0 box (4.0 0.5 0.0)(4.0 0.5 2.0)
+  ARC layer 0 AREA 1.5708 box (3.0 0.5 2.0)(4.0 2.5 2.0)
+  LINE layer 0 box (4.0 2.5 0.0)(4.0 2.5 2.0)
+CASE circle over the corner
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 4.0 3.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 3.1416) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.0 0.0) (11 4.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -4.0 3.0 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 3.0 2.0) (11 3.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ARC layer 0 AREA 0.2854 box (3.0 2.0 0.0)(4.0 3.0 0.0)
+  LINE layer 0 box (4.0 2.0 0.0)(4.0 2.0 2.0)
+  ARC layer 0 AREA 0.2854 box (3.0 2.0 2.0)(4.0 3.0 2.0)
+  LINE layer 0 box (3.0 3.0 0.0)(3.0 3.0 2.0)
+CASE ellipse
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 2.0 1.5 2.0) (11 1.5 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5) (41 . -3.1416) (42 . 3.1416))
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 2.0 1.5 0.0) (11 1.5 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5) (41 . -3.1416) (42 . 3.1416))
+  ELLIPSE layer 0 AREA 3.5343 box (0.5 0.75 2.0)(3.5 2.25 2.0)
+  ELLIPSE layer 0 AREA 3.5343 box (0.5 0.75 0.0)(3.5 2.25 0.0)
+CASE polyline inside
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 3.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (3.0 1.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (3.0 1.0 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+CASE polyline closed
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 1.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 3.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 2.0)(1.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (3.0 1.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 0.0)(1.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+  LINE layer 0 box (3.0 1.0 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (1.0 2.0 0.0)(3.0 2.0 0.0)
+CASE polyline with an arc
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 1.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -3.0 1.5 -2.0) (40 . 0.5) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 3.0 1.5 0.0) (40 . 0.5) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 2.0)(1.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 2.0)(3.0 2.0 2.0)
+  ARC layer 0 AREA 0.3927 box (3.0 1.0 2.0)(3.5 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 0.0)(1.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+  ARC layer 0 AREA 0.3927 box (3.0 1.0 0.0)(3.5 2.0 0.0)
+  LINE layer 0 box (1.0 2.0 0.0)(3.0 2.0 0.0)
+CASE polyline over the edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 4.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.0 0.0) (11 4.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 1.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 2.0) (11 4.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.0 2.0) (11 4.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.0 0.0) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 0.0)(1.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(4.0 1.0 0.0)
+  LINE layer 0 box (4.0 1.0 0.0)(4.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(4.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(1.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 2.0)(4.0 2.0 2.0)
+  LINE layer 0 box (4.0 2.0 0.0)(4.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 0.0)(4.0 2.0 0.0)
+CASE point
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 1.0 2.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 1.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  POINT layer 0 box (1.0 1.0 2.0)(1.0 1.0 2.0)
+  POINT layer 0 box (1.0 1.0 0.0)(1.0 1.0 0.0)
+CASE point on an edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.0 2.0) (11 4.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 1.0 0.0)(4.0 1.0 2.0)
+CASE two lines
+== "_.PROJECTGEOMETRY" (E E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 1.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+  LINE layer 0 box (1.0 2.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 0.0)(3.0 2.0 0.0)
+CASE spline
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "1 trouvé(s)."
+ :"" 0 "1 trouvé(s)."
+  the source is gone
+CASE circle on a slope
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 2.0 1.5 1.0) (11 1.0 0.0 -0.5) (210 -0.4472 0.0 -0.8944) (40 . 0.8944) (41 . -3.1416) (42 . 3.1416))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  ELLIPSE layer 0 AREA 3.5124 box (1.0 0.5 0.5)(3.0 2.5 1.5)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 0.0)(3.0 2.5 0.0)
+CASE line on a slope
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+CASE leaning direction
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 -2.0))
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_P" 1 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'origine de la direction : "
+ :(1.0 0.0 -2.0) 0 ""
+CASE circle, leaning direction
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 -2.0))
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_P" 1 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'origine de la direction : "
+ :(1.0 0.0 -2.0) 0 ""
+CASE circle, along its plane
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 0.0))
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_P" 1 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'origine de la direction : "
+ :(1.0 0.0 0.0) 0 ""
+CASE line on a cylinder
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.7321 1.0 0.0) (11 1.7321 1.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.7321 1.0 3.0) (11 -1.7321 1.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.7321 1.0 3.0) (11 -1.7321 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.7321 1.0 0.0) (11 1.7321 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.7321 1.0 0.0)(1.7321 1.0 3.0)
+  LINE layer 0 box (-1.7321 1.0 3.0)(1.7321 1.0 3.0)
+  LINE layer 0 box (-1.7321 1.0 0.0)(-1.7321 1.0 3.0)
+  LINE layer 0 box (-1.7321 1.0 0.0)(1.7321 1.0 0.0)
+CASE line on the side of a cylinder
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 0.0))
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_P" 1 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'origine de la direction : "
+ :(1.0 0.0 0.0) 0 ""
+CASE leaning line on the side of a cylinder
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 0.0))
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_P" 1 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez l'origine de la direction : "
+ :(1.0 0.0 0.0) 0 ""
+CASE line on a sphere
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 -1.0) (40 . 1.7321) (210 0.0 -1.0 0.0))
+  CIRCLE layer 0 AREA 9.4248 box (-1.7321 1.0 -1.7321)(1.7321 1.0 1.7321)
+CASE circle on a sphere
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 -1.7321) (40 . 1.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 -1.7321) (40 . 1.0) (210 0.0 0.0 -1.0))
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 -1.7321)(1.0 1.0 -1.7321)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 1.7321)(1.0 1.0 1.7321)
+CASE line on a cone
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 0.0 0.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 3.0) (11 -2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -2.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 0.0 3.0)
+  LINE layer 0 box (-2.0 0.0 0.0)(0.0 0.0 3.0)
+  LINE layer 0 box (-2.0 0.0 0.0)(2.0 0.0 0.0)
+CASE circle on a cone
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 -1.5) (40 . 1.0) (210 0.0 0.0 -1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 1.5)(1.0 1.0 1.5)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+CASE region
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+CASE circle on a region
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 -1.0))
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 0.0)(3.0 2.5 0.0)
+CASE plane surface
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+CASE RETURN is the view
+== "_.PROJECTGEOMETRY" (E "" E "")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (4.0 1.5 0.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+CASE J first
+== "_.PROJECTGEOMETRY" ("_J" "_U" E "" E)
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :"_J" 1 "Un point est nécessaire. Veuillez réessayer."
+ :"_U" 1 "Aucune opération à annuler."
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+CASE J, points
+== "_.PROJECTGEOMETRY" ("_J" "_P" (0.0 0.0 0.0) (1.0 0.0 -2.0) E "" E)
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :"_J" 1 "Un point est nécessaire. Veuillez réessayer."
+ :"_P" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : _P"
+ :(0.0 0.0 0.0) 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :(1.0 0.0 -2.0) 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+CASE J, view
+== "_.PROJECTGEOMETRY" ("_J" "_V" E "" E)
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :"_J" 1 "Un point est nécessaire. Veuillez réessayer."
+ :"_V" 1 "Un point est nécessaire. Veuillez réessayer."
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+CASE another UCS
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 1.5) (11 4.0 0.0 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 1.5) (11 4.0 -2.0 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 -2.0 1.5) (11 0.0 -2.0 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 -2.0 1.5) (11 0.0 0.0 1.5) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 1.5)(4.0 0.0 1.5)
+  LINE layer 0 box (4.0 -2.0 1.5)(4.0 0.0 1.5)
+  LINE layer 0 box (0.0 -2.0 1.5)(4.0 -2.0 1.5)
+  LINE layer 0 box (0.0 -2.0 1.5)(0.0 0.0 1.5)
+CASE another UCS, from its Z
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 1.0 0.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 3.0) (11 1.0 -2.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 -2.0 3.0) (11 1.0 -2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 -2.0 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 0.0 3.0)
+  LINE layer 0 box (1.0 -2.0 3.0)(1.0 0.0 3.0)
+  LINE layer 0 box (1.0 -2.0 0.0)(1.0 -2.0 3.0)
+  LINE layer 0 box (1.0 -2.0 0.0)(1.0 0.0 0.0)
+CASE layer
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 0 "Spécifiez la direction [Vue/Scu/Points] <Vue> : _U"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer CUR box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer CUR box (4.0 1.5 0.0)(4.0 1.5 2.0)
+  LINE layer CUR box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer CUR box (0.0 1.5 0.0)(0.0 1.5 2.0)
+== "_.PROJECTGEOMETRY" (E "")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "1 trouvé(s)."
+ :"" 0 "1 trouvé(s)."
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités 2D à projet ou spécifiez [définir la direction de PROjection/sélectionner les options (?)] : "
+ :E 1 "1 trouvé(s)."
+ :"_U" 1 "Un point est nécessaire. Veuillez réessayer."
+== "_.PROJECTGEOMETRY" (E E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 5.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6f22cf69-b088-4f6a-86dd-4cbb48e5c3fe}"))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0bce2c95-6934-4733-b2a1-90a9f3f6be83}") (100 . "AcDb3dSolid"))
+== "_.PROJECTGEOMETRY" ("")
+ :"_.PROJECTGEOMETRY" 1 ": _.PROJECTGEOMETRY"
+ :"" 0 ": _.PROJECTGEOMETRY"
+== "_.CONVTOMESH" (E "")
+ :"_.CONVTOMESH" 1 ": _.CONVTOMESH"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "MESH") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSubDMesh") (71 . 2) (72 . 0) (91 . 0) (92 . 8) (10 4.0 0.0 2.0) (10 4.0 3.0 2.0) (10 0.0 3.0 2.0) (10 0.0 0.0 2.0) (10 4.0 3.0 0.0) (10 4.0 0.0 0.0) (10 0.0 0.0 0.0) (10 0.0 3.0 0.0) (93 . 30) (90 . 4) (90 . 0) (90 . 1) (90 . 2) (90 . 3) (90 . 4) (90 . 4) (90 . 5) (90 . 6) (90 . 7) (90 . 4) (90 . 3) (90 . 6) (90 . 5) (90 . 0) (90 . 4) (90 . 2) (90 . 7) (90 . 6) (90 . 3) (90 . 4) (90 . 1) (90 . 4) (90 . 7) (90 . 2) (90 . 4) (90 . 0) (90 . 5) (90 . 4) (90 . 1) (94 . 12) (90 . 0) (90 . 1) (90 . 1) (90 . 2) (90 . 2) (90 . 3) (90 . 0) (90 . 3) (90 . 4) (90 . 5) (90 . 5) (90 . 6) (90 . 6) (90 . 7) (90 . 4) (90 . 7) (90 . 3) (90 . 6) (90 . 0) (90 . 5) (90 . 2) (90 . 7) (90 . 1) (90 . 4) (95 . 12) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (90 . 0))
+== "_.CONVTOMESH" (E "")
+ :"_.CONVTOMESH" 1 ": _.CONVTOMESH"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "MESH") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSubDMesh") (71 . 2) (72 . 0) (91 . 0) (92 . 6) (10 4.0 3.0 0.0) (10 0.0 3.0 2.0) (10 0.0 0.0 2.0) (10 4.0 0.0 0.0) (10 0.0 3.0 0.0) (10 0.0 0.0 0.0) (93 . 23) (90 . 4) (90 . 0) (90 . 1) (90 . 2) (90 . 3) (90 . 4) (90 . 1) (90 . 4) (90 . 5) (90 . 2) (90 . 4) (90 . 4) (90 . 0) (90 . 3) (90 . 5) (90 . 3) (90 . 1) (90 . 0) (90 . 4) (90 . 3) (90 . 5) (90 . 3) (90 . 2) (94 . 9) (90 . 0) (90 . 1) (90 . 1) (90 . 2) (90 . 2) (90 . 3) (90 . 0) (90 . 3) (90 . 1) (90 . 4) (90 . 4) (90 . 5) (90 . 2) (90 . 5) (90 . 0) (90 . 4) (90 . 3) (90 . 5) (95 . 9) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (90 . 0))
+== "_.CONVTOMESH" (E "")
+ :"_.CONVTOMESH" 1 ": _.CONVTOMESH"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "MESH") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSubDMesh") (71 . 2) (72 . 0) (91 . 0) (92 . 4) (10 0.0 3.0 0.0) (10 0.0 0.0 0.0) (10 4.0 0.0 0.0) (10 4.0 3.0 0.0) (93 . 5) (90 . 4) (90 . 0) (90 . 1) (90 . 2) (90 . 3) (94 . 4) (90 . 0) (90 . 1) (90 . 1) (90 . 2) (90 . 2) (90 . 3) (90 . 0) (90 . 3) (95 . 4) (140 . 0.0) (140 . 0.0) (140 . 0.0) (140 . 0.0) (90 . 0))
+END

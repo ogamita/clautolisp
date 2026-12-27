@@ -1,0 +1,549 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+CASE line that ends inside
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 2.0 0.0)
+CASE line on the top
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 0.0 1.25 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.25 0.0) (11 0.0 1.25 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.25 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.25 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (0.0 1.25 0.0)(0.0 1.25 2.0)
+  LINE layer 0 box (0.0 1.25 2.0)(3.0 2.0 2.0)
+CASE line over the edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 0.0 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 1.0 0.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 2.0) (11 3.0 0.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 0.0 2.0) (11 3.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(3.0 0.0 0.0)
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 0.0 2.0)
+  LINE layer 0 box (1.0 0.0 2.0)(3.0 0.0 2.0)
+  LINE layer 0 box (3.0 0.0 0.0)(3.0 0.0 2.0)
+CASE line beside
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "0 objet(s) projeté(s) avec succès."
+CASE line that leans
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 0.0 1.25 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.25 0.0) (11 0.0 1.25 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.25 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.25 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (0.0 1.25 0.0)(0.0 1.25 2.0)
+  LINE layer 0 box (0.0 1.25 2.0)(3.0 2.0 2.0)
+CASE line along the direction
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "0 objet(s) projeté(s) avec succès."
+CASE arc
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -2.0 1.5 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 1.6416) (51 . 3.1416))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5))
+  ARC layer 0 AREA 0.2513 box (2.0707 1.5 2.0)(3.0 2.4975 2.0)
+  ARC layer 0 AREA 0.2513 box (2.0707 1.5 0.0)(3.0 2.4975 0.0)
+CASE circle over the edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 4.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.5 0.0) (11 4.0 0.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -4.0 1.5 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.5 2.0) (11 4.0 2.5 0.0) (210 0.0 0.0 1.0))
+  ARC layer 0 AREA 1.5708 box (3.0 0.5 0.0)(4.0 2.5 0.0)
+  LINE layer 0 box (4.0 0.5 0.0)(4.0 0.5 2.0)
+  ARC layer 0 AREA 1.5708 box (3.0 0.5 2.0)(4.0 2.5 2.0)
+  LINE layer 0 box (4.0 2.5 0.0)(4.0 2.5 2.0)
+CASE circle over the corner
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 4.0 3.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 3.1416) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.0 0.0) (11 4.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -4.0 3.0 -2.0) (40 . 1.0) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 3.0 2.0) (11 3.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ARC layer 0 AREA 0.2854 box (3.0 2.0 0.0)(4.0 3.0 0.0)
+  LINE layer 0 box (4.0 2.0 0.0)(4.0 2.0 2.0)
+  ARC layer 0 AREA 0.2854 box (3.0 2.0 2.0)(4.0 3.0 2.0)
+  LINE layer 0 box (3.0 3.0 0.0)(3.0 3.0 2.0)
+CASE ellipse
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 2.0 1.5 2.0) (11 -1.5 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5) (41 . -3.1416) (42 . 3.1416))
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 2.0 1.5 0.0) (11 -1.5 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5) (41 . -3.1416) (42 . 3.1416))
+  ELLIPSE layer 0 AREA 3.5343 box (0.5 0.75 2.0)(3.5 2.25 2.0)
+  ELLIPSE layer 0 AREA 3.5343 box (0.5 0.75 0.0)(3.5 2.25 0.0)
+CASE polyline inside
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 3.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (3.0 1.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+  LINE layer 0 box (3.0 1.0 0.0)(3.0 2.0 0.0)
+CASE polyline closed
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 3.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 1.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (3.0 1.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(1.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (3.0 1.0 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (1.0 2.0 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(1.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+CASE polyline with an arc
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -3.0 1.5 -2.0) (40 . 0.5) (210 0.0 0.0 -1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 1.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 3.0 1.5 0.0) (40 . 0.5) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ARC layer 0 AREA 0.3927 box (3.0 1.0 2.0)(3.5 2.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(1.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 2.0)(3.0 2.0 2.0)
+  ARC layer 0 AREA 0.3927 box (3.0 1.0 0.0)(3.5 2.0 0.0)
+  LINE layer 0 box (1.0 2.0 0.0)(3.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(1.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+CASE polyline over the edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.0 0.0) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 4.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.0 0.0) (11 4.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 1.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 2.0) (11 4.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 2.0 2.0) (11 4.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 2.0 0.0)(4.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(1.0 2.0 0.0)
+  LINE layer 0 box (1.0 1.0 0.0)(4.0 1.0 0.0)
+  LINE layer 0 box (4.0 1.0 0.0)(4.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(4.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 2.0)(1.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 2.0)(4.0 2.0 2.0)
+  LINE layer 0 box (4.0 2.0 0.0)(4.0 2.0 2.0)
+CASE point
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 1.0 2.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 1.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  POINT layer 0 box (1.0 1.0 2.0)(1.0 1.0 2.0)
+  POINT layer 0 box (1.0 1.0 0.0)(1.0 1.0 0.0)
+CASE point on an edge
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.0 2.0) (11 4.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 1.0 0.0)(4.0 1.0 2.0)
+CASE two lines
+== "_.PROJECTGEOMETRY" (E E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s), 2 au total"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "2 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 2.0) (11 3.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 2.0 2.0) (11 3.0 2.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 0.0) (11 1.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 1.0 2.0)(3.0 1.0 2.0)
+  LINE layer 0 box (1.0 1.0 0.0)(3.0 1.0 0.0)
+  LINE layer 0 box (1.0 2.0 2.0)(3.0 2.0 2.0)
+  LINE layer 0 box (1.0 2.0 0.0)(3.0 2.0 0.0)
+CASE spline
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 20) (73 . 16) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.9014) (40 . 0.9014) (40 . 1.4303) (40 . 1.4303) (40 . 1.6978) (40 . 1.6978) (40 . 1.8769) (40 . 1.8769) (40 . 2.0542) (40 . 2.0542) (40 . 2.3707) (40 . 2.3707) (40 . 3.0612) (40 . 3.0612) (40 . 3.0612) (40 . 3.0612) (10 1.0 1.0 2.0) (10 1.1667 1.25 2.0) (10 1.3333 1.5 2.0) (10 1.5978 1.7975 2.0) (10 1.6958 1.8863 2.0) (10 1.8438 1.9683 2.0) (10 1.8976 1.9893 2.0) (10 1.9917 2.002 2.0) (10 2.0376 2.0021 2.0) (10 2.1469 1.9732 2.0) (10 2.1984 1.9474 2.0) (10 2.3298 1.8625 2.0) (10 2.4115 1.7857 2.0) (10 2.6597 1.5105 2.0) (10 2.8298 1.2552 2.0) (10 3.0 1.0 2.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 20) (73 . 16) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.9014) (40 . 0.9014) (40 . 1.4303) (40 . 1.4303) (40 . 1.6978) (40 . 1.6978) (40 . 1.8769) (40 . 1.8769) (40 . 2.0542) (40 . 2.0542) (40 . 2.3707) (40 . 2.3707) (40 . 3.0612) (40 . 3.0612) (40 . 3.0612) (40 . 3.0612) (10 3.0 1.0 0.0) (10 2.8333 1.25 0.0) (10 2.6667 1.5 0.0) (10 2.4022 1.7975 0.0) (10 2.3042 1.8863 0.0) (10 2.1562 1.9683 0.0) (10 2.1024 1.9893 0.0) (10 2.0083 2.002 0.0) (10 1.9624 2.0021 0.0) (10 1.8531 1.9732 0.0) (10 1.8016 1.9474 0.0) (10 1.6702 1.8625 0.0) (10 1.5885 1.7857 0.0) (10 1.3403 1.5105 0.0) (10 1.1702 1.2552 0.0) (10 1.0 1.0 0.0))
+  SPLINE layer 0 AREA 1.25 box (1.0 1.0 2.0)(3.0 2.0021 2.0)
+  SPLINE layer 0 AREA 1.25 box (1.0 1.0 0.0)(3.0 2.0021 0.0)
+CASE circle on a slope
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 2.0 1.5 1.0) (11 -1.0 0.0 0.5) (210 -0.4472 0.0 -0.8944) (40 . 0.8944) (41 . -3.1416) (42 . 3.1416))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  ELLIPSE layer 0 AREA 3.5124 box (1.0 0.5 0.5)(3.0 2.5 1.5)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 0.0)(3.0 2.5 0.0)
+CASE line on a slope
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+CASE leaning direction
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 -2.0))
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_P" 1 "Spécifiez la direction de projection [Afficher/Scu/Points] <Afficher>: _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de la direction:"
+ :(1.0 0.0 -2.0) 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.5 1.0 2.0) (11 2.5 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.5 1.0 0.0) (11 4.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.0 0.0) (11 4.0 1.0 1.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.5 1.0 2.0)(3.5 1.0 2.0)
+  LINE layer 0 box (3.5 1.0 0.0)(4.0 1.0 0.0)
+  LINE layer 0 box (4.0 1.0 0.0)(4.0 1.0 1.0)
+CASE circle, leaning direction
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 -2.0))
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_P" 1 "Spécifiez la direction de projection [Afficher/Scu/Points] <Afficher>: _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de la direction:"
+ :(1.0 0.0 -2.0) 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 2.5 1.0 2.0) (11 0.5 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 1.0) (41 . -3.1416) (42 . 3.1416))
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 3.5 1.0 0.0) (11 0.5 0.0 0.0) (210 0.0 0.0 1.0) (40 . 1.0) (41 . 0.0) (42 . 6.2832))
+  ELLIPSE layer 0 AREA 0.7854 box (2.0 0.5 2.0)(3.0 1.5 2.0)
+  ELLIPSE layer 0 AREA 0.7854 box (3.0 0.5 0.0)(4.0 1.5 0.0)
+CASE circle, along its plane
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 0.0))
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_P" 1 "Spécifiez la direction de projection [Afficher/Scu/Points] <Afficher>: _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de la direction:"
+ :(1.0 0.0 0.0) 0 "0 objet(s) projeté(s) avec succès."
+CASE line on a cylinder
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.7321 1.0 3.0) (11 1.7321 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.7321 1.0 0.0) (11 -1.7321 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.7321 1.0 0.0) (11 -1.7321 1.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -1.7321 1.0 3.0) (11 1.7321 1.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.7321 1.0 0.0)(1.7321 1.0 3.0)
+  LINE layer 0 box (-1.7321 1.0 0.0)(1.7321 1.0 0.0)
+  LINE layer 0 box (-1.7321 1.0 0.0)(-1.7321 1.0 3.0)
+  LINE layer 0 box (-1.7321 1.0 3.0)(1.7321 1.0 3.0)
+CASE line on the side of a cylinder
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 0.0))
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_P" 1 "Spécifiez la direction de projection [Afficher/Scu/Points] <Afficher>: _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de la direction:"
+ :(1.0 0.0 0.0) 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 1.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 5.7596) (51 . 0.5236))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 1.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 2.618) (51 . 3.6652))
+  ARC layer 0 AREA 0.3623 box (1.7321 -1.0 1.0)(2.0 1.0 1.0)
+  ARC layer 0 AREA 0.3623 box (-2.0 -1.0 1.0)(-1.7321 1.0 1.0)
+CASE leaning line on the side of a cylinder
+== "_.PROJECTGEOMETRY" (E "" E "_P" (0.0 0.0 0.0) (1.0 0.0 0.0))
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_P" 1 "Spécifiez la direction de projection [Afficher/Scu/Points] <Afficher>: _P"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de départ de la direction:"
+ :(1.0 0.0 0.0) 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 0.0 0.0 1.5) (11 0.0 2.0 1.0) (210 0.0 -0.4472 0.8944) (40 . 0.8944) (41 . -2.0944) (42 . -1.0472))
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 0.0 0.0 1.5) (11 0.0 2.0 1.0) (210 0.0 -0.4472 0.8944) (40 . 0.8944) (41 . 1.0472) (42 . 2.0944))
+  ELLIPSE layer 0 AREA 0.4051 box (1.7321 -1.0 1.0)(2.0 1.0 2.0)
+  ELLIPSE layer 0 AREA 0.4051 box (-2.0 -1.0 1.0)(-1.7321 1.0 2.0)
+CASE line on a sphere
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 1.0) (40 . 1.7321) (210 0.0 1.0 0.0))
+  CIRCLE layer 0 AREA 9.4248 box (-1.7321 1.0 -1.7321)(1.7321 1.0 1.7321)
+CASE circle on a sphere
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 -1.7321) (40 . 1.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 -1.7321) (40 . 1.0) (210 0.0 0.0 -1.0))
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 -1.7321)(1.0 1.0 -1.7321)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 1.7321)(1.0 1.0 1.7321)
+CASE line on a cone
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 3.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 -2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -2.0 0.0 0.0) (11 0.0 0.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 0.0)(2.0 0.0 3.0)
+  LINE layer 0 box (-2.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (-2.0 0.0 0.0)(0.0 0.0 3.0)
+CASE circle on a cone
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 -1.5) (40 . 1.0) (210 0.0 0.0 -1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 1.5)(1.0 1.0 1.5)
+  CIRCLE layer 0 AREA 3.1416 box (-1.0 -1.0 0.0)(1.0 1.0 0.0)
+CASE region
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+CASE circle on a region
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 -1.0))
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 0.0)(3.0 2.5 0.0)
+CASE plane surface
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+CASE RETURN is the view
+== "_.PROJECTGEOMETRY" (E "" E "")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer 0 box (0.0 1.5 0.0)(0.0 1.5 2.0)
+  LINE layer 0 box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer 0 box (4.0 1.5 0.0)(4.0 1.5 2.0)
+CASE J first
+== "_.PROJECTGEOMETRY" ("_J" "_U" E "" E)
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :"_J" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+ :"_U" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]: _U Toutes les sélections ont été annulées."
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+CASE J, points
+== "_.PROJECTGEOMETRY" ("_J" "_P" (0.0 0.0 0.0) (1.0 0.0 -2.0) E "" E)
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :"_J" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+ :"_P" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]: _P 0 trouvé(s)"
+ :(0.0 0.0 0.0) 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]: _P 0 trouvé(s)"
+ :(1.0 0.0 -2.0) 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]: 1 trouvé(s), 1 au total"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s), 2 au total"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]: 1 a été filtré"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+CASE J, view
+== "_.PROJECTGEOMETRY" ("_J" "_V" E "" E)
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :"_J" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+ :"_V" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Ajouter/Supprimer/Multiple/Précédent/annUler/AUto/uniQue"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+CASE another UCS
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 1.5) (11 0.0 0.0 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 1.5) (11 0.0 -2.0 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 -2.0 1.5) (11 4.0 -2.0 1.5) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 -2.0 1.5) (11 4.0 0.0 1.5) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 1.5)(4.0 0.0 1.5)
+  LINE layer 0 box (0.0 -2.0 1.5)(0.0 0.0 1.5)
+  LINE layer 0 box (0.0 -2.0 1.5)(4.0 -2.0 1.5)
+  LINE layer 0 box (4.0 -2.0 1.5)(4.0 0.0 1.5)
+CASE another UCS, from its Z
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 3.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 1.0 -2.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 -2.0 0.0) (11 1.0 -2.0 3.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 -2.0 3.0) (11 1.0 0.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(1.0 0.0 3.0)
+  LINE layer 0 box (1.0 -2.0 0.0)(1.0 0.0 0.0)
+  LINE layer 0 box (1.0 -2.0 0.0)(1.0 -2.0 3.0)
+  LINE layer 0 box (1.0 -2.0 3.0)(1.0 0.0 3.0)
+CASE layer
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 4.0 1.5 0.0) (11 0.0 1.5 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 0.0 1.5 0.0) (11 0.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 0.0 1.5 2.0) (11 4.0 1.5 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "CUR") (100 . "AcDbLine") (10 4.0 1.5 2.0) (11 4.0 1.5 0.0) (210 0.0 0.0 1.0))
+  LINE layer CUR box (0.0 1.5 0.0)(4.0 1.5 0.0)
+  LINE layer CUR box (0.0 1.5 0.0)(0.0 1.5 2.0)
+  LINE layer CUR box (0.0 1.5 2.0)(4.0 1.5 2.0)
+  LINE layer CUR box (4.0 1.5 0.0)(4.0 1.5 2.0)
+== "_.PROJECTGEOMETRY" (E "")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]: 1 a été filtré"
+== "_.PROJECTGEOMETRY" (E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 1 "Attend un point ou Fenêtre/Dernier/Capture/BOîte/TOUT/TRajet/SPolygone/CPolygone/Groupe/Précédent/AUto/SOus-objet/Objet"
+== "_.PROJECTGEOMETRY" (E E "" E "_U")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s), 2 au total"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]: 1 a été filtré"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 objet(s) projeté(s) avec succès."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 5.0) (39 . 0.0) (10 1.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d4d9f478-cba6-dc46-8fda-8e552807501d}"))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1ac79640-4c98-e24f-b875-54728e3adfca}") (100 . "AcDb3dSolid"))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 2.0) (11 1.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 2.0 2.0) (11 3.0 1.0 2.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 1.0 0.0) (11 3.0 2.0 0.0) (210 0.0 0.0 1.0))
+== "_.PROJECTGEOMETRY" ("")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 0"
+ :"" 0 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+== "_.PROJECTGEOMETRY" (E "" E "_U" "" "")
+ :"_.PROJECTGEOMETRY" 1 "Ajustement automatique de la surface = 1"
+ :E 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:   1 trouvé(s)"
+ :"" 1 "Sélectionnez les courbes, les points à projeter ou [direction de proJection]:"
+ :E 1 "Sélectionnez le solide, la surface ou la région de la cible de la projection:"
+ :"_U" 0 "1 opération(s) d'ajustement automatique ont réussi."
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 2.0 1.5 5.0) (40 . 1.0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 -2.0 1.5 0.0) (40 . 1.0) (210 0.0 0.0 -1.0))
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d148d005-18ab-ed44-b8f0-bb16321572a2}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 5.0)(3.0 2.5 5.0)
+  CIRCLE layer 0 AREA 3.1416 box (1.0 0.5 0.0)(3.0 2.5 0.0)
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 0.0)
+END
