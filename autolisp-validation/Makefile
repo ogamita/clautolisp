@@ -34,3 +34,12 @@ phase0-inventory:
 	$(PYTHON) scripts/phase0-inventory.py
 check-phase0-inventory:
 	$(PYTHON) scripts/phase0-inventory.py --check
+
+# Development entry points; standalone build/staging is a later Phase 1 task.
+SBCL ?= sbcl
+CCL ?= ccl
+.PHONY: test-alv-sbcl test-alv-ccl
+test-alv-sbcl: ## Run the ALV Lisp tests under SBCL with existing ASDF dependencies
+	"$(SBCL)" --noinform --no-userinit --non-interactive --load scripts/test-alv.lisp
+test-alv-ccl: ## Run the ALV Lisp tests under CCL with existing ASDF dependencies
+	"$(CCL)" --no-init --quiet --batch --load scripts/test-alv.lisp

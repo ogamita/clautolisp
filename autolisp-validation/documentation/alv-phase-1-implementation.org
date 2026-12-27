@@ -1,0 +1,110 @@
+#+title: ALV Phase 1 — initial implementation and evidence
+#+language: en
+#+options: toc:t num:t ^:nil
+
+2026-12-27. Initial development slice, not a released validator.
+
+* Architecture
+
+The ASDF system =autolisp-validation= depends on UIOP and the existing
+=clautolisp/autolisp-reader= (including its existing dependencies).
+It does not load the AutoLISP runtime, compiler, CAD, project descriptors,
+or analyzed source as Common Lisp. Input is data passed to the reader.
+The modular source files separate model, abstract binding state, syntactic
+index, reader boundary, rendering, and CLI.
+
+The symbol index is intentionally Lisp-1. One canonical name record
+identifies all occurrences in the provisional project namespace. Each
+function's parameters and slash locals are declaration identities,
+not Common Lisp variables; the index has no separate function table.
+DEFUN writes the same name as SETQ. A declaration's binding pointer is
+only a candidate: target-specific call dispatch, intervening assignments,
+and reachability still require further analysis. The index distinguishes
+read, write, definition-write, call and non-evaluated designator.
+A reference without a current-frame declaration remains
+=:dynamic-or-global=; a top-level reference is a namespace candidate.
+A nested definition starts a new invocation declaration set, not a
+lexical closure. Quoted forms are inert. Unknown application arguments
+are indexed as syntactic candidates, not proven executed expressions
+or definite syntax violations. Known special forms are recognized under
+the preview's unmodified core-operator assumption. Visible local names
+and previously indexed possible writes with the same spelling suppress
+that assumption; this does not prove that other names were not modified.
+
+The abstract binding model represents one cell per declared name per
+hypothetical invocation, including a known-NIL cell for slash locals.
+The caller stack is innermost first, with a known contiguous prefix.
+A lookup that cannot see the rest of the caller stack returns unknown
+before searching the outer namespace. A complete chain and explicitly
+closed namespace can establish absence, distinct from a known NIL
+binding. A callee and its caller may refer to exactly the same cell.
+Dropping an invocation frame leaves the prior cell visible.
+This primitive is suitable for later CFG/abstract-state analysis; it
+does not execute function forms, prove a call graph, or model state joins.
+
+The target-specific distinction in AutoLISP Spec chapter 3 FUNCTION
+(especially direct calls through formal parameters) remains important:
+sharing name identities is not evidence that native products dispatch
+all call forms uniformly. Dispatch must depend on target/version,
+abstract callable representation, and dynamic binding; no alternate
+Common Lisp function cell is introduced.
+
+* Preview scope
+
+The initial tests and implementation cover reader diagnostics, supported
+structural checks (IF/QUOTE operand count, SETQ pairing/target shape,
+DEFUN/DEFUN-Q/LAMBDA parameter-list subset), source spans and an
+ordered multi-file syntactic index. For reader diagnostics with no safe
+one-to-one mapping, ALV-READER is an operational identifier retaining
+the original reader diagnostic code; ALV-INPUT identifies source-open
+failure. These are not new atomic registry candidates. No arity,
+unbound/global, unused-variable, CAD or portability verdicts are emitted.
+The registry implementation flags remain unchanged pending actual
+execution tests and complete predicates.
+
+The initial command uses a conservative strict reader by default
+(not a verified intersection of native targets), explicit encoding
+(default UTF-8), and reports Unix-style diagnostics. The full
+correctness profile always exits 2 because its required coverage
+is incomplete. The explicitly selected =syntax-preview= reports
+only this narrow subset: 0 no detected error, 1 detected syntax
+error, 2 operational/input failure. A preview pass is not equivalent
+to a clean full-profile result. Reader spans are line/column spans,
+not byte offsets. No project execution, JUnit, JSON, config, waiver,
+standalone build, installation or shipping claim is made.
+
+From the ALV directory, after provisioning the existing reader
+dependencies (ASDF, Babel, trivial-gray-streams):
+
+#+begin_src sh
+make test-alv-sbcl
+make test-alv-ccl
+sbcl --noinform --no-userinit --script scripts/run-alv.lisp --profile syntax-preview tests/phase1-a.lsp tests/phase1-b.lsp
+#+end_src
+
+The development entry scripts explicitly load the named checkout ASDF
+systems and, if already available, the user's Quicklisp setup. They do
+not install software or execute input. CI lanes use the existing
+SBCL/CCL setup, with matching GitLab and GitHub test steps. The feature
+branch itself does not trigger GitLab's normal pipeline under the
+existing workflow policy.
+
+* Semantic evidence track
+
+[[file:../rules/spec-evidence-refinements-0.14.87.tsv][Partial documentation refinements]]
+records independent Autodesk and Bricsys documentation for TRACE,
+UNTRACE, DEFUN-Q-LIST-SET, ATOM, VL-SYMBOL-VALUE and UNDOCTL, with source section digest, applicable
+rule IDs, still-open questions and proposed isolated native probe
+scenarios. No actual CAD probe was run. In particular zero-argument
+UNTRACE does not disable all traces according to the cited documentation,
+and mutation of a list-structured definition is a code-flow sink, not
+an ordinary inert list operation. ATOM and VL-SYMBOL-VALUE require exact
+NIL and dynamic binding evidence. The two versioned UNDOCTL references
+identify bit 8 as an active group on those targets, with different
+documented flag inventories; that status does not establish scope
+ownership, atomic rollback, or correct behavior on other targets.
+
+The evidence backlog remains 922 unresolved records; these six rows
+are refined, not closed. A later source revision must revalidate digest
+and provenance before the evidence is retained. The next steps remain
+in PLAN.md.

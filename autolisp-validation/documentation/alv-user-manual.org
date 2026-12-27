@@ -73,3 +73,13 @@ language and CAD pitfalls. Choose correctness or portability as appropriate.
 A rule requires verified target applicability and relevant analysis facts;
 an unresolved target contract must not produce a confirmed diagnostic.
 See [[file:alv-spec-review.org][review report]] for coverage limitations.
+
+* Experimental Phase 1 development preview
+
+The initial source-only library and CLI are described in
+[[file:alv-phase-1-implementation.org][Phase 1 implementation]]. The proposed
+production options above are not yet all available. The preview has
+=--dialect=, =--encoding=, and =--profile syntax-preview=; without an explicit
+preview profile, correctness coverage is incomplete and exit status is 2.
+The preview reports only reader and selected grammar checks; no clean full
+analysis is claimed.

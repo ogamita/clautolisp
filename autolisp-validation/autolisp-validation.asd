@@ -1,0 +1,20 @@
+(asdf:defsystem "autolisp-validation"
+  :description "Inert source validation for AutoLISP (ALV)"
+  :license "AGPL-3.0"
+  :depends-on ("clautolisp/autolisp-reader" "uiop")
+  :serial t
+  :components ((:file "source/package")
+               (:file "source/model")
+               (:file "source/bindings")
+               (:file "source/index")
+               (:file "source/reader")
+               (:file "source/reporting")
+               (:file "source/cli"))
+  :in-order-to ((asdf:test-op (asdf:test-op "autolisp-validation/tests"))))
+
+(asdf:defsystem "autolisp-validation/tests"
+  :depends-on ("autolisp-validation")
+  :components ((:file "tests/phase1-tests"))
+  :perform (asdf:test-op (op system)
+             (declare (ignore op system))
+             (uiop:symbol-call :clautolisp.alv.tests :run-tests)))

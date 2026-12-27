@@ -1,0 +1,40 @@
+(in-package #:clautolisp.alv)
+
+(defun usage (stream)
+  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview] [--encoding NAME] [--] FILE ...~%~
+                  Experimental: correctness coverage is incomplete (exit 2).~%"))
+
+(defun main (&optional (arguments (uiop:command-line-arguments)))
+  (handler-case
+      (let ((dialect "strict") (profile "correctness") (encoding :utf-8)
+            (paths nil) (options-p t))
+        (loop while arguments
+              do (let ((argument (pop arguments)))
+                   (cond
+                   ((and options-p (member argument '("-h" "--help") :test #'string=))
+                    (usage *standard-output*) (return-from main 0))
+                   ((and options-p (string= argument "--")) (setf options-p nil))
+                   ((and options-p (member argument '("--dialect" "--profile" "--encoding") :test #'string=))
+                    (unless arguments (error "Missing argument for ~A" argument))
+                    (let ((value (pop arguments)))
+                      (cond ((string= argument "--dialect") (setf dialect value))
+                            ((string= argument "--profile") (setf profile value))
+                            (t (setf encoding (intern (string-upcase value) "KEYWORD"))))))
+                   ((and options-p (plusp (length argument)) (char= (char argument 0) #\-))
+                    (error "Unknown option: ~A" argument))
+                   (t (push argument paths)))))
+        (unless paths (error "No input files supplied"))
+        (unless (member profile '("correctness" "syntax-preview") :test #'string=)
+          (error "Unsupported profile: ~A" profile))
+        (unless (clautolisp.autolisp-reader:external-format-available-p encoding)
+          (error "Unsupported encoding: ~A" encoding))
+        (let ((analysis (analyze-files (nreverse paths) :dialect dialect
+                                       :external-format encoding)))
+          (write-unix-report analysis)
+          (if (string= profile "correctness")
+              (format *error-output* "alv: error: required correctness coverage is not implemented~%")
+              (format *error-output* "alv: note: syntax-preview only; full correctness not evaluated~%"))
+          (exit-status analysis :profile profile)))
+    (error (condition)
+      (format *error-output* "alv: error: ~A~%" (printable (princ-to-string condition)))
+      2)))

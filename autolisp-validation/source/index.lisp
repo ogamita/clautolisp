@@ -1,0 +1,150 @@
+(in-package #:clautolisp.alv)
+
+(defun index-forms (analysis forms)
+  ;; This is a syntactic index, NOT a proof of reachability or liveness.
+  ;; Function bodies receive a fresh invocation declaration set. No lexical
+  ;; outer environment is captured. Free names may resolve in a caller.
+  (labels
+      ((issue (id message object certain)
+         (when certain
+           (add-finding analysis id message :span (object-span object))))
+       (reference (object kind owner certain)
+         (let* ((name (name-of object))
+                (binding (and owner name
+                              (find name (definition-bindings owner)
+                                    :key #'binding-name :test #'string=))))
+           (when name
+             (when (member kind '(:write :definition-write))
+               (setf (gethash name (analysis-possible-writes analysis)) t))
+             (push (make-occurrence
+                    :name name :kind kind :span (object-span object)
+                    :owner owner :binding binding
+                    :symbol-record (symbol-identity analysis name)
+                    :certainty (if certain :known-syntax-context :unknown-syntax-context)
+                    :resolution (cond (binding :current-frame-candidate)
+                                      (owner :dynamic-or-global)
+                                      (t :namespace-candidate)))
+                   (analysis-occurrences analysis)))))
+       (core-head-p (object expected owner)
+         ;; A visible declaration or a previously indexed possible write
+         ;; is enough to withhold the built-in syntax assumption. Absence
+         ;; of those facts is not proof of unmodified runtime state.
+         (and (named-p object expected)
+              (let ((name (name-of object)))
+                (not (or (gethash name (analysis-possible-writes analysis))
+                         (and owner
+                              (find name (definition-bindings owner)
+                                    :key #'binding-name :test #'string=)))))))
+       (declare-frame (params definition certain)
+         ;; Preserve duplicate names as one binding (first declaration); do
+         ;; not import CL lambda-list syntax. &rest is dialect-dependent.
+         (cond
+           ((or (proper-form-p params) (named-p params "NIL"))
+            (let ((kind :parameter) (rest-p nil) (rest-seen nil) (slash-seen nil))
+              (dolist (param (if (proper-form-p params) (form-items params) nil))
+                (cond
+                  ((named-p param "/")
+                   (when (or slash-seen rest-p)
+                     (issue "ALV-SYN-002" "Misplaced slash in parameter list" param certain))
+                   (setf kind :local slash-seen t rest-p nil))
+                  ((named-p param "&REST")
+                   ;; Treat extension as a structural marker only. Its
+                   ;; availability is not established by this index.
+                   (when (or slash-seen rest-seen)
+                     (issue "ALV-SYN-002" "Misplaced rest parameter marker" param certain))
+                   (setf rest-seen t rest-p t))
+                  ((name-of param)
+                   (unless (find (name-of param) (definition-bindings definition)
+                                 :key #'binding-name :test #'string=)
+                     (push (make-binding :name (name-of param)
+                                         :kind (if rest-p :rest kind)
+                                         :span (object-span param)
+                                         :owner definition
+                                         :symbol-record (symbol-identity analysis (name-of param)))
+                           (definition-bindings definition)))
+                   (setf rest-p nil))
+                  (t (issue "ALV-SYN-002" "Non-symbol parameter" param certain))))
+              (when rest-p
+                (issue "ALV-SYN-002" "Missing rest parameter" params certain))
+              (setf (definition-bindings definition)
+                    (nreverse (definition-bindings definition)))))
+           (t (issue "ALV-SYN-002" "Expected AutoLISP parameter list" params certain))))
+       (function-form (form args owner certain kind named)
+         (let* ((name (and named (first args)))
+                (params (if named (second args) (first args)))
+                (body (if named (cddr args) (rest args))))
+           (cond
+             ((or (null params) (and named (null (name-of name))))
+              (issue "ALV-SYN-002" "Missing function name or parameter list" form certain))
+             (t
+              (let ((definition
+                      (make-definition :id (incf (analysis-next-definition-id analysis))
+                                       :name (and named (name-of name))
+                                       :kind kind :span (object-span form)
+                                       :certainty (if certain :known-syntax-context
+                                                      :unknown-syntax-context))))
+                (when named (reference name :definition-write owner certain))
+                (declare-frame params definition certain)
+                (push definition (analysis-definitions analysis))
+                (dolist (expression body)
+                  (walk expression definition certain)))))))
+       (walk-many (forms owner certain)
+         (dolist (form forms) (walk form owner certain)))
+       (walk (form owner certain)
+         (cond
+           ((typep form 'clautolisp.autolisp-reader:quote-object) nil)
+           ((name-of form)
+            (unless (or (named-p form "NIL") (named-p form "T"))
+              (reference form :read owner certain)))
+           ((proper-form-p form)
+            (let* ((items (form-items form)) (head (first items)) (args (rest items)))
+              (cond
+                ((null items) nil)
+                ((core-head-p head "QUOTE" owner)
+                 (unless (= 1 (length args))
+                   (issue "ALV-SYN-003" "QUOTE requires one operand" form certain)))
+                ((core-head-p head "DEFUN" owner)
+                 (function-form form args owner certain :defun t))
+                ((core-head-p head "DEFUN-Q" owner)
+                 (function-form form args owner certain :defun-q t))
+                ((core-head-p head "LAMBDA" owner)
+                 (function-form form args owner certain :lambda nil))
+                ((core-head-p head "SETQ" owner)
+                 (unless (and args (evenp (length args)))
+                   (issue "ALV-SYN-003" "SETQ requires symbol/value pairs" form certain))
+                 (loop for (target value) on args by #'cddr
+                       do (when value (walk value owner certain))
+                          (if (name-of target)
+                              (reference target :write owner certain)
+                              (issue "ALV-SYN-004" "SETQ target is not a symbol" target certain))))
+                ((core-head-p head "IF" owner)
+                 (unless (<= 2 (length args) 3)
+                   (issue "ALV-SYN-003" "IF requires two or three operands" form certain))
+                 (walk-many args owner certain))
+                ((some (lambda (name) (core-head-p head name owner))
+                       '("PROGN" "AND" "OR" "WHILE" "REPEAT"))
+                 (walk-many args owner certain))
+                ((core-head-p head "COND" owner)
+                 (dolist (clause args)
+                   (when (proper-form-p clause)
+                     (walk-many (form-items clause) owner certain))))
+                ((some (lambda (name) (core-head-p head name owner))
+                       '("FOREACH" "VLAX-FOR"))
+                 (when (name-of (first args)) (reference (first args) :write owner certain))
+                 (walk-many (rest args) owner certain))
+                ((some (lambda (name) (core-head-p head name owner))
+                       '("TRACE" "UNTRACE" "FUNCTION"))
+                 ;; Designators are not ordinary value reads.
+                 (dolist (argument args)
+                   (when (name-of argument) (reference argument :designator owner certain))))
+                ((name-of head)
+                 (reference head :call owner certain)
+                 ;; Unknown target may be a special form/macro. Index
+                 ;; syntactic candidates, never confirm diagnostics here.
+                 (walk-many args owner nil))
+                (t
+                 ;; Callable lists and computed operators need code flow.
+                 (walk head owner nil)
+                 (walk-many args owner nil))))))))
+    (walk-many forms nil t))
+  analysis)

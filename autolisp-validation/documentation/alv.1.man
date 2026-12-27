@@ -39,3 +39,6 @@ read-autolisp(1), clautolisp(1), alfe(1)
 .SH SPECIFICATION STATUS
 The candidate rule catalogue includes target-dependent CAD contracts.
 Unverified contracts are not confirmed diagnostics. The analyzer is not yet implemented.
+
+.SH DEVELOPMENT PREVIEW
+The experimental source-only implementation supports a narrow Unix diagnostic preview; see alv-phase-1-implementation.org. The full correctness profile reports incomplete coverage (exit 2). No standalone executable is yet built or installed.

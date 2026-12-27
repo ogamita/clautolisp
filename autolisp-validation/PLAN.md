@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.27. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 can start; no production analyzer yet.
+Status: discovery and specification, revision 0.28. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 started with an experimental reader/index and dynamic binding model; no production analyzer yet.
 
 See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, provenance and limits.
 
@@ -47,13 +47,21 @@ See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, p
 - [x] Decide default dialect/profile, severity vs confidence, remaining CLI/exit details, config syntax, extension API, namespace/entry-point assumptions and limits.
 - [x] Define the formal semantic subset including dynamic scope, name resolution, quoted forms, callbacks and dialect-specific constructs.
 
+- [x] Refine evidence for TRACE, UNTRACE, DEFUN-Q-LIST-SET, ATOM, VL-SYMBOL-VALUE and UNDOCTL from vendor documentation. All six remain open for remaining probe/target obligations; see rules/spec-evidence-refinements-0.14.87.tsv.
+
 ## Phase 1 — minimal static validator
 
-- [ ] Create portable ASDF library and thin alv CLI; SBCL and CCL.
-- [ ] Source acquisition, reader adaptation, syntax/shape checks, source spans and deterministic diagnostics.
-- [ ] Single and ordered multi-file inputs; all source paths/encoding diagnostics.
-- [ ] Basic symbol index, direct calls, arity, locals/global declarations, dialect availability; tests for all enabled rules.
-- [ ] Versioned rule registry, config validation, Unix and JUnit XML reports, other structured reports, documented exit status.
+See [initial implementation](documentation/alv-phase-1-implementation.org).
+
+- [x] Add initial portable ASDF library, reader adapter and development alv CLI.
+- [ ] Verify runtime tests under SBCL and CCL; CI parity steps added, no native Lisp executable available in the editing workspace; standalone build/delivery pending.
+- [x] Initial reader acquisition, source spans, structural checks for a restricted syntax preview and Unix diagnostics.
+- [ ] Complete rule-level reader/shape coverage (including exact target grammar), operational error cases, byte offsets and deterministic report sorting/deduplication.
+- [x] Implement ordered loose-file inputs and reader encoding selection for the preview.
+- [ ] Complete and verify source paths/encoding diagnostics on both hosts.
+- [x] Implement single Lisp-1 logical name index, parameter/slash-local declarations, read/write/definition/call/designator occurrences, unresolved dynamic/global references, and a separate abstract invocation-frame lookup primitive.
+- [ ] Integrate dynamic caller resolution, verified direct-call arity, declarative globals, target-dependent call dispatch and availability; expand executable fixtures and verify all enabled rules.
+- [ ] Integrate versioned rule registry, config validation, full Unix and JUnit XML reports, other structured reports, and coverage-aware exit status. Preview exit status is documented; full profile cannot report success.
 
 ## Phase 2 — project-aware analysis
 

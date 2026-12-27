@@ -1,0 +1,62 @@
+(in-package #:clautolisp.alv)
+
+;; Explicit, inert model. A BINDING identifies one declaration, not a CL
+;; symbol cell. References all share the same name space, regardless of use.
+(defstruct symbol-record name)
+(defstruct binding name kind span owner symbol-record)
+(defstruct definition id name kind span bindings certainty)
+(defstruct occurrence name kind span owner binding symbol-record resolution certainty)
+(defstruct finding id severity message span path reader-code)
+(defstruct analysis dialect units
+  (diagnostics '()) (definitions '()) (occurrences '())
+  (symbols (make-hash-table :test 'equal))
+  (possible-writes (make-hash-table :test 'equal)) (next-definition-id 0)
+  (incomplete-p nil))
+
+(defun object-span (object)
+  (typecase object
+    (clautolisp.autolisp-reader:symbol-object
+     (clautolisp.autolisp-reader:symbol-object-span object))
+    (clautolisp.autolisp-reader:cons-object
+     (clautolisp.autolisp-reader:cons-object-span object))
+    (clautolisp.autolisp-reader:quote-object
+     (clautolisp.autolisp-reader:quote-object-span object))
+    (clautolisp.autolisp-reader:string-object
+     (clautolisp.autolisp-reader:string-object-span object))
+    (clautolisp.autolisp-reader:integer-object
+     (clautolisp.autolisp-reader:integer-object-span object))
+    (clautolisp.autolisp-reader:real-object
+     (clautolisp.autolisp-reader:real-object-span object))))
+
+(defun name-of (object)
+  (when (typep object 'clautolisp.autolisp-reader:symbol-object)
+    (clautolisp.autolisp-reader:symbol-object-canonical-name object)))
+
+(defun named-p (object name)
+  (let ((actual (name-of object)))
+    (and actual (string-equal actual name))))
+
+(defun proper-form-p (object)
+  (and (typep object 'clautolisp.autolisp-reader:cons-object)
+       (not (clautolisp.autolisp-reader:cons-object-dotted-p object))))
+
+(defun form-items (object)
+  (clautolisp.autolisp-reader:cons-object-elements object))
+
+(defun add-finding (analysis id message &key span path (severity :error) reader-code)
+  (push (make-finding :id id :message message :span span :path path
+                      :severity severity :reader-code reader-code)
+        (analysis-diagnostics analysis)))
+
+(defun finish-analysis (analysis)
+  (setf (analysis-diagnostics analysis) (nreverse (analysis-diagnostics analysis))
+        (analysis-definitions analysis) (nreverse (analysis-definitions analysis))
+        (analysis-occurrences analysis) (nreverse (analysis-occurrences analysis)))
+  analysis)
+
+(defun symbol-identity (analysis name)
+  ;; Logical source namespace only; document/VLX identity belongs to project
+  ;; analysis. This is a name record, never a runtime CL symbol or value cell.
+  (or (gethash name (analysis-symbols analysis))
+      (setf (gethash name (analysis-symbols analysis))
+            (make-symbol-record :name name))))

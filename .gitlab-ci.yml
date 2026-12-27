@@ -550,6 +550,7 @@ test:clautolisp:sbcl:
     # The OpenDCL tests also drive the Qt program when it is built (without a screen).
     - make -C clautolisp gui-qt-if-possible
     - make -C clautolisp test-sbcl
+    - make -C autolisp-validation test-alv-sbcl
     - make -C clautolisp test-installed-libraries
     - sh scripts/ci-build-cache.sh save fasl
 
@@ -560,6 +561,7 @@ test:clautolisp:ccl:
   script:
     - *pre-warm-quicklisp-ccl
     - make -C clautolisp test-ccl
+    - make -C autolisp-validation test-alv-ccl
     - sh scripts/ci-build-cache.sh save fasl
 
 test:clautolisp:compiler:sbcl:

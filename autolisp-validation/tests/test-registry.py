@@ -951,6 +951,28 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(undo["profiles"], ["architecture"])
         self.assertIn("required-parameters-resolved", undo["applicability"])
 
+    def test_phase1_evidence_refinements_preserve_open_obligations(self):
+        import csv
+        def read(path):
+            with (ROOT / path).open(encoding="utf-8", newline="") as stream:
+                return list(csv.DictReader(stream, delimiter="\t"))
+        backlog = {row["id"]: row for row in read("rules/spec-evidence-backlog-0.14.87.tsv")}
+        refinements = read("rules/spec-evidence-refinements-0.14.87.tsv")
+        self.assertEqual(len(refinements), 6)
+        self.assertEqual(len(refinements), len({row["id"] for row in refinements}))
+        for row in refinements:
+            source = backlog[row["id"]]
+            self.assertEqual(row["sha256"], source["sha256"])
+            self.assertEqual(row["rule-suffixes"], source["rule-suffixes"])
+            self.assertEqual(row["disposition"], "partial-documentation")
+            self.assertEqual(source["verification"], "unverified")
+            self.assertTrue(all(url.startswith(("https://help.autodesk.com/",
+                                                   "https://developer.bricsys.com/",
+                                                   "https://help.bricsys.com/"))
+                                for url in row["source"].split(";")))
+            self.assertTrue(all(row[key] for key in ("target", "documented-facts",
+                                                    "remaining-obligation", "probe-scenario")))
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

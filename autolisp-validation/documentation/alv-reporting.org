@@ -1,7 +1,7 @@
 #+title: ALV — Diagnostic Formats and CI Reporting
 #+language: en
 
-Revision 0.1. Proposed CLI/reporting contract; not implemented.
+Revision 0.2. Proposed CLI/reporting contract; a narrow Unix preview is implemented, not the full contract. See [[file:alv-phase-1-implementation.org][Phase 1 implementation]].
 
 * Common result model
 

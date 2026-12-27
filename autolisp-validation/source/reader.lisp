@@ -1,0 +1,79 @@
+(in-package #:clautolisp.alv)
+
+(defun resolve-reader-dialect (name)
+  (or (clautolisp.autolisp-reader:find-autolisp-dialect name)
+      (error "Unknown reader dialect: ~A" name)))
+
+(defun reader-options (analysis path)
+  (clautolisp.autolisp-reader:reader-options-from-dialect
+   (analysis-dialect analysis) :source-name path))
+
+(defun reader-finding (analysis diagnostic path)
+  ;; Do not map ambiguous EOF to an unclosed-list rule; quote without
+  ;; operand also produces that code. Keep the original reader code.
+  (let* ((code (clautolisp.autolisp-reader:diagnostic-code diagnostic))
+         (id (case code
+               (:unterminated-string "ALV-READ-104")
+               (:unexpected-right-paren "ALV-READ-105")
+               ((:misplaced-dot :dotted-tail-extra) "ALV-READ-106")
+               (otherwise "ALV-READER")))
+         (severity (clautolisp.autolisp-reader:diagnostic-severity diagnostic)))
+    (add-finding analysis id
+                 (clautolisp.autolisp-reader:diagnostic-message diagnostic)
+                 :span (clautolisp.autolisp-reader:diagnostic-span diagnostic)
+                 :path path :severity severity :reader-code code)))
+
+(defun read-source (analysis path thunk)
+  ;; Reader conditions must not drop already parsed forms or execute them.
+  (handler-case
+      (let ((result (funcall thunk)))
+        (dolist (diagnostic (clautolisp.autolisp-reader:read-result-diagnostics result))
+          (reader-finding analysis diagnostic path))
+        (clautolisp.autolisp-reader:read-result-objects result))
+    (clautolisp.autolisp-reader:syntax-error (condition)
+      ;; Reader's documented condition format argument holds the diagnostic.
+      (let ((diagnostic (first (simple-condition-format-arguments condition))))
+        (if (typep diagnostic 'clautolisp.autolisp-reader:diagnostic)
+            (reader-finding analysis diagnostic path)
+            (add-finding analysis "ALV-READER" "Malformed source" :path path)))
+      (clautolisp.autolisp-reader:syntax-error-objects-before condition))
+    (clautolisp.autolisp-reader:source-decoding-error ()
+      (setf (analysis-incomplete-p analysis) t)
+      (add-finding analysis "ALV-READ-001" "Cannot decode source with selected encoding" :path path)
+      nil)
+    (clautolisp.autolisp-reader:protected-lisp-source ()
+      (setf (analysis-incomplete-p analysis) t)
+      (add-finding analysis "ALV-READ-005" "Protected or binary source is not analyzable"
+                   :severity :warning :path path)
+      nil)
+    (file-error ()
+      (setf (analysis-incomplete-p analysis) t)
+      (add-finding analysis "ALV-INPUT" "Cannot open input source" :path path)
+      nil)))
+
+(defun analyze-string (text &key (path "<string>") (dialect "strict"))
+  (let ((analysis (make-analysis :dialect (resolve-reader-dialect dialect)
+                                 :units (list path))))
+    (index-forms analysis
+                 (read-source analysis path
+                              (lambda ()
+                                (clautolisp.autolisp-reader:read-forms-from-string
+                                 text :source-name path :options (reader-options analysis path)))))
+    (finish-analysis analysis)))
+
+(defun analyze-files (paths &key (dialect "strict") (external-format :utf-8))
+  (let* ((paths (mapcar (lambda (path) (etypecase path
+                                         (string path)
+                                         (pathname (namestring path)))) paths))
+         (analysis (make-analysis :dialect (resolve-reader-dialect dialect)
+                                  :units (copy-list paths))))
+    (unless paths (setf (analysis-incomplete-p analysis) t))
+    (dolist (path paths)
+      (index-forms analysis
+                   (read-source analysis path
+                                (lambda ()
+                                  (clautolisp.autolisp-reader:read-forms-from-file
+                                   path :source-name path
+                                   :options (reader-options analysis path)
+                                   :external-format external-format)))))
+    (finish-analysis analysis)))

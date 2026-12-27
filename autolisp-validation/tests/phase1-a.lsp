@@ -1,0 +1,1 @@
+(defun helper () offset)
