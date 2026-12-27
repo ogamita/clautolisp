@@ -301,3 +301,83 @@
   (let ((source "(setq b (vla-add (vla-get-blocks doc) (vlax-3d-point '(0 0 0)) \"B\")) (vla-insertblock ms (vlax-3d-point '(1 0 0)) \"B\" 1.0 1.0 1.0 0.0) (list (length (vla-getreferences b)) (vla-get-isdependent b) (vla-get-isresolved b) (vla-get-isunloaded b) (vla-get-isfromoverlayreference b))"))
     (%members-give :bricscad-v27 "(1 :VLAX-FALSE :VLAX-FALSE :VLAX-FALSE :VLAX-FALSE)" source)
     (is (search "ERR" (string-upcase (%activex-print :autocad-2022 source))))))
+
+(defparameter *cells-prelude*
+  "(setq o1 0 o2 0 o3 0 o4 0 o5 nil ta (vla-addtable ms (vlax-3d-point '(0 0 0)) 4 3 9.0 30.0)) (vla-settext ta 2 1 \"data\") (setq red (vla-get-truecolor (vlax-ename->vla-object (entmakex '((0 . \"POINT\") (10 0.0 0.0 0.0) (62 . 1)))))) (defun own (n / i r) (setq i -1) (foreach g (entget (vlax-vla-object->ename ta)) (cond ((= 171 (car g)) (setq i (1+ i))) ((and (= i n) (member (car g) '(64 140 170))) (setq r (cons g r))))) (reverse r)) ")
+
+(defun %cells-give (dialect expected source)
+  (is (string-equal expected (%activex-print dialect (concatenate 'string *members-prelude* *cells-prelude* source))) "~A: ~A" dialect source))
+
+(test the-overrides-of-a-cell
+  ;; probes/sunset/probe-table-members.lsp and -2.lsp
+  (let ((source "(vla-setcontentcolor2 ta 2 1 0 red) (vla-settextheight2 ta 2 1 0 6.0) (setq x (list (own 7) (vla-getoverride ta 2 1 0) (vla-gettextheight2 ta 2 1 0) (vlax-safearray->list (vla-getcellstyleoverrides ta 2 1)))) (vla-removealloverrides ta 2 1) (append x (list (own 7) (vla-getoverride ta 2 1 0)))"))
+    (%cells-give :autocad-2022 "(((64 . 1) (140 . 6.0)) 163 6.0 (133 135 148) nil 3)" source)
+    (%cells-give :bricscad-v27 "(((64 . 1) (140 . 6.0)) 160 6.0 (133 135) nil 0)" source))
+  ;; SetOverride 32: the colour of the cell becomes its own
+  (let ((source "(vla-setoverride ta 3 1 0 32) (list (vla-getoverride ta 3 1 0) (own 10))"))
+    (%cells-give :autocad-2022 "(32 ((64 . 0)))" source)
+    (%cells-give :bricscad-v27 "(32 nil)" source))
+  (let ((source "(vla-settextheight ta acDataRow 5.0) (vlax-safearray->list (vla-get-tablestyleoverrides ta))"))
+    (%cells-give :autocad-2022 "(23)" source)))
+
+(test the-lines-and-the-margins-of-a-cell
+  (let ((source "(defun s () (list (vla-getgridvisibility2 ta 2 1 acHorzTop) (vla-getgridlineweight2 ta 2 1 acHorzTop) (vla-getgridlinestyle ta 2 1 acHorzTop) (vla-getgriddoublelinespacing ta 2 1 acHorzTop))) (setq x (s)) (vla-setgridlineweight2 ta 2 1 acHorzTop 50) (vla-setgridvisibility2 ta 2 1 acHorzTop :vlax-false) (vla-setgridlinestyle ta 2 1 acHorzTop acGridLineStyleDouble) (vla-setgriddoublelinespacing ta 2 1 acHorzTop 0.5) (list x (s))"))
+    ;; AutoCAD tells the contrary of the visibility, and the lineweight for the space
+    (%cells-give :autocad-2022 "((:vlax-false -2 1 -2.0) (:vlax-true 50 2 50.0))" source)
+    (%cells-give :bricscad-v27 "((:vlax-true -2 1 0.045) (:vlax-false 50 2 0.5))" source))
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%cells-give dialect "(T 3.0 T err)"
+                 "(setq m (vla-getmargin ta 2 1 acCellMarginLeft)) (vla-setmargin ta 2 1 acCellMarginLeft 3.0) (list (= m (vla-get-horzcellmargin ta)) (vla-getmargin ta 2 1 acCellMarginLeft) (= m (vla-getmargin ta 2 1 acCellMarginRight)) (bad 'vla-getmargin (list ta 2 1 3)))")
+    (%cells-give dialect "(T T)"
+                 "(defun id (n) (vla-get-objectid (vla-item (vla-get-linetypes doc) n))) (setq x (= (id \"ByBlock\") (vla-getgridlinetype ta 2 1 acHorzTop))) (vla-setgridlinetype ta 2 1 acHorzTop (id \"Continuous\")) (list x (= (id \"Continuous\") (vla-getgridlinetype ta 2 1 acHorzTop)))"))
+  (%cells-give :autocad-2022 "(1 0)" "(vla-setcontentcolor2 ta 2 1 0 red) (vla-setgridcolor2 ta 2 1 acHorzTop red) (list (vla-get-colorindex (vla-getcontentcolor2 ta 2 1 0)) (vla-get-colorindex (vla-getgridcolor2 ta 2 1 acHorzTop)))"))
+
+(test the-data-types-of-cells-and-rows
+  (let ((source "(list (bad 'vla-getdatatype2 (list ta 2 1 0 'o1 'o2)) o1 o2 (progn (vla-setdatatype2 ta 2 0 0 acDouble acUnitDistance) (bad 'vla-getdatatype2 (list ta 2 0 0 'o1 'o2))) o1 o2 (bad 'vla-setdatatype (list ta acDataRow acLong acUnitless)) (bad 'vla-getdatatype (list ta acDataRow 'o1 'o2)) o1 (bad 'vla-setformat (list ta acDataRow \"%lu2\")) (bad 'vla-getformat (list ta acDataRow)))"))
+    (%cells-give :autocad-2022 "(ok 4 0 ok 2 1 ok ok 1 ok \"%lu2\")" source)
+    (%cells-give :bricscad-v27 "(err 0 0 err 0 0 err err 0 err err)" source))
+  (let ((source "(vla-setcellvaluefromtext ta 2 0 \"12.5\" acParseOptionNone) (setq x (vla-gettext ta 2 0)) (list x (bad 'vla-resetcellvalue (list ta 2 0)) (vla-gettext ta 2 0) (bad 'vla-setvalue (list ta 2 2 0 7)))"))
+    (%cells-give :autocad-2022 "(\"12.5\" ok \"\" ok)" source)
+    (%cells-give :bricscad-v27 "(\"12.5\" err \"12.5\" err)" source)))
+
+(test the-contents-and-the-state-of-a-cell
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%cells-give dialect "(1 \"data\" \"second\" \"second\" \"data\" \"\")"
+                 "(setq n (vla-createcontent ta 2 1 1)) (vla-settextstring ta 2 1 1 \"second\") (setq x (list n (vla-gettext ta 2 1) (vla-gettextstring ta 2 1 1))) (vla-movecontent ta 2 1 0 1) (setq x (append x (list (vla-gettext ta 2 1) (vla-gettextstring ta 2 1 1)))) (vla-deletecontent ta 2 1) (append x (list (vla-gettext ta 2 1)))")
+    (%cells-give dialect "(1 :vlax-false err err \"data\" ok)"
+                 "(vla-setcellstate ta 2 1 acCellStateContentLocked) (setq x (list (vla-getcellstate ta 2 1) (vla-iscontenteditable ta 2 1) (bad 'vla-settext (list ta 2 1 \"x\")) (bad 'vla-setcellvalue (list ta 2 1 \"x\")) (vla-gettext ta 2 1))) (vla-setcellstate ta 2 1 0) (append x (list (bad 'vla-settext (list ta 2 1 \"x\"))))")
+    ;; what is noted of a cell or a column follows it
+    (%cells-give dialect "(\"_HEADER\" \"\" 2.0 \"Three\" 4 \"more\" 1 \"\")"
+                 "(vla-settext ta 3 2 \"t\") (vla-setcellstyle ta 3 2 \"_HEADER\") (vla-setmargin ta 3 2 acCellMarginTop 2.0) (vla-setcolumnname ta 2 \"Three\") (vla-setcontentlayout ta 3 2 4) (vla-createcontent ta 3 2 1) (vla-settextstring ta 3 2 1 \"more\") (vla-insertrows ta 2 9.0 1) (vla-insertcolumns ta 0 30.0 1) (setq x (list (vla-getcellstyle ta 4 3) (vla-getcellstyle ta 3 2) (vla-getmargin ta 4 3 acCellMarginTop) (vla-getcolumnname ta 3) (vla-getcontentlayout ta 4 3) (vla-gettextstring ta 4 3 1))) (vla-deleterows ta 4 1) (vla-insertrows ta 4 9.0 1) (append x (list (vla-getcontentlayout ta 4 3) (vla-getcellstyle ta 4 3)))"))
+  (let ((source "(list (bad 'vla-setcustomdata (list ta 2 1 \"Key\" \"v\")) (bad 'vla-getcustomdata (list ta 2 1 \"Key\" 'o5)) o5 (bad 'vla-getcustomdata (list ta 2 1 \"No\" 'o5)))"))
+    (%cells-give :autocad-2022 "(ok ok \"v\" err)" source)
+    (%cells-give :bricscad-v27 "(err err nil err)" source)))
+
+(test the-region-that-is-selected-in-a-table
+  (let ((source "(setq x (list (vla-get-hassubselection ta) (bad 'vla-getsubselection (list ta 'o1 'o2 'o3 'o4)) o1)) (vla-setsubselection ta 1 2 0 1) (vla-getsubselection ta 'o1 'o2 'o3 'o4) (setq x (append x (list (vla-get-hassubselection ta) o1 o2 o3 o4))) (vla-clearsubselection ta) (append x (list (vla-get-hassubselection ta)))"))
+    (%cells-give :autocad-2022 "(:vlax-false err 0 :vlax-true 1 2 0 1 :vlax-false)" source)
+    (%cells-give :bricscad-v27 "(:vlax-false ok -1 :vlax-true 1 2 0 1 :vlax-false)" source))
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%cells-give dialect "((1 3 1 2) (2 2 1 1) :vlax-false)"
+                 "(defun pt (x y) (vlax-3d-point (list x y 0.0))) (defun sel (p q k) (vla-selectsubregion ta p q (vlax-3d-point '(0 0 1)) (vlax-3d-point '(1 0 0)) k :vlax-false 'o1 'o2 'o3 'o4) (list o1 o2 o3 o4)) (list (sel (pt 35.0 -12.0) (pt 80.0 -30.0) 2) (sel (pt 20.0 -12.0) (pt 80.0 -30.0) 1) (vla-get-hassubselection ta))")))
+
+(test the-cell-styles-of-a-table-style
+  (let ((new "(setq ts (vla-addobject (vla-item (vla-get-dictionaries doc) \"ACAD_TABLESTYLE\") \"DVT\" \"AcDbTableStyle\")) "))
+    (flet ((gives (dialect expected source) (%cells-give dialect expected (concatenate 'string new source))))
+      (dolist (dialect '(:autocad-2022 :bricscad-v27))
+        ;; ENTGET of a new style, and those that every style has
+        (gives dialect "(\"\" (2 5 5) 3)"
+               "(setq g (entget (vlax-vla-object->ename ts))) (list (cdr (assoc 3 g)) (mapcar 'cdr (vl-remove-if-not '(lambda (p) (= 170 (car p))) g)) (vla-get-numcellstyles ts))")
+        (gives dialect "(ok err ok 5 \"Mine (2)\" \"Other\" 2 1 1 5 :vlax-false :vlax-true)"
+               "(list (bad 'vla-createcellstyle (list ts \"Mine\")) (bad 'vla-createcellstyle (list ts \"Mine\")) (bad 'vla-createcellstylefromstyle (list ts \"Yours\" \"_TITLE\")) (vla-get-numcellstyles ts) (vla-getuniquecellstylename ts \"Mine\") (vla-getuniquecellstylename ts \"Other\") (vla-getcellclass ts \"Mine\") (vla-getcellclass ts \"Yours\") (vla-getalignment2 ts \"Mine\") (vla-getalignment2 ts \"Yours\") (vla-getismergeallenabled ts \"Mine\") (vla-getismergeallenabled ts \"Yours\"))")
+        (gives dialect "(9 7.0 1.0 \"%lu2\" 1 50 :vlax-false -2)"
+               "(vla-createcellstyle ts \"M\") (vla-setalignment2 ts \"M\" 9) (vla-settextheight2 ts \"M\" 7.0) (vla-setrotation ts \"M\" 1.0) (vla-setformat2 ts \"M\" \"%lu2\") (vla-getformat2 ts \"M\" 'o5) (vla-setcolor2 ts \"M\" red) (vla-setgridlineweight2 ts \"M\" acHorzTop 50) (vla-setgridvisibility2 ts \"M\" acHorzTop :vlax-false) (list (vla-getalignment2 ts \"M\") (vla-gettextheight2 ts \"M\") (vla-getrotation ts \"M\") o5 (vla-get-colorindex (vla-getcolor2 ts \"M\")) (vla-getgridlineweight2 ts \"M\" acHorzTop) (vla-getgridvisibility2 ts \"M\" acHorzTop) (vla-getgridlineweight2 ts \"M\" acVertLeft))")
+        ;; those of the rows are the same as by their types
+        (gives dialect "3.0" "(vla-settextheight2 ts \"_DATA\" 3.0) (vla-gettextheight ts acDataRow)")
+        (gives dialect "(ok err ok err err 4)"
+               "(vla-createcellstyle ts \"A\") (vla-createcellstyle ts \"B\") (list (bad 'vla-renamecellstyle (list ts \"A\" \"C\")) (bad 'vla-renamecellstyle (list ts \"_DATA\" \"D\")) (bad 'vla-deletecellstyle (list ts \"B\")) (bad 'vla-deletecellstyle (list ts \"_DATA\")) (bad 'vla-deletecellstyle (list ts \"No\")) (vla-get-numcellstyles ts))")
+        ;; a cell with a cell style, which then goes
+        (gives dialect "(\"Big\" 8.0 ((170 . 1) (64 . 1) (140 . 8.0)) \"\")"
+               "(vla-createcellstyle ts \"Big\") (vla-settextheight2 ts \"Big\" 8.0) (vla-setcolor2 ts \"Big\" red) (vla-put-stylename ta \"DVT\") (vla-setcellstyle ta 3 1 \"Big\") (setq x (list (vla-getcellstyle ta 3 1) (vla-getcelltextheight ta 3 1) (own 10))) (vla-deletecellstyle ts \"Big\") (append x (list (vla-getcellstyle ta 3 1)))"))
+      (gives :autocad-2022 "(err 0 ok 2)" "(list (bad 'vla-getcellstyles (list ts 'o5)) (vla-get-templateid ts) (progn (vla-setdatatype2 ts \"_DATA\" 2 1) (bad 'vla-getdatatype2 (list ts \"_DATA\" 'o1 'o2))) o1)")
+      (gives :bricscad-v27 "((\"_DATA\" \"_TITLE\" \"_HEADER\") err err)" "(vla-getcellstyles ts 'o5) (list (vlax-safearray->list o5) (bad 'vla-get-templateid (list ts)) (bad 'vla-getdatatype2 (list ts \"_DATA\" 'o1 'o2)))"))))

@@ -152,12 +152,19 @@ that says so."
     (and style (entity-handle-data style))))
 
 (defun %style-sections (style)
-  "(values HEAD (DATA TITLE HEADER)): the groups of a TABLESTYLE before its first 7, and from each 7 on."
-  (multiple-value-bind (head rest) (%split-at-code style 7)
-    (values head
-            (loop while rest
-                  collect (multiple-value-bind (section others) (%split-at-code (rest rest) 7)
-                            (prog1 (cons (first rest) section) (setf rest others)))))))
+  "(values HEAD (DATA TITLE HEADER)): the groups of a TABLESTYLE before those of the first row type, and those of each: from
+a 7 on, or from a 140 where there is no 7."
+  (loop with sections = '() and head = '()
+        for previous = nil then pair
+        for pair in style for code = (and (consp pair) (car pair))
+        do (cond ((or (eql code 7) (and (eql code 140) (not (eql 7 (and (consp previous) (car previous)))))) (push (list pair) sections))
+                 (sections (push pair (first sections)))
+                 (t (push pair head)))
+        finally (return (values (nreverse head) (nreverse (mapcar #'nreverse sections))))))
+
+(defun %put-section-group (section code value)
+  "The SECTION of a row type with VALUE for its group CODE; a 7 is the first one."
+  (if (and (eql code 7) (not (assoc 7 section))) (cons (cons 7 value) section) (%put-group section code value)))
 
 (defun %style-section (style type) (nth (position type *row-types*) (nth-value 1 (%style-sections style))))
 
@@ -800,16 +807,18 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
     (clautolisp.autolisp-runtime:autolisp-runtime-error () nil)))
 
 (defun %table-get-text (host entity row column &optional content)
-  (declare (ignore host content))
-  (let ((cell (%cell-or-nil entity row column))) (%al-string (if cell (%cell-text cell) ""))))
+  (declare (ignore host))
+  (let ((cell (%cell-or-nil entity row column)))
+    (%al-string (cond ((null cell) "") ((funcall '%further-content entity row column content)) (t (%cell-text cell))))))
 
 (defun %table-set-text (host entity row column text)
+  (funcall '%check-editable host entity row column 3)
   (with-changed-table (table)
     (funcall '%cell-take-text host table (%cell-argument table row column "SetText") (%string-argument text) nil)))
 
 (defun %table-set-text-string (host entity row column content text)
-  (declare (ignore content))
-  (%table-set-text host entity row column text))
+  (unless (funcall '%put-further-content entity row column content (%string-argument text))
+    (%table-set-text host entity row column text)))
 
 (defun %table-get-value (host entity row column)
   (declare (ignore host))
@@ -822,6 +831,7 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
       (t (%com-variant :empty nil)))))
 
 (defun %table-set-value (host entity row column value)
+  (funcall '%check-editable host entity row column 3)
   (with-changed-table (table)
     (let ((plain (%com-plain value)))
       (when (realp plain) (%check-number-fits (%cell-argument table row column "SetCellValue")))
@@ -965,13 +975,17 @@ direction; LOOK is (COLOR WEIGHT HIDDEN). Those that look the same go on."
                                           (list 0.0d0 0.0d0 0.0d0)
                                           (%text-in-cell host table (if range (first range) r) (if range (third range) c)))))))))))
 
+(defun %place-in-table (host entity point)
+  "(X Y) of the POINT of the drawing, from the insertion point along the rows and the columns."
+  (let* ((data (entity-handle-data entity)) (origin (%move-point (%table-motion host data) (list 0.0d0 0.0d0 0.0d0)))
+         (way (%vunit (%3d (%group data 11 '(1 0 0))))) (up (%cross-product (%3d (%group data 210 '(0 0 1))) way))
+         (from (%v- point origin)))
+    (list (%dot-product from way) (%dot-product from up))))
+
 (defun %hit-test (host entity point view)
   "HitTest(Point, View, Row, Column): (ROW COLUMN HIT)."
   (declare (ignore view))
-  (let* ((data (entity-handle-data entity)) (table (%entity-table entity))
-         (origin (%move-point (%table-motion host data) (list 0.0d0 0.0d0 0.0d0)))
-         (way (%vunit (%3d (%group data 11 '(1 0 0))))) (up (%cross-product (%3d (%group data 210 '(0 0 1))) way))
-         (from (%v- (%point-argument point "HitTest") origin)) (x (%dot-product from way)) (y (%dot-product from up)))
+  (destructuring-bind (x y &aux (table (%entity-table entity))) (%place-in-table host entity (%point-argument point "HitTest"))
     (flet ((between (value lines)
              (loop for (a b) on lines for i from 0 while b
                    when (<= (min a b) value (max a b)) return i)))
@@ -1065,26 +1079,32 @@ go on on AutoCAD when it is after the last one."
 (defun %table-insert-rows (host entity row height count)
   (let ((height (%number-argument height "InsertRows")) (count (%count-argument count "InsertRows")))
     (with-changed-table (table)
-      (%insert-table-rows host table (%place-argument row (length (table-heights table)) "InsertRows") count height))))
+      (let ((at (%place-argument row (length (table-heights table)) "InsertRows")))
+        (%insert-table-rows host table at count height)
+        (funcall '%shift-table-notes entity 1 at count)))))
 
 (defun %table-insert-rows-like (host entity row like count)
   (let ((count (%count-argument count "InsertRowsAndInherit")))
     (with-changed-table (table)
-      (let ((like (%index-argument like (length (table-heights table)) "InsertRowsAndInherit")))
-        (%insert-table-rows host table (%place-argument row (length (table-heights table)) "InsertRowsAndInherit") count
-                            (nth like (table-heights table)) like)))))
+      (let ((like (%index-argument like (length (table-heights table)) "InsertRowsAndInherit"))
+            (at (%place-argument row (length (table-heights table)) "InsertRowsAndInherit")))
+        (%insert-table-rows host table at count (nth like (table-heights table)) like)
+        (funcall '%shift-table-notes entity 1 at count)))))
 
 (defun %table-insert-columns (host entity column width count)
   (let ((width (%number-argument width "InsertColumns")) (count (%count-argument count "InsertColumns")))
     (with-changed-table (table)
-      (%insert-table-columns host table (%place-argument column (length (table-widths table)) "InsertColumns") count width))))
+      (let ((at (%place-argument column (length (table-widths table)) "InsertColumns")))
+        (%insert-table-columns host table at count width)
+        (funcall '%shift-table-notes entity 2 at count)))))
 
 (defun %table-insert-columns-like (host entity column like count)
   (let ((count (%count-argument count "InsertColumnsAndInherit")))
     (with-changed-table (table)
-      (let ((like (%index-argument like (length (table-widths table)) "InsertColumnsAndInherit")))
-        (%insert-table-columns host table (%place-argument column (length (table-widths table)) "InsertColumnsAndInherit") count
-                               (nth like (table-widths table)) like)))))
+      (let ((like (%index-argument like (length (table-widths table)) "InsertColumnsAndInherit"))
+            (at (%place-argument column (length (table-widths table)) "InsertColumnsAndInherit")))
+        (%insert-table-columns host table at count (nth like (table-widths table)) like)
+        (funcall '%shift-table-notes entity 2 at count)))))
 
 (defun %cut-range (range at end axis)
   "RANGE without the rows (AXIS 0) or the columns (AXIS 2) from AT to before END, or NIL."
@@ -1114,6 +1134,7 @@ go on on AutoCAD when it is after the last one."
         (when (member :header gone) (%put-own table :header-suppressed 1))
         (setf (table-heights table) (%without-part (table-heights table) from end)
               (table-rows table) (%without-part (table-rows table) from end))
+        (funcall '%shift-table-notes entity 1 from (- from end))
         (%put-ranges table ranges)))))
 
 (defun %table-delete-columns (host entity column count)
@@ -1122,6 +1143,7 @@ go on on AutoCAD when it is after the last one."
       (let ((ranges (remove nil (mapcar (lambda (range) (%cut-range range from end 2)) (%table-ranges table)))))
         (setf (table-widths table) (%without-part (table-widths table) from end)
               (table-rows table) (mapcar (lambda (row) (%without-part row from end)) (table-rows table)))
+        (funcall '%shift-table-notes entity 2 from (- from end))
         (%put-ranges table ranges)))))
 
 (defun %range-arguments (table row0 row1 column0 column1 method)
@@ -1183,7 +1205,7 @@ go on on AutoCAD when it is after the last one."
           (code (if (eq name :unfilled) 283 (second (assoc name *style-codes*))))
           (value (if (eq name :unfilled) (- 1 value) value)))
       (append head (loop for section in sections for i from 0
-                         append (if (= i index) (%put-group section code value) section))))))
+                         append (if (= i index) (%put-section-group section code value) section))))))
 
 (defun %put-type-value (host entity mask name value method)
   "Give the rows of the types MASK of a table or a style what NAME says; the cells without one of their own follow."
@@ -1296,14 +1318,9 @@ go on on AutoCAD when it is after the last one."
       '("GetCellGridVisibility" 3 %edge-shown)
       (list "SetCellGridVisibility" 4 (%edge-writer "SetCellGridVisibility" :hidden #'%hidden-argument))
       '("GetCellExtents" 3 %cell-extents) '("GetAttachmentPoint" 2 %attachment-point) '("HitTest" 2 %hit-test)
-      ;; no cell has a style or a state of its own here
-      (list "GetCellStyle" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "GetCellStyle") (%al-string "")))
-      (list "GetCellState" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "GetCellState") 0))
       '("GetHasFormula" 3 %table-has-formula) '("GetFormula" 3 %table-get-formula) '("SetFormula" 4 %table-set-formula)
       '("GetFieldId" 2 %table-field-id) '("GetFieldId2" 3 %table-field-id)
-      (list "IsContentEditable" 2 (lambda (host entity row column) (declare (ignore host)) (%cell-argument (%entity-table entity) row column "IsContentEditable") (%vlax-boolean t)))
       (list "IsEmpty" 2 (lambda (host entity row column) (declare (ignore host)) (let ((cell (%cell-argument (%entity-table entity) row column "IsEmpty"))) (%vlax-boolean (and (null (cell-block cell)) (string= "" (%cell-text cell)))))))
-      (list "ClearSubSelection" 0 (lambda (host entity) (declare (ignore host entity)) nil))
       '("GetRowHeight" 1 %table-row-height) '("SetRowHeight" 2 %table-set-row-height)
       '("GetMinimumRowHeight" 1 %table-least-row-height) '("GetColumnWidth" 1 %table-column-width)
       '("SetColumnWidth" 2 %table-set-column-width) '("GetRowType" 1 %table-row-type)
@@ -1357,6 +1374,7 @@ go on on AutoCAD when it is after the last one."
   :put (let ((rows (%integer-value value name 1)))
          (with-changed-table (table)
            (let ((count (length (table-heights table))))
+             (funcall '%shift-table-notes entity 1 rows (min 0 (- rows count)))
              (if (< rows count)
                  (setf (table-heights table) (subseq (table-heights table) 0 rows) (table-rows table) (subseq (table-rows table) 0 rows))
                  (%insert-table-rows host table count (- rows count) 0.0d0))))
@@ -1367,6 +1385,7 @@ go on on AutoCAD when it is after the last one."
   :put (let ((columns (%integer-value value name 1)))
          (with-changed-table (table)
            (let* ((count (length (table-widths table))) (ranges (%table-ranges table)))
+             (funcall '%shift-table-notes entity 2 columns (min 0 (- columns count)))
              (cond ((<= count columns)
                     (%insert-table-columns host table count (- columns count) (first (last (table-widths table)))))
                    (t (setf (table-widths table) (subseq (table-widths table) 0 columns)
@@ -1452,7 +1471,7 @@ go on on AutoCAD when it is after the last one."
                     (t (remhash entity *tables-not-regenerated*) (with-changed-table (table) table)))
               nil))
 
-(define-entity-property "HasSubSelection" (:acad_table) :get nil)
+(define-entity-property "HasSubSelection" (:acad_table) :get (funcall '%has-sub-selection-p entity))
 (define-entity-property "AllowManualHeights" (:acad_table) :get nil)
 (define-entity-property "AllowManualPositions" (:acad_table) :get nil)
 (define-entity-property "BreaksEnabled" (:acad_table) :get nil)
@@ -1460,20 +1479,26 @@ go on on AutoCAD when it is after the last one."
 (define-entity-property "RepeatBottomLabels" (:acad_table) :get nil)
 (define-entity-property "TableBreakFlowDirection" (:acad_table) :get 1)
 (define-entity-property "TableBreakHeight" (:acad_table) :get 0.0d0)
-(define-entity-property "TableStyleOverrides" (:acad_table) :get nil)
+(define-entity-property "TableStyleOverrides" (:acad_table) :get (funcall '%table-style-overrides entity))
 (define-entity-property "BreakSpacing" (:acad_table)
   :get (if (%bricscad-p) 0.99d0 (* 5.5d0 (%num (%type-value host (%table-of data) :data :text-height)))))
 
 ;;; --- The styles --------------------------------------------------------------------------------------------------------------------------------
 
-(defun %table-style-dxf (name)
-  "The groups of a new TABLESTYLE."
-  (append (list (cons 0 "TABLESTYLE") (cons 330 "0"))
-          (loop for part in (rest (assoc "TABLESTYLE" (if (%bricscad-p) *bricscad-whole-objects* *autocad-whole-objects*) :test #'string=))
-                collect (cond ((stringp part) (cons 100 part))
-                              ((equal part '(3 . "")) (cons 3 name))
-                              ((equal part '(7 . "")) (cons 7 "Standard"))
-                              (t (cons (car part) (cdr part)))))))
+(defun %table-style-dxf (host)
+  "The groups of a new TABLESTYLE. BricsCAD makes one of millimetres in a metric drawing."
+  (let ((metric (and (%bricscad-p) (eql 1 (%sysvar-value host "MEASUREMENT" 0)))) (rows 0))
+    (append (list (cons 0 "TABLESTYLE") (cons 330 "0"))
+            (loop for part in (rest (assoc "TABLESTYLE" (if (%bricscad-p) *bricscad-whole-objects* *autocad-whole-objects*) :test #'string=))
+                  for (code . value) = (if (consp part) part (cons nil nil))
+                  unless (eq value :absent)
+                    collect (cond ((stringp part) (cons 100 part))
+                                  ((eql code 7) (cons 7 "Standard"))
+                                  ((eql code 71) (cons 71 0))
+                                  ((eql code 170) (cons 170 (if (= 1 (incf rows)) 2 5)))
+                                  ((and metric (member code '(40 41))) (cons code 1.5d0))
+                                  ((and metric (eql code 140)) (cons code (if (< value 0.2d0) 4.5d0 6.0d0)))
+                                  (t (cons code value)))))))
 
 (define-entity-property "Name" (:tablestyle)
   :get (%al-string (%table-style-name host (entity-handle-id entity))))

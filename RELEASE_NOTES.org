@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.225 / alfe 2.6.225 /
-read-autolisp 2.6.225). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.226 / alfe 2.6.226 /
+read-autolisp 2.6.226). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1694,6 +1694,16 @@ decides what =Used= of a layer says, which before it is false on AutoCAD and tru
 time. BricsCAD's dialects have =StartTransaction=, =EndTransaction=, =AbortTransaction=, =ObjectIdToObject32= and what a block says
 of its references. =LocaleId=, =StatusId=, =LoadArx=, =GetInput=, =IsRemoteFile=, =GetAllProfileNames=, =DeleteProfile= and the
 paths of projects answer too. A dialect warning, =document-method=, tells where the products differ.
+
+*2.6.226*: *The cells and the cell styles of tables in ActiveX.* A =Table= has the methods for one cell, one of its contents or one
+of its lines that it lacked: data types and formats (=GetDataType2=, =SetCellValueFromText=, =ResetCellValue=...), colours, heights
+and lines (the names that end in =2=), line styles and line types, margins, what is a cell's own (=GetOverride=, =SetOverride=,
+=RemoveAllOverrides=, =GetCellStyleOverrides=, =TableStyleOverrides=), several contents (=CreateContent=, =MoveContent=), the state
+of a cell (a locked one refuses a text), names of columns, custom data, the region that is selected and =SelectSubRegion=. A
+=TableStyle= has named cell styles: =CreateCellStyle=, =DeleteCellStyle=, =RenameCellStyle=, =GetCellStyles= and what gives and puts
+their look; =SetCellStyle= gives one to a cell. What the products keep in no group of the table is kept for the session, and a file
+does not have it. BricsCAD's dialects refuse what BricsCAD has not implemented. A table style made with =AddObject= is as in the
+products, and =ENTGET= of one no longer fails with AutoCAD's dialects.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

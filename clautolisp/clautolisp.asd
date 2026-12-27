@@ -403,6 +403,7 @@
    (:file "cador/source/solid-mesh")
    (:file "cador/source/command-solid-files")
    (:file "cador/source/application-members")
+   (:file "cador/source/table-members")
    (:file "cador/source/command-measure")
    (:file "cador/source/drawn-extents")
    (:file "cador/source/tolerances")

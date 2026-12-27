@@ -293,6 +293,8 @@
   (setf (cell-value cell) (%empty-value)))
 
 (defun %cell-delete-content (host entity row column)
+  (funcall '%check-editable host entity row column 3)
+  (when (funcall '%further-contents entity row column) (funcall '%put-further-contents entity row column '()))
   (with-changed-table (table) (%empty-the-cell (%cell-argument table row column "DeleteCellContent"))))
 
 (defun %cell-set-type (host entity row column type)
@@ -341,7 +343,13 @@
                      '("DeleteCellContent" 2 %cell-delete-content) '("DeleteContent" 2 %cell-delete-content)
                      '("GetBlockAttributeValue" 3 %cell-attribute-value) '("SetBlockAttributeValue" 4 %cell-set-attribute-value)
                      (list "GetValue" 3 (lambda (host entity row column content) (declare (ignore content)) (%table-get-value host entity row column)))
-                     (list "SetValue" 4 (of-content '%table-set-value))
+                     (list "SetValue" 4
+                           (lambda (host entity row column content value)
+                             (declare (ignore content))
+                             (when (integerp (%com-plain value))
+                               (%table-divergence "SetValue of an integer" "the cell gets it" "an error")
+                               (when (%bricscad-p) (%invalid-argument "SetValue" "value")))
+                             (%table-set-value host entity row column value)))
                      (list "SetValueFromText" 5
                            (lambda (host entity row column content text option)
                              (declare (ignore content option))
@@ -355,7 +363,6 @@
                              (declare (ignore content))
                              (funcall (%cell-reader "GetTextStyle2" :text-style (lambda (name) (%al-string (%com-string name))))
                                       host entity row column)))
-                     (list "GetContentLayout" 2 (lambda (host entity row column) (declare (ignore host entity row column)) 1))
                      (list "GetContentType" 2
                            (lambda (host entity row column)
                              (declare (ignore host))

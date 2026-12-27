@@ -12,7 +12,7 @@ dimension styles, views and viewports (probes =mleaderstyle=, =dimension-members
 clautolisp 2.6.223 got those of splines, hatches, inserts, meshes, solids, leaders, multileaders and colours (probes =entity-members=
 and =entity-members-2=).
 clautolisp 2.6.225 got those of the application, the documents, the utility, the blocks and the layers (probes =application-members=
-and =application-members-2=).
+and =application-members-2=), and clautolisp 2.6.226 those of tables and table styles (probes =table-members= and =table-members-2=).
 
 * What lacks
 
@@ -25,8 +25,8 @@ and =application-members-2=).
 - Blocks: =AddSection=, =AddCustomObject=. =AddPViewport= belongs to =PaperSpace= only.
 - Records: =Split= of a =Viewport=, which AutoCAD does and BricsCAD does not implement: the table of the viewports here has one
   record for each name.
-- =TableStyle= and =Table=: the methods of cell styles, data types, formats, grids and overrides (the names that end in =2=, among
-  others), =BitFlags=, =NumCellStyles=, =TemplateId=.
+- =Table=: =SetFieldId= and =SetFieldId2=, and the names that end in =32=; =SetTemplateId= of a =TableStyle=. =AllowManualHeights=,
+  =BreaksEnabled= and the like only tell their first values.
 - =AcCmColor.SetColorBookColor=: the colour books are files of the products.
 - The =Section= object.
 
@@ -58,6 +58,15 @@ and =application-members-2=).
   =ACSH_HISTORY_CLASS=. =StyleName= of a multileader changes the style alone, not what the entity has of it.
 - =GetLoopAt= of a hatch that follows no object leaves nil in the variable, as BricsCAD; AutoCAD leaves a variant of the type 12.
 - The place of the text of a dimension after a change differs (group 11), as after =AddDim...=.
+
+- Tables: margins, line styles, further contents, states, cell styles, column names, custom data, break heights and data types of rows
+  are kept for the session, are not drawn, and a file and a copy lose them (the products write a =TABLECONTENT= and a =CELLSTYLEMAP=,
+  which =ENTGET= does not show from the table). =SetTextStyle2= with the style there is makes it the cell's own in BricsCAD, not here.
+  =GetCellGridVisibility= of a line that =SetGridVisibility2= showed again is false in BricsCAD, true here. =TableStyleOverrides= of a
+  BricsCAD table after =SetTextHeight= has 4 and 5, not 23. An empty cell of AutoCAD has the group 93 as 3 until it is changed itself,
+  here as 7 after any change of the table. =GetTextStyleId= of a new cell style is not that of =Standard= in AutoCAD.
+- =Table.GetContentColor2= and =Table.GetGridColor2= end BricsCAD V25 and V27; here a dialect warning tells it. The methods of a =TableStyle=
+  that return a colour were not asked there.
 
 * How to compare again
 

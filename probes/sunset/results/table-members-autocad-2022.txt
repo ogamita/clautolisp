@@ -1,0 +1,161 @@
+Table (list (vla-getdatatype2 ta 2 1 0 'dv-a 'dv-b) dv-a dv-b) -> (nil 4 0)
+Table (list (vla-getdatatype2 ta 2 0 0 'dv-a 'dv-b) dv-a dv-b) -> (nil 512 0)
+Table (list (vla-getcelldatatype ta 2 0 'dv-a 'dv-b) dv-a dv-b) -> (nil 512 0)
+Table (vla-getcellformat ta 2 0) -> ""
+Table (vla-getdataformat ta 2 0 0) -> ""
+Table (vla-setdatatype2 ta 2 0 0 acDouble acUnitDistance) -> nil
+Table   | "(NEW ((6 91 . 262144) (6 93 . 5) (6 90 . 2) (6 94 . 1)) GONE ((6 91 . 0) (6 93 . 3) (6 90 . 0) (6 94 . 0)))"
+Table (list (vla-getdatatype2 ta 2 0 0 'dv-a 'dv-b) dv-a dv-b) -> (nil 2 1)
+Table (vla-setcellvaluefromtext ta 2 0 "12.5" acParseOptionNone) -> nil
+Table   | "(NEW ((6 93 . 6) (6 90 . 4) (6 1 . \"12.5\") (6 94 . 0) (6 302 . \"12.5\")) GONE ((6 93 . 5) (6 90 . 2) (6 94 . 1) (6 302 . \"\")))"
+Table (list (vla-gettext ta 2 0) (vla-getcellvalue ta 2 0) (vla-getcelltype ta 2 0)) -> ("12.5" #<variant 8 12.5> 1)
+Table (vla-setdataformat ta 2 0 0 "%lu2%pr1") -> nil
+Table   | "(NEW ((6 93 . 4)) GONE ((6 93 . 6)))"
+Table (list (vla-gettext ta 2 0) (vla-getcellformat ta 2 0) (vla-getdataformat ta 2 0 0)) -> ("12.5" "" "")
+Table (vla-setcellformat ta 2 0 "%lu2%pr3") -> nil
+Table   | "(NEW nil GONE nil)"
+Table (list (vla-gettext ta 2 0) (vla-getdataformat ta 2 0 0)) -> ("12.5" "")
+Table (vla-formatvalue ta 2 0 0 0) -> nil
+Table (vla-setvalue ta 2 2 0 7) -> nil
+Table   | "(NEW ((8 91 . 262144) (8 93 . 6) (8 90 . 1) (8 91 . 7) (8 302 . \"7\")) GONE ((8 91 . 0) (8 93 . 3) (8 90 . 0) (8 302 . \"\")))"
+Table (list (vla-gettext ta 2 2) (vla-getvalue ta 2 2 0)) -> ("7" #<variant 3 7>)
+Table (list (vla-getdatatype2 ta 2 2 0 'dv-a 'dv-b) dv-a dv-b) -> (nil 1 0)
+Table (vla-setvaluefromtext ta 3 0 0 "3/4" acParseOptionNone) -> nil
+Table   | "(NEW ((9 91 . 262144) (9 93 . 6) (9 90 . 4) (9 1 . \"3/4\") (9 302 . \"3/4\")) GONE ((9 91 . 0) (9 93 . 3) (9 90 . 0) (9 302 . \"\")))"
+Table (list (vla-gettext ta 3 0) (vla-getvalue ta 3 0 0)) -> ("3/4" #<variant 8 3/4>)
+Table (vla-resetcellvalue ta 2 0) -> nil
+Table   | "(NEW ((6 91 . 0) (6 93 . 3) (6 90 . 0) (6 302 . \"\")) GONE ((6 91 . 262144) (6 93 . 4) (6 90 . 4) (6 1 . \"12.5\") (6 302 . \"12.5\")))"
+Table (list (vla-gettext ta 2 0) (vla-getcellvalue ta 2 0) (vla-getcelltype ta 2 0) (vla-isempty ta 2 0)) -> ("" #<variant 0 > 1 :vlax-true)
+Table (list (vla-getdatatype ta acDataRow 'dv-a 'dv-b) dv-a dv-b) -> (nil 512 0)
+Table (vla-setdatatype ta acDataRow acLong acUnitless) -> nil
+Table (list (vla-getdatatype ta acDataRow 'dv-a 'dv-b) dv-a dv-b) -> (nil 1 0)
+Table (vla-getformat ta acDataRow) -> ""
+Table (vla-setformat ta acDataRow "%lu2%pr2") -> nil
+Table (vla-getformat ta acDataRow) -> "%lu2%pr2"
+Table (vla-setcontentcolor2 ta 2 1 0 dv-col) -> nil
+Table   | "(NEW ((7 91 . 262152) (7 64 . 1)) GONE ((7 91 . 262144)))"
+Table (vla-get-colorindex (vla-getcontentcolor2 ta 2 1 0)) -> 1
+Table (vla-get-colorindex (vla-getcellcontentcolor ta 2 1)) -> 1
+Table (vla-settextheight2 ta 2 1 0 6.0) -> nil
+Table   | "(NEW ((7 91 . 262184) (7 140 . 6.0)) GONE ((7 91 . 262152)))"
+Table (list (vla-gettextheight2 ta 2 1 0) (vla-getcelltextheight ta 2 1)) -> (6.0 6.0)
+Table (vla-settextstyle2 ta 2 1 0 "Standard") -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-gettextstyle2 ta 2 1 0) -> "Standard"
+Table (vla-setgridcolor2 ta 2 1 acHorzTop dv-col) -> nil
+Table   | "(NEW ((7 91 . 279656) (7 69 . 1)) GONE ((7 91 . 262184)))"
+Table (list (vla-get-colorindex (vla-getgridcolor2 ta 2 1 acHorzTop)) (vla-get-colorindex (vla-getgridcolor2 ta 2 1 acHorzBottom))) -> (0 0)
+Table (vla-setgridlineweight2 ta 2 1 acHorzTop 50) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (list (vla-getgridlineweight2 ta 2 1 acHorzTop) (vla-getgridlineweight2 ta 2 1 acVertLeft)) -> (50 -2)
+Table (vla-setgridvisibility2 ta 2 1 acVertLeft :vlax-false) -> nil
+Table   | "(NEW ((7 91 . 419432) (7 288 . 1)) GONE ((7 91 . 279656)))"
+Table (list (vla-getgridvisibility2 ta 2 1 acVertLeft) (vla-getgridvisibility2 ta 2 1 acHorzTop)) -> (:vlax-true :vlax-false)
+Table (list (vla-getgridlinestyle ta 2 1 acHorzTop) (vla-getgriddoublelinespacing ta 2 1 acHorzTop)) -> (1 50.0)
+Table (vla-setgridlinestyle ta 2 1 acHorzTop acGridLineStyleDouble) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-setgriddoublelinespacing ta 2 1 acHorzTop 0.5) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (list (vla-getgridlinestyle ta 2 1 acHorzTop) (vla-getgriddoublelinespacing ta 2 1 acHorzTop)) -> (2 50.0)
+Table (mapcar '(lambda (dv-m) (vla-getmargin ta 2 1 dv-m)) (list acCellMarginTop acCellMarginLeft acCellMarginBottom acCellMarginRight acCellMarginHorzSpacing acCellMarginVertSpacing)) -> (1.5 1.5 1.5 1.5 4.5 4.5)
+Table (vla-setmargin ta 2 1 acCellMarginLeft 3.0) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (list (vla-getmargin ta 2 1 acCellMarginLeft) (vla-getmargin ta 2 1 acCellMarginRight) (vla-getmargin ta 2 0 acCellMarginLeft)) -> (3.0 1.5 1.5)
+Table (mapcar '(lambda (dv-m) (vla-getminimumcolumnwidth ta dv-m)) '(0 1 2)) -> (9.0 12.0 9.0)
+Table (vla-getoverride ta 2 1 0) -> 163
+Table (vla-getcellstyleoverrides ta 2 1) -> (133 135 136 140 147 148)
+Table (vla-getcellstyleoverrides ta 3 1) -> array that has no list, -1
+Table (vla-get-tablestyleoverrides ta) -> (26)
+Table (vla-removealloverrides ta 2 1) -> nil
+Table   | "(NEW ((7 91 . 262144)) GONE ((7 91 . 419432) (7 64 . 1) (7 140 . 6.0) (7 288 . 1) (7 69 . 1)))"
+Table (vla-getoverride ta 2 1 0) -> 3
+Table (vla-cleartablestyleoverrides ta 0) -> nil
+Table (list (vla-getdatatype ta acDataRow 'dv-a 'dv-b) dv-a dv-b) -> (nil 512 0)
+Table (vla-getcolumnname ta 1) -> ""
+Table (vla-setcolumnname ta 1 "Two") -> nil
+Table (list (vla-getcolumnname ta 1) (vla-getcolumnname ta 0)) -> ("Two" "")
+Table (vla-setcustomdata ta 2 1 "Key" "value") -> nil
+Table (list (vla-getcustomdata ta 2 1 "Key" 'dv-r) dv-r) -> (nil "value")
+Table (list (vla-getcustomdata ta 2 1 "No" 'dv-r) dv-r) -> error: Erreur Automation Clé introuvable
+Table (mapcar '(lambda (dv-m) (vla-getcellstyle ta dv-m 1)) '(0 1 2)) -> ("" "" "")
+Table (vla-setcellstyle ta 2 1 "_HEADER") -> nil
+Table   | "(NEW ((7 91 . 262145) (7 170 . 5)) GONE ((7 91 . 262144)))"
+Table (list (vla-getcellstyle ta 2 1) (vla-getcelltextheight ta 2 1) (vla-getcellalignment ta 2 1)) -> ("_HEADER" 4.5 5)
+Table (vla-setcellstyle ta 2 1 "Nothere") -> error: Erreur Automation Clé introuvable
+Table (vla-getcellstate ta 2 1) -> 0
+Table (vla-setcellstate ta 2 1 acCellStateContentLocked) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (list (vla-getcellstate ta 2 1) (vla-iscontenteditable ta 2 1) (vla-isformateditable ta 2 1)) -> (1 :vlax-false :vlax-true)
+Table (vla-settext ta 2 1 "locked") -> error: Erreur Automation Protégé en écriture
+Table (vla-gettext ta 2 1) -> "data"
+Table (vla-setcellstate ta 2 1 acCellStateNone) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (list (vla-getcontentlayout ta 2 1) (vla-getcontenttype ta 2 1) (vla-getcontenttype ta 3 2)) -> (1 1 1)
+Table (vla-setcontentlayout ta 2 1 acCellContentLayoutStackedVertical) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-getcontentlayout ta 2 1) -> 4
+Table (vla-createcontent ta 2 1 1) -> 1
+Table (vla-settextstring ta 2 1 1 "second") -> nil
+Table (list (vla-gettext ta 2 1) (vla-gettextstring ta 2 1 0) (vla-gettextstring ta 2 1 1)) -> ("data" "data" "second")
+Table (vla-movecontent ta 2 1 0 1) -> nil
+Table (vla-gettextstring ta 2 1 0) -> "second"
+Table (vla-deletecontent ta 2 1) -> nil
+Table (vla-gettext ta 2 1) -> ""
+Table (vla-ismergeallenabled ta 0 0) -> :vlax-true
+Table (vla-enablemergeall ta 2 0 :vlax-true) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (list (vla-ismergeallenabled ta 2 0) (vla-ismergeallenabled ta 3 0)) -> (:vlax-true :vlax-false)
+Table (vla-get-hassubselection ta) -> :vlax-false
+Table (vla-setsubselection ta 1 2 0 1) -> nil
+Table (vla-get-hassubselection ta) -> :vlax-true
+Table (list (vla-getsubselection ta 'dv-a 'dv-b 'dv-c1 'dv-d) dv-a dv-b dv-c1 dv-d) -> (nil 1 2 0 1)
+Table (vla-reselectsubregion ta) -> nil
+Table (vla-clearsubselection ta) -> nil
+Table (vla-get-hassubselection ta) -> :vlax-false
+Table (vla-getbreakheight ta 0) -> 0.0
+Table (vla-setbreakheight ta 0 20.0) -> nil
+Table (vla-getbreakheight ta 0) -> 20.0
+Table (vla-settooltip ta 2 1 "tip") -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-getautoscale2 ta 2 1 0) -> :vlax-false
+Style (list (vla-get-numcellstyles ts) (vla-get-templateid ts) (vla-get-bitflags ts)) -> (3 0 0)
+Style (progn (setq dv-r nil) (vla-getcellstyles ts 'dv-r) dv-r) -> error: valeur Lisp sans contrainte avec VARIANT de ce type:  DV-R
+Style (vla-createcellstyle ts "Mine") -> nil
+Style (vla-createcellstylefromstyle ts "Yours" "_TITLE") -> nil
+Style (vla-createcellstyle ts "Mine") -> error: Erreur Automation Clé dupliquée
+Style (progn (setq dv-r nil) (vla-getcellstyles ts 'dv-r) (list (vla-get-numcellstyles ts) (dv-text dv-r))) -> error: valeur Lisp sans contrainte avec VARIANT de ce type:  DV-R
+Style (vla-getuniquecellstylename ts "Mine") -> "Mine (2)"
+Style (vla-getuniquecellstylename ts "Other") -> "Other"
+Style (list (vla-getiscellstyleinuse ts "Mine") (vla-getiscellstyleinuse ts "_DATA")) -> (:vlax-false :vlax-false)
+Style (mapcar '(lambda (dv-n) (vla-getcellclass ts dv-n)) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> (2 1 1 2 1)
+Style (progn (vla-setcellclass ts "Mine" 2) (vla-getcellclass ts "Mine")) -> 2
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getalignment2 (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("2" "5" "5" "1" "5")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-gettextheight2 (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("0.18" "0.25" "0.18" "0.18" "0.25")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getrotation (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("0.0" "0.0" "0.0" "0.0" "0.0")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getismergeallenabled (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> (":vlax-false" ":vlax-true" ":vlax-false" ":vlax-false" ":vlax-true")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getbackgroundcolornone (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("#<%catch-all-apply-error%>" "#<%catch-all-apply-error%>" "#<%catch-all-apply-error%>" "#<%catch-all-apply-error%>" "#<%catch-all-apply-error%>")
+Style (progn (vla-setalignment2 ts "Mine" acBottomRight) (vla-settextheight2 ts "Mine" 7.0) (vla-enablemergeall ts "Mine" :vlax-true) (list (vla-getalignment2 ts "Mine") (vla-gettextheight2 ts "Mine") (vla-getismergeallenabled ts "Mine"))) -> (9 7.0 :vlax-true)
+Style (progn (vla-setrotation ts "Mine" 1.0) (vla-getrotation ts "Mine")) -> 1.0
+Style (mapcar '(lambda (dv-n) (vla-get-colorindex (vla-getcolor2 ts dv-n))) '("_DATA" "Mine" "Yours")) -> (0 0 0)
+Style (progn (vla-setcolor2 ts "Mine" dv-col) (vla-get-colorindex (vla-getcolor2 ts "Mine"))) -> 1
+Style (progn (vla-setbackgroundcolor2 ts "Mine" dv-col) (vla-get-colorindex (vla-getbackgroundcolor2 ts "Mine"))) -> 1
+Style (vla-get-colorindex (vla-getbackgroundcolor2 ts "_DATA")) -> 257
+Style (list (setq dv-a 0 dv-b 0) (vla-getdatatype2 ts "Mine" 'dv-a 'dv-b) dv-a dv-b) -> (0 nil 512 0)
+Style (progn (vla-setdatatype2 ts "Mine" acDouble acUnitArea) (vla-getdatatype2 ts "Mine" 'dv-a 'dv-b) (list dv-a dv-b)) -> (2 0)
+Style (list (vla-getformat2 ts "Mine" 'dv-r) dv-r) -> (nil "")
+Style (progn (setq dv-r nil) (vla-setformat2 ts "Mine" "%lu2%pr4") (vla-getformat2 ts "Mine" 'dv-r) dv-r) -> "%lu2%pr4"
+Style (list (vla-get-colorindex (vla-getgridcolor2 ts "Mine" acHorzTop)) (vla-getgridlineweight2 ts "Mine" acHorzTop) (vla-getgridvisibility2 ts "Mine" acHorzTop)) -> (0 -2 :vlax-true)
+Style (progn (vla-setgridcolor2 ts "Mine" acHorzTop dv-col) (vla-setgridlineweight2 ts "Mine" acHorzTop 50) (vla-setgridvisibility2 ts "Mine" acHorzTop :vlax-false) (list (vla-get-colorindex (vla-getgridcolor2 ts "Mine" acHorzTop)) (vla-getgridlineweight2 ts "Mine" acHorzTop) (vla-getgridvisibility2 ts "Mine" acHorzTop) (vla-getgridlineweight2 ts "Mine" acVertLeft))) -> (1 50 :vlax-false -2)
+Style (= (vla-gettextstyleid ts "Mine") (vla-get-objectid (vla-item (vla-get-textstyles dv-doc) "Standard"))) -> nil
+Style (vla-renamecellstyle ts "Mine" "Renamed") -> nil
+Style (vla-renamecellstyle ts "_DATA" "Other") -> error: Erreur Automation Non valable
+Style (vla-deletecellstyle ts "Yours") -> nil
+Style (vla-deletecellstyle ts "_DATA") -> error: Erreur Automation Entrée incorrecte
+Style (vla-deletecellstyle ts "Nothere") -> error: Erreur Automation Clé introuvable
+Style (progn (setq dv-r nil) (vla-getcellstyles ts 'dv-r) (list (vla-get-numcellstyles ts) (dv-text dv-r))) -> error: valeur Lisp sans contrainte avec VARIANT de ce type:  DV-R
+Style (vla-getalignment2 ts "Nothere") -> 1
+Style (dv-groups (cdr (member '(100 . "AcDbTableStyle") (entget dv-e)))) -> "((280 . 0) (3 . \"\") (70 . 0) (71 . 0) (40 . 0.06) (41 . 0.06) (280 . 0) (281 . 0) (140 . 0.18) (170 . 2) (62 . 0) (63 . 7) (283 . 0) (90 . 512) (91 . 0) (1 . \"\") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (67 . 0) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0) (140 . 0.25) (170 . 5) (62 . 0) (63 . 7) (283 . 0) (90 . 512) (91 . 0) (1 . \"\") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (67 . 0) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0) (140 . 0.18) (170 . 5) (62 . 0) (63 . 7) (283 . 0) (90 . 512) (91 . 0) (1 . \"\") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (67 . 0) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0))"
+Style (dv-groups (progn (setq dv-x (cdr (assoc 360 (entget dv-e)))) (entget dv-x))) -> error: type d'argument incorrect: lentityp nil
+Table (dv-groups (vl-remove-if '(lambda (dq-g) (not (member (car dq-g) '(0 100 102 360)))) (entget te))) -> "((0 . \"ACAD_TABLE\") (100 . \"AcDbEntity\") (100 . \"AcDbBlockReference\") (100 . \"AcDbTable\"))"
+Table (dv-groups (progn (setq dv-x (cdr (assoc 360 (entget te)))) (if dv-x (entget dv-x)))) -> "nil"
+end
