@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.219 / alfe 2.6.219 /
-read-autolisp 2.6.219). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.220 / alfe 2.6.220 /
+read-autolisp 2.6.220). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1636,6 +1636,15 @@ it moves when the viewport shows the model turned or tilted, so that it looks th
 viewport of the sheet. =MSPACE= after =MVIEW= goes to the new viewport on BricsCAD too. =SETBYLAYER=, and now =-SETBYLAYER=, look at
 their two questions and at =SETBYLAYERMODE=, which keeps the answers: ByBlock stays when it is not to be changed, true colours go,
 blocks are changed inside, and what is on a locked layer is left alone.
+
+*2.6.220*: *The constants of the products, and functions that no product has.* After =(vl-load-com)=, clautolisp now sets every
+constant that AutoCAD 2022 and BricsCAD V25 and V27 set, each product's under its dialects: 986 for AutoCAD instead of 847, and 1540
+for BricsCAD instead of 948. New are the file types =ac2010_dwg=, =ac2013_dwg= and =ac2018_dwg= with their DXF and template forms,
+the message box constants =vlax-vbYesNo= and =acet:idYes=, and BricsCAD's codes of keys, sheet sets and BIM. =dos_clipboard= exists
+now: BricsCAD's reference names its page =doc_clipboard=, a function that no product has. =lcm=, =logxor=,
+=vl-catch-all-error-stack=, =vlr-document-reactor=, =vlr-reaction-name= and =doc_clipboard= exist in clautolisp alone; they still
+work, with the notice =[vendor-operator]= under the dialects of the products, and are absent under =strict=. =vle_g_vecTol= and
+=bcad$disable-extended-error= are variables, no longer functions, and =vle-vector-setTolerance= returns T.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

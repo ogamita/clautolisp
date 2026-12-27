@@ -1,0 +1,41 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-functions-that-no-product-has -- names clautolisp defines and no CAD lists
+#+STATUS: DONE
+#+PRIORITY: P4
+#+TYPE: question
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-27
+
+The lists of all functions of AutoCAD 2022, BricsCAD V25 and V27 (=probes/sunset/probe-all-functions.lsp=, 2026-12-26) lack
+these, which clautolisp has without the prefix =clal-=:
+
+| name | the spec has an entry |
+|---+---|
+| =lcm= | no |
+| =logxor= | no |
+| =vlr-document-reactor= | no |
+| =vl-catch-all-error-stack= | no |
+| =vlr-reaction-name= | yes (the plural =vlr-reaction-names= exists) |
+| =doc_clipboard= | yes |
+| =vle_g_vectol= | yes (perhaps a slip for a tolerance variable) |
+| =bcad$disable-extended-error= | yes |
+| =vle-nth<x>= | yes (stands for =vle-nth0= to =vle-nth9=) |
+
+For each: find where the name comes from; when it is an error of ours, warn of it (or remove it), and correct the spec. Some may
+belong to an Express Tools or a macOS build, which these lists do not show.
+
+* Done (2.6.220, 2026-12-27)
+
+Measured with =probes/sunset/probe-documented-variables.lsp= on AutoCAD 2022, BricsCAD V25 and V27.
+
+- =lcm=, =logxor=, =vl-catch-all-error-stack=, =vlr-document-reactor=: ours.
+- =vlr-reaction-name=, =doc_clipboard=: slips of the references of Autodesk and Bricsys, for =vlr-reaction-names= and
+  =dos_clipboard=. The latter was missing and exists now.
+- These six are in =*clautolisp-only-operators*= (autolisp-runtime api.lisp): the notice =[vendor-operator]= under the dialects of
+  the products, absent under =strict=.
+- =vle_g_vecTol= (1.0e-10, without effect on the functions) and =bcad$disable-extended-error= (nil) are variables, not functions.
+- =vle-nth<x>= was the title of the page about =vle-nth0= to =vle-nth9=: removed.
+
+The same probe showed that 592 constants of BricsCAD and 139 of AutoCAD were missing, =ac2018_dwg= among them.
+=probes/sunset/probe-constants.lsp= wrote them all, and =make -C clautolisp activex-constants= makes the table from its results.

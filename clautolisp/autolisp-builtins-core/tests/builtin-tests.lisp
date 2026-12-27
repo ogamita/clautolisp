@@ -3689,18 +3689,26 @@ call that received NIL) and on a TEXT."
           name))))
 
 (test activex-constants-every-measured-constant-bound-per-product
-  "Table-driven over the MEASURED table (probe-activex-constants on AutoCAD
-2022, BricsCAD V25 / V26): after (vl-load-com) every name the dialect's
-product binds has that product's value -- 847 on AutoCAD, 948 on BricsCAD
-(832 / 932 AC constants, plus 15 / 16 vlax-vb* VarType constants)."
-  (dolist (case '(("autocad-2022" :autocad 847) ("bricscad-v26" :bricscad 948)))
+  "Table-driven over the MEASURED table (probe-constants.lsp on AutoCAD 2022,
+BricsCAD V25 and V27): after (vl-load-com) every name the dialect's product
+binds has that product's value."
+  (dolist (case '(("autocad-2022" :autocad 986) ("bricscad-v26" :bricscad 1540)))
     (destructuring-bind (dialect product count) case
       (let ((constants (clautolisp.autolisp-builtins-core:activex-enumeration-constants
                         product)))
         (is (= count (length constants)) dialect)
         (let ((values (%vla (format nil "(setq *AUTOLISP-DIALECT* '~A) (vl-load-com) (list ~{~A~^ ~})"
                                     dialect (mapcar #'first constants)))))
-          (is (equal (mapcar #'second constants) values) dialect))))))
+          (is (equal (mapcar #'second constants)
+                     (mapcar (lambda (value) (if (typep value 'autolisp-string) (autolisp-string-value value) value)) values))
+              dialect))))))
+
+(test constants-of-the-products
+  "Constants that AutoCAD 2022, BricsCAD V25 and V27 set: the types of the
+files of SAVEAS, the message boxes, and BricsCAD's own (probe-constants.lsp)."
+  (let ((source "(progn (vl-load-com) (list ac2010_dwg ac2013_dwg ac2018_dwg vlax-vbyesno acet:idyes acUnder acPdfUnderlay vk_return bcbimcatnameuser vle_g_vectol))"))
+    (is (equal "(48 60 64 4 6 4 50 nil nil nil)" (%dialect-print :autocad-2022 source)))
+    (is (equal "(48 60 64 4 6 4 NIL 14 \"User\" 1e-10)" (%dialect-print :bricscad-v27 source)))))
 
 (test activex-constants-follow-the-product-where-the-vendors-differ
   "Measured: 30 names differ between the products -- the AcViewportScale
@@ -3830,7 +3838,7 @@ come from *ACTIVEX-MEASURED-CONSTANTS*, per product, like the AC ones."
                                           *vlax-vb-constants*
                                           (%vlax-vb-expected product)))
                       (sort (remove-if-not
-                             (lambda (entry) (eql 0 (search "VLAX-VB" (first entry))))
+                             (lambda (entry) (find (first entry) *vlax-vb-constants* :key #'first :test #'string-equal))
                              (clautolisp.autolisp-builtins-core:activex-enumeration-constants
                               product))
                             (lambda (a b)
@@ -4897,14 +4905,6 @@ off-baseline box keeps its true height."
     (is (< (abs (- 0.300136d0 y0)) 1d-4))
     (is (< (abs (- 0.423602d0 y1)) 1d-4))))
 
-(test m2-vle-g-vectol-returns-tolerance
-  "(vle_g_vectol) returns the configured vector tolerance."
-  (reset-autolisp-symbol-table)
-  (let ((result (run-autolisp-string "(vle_g_vectol)"
-                                     :setup-fn #'install-core-into)))
-    (is (numberp result))
-    (is (plusp result))))
-
 (test m2-cli-noops-all-return-nil
   "GRAPHSCR, TEXTSCR, TEXTPAGE, REDRAW, TABLET return nil. (SETVIEW takes a
 view: coupling-tilemode-cvport-viewport-access.)"
@@ -5517,7 +5517,7 @@ unit-length and mutually orthogonal."
 
 (test m3b-vle-vector-tolerance-get-set
   "GETTOLERANCE returns the current value; SETTOLERANCE replaces
-and returns the new value; subsequent predicates use it."
+it and returns T; subsequent predicates use it."
   (reset-autolisp-symbol-table)
   ;; Reset the shared parameter so independent test runs are
   ;; deterministic.
@@ -5525,10 +5525,7 @@ and returns the new value; subsequent predicates use it."
   (let ((before (run-autolisp-string "(vle-vector-gettolerance)"
                                      :setup-fn #'install-core-into)))
     (is (< (abs (- 1.0d-10 before)) 1.0d-20)))
-  (let ((set-result (run-autolisp-string
-                     "(vle-vector-settolerance 0.01)"
-                     :setup-fn #'install-core-into)))
-    (is (< (abs (- 0.01d0 set-result)) 1.0d-9)))
+  (is (equal "(T 0.01)" (%dialect-print :bricscad-v27 "(list (vle-vector-settolerance 0.01) (vle-vector-gettolerance))")))
   ;; Restore.
   (setf clautolisp.autolisp-builtins-core::*vle-vector-tolerance* 1.0d-10))
 
@@ -5660,7 +5657,7 @@ palette entry."
                   "VLE-GETGEOMEXTENTS"
                   "VLE-HIDEPROMPTMENU" "VLE-SHOWPROMPTMENU"
                   "VLE-IS-CURVE" "VLE-LICENSELEVEL"
-                  "VLE-LISPINSTALL" "VLE-LISPVERSION" "VLE-NTH<X>"
+                  "VLE-LISPINSTALL" "VLE-LISPVERSION"
                   "VLE-SAFEARRAY->LIST" "VLE-SELECTIONSET->LIST"
                   "VLE-SUNID" "VLE-TABLE-LIST" "VLE-TABLE-LIST-ALL"
                   "VLE-TBLSEARCH"))
@@ -6597,7 +6594,7 @@ a test run never writes the user's real configuration."
   (install-core-builtins)
   (dolist (name '("ADS" "INITDIA" "INSPECTOR" "DLG-SYSVARS" "EXPAND"
                   "LISP$INSTALL" "LISP$ENABLEFASTCOM" "BPOLY"
-                  "BCAD$DISABLE-EXTENDED-ERROR" "BCAD$LICENSELEVELS"
+                  "BCAD$LICENSELEVELS"
                   "VMON" "_VLAX-SAFEARRAY-MODE"
                   "LISTALLPROPERTIES" "DUMPALLPROPERTIES"
                   "ISPROPERTYREADONLY" "ISPROPERTYVALID"
@@ -6710,9 +6707,6 @@ builtin-document-export-and-import / builtin-document-import-by-application)."
 ;;;; exercises the call path. The tests pin the current documented return;
 ;;;; promotion to real BricsCAD-extension behaviour lives in
 ;;;; deferred-stubbed-functions.issue, out of scope for this coverage epic.
-;;;; NOTE: vle-nth<x> is the registered spec *template* name (a no-op so boundp
-;;;; probes succeed); the functional siblings are vle-nth0..vle-nth9, tested
-;;;; elsewhere (m3a-vle-nth-shortcuts).
 
 (test vle-stub-family-returns-nil
   "The untested nil-returning VLE-* stubs each return nil under a
@@ -6726,8 +6720,7 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vle-enableserverbusy t)"
                   "(vle-end-transaction)"
                   "(vle-hidepromptmenu)"
-                  "(vle-showpromptmenu)"
-                  "(vle-nth<x>)"))
+                  "(vle-showpromptmenu)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
 
@@ -6848,7 +6841,6 @@ representative call (complete-unit-tests.issue)."
                   "(term_dialog)"
                   "(lisp$install)"
                   "(lisp$enablefastcom t)"
-                  "(bcad$disable-extended-error)"
                   "(bcad$licenselevels)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))

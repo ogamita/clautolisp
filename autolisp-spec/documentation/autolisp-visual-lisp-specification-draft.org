@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.91
+#+VERSION: 0.14.92
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -75474,6 +75474,9 @@ Document-activation is the canonical case:
 ~:vlr-documentBecameCurrent~; ~vlr-document-reactor~ subscribers
 on document X see only X's. The runtime fires both.
 
+~vlr-document-reactor~ is clautolisp's own: neither AutoCAD 2022 nor BricsCAD V25 and V27 have it (measured 2026-12-27). A
+program for them uses ~vlr-docmanager-reactor~ alone.
+
 *** Vetoing
 A few ~*WillChange~ events let the callback veto the transition.
 clautolisp models this through the callback's *return value*:
@@ -76459,7 +76462,8 @@ Reactor introspection function
 #+end_example
 
 *** Description
-Returns a list of all possible callback conditions for the reactor type.
+Autodesk's reference describes it, but no product has it: a call is an undefined-function error. The function is
+`vlr-reaction-names`, with a final s, which takes the type of the reactors. Do not use this name.
 
 *** Return Values
 List of reaction/event names.
@@ -76468,9 +76472,9 @@ List of reaction/event names.
 None.
 
 *** Availability
-- AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- AutoCAD 2022: not present, although documented (measured 2026-12-27).
+- BricsCAD V25, V27: not present (measured 2026-12-27).
+- clautolisp: present, with the notice =[vendor-operator]=; absent under =strict=.
 
 *** Source Notes
 - [About Querying and Modifying Reactors (AutoLISP/ActiveX)](https://help.autodesk.com/cloudhelp/2024/FRA/AutoCAD-AutoLISP/files/GUID-8A2E5A06-9479-4E9D-B99A-9D4DC79BD77E.htm)
@@ -76657,7 +76661,7 @@ The Autodesk reactor family includes at least:
 - `vlr-editor-reactor`
 - `vlr-lisp-reactor`
 - `vlr-object-reactor`
-- `vlr-reaction-name`
+- `vlr-reaction-names`
 - `vlr-reaction-set`
 - `vlr-reactions`
 - `vlr-reactors`
@@ -83296,6 +83300,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth0 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83331,6 +83336,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth1 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83366,6 +83372,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth2 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83401,6 +83408,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth3 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83436,6 +83444,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth4 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83471,6 +83480,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth5 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83506,6 +83516,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth6 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83541,6 +83552,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth7 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83576,6 +83588,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth8 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -83611,6 +83624,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - [vle-nth9 (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -84559,23 +84573,23 @@ see (strcase) function
 
 *** BricsCAD System Functions (1 entries)
 
-** Function Entry: BCAD$DISABLE-EXTENDED-ERROR
+** Variable Entry: BCAD$DISABLE-EXTENDED-ERROR
 *** Name
 `bcad$disable-extended-error`
 
 *** Class
-BricsCAD System Function
+BricsCAD Variable
 
-*** Syntax
-#+begin_example
-(bcad$disable-extended-error)
-#+end_example
+*** Value Type
+Boolean.
+
+*** Initial Value
+nil
 
 *** Description
-this variable defines, whether extended error information (i.e. error location) is shown on commandline : non-NIL extended error details are not shown (disabled) NIL other value will enable the extended error informations
-
-*** Return Values
-Vendor-defined; see Source Notes.
+A variable that the program sets: when it is not nil, the command line does not show the extended information about an error
+(its location). BricsCAD's reference lists it among the functions, but a call is an undefined-function error (V25 and V27,
+measured 2026-12-27). The message that `vl-catch-all-error-message` gives does not change.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -84584,7 +84598,7 @@ Vendor-defined; see Source Notes.
 
 *** Source Notes
 - [bcad$disable-extended-error (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/bcaddisableextendederror.htm)
-- Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+- Status: documented.
 
 #+LATEX: \newpage
 
@@ -85963,7 +85977,7 @@ obsolete function ! please use (vl-doc-ref)
 
 #+LATEX: \newpage
 
-*** VLE LISP Function Library (105 entries)
+*** VLE LISP Function Library (104 entries)
 
 ** Function Entry: VLE-ACI2RGB
 *** Name
@@ -88048,52 +88062,6 @@ lst)
 
 *** Source Notes
 - [vle-member (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlemember.htm)
-- Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
-
-#+LATEX: \newpage
-
-** Function Entry: VLE-NTH<X>
-*** Name
-`vle-nth<x>`
-
-*** Class
-BricsCAD VLE Library Function
-
-*** Syntax
-#+begin_example
-(vle-nth<x> lst)
-#+end_example
-
-*** Arguments and Values
-- lst  list of items
-
-*** Description
-vle-nth0 vle-nth1 vle-nth2 vle-nth3 vle-nth4 vle-nth5 vle-nth6 vle-nth7 vle-nth8 vle-nth9 returns the item at index <x> of the list 'lst' for placeholder <x> the functions are implemented for range 0...9
-
-*** Return Values
-item at index <x> of
-the input list 'lst'
-
-*** Examples
-#+begin_example
-(vle-nth4 '(0 11 22 33 44 55
-66 77 88 99) returns 44
-
-(vle-nth8 '(0 11 22 33 44 55 66 77 88 99)
-returns 88
-#+end_example
-
-*** Notes
-replacement for (nth
-<x> lst); index is 0-based
-
-*** Availability
-- AutoCAD 2026: not documented.
-- BricsCAD V26: documented.
-- Status: BricsCAD-only.
-
-*** Source Notes
-- [vle-nth<x> (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlenthx.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
 
 #+LATEX: \newpage
@@ -93194,23 +93162,23 @@ obj) 'VLA-OBJECT) and similar
 
 #+LATEX: \newpage
 
-** Function Entry: VLE_G_VECTOL
+** Variable Entry: VLE_G_VECTOL
 *** Name
-`vle_g_vectol`
+`vle_g_vecTol`
 
 *** Class
-BricsCAD VLE Library Function
+BricsCAD Variable
 
-*** Syntax
-#+begin_example
-(vle_g_vectol)
-#+end_example
+*** Value Type
+Real number.
+
+*** Initial Value
+1.0e-10
 
 *** Description
-vle_g_vecTol vle_g_vecTol double 1.0e-10 Preset tolerance for (vle-vector-xxx) functions. Lisp code can retrieve and adjust to a different value if needed : (vle-vector-setTolerance 0.00000001) ;; preset as 1.0e-08 Remarks : Please do not access ''vle_g_vecTol" directly, always use (vle-vector-getTolerance) and (vle-vector-setTolerance) !
-
-*** Return Values
-Vendor-defined; see Source Notes.
+The preset tolerance of the functions `vle-vector-...`. BricsCAD's reference lists it among the functions and says not to use
+it. Measured on V25 and V27 (2026-12-27): a call is an undefined-function error; setting the variable has no effect on
+`(vle-vector-getTolerance)`, and `(vle-vector-setTolerance x)` does not change the variable.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -93219,7 +93187,7 @@ Vendor-defined; see Source Notes.
 
 *** Source Notes
 - [vle_g_vectol (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vle_g_vecTol.htm)
-- Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+- Status: documented.
 
 #+LATEX: \newpage
 
@@ -100829,23 +100797,38 @@ Measured on BricsCAD V26 (macOS), 2026-12-25. The first point of a closed polyli
 
 *** DOSLib for Linux + Mac (23 entries)
 
-** Function Entry: DOC_CLIPBOARD
+** Function Entry: DOS_CLIPBOARD
 *** Name
-`doc_clipboard`
+`dos_clipboard`
 
 *** Class
 BricsCAD DOSLib Function
 
 *** Syntax
 #+begin_example
-(doc_clipboard)
+(dos_clipboard [string])
 #+end_example
 
+*** Arguments and Values
+- string  the text to copy to the system clipboard; without it, the function reads the clipboard
+
 *** Description
-dos_clipboard Returns the current system clipboard text content or copies the specified.string to the system clipboard. string : if specified, the string to be copied to the system clipboard Returns the string if successful (when saving to clipboard, and when the text is properly retrieved from the clipboard); returns NIL in case of any error Examples : saves the text to the clipboard (dos_clipboard) returns "My Sample Text"
+Returns the text of the system clipboard, or copies string to it. The page of BricsCAD's reference is named `doc_clipboard`, but
+its text and its examples say `dos_clipboard`, and only that function exists; `doc_clipboard` is an undefined function in
+AutoCAD 2022, BricsCAD V25 and V27 (measured 2026-12-27). clautolisp has `doc_clipboard` too, with the notice
+=[vendor-operator]=, and not under =strict=.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+The string, when it was copied or read; nil after an error.
+
+*** Side Effects
+Changes the system clipboard when string is given.
+
+*** Examples
+#+begin_example
+(dos_clipboard "My Sample Text")   ; copies the text
+(dos_clipboard)                    ; returns "My Sample Text"
+#+end_example
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -100854,7 +100837,7 @@ Vendor-defined; see Source Notes.
 
 *** Source Notes
 - [doc_clipboard (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/doc_clipboard.htm)
-- Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+- Status: documented.
 
 #+LATEX: \newpage
 

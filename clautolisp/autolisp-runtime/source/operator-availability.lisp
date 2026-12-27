@@ -8,7 +8,7 @@
 ;;;;     make -C clautolisp operator-availability
 ;;;; and `make -C clautolisp check-operator-availability' fails on drift.
 ;;;;
-;;;; 13 AutoCAD-only, 342 BricsCAD-only.
+;;;; 13 AutoCAD-only, 339 BricsCAD-only.
 
 (in-package #:clautolisp.autolisp-runtime)
 
@@ -61,7 +61,6 @@
     ("ASIN" . :bricscad)
     ("ATAN2" . :bricscad)
     ("ATANH" . :bricscad)
-    ("BCAD$DISABLE-EXTENDED-ERROR" . :bricscad)
     ("BCAD$LICENSELEVELS" . :bricscad)
     ("CEILING" . :bricscad)
     ("CONSP" . :bricscad)
@@ -69,8 +68,8 @@
     ("DICTOBJNAME" . :bricscad)
     ("DLG-SYSVARS" . :bricscad)
     ("DO" . :bricscad)
-    ("DOC_CLIPBOARD" . :bricscad)
     ("DOS_ACITORGB" . :bricscad)
+    ("DOS_CLIPBOARD" . :bricscad)
     ("DOS_COMMAND" . :bricscad)
     ("DOS_COPY" . :bricscad)
     ("DOS_DELTREE" . :bricscad)
@@ -255,7 +254,6 @@
     ("VLE-NTH7" . :bricscad)
     ("VLE-NTH8" . :bricscad)
     ("VLE-NTH9" . :bricscad)
-    ("VLE-NTH<X>" . :bricscad)
     ("VLE-NUMBERP" . :bricscad)
     ("VLE-OPTIMISER" . :bricscad)
     ("VLE-OPTIMIZER" . :bricscad)
@@ -366,7 +364,6 @@
     ("VLE-WRITE-UINT64-BE" . :bricscad)
     ("VLE-WRITE-UINT8" . :bricscad)
     ("VLE-WRITE-UINT8-BE" . :bricscad)
-    ("VLE_G_VECTOL" . :bricscad)
     ("VLISP-OPTIMIZER" . :bricscad)
     ("_VLAX-SAFEARRAY-MODE" . :bricscad)
     )
