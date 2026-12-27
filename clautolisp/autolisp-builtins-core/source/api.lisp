@@ -10468,7 +10468,10 @@ list of their values; the method returns nil.")
 
 (defun %split-output-arguments (method args)
   "(values INPUTS OUTPUTS) of the arguments ARGS of METHOD, OUTPUTS nil when it has none."
-  (let ((count (or (cdr (assoc method *com-output-arguments* :test #'string-equal)) 0)))
+  (let ((count (or (cdr (assoc method *com-output-arguments* :test #'string-equal))
+                   ;; Select of a table, not that of a selection set, has a row and a column
+                   (and (string-equal method "Select") (= 8 (length args)) 2)
+                   0)))
     (cond
       ;; CopyObjects(Objects, Owner [, IDPairs]): its value is not lost
       ((and (string-equal method "CopyObjects") (= 3 (length args))

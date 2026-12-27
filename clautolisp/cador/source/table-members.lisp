@@ -646,12 +646,44 @@ with 2. HasSubSelection does not become true."
   (%put-table-note entity (%cell-key :merge-all entity row column "EnableMergeAll") (%com-boolean-in on "EnableMergeAll")))
 
 (define-entity-property "NumCellStyles" (:tablestyle) :get (length (%cell-style-names entity)))
-(define-entity-property "BitFlags" (:tablestyle) :get 0)
+(define-entity-property "BitFlags" (:tablestyle)
+  :get (%group data 71 0) :put (%put-style-head data 71 (%integer-value value name)))
 (define-entity-property "TemplateId" (:tablestyle)
   :get (progn (%table-divergence "TemplateId" "0" "an error, E_NOTIMPL")
               (when (%bricscad-p)
                 (%automation-error "Automation Error E_NOTIMPL; [IAcadTableStyle] function [TEMPLATEID] not implemented yet"))
               0))
+
+(defun %cell-styles-of-types (mask method)
+  "The names of the cell styles of the types of rows in MASK."
+  (loop for type in (%types-of-mask mask method)
+        collect (ecase type (:title "_TITLE") (:header "_HEADER") (:data "_DATA"))))
+
+(defun %type-fact-reader (method fact convert)
+  "GetDataType and GetFormat of a table style: they are those of the cell style of the rows."
+  (lambda (host style mask)
+    (declare (ignore host))
+    (funcall convert (%cell-style-fact style (first (%cell-styles-of-types mask method)) fact))))
+
+(defun %select-cell (host entity point view across width height outside)
+  "Select(Point, View, ViewX, Width, Height, AllowOutside, Row, Column): the cell at the point, or, when OUTSIDE is true, the next one."
+  (declare (ignore view across width height))
+  (destructuring-bind (x y &aux (table (%entity-table entity))) (%place-in-table host entity (%point-argument point "Select"))
+    (flet ((between (value lines)
+             (loop for (a b) on lines for i from 0 while b when (<= (min a b) value (max a b)) return i))
+           (nearest (value lines)
+             (loop with best = 0 and least = nil
+                   for (a b) on lines for i from 0 while b
+                   do (let ((away (max 0 (- (min a b) value) (- value (max a b)))))
+                        (when (or (null least) (< away least)) (setf best i least away)))
+                   finally (return best))))
+      (let* ((rows (%row-lines host table)) (columns (%column-lines table)) (inside (and (between y rows) (between x columns))))
+        (cond ((or inside (%com-boolean-in outside "Select"))
+               (let* ((row (nearest y rows)) (column (nearest x columns)) (merged (%range-of table row column)))
+                 ;; of merged cells, the first one
+                 (if merged (list (first merged) (third merged)) (list row column))))
+              (t (%table-divergence "Select of a point outside" "an error" "-1 and -1")
+                 (if (%bricscad-p) (list -1 -1) (%automation-error "Automation Error. The point is out of the limits of the table"))))))))
 
 ;;; --- The table of the methods -------------------------------------------------------------------------------------------------------
 
@@ -718,7 +750,8 @@ with 2. HasSubSelection does not become true."
                      (list "IsMergeAllEnabled" 2 (%without-bricscad "IsMergeAllEnabled" "IAcadTable" '%cell-merges-all))
                      (list "EnableMergeAll" 3 (%without-bricscad "EnableMergeAll" "IAcadTable" '%cell-set-merges-all))
                      '("GetSubSelection" 0 %sub-selection) '("SetSubSelection" 4 %set-sub-selection)
-                     '("ClearSubSelection" 0 %clear-sub-selection)
+                     '("ClearSubSelection" 0 %clear-sub-selection) '("Select" 6 %select-cell)
+                     '("SetFieldId" 3 %table-set-field-id) '("SetFieldId2" 5 %table-set-field-id-of-content)
                      (list "ReselectSubRegion" 0 (lambda (host entity) (declare (ignore host entity)) (%region-value))) '("SelectSubRegion" 6 %select-region)
                      '("GetBreakHeight" 1 %break-height) '("SetBreakHeight" 2 %set-break-height)
                      (list "SetToolTip" 3 (lambda (host entity row column text)
@@ -729,6 +762,16 @@ with 2. HasSubSelection does not become true."
                      '("CreateCellStyle" 1 %create-cell-style) '("CreateCellStyleFromStyle" 2 %create-cell-style-like)
                      '("DeleteCellStyle" 1 %delete-cell-style) '("RenameCellStyle" 2 %rename-cell-style)
                      '("GetUniqueCellStyleName" 1 %unique-cell-style-name) '("GetCellStyles" 0 %cell-styles)
+                     (list "GetDataType" 1 (%without-outputs "GetDataType" (%type-fact-reader "GetDataType" :data-type (lambda (type) (list type 0)))))
+                     (list "SetDataType" 3 (lambda (host style mask type unit)
+                                             (declare (ignore host unit))
+                                             (dolist (name (%cell-styles-of-types mask "SetDataType"))
+                                               (%put-cell-style-fact style name :data-type (%integer-argument type "SetDataType" "type")))))
+                     (list "GetFormat" 1 (%type-fact-reader "GetFormat" :format #'%al-string))
+                     (list "SetFormat" 2 (lambda (host style mask format)
+                                           (declare (ignore host))
+                                           (dolist (name (%cell-styles-of-types mask "SetFormat"))
+                                             (%put-cell-style-fact style name :format (%string-argument format)))))
                      (list "GetIsCellStyleInUse" 1 (constantly (%vlax-boolean nil)))
                      (list "GetCellClass" 1 (%cell-style-fact-reader :class #'identity))
                      (list "SetCellClass" 2 (%cell-style-fact-writer "SetCellClass" :class (lambda (value method) (%integer-argument value method "class"))))

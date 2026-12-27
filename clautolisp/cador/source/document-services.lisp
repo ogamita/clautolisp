@@ -464,8 +464,9 @@ always here."
                               *document-methods*))
                          ((%database-object-p object)
                           (remove-if-not (lambda (entry)
-                                           (member (car entry) '("HandleToObject" "ObjectIdToObject"
-                                                     "CopyObjects")
+                                           (member (car entry) (list* "HandleToObject" "ObjectIdToObject" "CopyObjects"
+                                                                      (and (not (eq :autocad (%current-product)))
+                                                                           '("ObjectIdToObject32")))
                                                    :test #'string-equal))
                                          *document-methods*)))
               :test #'string-equal)))

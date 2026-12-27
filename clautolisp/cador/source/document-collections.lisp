@@ -173,6 +173,18 @@ there is one of the same type."
         (%automation-error "Automation Error. Duplicate key: ~A" new))
     nil))
 
+(defun %rename-style (host entity name value)
+  "Give ENTITY, a style in a dictionary, the name VALUE, that of its property NAME: true when it has got it."
+  (let ((new (%string-value value name)))
+    (multiple-value-bind (dictionary old) (%owning-dictionary host (entity-handle-id entity))
+      (cond ((null dictionary) nil)
+            ((string= new "") (%refuse-value name value))
+            ;; AutoCAD says nothing of a name that another style has
+            ((and (not (string-equal new old)) (assoc new (%dictionary-entries host dictionary) :test #'string-equal))
+             (when (%bricscad-p) (%refuse-value name value)))
+            (t (%rename-dictionary-entry host dictionary old new)
+               t)))))
+
 (defun %object-handle-of-kind (object)
   (cdr (cador-com-object-collection-kind object)))
 
@@ -418,6 +430,7 @@ those it had, and loses it when it leaves (probe-group-reactors.lsp)."
   (let ((name (%require-com-string-argument args "DeleteConfiguration")))
     (unless (cador-find-table-record host :vport name)
       (%missing-key-error "viewport configuration" name))
+    (remhash name (%cador-viewport-configurations host))
     (%delete-record host (%record-object host :vport name))))
 
 ;;; --- User coordinate systems ----------------------------------------------------------------
@@ -1137,8 +1150,10 @@ Name property."
   (flet ((record () (resolve-vla-object host value 'vlax-put-property)))
     (cond ((and (string-equal name "ActiveUCS") (eq :ucs (%record-table (record))))
            (%activate-ucs host (%table-object-name (record))))
-          ;; the active viewport follows its properties at once
-          ((and (string-equal name "ActiveViewport") (eq :vport (%record-table (record)))) nil)
+          ;; the active viewport follows its properties at once; what Split made of one is shown now
+          ((and (string-equal name "ActiveViewport") (eq :vport (%record-table (record))))
+           (unless (%bricscad-p) (%vports-restore host (%table-object-name (record))))
+           nil)
           ((string-equal name "ActiveMaterial")
            (host-setvar host "CMATERIAL" (host-vlax-get-property host value "Name")))
           (t (%automation-error "Automation Error. ~A cannot be set to ~S." name value)))))

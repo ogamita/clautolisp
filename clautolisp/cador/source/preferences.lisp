@@ -62,7 +62,7 @@
      ("MainDictionary" (:value "DCTMAIN" ""))
      ("MenuFile" (:value "MENUNAME" ""))
      ("PageSetupOverridesTemplateFile" (:kept "") nil)
-     ("PlotLogFilePath" (:kept ""))
+     ("PlotLogFilePath" (:kept "") nil)
      ("PostScriptPrologFile" (:kept ""))
      ("PrinterConfigPath" (:kept ""))
      ("PrinterDescPath" (:kept "") :not-implemented)
@@ -248,6 +248,10 @@ property.")
 
 (defun %preference-read-only-p (object name)
   (let ((source (%preference-source object name)))
+    ;; one that BricsCAD does not implement is so too
+    (when (eq :not-implemented source)
+      (setf source (second (assoc name (rest (assoc (cador-com-object-progid object) *preferences* :test #'string-equal))
+                                  :test #'string-equal))))
     (and (consp source) (eq :constant (first source)))))
 
 (defun %database-preferences (host)

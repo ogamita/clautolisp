@@ -1,0 +1,38 @@
+styles ("2dWireframe" "Basic" "Brighten" "ColorChange" "Conceptual" "Dim" "EdgeColorOff" "Facepattern" "Flat" "FlatWithEdges" "Gouraud" "GouraudWithEdges" "Hidden" "JitterOff" "Linepattern" "Modeling" "OverhangOff" "Realistic" "Shaded" "Shaded with edges" "Shades of Gray" "Sketchy" "Thicken" "Wireframe" "X-Ray")
+Style 1 nil 0 "2dWireframe" (281 . 0)
+Style 2 nil 0 "Basic" (281 . 0)
+Style 3 nil 0 "Brighten" (281 . 0)
+Style 4 nil 0 "ColorChange" (281 . 0)
+Style 5 nil 0 "Conceptual" (281 . 0)
+Style 6 nil 0 "Dim" (281 . 0)
+Style 7 nil 0 "EdgeColorOff" (281 . 0)
+Style 8 nil 0 "Facepattern" (281 . 0)
+Style 9 nil 0 "Flat" (281 . 0)
+Style 10 nil 0 "FlatWithEdges" (281 . 0)
+Style 11 nil 0 "Gouraud" (281 . 0)
+Style 12 nil 0 "GouraudWithEdges" (281 . 0)
+Style 13 nil 0 "Hidden" (281 . 0)
+Style 14 nil 0 "JitterOff" (281 . 0)
+FAILED (dv-named) error: bad argument type <#<<external-object> fffffffffffffff4>> ; expected <CONS> at [car]
+Style 15 nil 0 #<catch-all-apply-error> (281 . 0)
+Style 16 nil 0 "Modeling" (281 . 0)
+Style 17 nil 0 "OverhangOff" (281 . 0)
+Style 18 nil 0 "Realistic" (281 . 0)
+Style 19 nil 0 "Shaded" (281 . 0)
+Style 20 nil 0 "Shaded with edges" (281 . 0)
+Style 21 nil 0 "Shades of Gray" (281 . 0)
+Style 22 nil 0 "Sketchy" (281 . 0)
+Style 23 nil 0 "Thicken" (281 . 0)
+Style 24 nil 0 "Wireframe" (281 . 0)
+Style 25 nil 0 "X-Ray" (281 . 0)
+Style 26 error: Automation Error E_INVALIDARG; [IAcadPViewport] invalid argument for [VISUALSTYLE] property.
+ 0 "X-Ray" (281 . 0)
+Style 27 error: Automation Error E_INVALIDARG; [IAcadPViewport] invalid argument for [VISUALSTYLE] property.
+ 0 "X-Ray" (281 . 0)
+Style 28 error: Automation Error E_INVALIDARG; [IAcadPViewport] invalid argument for [VISUALSTYLE] property.
+ 0 "X-Ray" (281 . 0)
+Style 29 error: Automation Error E_INVALIDARG; [IAcadPViewport] invalid argument for [VISUALSTYLE] property.
+ 0 "X-Ray" (281 . 0)
+Style 30 error: Automation Error E_INVALIDARG; [IAcadPViewport] invalid argument for [VISUALSTYLE] property.
+ 0 "X-Ray" (281 . 0)
+end

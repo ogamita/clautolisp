@@ -21,9 +21,15 @@ NAME and, in PUT, VALUE are bound."
                             (declare (ignorable host object record value name))
                             ,put)))))
 
+(defun %space-object-p (object)
+  "Whether OBJECT, a block, is the model space or that of a layout."
+  (let ((name (%table-object-name object)))
+    (and (stringp name) (or (string-equal name "*Model_Space") (%paper-block-name-p name)))))
+
 (defun %table-property (object name)
-  (unless (and (eq :autocad (%current-product)) (string-equal "AutoCAD.Block" (cador-com-object-progid object))
-               (member name *bricscad-only-block-properties* :test #'string-equal))
+  (unless (and (string-equal "AutoCAD.Block" (cador-com-object-progid object))
+               (member name *bricscad-only-block-properties* :test #'string-equal)
+               (or (eq :autocad (%current-product)) (%space-object-p object)))
     (values (gethash (cons (cador-com-object-progid object) name) *table-properties*))))
 
 (defun %get-table-property (host object row)

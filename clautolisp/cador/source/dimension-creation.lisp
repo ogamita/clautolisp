@@ -598,6 +598,8 @@ block or adds a loop to a hatch, or NIL."
     (if (and (consp kind) (eq :block-entities (car kind)))
         (let ((entry (assoc name *creation-methods* :test #'string-equal)))
           (and entry
+               ;; a viewport is of the space of a layout alone
+               (or (string-not-equal name "AddPViewport") (%paper-block-name-p (%space-owner-name kind)))
                (destructuring-bind (method fewest most function) entry
                  (lambda (host object args)
                    (declare (ignore object))

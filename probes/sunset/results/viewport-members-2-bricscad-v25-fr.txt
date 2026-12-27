@@ -1,0 +1,75 @@
+groups ((0 . "VIEWPORT") (100 . "AcDbEntity") (67 . 1) (8 . "0") (100 . "AcDbViewport") (10 100.0 100.0 0.0) (40 . 80.0) (41 . 60.0) (68 . 3) (69 . 3) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 60.0) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 557152) (1 . "") (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . <Entity name: e0790fa0>) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 256) (361 . <Entity name: 1163f6b60>))
+Style (vla-get-stylesheet vp) -> ""
+Style (vla-put-stylesheet vp "monochrome.ctb") -> nil
+Style   | (1 . "monochrome.ctb")
+Style (vla-get-stylesheet vp) -> "monochrome.ctb"
+Style (vla-put-stylesheet vp "dvnone.ctb") -> nil
+Style   | (1 . "dvnone.ctb")
+Style (vla-get-stylesheet vp) -> "dvnone.ctb"
+Style (vla-put-stylesheet vp "") -> nil
+Style   | (1 . "")
+Style (vla-get-stylesheet vp) -> ""
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 1) -> nil
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 2) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 3) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 5) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 6) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 11) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 99) -> error: Automation Error E_INVALIDARG; [IAcadPViewport] invalid argument for [VISUALSTYLE] property.
+
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp -1) -> nil
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 0) -> nil
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Over (vla-get-layerpropertyoverrides vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [LAYERPROPERTYOVERRIDES] not implemented yet
+
+View (vla-get-modelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View (vla-get-sheetview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SHEETVIEW] not implemented yet
+
+View (vla-get-hassheetview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [HASSHEETVIEW] not implemented yet
+
+View (vla-syncmodelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SYNCMODELVIEW] not implemented yet
+
+View (vla-put-modelview vp dv-v) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View   |
+View (vla-get-name (vla-get-modelview vp)) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View (vla-put-center dv-v (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble '(0 . 1)) '(15.0 16.0)))) -> nil
+View (vla-syncmodelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SYNCMODELVIEW] not implemented yet
+
+View   |
+View (vla-put-sheetview vp dv-v) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SHEETVIEW] not implemented yet
+
+View   |
+View (vla-get-name (vla-get-sheetview vp)) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SHEETVIEW] not implemented yet
+
+View (vla-get-hassheetview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [HASSHEETVIEW] not implemented yet
+
+View (vla-get-hasvpassociation dv-v) -> :VLAX-FALSE
+View (vla-put-modelview vp nil) -> error: Automation Error DISP_E_PARAMNOTOPTIONAL; [IAcadPViewport] Required argument is not optional for [MODELVIEW] property.
+
+View   |
+View (vla-get-modelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View (progn (vla-delete dv-v) (vla-get-modelview vp)) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+end

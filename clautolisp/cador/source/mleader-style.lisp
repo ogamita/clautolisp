@@ -142,15 +142,8 @@
 
 (define-entity-property "Name" (:mleaderstyle)
   :get (%al-string (or (nth-value 1 (%owning-dictionary host (entity-handle-id entity))) ""))
-  :put (let ((new (%string-value value name)))
-         (multiple-value-bind (dictionary old) (%owning-dictionary host (entity-handle-id entity))
-           (cond ((null dictionary) nil)
-                 ((string= new "") (%refuse-value name value))
-                 ;; AutoCAD says nothing of a name that another style has
-                 ((and (not (string-equal new old)) (assoc new (%dictionary-entries host dictionary) :test #'string-equal))
-                  (when (%bricscad-p) (%refuse-value name value)))
-                 (t (%rename-dictionary-entry host dictionary old new)
-                    (%style-changed (entity-handle-data entity) nil))))))
+  :put (and (%rename-style host entity name value)
+            (%style-changed (entity-handle-data entity) nil)))
 
 (define-entity-property "BitFlags" (:mleaderstyle)
   ;; no group holds them: for the session
