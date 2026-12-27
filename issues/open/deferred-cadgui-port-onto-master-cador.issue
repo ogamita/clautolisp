@@ -238,20 +238,29 @@ Two traps fixed along the way:
   side table vs DOC-SESSION slot (master's cador-pickfirst is on doc-session) --
   still stands as the proper long-term form.
 
-*** Grip MUTATION via CLAL-GRIPEDIT (actions-tests.lisp) -- still deferred
-The :grip-stretch action runs (command "CLAL-GRIPEDIT" (entsel) (getpoint)), but
-master's cador has no CLAL-GRIPEDIT: the epic's command-grip.lisp (commit
-85da4253) was dropped in the merge and only entity-grip-points + the snap helpers
-were recovered, not %cmd-gripedit / %grip-nearest / %apply-grip / the
-define-cador-command. Porting them needs %apply-grip rewritten onto master's
-entity-mutation API: :move -> %entity-translate (now (host entity dx dy dz)),
-:radius -> %entity-set-group 40, but :vertex must stop mutating (cdr pair) in
-place (master rebuilds group data with %put-group / %replace-run and
-(setf (entity-handle-data entity) ...), as %cmd-stretch does), and the polyline
-:edge grip role must be handled (the epic ecase had only :move/:radius/:vertex).
-These two stay skipped:
+*** Grip MUTATION via CLAL-GRIPEDIT (actions-tests.lisp) -- DONE (2.7.3)
+CLAL-GRIPEDIT is ported onto master's cador (cadgui-support.lisp): %grip-nearest,
+%apply-grip, %cmd-gripedit and the define-cador-command, next to the recovered
+entity-grip-points. Both grip-stretch tests are un-skipped and green. %apply-grip
+uses master's entity-mutation API, NOT the epic's in-place (cdr pair) mutation:
+:move -> %entity-translate host entity dx dy dz (host-first 5-arg form); :radius
+-> %entity-set-group 40 + %note-entity-modified; :vertex -> a LINE/POINT defining
+point (group 10 or 11, whichever is nearer the grip) via %entity-set-group, an
+LWPOLYLINE vertex via %set-lwpolyline-xy-vertices; :edge (the polyline
+segment-midpoint grip the recovered entity-grip-points emits, which the epic's
+ecase lacked) -> both incident vertices of the nearest segment move by the delta
+(closed polylines include the wrap edge). %set-lwpolyline-xy-vertices replaces
+each group-10 value IN ORDER, preserving the per-vertex 40/41/42/91 groups
+interleaved between them -- %replace-run cannot be used, the group-10 run is NOT
+contiguous (it stranded the later vertices in the tail, caught as a 5-vertex
+result in testing). Both tests are now green:
 - cadgui-grip-stretch-action-drags-a-line-endpoint-grip
 - cadgui-grip-stretch-drags-a-polyline-edge-grip
+DOC loose end: CLAL-GRIPEDIT is a CLAL- command and so belongs in the autolisp-spec
+CLAL- section with a clautolisp user-manual entry; it has none yet (it had none
+under the epic either). Deferred with the rest of cadgui's user-facing docs (the
+epic seeds its spec/user-manual tracks as stubs; this command lands there when
+cadgui's user docs are written, before cadgui ships under make install).
 
 *** Structured interaction / pending-request / get-family input path (multidoc-tests.lisp)
 The pending-request descriptor, *cador-read-input-kind* / *cador-read-file*

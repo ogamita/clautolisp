@@ -1006,8 +1006,7 @@ order -- the ghost the shell would show before each pick."
 ;; machinery -- and routes through the one action layer like every other mutation.
 
 (test cadgui-grip-stretch-action-drags-a-line-endpoint-grip
-  (skip "deferred port: grip MUTATION (dragging a grip to change geometry) needs the CLAL-GRIPEDIT command ported onto master cador -- %cmd-gripedit/%grip-nearest/%apply-grip, with %apply-grip rewritten to master's entity-mutation API (%put-group/%replace-run/(setf entity-handle-data)) and :edge grips handled; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; Pick the endpoint grip at (10,0) of the line (0,0)-(10,0) and drag it to
   ;; (15,5): the endpoint moves, the other end stays -- all through :grip-stretch.
   (let ((*cadgui-session* nil))
@@ -1050,8 +1049,7 @@ order -- the ghost the shell would show before each pick."
       (is (equal '(4.0d0 1.5d0) (rest (fifth grips))))))))  ; midpoint of (4,0)-(4,3)
 
 (test cadgui-grip-stretch-drags-a-polyline-edge-grip
-  (skip "deferred port: grip MUTATION (dragging a grip to change geometry) needs the CLAL-GRIPEDIT command ported onto master cador -- %cmd-gripedit/%grip-nearest/%apply-grip, with %apply-grip rewritten to master's entity-mutation API (%put-group/%replace-run/(setf entity-handle-data)) and :edge grips handled; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; B3b: dragging an :EDGE grip translates BOTH incident vertices (the whole
   ;; segment moves). Polyline (0,0)-(10,0)-(10,10): drag the (0,0)-(10,0) edge grip
   ;; at its midpoint (5,0) to (5,-4) -> the first two vertices drop by 4; (10,10)

@@ -205,6 +205,128 @@ the point (PX PY), the nearest such, or NIL when no grip is within TOLERANCE."
         (when (and (<= d tol2) (or (null bestd) (< d bestd)))
           (setf best g bestd d))))))
 
+;;; --- grip editing: the CLAL-GRIPEDIT command (was command-grip) --------
+;;;
+;;; Dragging a grip to change geometry. The epic's command-grip.lisp was dropped
+;;; in the master merge -- only entity-grip-points + the snap helpers above were
+;;; recovered -- so this ports %cmd-gripedit onto MASTER's entity-mutation API:
+;;; %apply-grip no longer mutates (cdr pair) in place (the epic's form, which is
+;;; not how master commits a change) but moves a LINE endpoint with the entmod
+;;; %entity-set-group, rebuilds a LWPOLYLINE's group-10 run with %replace-run +
+;;; (setf (entity-handle-data ...)) (as %cmd-stretch does, 2D/flat vertices), and
+;;; handles the :EDGE grip role -- a polyline segment midpoint whose drag moves
+;;; both incident vertices -- that the recovered entity-grip-points now emits.
+
+(defun %grip-nearest (entity pick)
+  "The (ROLE X Y) grip of ENTITY nearest the picked point PICK, or NIL."
+  (let ((grips (entity-grip-points entity)))
+    (when (and grips (consp pick))
+      (let ((px (%num (first pick))) (py (%num (second pick)))
+            (best nil) (bestd nil))
+        (dolist (g grips best)
+          (let ((d (+ (expt (- (second g) px) 2) (expt (- (third g) py) 2))))
+            (when (or (null bestd) (< d bestd)) (setf best g bestd d))))))))
+
+(defun %lwpolyline-xy-vertices (entity)
+  "ENTITY's LWPOLYLINE vertices as a list of (X Y) 2D doubles (master stores the
+group-10 run flat)."
+  (mapcar (lambda (p) (list (%num (first p)) (%num (second p))))
+          (%group-points (entity-handle-data entity) 10)))
+
+(defun %set-lwpolyline-xy-vertices (entity verts)
+  "Set ENTITY's LWPOLYLINE vertices to VERTS (each (X Y), in group-10 order) and
+note it modified, so the scene regenerates. Replaces each group-10 value in
+place, preserving the per-vertex width/bulge/id groups (40/41/42/91) interleaved
+between them -- the group-10 run is NOT contiguous, so %replace-run cannot be
+used (it would leave the later vertices stranded in the tail). Vertices are
+written flat (2D), as master stores them."
+  (let ((xy (mapcar (lambda (v) (list (%num (first v)) (%num (second v)))) verts)))
+    (setf (entity-handle-data entity)
+          (mapcar (lambda (pair)
+                    (if (and (consp pair) (group-code-equal-p (car pair) 10) xy)
+                        (cons (car pair) (pop xy))
+                        pair))
+                  (entity-handle-data entity)))
+    (%note-entity-modified entity)))
+
+(defun %apply-grip (host entity grip dest)
+  "Move GRIP (ROLE X Y) of ENTITY to DEST (a point), by GRIP's role, through
+master's entity-mutation API."
+  (let* ((role (first grip)) (gx (second grip)) (gy (third grip))
+         (dp (%3d dest)) (dx (%num (first dp))) (dy (%num (second dp)))
+         (kind (entity-handle-kind entity)))
+    (ecase role
+      (:move (%entity-translate host entity (- dx gx) (- dy gy) 0.0d0))
+      (:radius
+       (let ((c (%entity-group-value entity 10)))
+         (when (consp c)
+           (%entity-set-group entity 40
+                              (%vlen (list (- dx (%num (first c))) (- dy (%num (second c))))))
+           (%note-entity-modified entity))))
+      (:vertex
+       (case kind
+         (:lwpolyline
+          ;; the single group-10 vertex nearest the grip moves to the destination
+          (let ((verts (%lwpolyline-xy-vertices entity)) (best nil) (bestd nil))
+            (loop for v in verts for i from 0
+                  for d = (+ (expt (- (first v) gx) 2) (expt (- (second v) gy) 2))
+                  when (or (null bestd) (< d bestd)) do (setf best i bestd d))
+            (when best
+              (setf (nth best verts) (list dx dy))
+              (%set-lwpolyline-xy-vertices entity verts))))
+         (t
+          ;; LINE (groups 10 and 11) or POINT (group 10): move the nearer defining point
+          (let ((bestc nil) (bestd nil))
+            (dolist (code '(10 11))
+              (let ((p (%entity-group-value entity code)))
+                (when (consp p)
+                  (let ((d (+ (expt (- (%num (first p)) gx) 2) (expt (- (%num (second p)) gy) 2))))
+                    (when (or (null bestd) (< d bestd)) (setf bestc code bestd d))))))
+            (when bestc
+              (let* ((old (%entity-group-value entity bestc))
+                     (z (if (and (consp old) (third old)) (%num (third old)) 0.0d0)))
+                (%entity-set-group entity bestc (list dx dy z))
+                (%note-entity-modified entity)))))))
+      (:edge
+       ;; a polyline segment midpoint: both incident vertices move by the delta
+       (when (eq kind :lwpolyline)
+         (let* ((verts (%lwpolyline-xy-vertices entity))
+                (closed (logtest 1 (or (%entity-group-value entity 70) 0)))
+                (segs (append (loop for i from 0 below (1- (length verts)) collect (cons i (1+ i)))
+                              (when (and closed (>= (length verts) 2))
+                                (list (cons (1- (length verts)) 0)))))
+                (ddx (- dx gx)) (ddy (- dy gy)) (best nil) (bestd nil))
+           (dolist (s segs)
+             (let* ((a (nth (car s) verts)) (b (nth (cdr s) verts))
+                    (mx (* 0.5d0 (+ (first a) (first b)))) (my (* 0.5d0 (+ (second a) (second b))))
+                    (d (+ (expt (- mx gx) 2) (expt (- my gy) 2))))
+               (when (or (null bestd) (< d bestd)) (setf best s bestd d))))
+           (when best
+             (let ((a (nth (car best) verts)) (b (nth (cdr best) verts)))
+               (setf (nth (car best) verts) (list (+ (first a) ddx) (+ (second a) ddy)))
+               (setf (nth (cdr best) verts) (list (+ (first b) ddx) (+ (second b) ddy))))
+             (%set-lwpolyline-xy-vertices entity verts))))))))
+
+(defun %cmd-gripedit (host tokens)
+  "CLAL-GRIPEDIT <entity> <destination>: stretch the entity's grip nearest the
+ENTSEL pick to the destination. A clautolisp extension (the :grip-stretch action
+drives it as (command \"CLAL-GRIPEDIT\" (entsel) (getpoint)))."
+  (multiple-value-bind (entity pick)
+      (if (%entsel-token-p (first tokens))
+          (%entsel-entity host (first tokens))
+          (let ((p (%command-token-point (first tokens))))
+            (values (and p (%pick-entity host p)) p)))
+    (when (and entity pick)
+      (pop tokens)
+      (let ((dest (%command-token-point (first tokens))))
+        (when dest
+          (pop tokens)
+          (let ((grip (%grip-nearest entity pick)))
+            (when grip (%apply-grip host entity grip dest)))))))
+  tokens)
+
+(define-cador-command "CLAL-GRIPEDIT" '%cmd-gripedit)
+
 ;;; --- prompt projection flag (was prompt-api) ---------------------------
 
 (defvar *cador-ui-projection* nil
