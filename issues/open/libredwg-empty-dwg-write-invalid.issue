@@ -146,7 +146,7 @@ Left:
   it still (probe =table-own-groups=);
 - a cell without content has 93 = 7 in clautolisp after a change of the table; AutoCAD has 3 as long as only looks change (probe
   =table-cell-groups=);
-- =dwg-losses-in-a-rich-drawing= has what is still lost of such drawings, without AutoCAD refusing the file.
+- the losses without a refusal are solved in 2.6.233: [[file:../closed/dwg-losses-in-a-rich-drawing.issue]].
 
 To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open= (probes
 =dwg-of-ours-2= and =dwg-tables=).

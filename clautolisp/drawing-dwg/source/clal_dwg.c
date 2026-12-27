@@ -1325,7 +1325,11 @@ read_value (Dwg_Data *dwg, const Group *g, const Group *to,
       break;
     }
   value->data_size = size;
-  value->data_string = text_of (dwg, text ? text : "");
+  /* since 2007 a text is among the bytes */
+  if (value->data_type == 4 && dwg->header.version >= R_2007)
+    value->data_date = utf16_of (text ? text : "", &value->data_size);
+  else
+    value->data_string = text_of (dwg, text ? text : "");
   value->format_string = text_of (dwg, format ? format : "");
   value->value_string = text_of (dwg, shown ? shown : "");
   free (text);
@@ -1397,6 +1401,20 @@ make_field (Dwg_Data *dwg, const Group *groups, size_t n)
       const int c = g->code;
       if (!body)
         {
+          if (c == 102 && !strcmp (g->text, "{ACAD_REACTORS"))
+            {
+              Dwg_Object_Object *own = obj->tio.object;
+              for (g++; g < to && g->code == 330; g++)
+                {
+                  BITCODE_H *all = realloc (
+                      own->reactors, (own->num_reactors + 1) * sizeof *all);
+                  if (!all)
+                    break;
+                  own->reactors = all;
+                  all[own->num_reactors++] = ref_of (dwg, 4, g);
+                }
+              continue;
+            }
           if (c == 330)
             obj->tio.object->ownerhandle = ref_of (dwg, 4, g);
           else if (c == 100)
@@ -2459,6 +2477,50 @@ mend_color (Dwg_Data *dwg, BITCODE_CMC *color)
     set_color (dwg, color, 256);
 }
 
+/* A colour that the DXF writer gives by its index, which a DWG file since 2004
+ * has elsewhere. */
+static void
+mend_index (Dwg_Data *dwg, BITCODE_CMC *color)
+{
+  if (dwg->header.version >= R_2004a)
+    color->index = aci_of (dwg, color);
+}
+
+/* That the DXF writer gives by its value, as the number of the DWG file. */
+static void
+mend_value (Dwg_Data *dwg, BITCODE_CMC *color)
+{
+  if (dwg->header.version >= R_2004a)
+    color->rgb = aci_of (dwg, color);
+}
+
+/* MEND the colours of the header variables and dimension styles; those of
+ * group codes that the DXF writer takes for values with MEND_VALUES. */
+static void
+mend_colors (Dwg_Data *dwg, void (*mend) (Dwg_Data *, BITCODE_CMC *),
+             void (*mend_values) (Dwg_Data *, BITCODE_CMC *))
+{
+  Dwg_Header_Variables *header = &dwg->header_vars;
+  BITCODE_BL i;
+
+  mend (dwg, &header->CECOLOR);
+  mend (dwg, &header->INTERFERECOLOR);
+  mend (dwg, &header->DIMTFILLCLR);
+  mend (dwg, &header->DIMCLRD);
+  mend (dwg, &header->DIMCLRE);
+  mend (dwg, &header->DIMCLRT);
+  for (i = 0; i < dwg->num_objects; i++)
+    if (dwg->object[i].fixedtype == DWG_TYPE_DIMSTYLE
+        && dwg->object[i].tio.object)
+      {
+        Dwg_Object_DIMSTYLE *style = dwg->object[i].tio.object->tio.DIMSTYLE;
+        mend (dwg, &style->DIMTFILLCLR);
+        mend_values (dwg, &style->DIMCLRD);
+        mend_values (dwg, &style->DIMCLRE);
+        mend_values (dwg, &style->DIMCLRT);
+      }
+}
+
 static void
 mend_row_style (Dwg_Data *dwg, Dwg_TABLESTYLE_rowstyle *rows)
 {
@@ -3002,6 +3064,117 @@ complete_xrecord (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups,
 }
 
 /* Mend the object that GROUPS describe. */
+/* The angles of a rotated dimension, the group 50, and of the extension lines
+ * of this and of an aligned one, 52: the reader stores one as the other. */
+static void
+complete_angles (Dwg_Object *obj, const Group *groups, size_t n)
+{
+  double turned = 0.0, oblique = 0.0;
+  size_t i;
+
+  for (i = 0; i < n && !(groups[i].code == 100
+                         && !strcmp (groups[i].text, "AcDbAlignedDimension"));
+       i++)
+    ;
+  for (; i < n && groups[i].code < 1000; i++)
+    if (groups[i].code == 50)
+      turned = real_of (&groups[i]) * 3.14159265358979323846 / 180.0;
+    else if (groups[i].code == 52)
+      oblique = real_of (&groups[i]) * 3.14159265358979323846 / 180.0;
+  if (obj->fixedtype == DWG_TYPE_DIMENSION_LINEAR)
+    {
+      obj->tio.entity->tio.DIMENSION_LINEAR->dim_rotation = turned;
+      obj->tio.entity->tio.DIMENSION_LINEAR->oblique_angle = oblique;
+    }
+  else
+    obj->tio.entity->tio.DIMENSION_ALIGNED->oblique_angle = oblique;
+}
+
+/* The points from which a hatch was made: the reader leaves out one at 0,0
+ * when no line of a pattern comes before it. */
+static void
+complete_seeds (Dwg_Entity_HATCH *hatch, const Group *groups, size_t n)
+{
+  size_t i;
+  BITCODE_BL count = 0, k = 0;
+  BITCODE_2RD *seeds;
+
+  for (i = 0; i < n && groups[i].code != 98; i++)
+    ;
+  if (i == n || int_of (&groups[i]) <= 0 || (size_t)int_of (&groups[i]) > n)
+    return;
+  count = int_of (&groups[i]);
+  seeds = calloc (count, sizeof *seeds);
+  if (!seeds)
+    return;
+  for (i++; i + 1 < n && k < count; i++)
+    if (groups[i].code == 10 && groups[i + 1].code == 20)
+      {
+        seeds[k].x = real_of (&groups[i]);
+        seeds[k++].y = real_of (&groups[i + 1]);
+      }
+  free (hatch->seeds);
+  hatch->seeds = seeds;
+  hatch->num_seeds = k;
+}
+
+/* The invisible edges of a face. */
+static void
+complete_face (Dwg_Entity__3DFACE *face, const Group *groups, size_t n)
+{
+  size_t i;
+
+  for (i = 0; i < n && groups[i].code < 1000; i++)
+    if (groups[i].code == 70)
+      {
+        face->invis_flags = int_of (&groups[i]);
+        face->has_no_flags = !face->invis_flags;
+      }
+}
+
+/* The attributes of the block of a multileader, after its context, which the
+ * group 301 ends, and before the group 294: 330 begins one. */
+static void
+complete_labels (Dwg_Data *dwg, Dwg_Entity_MULTILEADER *leader,
+                 const Group *groups, size_t n)
+{
+  size_t i, from;
+  BITCODE_BL count = 0;
+  Dwg_LEADER_BlockLabel *labels, *label = NULL;
+
+  for (from = 0; from < n && groups[from].code != 301; from++)
+    ;
+  for (i = from; i < n && groups[i].code != 294; i++)
+    if (groups[i].code == 330)
+      count++;
+  if (!count || leader->num_blocklabels)
+    return;
+  labels = calloc (count, sizeof *labels);
+  if (!labels)
+    return;
+  for (i = from, count = 0; i < n && groups[i].code != 294; i++)
+    if (groups[i].code == 330)
+      {
+        label = &labels[count++];
+        label->parent = leader;
+        label->attdef = ref_of (dwg, 4, &groups[i]);
+        label->label_text = text_of (dwg, "");
+      }
+    else if (!label)
+      continue;
+    else if (groups[i].code == 302)
+      {
+        free (label->label_text);
+        label->label_text = text_of (dwg, groups[i].text);
+      }
+    else if (groups[i].code == 177)
+      label->ui_index = int_of (&groups[i]);
+    else if (groups[i].code == 44)
+      label->width = real_of (&groups[i]);
+  leader->blocklabels = labels;
+  leader->num_blocklabels = count;
+}
+
 static void
 complete_object (Dwg_Data *dwg, const Group *groups, size_t n)
 {
@@ -3020,6 +3193,19 @@ complete_object (Dwg_Data *dwg, const Group *groups, size_t n)
     {
     case DWG_TYPE_MTEXT:
       complete_mtext (dwg, obj, groups, n);
+      break;
+    case DWG_TYPE_DIMENSION_LINEAR:
+    case DWG_TYPE_DIMENSION_ALIGNED:
+      complete_angles (obj, groups, n);
+      break;
+    case DWG_TYPE_HATCH:
+      complete_seeds (obj->tio.entity->tio.HATCH, groups, n);
+      break;
+    case DWG_TYPE__3DFACE:
+      complete_face (obj->tio.entity->tio._3DFACE, groups, n);
+      break;
+    case DWG_TYPE_MULTILEADER:
+      complete_labels (dwg, obj->tio.entity->tio.MULTILEADER, groups, n);
       break;
     case DWG_TYPE_VISUALSTYLE:
       complete_visual_style (dwg, obj, groups, n);
@@ -3110,6 +3296,51 @@ mend_ordinates (Dwg_Data *dwg)
       }
 }
 
+/* The DXF reader takes the group 330 of a label of a multileader for its
+ * owner, and the entity is lost. A copy at COPY of the file at PATH without
+ * them; 0 when there is none, and no copy. */
+static int
+without_labels (const char *path, const char *copy)
+{
+  FILE *in = fopen (path, "rb"), *out = NULL;
+  int leader = 0, labels = 0, found = 0, pass;
+  char *code, *text;
+
+  for (pass = 0; in && pass < 2; pass++)
+    {
+      while ((code = read_line (in)) && (text = read_line (in)))
+        {
+          const int number = atoi (code);
+          if (number == 0)
+            {
+              leader = !strcmp (text, "MULTILEADER") || !strcmp (text, "MLEADER");
+              labels = 0;
+            }
+          else if (leader && number == 301)
+            labels = 1;
+          else if (leader && number == 294)
+            labels = 0;
+          if (labels && number == 330)
+            found = 1;
+          else if (out)
+            fprintf (out, "%s\r\n%s\r\n", code, text);
+          free (code);
+          free (text);
+          if (found && !out)
+            break;
+        }
+      if (!found || pass || !(out = fopen (copy, "wb")))
+        break;
+      rewind (in);
+      leader = labels = 0;
+    }
+  if (in)
+    fclose (in);
+  if (out && fclose (out))
+    found = 0;
+  return found && out;
+}
+
 int
 clal_dwg_to_dxf (const char *dwg_path, const char *dxf_path)
 {
@@ -3130,6 +3361,7 @@ clal_dwg_to_dxf (const char *dwg_path, const char *dxf_path)
     goto done;
 
   mend_ordinates (&dwg);
+  mend_colors (&dwg, mend_index, mend_value);
   if (first && second && (texts = fopen (second, "w+b")))
     places = put_texts (texts, &dwg);
 
@@ -3178,10 +3410,15 @@ clal_dxf_to_dwg (const char *dxf_path, const char *dwg_path)
 {
   Dwg_Data dwg;
   int error;
+  char *copy = path_with (dxf_path, ".nolabels.dxf");
 
   memset (&dwg, 0, sizeof (dwg));
 
-  error = dxf_read_file (dxf_path, &dwg);
+  error = dxf_read_file (
+      copy && without_labels (dxf_path, copy) ? copy : dxf_path, &dwg);
+  if (copy)
+    remove (copy);
+  free (copy);
   if (error >= DWG_ERR_CRITICAL)
     {
       dwg_free (&dwg);
@@ -3191,6 +3428,7 @@ clal_dxf_to_dwg (const char *dxf_path, const char *dwg_path)
   complete_dwg (&dwg);
   complete_layouts (&dwg);
   complete_table_styles (&dwg);
+  mend_colors (&dwg, mend_color, mend_color);
   complete_from_dxf (&dwg, dxf_path);
   error = dwg_write_file (dwg_path, &dwg);
 
