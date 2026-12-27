@@ -63,3 +63,39 @@
       (%if-command mock "_.LINE" "2,2" "3,3" "")
       (%if-command mock "_.REFCLOSE" "_S")
       (is (= 2 (count :line (%be-block-kinds mock "B")))))))
+
+(test bsave-commits-a-save-point-without-closing-the-block
+  ;; BSAVE commits the current edits into the block but leaves it open, so a
+  ;; later BCLOSE Discard reverts only to the BSAVE point, not to before the edit.
+  (let ((mock (make-cador)))
+    (%if-command mock "_.-BEDIT" "B")
+    (%if-command mock "_.LINE" "0,0" "1,1" "")
+    (%if-command mock "_.BSAVE")
+    ;; the save point is in the block, and the editor is still open
+    (is (= 1 (count :line (%be-block-kinds mock "B"))))
+    (is (clautolisp.cador::%open-block-editor mock))
+    ;; draw more, then discard: the block keeps only what BSAVE committed
+    (%if-command mock "_.LINE" "2,2" "3,3" "")
+    (%if-command mock "_.BCLOSE" "_D")
+    (is (= 1 (count :line (%be-block-kinds mock "B"))))
+    (is (not (clautolisp.cador::%open-block-editor mock)))))
+
+(test refset-remove-keeps-an-object-out-of-the-saved-block
+  ;; REFSET Remove takes a drawn object out of the working set, so REFCLOSE Save
+  ;; does not put it into the block.
+  (let ((mock (make-cador)))
+    (%if-command mock "_.-BEDIT" "B")
+    (%if-command mock "_.LINE" "0,0" "1,1" "")
+    (%if-command mock "_.BCLOSE" "_S")
+    (%if-command mock "_.-INSERT" "B" "5,5" "1" "1" "0" "")
+    (let* ((ins (first (last (clautolisp.cador::%block-entity-handles mock "*Model_Space"))))
+           (ename (clautolisp.cador::handle->ename mock ins)))
+      (%if-command mock "_.-REFEDIT" ename "_O" "_A" "_N")
+      ;; a new line joins the working set, then is removed from it
+      (%if-command mock "_.LINE" "2,2" "3,3" "")
+      (let* ((drawn (first (last (clautolisp.cador::%block-entity-handles mock "*Model_Space"))))
+             (dename (clautolisp.cador::handle->ename mock drawn)))
+        (%if-command mock "_.REFSET" "_R" dename ""))
+      (%if-command mock "_.REFCLOSE" "_S"))
+    ;; the removed line never reached the block: just the original remains
+    (is (= 1 (count :line (%be-block-kinds mock "B"))))))

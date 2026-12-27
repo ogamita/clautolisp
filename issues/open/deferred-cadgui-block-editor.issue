@@ -45,15 +45,21 @@ Reconciled (clautolisp 2.7.10): read master's =command-block-editor.lisp= (-BEDI
 =command-refedit.lisp= (-REFEDIT / REFSET / REFCLOSE, the working set, the
 temporary RefEdit layer, REFEDITNAME sysvar), and confirmed master's
 implementation meets this issue's three acceptance criteria. The epic's four
-cited tests did not survive the merge; three NEW headless cador tests were
-written against master's implementation, in cador/tests/block-editor-tests.lisp
+cited tests did not survive the merge; FIVE new headless cador tests, covering
+the whole headless command surface (-BEDIT / BSAVE / BCLOSE and -REFEDIT / REFSET
+/ REFCLOSE), were written against master's implementation, in
+cador/tests/block-editor-tests.lisp
 (a new file, registered in the asd): bedit-redefines-a-block-and-references-
 reflect-it (criterion 1: open a new block, draw into it, BCLOSE Save, and an
 existing INSERT reflects the redefinition because an insert renders the block's
 current members by name), bclose-discard-reverts-the-block (BCLOSE Discard throws
-the edits away), and refedit-edits-the-picked-reference-block (criterion 2: pick
+the edits away), refedit-edits-the-picked-reference-block (criterion 2: pick
 an INSERT by ename, -REFEDIT Ok/All/no-defs, draw into the working set, REFCLOSE
-Save puts it back into the block). So the acceptance criteria below are now true
+Save puts it back into the block), bsave-commits-a-save-point-without-closing-the-
+block (BSAVE commits mid-edit and the editor stays open, so a later BCLOSE Discard
+reverts only to the save point), and refset-remove-keeps-an-object-out-of-the-
+saved-block (REFSET Remove takes a drawn object out of the working set, so
+REFCLOSE Save does not put it into the block). So the acceptance criteria below are now true
 of the MERGED tree, not only of the superseded epic. See also the merge notes in
 [[deferred-cadgui-xrefs]] and [[deferred-cadgui-dynamic-blocks]].
 
