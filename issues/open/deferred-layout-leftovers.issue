@@ -42,3 +42,16 @@ Left:
 - Template and SAveas of -LAYOUT are there since 2.6.119 (=layout-files.lisp=; =probes/sunset/probe-layout-template.lsp=).
   "SAveas Model" ends the command on AutoCAD; here, as on V27, it stays open. The option ? does nothing.
 - Deleting a layout does not free the settings of its pages elsewhere (ACAD_PLOTSETTINGS).
+
+* DVIEW (2.6.217)
+
+=DVIEW=, =PAN=, and =VIEWDIR=, =VIEWTWIST=, =TARGET=, =LENSLENGTH=, =FRONTZ=, =BACKZ= and =VIEWMODE= of the viewport of a layout
+(=cador/source/command-dview.lisp=; =probes/sunset/probe-dview.lsp= and =-2.lsp= on AutoCAD 2022, BricsCAD V25 and V27). Not
+followed:
+- =VIEWCTR= in a UCS is on AutoCAD the point of its XY plane; here that of the plane of the world, as on BricsCAD;
+- the target is on AutoCAD as high as something in the middle of the screen (1.5, later 1.6875, for a line from 0 to 3); here it is
+  the middle of the drawing. =FRONTZ= and =BACKZ= go with it there;
+- a new viewport of =MVIEW= has on AutoCAD the target in its middle and 0,0 for group 12 at once; here only after =DVIEW=;
+- after =DVIEW= with a distance BricsCAD keeps odd values: a target at the height 3, =FRONTZ= 1, a centre moved by 1.2;
+- =U= does not take a =DVIEW= back on BricsCAD; here it does, as on AutoCAD;
+- =VPMAX=, =VPMIN=: not there.

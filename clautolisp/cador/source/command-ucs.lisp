@@ -294,7 +294,7 @@ NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one besi
                     (multiple-value-call #'%change-ucs host
                       (%ucs-of-entity host (first entities) pick))))))
              ((option-p "v" "view")
-              (let ((axes (%plane-axes (%vunit (%3d (%sysvar-value host "VIEWDIR" '(0 0 1)))))))
+              (let ((axes (%plane-axes (%vunit (%3d (host-getvar host "VIEWDIR"))))))
                 (%change-ucs host origin (first axes) (second axes))))
              ((option-p "p" "previous") (%previous-ucs host))
              ;; the model has one viewport here, which has the current UCS

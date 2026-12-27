@@ -123,4 +123,4 @@ on BricsCAD: there O is Out, In is the other way, and Right is there too. The vi
     tokens))
 
 (define-cador-command "ZOOM" '%cmd-zoom)
-(define-cador-command "-PAN" '%cmd-pan)
+(define-cador-command '("-PAN" "PAN") '%cmd-pan)

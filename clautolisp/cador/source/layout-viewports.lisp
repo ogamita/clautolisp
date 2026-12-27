@@ -468,8 +468,9 @@ current, or back, and looks the same on the sheet."
         (cond ((string-equal name "LIMMIN") (limit 10))
               ((string-equal name "LIMMAX") (limit 11))
               ((null current) nil)
-              ((string-equal name "VIEWCTR") (copy-list (%entity-group-value current 12)))
-              ((string-equal name "VIEWSIZE") (%entity-group-value current 45)))))))
+              ((string-equal name "VIEWCTR") (funcall '%viewport-centre current))
+              ((string-equal name "VIEWSIZE") (%entity-group-value current 45))
+              (t (funcall '%viewport-variable current name)))))))
 
 (defun %put-paper-limit (host name value)
   "Set LIMMIN or LIMMAX of the sheet that is current; NIL when the model is."
@@ -483,7 +484,8 @@ current, or back, and looks the same on the sheet."
   "Show HEIGHT around CENTRE in the current viewport of a paper layout; NIL when the model's tab is current."
   (let ((current (and (eql 0 (cador-tilemode host)) (first (%shown-viewports host)))))
     (when current
-      (%entity-set-group current 12 (list (%num (first centre)) (%num (second centre)) 0.0d0))
+      (multiple-value-bind (target direction twist) (funcall '%viewport-look current)
+        (%entity-set-group current 12 (append (funcall '%on-screen centre target direction twist) (list 0.0d0))))
       (%entity-set-group current 45 (%num height))
       t)))
 

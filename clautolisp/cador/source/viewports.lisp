@@ -251,7 +251,9 @@ point for 16 / 17, else the value."
   "The *Active group CODE from the current value of the sysvar NAME, or NIL
 when HOST has no such sysvar."
   (let ((cell (ignore-errors (cador-sysvar host name))))
-    (and cell (%vport-group code (sysvar-cell-value cell)))))
+    (and cell (%vport-group code (if (eql code 12)
+                                     (funcall '%centre-of-active-view host (sysvar-cell-value cell))
+                                     (sysvar-cell-value cell))))))
 
 (defun %active-vport-record (host)
   (ignore-errors (cador-find-table-record host :vport "*Active")))
@@ -272,7 +274,7 @@ product does (see above)."
         (record (%active-vport-record host)))
     (when (and code record)
       (if (eq :bricscad (%viewport-product))
-          (%store-vport-group record (%vport-group code new-value))
+          (%store-vport-group record (%vport-group code (if (eql code 12) (funcall '%centre-of-active-view host new-value) new-value)))
           (unless (find code (symbol-table-record-data record)
                         :key (lambda (p) (and (consp p) (car p))))
             (let ((old (vport-sysvar-pair host code name)))
@@ -297,7 +299,11 @@ a file has them nowhere else."
                     (setf (sysvar-cell-value cell)
                           (loop for nil in old
                                 for i from 0
-                                collect (coerce (or (nth i new) 0) 'double-float))))))))
+                                collect (coerce (or (nth i new) 0) 'double-float))))))
+    ;; VIEWCTR is the point that is seen there
+    (let ((centre (find 12 data :key (lambda (p) (and (consp p) (car p))))) (cell (ignore-errors (cador-sysvar host "VIEWCTR"))))
+      (when (and centre cell)
+        (setf (sysvar-cell-value cell) (funcall '%point-of-active-view host (rest centre)))))))
 
 (defun cador-sync-active-vport (host)
   "Store every viewport sysvar's current value in the *Active record, as

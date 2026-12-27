@@ -17,11 +17,11 @@
 (defun %save-view (host name centre height width &optional window-p)
   "Make the view NAME, or give it these CENTRE, HEIGHT and WIDTH; WINDOW-P when two points gave them."
   (let ((groups (list (cons 40 height) (cons 10 centre) (cons 41 width)
-                      (cons 11 (%3d (%sysvar-value host "VIEWDIR" '(0 0 1))))
-                      (cons 12 (%3d (%sysvar-value host "TARGET" '(0 0 0))))
-                      (cons 42 (%num (%sysvar-value host "LENSLENGTH" 50.0d0)))
+                      (cons 11 (%3d (host-getvar host "VIEWDIR")))
+                      (cons 12 (%3d (host-getvar host "TARGET")))
+                      (cons 42 (%num (host-getvar host "LENSLENGTH")))
                       (cons 43 0.0d0) (cons 44 0.0d0)
-                      (cons 50 (%num (%sysvar-value host "VIEWTWIST" 0.0d0))) (cons 71 0)
+                      (cons 50 (%num (host-getvar host "VIEWTWIST"))) (cons 71 0)
                       ;; AutoCAD: no UCS icon in the view of a window
                       (cons 72 (if (and window-p (eq (%current-product) :autocad)) 0 1))))
         (record (cador-find-table-record host :view name)))
@@ -40,8 +40,8 @@
   "Show the view NAME, whole in the window."
   (let ((data (symbol-table-record-data (cador-find-table-record host :view name))))
     (flet ((number (code) (%num (or (cdr (assoc code data)) 0))))
-      (host-set-derived-sysvar host "VIEWDIR" (%3d (or (cdr (assoc 11 data)) '(0 0 1))))
-      (host-set-derived-sysvar host "VIEWTWIST" (number 50))
+      (funcall '%put-view-variable host "VIEWDIR" (%3d (or (cdr (assoc 11 data)) '(0 0 1))))
+      (funcall '%put-view-variable host "VIEWTWIST" (number 50))
       (%set-view host (%flat (cdr (assoc 10 data))) (max (number 40) (/ (number 41) *zoom-aspect*))))))
 
 (defun %cmd-view (host tokens)
@@ -49,8 +49,8 @@
 standard view."
   (with-answers (tokens)
     (flet ((look-from (direction)
-             (host-set-derived-sysvar host "VIEWDIR" (%3d direction))
-             (host-set-derived-sysvar host "VIEWTWIST" 0.0d0)))
+             (funcall '%put-view-variable host "VIEWDIR" (%3d direction))
+             (funcall '%put-view-variable host "VIEWTWIST" 0.0d0)))
       (let ((option (answer (lambda (token)
                               (cond ((%command-option-p token "s" "save") :save)
                                     ((%command-option-p token "w" "window") :window)
@@ -103,9 +103,17 @@ standard view."
     tokens))
 
 (defun %look-along (host direction twist)
-  "Look from DIRECTION with TWIST, at the whole drawing."
-  (host-set-derived-sysvar host "VIEWDIR" (%3d direction))
-  (host-set-derived-sysvar host "VIEWTWIST" twist)
+  "Look from DIRECTION with TWIST, at the whole drawing, without perspective. BricsCAD puts the target back in the origin, AutoCAD
+takes the clipping planes away (probe-dview, 2026-12-27)."
+  (let ((mode (host-getvar host "VIEWMODE")) (bricscad (%command-bricscad-p)))
+    (when (logtest 23 mode)
+      (funcall '%put-view-variable host "VIEWMODE" (logandc2 mode (if bricscad 1 23))))
+    (if bricscad
+        (funcall '%put-view-variable host "TARGET" (list 0d0 0d0 0d0))
+        (dolist (name '("FRONTZ" "BACKZ"))
+          (unless (zerop (host-getvar host name)) (funcall '%put-view-variable host name 0d0)))))
+  (funcall '%put-view-variable host "VIEWDIR" (%3d direction))
+  (funcall '%put-view-variable host "VIEWTWIST" twist)
   (%zoom-extents host))
 
 (defun %cmd-vpoint (host tokens)
