@@ -10,6 +10,7 @@
                (:file "source/flow")
                (:file "source/code-values")
                (:file "source/calls")
+               (:file "source/summaries")
                (:file "source/input")
                (:file "source/reader")
                (:file "source/project")

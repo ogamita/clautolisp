@@ -311,7 +311,8 @@
                                  (if (eq :rest (binding-kind binding))
                                      (when pending (make-known-list :elements pending))
                                      (pop pending))))
-                       (sequence-of (definition-body target) (cons frame frames) use)))))))))
+                       (record-invocation analysis target values
+                                          (sequence-of (definition-body target) (cons frame frames) use))))))))))
          (assign (symbol value frames caller)
            (let ((result (visit value frames caller))
                  (use (lookup symbol frames caller)))
@@ -522,7 +523,7 @@
            (dolist (definition (analysis-definitions analysis))
              (unless (gethash definition reached)
                (coverage-gap analysis "Function body without an invocation context"))))))
-  (when check-calls (build-flow analysis))
+  (when check-calls (build-flow analysis) (summarize-program analysis))
   (setf (analysis-gaps analysis) (nreverse (analysis-gaps analysis)))
   (setf (analysis-resolutions analysis) (nreverse (analysis-resolutions analysis))
         (analysis-unit-forms analysis) nil

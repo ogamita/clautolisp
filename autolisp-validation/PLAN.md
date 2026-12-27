@@ -82,7 +82,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Declarative PRJ/PRV and ALPM adapters; dependency graph, provenance, ordered top-level forms, exports, namespaces and external assumptions.
 - [x] Control-flow graphs, reaching definitions, liveness, call graphs, dynamic scope/capture and escaping function values.
 - [x] Integrate bounded data-to-code flow (EVAL, callable lists, DEFUN-Q, runtime transformations), dynamic frames and source provenance; report unresolved sinks.
-- [ ] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.
+- [x] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.
 - [ ] Project-specific rules, configuration inheritance, waivers, baseline and SARIF.
 - [ ] Implement separate exception files and next-form/line and nested push/exception/pop comments according to documentation/alv-exceptions.org; test authorization, scope isolation and audit.
 - [ ] Differential validation with vendor probes wherever semantic assumptions are doubtful.
