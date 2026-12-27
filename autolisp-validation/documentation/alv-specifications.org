@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision: 0.4 (2026-12-27). Status: study draft; proposed requirements,
+Revision: 0.5 (2026-12-27). Status: study draft; proposed requirements,
 not a normative claim about any vendor's semantics.
 
 * Scope and terminology
@@ -97,7 +97,7 @@ See also =issues/closed/autolisp-spec-alpm-verification-findings.issue=.
                  |
      severity / waivers / baseline / gate
                  |
-         text / JSON / S-expr / SARIF
+         Unix / JUnit XML / JSON / S-expr / SARIF
 #+end_example
 
 Separate fact production from reporting policy. Rules declare fact
@@ -168,6 +168,14 @@ wrong. Include function designators through higher-order operators,
 reactors and DCL actions. Separate quoted symbols/string callbacks
 from literal lambdas and opaque generated code.
 
+Quoted data can become executable through EVAL, list-valued functions,
+DEFUN-Q and its list accessors, or known callbacks. Propagate structural
+code values and origin through data flow; analyze the reconstructed code
+at the sink in the actual dynamic context. Unknown runtime generation
+requires coverage warnings ALV-CALL-007/107 and incomplete summaries,
+not an invented defect or assumed purity. See
+[[file:alv-code-flow.org][code-value analysis design]].
+
 Construct control-flow graphs (branch, short circuit, loop, normal
 return and exceptional exits). Propagate reaching assignments and
 liveness; note that bound NIL and unbound/implicit NIL need different
@@ -223,8 +231,12 @@ by path, position, rule, target and normalized arguments. Avoid
 cascading diagnostics from invalid syntax, while marking skipped facts.
 Keep raw findings and policy-selected outcomes distinguishable.
 
-Plain text is for humans/editors; versioned JSON or S-expression for
-programmatic use; SARIF 2.1.0 is a candidate interchange format.
+The default report uses Unix compiler-style path:line:column: level:
+message [rule-id] diagnostics. JUnit XML is a CI format, selectable as
+primary or additive report (--junit FILE). See
+[[file:alv-reporting.org][reporting formats and exit contract]].
+Versioned JSON or S-expression are programmatic formats; SARIF 2.1.0
+is a candidate interchange format.
 Report per-rule coverage, count by severity and unresolved facts,
 effective configuration/targets and analyzer/catalogue version.
 Diagnostic severity is policy, separate from confidence and impact.
@@ -265,7 +277,7 @@ verified sources and probes.
 
 * Testing and acceptance
 
-The [[file:alv-rule-catalogue.org][atomic catalogue]] defines 297 candidate
+The [[file:alv-rule-catalogue.org][atomic catalogue]] defines 301 candidate
 rule IDs and positive/negative fixture descriptions, with diagnostic
 ownership and a coverage crosswalk. Each implemented rule needs examples
 triggering it, near misses not triggering it,

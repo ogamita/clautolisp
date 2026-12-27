@@ -2,49 +2,20 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.3 (2026-12-27). Specification candidates, not implemented.
-The previous 93 candidate families and a comparison inventory of 69
-entries have been reviewed. The canonical catalogue now contains
-297 independently addressable candidate rules; each has a
-positive and a negative acceptance case (594 cases).
-Five comparison entries concern the engine itself rather than source
-violations; they have been moved to acceptance requirements.
-See [[file:alv-rule-crosswalk.org][complete 93/69 coverage crosswalk]].
+Revision 0.5 (2026-12-27). Specification candidates, not implemented.
+The previous 93 candidate families and 69 comparison entries are
+covered by the [[file:alv-rule-crosswalk.org][93/69 coverage crosswalk]].
+The canonical registry is now =../rules/registry.sexp= and its volumes:
+301 candidates, 903 acceptance scenarios. The generated
+[[file:alv-rule-summary.org][registry summary]] gives counts and
+links to the three generated rule catalogues.
 
 * Canonical tables
 
-| Document | Rules | Cases (+/-) |
-|----------+-------+-------------|
-| [[file:alv-rules-language.org][Language, dialect, binding and data flow]] | 122 | 244 |
-| [[file:alv-rules-cad.org][Effects, resources, operator and CAD command contracts]] | 101 | 202 |
-| [[file:alv-rules-project.org][Project, metrics, style and security]] | 74 | 148 |
-| Total | 297 | 594 |
-
-| Prefix | Rule count |
-|--------+------------|
-| ALV-READ | 18 |
-| ALV-SYN | 13 |
-| ALV-DIA | 13 |
-| ALV-BIND | 23 |
-| ALV-CALL | 16 |
-| ALV-FLOW | 14 |
-| ALV-TYPE | 25 |
-| ALV-EFF | 13 |
-| ALV-RES | 14 |
-| ALV-CAD | 24 |
-| ALV-CMD | 15 |
-| ALV-GEO | 2 |
-| ALV-DXF | 11 |
-| ALV-SEL | 9 |
-| ALV-OBJ | 3 |
-| ALV-DCL | 1 |
-| ALV-INPUT | 5 |
-| ALV-ERR | 1 |
-| ALV-IO | 3 |
-| ALV-PROJ | 22 |
-| ALV-MET | 19 |
-| ALV-STYLE | 13 |
-| ALV-SEC | 20 |
+- [[file:alv-rules-language.org][Language, dialect, binding and data flow]]
+- [[file:alv-rules-cad.org][Effects, resources, operator and CAD command contracts]]
+- [[file:alv-rules-project.org][Project, metrics, style and security]]
+- [[file:alv-registry-specification.org][Registry schema and generation]]
 
 [[file:alv-cad-rule-families.org][Operator/command metadata design]]
 and [[file:alv-test-inventory.org][cross-cutting test inventory]] are
@@ -84,14 +55,15 @@ unresolved evidence, not-run/not-applicable/inconclusive separately.
 A definite syntax/contract defect may default to error in correctness
 profiles after verification; possible defects are warnings at most
 by default. Coverage obligations, style and architecture are explicit
-policy, not intrinsic AutoLISP errors. Actual enabled sets, severity
-defaults and priorities are deferred until validated. ALV-READ-005
+policy, not intrinsic AutoLISP errors. Proposed severity defaults and profile memberships are defined by the
+registry; actual activation requires verified implementation and tests. ALV-READ-005
 unsupported input is coverage, not proof of invalid AutoLISP.
 Waivability is independently governed by [[file:alv-exceptions.org][exceptions]].
 
 ** Acceptance contract for every row
 
-Each row names two scenario fixtures =<rule-id>-POS= and
+Each record names three scenario fixtures (including UNKNOWN);
+its first two are =<rule-id>-POS= and
 =<rule-id>-NEG=. Positive means the rule fires (not "valid source");
 negative means the same ID does not fire. Instantiate prose cases
 as source/manifests, metadata stubs, policy and expected diagnostics.

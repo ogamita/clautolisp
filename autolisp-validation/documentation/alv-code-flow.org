@@ -1,0 +1,139 @@
+#+title: ALV — Code Values and Data-flow Analysis
+#+language: en
+
+Revision 0.1. Proposed analysis, not implemented.
+
+* Data can become executable
+
+QUOTE creates data; do not treat symbols in inert quoted data as reads,
+writes or calls. But quotation is not a permanent classification.
+Model executable consumption of data by EVAL, quoted-symbol invocation,
+APPLY, MAPCAR and other higher-order operators, DEFUN-Q, list functions,
+DEFUN-Q-LIST-SET/REF, known callback strings and target-specific
+evaluated operator positions. Use actual AutoLISP Lisp-1 binding and
+dynamic extent; do not import CL lexical closure semantics.
+
+AutoLISP Spec (snapshot c0be72cd, version 0.14.87) describes DEFUN-Q
+as a list-valued definition, whose value may be inspected or replaced.
+The spec also describes plain variables holding callable lists.
+EVAL is a normal function: first evaluate the argument expression,
+then interpret its resulting value in the current dynamic context.
+Verify target/version specifics, including BricsCAD operator-position
+evaluation, rather than assuming universal behavior.
+
+* Abstract code domain
+
+Track literal data, finite sets of structurally known forms and list
+function bodies, abstract list shape with known holes, callable
+identities, unknown/top, and provenance (source spans and transformation
+edges). Retain distinction between quoted symbol as datum, runtime
+symbol reference and callable designator. Track origins through
+assignments, procedure returns/arguments, list construction and
+supported pure transformations (LIST, CONS, APPEND, SUBST, CAR/CDR,
+etc. according to target contracts). Transfer functions are abstract,
+bounded, never evaluate user code. Preserve source origins and
+transformation provenance. Alias/heap facts must track potential
+shared list structure and invalidation; unknown mutation, external
+calls, unbounded generation or budget exhaustion widen to unknown.
+
+At an executable sink, reinterpret every known alternative as code
+using target grammar, binding model, actual dynamic scope and argument
+values at invocation. If call target is a known list function, decode
+its parameter/local list and body, not the fact that original form
+was quoted. For literal code, validate syntax even on unreachable
+branches; runtime-generated forms are only analyzed when their
+executable use is established. Resolve known partial shapes where
+sound; an unknown fragment is not permission to discard known effects.
+Attach findings to the originating code span when possible and relate
+the sink and transformation chain; do not report inert quoted data
+as a code defect. Deduplicate identical semantic instances while
+preserving distinct callers/context.
+
+The registry has fact classes code-values and code-flow. Start with
+a syntactic skeleton/seed call graph, then solve abstract values,
+code flow, generated AST/CFG, bindings, call edges and effect
+summaries together to a bounded fixed point. The fact DAG specifies
+initial dependencies, not an instruction to permanently freeze the
+seed graph. Publish final coherent snapshots only after convergence
+(or explicit widening/partial coverage). A syntax-only pass can run
+on source CST/AST independently; generated-form syntax checked when
+code flow resolves an executable form. All semantic facts must account
+for generated code that can run, including free variables, dynamic
+capture, indirect calls, effects, and security taint.
+
+* Diagnostics and boundaries
+
+- ALV-CALL-007: established EVAL/equivalent executable sink receives
+  unresolved code content. This is a coverage warning, not proof the
+  program is invalid. The warning is selected in correctness even
+  without an opt-in assurance contract. Report one per relevant sink,
+  with last unresolved transformation, known alternatives and budget.
+- ALV-CALL-107: known callable identity whose list definition was
+  replaced/generated/modified and cannot be resolved at invocation.
+  Separate from ALV-CALL-101 (unknown callable identity) and ALV-CALL-104
+  (unresolved reflective symbol access). A resolved callable with
+  unknown body is not an unknown identity.
+- If the sink or target semantics are themselves unknown, report
+  inconclusive coverage, not an invented concrete execution defect.
+- Security ALV-SEC-001 remains independent: tainted executable content
+  can be a security risk even if all finite forms are resolved; an
+  unresolved but trusted generated body is not automatically a security
+  violation. No actual user code execution, CAD or read-time eval.
+
+* Acceptance examples (not executed)
+
+#+begin_src lisp
+(defun example (/ form)
+  (setq form '(setq unexpected 7))
+  (eval form))
+#+end_src
+
+The quote initially has no write effect; EVAL resolves the form,
+producing the ordinary ALV-BIND-002 finding if the write escapes
+declared bindings. By contrast assigning the same quoted list to a
+local without executing it does not produce that finding.
+
+#+begin_src lisp
+(setq f '((x) (+ x 2)))
+(f 4)
+(defun-q g (x) (+ x 1))
+(defun-q-list-set 'g (append (defun-q-list-ref 'g) '((setq other x))))
+(g 4)
+#+end_src
+
+Where list-callable and list-set contracts are verified, analyze the
+known body of F and the reconstructed body of G; the added assignment
+is a separate executable effect. A known APPEND or SUBST need not
+produce a coverage warning. Exact target result and binding state
+must follow the verified contracts.
+
+#+begin_src lisp
+(defun run-generated (form)
+  (eval form))
+(defun-q h (x) x)
+(defun replace-body (new-definition)
+  (defun-q-list-set 'h new-definition)
+  (h 3))
+#+end_src
+
+With unconstrained external entry values, run-generated has
+ALV-CALL-007 and the invocation of H has ALV-CALL-107 when its body
+is unknown. If call graph proves a finite set of well-formed actual
+arguments, analyze those instead. For unknown code never declare
+transitive effects pure or missing-binding checks complete.
+
+Additional fixtures: inert quotation and nested quotes, EVAL of
+self-evaluating values, quoted symbol resolved in caller context,
+known list construction through helper returns, branch join of two
+known definitions, one known and one widened alternative, recursive
+generation budget, alias/mutation invalidation, reassignment to a
+non-callable value, DCL literal/dynamic callback string, multiple
+target contexts. Verify diagnostic provenance and that original inert
+quotation does not trigger a duplicate finding.
+
+* Source Notes
+
+AutoLISP Spec entries EVAL, DEFUN-Q, DEFUN-Q-LIST-REF,
+DEFUN-Q-LIST-SET, DEFUN, and target-specific evaluation rules.
+The abstract interpretation, fixed-point plan and rules are ALV
+design proposals.

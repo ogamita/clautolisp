@@ -1,0 +1,148 @@
+#+title: ALV — Systematic Review of AutoLISP Spec
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 0.1. Study backlog plus initial dictionary review.
+Reference snapshot: clautolisp c0be72cdbbe358a96b9d84bc5f6576bc03c6510b,
+AutoLISP Spec header version 0.14.87. The introductory prose still
+mentions an earlier version; use header plus immutable Git revision.
+
+* Objective and coverage
+
+Review the complete [[file:../../autolisp-spec/documentation/autolisp-visual-lisp-specification-draft.org][AutoLISP Spec]]
+for surprising contracts and pitfalls, not simply wrong arity/type.
+The inspected snapshot has 1,051 Function Entry headings, 1,840
+System Variable Entry headings, 1,621 Command Entry headings,
+19 special forms, 7 reader syntax entries, 17 type entries, and
+other normative text and coverage indices. These are heading counts,
+not verified distinct API semantics. The inventory algorithm includes
+all 4,727 top-level/second-level sections and preamble; review every
+section including nested subheadings, not only dictionary entries.
+Review the companion command availability/prompt/option inventories,
+system-variable inventory, aliases, BricsCAD extensions, reference
+notes, probes and recorded results, with the same versioned traceability.
+
+Generate a resumable JSON Lines queue (from subproject root):
+
+#+begin_example
+python3 scripts/inventory-spec.py ../autolisp-spec/documentation/autolisp-visual-lisp-specification-draft.org > spec-review-queue.jsonl
+make spec-review-summary
+#+end_example
+
+Do not commit generated queue files unnecessarily; keep the versioned
+review ledger in data form under rules/ with reviewed heading identity,
+content digest, immutable source revision, target/profile, review date,
+decision, evidence and linked canonical rule IDs or reason no new rule.
+The queue generates heading path + occurrence, section SHA-256, line
+and kind; a changed digest invalidates the prior reviewed decision.
+A renamed/reordered duplicate heading requires explicit reconciliation.
+The ledger schema is proposed; current initial review is documented
+below, not a completed ledger. Count unreviewed, reviewed-no-rule,
+mapped-existing, new-candidate, unresolved and stale. Coverage
+denominator includes every section; no default ignore for sparse entries.
+
+* Review method
+
+For each item read Syntax, Arguments and Values, Description, Return
+Values, exceptional situations, effects, notes, compatibility and source
+notes. Identify all input-domain restrictions, length/shape/character
+constraints, surprising return types and nil/error alternatives,
+case/locale/encoding, unit and coordinate frames, sentinel values,
+ownership/resource lifetime, implicit globals, hidden session state,
+ordering/iteration, command prompt shape, context restrictions,
+security/trust and version/platform divergences. Inspect normative
+paragraphs even when there is no function entry. Flag ambiguity,
+contradictory claims and undocumented behavior as unresolved, not
+universal errors.
+
+Normalize each finding into contract fact(s), target applicability,
+violation predicate, positive/negative/unknown fixture, uncertainty,
+diagnostic anchor and provenance. Classify as existing rule instance,
+new independent predicate, engine test, dynamic-only issue, or no
+action. Prefer shared typed contract predicates over dozens of copies
+of the same operator rule. For evidence distinguish documented, measured,
+inferred, presumed and clautolisp-specific deviation. Validate on named
+vendor probes where needed; never run user's code in ALV. Record target
+versions not tested, do not assume BricsCAD inherits AutoCAD behavior.
+Only after evidence and executable tests are satisfied promote rule to
+verified and available. Add or update registry entry, regenerate Org,
+update crosswalk and review ledger in one commit.
+
+* Initial worked review: dictionary key constraints
+
+The current SNVALID entry validates a *symbol-table name*, not a Lisp
+reader symbol. Its documented behavior depends on EXTNAMES and optional
+vertical-bar flag; for example, the entry describes acceptance of
+spaces in extended mode, and rejection in restricted mode. No generic
+"is a Lisp identifier" regex is sufficient.
+
+DICTADD documents a string key and uniqueness; DICTRENAME documents a
+nil result for invalid new names; DICTSEARCH and DICTREMOVE document
+string keys. These entries do not yet establish that the exact SNVALID
+grammar and flag are identical to the accepted dictionary-key domain
+for every dictionary kind, operation, product and version. Treat the
+user's naming restriction as a proposed contract to verify, not as
+a universal vendor claim. Probe creation/rename versus lookup/removal,
+including dictionary kinds and host versions, empty names, control
+characters, spaces, non-ASCII, forbidden punctuation and vertical bars
+under both EXTNAMES settings. Use disposable drawings. Confirm whether
+SNVALID implies dictionary-key validity or requires an additional
+predicate/refinement; record counterexamples in AutoLISP Spec.
+
+** ALV-DICT-001: key validity obligation
+
+For a target with a verified restrictive dictionary-key contract,
+annotate the argument positions of DICTADD, DICTRENAME and any lookup/
+removal operation whose contract actually applies. Infer the abstract
+string language (literal, finite alternatives, validated-name subtype
+or unconstrained string). If all possible keys violate the contract,
+confirmed; if the known string domain permits invalid keys, possible
+warning; if a dominating valid-name refinement proves all possible
+keys acceptable, no finding. Unknown target contract/mode with no
+decisive proof is inconclusive, not an unconditional warning/error.
+For an operation that accepts arbitrary lookup strings, don't impose
+creation restrictions. ALV-CAD-114 remains the symbol-table-name
+predicate, at revision 2; no double diagnostic for dictionary keys.
+
+Synthetic fixture under explicitly verified matching SNVALID contract:
+
+#+begin_src lisp
+(defun add-entry (dict key obj)
+  (dictadd dict key obj)) ; possible invalid key: any string
+
+(defun add-entry-checked (dict key obj)
+  (if (and (= (type key) 'STR) (snvalid key))
+      (dictadd dict key obj))) ; key validity refinement
+#+end_src
+
+The second example does not prove dictionary existence, uniqueness,
+entity validity or persistence. It only discharges the naming
+obligation if flag, effective EXTNAMES and contract match, with no
+intervening invalidating assignment/state change. Test allowed and
+invalid literals, input-derived strings, concatenation that can
+break refinement, guard polarity, and unknown or changed EXTNAMES.
+Use an established key grammar, not arbitrary text or assumed Lisp
+symbol syntax. Rule remains candidate pending contract validation.
+
+** Two further pitfalls found in the initial review
+
+- ALV-DICT-002: DICTREMOVE does not generally imply deletion of the
+  underlying entity; the spec describes exceptions for certain
+  dictionary types, including groups and multiline styles. Model
+  detachment and deletion separately and validate intent/ownership.
+- ALV-DICT-003: DICTSEARCH with supplied non-nil setnext changes the
+  continuation used by DICTNEXT. Analyze iterator state across
+  intervening calls rather than assuming ordinary pure lookup.
+
+Read the entries DICTADD, DICTSEARCH, DICTRENAME, DICTREMOVE,
+DICTNEXT and SNVALID in this snapshot. These are initial candidates,
+not a complete review even of the dictionary family. VLE-DICTSEARCH
+also has a different return contract; use existing TYPE and DIA
+rules, subject to version-specific evidence.
+
+* Source Notes
+
+AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,
+DICTSEARCH, DICTNEXT, DICTREMOVE, DICTRENAME and VLE-DICTSEARCH,
+at the immutable source revision given above. Paraphrased facts;
+new predicates and test scenarios are implementation-defined.

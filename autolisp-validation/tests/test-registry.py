@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Build-time registry and documentation tests, not ALV analyzer tests."""
+import importlib.util
+from pathlib import Path
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def module(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+doc = module("alv_docs", "generate-rule-docs.py")
+review = module("alv_review", "inventory-spec.py")
+
+
+class RegistryTests(unittest.TestCase):
+    def test_reader_subset(self):
+        self.assertEqual(doc.read_data('(:x "a\\\\b" 12 nil t)'),
+                         [doc.Keyword("x"), "a\\b", 12, False, True])
+
+    def test_reader_rejects_executable_or_trailing_forms(self):
+        for text in ['#.(delete-file "x")', "'(:x)", '(:x . :y)', '(:x) (:y)',
+                     '(:x #1=(:y))', '(:x "bad\\n")', '(:x foo::bar)', '(']:
+            with self.subTest(text=text), self.assertRaises(doc.RegistryError):
+                doc.read_data(text)
+
+    def test_duplicate_fields_and_dependency_cycle(self):
+        with self.assertRaises(doc.RegistryError):
+            doc.plist(doc.read_data("(:x 1 :x 2)"), ["x"], "example")
+        a, b = doc.Keyword("a"), doc.Keyword("b")
+        with self.assertRaises(doc.RegistryError):
+            doc.lookup_graph([(a, [b]), (b, [a])], "cycle", doc.Keyword)
+
+    def test_registry_and_generated_docs(self):
+        registry, rules = doc.load_registry(ROOT / "rules")
+        self.assertEqual(len(rules), len({r["id"] for r in rules}))
+        self.assertGreaterEqual(len(rules), 301)
+        self.assertTrue(all(len(r["test-map"]) == 3 for r in rules))
+        for volume in doc.TITLES:
+            path = ROOT / "documentation" / ("alv-rules-" + volume + ".org")
+            self.assertEqual(path.read_bytes(), doc.render(registry, rules, volume).encode("utf-8"))
+
+    def test_dictionary_key_contract(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        r = next(r for r in rules if r["id"] == "ALV-DICT-001")
+        self.assertIn("name-refinements", r["requires"])
+        self.assertIn("SNVALID", r["test-map"]["negative"]["fixture"])
+        self.assertEqual(r["status"], "candidate")
+
+    def test_code_flow_contract(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        for ident in ["ALV-CALL-007", "ALV-CALL-107", "ALV-BIND-002"]:
+            r = next(r for r in rules if r["id"] == ident)
+            self.assertIn("code-flow", r["requires"])
+            self.assertIn("correctness", r["profiles"])
+
+    def test_inventory_identity_digest_and_duplicate_headings(self):
+        source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
+        records = list(review.inventory(source))
+        self.assertEqual(len(records), 4)
+        self.assertEqual(len({r["id"] for r in records}), 4)
+        changed = list(review.inventory(source.replace("one", "changed")))
+        self.assertEqual(records[2]["id"], changed[2]["id"])
+        self.assertNotEqual(records[2]["sha256"], changed[2]["sha256"])
+        self.assertEqual(records[3]["sha256"], changed[3]["sha256"])
+
+
+if __name__ == "__main__":
+    unittest.main()

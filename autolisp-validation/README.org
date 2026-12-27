@@ -9,8 +9,8 @@ LISP programs. It complements =read-autolisp= (reader), =clautolisp=
 It reports source-located errors, warnings and other diagnostics according
 to a selected target dialect and project-specific policy.
 
-Status: specification study, not implemented. Nothing in this directory
-is yet an executable or a promise of certification.
+Status: specification study, not implemented. The registry and documentation tooling exist, but no ALV analyzer
+executable or certification claim exists.
 
 * Documents
 
@@ -18,6 +18,11 @@ is yet an executable or a promise of certification.
 - [[file:documentation/alv-specifications.org][Requirements and architecture]]
 - [[file:documentation/alv-rule-catalogue.org][Consolidated atomic rule catalogue]]
 - [[file:documentation/alv-rule-crosswalk.org][Consolidation crosswalk (93/69 entries) and engine tests]]
+- [[file:documentation/alv-registry-specification.org][S-expression registry and generated documentation]]
+- [[file:documentation/alv-rule-summary.org][Generated rule/profile summary]]
+- [[file:documentation/alv-reporting.org][Unix and JUnit reporting]]
+- [[file:documentation/alv-spec-review.org][Systematic AutoLISP Spec review]]
+- [[file:documentation/alv-code-flow.org][Code values and data-flow design]]
 - [[file:documentation/alv-rule-configuration.org][Policy and extension design]]
 - [[file:documentation/alv-exceptions.org][Exception files and inline directives]]
 - [[file:documentation/alv-research.org][Prior art and study protocol]]
@@ -34,6 +39,8 @@ is yet an executable or a promise of certification.
 =tests/= — deterministic analysis fixtures and rule tests.
 =examples/= — illustrative sources and policies.
 
-ASDF, Makefile, CI, packaging and installation integration come after
+The build-time rule documentation is generated with =make rule-docs=
+and checked with =make test-registry= (Python 3 standard library).
+ASDF, analyzer build, CI, packaging and installation integration come after
 agreement on the design. No changes to existing programs are required by
 this initial documentation commit.

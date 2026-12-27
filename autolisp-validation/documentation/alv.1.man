@@ -12,6 +12,21 @@ Placeholder manual page for an unimplemented program.
 The planned tool checks syntax, target compatibility, semantic issues
 and project rules without executing the analyzed program.
 Options and exit status are not finalized.
+.SH REPORTING (PROPOSED)
+Default Unix compiler-style diagnostics on stderr:
+path:line:column: level: message [rule-id].
+.TP
+.B --format unix|junit|json|sexp|sarif
+Select primary report format.
+.TP
+.B --output FILE
+Write selected report to FILE.
+.TP
+.B --junit FILE
+Emit an additional JUnit XML report for CI.
+The proposed exit codes are 0 completed with no failing findings and
+required coverage met, 1 completed with failing findings, and 2
+operational failure or incomplete required analysis.
 .SH EXCEPTIONS (PROPOSED)
 Separate exception files and inline line-comment annotations are planned.
 Proposed directives: alv-disable-next, alv-disable-line, alv-push,

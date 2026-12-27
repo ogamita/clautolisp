@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.3. This is a migration/coverage index, not a second registry.
+Revision 0.5. This is a migration/coverage index, not a second registry.
 Only ALV-prefixed IDs designate independently configurable rules.
 AT-prefixed IDs designate analyzer acceptance tests, not waivable
 diagnostics of a program. All lists are nonexclusive mappings: one
@@ -111,6 +111,15 @@ receive new IDs. A pre-consolidation family ID is not a wildcard.
 | SEC-004 | ALV-CALL-105, ALV-FLOW-106, ALV-SEC-004, ALV-SEC-109 |
 | SEC-005 | ALV-SEC-005, ALV-SEC-110, ALV-SEC-111 |
 | SEC-006 | ALV-SEC-006, ALV-SEC-112, ALV-SEC-113, ALV-SEC-114 |
+
+* Subsequent refinements
+
+ALV-CAD-114 revision 2 is restricted to symbol-table names; dictionary
+keys are ALV-DICT-001, with ALV-DICT-002 and ALV-DICT-003 for deletion
+and iteration. ALV-CALL-007 revision 2 and ALV-CALL-107 cover unresolved
+executed/generated code and known callable list bodies respectively.
+See [[file:alv-spec-review.org][spec review]] and [[file:alv-code-flow.org][code flow]].
+The original mappings are retained; all listed IDs remain valid.
 
 * Comparison catalogue (69 entries)
 

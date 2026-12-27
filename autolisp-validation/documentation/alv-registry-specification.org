@@ -1,0 +1,153 @@
+#+title: ALV — Data-only Rule Registry Specification
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 0.5. The registry and documentation tooling exist; the ALV
+analyzer and its rule implementations do not.
+
+* Canonical source and safety
+
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.5).
+It declares the ordered rule volumes, profiles, fact dependencies and
+same-cause ownership relationships. =rules/language.sexp=,
+=rules/cad.sexp= and =rules/project.sexp= contain rule records.
+No duplicate registry is maintained in Org. The three rule documents
+and the [[file:alv-rule-summary.org][summary]] are generated.
+
+The interchange is a restricted, data-only Common Lisp compatible
+S-expression syntax: proper lists, lowercase ASCII keywords, quoted
+UTF-8 strings (only backslash and quote escapes), decimal integers,
+T and NIL, whitespace and semicolon comments. No unqualified symbols
+other than T/NIL, dotted pairs, package-qualified symbols, quote,
+dispatch macros, circular/shared reader syntax, read-time evaluation,
+or executable forms. Exactly one expression per file. Reject unknown
+keys, duplicates, unknown IDs, cyclic fact/profile/ownership graphs,
+invalid defaults and paths outside registry directory. A future CL
+loader must use a restricted reader, not merely bind *READ-EVAL* to
+NIL with an otherwise unrestricted reader.
+
+* Registry root and rule records
+
+- Root: schema integer, revision string, default-profiles, volumes,
+  profiles (ID, description, includes), facts (keyword ID, requires
+  list), ownership (generic ID, specific IDs, relation, same-cause
+  condition, prose description).
+- Volume: schema, volume keyword and rules. Each rule has ID, revision,
+  category, volume, title, class, scope, requires, applicability,
+  status, implementation, severity, profiles, waiver, parameters,
+  message, anchor, references and tests. All fields required, even
+  empty parameter lists.
+- ID is immutable ALV-CATEGORY-NNN. Revision changes when the meaning
+  or parameter ABI changes; a genuinely different predicate receives
+  a new ID. Never reuse retired IDs. Registry revisions version the
+  whole catalogue separately from its schema.
+- The class R/S/F/C/J/P denotes primary analysis family, not a phase.
+  The requires list refers to fact producers; recursively expand
+  dependencies and schedule topologically. Fact availability is per
+  target, unit and relevant region, not a global boolean. Producers
+  return complete, partial, missing, failed or not-applicable status
+  and provenance. Local constants need not wait for global convergence
+  when their required facts are complete locally. Generated code is
+  handled by a joint abstract-value/code-flow and call-graph fixed
+  point; see [[file:alv-code-flow.org][code-flow design]].
+- Scope fixes diagnostic ownership granularity: token, file, form,
+  binding, invocation, command-token, function, path or project.
+  Anchor describes primary and related source location semantics.
+- Applicability is an AND of whitelisted predicate tags; each is
+  implemented by the analyzer, never evaluated as Lisp. In particular
+  a verified target contract must exist for target-dependent checks,
+  and policy-selected checks require applicable configuration.
+  Missing facts produce inconclusive/not-run rather than a clean pass.
+- Status candidate, verified or retired is independent of the
+  implementation flag none/available. Only verified + available
+  rules are eligible for normal execution; promotion requires
+  actual rule implementation, executable fixtures, contract evidence
+  and review. All current rules are candidates with implementation none.
+- Message is a provisional stable diagnostic template; runtime may
+  add structured parameters and evidence without changing the ID.
+- References identify the previous catalogue snapshot or source
+  contract headings. Contract provenance must later be resolved to
+  exact versioned source and probes. A reference is not proof.
+
+* Severity, profile and parameter semantics
+
+Proposed profile defaults are "correctness", including "reader-only".
+Other profiles are opt-in: portability, maintainability, architecture,
+security and assurance (includes correctness and security).
+A profile expands its includes recursively with stable first-seen
+ordering; membership is additive, not a rule-ID alias. Profile
+membership selects eligible rules at their proposed default severity.
+All current candidate rules are non-executable; explicitly requesting
+one reports not-run. A required unavailable rule fails coverage,
+not the user's source. An empty set of executed rules is not proof.
+
+Severity is keyed by evidence: confirmed, possible and unresolved.
+Proposed defaults distinguish error (proved reader/grammar and some
+contract defects), warning (risk or policy), and info (style/metrics).
+Possible evidence cannot default to error; explicit gate-on-possible
+policy may fail CI without presenting uncertainty as certainty.
+Unresolved has severity off for ordinary findings, but coverage is
+always reported separately and may fail the gate. Explicit per-ID
+level overrides and required coverage remain as documented in
+[[file:alv-rule-configuration.org][configuration]].
+
+Parameters are per-rule records of the form
+=(:name :type :positive-integer :default 60 :unit :forms :description "...")=,
+where the first keyword is the actual option name, e.g. :max-forms.
+Supported types: positive-integer, nonnegative-integer, percent
+(0..100 integer), string-list and contract-ref (nonempty string
+resolving to a named typed policy/contract). The default :required
+means no safe generic value exists: an explicit enable or required
+policy must provide and resolve it; otherwise profile selection reports
+not-configured/not-run, never success. Empty list is a real empty
+default, not unspecified. Contract references are data references,
+never executable code. Every rule has a parameter list, empty if the
+target contract or standard configuration is sufficient.
+
+Metric defaults are proposals for maintainability, not claims about
+approved project standards, e.g. max-forms 60, max-cyclomatic 10.
+Strictly greater than threshold triggers. Context-dependent naming,
+roles, tolerance, trust roots, and cost policies require project data.
+Waiver policy may tighten :policy to forbidden; :never is locked.
+Execution errors and required incomplete coverage cannot be waived.
+Ownership edges are conditional on same normalized event, anchor,
+cause and target; distinct means no fallback suppression. Apply
+ownership before exceptions; do not reintroduce a waived specific rule.
+
+* Tests and generation
+
+Each record contains POS, NEG and UNKNOWN test IDs, scenario text,
+expected result and status scenario. These are acceptance contracts
+and not executable AutoLISP tests. POS requires one finding of that ID
+at the intended location; NEG requires analyzed applicability and no
+finding of that ID; UNKNOWN removes a decisive fact and requires
+inconclusive coverage, no invented confirmed finding. A future fixture
+schema adds file(s), manifest, target, contract version, parameter
+overrides, exact spans, evidence, and expected output. Do not silently
+promote scenario to runnable status. Cross-cutting engine cases remain
+in the test inventory.
+
+Regenerate / validate from the subproject directory:
+
+#+begin_example
+make rule-docs
+make check-rule-docs
+make test-registry
+#+end_example
+
+The build-time Python 3 standard-library tool
+=scripts/generate-rule-docs.py= validates schema and references,
+deterministically generates the Org volumes and summary, and checks
+byte-for-byte drift without rewriting in --check mode. The analyzer
+itself remains planned portable Common Lisp (SBCL and CCL); Python
+is only documentation/development tooling. Integrate check-rule-docs
+into the documentation CI lane when ALV is wired into the root build.
+The generated files are committed so no script is needed to read docs.
+A future HTML/Info/PDF export consumes these Org files; the CLI help,
+man page, and user manual must agree with the registry and reporting
+contracts. Registry changes regenerate the docs in the same commit.
+
+* Source Notes
+
+Implementation-defined registry schema and proposed defaults.
+AutoLISP vendor semantics remain subject to version-specific evidence.

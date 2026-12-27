@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.2. Independent proposed specification. All semantic
+Revision 0.3. Independent proposed specification. All semantic
 assertions about a CAD product must be established separately from
 official documentation, local AutoLISP Spec entries or versioned probes.
 No command is executed on analyzed input.
@@ -178,7 +178,7 @@ See [[file:alv-rules-cad.org][CAD rules]] and [[file:alv-rules-language.org][lan
 | OP-GEO | ALV-TYPE-111, ALV-TYPE-006, ALV-CAD-008, ALV-GEO-002, ALV-TYPE-007 |
 | OP-SEL | ALV-TYPE-002, ALV-SEL-001, ALV-SEL-002, ALV-RES-107, ALV-SEL-003, ALV-SEL-004, ALV-SEL-005, ALV-SEL-006, ALV-SEL-007, ALV-SEL-009, ALV-SEL-008 |
 | OP-ENTITY | ALV-CAD-005, ALV-CAD-107, ALV-DXF-001, ALV-TYPE-109, ALV-TYPE-110, ALV-DXF-002, ALV-DXF-003, ALV-DXF-004, ALV-DXF-005, ALV-DXF-006, ALV-DXF-007, ALV-CAD-006, ALV-DXF-008, ALV-DXF-009, ALV-DXF-010, ALV-DXF-011 |
-| OP-TABLE | ALV-CAD-114, ALV-CAD-115, ALV-CAD-116 |
+| OP-TABLE | ALV-CAD-114, ALV-CAD-115, ALV-CAD-116, ALV-DICT-001, ALV-DICT-002, ALV-DICT-003 |
 | OP-OBJ | ALV-OBJ-001, ALV-OBJ-002, ALV-RES-003, ALV-RES-105, ALV-RES-106, ALV-DIA-004, ALV-OBJ-003 |
 | OP-REACT | ALV-CALL-010, ALV-RES-108, ALV-CAD-007, ALV-CAD-108, ALV-CAD-109, ALV-CAD-110, ALV-CAD-111 |
 | OP-DCL | ALV-RES-002, ALV-RES-104, ALV-DCL-001, ALV-RES-110, ALV-CAD-112, ALV-FLOW-104 |
@@ -198,6 +198,12 @@ See [[file:alv-rules-cad.org][CAD rules]] and [[file:alv-rules-language.org][lan
 | CMD-ENTRY | ALV-CMD-014, ALV-BIND-008, ALV-PROJ-111 |
 | CMD-STATE-CLEANUP | ALV-CAD-001, ALV-RES-109, ALV-CMD-005, ALV-CAD-101 |
 | CMD-API-POLICY | ALV-CMD-015 |
+
+* Spec review
+
+See [[file:alv-spec-review.org][systematic AutoLISP Spec review]] and
+[[file:alv-code-flow.org][code flow]] for target-specific naming,
+list-valued function definitions and dynamic code coverage.
 
 * Test priorities
 

@@ -2,7 +2,8 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.3. Draft. Syntax, defaults and rule IDs below are illustrative.
+Revision 0.5. Draft CLI policy; rule registry schema, proposed defaults and IDs are
+now defined in [[file:alv-registry-specification.org][registry specification]].
 
 * Registry and rule contract
 
@@ -13,8 +14,9 @@ default level by profile, evidence requirements, supported targets,
 known limits, references, examples and remediation. A rule returns
 zero or more structured findings plus coverage/applicability status.
 
-Use the [[file:alv-rule-catalogue.org][atomic catalogue]] as the canonical
-ID registry proposal. A former candidate family, operator metadata tag,
+Use =../rules/registry.sexp= and declared S-expression volumes as the
+canonical ID registry; the [[file:alv-rule-catalogue.org][atomic catalogue]]
+is generated from it. A former candidate family, operator metadata tag,
 comparison key or engine-test ID is not a rule selector. Apply diagnostic
 ownership before waiver matching; do not re-emit a generic fallback
 because the more specific finding was waived.
@@ -28,7 +30,8 @@ duplicate rules and dependency cycles before analysis.
 
 Profiles may include reader-only, portability, correctness (defects),
 maintainability, architecture, security and restrictive assurance.
-They are composable; decide the default in the study. A target dialect
+They are composable; proposed default is correctness (includes
+reader-only), subject to verified implementation and required coverage. A target dialect
 does not implicitly enable every stylistic rule. A strict portability
 profile is not synonymous with a strict reader or certified code.
 

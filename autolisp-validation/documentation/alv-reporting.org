@@ -1,0 +1,155 @@
+#+title: ALV — Diagnostic Formats and CI Reporting
+#+language: en
+
+Revision 0.1. Proposed CLI/reporting contract; not implemented.
+
+* Common result model
+
+One analysis snapshot supplies all renderers. Preserve ID/revision,
+severity, evidence, primary and related spans, target, scope,
+fingerprint, active/waived status, coverage and exit outcome.
+No reporting format changes the rules, exceptions or gate.
+
+* Unix diagnostics (default)
+
+Default =--format unix= prints compiler-style one-line diagnostics:
+
+#+begin_example
+geometry.lsp:17:9: warning: Dictionary key may violate required name grammar [ALV-DICT-001]
+geometry.lsp:12:3: note: value originates here
+geometry.lsp:22:5: error: Divisor can be zero on feasible path [ALV-TYPE-003]
+#+end_example
+
+Grammar: path:line:column: level: message [rule-id]
+with one-based source line and character column (Unicode scalar
+values, not UTF-8 bytes/display cells); report original file spelling
+with project-relative paths where possible and normalize separators
+for machine interchange. Keep original byte span in structured formats.
+Related locations use note, and the same location grammar. A project
+diagnostic without a span uses path: level: message [rule-id];
+no fabricated line/column. Non-source failures use alv: error: message.
+Windows drive colons are part of the path; parse the numeric
+line/column from the right of location prefix. Newline/control
+characters in paths and messages are escaped, never new diagnostic
+lines. Plain text, no ANSI escapes by default; optional color only
+when explicitly requested/TTY policy permits. Stable order as in
+the general specification, deterministic summaries. Diagnostics and
+human progress go to stderr by default; no stdout report in default
+Unix mode. =--output FILE= redirects selected report, not unrelated
+operational messages. Editor quickfix and Emacs compilation-mode
+fixtures cover spaces, Unicode and Windows drive paths.
+
+* JUnit XML for CI
+
+=--format junit= selects the JUnit XML renderer, stdout by default.
+=--output junit.xml= selects a file, and =--junit junit.xml= emits a
+second JUnit report while preserving the default Unix stderr output
+(or other selected primary format). Reject duplicate XML destination
+or conflicting simultaneous JUnit selections. Do not mix XML with
+human messages or progress. Example:
+
+#+begin_example
+alv --profile correctness --junit junit.xml project.alpm
+alv --format junit --output junit.xml project.alpm
+#+end_example
+
+JUnit is a de facto common interchange convention; use conservative
+testsuites/testsuite/testcase, failure, error, skipped and system-out
+elements with supported attributes. Do not imply each diagnostic is a
+separate test of an unknown expected behavior. One testcase represents
+a selected rule evaluated for one analysis unit and one target; stable
+classname carries canonical unit/target and name is stable rule ID.
+Project rules use project unit identity, not repeated per input file.
+Each finding has its own path/line/column inside failure text.
+The stable tuple is unique even for same-named source files.
+
+- Evaluated and no active findings at gate threshold: passed testcase.
+  Include below-threshold warnings/info, waived counts and evidence in
+  system-out. A pass at threshold is not a claim of no warnings.
+- At least one active finding failing the configured gate: one failure
+  element per testcase, with all failing findings in its text and
+  related nonfailing/waived information in system-out. No duplicate
+  testcase IDs; retain all source locations.
+- Incomplete mandatory analysis or analyzer/operational error:
+  error element, not failure and not pass; exit 2. Add a dedicated
+  operational testcase if no rule/unit exists yet.
+- Not selected rules are omitted. Selected but inapplicable or optional
+  incomplete/not configured/unsupported rules are skipped with
+  explicit reason and coverage detail; never silently pass. Required
+  coverage converts relevant skips/incomplete results to errors.
+- Report totals tests/failures/errors/skipped as testcase counts,
+  not finding counts. Include source, target, registry/policy version,
+  coverage and finding totals in properties or system-out. No clock or
+  wall-time variation in deterministic mode; omit time unless measured
+  time explicitly requested/required by consumer.
+
+#+begin_example
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="3" failures="1" errors="0" skipped="1">
+  <testsuite name="alv" tests="3" failures="1" errors="0" skipped="1">
+    <testcase classname="geometry.lsp@autocad-2026" name="ALV-TYPE-003">
+      <failure type="ALV-TYPE-003" message="1 finding">geometry.lsp:22:5: error: Divisor can be zero on feasible path [ALV-TYPE-003]</failure>
+    </testcase>
+    <testcase classname="geometry.lsp@autocad-2026" name="ALV-DICT-001">
+      <system-out>1 warning below failure threshold</system-out>
+    </testcase>
+    <testcase classname="geometry.lsp@autocad-2026" name="ALV-CMD-005">
+      <skipped message="command contract unavailable"/>
+    </testcase>
+  </testsuite>
+</testsuites>
+#+end_example
+
+Encode UTF-8, escape XML attributes/text, replace illegal XML 1.0
+characters with printable escaped representations rather than injecting
+markup. Redact secrets before any renderer. Write report files to a
+temporary sibling and atomically replace destination on completion,
+including completed validation with findings. On invocation/internal
+failure, produce an operational error report if possible; if report
+cannot be written, stderr + exit 2, never advertise a stale report as
+current. CI should remove stale artifacts before running.
+
+Example GitLab CI job (once ALV is available):
+
+#+begin_src yaml
+validate-autolisp:
+  script:
+    - rm -f junit.xml
+    - alv --profile correctness --junit junit.xml project.alpm
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+#+end_src
+
+* Other renderers and exit status
+
+Retain JSON, S-expression and SARIF as planned structured formats.
+Exit status is independent of chosen format: 0 completed with no
+failing findings and required coverage met, 1 completed with failing
+findings, 2 operational/input/configuration failure or required coverage
+incomplete (takes precedence). Gate threshold and waiver policy are
+explicit; proposed default threshold error, optional fail-on-warning
+and required coverage settings to be finalized with CLI. A possible
+finding can fail a deliberate gate without claiming it is confirmed.
+
+* Acceptance scenarios
+
+- REPORT-01 exact Unix syntax and one-based spans, Unicode + Windows path.
+- REPORT-02 note and unlocated/project/operational diagnostic format.
+- REPORT-03 control-character escaping, no ANSI in default non-TTY.
+- REPORT-04 JUnit XML well-formedness, escapes, unique identities, counts.
+- REPORT-05 multiple findings grouped in one failing testcase.
+- REPORT-06 warnings under threshold/waived findings visible, not failed.
+- REPORT-07 required incomplete analysis error, optional skipped and reason.
+- REPORT-08 no inputs or zero executed rules never masquerade as success.
+- REPORT-09 additive --junit preserves Unix output and gate; exclusive XML
+  contains no progress, stderr carries operational messages.
+- REPORT-10 file replacement/error paths and no stale advertised artifact.
+- REPORT-11 deterministic output under identical input/policy/targets.
+
+These are proposed tests, not run; XML rendering is not implemented.
+
+* Source Notes
+
+Implementation-defined presentation and CI interchange convention.

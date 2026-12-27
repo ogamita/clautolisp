@@ -30,6 +30,16 @@ The proposed alternatives are =alv-disable-line= and an explicit
 remain visible to audit. See [[file:alv-exceptions.org][exception specification]].
 No directive or option is implemented yet.
 
+* Rule profiles and reporting (draft)
+
+The proposed default profile is correctness (including reader-only).
+See [[file:alv-registry-specification.org][registry schema and defaults]].
+Default report is Unix compiler-style diagnostics on stderr, compatible
+with editor compilation/quickfix modes. For CI select JUnit XML with
+=--format junit --output junit.xml= or add a report with
+=--junit junit.xml= without losing Unix diagnostics. See
+[[file:alv-reporting.org][reporting design]]. All options remain proposed.
+
 * Illustrative commands (not available yet)
 
 #+begin_example
@@ -40,9 +50,11 @@ alv project.prv
 alv project.alpm
 alv --dialect autocad-2022 --profile correctness source.lsp
 alv --config alv-policy.sexp --format sarif project.alpm
+alv --junit junit.xml project.alpm
+alv --format junit --output junit.xml project.alpm
 alv --exceptions alv-exceptions.sexp project.alpm
 alv --ignore-exceptions --show-waived project.alpm
 #+end_example
 
-Actual option names, precedence, default profile and exit codes are
+Actual option names, precedence, default profile activation and exit codes are
 pending specification review. No executable currently exists.

@@ -163,7 +163,7 @@ the normal ALV test run.
 * Atomic catalogue acceptance
 
 The [[file:alv-rule-catalogue.org][consolidated catalogue]] defines
-297 atomic positive/negative fixture pairs (594 cases)
+301 rule scenario triples (903 POS/NEG/UNKNOWN cases)
 in addition to this cross-cutting inventory. Each rule has an explicit
 violation predicate and expected outcome. The
 [[file:alv-rule-crosswalk.org][crosswalk]] includes 12 additional engine
@@ -172,6 +172,14 @@ determinism, safe transformation policy and diagnostic ownership.
 The rule-specific and cross-cutting inventories overlap intentionally
 at the scenario level, not at the diagnostic-ID level. None of these
 new scenarios has been executed.
+
+* Further acceptance specifications
+
+See [[file:alv-reporting.org][Unix/JUnit report scenarios]],
+[[file:alv-code-flow.org][code-flow scenarios]] and
+[[file:alv-spec-review.org][target-contract review and dictionary cases]].
+Build-time registry and generation tests are separate from these
+unimplemented analyzer fixtures.
 
 * Source Notes
 

@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.3. No implementation yet.
+Status: discovery and specification, revision 0.5. Registry tooling implemented; no analyzer yet.
 
 ## Phase 0 — inventory and decisions
 
@@ -10,10 +10,14 @@ Status: discovery and specification, revision 0.3. No implementation yet.
 - [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
 - [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
 - [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
+- [x] Formalize registry in data-only S-expressions (301 candidates; 903 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
+- [x] Specify default Unix diagnostics and additive/primary JUnit XML reporting.
+- [ ] Review entire AutoLISP Spec using section digest queue and ledger; initial dictionary review adds three candidate rules; verify exact key grammar across products.
+- [ ] Implement bounded data-to-code flow across EVAL, DEFUN-Q, list functions and runtime transformations; warn on unresolved executable content.
 - [ ] Materialize runnable fixtures for each atomic ID, exact spans, rule-level contracts and parameters, uncertainty/target cases, precision limits and profile defaults; review independent semantic evidence and remaining overlap.
 - [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
 - [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.
-- [ ] Decide default dialect/profile, severity vs confidence, exact CLI/exit codes, config syntax, extension API, namespace/entry-point assumptions and limits.
+- [ ] Decide default dialect/profile, severity vs confidence, remaining CLI/exit details, config syntax, extension API, namespace/entry-point assumptions and limits.
 - [ ] Define the formal semantic subset including dynamic scope, name resolution, quoted forms, callbacks and dialect-specific constructs.
 
 ## Phase 1 — minimal static validator
@@ -22,7 +26,7 @@ Status: discovery and specification, revision 0.3. No implementation yet.
 - [ ] Source acquisition, reader adaptation, syntax/shape checks, source spans and deterministic diagnostics.
 - [ ] Single and ordered multi-file inputs; all source paths/encoding diagnostics.
 - [ ] Basic symbol index, direct calls, arity, locals/global declarations, dialect availability; tests for all enabled rules.
-- [ ] Versioned rule registry, config validation, text and structured reports, documented exit status.
+- [ ] Versioned rule registry, config validation, Unix and JUnit XML reports, other structured reports, documented exit status.
 
 ## Phase 2 — project-aware analysis
 
