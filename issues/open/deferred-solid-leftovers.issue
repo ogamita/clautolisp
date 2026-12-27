@@ -61,3 +61,16 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
 - Solids of an opened file of the format of 2000 (ACIS 4.0, edges without parameters) are kept as text: no numbers, no box, no
   picture. Those with a record that is not known are written to an older format as they are, which AutoCAD may refuse.
 - Files of release 12 leave solids out ([[file:deferred-release-12-leftovers.issue][deferred-release-12-leftovers]]).
+- PLANESURF, CONVTOSURFACE, CONVTOSOLID and THICKEN are done in 2.6.239 (=cador/source/command-surfaces.lisp=;
+  =probes/sunset/probe-surfaces-and-solids.lsp= to =-4.lsp=, AutoCAD 2022, BricsCAD V25 and V27). Not done:
+  - the surface that AutoCAD makes of a 3DFACE whose corners are not in one plane (a spline surface; here a message, and the
+    face stays, as it does on BricsCAD);
+  - =SLICE= and the booleans of surfaces, which make a =SURFACE=;
+  - THICKEN of round surfaces other than a cylinder or a part of one, of leaning ones, and of surfaces that stand on several ways;
+  - in the group 310 of an EXTRUDEDSURFACE the outline of an old polyline, a wide one or a TRACE is kept as that of a light
+    polyline (type 77), where the products have their own types (15, 37, 502); the point of the group 46 of a flat line that
+    does not go along x is assumed;
+  - the properties =MaintainAssociativity=, =WireframeType=, =SurfTrimAssociativity=, =EdgeExtensionDistances= and =Direction=
+    of surfaces, and =SurfaceType= in the language of the program ("Plan(e)" in a French AutoCAD);
+  - a =SURFACE= in a DWG file, which is a =BODY= of the same faces there: LibreDWG 0.15 has no such type;
+  - under the BricsCAD dialects the pieces of an exploded plane surface keep its layer; V27 put them on the layer 0.

@@ -834,8 +834,12 @@ why not."
 ;;; --- what it falls apart into -------------------------------------------------------------------------------------
 
 (defun %solid-parts (host data)
-  "The groups of what a solid explodes into: a region for each flat face, a surface for each other one."
-  (loop for face in (%solid-faces data)
+  "The groups of what a solid or a surface explodes into: a region for each flat face, a surface for each other one; the edges of a
+surface that stands on one line."
+  (loop with faces = (%solid-faces data)
+          initially (when (and (null (rest faces)) (equalp "EXTRUDEDSURFACE" (cdr (assoc 0 data))))
+                      (return (funcall '%curves-of-edges (loop for face in faces append (sface-loops face)))))
+        for face in faces
         collect (remove-if
                  (lambda (pair) (or (equal pair '(100 . "AcDbEntity")) (eql 8 (car pair))))
                  (if (eq :plane (sface-kind face))

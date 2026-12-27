@@ -1830,7 +1830,7 @@ tokens it did not consume.")
   names)
 
 (defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT" "BSAVE" "MEASUREGEOM" "DIMJOGLINE" "-DIMINSPECT" "SECTIONPLANEJOG"
-    "HATCHSETBOUNDARY" "HATCHSETORIGIN" "BREAKATPOINT")
+    "HATCHSETBOUNDARY" "HATCHSETORIGIN" "BREAKATPOINT" "PLANESURF" "THICKEN")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT")

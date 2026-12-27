@@ -278,6 +278,28 @@ complete_applications (Dwg_Data *dwg)
     }
 }
 
+/* Whether an entity has the body of a solid; all these begin with the same
+ * fields, those of Dwg_Entity_3DSOLID. */
+static int
+has_body (const Dwg_Object *obj)
+{
+  switch (obj->fixedtype)
+    {
+    case DWG_TYPE__3DSOLID:
+    case DWG_TYPE_REGION:
+    case DWG_TYPE_BODY:
+    case DWG_TYPE_EXTRUDEDSURFACE:
+    case DWG_TYPE_LOFTEDSURFACE:
+    case DWG_TYPE_NURBSURFACE:
+    case DWG_TYPE_PLANESURFACE:
+    case DWG_TYPE_REVOLVEDSURFACE:
+    case DWG_TYPE_SWEPTSURFACE:
+      return obj->tio.entity && obj->tio.entity->tio._3DSOLID;
+    default:
+      return 0;
+    }
+}
+
 static void
 complete_dwg (Dwg_Data *dwg)
 {
@@ -372,14 +394,10 @@ complete_dwg (Dwg_Data *dwg)
             }
           continue;
         }
-      if ((obj->fixedtype == DWG_TYPE__3DSOLID
-           || obj->fixedtype == DWG_TYPE_REGION
-           || obj->fixedtype == DWG_TYPE_BODY)
-          && obj->tio.entity)
+      if (has_body (obj))
         {
-          /* the three have the same fields */
           Dwg_Entity_3DSOLID *solid = obj->tio.entity->tio._3DSOLID;
-          if (solid && !solid->acis_empty && !solid->wireframe_data_present)
+          if (!solid->acis_empty && !solid->wireframe_data_present)
             {
               solid->wireframe_data_present = 1;
               solid->point_present = 1;
@@ -2238,8 +2256,8 @@ put_table_style (FILE *out, Dwg_Data *dwg, Dwg_Object *obj,
   put_row_style (out, dwg, style, &style->header_rowstyle, 2);
 }
 
-/* The solids, regions and bodies of DWG. Up to 2004 their text comes in blocks
- * of 4096 characters, and LibreDWG ends a line at the end of each, in the
+/* The solids, regions, bodies and surfaces of DWG. Up to 2004 their text comes
+ * in blocks of 4096 characters, and LibreDWG ends a line at the end of each, in the
  * middle of a number: make one block of them. In the formats of 2007 and 2010
  * they have the bytes that later formats have in a section of their own, and
  * the text that LibreDWG makes of them confounds numbers with references: put
@@ -2255,11 +2273,10 @@ put_solids (FILE *texts, Dwg_Data *dwg)
     {
       Dwg_Object *obj = &dwg->object[i];
       Dwg_Entity_3DSOLID *solid;
-      if ((obj->fixedtype != DWG_TYPE__3DSOLID
-           && obj->fixedtype != DWG_TYPE_REGION
-           && obj->fixedtype != DWG_TYPE_BODY)
-          || !obj->tio.entity || !(solid = obj->tio.entity->tio._3DSOLID)
-          || solid->acis_empty)
+      if (!has_body (obj))
+        continue;
+      solid = obj->tio.entity->tio._3DSOLID;
+      if (solid->acis_empty)
         continue;
       if (solid->version == 1 && solid->num_blocks > 1 && solid->block_size
           && solid->encr_sat_data)

@@ -36,10 +36,11 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
   "The types that LibreDWG does not bring from a DXF file to a DWG file; a * at the end stands for all that begin so.")
 
 (defun %say-what-is-lost (drawing)
-  (let ((planes 0) (actions 0))
+  (let ((planes 0) (actions 0) (surfaces 0))
     (map-entities (lambda (entity)
                     (let ((type (cdr (assoc 0 (entity-handle-data entity)))))
                       (cond ((equalp "SECTIONOBJECT" type) (incf planes))
+                            ((equalp "SURFACE" type) (incf surfaces))
                             ;; not the networks and the dependencies that serve them
                             ((and (stringp type) (type-listed-p type '("ACDBASSOC*")) (search "ACTIONBODY" (string-upcase type)))
                              (incf actions)))))
@@ -47,6 +48,9 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
     (when (plusp planes)
       (format *error-output* "~&; warning: the DWG file is written without ~D section plane~:P: LibreDWG cannot write ~:*~[~;it~:;them~]; a DXF file has ~:*~[~;it~:;them~].~%"
               planes))
+    (when (plusp surfaces)
+      (format *error-output* "~&; warning: ~D surface~:P ~:*~[~;is a body~:;are bodies~] in the DWG file: LibreDWG cannot write ~:*~[~;it as a surface~:;them as surfaces~]; a DXF file has ~:*~[~;it~:;them~].~%"
+              surfaces))
     (when (plusp actions)
       (format *error-output* "~&; warning: the DWG file is written without ~D associative action~:P (constraints, associative arrays, dimensions of surfaces): LibreDWG cannot write ~:*~[~;it~:;them~]; the entities are there, and a DXF file has ~:*~[~;it~:;them~].~%"
               actions))))
@@ -68,7 +72,8 @@ libredwg's default; the requested version is still recorded on the drawing."
   (when (probe-file destination)
     (delete-file destination))
   (uiop:with-temporary-file (:pathname dxf :type "dxf")
-    (let ((*dxf-carets* :lines) (*dxf-defaults-written* t) (*dxf-types-left-out* *types-without-dwg*))
+    (let ((*dxf-carets* :lines) (*dxf-defaults-written* t) (*dxf-types-left-out* *types-without-dwg*)
+          (*dxf-surfaces-as-bodies* t))
       (dxf-write-drawing drawing dxf :version (or version (drawing-version drawing))))
     (let ((rc (%dxf-to-dwg (uiop:native-namestring dxf)
                            (uiop:native-namestring destination))))

@@ -1,0 +1,157 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+DELOBJ 3 SMOOTHMESHCONVERT 0 SURFACEASSOCIATIVITY 1 SURFACEMODELINGMODE 0
+PLANESURF is "SURFPLANE"
+THICKEN is "EPAISSIR"
+CONVTOSOLID is "CONVENSOLIDE"
+CONVTOSURFACE is "CONVENSURFACE"
+CONVTOMESH is nil
+CONVTONURBS is "CONVENNURBS"
+SURFOFFSET is "DECALERSURF"
+DMTHICKEN is nil
+SURFPATCH is "CORRIGERSURF"
+DELOBJ is "DELOBJ"
+? a closed polyline
+a closed polyline => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{115ae153-1297-9746-baca-fc6e51f9364f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 544) (310 . "000090400000000000000000000000000000000000000000000244000000000000000000000000000002440000000000000244000000000000000000000000000002440CCC") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 4.7368) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 4.7368) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? a closed polyline with an arc
+a closed polyline with an arc => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{056ef8b9-b7be-d942-b981-e61b8778fb32}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 624) (310 . "0400904410000000000000000000000000000000000000000000009100000000000000000000000000000091000000000000006100000000000000000000000000000061023FFFFFFFFFFFFBCFE8CC") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.6844) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 2.8426) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(13.0 6.0 4.0)
+? a circle
+a circle => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e95a7684-7b38-f340-8973-b9927ddc3a42}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 18) (90 . 208) (310 . "00000000000005100000000000000144080000000000000840A4CC") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (2.0 2.0 0.0)(8.0 8.0 4.0)
+? a wide open polyline
+a wide open polyline => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b9a6769c-ddf8-434c-8b41-ac5a27bccf45}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 37) (70 . 1) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 7.5063) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 2.4938) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 -0.5 0.0)(10.5 10.0 4.0)
+? an open polyline at a height
+an open polyline at a height => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{779a6dca-ee18-c743-a620-3e7462fd813f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 472) (310 . "420000000000000004040C000000000000000000000000000000000000000000009100000000000000000000000000000091000000000000009100CC") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 10.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 2.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 2.0)(10.0 10.0 6.0)
+? an open polyline, down
+an open polyline, down => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1ddab224-8b2e-b54f-a024-f99a13972e0c}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 400) (310 . "903000000000000000000000000000000000000000000002440000000000000000000000000000024400000000000002440CCC") (10 0.0 0.0 -4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 10.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 -4.0)(10.0 10.0 0.0)
+? an open polyline that stands
+an open polyline that stands => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e3172a96-9fbe-1a4a-addc-28e00dd9986d}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 480) (310 . "4060000000000003C2FE40C000000000000000000000000000000000000000000009100000000000000000000000000000091000000000000009100CCC") (10 0.0 -4.0 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 10.0) (46 . 0.0) (46 . 0.0) (46 . -1.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 -4.0 0.0)(10.0 0.0 10.0)
+? an open polyline with an arc
+an open polyline with an arc => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5aef544c-861d-174f-9650-f39c2245131f}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 488) (310 . "4410340C000000000000000000000000000000000000000000009100000000000000000000000000000091000000000000009100000000000000E03FACCC") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 9.4835) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . -0.6044) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 -2.5 0.0)(10.0 10.0 4.0)
+? an arc that stands
+an arc that stands => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{89336ba1-1669-bb48-9d3a-01d4ff73d142}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 17) (90 . 408) (310 . "0000000000000510000000000000000C00000000000000510000000000000008408000000000000F0BFA00000000000002100CCC") (10 0.0 -4.0 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.2122) (46 . 0.0) (46 . 0.0) (46 . -1.0) (46 . -2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 7.9925) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (2.03 -6.0 5.0)(8.0 -2.0 8.0)
+? a line that climbs
+a line that climbs => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a3e81ee7-09f4-f540-8027-036ca65ada3c}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 280) (310 . "4000000000000004000000000000002100000000000000244080000000000001440A4CCC") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 0.954) (46 . 0.2169) (46 . -0.207) (46 . 5.5) (46 . -0.212) (46 . 0.9762) (46 . 0.046) (46 . 1.0) (46 . 0.212) (46 . 0.0) (46 . 0.9773) (46 . 4.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (1.0 0.0 3.0)(10.0 2.0 9.0)
+? a line along its thickness
+a line along its thickness => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (39 . 4.0) (10 0.0 0.0 0.0) (11 0.0 0.0 5.0) (210 0.0 0.0 1.0))
+  LINE layer SPA box (0.0 0.0 0.0)(0.0 0.0 9.0)
+? a polygon
+a polygon => 110 of 3 last prompt "Impossible de convertir l'objet.Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{43e253a5-c7cb-2940-a4cf-3b68ecac5595}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 544) (310 . "0000904BF0A1F00C6480CC0C00A1F00C6480C40C20A1F00C6480CC0BF0A1F00C6480CC0BE0A1F00C6480C40C20A1F00C6480CC0C20A1F00C6480C40BE0A1F00C6480C40CCC") (10 0.0 0.0 3.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . -0.1861) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.1861) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (-3.5355 -3.5355 0.0)(3.5355 3.5355 3.0)
+? an old polyline
+an old polyline => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9d977b8d-7d97-4d44-8466-f036747423b6}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 15) (70 . 1) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 6.1266) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 3.3611) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? an ellipse
+an ellipse => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{304c605c-81b6-5a49-9a7f-cbb2d4c2c935}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (-5.0 -2.5 0.0)(5.0 2.5 0.0)
+? a thick TRACE
+a thick TRACE => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{77dac0c3-1d89-4149-8464-1bbc865ab38c}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 37) (70 . 1) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? CONVTOSOLID, a thick SOLID
+CONVTOSOLID, a thick SOLID => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2ef3607e-c198-fe49-b234-39dba46d57dd}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 400.0 CENTROID (5.0 5.0 2.0) box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? CONVTOSOLID, a plane surface
+CONVTOSOLID, a plane surface => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3c3a4f39-09dd-334c-9f17-462a21465d14}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (-3.5355 -3.5355 0.0)(3.5355 3.5355 0.0)
+? CONVTOSOLID, the surface of a cylinder
+CONVTOSOLID, the surface of a cylinder => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{793c83e8-d609-b949-8a3d-5dccd0263ae5}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 141.372 CENTROID (0.0 0.0 2.5) box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+? CONVTOSOLID, a surface without a floor
+CONVTOSOLID, a surface without a floor => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f2b8854c-e6fd-5340-b54c-9a4587b11733}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 544) (310 . "000090400000000000000000000000000000000000000000000244000000000000000000000000000002440000000000000244000000000000000000000000000002440CCC") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (48 . 1.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 4.7368) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 4.7368) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 2) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? the body of a 3DFACE that is not flat
+the body of a 3DFACE that is not flat => 110 of 3 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (1 . "mmloo ko m k          ") (1 . "ni ^*+0;:,4 ^*+0\\^[ mn ^LR mmhqhqnoqijjlj QK o  ") (1 . "n fqfffffffffffffffjkh:roh nqooooooooooooooooli:rno ") (1 . ">,27:>;:- {rn rn _nk mmhqhqnoqijjlj |") (1 . "=0;& {rn rn {rn {m {rn {rn |") (1 . "3*2/ {rn rn {rn {rn {l {n |") (1 . ",7:33 {rn rn {rn {rn {rn {k {rn {m |") (1 . "9><: {j rn {rn {i {h {l {rn {g 90-(>-; ;0*=3: 0*+ |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {k n nf nooooooooo noon |") (1 . "9><: {f rn {rn {rn {no {l {rn {nn 90-(>-; ;0*=3: 0*+ |") (1 . "300/ {rn rn {rn {rn {nm {k |") (1 . "/3>1:r,*-9><: {rn rn {rn lqingollfgghkfgfkkjg iqjkjogkfhnghkhlilig nqgofoniffklhkfkhmmf roqkkhmnljfjkfffjhfglm rhqnlmjokjljohnoliofl:rnh oqgfkkmhnfoffffnjgjjk oqgfkkmhnfoffffnjgjjk ro oqkkhmnljfjkfffjhfglm 90-(>-;@) V V V V |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {i n nf nooooooooo noom |") (1 . "300/ {rn rn {rn {rn {nl {i |") (1 . "/3>1:r,*-9><: {rn rn {rn iqjkjogkfhnghkhlhmji lqingollfgghkfgfkfol nqgofoniffklhkfkhkjn iqhjjkkmghokimfnfkjf:rnh roqkkhmnljfjkfffjgolgh oqgfkkmhnfoffffnjgjjk n o rhqjjmgnkhlgmljifigkg:rnh 90-(>-;@) V V V V |") (1 . "<0:;8: {rn rn {rn {nk {nj {rn {ni 90-(>-; {h o {rn |") (1 . "<0:;8: {rn rn {rn {nh {ng {rn {nf 90-(>-; {no o {rn |") (1 . "<0:;8: {rn rn {rn {nj {nm {rn {mo 90-(>-; {h o {rn |") (1 . "<0:;8: {rn rn {rn {nm {nk {ng {mn -:):-,:; {h o {rn |") (1 . ":;8: {mm rn {rn {ml o {mk nnqngollfgghkfgfkfol {nm {mj 90-(>-; _h *1410(1 |") (1 . "<0:;8: {rn rn {rn {ng {nl {rn {mi 90-(>-; {no o {rn |") (1 . "<0:;8: {rn rn {rn {nl {nh {nj {mn 90-(>-; {no o {rn |") (1 . ":;8: {mh rn {rn {mg o {mf no {nl {lo 90-(>-; _h *1410(1 |") (1 . ":;8: {ln rn {rn {mk o {mg no {nk {lm 90-(>-; _h *1410(1 |") (1 . ":;8: {rn rn {rn {ml ro {mg nkqffffffffffffffgmm {ng {ll 90-(>-; _h *1410(1 |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {ni n nf nooooooooo jnoon |") (1 . "):-+:' {rn rn {rn {mi n {lk |") (1 . "):-+:' {rn rn {rn {ni n {lj |") (1 . ",+->687+r<*-): {rn rn {rn no no j roqgfkkmhnfoffffnjgjjk o roqkkhmnljfjkfffjhfmhh V V |") (1 . ":;8: {li rn {rn {mf o {ml nnqngollfgghkfgfkfol {nh {lh 90-(>-; _h *1410(1 |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {nf n nf nooooooooo jnoom |") (1 . "):-+:' {rn rn {rn {nf o {lg |") (1 . "):-+:' {rn rn {rn {nf n {lf |") (1 . ",+->687+r<*-): {rn rn {rn o o o n o o V V |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {mo n nf nooooooooo njnoon |") (1 . ",+->687+r<*-): {rn rn {rn o no o o rn o V V |") (1 . ",+->687+r<*-): {rn rn {rn no no j roqiiiiiiiiiiiiiiiimfh roqiiiiiiiiiiiiiiiimfh roqllllllllllllllllnkg V V |") (1 . "/061+ {rn rn {rn no no j |") (1 . "/061+ {rn rn {rn o no o |") (1 . "/:-,*=:1+r><>;L036;W6,+0-&r>++-6= {rn rn {rn {rn {mi n nf nooooooooo njnoom |") (1 . ",+->687+r<*-): {rn rn {rn no o o o oqgfkkmhnfoffffnjgjjk oqkkhmnljfjkfffjhfmhh V V |") (1 . "/061+ {rn rn {rn o o o |") (1 . "/061+ {rn rn {rn no o o |") (290 . 1) (2 . "{c69c5684-9c88-184f-97ae-d6af19c86ace}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  SURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 5.0)
+? THICKEN, a closed box
+THICKEN, a closed box => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7fdccb9a-754f-aa43-94f7-6849715ee95c}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 848.0 CENTROID (10.0 5.0 2.5) box (-1.0 -1.0 -1.0)(21.0 11.0 6.0)
+? THICKEN, a closed box, inwards
+THICKEN, a closed box, inwards => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c9cbc61f-b809-a94d-b354-e2f5027fd1ce}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 568.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? THICKEN, four walls
+THICKEN, four walls => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{84e27a4b-4df6-c84a-a0fa-59562d89c543}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 176.0 CENTROID (5.0 5.0 2.0) box (-1.0 -1.0 0.0)(11.0 11.0 4.0)
+? THICKEN, four walls, inwards
+THICKEN, four walls, inwards => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{421eb82b-bd49-664a-8656-96a66e58bdd7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 144.0 CENTROID (5.0 5.0 2.0) box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? THICKEN, walls with an arc
+THICKEN, walls with an arc => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{cde9b139-9ee5-e149-9226-36416496cb49}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 155.982 CENTROID (5.9141 3.0 2.0) box (-1.0 -1.0 0.0)(14.0 7.0 4.0)
+? THICKEN, two sides, the other way
+THICKEN, two sides, the other way => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9cee174f-1028-ad46-9abd-0b10313a5b8f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 76.0 CENTROID (7.1316 2.8684 2.0) box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? THICKEN, a line
+THICKEN, a line => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{26ee29c5-9d6e-3047-b01d-aab644aaf53a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 40.0 CENTROID (5.0 -0.5 2.0) box (0.0 -1.0 0.0)(10.0 0.0 4.0)
+? THICKEN, an arc by more than its radius
+THICKEN, an arc by more than its radius => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8b15f2f2-ec6a-064a-b758-3e3a297e3be7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 54.0 CENTROID (5.0941 6.3267 2.0) box (2.03 5.0 0.0)(8.0 8.0 4.0)
+? THICKEN, a closed cylinder, inwards
+THICKEN, a closed cylinder, inwards => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6ae8df0f-086e-464f-84cf-0373a224fedb}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 103.673 CENTROID (0.0 0.0 2.5) box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+? THICKEN, a plane with a hole
+THICKEN, a plane with a hole => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6c953719-ceda-734e-b736-93ed056f5721}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 71.7257 CENTROID (5.0 5.0 0.5) box (0.0 0.0 0.0)(10.0 10.0 1.0)
+? THICKEN by 0
+THICKEN by 0 => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{abac3cc8-0100-004b-b4e1-140f5cb7abc6}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (0.0 0.0 0.0)(10.0 5.0 0.0)
+? THICKEN, two at once
+THICKEN, two at once => 11110 of 5 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{16e8f359-2feb-ea43-bc18-9fe29358568a}") (100 . "AcDb3dSolid"))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ba624428-ba21-8348-b4fa-7762ea48f23f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 75.0 CENTROID (5.0 2.5 0.75) box (0.0 0.0 0.0)(10.0 5.0 1.5)
+  3DSOLID layer SPA VOLUME 75.0 CENTROID (25.0 2.5 0.75) box (20.0 0.0 0.0)(30.0 5.0 1.5)
+? THICKEN with DELOBJ 0
+THICKEN with DELOBJ 0 => 1110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{22170d4b-28e4-2149-b081-4da9f79b4329}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3b34c9b2-b0d9-be4f-b727-a97973ed8bdc}") (100 . "AcDb3dSolid"))
+  PLANESURFACE layer SPA box (0.0 0.0 0.0)(10.0 5.0 0.0)
+  3DSOLID layer SPA VOLUME 50.0 CENTROID (5.0 2.5 0.5) box (0.0 0.0 0.0)(10.0 5.0 1.0)
+? THICKEN, a polyline
+THICKEN, a polyline => 110 of 4 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  LWPOLYLINE layer SPA AREA 100.0 box (0.0 0.0 0.0)(10.0 10.0 0.0)
+? THICKEN by two points
+THICKEN by two points => 11110 of 5 last prompt "Conversion du maillage définie sur: Lisse et optimisé."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1960e713-6235-6c44-ba37-e0f45e637630}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 150.0 CENTROID (5.0 2.5 1.5) box (0.0 0.0 0.0)(10.0 5.0 3.0)
+END

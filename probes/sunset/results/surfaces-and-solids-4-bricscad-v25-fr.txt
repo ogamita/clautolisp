@@ -1,0 +1,91 @@
+product "BricsCAD" "25.0 BricsCAD"
+DELOBJ 1 SMOOTHMESHCONVERT 2 SURFACEASSOCIATIVITY nil SURFACEMODELINGMODE nil
+PLANESURF is nil
+THICKEN is nil
+CONVTOSOLID is "CONVENSOLIDE"
+CONVTOSURFACE is "CONVENSURFACE"
+CONVTOMESH is "CONVENMAILLAGE"
+CONVTONURBS is nil
+SURFOFFSET is nil
+DMTHICKEN is "DMEPAISSIR"
+SURFPATCH is nil
+DELOBJ is nil
+? MOVE
+MOVE => 11110 of 5 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6b892862-cb73-49d4-9db5-3d3c605cd1d8}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 352) (310 . "40000000000000040000000000000021000000000000002640000000000000001000000000000000840A4000") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 3.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (1.0 2.0 3.0)(11.0 2.0 7.0)
+? ROTATE
+ROTATE => 11110 of 5 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{508e2a34-b405-45b4-b912-5f348e984ad8}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 160) (310 . "A80973D9BFAF0FC63C00000000000009102A4000") (10 0.0 0.0 4.0) (40 . 0.0) (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(0.0 10.0 4.0)
+? SCALE
+SCALE => 11110 of 5 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{db9195b6-e35f-4937-ac73-23f62fbfe8b3}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A80000000000003440AA4000") (10 0.0 0.0 8.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 2.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(20.0 0.0 8.0)
+? MIRROR
+MIRROR => 111110 of 6 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{afe6a67c-0193-4fe2-a682-20a246a1a22e}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A800000000000024C0AA4000") (10 0.0 0.0 4.0) (40 . -1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (-10.0 0.0 0.0)(0.0 0.0 4.0)
+? EXPLODE
+EXPLODE => 10 of 2 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 10.0 0.0 4.0) (11 0.0 0.0 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 0.0 0.0 4.0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 0.0 4.0) (210 0.0 0.0 1.0))
+  LINE layer SPA box (0.0 0.0 4.0)(10.0 0.0 4.0)
+  LINE layer SPA box (0.0 0.0 0.0)(0.0 0.0 4.0)
+  LINE layer SPA box (0.0 0.0 0.0)(10.0 0.0 0.0)
+  LINE layer SPA box (10.0 0.0 0.0)(10.0 0.0 4.0)
+? EXPLODE of two sides
+EXPLODE of two sides => 10 of 2 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{92983e26-2869-47c1-b9c2-cb756c6259c8}"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d7994631-420b-4b0a-ab44-a31490d0b955}"))
+  REGION layer SPA AREA 40.0 CENTROID (10.0 5.0) box (10.0 0.0 0.0)(10.0 10.0 4.0)
+  REGION layer SPA AREA 40.0 CENTROID (5.0 0.0) box (0.0 0.0 0.0)(10.0 0.0 4.0)
+? EXPLODE of a plane one
+EXPLODE of a plane one => 10 of 2 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8a635e56-b93a-4838-af09-53c7c83f43b2}"))
+  REGION layer 0 AREA 100.0 CENTROID (5.0 5.0) box (0.0 0.0 0.0)(10.0 10.0 0.0)
+? XEDGES
+XEDGES => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{21400c0d-334a-4f25-a070-85bf5a9d962d}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 480) (310 . "408000000000000104040C00000000000000000000000000000000000000000000910000000000000000000000000000009100000000000000910000") (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 10.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 10.0 10.0 4.0) (11 10.0 0.0 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 0.0 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 10.0 10.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 10.0 10.0 0.0) (11 10.0 10.0 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 10.0 0.0 4.0) (11 0.0 0.0 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 4.0)
+  LINE layer SPA box (10.0 0.0 4.0)(10.0 10.0 4.0)
+  LINE layer SPA box (10.0 0.0 0.0)(10.0 0.0 4.0)
+  LINE layer SPA box (10.0 0.0 0.0)(10.0 10.0 0.0)
+  LINE layer SPA box (10.0 10.0 0.0)(10.0 10.0 4.0)
+  LINE layer SPA box (0.0 0.0 4.0)(10.0 0.0 4.0)
+  LINE layer SPA box (0.0 0.0 0.0)(0.0 0.0 4.0)
+  LINE layer SPA box (0.0 0.0 0.0)(10.0 0.0 0.0)
+? SLICE
+SLICE => 111110 of 6 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e920ca22-0e65-4002-8712-e52f2d7bb253}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  SURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? SUBTRACT of a solid
+SUBTRACT of a solid => 11110 of 5 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{042b5830-a673-481e-b32a-66e9d9d12a7f}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  SURFACE layer 0 box (0.0 0.0 0.0)(10.0 10.0 4.0)
+  ObjectName "AcDbExtrudedSurface"
+  SurfaceType "Extrusion"
+  SurfTrimAssociativity (ERROR "Automation Error. Property [SURFTRIMASSOCIATIVITY] not available")
+  MaintainAssociativity (ERROR "Automation Error. Property [MAINTAINASSOCIATIVITY] not available")
+  UIsolineDensity 6
+  VIsolineDensity 6
+  Direction #<variant 8197 ...>
+  Height 4.0
+  TaperAngle 0.0
+  WireframeType (ERROR "Automation Error. Property [WIREFRAMETYPE] not available")
+  EdgeExtensionDistances (ERROR "Automation Error. Property [EDGEEXTENSIONDISTANCES] not available")
+  ObjectName "AcDbPlaneSurface"
+  SurfaceType "Planar"
+  UIsolineDensity 6
+  VIsolineDensity 6
+  WireframeType (ERROR "Automation Error. Property [WIREFRAMETYPE] not available")
+END

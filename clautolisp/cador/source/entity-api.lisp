@@ -735,9 +735,13 @@ the entity's own class keeps its order."
                                 (not (string-equal "AcDbEntity" (%view-marker-name pair)))))
                          rest))
          (before (ldiff rest own))
-         ;; put after the entity was made; their codes have no other meaning there, but for the 62 of a section
+         ;; put after the entity was made; their codes have no other meaning there, but for the 62 of a section and the 48 of a
+         ;; surface that was swept
          (late (remove-if-not (lambda (pair)
-                                (member (%view-code pair) (if (eq :sectionobject (entity-handle-kind entity)) '(8 6 370 48 60 420) '(8 6 62 370 48 60 420))))
+                                (member (%view-code pair) (case (entity-handle-kind entity)
+                                                            (:sectionobject '(8 6 370 48 60 420))
+                                                            ((:extrudedsurface :sweptsurface) '(8 6 62 370 60 420))
+                                                            (t '(8 6 62 370 48 60 420)))))
                               own))
          (common (append (remove-if (lambda (pair) (eql 100 (%view-code pair))) before) late)))
     (if (null own)
@@ -3475,6 +3479,8 @@ XData cell if any (see above)."
        (remove-if
         (lambda (pair)
           (and (clautolisp.drawing:graphical-entity-p entity)
+               ;; the 48 of a surface that was swept is another one
+               (not (and (eql 48 (car pair)) (eq :extrudedsurface (entity-handle-kind entity))))
                (funcall '%default-common-group-p pair)))
         (cond
          ((not (clautolisp.drawing:graphical-entity-p entity)) (%entmod-object-groups entity pure))

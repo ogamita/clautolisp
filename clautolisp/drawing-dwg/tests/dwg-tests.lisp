@@ -974,3 +974,36 @@ that fills with one colour lost its point, a face its invisible edges, a field i
                      (let ((style (clautolisp.drawing:symbol-table-record-data (clautolisp.drawing:find-table-record back :dimstyle "ISO-25"))))
                        (is (equal '(1 256 30) (loop for code in '(176 177 178) collect (cdr (assoc code style)))) "~A: ~S" version style)))))
             (ignore-errors (delete-file out))))))))
+
+(test surfaces-reach-the-dwg-file
+  "LibreDWG drops an entity whose class the DXF file does not name, and AutoCAD refused such a file. The surface that is neither plane nor
+extruded is no type of LibreDWG: it is a body with the same faces."
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1027 :ac1032))
+    (let* ((host (clautolisp.cador:make-cador))
+           (d (clautolisp.cador::cador-active-drawing host))
+           (out (format nil "~Aclal-dwg-surfaces-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time))))
+      (flet ((put (data) (clautolisp.drawing:add-entity d data)))
+        (let* ((line (clautolisp.drawing:entity-handle-id
+                      (put (clautolisp.cador::%surface-of host (put '((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (39 . 4d0)
+                                                                      (10 0d0 0d0 0d0) (11 9d0 0d0 0d0)))))))
+               (square (put '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0d0)
+                              (10 0d0 0d0) (10 5d0 0d0) (10 5d0 5d0) (10 0d0 5d0))))
+               (data (clautolisp.cador::%surface-of host square))
+               (plane (clautolisp.drawing:entity-handle-id (put data)))
+               (other (clautolisp.drawing:entity-handle-id (put (cons '(0 . "SURFACE") (rest data))))))
+          (unwind-protect
+               (let ((said (with-output-to-string (*error-output*)
+                             (clautolisp.drawing:write-drawing d out :format :dwg :version version))))
+                 (is (search "1 surface is a body in the DWG file" said) "~A: ~A" version said)
+                 (let ((after (%objects-by-handle (clautolisp.drawing:read-drawing out))))
+                   (flet ((of (handle code) (cdr (assoc code (gethash handle after)))))
+                     (is (equal '("EXTRUDEDSURFACE" "PLANESURFACE" "BODY") (loop for handle in (list line plane other) collect (of handle 0)))
+                         "~A: ~S" version (gethash line after))
+                     (is (eql 19 (of line 90)) "~A: ~S" version (gethash line after))
+                     (is (= 16 (count 40 (gethash line after) :key #'car)) "~A: ~S" version (gethash line after))
+                     ;; what AutoCAD wants up to 2004, and is taken off on reading
+                     (is (not (search "AcDbSavedByObjectVersion" (prin1-to-string (gethash line after)))) "~A" version)
+                     ;; the faces are there
+                     (dolist (handle (list line plane other))
+                       (is (some (lambda (pair) (member (car pair) '(1 310))) (gethash handle after)) "~A: ~S" version (gethash handle after))))))
+            (ignore-errors (delete-file out))))))))

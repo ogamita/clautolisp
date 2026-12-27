@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.238 / alfe 2.6.238 /
-read-autolisp 2.6.238). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.239 / alfe 2.6.239 /
+read-autolisp 2.6.239). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1790,6 +1790,12 @@ dialog on BricsCAD.
 *2.6.238*: *Hatches in a user coordinate system.* -HATCH lies in the plane of the current UCS, at its elevation: its pattern begins
 at the origin of the UCS and turns with it, and what is hatched is seen from above that plane. Objects whose own plane is seen from
 below are hatched in their place in the world coordinate system too.
+
+*2.6.239*: *Surfaces.* New commands: PLANESURF and THICKEN of AutoCAD, and in both products CONVTOSURFACE and CONVTOSOLID. Curves
+with a thickness become surfaces that stand on them, flat closed objects and regions plane surfaces, closed curves with a thickness
+solids, and solids surfaces and back. The new entities EXTRUDEDSURFACE, PLANESURFACE and SURFACE can be moved, turned, scaled and
+exploded, XEDGES draws their edges, and DXF files keep them. DWG files keep the first two, and a SURFACE as a BODY of the same
+faces, with a warning: LibreDWG does not know that type.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

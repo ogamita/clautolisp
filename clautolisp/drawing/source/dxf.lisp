@@ -402,6 +402,7 @@ records, whose (0 . TYPE) names the record type."
     ("DGNUNDERLAY" "AcDbDgnReference" nil 1153 t)
     ("DWFDEFINITION" "AcDbDwfDefinition" nil 1153)
     ("DWFUNDERLAY" "AcDbDwfReference" nil 1153 t)
+    ("EXTRUDEDSURFACE" "AcDbExtrudedSurface" nil 0 t)
     ("FIELD" "AcDbField" nil 1152)
     ("FIELDLIST" "AcDbFieldList" nil 1152)
     ("HELIX" "AcDbHelix" nil 4095 t)
@@ -417,7 +418,9 @@ records, whose (0 . TYPE) names the record type."
     ("MULTILEADER" "AcDbMLeader" "ACDB_MLEADER_CLASS" 1025 t)
     ("PDFDEFINITION" "AcDbPdfDefinition" nil 1153)
     ("PDFUNDERLAY" "AcDbPdfReference" nil 1153 t)
+    ("PLANESURFACE" "AcDbPlaneSurface" nil 4095 t)
     ("RASTERVARIABLES" "AcDbRasterVariables" "ISM" 0)
+    ("REVOLVEDSURFACE" "AcDbRevolvedSurface" nil 0 t)
     ("SCALE" "AcDbScale" nil 1153)
     ("SECTIONOBJECT" "AcDbSection" nil 1025 t)
     ("SECTION_MANAGER" "AcDbSectionManager" nil 1024)
@@ -425,6 +428,7 @@ records, whose (0 . TYPE) names the record type."
     ("SORTENTSTABLE" "AcDbSortentsTable" nil 0)
     ("SPATIAL_FILTER" "AcDbSpatialFilter" nil 0)
     ("SUN" "AcDbSun" "SCENEOE" 1153)
+    ("SURFACE" "AcDbSurface" nil 4095 t)
     ("TABLECONTENT" "AcDbTableContent" nil 1152)
     ("TABLEGEOMETRY" "AcDbTableGeometry" nil 1152)
     ("TABLESTYLE" "AcDbTableStyle" nil 4095)
@@ -443,12 +447,23 @@ records, whose (0 . TYPE) names the record type."
                     (list (first context) (second context) nil
                           (if (equal "BREAKDATA" (first context)) 1024 1153))))))))
 
+(defvar *dxf-surfaces-as-bodies* nil
+  "True while a SURFACE shall be written as a BODY of the same faces, for a reader that does not know the first.")
+
+(defun %surface-as-body (data)
+  "The groups DATA of an entity; those of a SURFACE as of a BODY when *DXF-SURFACES-AS-BODIES* is true."
+  (if (and *dxf-surfaces-as-bodies* (equalp "SURFACE" (cdr (assoc 0 data))))
+      (let ((own (member "AcDbSurface" data :key (lambda (pair) (and (eql 100 (car pair)) (cdr pair))) :test #'equal)))
+        (append (list (cons 0 "BODY")) (remove 0 (ldiff data own) :key #'car) (remove -3 own :key #'car :test-not #'eql)))
+      data))
+
 (defun dxf-missing-classes (drawing)
   "The CLASS objects of the types that DRAWING has objects of, and not the CLASS."
   (let ((counts '()))
     (map-entities (lambda (entity)
                     (let ((class (%dxf-class (entity-handle-data entity))))
-                      (when (and class (not (left-out-p (entity-handle-id entity))))
+                      (when (and class (not (left-out-p (entity-handle-id entity)))
+                                 (not (and *dxf-surfaces-as-bodies* (equal "SURFACE" (first class)))))
                         (let ((count (assoc (first class) counts :key #'first :test #'string=)))
                           (if count
                               (incf (cdr count))
@@ -685,7 +700,7 @@ and a 50 there, and AutoCAD 2022 refuses a file that has them."
 (defun dxf-entity-for-file (data)
   "Entity DATA in entget units -> DXF file units (degrees); an MTEXT that
 has an 11 direction is written without its 50."
-  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers (%acis-for-file (with-text-parts data)))))
+  (let ((data (%dxf-context-points (dxf-convert-entity-angles (%dxf-without-usual-groups (%dxf-material-for-file (%dxf-view-style-pointers (%acis-for-file (with-text-parts (%surface-as-body data))))))
                                                                #'dxf-radians->degrees)
                                    (lambda (point) (list (first point) (second point))))))
     (when *dxf-output-version* (setf data (groups-for-format data (%dxf-acadver-string *dxf-output-version*))))
