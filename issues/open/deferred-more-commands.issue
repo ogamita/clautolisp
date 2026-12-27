@@ -300,3 +300,7 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   group). Measured, and to do: PROJECTGEOMETRY (lines and circles on the sides of a box). PRESSPULL of AutoCAD made a solid of the area
   around a point twice, and found nothing at the other points of the scripts; it seems to go by what is on the screen. CONVTOMESH of BricsCAD
   makes a MESH, whose points are not measured; DMCOPYFACES does not take points in a script.
+- PROJECTGEOMETRY and CONVTOMESH are done in 2.6.251 (=probes/sunset/probe-project-geometry.lsp=: AutoCAD 2022, BricsCAD V25 and V27).
+  Not followed: the order and the directions of the curves, which are not the same in the two products either; the ELLIPSE with the ratio 1
+  that a circle gives along a way that leans (here a CIRCLE). Not done: splines and helices; curves on round sides where the meeting is
+  neither a line nor a circle or an ellipse; SURFACEAUTOTRIM; meshes of round sides and of sides with holes.

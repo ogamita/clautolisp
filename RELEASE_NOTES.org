@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.250 / alfe 2.6.250 /
-read-autolisp 2.6.250). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.251 / alfe 2.6.251 /
+read-autolisp 2.6.251). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1860,6 +1860,11 @@ BricsCAD give: the distance over half the longest side of what is scaled.
 ellipses, polylines, regions and solids on the sides of a solid and divide them there, as AutoCAD and BricsCAD do. From AutoCAD:
 MREDO, which brings several undone steps back, GROUPEDIT and LAYERPMODE; from both: IMAGEQUALITY, RESETBLOCK, and SHADE, which is
 accepted. EXPLODE of a box gives its sides in the order of the products, the top first.
+
+*2.6.251*: *Curves projected onto solids.* PROJECTGEOMETRY draws lines, arcs, circles, ellipses, polylines and points on the sides
+of a solid, a region or a surface, along the view, the Z of the UCS or two points, as AutoCAD and BricsCAD do. From BricsCAD:
+CONVTOMESH, which makes meshes of solids and regions with flat sides. IMPRINT of a solid also works on solids of more than a few
+units.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
