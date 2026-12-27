@@ -124,3 +124,15 @@ Items 4 and 6 are now DONE (4: the MENULOAD/CUILOAD menu-model consumer, clautol
 action registry rather than hand-maintaining the QMenuBar) is cadgui-shell.cpp work --
 the menu model from item 4 is the data it would read. Items 7-8 are a real UI subsystem
 and should become their own issue when the cadgui palette framework is scheduled.
+
+* Note -- branch-recovery check (2026-12-27)
+
+Checked (at pjb's request) whether the pre-2.7.0-merge epic history held a
+recoverable palette-framework implementation to re-port. The bounded, headless
+parts are already in master (LAYER options, RENAME, the MENULOAD menu-model
+consumer, CLAL-DEFINE-COMMAND-ALIAS); there is no prior implementation of the
+heaviest item -- the dockable QDockWidget panel framework (item 7) and the
+palettes on top of it (PROPERTIES / QuickProperties / Layer Properties Manager /
+Tool Palettes). That is Qt C++ in cadgui-shell.cpp and cannot be built or tested
+in a headless environment. Decision (pjb, 2026-12-27): the Qt palette framework
+stays deferred, to be taken up when a Qt-capable environment is driving the work.

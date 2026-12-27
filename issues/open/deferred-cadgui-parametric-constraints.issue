@@ -104,3 +104,14 @@ dynamic-blocks item), so a future effort should build the associative
 recompute engine once and let all three (constraints, associative dimensions,
 dynamic blocks) ride on it. When scheduled, each of items 1-6 should become
 its own issue; this issue is the umbrella assessment.
+
+* Note -- branch-recovery check (2026-12-27)
+
+Checked (at pjb's request) whether the pre-2.7.0-merge epic history held a
+recoverable constraints implementation to re-port, as was done for the CIRCLE
+tangent solver (deferred-cadgui-circle-tangent-curved, re-ported at clautolisp
+2.7.17). It does not: the only constraints commit in the history is bc69a90d
+"cadgui-3 slice 3j: assess parametric constraints, defer without code" -- the
+assessment recorded above, with no code behind it. There is nothing to recover;
+a future effort is a from-scratch build. Decision (pjb, 2026-12-27): stays
+deferred.
