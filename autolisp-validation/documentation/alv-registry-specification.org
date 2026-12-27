@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.15. The registry and documentation tooling exist; the ALV
+Revision 0.16. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.15).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.16).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -231,3 +231,12 @@ ordinary text is not code unless the actual target command prompt and
 mode prove evaluation. CAD-229 addresses unintended evaluation under
 literal-text intent separately from unknowable executable forms or
 untrusted executable data. No command automaton or analyzer is implemented.
+
+Revision 0.16 adds 38 predicates (756 total; 2,268 scenario definitions),
+174 individual system-variable and 99 command decisions (1,851 overall).
+The supplemental tests/geometry-command-fixtures.tsv adds 24 concrete
+source snippets and explicit assumptions for eight rules (three cases
+per rule); the expected outcome is per-rule, not a clean overall run.
+No vendor command automaton or analyzer is implemented. Guard geometry
+shape, selection order, edition, command state, entity lifetime and
+input/output coordinate frame independently.

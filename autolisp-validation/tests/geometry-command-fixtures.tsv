@@ -1,0 +1,25 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CMD-047-POSITIVE-EXAMPLE	CMD-047	positive	scenario	"(progn (setvar ""CHAMFERA"" 2.0) (setvar ""CHAMFERB"" 3.0) (command ""_CHAMFER"" a b))"	Verified target: CHAMMODE initially 1; valid a,b; proven method not changed; two-distance chamfer required.	finding
+CMD-047-NEGATIVE-EXAMPLE	CMD-047	negative	scenario	"(progn (setvar ""CHAMMODE"" 0) (setvar ""CHAMFERA"" 2.0) (setvar ""CHAMFERB"" 3.0) (command ""_CHAMFER"" a b))"	Same target and intent; CHAMMODE assignment succeeds and dominates valid trace.	no-finding
+CMD-047-UNKNOWN-EXAMPLE	CMD-047	unknown	scenario	"(progn (setvar ""CHAMFERA"" 2.0) (setvar ""CHAMFERB"" 3.0) (command ""_CHAMFER"" a b))"	Same intent but CHAMMODE reaching value unknown.	inconclusive
+CMD-050-POSITIVE-EXAMPLE	CMD-050	positive	scenario	"(progn (command ""_OFFSET"" 2.0 e side """") (entget e))"	Verified target: OFFSETERASE effective on; offset succeeds and erases e; ENTGET must access live source.	finding
+CMD-050-NEGATIVE-EXAMPLE	CMD-050	negative	scenario	"(progn (command ""_OFFSET"" 2.0 e side """") (entget e))"	Verified target: effective OFFSETERASE off, source retained and live.	no-finding
+CMD-050-UNKNOWN-EXAMPLE	CMD-050	unknown	scenario	"(progn (command ""_OFFSET"" 2.0 e side """") (entget e))"	Effective erase option or successful execution unknown.	inconclusive
+CMD-051-POSITIVE-EXAMPLE	CMD-051	positive	scenario	"(command ""_PEDIT"" e ""_Yes"" ""_Close"" """")"	Verified target: e is LINE, PEDITACCEPT enables conversion without prompt; Close trace valid when Yes omitted.	finding
+CMD-051-NEGATIVE-EXAMPLE	CMD-051	negative	scenario	"(command ""_PEDIT"" e ""_Close"" """")"	Same target, e and automatically converted mode; correct token trace.	no-finding
+CMD-051-UNKNOWN-EXAMPLE	CMD-051	unknown	scenario	"(command ""_PEDIT"" e ""_Yes"" ""_Close"" """")"	PEDITACCEPT or type of e unknown.	inconclusive
+CMD-063-POSITIVE-EXAMPLE	CMD-063	positive	scenario	"(command ""_3DMESH"" 1 2 '(0 0 0) '(0 1 0))"	Verified 3DMESH dimension range 2..256.	finding
+CMD-063-NEGATIVE-EXAMPLE	CMD-063	negative	scenario	"(command ""_3DMESH"" 2 2 '(0 0 0) '(0 1 0) '(1 0 0) '(1 1 0))"	Same range, both dimensions valid.	no-finding
+CMD-063-UNKNOWN-EXAMPLE	CMD-063	unknown	scenario	"(command ""_3DMESH"" 1 2 '(0 0 0) '(0 1 0))"	Target dimension range or native dispatch unknown.	inconclusive
+CMD-064-POSITIVE-EXAMPLE	CMD-064	positive	scenario	"(command ""_3DMESH"" 2 3 '(0 0 0) '(0 1 0) '(0 2 0) '(1 0 0) '(1 1 0))"	Verified exact M*N vertex count; complete command required.	finding
+CMD-064-NEGATIVE-EXAMPLE	CMD-064	negative	scenario	"(command ""_3DMESH"" 2 3 '(0 0 0) '(0 1 0) '(0 2 0) '(1 0 0) '(1 1 0) '(1 2 0))"	Same target, six vertices in row order.	no-finding
+CMD-064-UNKNOWN-EXAMPLE	CMD-064	unknown	scenario	"(command ""_3DMESH"" 2 3 '(0 0 0) '(0 1 0) '(0 2 0) '(1 0 0) '(1 1 0))"	Target count contract or trace continuation unavailable.	inconclusive
+CMD-071-POSITIVE-EXAMPLE	CMD-071	positive	scenario	"(command ""_SELECTSIMILAR"" e """")"	Verified target trace and SELECTSIMILAR settings omit color match; project requires all selected entities share sample color.	finding
+CMD-071-NEGATIVE-EXAMPLE	CMD-071	negative	scenario	"(command ""_SELECTSIMILAR"" e """")"	Verified settings include color match under same target, requirement and valid sample.	no-finding
+CMD-071-UNKNOWN-EXAMPLE	CMD-071	unknown	scenario	"(command ""_SELECTSIMILAR"" e """")"	Reaching settings unknown.	inconclusive
+CMD-074-POSITIVE-EXAMPLE	CMD-074	positive	scenario	"(progn (command ""_LAYISO"" ss """") (command ""_-LAYER"" ""_Color"" ""1"" ""existing"" """") (command ""_LAYUNISO""))"	Verified target has valid isolation and layer-color edit trace; LAYUNISO preserves the intervening color edit and caller requires rollback of that edit.	finding
+CMD-074-NEGATIVE-EXAMPLE	CMD-074	negative	scenario	"(progn (command ""_LAYISO"" ss """") (command ""_LAYUNISO""))"	No intervening edit; requirement covers only isolation reversal.	no-finding
+CMD-074-UNKNOWN-EXAMPLE	CMD-074	unknown	scenario	"(progn (command ""_LAYISO"" ss """") (command ""_-LAYER"" ""_Color"" ""1"" ""existing"" """") (command ""_LAYUNISO""))"	Unisolation restoration behavior or intervening state unknown.	inconclusive
+CAD-233-POSITIVE-EXAMPLE	CAD-233	positive	scenario	"(progn (setvar ""ACISHLRRESOLUTION"" -1.0) (getvar ""ACISHLRRESOLUTION""))"	Verified native BricsCAD negative means auto-calibration; downstream requires literal fixed hidden-line resolution.	finding
+CAD-233-NEGATIVE-EXAMPLE	CAD-233	negative	scenario	"(progn (setvar ""ACISHLRRESOLUTION"" 0.001) (getvar ""ACISHLRRESOLUTION""))"	Verified explicit positive value and downstream accepts that known resolution.	no-finding
+CAD-233-UNKNOWN-EXAMPLE	CAD-233	unknown	scenario	"(progn (setvar ""ACISHLRRESOLUTION"" -1.0) (getvar ""ACISHLRRESOLUTION""))"	Target interpretation of negative resolution or downstream intent unknown.	inconclusive

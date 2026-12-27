@@ -867,6 +867,31 @@ The 3,257 sysvar, 1,314 command-effect and 84 binary draft triples are
 unchanged. 24 tooling tests and deterministic regeneration checks pass.
 No vendor runtime probes or ALV analyzer execution performed.
 
+* Semantic review pass 10 (registry revision 0.16)
+
+Review 174 further system variables and 99 commands, revisiting six prior
+entries. Add 38 atomic candidates / 114 scenario definitions, resulting
+in 756 rules and 2,268 registry scenarios. Add 24 supplemental source-level
+fixtures with explicit target/host-state assumptions for eight predicates.
+Existing generated sysvar (3,257), command-effect (1,314) and binary (84)
+scenario triples are unchanged.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 495 | 84 | 80 |
+| Mapped | 1246 | 416 | 144 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 96 | 43 | 0 |
+| Pending | 2876 | 1297 | 1397 |
+
+543 of 1,840 system variables and 224 of 1,621 command entries have
+individual decisions. Newly unresolved bit-coded settings include
+SELECTIONMODES, SELECTSIMILARMODE, LAYERNOTIFY, LOFTNORMALS/LOFTPARAM,
+MIRRTEXT and MASSPROPACCURACY. SPLINESEGS signed range and negative value
+behavior need independent confirmation. No universal mask or numeric
+accuracy guarantee is inferred. 25 tooling tests and deterministic
+regeneration checks pass. No vendor runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

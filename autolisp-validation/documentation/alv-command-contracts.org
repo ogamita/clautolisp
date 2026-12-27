@@ -88,6 +88,48 @@ replacement names. No automatic rewrite is proposed on catalogue evidence.
   listed AutoCAD targets. TEXTEVAL requires conditional data-to-code
   analysis, not universal execution of text arguments.
 
+* Geometry editing, selection and modeling (revision 0.16)
+
+Cross-check the actual branch and reaching mode:
+- CHAMMODE chooses two distances vs distance/angle. TRIMMODE can
+  modify the original geometry. TRIMEXTENDMODE switches the boundary-first
+  and Quick modes; EDGEMODE, PROJMODE and TRIMEDGES additionally qualify
+  which boundaries participate and how geometric projections are computed.
+- OFFSET may erase its source; PEDITACCEPT may suppress the conversion
+  confirmation. A skipped prompt can shift all following tokens; avoid
+  guessing from the source list length alone. STRETCH individually selected
+  objects may move rather than partially stretch. JOIN output kind depends
+  on input types and coplanarity; BREAK projects off-object points.
+- REGION yields one region per closed loop; mixed UNION works by type
+  subsets; SUBTRACT is ordered and INTERSECT can erase disjoint inputs.
+  BricsCAD Lite Boolean region-only restriction must be edition-qualified.
+  An INTERFERE highlight is not a retained solid unless the creation option
+  is established. Source retention, identity and result shape are distinct.
+- 3DMESH dimensions 2..256 and M*N vertex count are independent checks.
+  LOFT requires at least two cross sections; open swept/revolved/extruded
+  profiles yield surfaces under the verified branch. SURFSCULPT requires
+  a watertight enclosure; SURFUNTRIM cannot recover automatic trims.
+  Auto extrusion in BricsCAD may modify a parent, depending on settings;
+  surface associativity must dominate reliance on later propagation.
+- SELECTSIMILAR's effective matching properties matter; SELECTCOUNT needs
+  an active count. Selection preview/grip display does not prove actual
+  selection membership. Culling and offscreen behavior require target
+  and method evidence; never infer SSGET behavior from a UI variable alone.
+- Hidden-state persistence, scope of UNISOLATEOBJECTS, and layer changes
+  preserved by LAYUNISO are independent restoration obligations.
+  XCLIP hides geometry rather than deleting it. Ordinary -PURGE removes
+  one nesting level per invocation; BricsCAD Batch all is a separate branch.
+  -WBLOCK output WCS is aligned to the current UCS per entry; verify actual
+  export path and intended destination frame.
+
+Supplemental source-level examples in =tests/geometry-command-fixtures.tsv=
+provide positive, negative and unknown cases for eight of these rules.
+Each includes an AutoLISP expression plus explicitly assumed external
+state/target/intent. Assertions concern only the specified rule; another
+rule may validly report a separate defect. These are acceptance scenarios,
+not executed CAD scripts or complete prompt automata. Do not execute them
+on production drawings; future vendor probes must use disposable drawings.
+
 * Generation
 
 =make spec-review= creates the ledger, both sysvar suites and the command

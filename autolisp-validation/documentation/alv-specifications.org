@@ -330,3 +330,15 @@ annotation representations, display/viewport scope and nested object scope.
 A TEXTEVAL-enabled verified command text prompt is a conditional data-to-code
 sink; see [[file:alv-code-flow.org][code flow]] and
 [[file:alv-command-contracts.org][command contracts]].
+
+* Geometry editing, selection and solid modeling (revision 0.16)
+
+Distinguish command prompt obligations from entity lifetime and mutation,
+selection scope from UI grip/preview, output object kind from input kind,
+and geometry from visual clipping. Native edition is part of the target
+(e.g. region-only Boolean operators in verified BricsCAD Lite).
+A command may create several objects or delete the selected source;
+explicit project intent establishes obligations such as retained source,
+non-destructive edits, subset-only visibility or unchanged coordinates.
+See [[file:alv-command-contracts.org][command contracts]] and supplemental
+source-level fixtures; no diagnostic is confirmed from prose alone.
