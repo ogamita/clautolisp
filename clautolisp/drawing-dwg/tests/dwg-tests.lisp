@@ -703,11 +703,42 @@ R14, 1015 for R2000 ...), or 0."
            (is (not (member :sectionobject types))))
       (ignore-errors (delete-file out)))))
 
-(defun %cell-groups (text &key (flags 0) (merged 0) (wide 1) field)
-  "The groups of a cell of a table that shows TEXT."
-  `((171 . 1) (172 . 0) (173 . ,merged) (174 . 0) (175 . ,wide) (176 . 1) (91 . ,flags) (178 . 0) (145 . 0d0) (92 . 0)
+(defun %cell-groups (text &key (flags 0) (merged 0) (wide 1) field right)
+  "The groups of a cell of a table that shows TEXT; RIGHT is the lineweight of its right line."
+  `((171 . 1) (172 . ,(if right 2 0)) (173 . ,merged) (174 . 0) (175 . ,wide) (176 . 1) (91 . ,(if right (+ 2048 flags) flags))
+    (178 . 0) (145 . 0d0) ,@(when right `((275 . ,right))) (92 . 0)
     ,@(when field `((344 . ,field)))
     (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . ,text) (94 . 0) (300 . "") (302 . ,text) (304 . "ACVALUE_END")))
+
+(defun %row-style-groups (text-style height alignment fill hidden weight color)
+  "The groups of one kind of rows of a table style; HIDDEN is the number of the line that is not shown."
+  `((7 . ,text-style) (140 . ,height) (170 . ,alignment) (62 . ,color) (63 . ,fill) (283 . 1) (90 . 4) (91 . 0) (1 . "")
+    ,@(loop for line below 6
+            append `((,(+ 274 line) . ,weight) (,(+ 284 line) . ,(if (= line hidden) 0 1)) (,(+ 64 line) . ,(+ line color))))))
+
+(test a-table-style-keeps-its-rows-in-a-dwg-file
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+           (out (format nil "~Aclal-dwg-style-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+           (rows (append (%row-style-groups "Standard" 0.31d0 4 2 1 30 1) (%row-style-groups "Standard" 0.42d0 6 7 5 50 11)
+                         (%row-style-groups "Standard" 0.53d0 8 30 3 -1 21)))
+           (codes '(7 140 170 62 63 283 274 284 64 275 285 65 276 286 66 277 287 67 278 288 68 279 289 69))
+           (data nil))
+      (clautolisp.drawing:add-entity
+       d `((0 . "TABLESTYLE") (330 . ,(clautolisp.drawing:drawing-root-dictionary-handle d)) (100 . "AcDbTableStyle") (280 . 0)
+           (3 . "Mine") (70 . 1) (71 . 0) (40 . 0.25d0) (41 . 0.125d0) (280 . 0) (281 . 0) ,@rows))
+      (unwind-protect
+           (progn
+             (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+             (clautolisp.drawing:map-entities (lambda (entity)
+                                                (let ((groups (clautolisp.drawing:entity-handle-data entity)))
+                                                  (when (equal "TABLESTYLE" (cdr (assoc 0 groups))) (setf data groups))))
+                                              (clautolisp.drawing:read-drawing out))
+             (is (equalp '("Mine" 1 0.25d0 0.125d0) (loop for code in '(3 70 40 41) collect (cdr (assoc code data))))
+                 "~A: head ~S" version data)
+             (flet ((of-rows (groups) (remove-if-not (lambda (pair) (member (car pair) codes)) (member 7 groups :key #'car))))
+               (is (equalp (of-rows rows) (of-rows data)) "~A: rows ~S" version (of-rows data))))
+        (ignore-errors (delete-file out))))))
 
 (test a-table-keeps-its-cells-in-a-dwg-file
   ;; and its field, which names an object that LibreDWG's reader gives up
@@ -723,9 +754,9 @@ R14, 1015 for R2000 ...), or 0."
                         (301 . "3.0") (98 . 3))))))
       (clautolisp.drawing:add-entity
        d `((0 . "ACAD_TABLE") (8 . "0") (100 . "AcDbEntity") (100 . "AcDbBlockReference") (2 . "*T1") (10 40d0 30d0 0d0) (100 . "AcDbTable")
-           (280 . 0) (342 . "0") (11 1d0 0d0 0d0) (90 . 6) (91 . 2) (92 . 2) (93 . 13) (94 . 0) (95 . 0) (96 . 0)
-           (70 . 0) (40 . 2.5d0) (280 . 1) (141 . 9d0) (141 . 11d0) (142 . 40d0) (142 . 50d0)
-           ,@(%cell-groups "côté" :wide 2) ,@(%cell-groups "" :merged 1) ,@(%cell-groups "one") ,@(%cell-groups "3.0" :field field)))
+           (280 . 0) (342 . "0") (11 1d0 0d0 0d0) (90 . 6) (91 . 2) (92 . 2) (93 . 13) (94 . 40960) (95 . 40960) (96 . 0)
+           (70 . 0) (40 . 2.5d0) (280 . 1) (275 . 15) (65 . 3) (277 . 20) (63 . 4) (141 . 9d0) (141 . 11d0) (142 . 40d0) (142 . 50d0)
+           ,@(%cell-groups "côté" :wide 2) ,@(%cell-groups "" :merged 1) ,@(%cell-groups "one") ,@(%cell-groups "3.0" :field field :right 35)))
       (unwind-protect
            (let ((data nil) (value nil))
              (clautolisp.drawing:write-drawing d out :format :dwg :version version)
@@ -741,10 +772,13 @@ R14, 1015 for R2000 ...), or 0."
                (is (equal '(2 1 1 1) (all 175)) "~A: merged ~S" version (all 175))
                (is (equal '("côté" "one") (remove "" (subseq (append (all 1) (list "" "" "")) 0 3) :test #'equal))
                    "~A: texts ~S" version (all 1))
-               ;; since 2010 LibreDWG does not give them back
-               (when (member version '(:ac1015 :ac1018 :ac1021))
-                 (is (equal 1 (car (last (all 280)))) "~A: title suppressed ~S" version (all 280))
-                 (is (equalp (list field) (all 344)) "~A: fields ~S" version (all 344)))
+               (is (equal 1 (car (last (all 280)))) "~A: title suppressed ~S" version (all 280))
+               (is (equalp (list field) (all 344)) "~A: fields ~S" version (all 344))
+               ;; the lines of the rows of data: inside, across, and left
+               (is (equal '(40960 40960 0) (mapcar (lambda (code) (first (all code))) '(94 95 96)))
+                   "~A: lines ~S" version (mapcar #'all '(94 95 96)))
+               (is (equal '((275 15 35) (65 3) (277 20) (63 4)) (loop for code in '(275 65 277 63) collect (cons code (all code))))
+                   "~A: their looks ~S" version (mapcar #'all '(275 65 277 63)))
                (is (equal "\\AcExpr (1+2)" (cdr (assoc 2 value))) "~A: field ~S" version value)
                (is (equal 3d0 (cdr (assoc 140 value))) "~A: value ~S" version value)))
         (ignore-errors (delete-file out))))))

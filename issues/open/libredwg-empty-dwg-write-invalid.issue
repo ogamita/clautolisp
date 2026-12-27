@@ -109,9 +109,22 @@ in the DWG file, group by group, as in one that AutoCAD saves):
 - the objects TABLECONTENT and TABLEGEOMETRY, which the DXF reader does not read, stay out: AutoCAD makes them again.
 These are worth a report upstream too.
 
+Solved in 2.6.231 (compared with DWG and DXF files that AutoCAD 2022 saved of the same drawings, 2026-12-27):
+- reading a table: libredwg's DXF writer puts the columns of a table before its rows and what is said for the whole table at its end, and
+  since 2010 leaves out the looks, fields, kinds and blocks of the cells. =clal_dwg_to_dxf= writes the tables itself. Up to 2007 the groups
+  are those of AutoCAD's DXF file, one by one; since 2010 only what AutoCAD spreads over the cells of the lines of a kind of rows differs;
+- a table style since 2010: libredwg's DXF reader fills the form of the older formats, of which its DWG writer makes nothing, so the looks
+  of the title, the headers and the data were lost; =complete_table_styles= makes the cell styles. Its DXF writer gives groups that no DXF
+  file has; they are written as AutoCAD does. The suppressed title and headers of a style are not in such a file: AutoCAD loses them too;
+- the lines of a cell style since 2010 are 1 top, 2 inside horizontal, 4 bottom, 8 left, 16 inside vertical, 32 right, also for the right
+  line of one cell; libredwg's converter, and clautolisp 2.6.230, took 2 for the right one;
+- libredwg's DXF writer changes colours of tables in memory while it writes a file of 2000.
+
 Left:
-- reading: the DXF writer of libredwg puts the columns of a table before its rows, and what is said for the whole table at its end, so
-  clautolisp reads a table without rows; since 2010 it also leaves out the looks, fields, kinds and blocks of the cells;
+- when the title or the headers of a table are suppressed, AutoCAD's entget leaves out what the table says of those rows; clautolisp gives
+  it still (probe =table-own-groups=);
+- a cell without content has 93 = 7 in clautolisp after a change of the table; AutoCAD has 3 as long as only looks change (probe
+  =table-cell-groups=);
 - the samples =example_2000= to =example_2018= of libredwg, which have some fifty kinds of entities and objects, were refused
   (ErrorStatus 53) once clautolisp 2.6.229 had opened and saved them, as 2000 and as 2018.
 

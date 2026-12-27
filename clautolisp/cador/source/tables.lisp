@@ -38,11 +38,12 @@ that says so."
      (loop for (name base code) in '((:text-style 17 7) (:text-height 20 140) (:alignment 14 170) (:fill 11 63) (:color 5 64))
            append (loop for type in *row-types* collect (list (list name type) 0 (bit-of base type) code)))
      (loop for type in *row-types*
+           collect (list (list :unfilled type) 0 (bit-of 8 type) 283)
            append (loop for edge in *edge-codes* for bit = (+ edge (* 6 (bit-of 0 type)))
-                        collect (list (list :edge-color type edge) 1 bit (+ 64 edge))
                         collect (list (list :edge-weight type edge) 2 bit (+ 274 edge))
-                        collect (list (list :edge-hidden type edge) 3 bit (+ 284 edge))))
-     (loop for type in *row-types* collect (list (list :unfilled type) 0 (bit-of 8 type) 283)))))
+                        collect (list (list :edge-hidden type edge) 3 bit (+ 284 edge))
+                        ;; the left lines have the code of a fill, which stands before
+                        collect (list (list :edge-color type edge) 1 bit (if (eql 3 edge) 63 (+ 64 edge))))))))
 
 (defun %split-at-code (groups &rest codes)
   "(values BEFORE FROM): GROUPS before the first one of CODES, and from it on."
@@ -59,7 +60,8 @@ that says so."
               (widths (loop while (eql 142 (car (first rest))) collect (%num (cdr (pop rest)))))
               (cells '()))
           (loop for (key word bit code) in (%table-own-grammar (%bricscad-p))
-                for pair = (and (logbitp bit (%group words (+ 93 word) 0)) (assoc code own))
+                for pair = (and (logbitp bit (%group words (+ 93 word) 0))
+                                (or (assoc code own) (and (eq :edge-color (and (consp key) (first key))) (eql 63 code) (assoc 67 own))))
                 when pair do (push (cons key (cdr pair)) found) (setf own (remove pair own :test #'eq :count 1)))
           (loop while (eql 171 (car (first rest)))
                 do (multiple-value-bind (cell others) (%split-at-code (rest rest) 171)
@@ -225,8 +227,8 @@ a 7 on, or from a 140 where there is no 7."
 (defun %cell-code-order ()
   "The order of the own groups of a cell."
   (if (%bricscad-p)
-      '(170 283 63 64 7 140 279 289 69 275 285 65 276 286 66 278 288 68)
-      '(170 63 283 64 7 279 289 69 275 285 65 276 286 66 278 288 68 140)))
+      '(170 283 63 64 7 140 69 65 66 68 279 275 276 278 289 285 286 288)
+      '(170 63 64 283 7 140 275 285 65 276 286 66 278 288 68 279 289 69)))
 
 (defun %put-cell-group (cell code value bit)
   "Give CELL the own group CODE; NIL takes it away. BIT is its bit in the flags, or NIL."
@@ -489,7 +491,9 @@ cell under it or at its right, on BricsCAD the one above it or at its left."
                      (if first
                          (%put-cell-group cell code value bit)
                          (%put-cell-place cell 91 (logior bit (%cell-flags cell))))
-                     (when (eq name :color) (%put-cell-place cell 178 1))))
+                     ;; the line comes from the cell above or at the left
+                     (when (and (eq name :color) (not first))
+                       (%put-cell-place cell 178 (logior (second (assoc side *cell-edges*)) (%group (cell-look cell) 178 0))))))
           ;; all that a line is goes together
           (destructuring-bind (r c side) (first owners)
             (let ((cell (%nth-cell table r c))
@@ -1248,6 +1252,16 @@ go on on AutoCAD when it is after the last one."
                      (:weight (%group section (+ 274 edge) -2))
                      (:hidden (if (eql 0 (%group section (+ 284 edge) 1)) 1 0))))))))
 
+(defun %shared-edges (type edge)
+  "The lines ((TYPE EDGE)...) of a table that get what the line EDGE of the rows of TYPE is given: on AutoCAD the
+line between two kinds of rows is one."
+  (let ((place (list type edge)))
+    (cond ((%bricscad-p) (list place))
+          ((equal place '(:data 0)) '((:data 0) (:data 2) (:header 2)))
+          ((equal place '(:header 2)) '((:header 2) (:data 0)))
+          ((member place '((:title 2) (:header 0)) :test #'equal) '((:title 2) (:header 0)))
+          (t (list place)))))
+
 (defun %grid-writer (method name convert)
   "SetGridColor and the like: AutoCAD keeps them, and draws the lines as before."
   (lambda (host entity lines mask value)
@@ -1275,8 +1289,10 @@ go on on AutoCAD when it is after the last one."
               (dolist (type types)
                 (dolist (edge *edge-codes*)
                   (when (logbitp edge lines)
-                    (%put-own table (list (ecase name (:color :edge-color) (:weight :edge-weight) (:hidden :edge-hidden)) type edge)
-                              value))))))))))
+                    (loop for (type edge) in (%shared-edges type edge)
+                          do (%put-own table
+                                       (list (ecase name (:color :edge-color) (:weight :edge-weight) (:hidden :edge-hidden)) type edge)
+                                       value)))))))))))
 
 ;;; --- The table of the methods -------------------------------------------------------------------------------------------------------------
 

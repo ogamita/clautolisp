@@ -320,6 +320,16 @@
   (let ((source "(vla-settextheight ta acDataRow 5.0) (vlax-safearray->list (vla-get-tablestyleoverrides ta))"))
     (%cells-give :autocad-2022 "(23)" source)))
 
+(test the-groups-of-the-lines-of-a-table
+  ;; probes/sunset/probe-table-own-groups.lsp and probe-table-cell-groups.lsp
+  (let ((source "(vla-setgridlineweight ta acHorzTop acDataRow 30) (vla-setgridcolor ta acVertLeft acTitleRow red) (vla-setgridvisibility ta acHorzTop acHeaderRow :vlax-false) (setq o6 nil) (foreach g (entget (vlax-vla-object->ename ta)) (cond ((= 94 (car g)) (setq o6 (list g))) ((= 141 (car g)) (setq o7 (if o7 o7 (reverse o6)))) (o6 (setq o6 (cons g o6))))) o7"))
+    ;; the line between two kinds of rows is one, and the left ones have the code 63
+    (%cells-give :autocad-2022 "((94 . 8) (95 . 20736) (96 . 68) (274 . 30) (276 . 30) (286 . 1) (63 . 1) (284 . 1) (276 . 30))" source))
+  (let ((source "(vla-setcellgridlineweight ta 3 2 acRightMask 50) (vla-setcellgridcolor ta 3 2 acRightMask red) (vla-setcellgridcolor ta 2 2 acBottomMask red) (vla-setcelltextheight ta 3 2 3.5) (setq o6 -1) (foreach g (entget (vlax-vla-object->ename ta)) (cond ((= 171 (car g)) (setq o6 (1+ o6))) ((and (= o6 11) (member (car g) '(172 178 140 275 65 279 69))) (setq o7 (cons g o7))))) (reverse o7)"))
+    (%cells-give :autocad-2022 "((172 . 3) (178 . 0) (140 . 3.5) (275 . 50) (65 . 1) (279 . -2) (69 . 1))" source)
+    ;; BricsCAD has the colours before the lineweights, and the line above from the other cell
+    (%cells-give :bricscad-v27 "((172 . 3) (178 . 1) (140 . 3.5) (65 . 1) (275 . 50))" source)))
+
 (test the-lines-and-the-margins-of-a-cell
   (let ((source "(defun s () (list (vla-getgridvisibility2 ta 2 1 acHorzTop) (vla-getgridlineweight2 ta 2 1 acHorzTop) (vla-getgridlinestyle ta 2 1 acHorzTop) (vla-getgriddoublelinespacing ta 2 1 acHorzTop))) (setq x (s)) (vla-setgridlineweight2 ta 2 1 acHorzTop 50) (vla-setgridvisibility2 ta 2 1 acHorzTop :vlax-false) (vla-setgridlinestyle ta 2 1 acHorzTop acGridLineStyleDouble) (vla-setgriddoublelinespacing ta 2 1 acHorzTop 0.5) (list x (s))"))
     ;; AutoCAD tells the contrary of the visibility, and the lineweight for the space
