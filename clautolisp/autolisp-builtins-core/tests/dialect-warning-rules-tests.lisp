@@ -237,6 +237,8 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ("(progn (vl-load-com) (vla-objectidtoobject (vla-get-activedocument (vlax-get-acad-object)) 999999) nil)"
      :autocad-2022 (:error :automation-error))
     ("(progn (vl-load-com) (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) o (vla-addpoint ms (vlax-3d-point 0.0 0.0 0.0))) (vla-swaporder (vla-addobject (vla-getextensiondictionary ms) \"ACAD_SORTENTS\" \"AcDbSortentsTable\") o o) nil)"
+     :bricscad-v27 nil)
+    ("(progn (vl-load-com) (setq d (vla-get-dimstyles (vla-get-activedocument (vlax-get-acad-object)))) (vla-copyfrom (vla-add d \"DVD\") (vla-add d \"DVE\")))"
      :bricscad-v27 nil))
   "(SOURCE DIALECT VALUE): SOURCE kills the product of DIALECT; VALUE is what it
 gives there when only warnings are asked for.")

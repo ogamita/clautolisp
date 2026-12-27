@@ -7,7 +7,8 @@ The probe =members-of-objects= (2026-12-27) asks some hundred objects of AutoCAD
 products list as =vla-get-...=, =vla-put-...= or =vla-...=. Compared with it, clautolisp 2.6.221 got the =SortentsTable=, the
 objects of =Preferences=, =Document.Preferences=, and the members that every object of a drawing has (=Handle=, =ObjectID=, =OwnerID=,
 =GetXData=, =SetXData=, =Erase=...) for the symbol tables and their records; and the objects of the dictionaries lost the members of
-entities, which they do not have.
+entities, which they do not have. clautolisp 2.6.222 got =MLeaderStyle=, the members of dimensions, and those of text styles,
+dimension styles, views and viewports (probes =mleaderstyle=, =dimension-members=, =record-members=).
 
 * What lacks
 
@@ -22,16 +23,10 @@ entities, which they do not have.
   operations.
 - Blocks: =AddSection=, =AddCustomObject=; BricsCAD's =IsDependent=, =IsFromOverlayReference=, =IsResolved=, =IsUnloaded=, =GetReferences=.
   =AddPViewport= belongs to =PaperSpace= only.
-- Records: =Layers.GenerateUsageData=, =TextStyle.GetFont= and =SetFont=, =DimStyle.CopyFrom=, =Dictionary.Replace=; of a =View= =CategoryName=,
-  =HasVpAssociation=, =LayerState=, =LayoutId=; of a =Viewport= =ArcSmoothness=, =SnapBasePoint=, =UCSIconAtOrigin=, =Width=,
-  =GetGridSpacing=, =SetGridSpacing=, =GetSnapSpacing=, =SetSnapSpacing=, =SetView=, =Split=.
-- =MLeaderStyle=: all of its forty properties. =TableStyle= and =Table=: the methods of cell styles, data types, formats, grids and
-  overrides (the names that end in =2=, among others), =BitFlags=, =NumCellStyles=, =TemplateId=.
-- Dimensions: the points (=ExtLine1StartPoint=, =ExtLine1EndPoint=, =ExtLine2StartPoint=, =ExtLine2EndPoint=, =AngleVertex=; of the length of an
-  arc =ArcPoint=, =CenterPoint=, =ExtLine1Point=, =ExtLine2Point=, =Leader1Point=, =Leader2Point=...), =DimLineInside=, =DimLineSuppress=,
-  =DimensionLinetype= of radii, =ExtLineFixedLen= of ordinates; on AutoCAD also =DimConstr...=, =DimTxtDirection=, =SubUnitsFactor=,
-  =SubUnitsSuffix= and those of the alternate units. Angular dimensions have here the properties of lengths and of alternate units,
-  which the products do not give them.
+- Records: =Layers.GenerateUsageData=; =Split= of a =Viewport=, which AutoCAD does and BricsCAD does not implement: the table of the
+  viewports here has one record for each name.
+- =TableStyle= and =Table=: the methods of cell styles, data types, formats, grids and overrides (the names that end in =2=, among
+  others), =BitFlags=, =NumCellStyles=, =TemplateId=.
 - Entities: =ConvertToAnonymousBlock=, =ConvertToStaticBlock=, =ResetBlock= of an insert; the =MText...= properties and
   =UpdateMTextAttribute= of attributes; =Closed2=, =Degree2=, =ElevateOrder= of a spline, whose =Weights= can be set; =AppendVertex= of a mesh;
   =GetLoopAt= of a hatch; =Evaluate= of a leader; =AcCmColor.Delete=, =SetColorBookColor=, =SetNames=; =History=, =ShowHistory= and =Position= of a solid
@@ -43,6 +38,11 @@ entities, which they do not have.
 - The extended data that =SetXData= gives to a symbol table are kept for the session: the drawing database of clautolisp has no
   object for the tables themselves, and a file loses them.
 - The =SortentsTable= of AutoCAD loses the pair of an entity that is erased; here, as in BricsCAD, it stays.
+- =MLeaderStyle=: AutoCAD clears =OverwritePropChanged= (the group 295) when it refuses a value; here it stays. =BitFlags=, and what a
+  =View= says for the sheets (=CategoryName=, =LayerState=, =LayoutId=, =HasVpAssociation=), are kept for the session.
+- When a point of the length of an arc moves, the products put =ArcPoint= at a third of the angle or at two, without a rule that the
+  probe shows; here at two with the symbol before the text, else at one. BricsCAD's =AddDimArc= sets =DIMARCSYM= 1 in the dimension.
+- The place of the text of a dimension after a change differs (group 11), as after =AddDim...=.
 
 * How to compare again
 

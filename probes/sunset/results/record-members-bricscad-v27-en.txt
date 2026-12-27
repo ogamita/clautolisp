@@ -1,0 +1,120 @@
+txt GetFont nil "" :VLAX-FALSE :VLAX-FALSE 0 0 FontFile "txt" BigFontFile ""
+SetFont ("Arial" :VLAX-FALSE :VLAX-FALSE 0 34) -> nil | (3 . "arial.ttf") (-3 ("ACAD" (1000 . "Arial") (1071 . 34)))
+  then GetFont nil "Arial" :VLAX-FALSE :VLAX-FALSE 0 34 FontFile "arial.ttf" BigFontFile ""
+SetFont ("Arial" :VLAX-TRUE :VLAX-FALSE 0 34) -> nil | (-3 ("ACAD" (1000 . "Arial") (1071 . 33554466)))
+  then GetFont nil "Arial" :VLAX-TRUE :VLAX-FALSE 0 34 FontFile "arial.ttf" BigFontFile ""
+SetFont ("Arial" :VLAX-FALSE :VLAX-TRUE 0 34) -> nil | (-3 ("ACAD" (1000 . "Arial") (1071 . 16777250)))
+  then GetFont nil "Arial" :VLAX-FALSE :VLAX-TRUE 0 34 FontFile "arial.ttf" BigFontFile ""
+SetFont ("Times New Roman" :VLAX-TRUE :VLAX-TRUE 0 18) -> nil | (3 . "times.ttf") (-3 ("ACAD" (1000 . "Times New Roman") (1071 . 50331666)))
+  then GetFont nil "Times New Roman" :VLAX-TRUE :VLAX-TRUE 0 18 FontFile "times.ttf" BigFontFile ""
+SetFont ("Courier New" :VLAX-FALSE :VLAX-FALSE 1 0) -> nil | (3 . "cour.ttf") (-3 ("ACAD" (1000 . "Courier New") (1071 . 256)))
+  then GetFont nil "Courier New" :VLAX-FALSE :VLAX-FALSE 1 0 FontFile "cour.ttf" BigFontFile ""
+SetFont ("nothere" :VLAX-FALSE :VLAX-FALSE 0 0) -> nil | (3 . "") (-3 ("ACAD" (1000 . "nothere") (1071 . 0)))
+  then GetFont nil "nothere" :VLAX-FALSE :VLAX-FALSE 0 0 FontFile "" BigFontFile ""
+SetFont ("" :VLAX-FALSE :VLAX-FALSE 0 0) -> nil | -(-3 ("ACAD" (1000 . "nothere") (1071 . 0)))
+  then GetFont nil "" :VLAX-FALSE :VLAX-FALSE 0 0 FontFile "" BigFontFile ""
+SetFont ("arial.ttf" :VLAX-FALSE :VLAX-FALSE 0 34) -> nil | (-3 ("ACAD" (1000 . "arial.ttf") (1071 . 34)))
+  then GetFont nil "arial.ttf" :VLAX-FALSE :VLAX-FALSE 0 34 FontFile "" BigFontFile ""
+SetFont ("Arial" :VLAX-FALSE :VLAX-FALSE 300 -1) -> nil | (3 . "arial.ttf") (-3 ("ACAD" (1000 . "Arial") (1071 . 11519)))
+  then GetFont nil "Arial" :VLAX-FALSE :VLAX-FALSE 44 255 FontFile "arial.ttf" BigFontFile ""
+TextStyle FontFile "txt.shx" -> nil now "txt.shx" | (3 . "txt.shx") -(-3 ("ACAD" (1000 . "Arial") (1071 . 11519)))
+txt again GetFont nil "" :VLAX-FALSE :VLAX-FALSE 0 0 FontFile "txt.shx" BigFontFile ""
+DimStyle new (105 . "96") (2 . "DVD") (70 . 0) (3 . "") (4 . "") (6 . "") (7 . "") (40 . 1.0) (41 . 0.18) (42 . 0.0625) (43 . 0.38) (44 . 0.18) (45 . 0.0) (46 . 0.0) (47 . 0.0) (48 . 0.0) (49 . 1.0) (50 . 0.785398163397448) (69 . 0) (90 . 0) (290 . 0) (71 . 0) (72 . 0) (73 . 1) (74 . 1) (75 . 0) (76 . 0) (77 . 0) (78 . 0) (79 . 0) (140 . 0.18) (141 . 0.09) (142 . 0.0) (143 . 25.4) (144 . 1.0) (145 . 0.0) (146 . 1.0) (147 . 0.09) (148 . 0.0) (170 . 0) (171 . 2) (172 . 0) (173 . 0) (174 . 0) (175 . 0) (176 . 0) (177 . 0) (271 . 4) (178 . 0) (179 . 0) (270 . 2) (271 . 4) (272 . 4) (273 . 2) (274 . 2) (275 . 0) (276 . 0) (277 . 2) (278 . 46) (279 . 0) (280 . 0) (282 . 0) (283 . 1) (284 . 0) (285 . 0) (286 . 0) (288 . 0) (289 . 3) (371 . -2) (372 . -2)
+CopyFrom document -> nil | (41 . 7.5) (42 . 0.625) (43 . 3.75) (44 . 1.25) (50 . 0.785398163397) (73 . 0) (74 . 0) (77 . 1) (78 . 8) (140 . 2.5) (141 . 2.5) (143 . 0.03937007874) (147 . 0.625) (171 . 3) (172 . 1) (271 . 2) (271 . 2) (272 . 2) (274 . 3) (278 . 44) (283 . 0) (284 . 8) (340 . ename of "STYLE")
+CopyFrom dimension -> nil | (41 . 3.25) (178 . 1)
+CopyFrom document again -> nil | (41 . 7.5) (178 . 0)
+CopyFrom nil -> error: Automation Error DISP_E_PARAMNOTOPTIONAL; [IAcadDimStyle] Required argument is not optional for [COPYFROM] method.
+ |
+DimStyle name DVD current ISO-25 DIMASZ 7.5
+Dictionary 2 A is x1 T A is x2 nil
+Replace A by x2 nil 2 A is x1 nil A is x2 T
+Item B colour #<catch-all-apply-error> method #<catch-all-apply-error> entity -728011960 GetName x2 "A" x1 ""
+Replace of no key nil 3
+Replace by a line nil 2
+View CategoryName ""
+View HasVpAssociation :VLAX-FALSE
+View LayerState ""
+View LayoutId 0
+View Center (0.0 0.0)
+View Direction (0.0 0.0 1.0)
+View Height 1.0
+View Width 1.0
+View Target (0.0 0.0 0.0)
+View CategoryName "sheets" -> nil now "sheets" | (102 . "{ACAD_XDICTIONARY") (360 . ename of "DICTIONARY") (102 . "}")
+View CategoryName "" -> nil now "" |
+View HasVpAssociation :VLAX-TRUE -> nil now :VLAX-TRUE |
+View HasVpAssociation :VLAX-FALSE -> nil now :VLAX-FALSE |
+View LayerState "nothere" -> nil now "nothere" |
+View LayerState "" -> nil now "" |
+LayoutId of the layout Layout2 put nil same T
+Viewport ArcSmoothness 100
+Viewport SnapBasePoint (0.0 0.0)
+Viewport UCSIconAtOrigin :VLAX-TRUE
+Viewport Width 17.756756755653
+Viewport Height 9.0
+Viewport Center (10.4299065420561 4.5)
+Viewport Direction (0.0 0.0 1.0)
+Viewport Target (0.0 0.0 0.0)
+Viewport GridOn :VLAX-FALSE
+Viewport SnapOn :VLAX-FALSE
+Viewport SnapRotationAngle 0.0
+Viewport UCSIconOn :VLAX-TRUE
+Viewport LowerLeftCorner (0.0 0.0)
+Viewport UpperRightCorner (1.0 1.0)
+Viewport ArcSmoothness 500 -> nil now 500 | (72 . 500)
+Viewport ArcSmoothness 0 -> nil now 0 | (72 . 0)
+Viewport ArcSmoothness 20001 -> nil now 20001 | (72 . 20001)
+Viewport SnapBasePoint (1.0 2.0) -> nil now (1.0 2.0) | (13 1.0 2.0 0.0)
+Viewport SnapBasePoint (3.0 4.0 0.0) -> nil now (3.0 4.0) | (13 3.0 4.0 0.0)
+Viewport UCSIconAtOrigin :VLAX-FALSE -> nil now :VLAX-FALSE | (74 . 1)
+Viewport UCSIconAtOrigin :VLAX-TRUE -> nil now :VLAX-TRUE | (74 . 3)
+Viewport Width 30.0 -> nil now 30.0 | (41 . 3.33333333333333)
+Viewport Height 5.0 -> nil now 5.0 | (40 . 5.0) (41 . 6.0)
+Viewport Width 0.0 -> nil now 0.0 | (41 . 0.0)
+Viewport Width -1.0 -> error: Automation Error E_INVALIDARG; [IAcadViewport] invalid argument for [WIDTH] property.
+ now 0.0 |
+GridSpacing nil 0.5 0.5
+SetGridSpacing (2.0 3.0) -> nil now nil 2.0 3.0 | (15 2.0 3.0 0.0)
+SetGridSpacing (0.0 0.0) -> nil now nil 0.0 0.0 | (15 0.0 0.0 0.0)
+SetGridSpacing (-1.0 1.0) -> nil now nil -1.0 1.0 | (15 -1.0 1.0 0.0)
+SetGridSpacing (4 5) -> nil now nil 4.0 5.0 | (15 4.0 5.0 0.0)
+SnapSpacing nil 0.5 0.5
+SetSnapSpacing (2.0 3.0) -> nil now nil 2.0 3.0 | (14 2.0 3.0 0.0)
+SetSnapSpacing (0.0 0.0) -> nil now nil 0.0 0.0 | (14 0.0 0.0 0.0)
+SetSnapSpacing (-1.0 1.0) -> nil now nil -1.0 1.0 | (14 -1.0 1.0 0.0)
+SetSnapSpacing (4 5) -> nil now nil 4.0 5.0 | (14 4.0 5.0 0.0)
+SetView nil | (12 50.0 60.0 0.0) (40 . 77.0) (41 . 1.28571428571429) -(348 . ename of "VISUALSTYLE")
+Split 0 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 1 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 2 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 3 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 4 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 5 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 6 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 7 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 8 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split 9 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+Split -1 -> error: Automation Error E_NOTIMPL; [IAcadViewport] function [SPLIT] not implemented yet
+
+  (0.0 0.0) (1.0 1.0) height 9.0 width 17.756756755653 center (10.4299065420561 4.5)
+end

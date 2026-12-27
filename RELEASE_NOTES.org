@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.221 / alfe 2.6.221 /
-read-autolisp 2.6.221). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.222 / alfe 2.6.222 /
+read-autolisp 2.6.222). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1657,6 +1657,17 @@ and so have their records; =vlax-vla-object->ename= takes them. =Linetypes.Add= 
 are new. The =Delete= of the layer 0, of the current layer or of one in use is an error now, as in the products; it did nothing, or
 removed a layer in use. The dictionaries, groups, materials, styles and the like no longer have =Layer=, =Visible=, =Move= and the
 other members of entities, and what the products only read, such as =Document.Name=, cannot be set.
+
+*2.6.222*: *Multileader styles, the points of dimensions, and the fonts of text styles in ActiveX.* The object =MLeaderStyle= has
+all its properties (=ArrowSize=, =ContentType=, =LeaderLineColor=, =TextStyle=, =Annotative=...), and =AddObject= of the
+dictionary =ACAD_MLEADERSTYLE= makes a new one. Dimensions have the members they lacked: the points of the lines of an angle, and
+=CenterPoint=, =ArcPoint=, =HasLeader=, =SymbolPosition=... of the length of an arc; =DimLineInside=, =DimLineSuppress=,
+=DimTxtDirection=, =DimensionLinetype= of radii, =ExtLineFixedLen= of ordinates, and as in AutoCAD =SubUnitsFactor= and
+=SubUnitsSuffix=. When such a point changes, the arc of the dimension keeps its radius. Angular dimensions no longer have the
+properties of lengths and of alternate units, which the products do not give them. =GetFont= and =SetFont= of a text style,
+=CopyFrom= of a dimension style (from the drawing, a dimension or, in AutoCAD, another style: this ends BricsCAD V25 and V27),
+=Replace= of a dictionary, =SetView=, =Width=, =ArcSmoothness=, =SnapBasePoint= and the spacings of the grid and the snap of a
+viewport of the model, =CategoryName=, =LayerState= and =LayoutId= of a view.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
