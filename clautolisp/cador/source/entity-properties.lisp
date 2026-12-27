@@ -59,7 +59,7 @@ ObjectName."
     classes))
 
 (defparameter *autocad-only-properties*
-  '("SplineFrame" "SplineMethod" "KnotParameterization" "SubUnitsFactor" "SubUnitsSuffix" "AltSubUnitsFactor" "AltSubUnitsSuffix"
+  '("SplineFrame" "SplineMethod" "KnotParameterization" "Closed2" "Degree2" "SubUnitsFactor" "SubUnitsSuffix" "AltSubUnitsFactor" "AltSubUnitsSuffix"
     "DimConstrDesc" "DimConstrExpression" "DimConstrName" "DimConstrValue" "DimConstrForm" "DimConstrReference")
   "The properties the entities do not have on BricsCAD.")
 
@@ -214,10 +214,19 @@ ObjectName."
                (gethash "Blue" properties))))
 
 (define-entity-property "TrueColor" (:graphical)
-  :get (com-object->vla (%color-of host (%group data 62 256) (%group data 420)))
+  :get (let* ((color (%color-of host (%group data 62 256) (%group data 420))) (names (%com-string (%group data 430)))
+              (mark (and (stringp names) (position #\$ names))) (properties (cador-com-object-properties color)))
+         (when mark
+           (setf (gethash "BookName" properties) (%al-string (subseq names 0 mark))
+                 (gethash "ColorName" properties) (%al-string (subseq names (1+ mark)))))
+         (com-object->vla color))
   :put (let* ((color (%color-properties host value name)) (rgb (%color-rgb color))
               (data (%put-group (%drop-groups data 420 430) 62 (gethash "ColorIndex" color))))
-         (if rgb (%put-group data 420 rgb) data)))
+         (if rgb
+             (let ((data (%put-group data 420 rgb)) (book (%com-string (gethash "BookName" color)))
+                   (shade (%com-string (gethash "ColorName" color))))
+               (if (or (equal book "") (equal shade "")) data (%put-group data 430 (format nil "~A$~A" book shade))))
+             data)))
 
 (defconstant +transparency-by-block+ #x1000000)
 (defconstant +transparency-of-value+ #x2000000)
@@ -695,8 +704,14 @@ a mesh."
 
 (defun %first-replaced (old new) (append new (nthcdr (length new) old)))
 
+(defun %shown-fit-points (data)
+  "The points that the spline DATA was fitted to. AutoCAD finds them again in a spline that says that it was, and has none."
+  (if (or (%group data 11) (not (%flag-value data 70 1024)) (%bricscad-p))
+      (%group-points data 11)
+      (funcall '%points-at-knots data t)))
+
 (define-entity-property "FitPoints" (:spline)
-  :get (or (and (%group data 11) (%points-variant (%group-points data 11)))
+  :get (or (and (%shown-fit-points data) (%points-variant (%shown-fit-points data)))
            (%automation-error "Automation Error. ~A: the spline has none" name))
   ;; the number of points does not change
   :put (let ((old (%group-points data 11)) (new (%point-values value name 3)))
@@ -711,14 +726,22 @@ a mesh."
 (define-entity-property "Knots" (:spline)
   :get (%wrap-com-point (mapcar #'%num (%group-values data 40)))
   :put (let ((knots (%unwrap-com-point value name)))
-         (unless (and (= (length knots) (length (%group-values data 40))) (apply #'<= knots))
-           (%refuse-value name value))
-         (%without-fit (%replace-run data 40 knots))))
+         (cond ((and (= (length knots) (length (%group-values data 40))) (apply #'<= knots))
+                (%without-fit (%replace-run data 40 knots)))
+               (t (%refuse-unless-bricscad name value)))))
 
 (define-entity-property "Weights" (:spline)
-  :get (if (%flag-value data 70 4)
+  ;; on BricsCAD a spline without weights has an empty array, and only loses its fit points here
+  :get (if (or (%flag-value data 70 4) (%bricscad-p))
            (%wrap-com-point (mapcar #'%num (%group-values data 41)))
-           (%automation-error "Automation Error. ~A: the spline is not rational" name)))
+           (%automation-error "Automation Error. ~A: the spline is not rational" name))
+  :put (let ((weights (%unwrap-com-point value name)))
+         (cond ((%flag-value data 70 4)
+                (if (= (length weights) (length (%group-values data 41)))
+                    (%without-fit (%replace-run data 41 weights))
+                    (%refuse-unless-bricscad name value)))
+               ((%bricscad-p) (%without-fit data))
+               (t (%automation-error "Automation Error. ~A: the spline is not rational" name)))))
 
 (define-entity-property "Degree" (:spline) :get (%group data 71 3))
 (define-entity-property "Closed" (:spline)
@@ -726,37 +749,43 @@ a mesh."
            (let ((curve (%data-curve data))) (and curve (clautolisp.autolisp-host:curve-closed-p curve)))))
 ;; ENTMAKE repeats the knots at the ends, and the spline is not periodic any more, whatever its flags
 ;; (probe-curves-offset.lsp); AutoCAD does not count the last point of a closed one.
+(defun %periodic-controls-p (data)
+  "Whether AutoCAD closed the spline DATA by its control points: it has as many as before, and is periodic."
+  (and (not (%bricscad-p)) (eql 2050 (logand 3074 (%group data 70 0)))))
+
 (define-entity-property "IsPeriodic" (:spline)
   :get (let ((knots (%group-values data 40)))
-         (if (and (rest knots) (= (first knots) (second knots))) (%flag-value data 70 0) (%flag-value data 70 2))))
+         (if (and (not (%periodic-controls-p data)) (rest knots) (= (first knots) (second knots))) (%flag-value data 70 0) (%flag-value data 70 2))))
 (define-entity-property "IsRational" (:spline) :get (%flag-value data 70 4))
 (define-entity-property "IsPlanar" (:spline) :get (%flag-value data 70 8))
 (define-entity-property "NumberOfControlPoints" (:spline)
   :get (let ((points (%group-values data 10)))
-         (if (and (rest points) (not (%bricscad-p)) (%same-point-p (%3d (first points)) (%3d (first (last points)))))
-             (1- (length points))
-             (length points))))
-(define-entity-property "NumberOfFitPoints" (:spline) :get (length (%group-values data 11)))
+         (cond ((%periodic-controls-p data) (- (length points) (%group data 71 3)))
+               ((and (rest points) (not (%bricscad-p)) (%same-point-p (%3d (first points)) (%3d (first (last points)))))
+                (1- (length points)))
+               (t (length points)))))
+(define-entity-property "NumberOfFitPoints" (:spline) :get (length (%shown-fit-points data)))
 
 (define-entity-property "FitTolerance" (:spline)
   ;; the curve is not smoothed here
   :get (%num (%group data 44 0.0d0))
-  :put (%put-group data 44 (%real-value value name :from 0)))
+  :put (cond ((%group data 11) (%put-group data 44 (%real-value value name :from 0)))
+             ((not (%bricscad-p)) (%automation-error "Automation Error. General modeling failure"))))
 
 (define-entity-property "SplineFrame" (:spline)
   :get (if (%flag-value data 70 512) 0 1)
-  :put (%put-flag data 70 512 (eql 0 (%integer-value value name 0 1))))
+  :put (%put-flag data 70 512 (eql 0 (%integer-value value name))))
 
 (define-entity-property "SplineMethod" (:spline)
   :get (if (%flag-value data 70 1024) 0 1)
-  :put (cond ((eql 1 (%integer-value value name 0 1)) (%without-fit data))
+  :put (cond ((eql 1 (%integer-value value name)) (%without-fit data))
              ((%flag-value data 70 1024) nil)
-             (t (%refuse-value name value))))
+             (t (funcall '%fitted-to-itself data))))
 
 (define-entity-property "KnotParameterization" (:spline)
   :get (or (first (find-if (lambda (row) (%flag-value data 70 (second row)))
                            *knot-parameterizations*))
-           0)
+           15)
   :put (let* ((row (assoc (%integer-value value name 0 2) *knot-parameterizations*))
               (flags (logior (second row) (logandc2 (%group data 70 0) 224)))
               (fitted (%refitted-spline (%put-group data 70 flags) name value)))

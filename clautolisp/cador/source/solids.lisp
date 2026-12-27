@@ -797,10 +797,8 @@ why not."
                   (destructuring-bind ((x y z) (u v w)) (%box-of-points (mapcan #'%sface-box-points (%faces-or-error data)))
                     (declare (ignore w))
                     (%wrap-com-point (list (/ (+ x u) 2) (/ (+ y v) 2) z)))
-                  (%automation-error "Automation Error. No description was entered."))))
-
-(define-entity-property "History" (:3dsolid) :get (progn host entity data (%vlax-boolean nil)))
-(define-entity-property "ShowHistory" (:3dsolid) :get (progn host entity data (%vlax-boolean nil)))
+                  (%automation-error "Automation Error. No description was entered.")))
+  :put (funcall '%put-solid-position host entity data (%point-value value name) name))
 
 ;;; --- what the inquiries say ---------------------------------------------------------------------------------------
 

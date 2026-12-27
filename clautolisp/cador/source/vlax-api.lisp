@@ -1290,7 +1290,7 @@ and ActiveX read back the same value. Returns VALUE."
     "TextOutsideAlign" "MClose" "NClose" "Used" "ViewportDefault" "CenterPlot" "PlotHidden" "PlotWithLineweights" "QuietErrorMode" "BatchPlotProgress"
     "PlotViewportBorders" "PlotViewportsFirst" "PlotWithPlotStyles" "ScaleLineweights"
     "ShowPlotStyles" "UseStandardScale" "Constant" "Invisible" "Verify" "Preset"
-    "LockPosition" "MTextAttribute" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency"
+    "LockPosition" "MTextAttribute" "Closed2" "History" "ShowHistory" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency"
     "TitleSuppressed" "HeaderSuppressed" "RegenerateTableSuppressed" "HasSubSelection" "AllowManualHeights"
     "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels"
     "Annotative" "EnableBlockRotation" "EnableBlockScale" "EnableDogleg" "EnableFrameText" "EnableLanding" "OverwritePropChanged"
@@ -1405,7 +1405,20 @@ Anything else is an invalid argument, as on the vendors."
             (declare (ignore host))
             (destructuring-bind (&optional r g b) args
               (%accmcolor-set-rgb object r g b))
-            nil))
+            nil)
+          (gethash "SetNames" (cador-com-object-methods object))
+          (lambda (host object args)
+            (declare (ignore host))
+            (destructuring-bind (&optional shade book) args
+              (setf (gethash "ColorName" (cador-com-object-properties object)) (%al-string (%string-value shade "SetNames"))
+                    (gethash "BookName" (cador-com-object-properties object)) (%al-string (%string-value book "SetNames"))))
+            nil)
+          ;; the colour books are files of the products
+          (gethash "SetColorBookColor" (cador-com-object-methods object))
+          (lambda (host object args)
+            (declare (ignore host object args))
+            (%automation-error "Automation Error. SetColorBookColor: no such color book"))
+          (gethash "Delete" (cador-com-object-methods object)) (constantly nil))
     (%accmcolor-set-index object 7)
     (%register-cador-com-object host object)))
 

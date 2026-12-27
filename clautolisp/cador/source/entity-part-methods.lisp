@@ -237,6 +237,8 @@
 
 (defun %spline-purge-fit-data (host entity)
   (declare (ignore host))
+  (when (and (%bricscad-p) (null (%group (entity-handle-data entity) 11)))
+    (%automation-error "Automation Error E_FAIL; [IOdaSpline] function [PURGEFITDATA] unspecified error~%"))
   (%change-entity entity (%without-fit (entity-handle-data entity))))
 
 ;;; --- Hatches -------------------------------------------------------------------------------------
@@ -303,6 +305,7 @@
     ("SetBulge" 2 %vertex-set-bulge :polyline-2d)
     ("AddVertex" 2 %add-vertex :lwpolyline)
     ("AppendVertex" 1 %append-vertex :polyline-2d :polyline-3d)
+    ("AppendVertex" 1 %append-mesh-row :polygon-mesh)
     ("Coordinate" nil %entity-coordinate
                   :lwpolyline :polyline-2d :polyline-3d :polygon-mesh :polyface-mesh :solid :trace
                   :3dface :leader)
@@ -318,8 +321,14 @@
     ("SetWeight" 2 %spline-set-weight :spline)
     ("Reverse" 0 %reverse-spline-method :spline)
     ("PurgeFitData" 0 %spline-purge-fit-data :spline)
+    ("ElevateOrder" 1 %spline-elevate-order :spline)
     ("SetPattern" 2 %hatch-set-pattern :hatch)
     ("InsertLoopAt" 3 %hatch-insert-loop :hatch)
+    ("GetLoopAt" 1 %hatch-loop-at :hatch)
+    ("Evaluate" 0 %nothing-to-do :leader)
+    ("ResetBlock" 0 %nothing-to-do :insert)
+    ("ConvertToAnonymousBlock" 0 %convert-to-anonymous-block :insert)
+    ("ConvertToStaticBlock" 1 %convert-to-static-block :insert)
     ("GetConstantAttributes" 0 %constant-attributes :insert)
     ("GetDynamicBlockProperties" 0 ,(lambda (host entity)
                                       (declare (ignore host entity))
