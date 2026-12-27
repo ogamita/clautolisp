@@ -102,9 +102,13 @@
                 (declare-frame params definition certain)
                 (setf (gethash form (analysis-indexed-objects analysis)) definition
                       (definition-body definition) body)
+                (when (eq kind :defun-q)
+                  (setf (definition-list-body definition)
+                        (clautolisp.autolisp-reader.internal:make-cons-object
+                         :elements (cons params body) :span (object-span form))))
                 ;; Duplicate or malformed declarations lose information in
                 ;; the binding index. Only an exact fixed list proves arity.
-                (when (and (eq kind :defun) (proper-form-p params))
+                (when (and (member kind '(:defun :defun-q)) (proper-form-p params))
                   (let* ((items (form-items params))
                          (slash (position-if (lambda (item) (named-p item "/")) items))
                          (marker (position-if (lambda (item) (named-p item "&REST")) items)))

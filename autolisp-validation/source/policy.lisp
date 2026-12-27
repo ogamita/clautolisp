@@ -81,7 +81,7 @@
     "ALV-READ-107" "ALV-READ-108" "ALV-SYN-001" "ALV-SYN-002" "ALV-SYN-003"
     "ALV-SYN-004" "ALV-SYN-101" "ALV-SYN-102" "ALV-SYN-103" "ALV-SYN-104"
     "ALV-SYN-106" "ALV-SYN-107" "ALV-DIA-103" "ALV-BIND-001" "ALV-BIND-002"
-    "ALV-CALL-002"))
+    "ALV-CALL-002" "ALV-CALL-007" "ALV-CALL-107"))
 
 (defun validate-fields (fields allowed)
   (unless (and (listp fields) (evenp (length fields))) (error "Expected key/value pairs"))

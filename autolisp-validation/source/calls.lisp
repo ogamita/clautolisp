@@ -26,7 +26,9 @@
 (defun dialect-signatures (dialect)
   (case (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
     ((:strict :clautolisp :lax)
-     (cons '("TERPRI" :range 0 1) *core-call-signatures*))
+     (append '(("TERPRI" :range 0 1) ("EVAL" . 1) ("APPEND" . :variadic)
+               ("DEFUN-Q-LIST-SET" . 2) ("DEFUN-Q-LIST-REF" . 1))
+             *core-call-signatures*))
     (:autocad-2026 (cons '("TERPRI" . 0) *core-call-signatures*))
     (:bricscad-v26 '(("TERPRI" . 0)))
     (otherwise nil)))
@@ -74,7 +76,7 @@
         ((or (eq left :unknown) (eq right :unknown) (null left) (null right)) :unknown)
         (t :non-nil)))
 
-(defstruct known-list elements)
+
 
 (defun builtin-result (name arguments)
   (cond
@@ -149,6 +151,7 @@
   (let ((namespace (make-hash-table :test 'equal))
         (objects (analysis-indexed-objects analysis))
         (reported (make-hash-table :test 'eq))
+        (generated 0)
         (remaining 100000))
     (loop for (name . arity) in (dialect-signatures (analysis-dialect analysis))
           do (setf (gethash name namespace)
@@ -223,16 +226,56 @@
                (let ((cell (resolve-dynamic-cell name frames namespace)))
                  (if cell (store-result cell :unknown) (remhash name namespace))))
              :unknown))
+         (sink-gap (form frames id)
+           (add-finding analysis id "Unresolved executable list or exhausted code budget"
+                        :severity :warning :span (object-span form))
+           (invalidate frames "Unresolved executable data"))
+         (generated-callable (value head form)
+           (let ((code (materialize-code value (object-span form))))
+             (when (and (proper-form-p code) (proper-form-p (first (form-items code)))
+                        (<= (incf generated) 128))
+               (let ((span (object-span code)))
+                 (index-generated analysis
+                                  (code-list (list* (code-symbol "DEFUN-Q" span)
+                                                    (code-symbol (name-of head) span)
+                                                    (form-items code)) span) form)))))
+         (primitive-call (name values form frames caller)
+           (let ((v (first values)))
+             (cond
+               ((equal name "EVAL")
+                (let ((code (materialize-code v (object-span form))))
+                  (if (or (eq code :unknown) (> (incf generated) 128))
+                      (sink-gap form frames "ALV-CALL-007")
+                      (progn (index-generated analysis code form) (visit code frames caller)))))
+               ((equal name "DEFUN-Q-LIST-SET")
+                (if (and (name-of v) (not (eq :frame (nth-value 1
+                                          (resolve-dynamic-cell (name-of v) frames namespace)))))
+                    (progn
+                      (setf (gethash (name-of v) namespace)
+                            (make-abstract-cell :value (or (generated-callable (second values) v form)
+                                                            :unknown-body) :value-known-p t))
+                      v)
+                    (invalidate frames)))
+               ((equal name "DEFUN-Q-LIST-REF")
+                (let ((d (cell-result (gethash (name-of v) namespace))))
+                  (if (and (definition-p d) (eq :defun-q (definition-kind d)))
+                      (definition-list-body d) :unknown)))
+               ((member name '("CONS" "APPEND" "CAR" "CDR") :test #'equal)
+                (transform-list name values))
+               (t (builtin-result name values)))))
          (direct-call (form head args frames caller)
            (let* ((use (lookup head frames caller))
                   (cell (resolution-cell use))
-                  (target (and cell (eq :namespace (resolution-origin use))
-                               (abstract-cell-value cell)))
+                  (value (cell-result cell))
+                  (target (if (or (proper-form-p value) (known-list-p value))
+                              (generated-callable value head form)
+                              (and (eq :namespace (resolution-origin use)) value)))
                   (arity (call-arity target)))
              (when arity (setf (resolution-target use) target))
              (cond
                ;; Unknown operators may consume unevaluated operands and
                ;; change any global, including previously known functions.
+               ((eq target :unknown-body) (sink-gap form frames "ALV-CALL-107"))
                ((null arity)
                 (invalidate frames (format nil "Unresolved call to ~A" (name-of head))))
                ((not (accepts-count-p arity (length args)))
@@ -246,9 +289,10 @@
                (t
                 (let ((values (loop for arg in args collect (visit arg frames caller))))
                   (cond
-                    ((primitive-p target) (builtin-result (primitive-name target) values))
+                    ((primitive-p target) (primitive-call (primitive-name target) values form frames caller))
                     ((or (typep target 'common-signature)
-                         (not (eq cell (gethash (name-of head) namespace)))
+                         (and (eq :namespace (resolution-origin use))
+                              (not (eq cell (gethash (name-of head) namespace))))
                          (>= (length frames) 64))
                      (invalidate frames))
                     ((some (lambda (frame)
@@ -453,7 +497,7 @@
                    (loop for (symbol value) on args by #'cddr
                          for result = (assign symbol value frames caller)
                          finally (return result)))
-                  ((and definition (null frames) (eq :defun (definition-kind definition)))
+                  ((and definition (null frames) (member (definition-kind definition) '(:defun :defun-q)))
                    (setf (gethash (definition-name definition) namespace)
                          (make-abstract-cell :value definition :value-known-p t))
                    :unknown)

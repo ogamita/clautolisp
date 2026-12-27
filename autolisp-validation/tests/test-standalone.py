@@ -95,7 +95,7 @@ def test_program(source, *, installed=False):
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")
-        check(["entrée test.lsp"], 0, "phase 1 correctness, 24 selected rules")
+        check(["entrée test.lsp"], 0, "phase 1 correctness, 26 selected rules")
         check(["--", "-bad.lsp"], 1, "ALV-SYN-003")
         (root / "protected.lsp").write_bytes(b"AutoCAD PROTECTED LISP")
         check(["protected.lsp"], 2, "ALV-READ-005")

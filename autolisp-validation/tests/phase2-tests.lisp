@@ -28,4 +28,15 @@
     (assert (getf graph :captures))
     (assert (getf graph :escapes))
     (assert (= 2 (length (getf graph :calls)))))
+  (dolist (text '("(eval '(car))" "(eval (list 'car))" "(eval (cons 'car nil))"
+                  "(setq f '((x) (car))) (f 2)" "(defun-q f (x) (car)) (f 1)"
+                  "(defun-q g (x) x) (defun-q-list-set 'g (append (defun-q-list-ref 'g) '((car)))) (g 4)"))
+    (assert (find "ALV-CALL-002" (analysis-diagnostics (analyze-string text))
+                  :key #'finding-id :test #'equal)))
+  (assert (null (analysis-diagnostics (analyze-string "'(car)"))))
+  (assert (analysis-code-origins (analyze-string "(eval '(car))")))
+  (dolist (case '(("(eval unknown)" "ALV-CALL-007")
+                  ("(defun-q-list-set 'f unknown) (f)" "ALV-CALL-107")))
+    (assert (equal (second case) (finding-id (first (analysis-diagnostics
+                                                     (analyze-string (first case))))))))
   :done)

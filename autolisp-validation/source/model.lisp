@@ -4,11 +4,11 @@
 ;; symbol cell. References all share the same name space, regardless of use.
 (defstruct symbol-record name)
 (defstruct binding name kind span owner symbol-record)
-(defstruct definition id name kind span bindings certainty arity body)
+(defstruct definition id name kind span bindings certainty arity body list-body)
 (defstruct occurrence name kind span owner binding symbol-record resolution certainty)
 (defstruct resolution occurrence cell origin caller target)
 (defstruct finding id severity message span path reader-code byte-start byte-end)
-(defstruct analysis dialect units project flow globals require-declarations disabled gaps calls-blocked-p
+(defstruct analysis dialect units project flow code-origins globals require-declarations disabled gaps calls-blocked-p
   (byte-maps (make-hash-table :test 'equal))
   (unit-forms nil) (resolutions nil) (indexed-objects (make-hash-table :test 'eq))
   (diagnostics '()) (definitions '()) (occurrences '())

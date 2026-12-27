@@ -8,6 +8,7 @@
                (:file "source/bindings")
                (:file "source/index")
                (:file "source/flow")
+               (:file "source/code-values")
                (:file "source/calls")
                (:file "source/input")
                (:file "source/reader")

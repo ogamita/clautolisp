@@ -5,7 +5,7 @@
    #:analysis-resolutions #:resolution #:resolution-occurrence #:resolution-cell
    #:resolution-origin #:resolution-caller #:resolution-target #:definition-arity
    #:analysis-definitions #:analysis-occurrences #:analysis-incomplete-p
-   #:analysis-gaps #:analysis-dialect #:analysis-flow #:flow-node-use #:flow-node-next #:flow-node-reaching #:flow-node-live
+   #:analysis-gaps #:analysis-dialect #:analysis-code-origins #:analysis-flow #:flow-node-use #:flow-node-next #:flow-node-reaching #:flow-node-live
    #:analysis-project #:analysis-units #:analysis-symbols
    #:symbol-record #:symbol-record-name
    #:finding #:finding-id #:finding-severity #:finding-message #:finding-span

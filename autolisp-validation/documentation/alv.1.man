@@ -63,6 +63,8 @@ Pass one PRJ, PRV or ALPM v1 file as the sole input. Resolution stays under its 
 The PRJ reader follows the ordered path and name conventions of outils-autolisp/autolisp-test/vlisp-project.lsp. It preserves original name spelling and descriptor fields. Unknown keys retain their source location and flag uncertainty. Paths must stay inside the project directory.
 .PP
 Use analysis-flow for per-body control nodes, incoming definitions and live names. Static branches include both alternatives and loops include a back edge. Calls and captures retain invocation resolutions. Function reads and designators are possible escapes. Name sets are intraprocedural and conservative across unresolved calls.
+.PP
+For strict and clautolisp inputs the analyzer interprets known EVAL operands, list callables and DEFUN-Q definitions abstractly in the current dynamic context. LIST, CONS, APPEND, CAR and CDR preserve known structure. Unknown code or replacement bodies produce coverage warnings ALV-CALL-007 or ALV-CALL-107. Use analysis-code-origins for generated spans. Construction stops at depth 48 or 2048 elements. No host eval is used.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

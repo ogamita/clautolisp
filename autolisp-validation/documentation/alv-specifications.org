@@ -103,6 +103,10 @@ The PRJ reader follows the ordered path and name conventions of outils-autolisp/
 
 Use analysis-flow for per-body control nodes, incoming definitions and live names. Static branches include both alternatives and loops include a back edge. Calls and captures retain invocation resolutions. Function reads and designators are possible escapes. Name sets are intraprocedural and conservative across unresolved calls.
 
+** Follow bounded data to code paths
+
+For strict and clautolisp inputs the analyzer interprets known EVAL operands, list callables and DEFUN-Q definitions abstractly in the current dynamic context. LIST, CONS, APPEND, CAR and CDR preserve known structure. Unknown code or replacement bodies produce coverage warnings ALV-CALL-007 or ALV-CALL-107. Use analysis-code-origins for generated spans. Construction stops at depth 48 or 2048 elements. No host eval is used.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
