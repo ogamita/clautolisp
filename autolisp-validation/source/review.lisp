@@ -1,0 +1,53 @@
+(in-package #:clautolisp.alv)
+
+(defun load-policy (file &optional stack)
+  (let* ((path (truename file))
+         (child (parse-policy (uiop:read-file-string path :external-format :utf-8)))
+         (base (getf child :extends)))
+    (when (or (member path stack :test #'equal) (> (length stack) 32))
+      (error "Policy inheritance cycle or depth limit"))
+    (let ((parent (when base (load-policy (merge-pathnames base (uiop:pathname-directory-pathname path))
+                                          (cons path stack)))))
+      (setf (getf child :policy-files) (cons (namestring path) (getf parent :policy-files)))
+      (loop for (key value) on parent by #'cddr
+            unless (or (eq key :extends) (loop for (k) on child by #'cddr thereis (eq k key)))
+              do (setf (getf child key) value))
+      (setf (getf child :rules)
+            (append (getf child :rules)
+                    (remove-if (lambda (pair) (assoc (car pair) (getf child :rules) :test #'equal))
+                               (getf parent :rules))))
+      child)))
+
+(defun waivable-p (id)
+  (member id '("ALV-CALL-002" "ALV-BIND-001" "ALV-BIND-002" "ALV-DIA-103") :test #'equal))
+
+(defun active-error-p (f)
+  (and (eq :error (finding-severity f)) (not (finding-waivers f))))
+
+(defun review-findings (analysis policy)
+  (dolist (f (analysis-diagnostics analysis))
+    (let* ((target (clautolisp.autolisp-reader:autolisp-dialect-name (analysis-dialect analysis)))
+           (key (format nil "v1~{/~D:~A~}"
+                        (loop for value in (list* target (rule-revision (finding-id f))
+                                                 (diagnostic-key f))
+                              for text = (princ-to-string value)
+                              append (list (length text) text)))))
+      (setf (finding-fingerprint f) key
+            (finding-baseline f) (if (member key (getf policy :baseline) :test #'equal)
+                                     "unchanged" "new"))
+      (dolist (entry (getf policy :waivers))
+        (destructuring-bind (id fingerprint reason) entry
+          (when (equal key fingerprint)
+            (unless (waivable-p (finding-id f)) (error "Non-waivable finding"))
+            (push (list :id id :reason reason) (finding-waivers f)))))))
+  analysis)
+
+(defun check-exports (analysis plan)
+  (unless (or (getf plan :assumptions) (analysis-incomplete-p analysis)
+              (analysis-calls-blocked-p analysis))
+    (dolist (name (getf plan :exports))
+      (unless (find name (analysis-definitions analysis) :key #'definition-name :test #'string-equal)
+        (if (analysis-gaps analysis)
+            (coverage-gap analysis (format nil "Unverified export ~A" name))
+            (add-finding analysis "ALV-PROJ-004" (format nil "Missing exported definition ~A" name)
+                         :path (first (getf plan :descriptors))))))))

@@ -83,6 +83,14 @@ def test_program(source, *, installed=False):
         assert data["findings"][0]["byteStart"] == 0
         assert data["findings"][1]["byteEnd"] == 11
         assert data["findings"][1]["revision"] == 2
+        fp = json.dumps(data["findings"][0]["fingerprint"])
+        policy.write_text(f'(alv-policy :schema 1 :baseline ({fp}) :waivers (("W" {fp} "reviewed")))')
+        (root / "child.sexp").write_text('(alv-policy :schema 1 :extends "policy.sexp")')
+        check([*calls, "--config", "child.sexp", "--format", "sarif", "--output", "a.sarif", "a&b.lsp"], 1)
+        results = json.loads((root / "a.sarif").read_text())["runs"][0]["results"]
+        assert results[0]["baselineState"] == "unchanged" and results[0]["suppressions"]
+        assert results[1]["baselineState"] == "new" and "suppressions" not in results[1]
+        assert results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] == "a%26b.lsp"
         suite = ET.parse(xml).getroot()
         assert suite.get("failures") == "1"
         assert suite.find(".//failure").text.count("a&b.lsp") == 2
@@ -95,14 +103,14 @@ def test_program(source, *, installed=False):
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")
-        check(["entrée test.lsp"], 0, "phase 1 correctness, 26 selected rules")
+        check(["entrée test.lsp"], 0, "phase 2 correctness, 26 selected rules")
         check(["--", "-bad.lsp"], 1, "ALV-SYN-003")
         (root / "protected.lsp").write_bytes(b"AutoCAD PROTECTED LISP")
         check(["protected.lsp"], 2, "ALV-READ-005")
         check(["--format", "json", "--output", report.name, "--junit", xml.name,
                "caller.lsp", "provider.lsp"], 2, "required correctness coverage")
         data = json.loads(report.read_text())
-        assert data["scope"] == "phase-1" and data["gaps"] and "ALV-CALL-002" in data["rules"]
+        assert data["scope"] == "phase-2" and data["gaps"] and "ALV-CALL-002" in data["rules"]
         assert ET.parse(xml).getroot().get("errors") == "1"
         policy.write_text('(alv-policy :schema 1 :rules (("ALV-SYN-003" :level :off)))')
         check(["--config", policy.name, "--", "-bad.lsp"], 2, "coverage")

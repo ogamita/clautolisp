@@ -1,8 +1,8 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit] [--output FILE] [--junit FILE] [--config FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
-                  Phase 1: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
+  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
+                  Phase 2: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
@@ -43,7 +43,7 @@
         (check-destinations (if config (cons config paths) paths) output junit format)
         (when config
           (handler-case
-              (setf policy (parse-policy (uiop:read-file-string config :external-format :utf-8)))
+              (setf policy (load-policy config))
             (error (condition)
               (when (or junit (equal format "junit"))
                 (let ((failure (make-analysis :incomplete-p t :units (list config))))
@@ -64,7 +64,7 @@
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
-          (check-destinations (append (analysis-units analysis)
+          (check-destinations (append (getf policy :policy-files) (analysis-units analysis)
                                       (getf (analysis-project analysis) :descriptors))
                               output junit format)
           (apply-policy analysis policy)
@@ -74,7 +74,7 @@
               (if (= 2 (exit-status analysis))
                   (format *error-output* "alv: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
                           (mapcar #'printable (coverage-reasons analysis)))
-                  (format *error-output* "alv: phase 1 correctness, ~D selected rules~%"
+                  (format *error-output* "alv: phase 2 correctness, ~D selected rules~%"
                           (length (selected-rules analysis profile))))
               (format *error-output* "alv: note: ~A only; full correctness not evaluated~%" profile))
           (exit-status analysis :profile profile)))

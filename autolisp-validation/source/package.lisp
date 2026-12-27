@@ -10,7 +10,7 @@
    #:analysis-flow #:flow-node-use #:flow-node-next #:flow-node-reaching #:flow-node-live
    #:analysis-project #:analysis-units #:analysis-symbols
    #:symbol-record #:symbol-record-name
-   #:finding #:finding-id #:finding-severity #:finding-message #:finding-span
+   #:finding #:finding-fingerprint #:finding-waivers #:finding-baseline #:finding-id #:finding-severity #:finding-message #:finding-span
    #:finding-byte-start #:finding-byte-end #:finding-path #:finding-reader-code
    #:definition #:definition-name #:definition-span #:definition-bindings
    #:definition-kind #:definition-id #:definition-certainty

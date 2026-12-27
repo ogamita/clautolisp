@@ -50,7 +50,9 @@
                 (clautolisp.autolisp-reader:source-span-start-column span)))
       (format stream " ~A: ~A [~A]"
               (string-downcase (symbol-name (finding-severity finding)))
-              (printable (finding-message finding)) (finding-id finding))))
+              (printable (finding-message finding)) (finding-id finding))
+      (dolist (w (finding-waivers finding))
+        (format stream " [waived ~A: ~A]" (printable (getf w :id)) (printable (getf w :reason))))))
 
 (defun write-unix-report (analysis &optional (stream *error-output*))
   (dolist (finding (ordered-report-findings analysis))
@@ -65,7 +67,7 @@
         (t (analysis-gaps analysis))))
 
 (defun exit-status (analysis &key (profile "correctness"))
-  (let ((failed (find :error (analysis-diagnostics analysis) :key #'finding-severity)))
+  (let ((failed (some #'active-error-p (analysis-diagnostics analysis))))
     (cond ((analysis-incomplete-p analysis) 2)
           ((not (member profile '("correctness" "syntax-preview" "calls-preview")
                         :test #'equal)) 2)

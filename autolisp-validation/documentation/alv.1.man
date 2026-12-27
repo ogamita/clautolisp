@@ -67,6 +67,8 @@ Use analysis-flow for per-body control nodes, incoming definitions and live name
 For strict and clautolisp inputs the analyzer interprets known EVAL operands, list callables and DEFUN-Q definitions abstractly in the current dynamic context. LIST, CONS, APPEND, CAR and CDR preserve known structure. Unknown code or replacement bodies produce coverage warnings ALV-CALL-007 or ALV-CALL-107. Use analysis-code-origins for generated spans. Construction stops at depth 48 or 2048 elements. No host eval is used.
 .PP
 The analysis-summaries table maps each definition to its arity, observed argument and result classes, free reads, possible writes and unresolved targets. The solver propagates effects to a fixed point in each strongly connected component. Signatures come from the selected dialect and source definitions. Unobserved returns remain unknown.
+.PP
+Use --format sarif for SARIF 2.1.0. Project analysis checks cycles, missing sources, descriptor errors and missing exports. A policy may specify :extends "parent.sexp". Child keys override inherited keys and rules merge by ID. Copy exact JSON fingerprint strings into :baseline ("...") to mark unchanged findings, or :waivers (("ID" "fingerprint" "reason")) for explicit acceptance of eligible diagnostics. Fingerprints include target, revision, path, position and diagnostic text. Baselines never silence findings.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

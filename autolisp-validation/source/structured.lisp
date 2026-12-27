@@ -2,7 +2,8 @@
 
 (defun finding-data (finding)
   (let ((span (finding-span finding)))
-    (list :id (finding-id finding) :revision (rule-revision (finding-id finding))
+    (list :fingerprint (finding-fingerprint finding) :baseline (finding-baseline finding)
+          :waivers (finding-waivers finding) :id (finding-id finding) :revision (rule-revision (finding-id finding))
           :severity (string-downcase (finding-severity finding))
           :message (finding-message finding) :path (diagnostic-path finding)
           :line (when span (clautolisp.autolisp-reader:source-span-start-line span))
@@ -13,7 +14,8 @@
 
 (defun selected-rules (analysis profile)
   (remove-if (lambda (id)
-               (or (and (not (analysis-require-declarations analysis))
+               (or (and (null (analysis-project analysis)) (uiop:string-prefix-p "ALV-PROJ-" id))
+                   (and (not (analysis-require-declarations analysis))
                         (uiop:string-prefix-p "ALV-BIND-" id))
                    (and (equal profile "syntax-preview")
                         (or (uiop:string-prefix-p "ALV-BIND-" id)
@@ -22,7 +24,7 @@
              *phase-rules*))
 
 (defun report-data (analysis profile)
-  (list :schema 1 :scope "phase-1" :registry (registry-revision) :profile profile
+  (list :schema 1 :scope "phase-2" :registry (registry-revision) :profile profile
         :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
                                   (analysis-dialect analysis)))
         :sources (analysis-units analysis)
@@ -49,13 +51,14 @@
         do (unless first (write-char #\, stream))
            (json-string (json-key key) stream)
            (write-char #\: stream)
-           (cond ((member key '(:sources :findings :gaps :rules))
+           (cond ((member key '(:sources :findings :gaps :rules :waivers :runs :results :locations :suppressions))
                   (write-char #\[ stream)
                   (loop for element in value for i from 0
                         do (when (plusp i) (write-char #\, stream))
                            (if (stringp element) (json-string element stream)
                                (write-json element stream)))
                   (write-char #\] stream))
+                 ((consp value) (write-json value stream))
                  ((stringp value) (json-string value stream))
                  ((integerp value) (format stream "~D" value))
                  ((null value) (write-string "null" stream))
@@ -83,7 +86,7 @@
          (incomplete (= 2 (exit-status analysis :profile profile)))
          (unit (xml-text (format nil "~{~A~^|~}@~A" (analysis-units analysis)
                                  (if (analysis-dialect analysis) (getf (report-data analysis profile) :target) "unknown"))))
-         (operational '("ALV-CONFIG" "ALV-INPUT" "ALV-READ-001" "ALV-READ-005"))
+         (operational '("ALV-PROJ-001" "ALV-PROJ-002" "ALV-PROJ-103" "ALV-CONFIG" "ALV-INPUT" "ALV-READ-001" "ALV-READ-005"))
          (failures 0) (errors 0) (skips 0)
          (body
            (with-output-to-string (out)
@@ -97,7 +100,7 @@
                                       (and (analysis-incomplete-p analysis) group
                                            (member id operational :test #'equal)))
                                   (incf errors) "error")
-                                 ((find :error group :key #'finding-severity)
+                                 ((some #'active-error-p group)
                                   (incf failures) "failure")
                                  (group "system-out")
                                  ((or (analysis-incomplete-p analysis)
@@ -119,13 +122,14 @@
     (let ((counts (format nil "tests=\"~D\" failures=\"~D\" errors=\"~D\" skipped=\"~D\""
                           (length ids) failures errors skips)))
       (format stream "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<testsuites ~A>~%  <testsuite name=\"alv\" ~A>~%" counts counts)
-      (format stream "    <properties><property name=\"scope\" value=\"phase-1\"/><property name=\"registry\" value=\"~A\"/><property name=\"profile\" value=\"~A\"/></properties>~%"
+      (format stream "    <properties><property name=\"scope\" value=\"phase-2\"/><property name=\"registry\" value=\"~A\"/><property name=\"profile\" value=\"~A\"/></properties>~%"
               (registry-revision) (xml-text profile))
       (write-string body stream)
       (format stream "  </testsuite>~%</testsuites>~%"))))
 
 (defun write-report (analysis profile format stream)
   (cond ((equal format "unix") (write-unix-report analysis stream))
+        ((equal format "sarif") (write-sarif analysis profile stream))
         ((equal format "junit") (write-junit analysis profile stream))
         ((equal format "json") (write-json (report-data analysis profile) stream) (terpri stream))
         ((equal format "sexp")

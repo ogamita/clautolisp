@@ -81,7 +81,8 @@
     "ALV-READ-107" "ALV-READ-108" "ALV-SYN-001" "ALV-SYN-002" "ALV-SYN-003"
     "ALV-SYN-004" "ALV-SYN-101" "ALV-SYN-102" "ALV-SYN-103" "ALV-SYN-104"
     "ALV-SYN-106" "ALV-SYN-107" "ALV-DIA-103" "ALV-BIND-001" "ALV-BIND-002"
-    "ALV-CALL-002" "ALV-CALL-007" "ALV-CALL-107"))
+    "ALV-CALL-002" "ALV-CALL-007" "ALV-CALL-107"
+    "ALV-PROJ-001" "ALV-PROJ-002" "ALV-PROJ-004" "ALV-PROJ-103"))
 
 (defun validate-fields (fields allowed)
   (unless (and (listp fields) (evenp (length fields))) (error "Expected key/value pairs"))
@@ -93,8 +94,16 @@
 (defun parse-policy (text)
   (let* ((data (read-data text)) (policy (rest data)))
     (unless (eq (first data) :alv-policy) (error "Expected alv-policy"))
-    (validate-fields policy '(:schema :targets :profiles :rules :globals :require-declarations))
+    (validate-fields policy '(:schema :extends :baseline :waivers :targets :profiles :rules :globals :require-declarations))
     (unless (eql 1 (getf policy :schema)) (error "Unsupported policy schema"))
+    (when (getf policy :extends) (check-type (getf policy :extends) string))
+    (dolist (key (getf policy :baseline)) (check-type key string))
+    (let (ids)
+      (dolist (w (getf policy :waivers))
+        (unless (and (= 3 (length w)) (every (lambda (x) (and (stringp x) (plusp (length (string-trim " " x))))) w)
+                     (not (member (first w) ids :test #'equal)))
+          (error "Invalid waiver"))
+        (push (first w) ids)))
     (dolist (key '(:targets :profiles))
       (when (member key policy)
         (let ((values (getf policy key)))
@@ -125,4 +134,4 @@
               for level = (getf (rest entry) :level)
               unless (eq level :off)
                 collect (progn (when level (setf (finding-severity finding) level)) finding)))
-  analysis)
+  (review-findings analysis policy))

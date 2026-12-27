@@ -16,7 +16,9 @@
                (:file "source/project")
                (:file "source/policy")
                (:file "source/reporting")
+               (:file "source/review")
                (:file "source/structured")
+               (:file "source/sarif")
                (:file "source/cli"))
   :in-order-to ((asdf:test-op (asdf:test-op "autolisp-validation/tests"))))
 
