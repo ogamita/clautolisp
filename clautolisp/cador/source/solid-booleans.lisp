@@ -361,7 +361,7 @@ function that gives the normal to the outside at a point."
 
 (defun %really-apart-p (one other)
   "Whether the surfaces of ONE and OTHER surely do not meet where both faces are: ONE, not a plane, is cut into ever smaller parts,
-and a part goes when it is farther from the other surface, or from one of the boxes, than it is large."
+and a part goes when it is farther from the other surface, or from one of the boxes, than it is large. They may touch at their edges."
   (let* ((boxes (list (%face-box one) (%face-box other))) (cone (eq :cone (sface-kind one))) (budget 20000)
          (heights (when cone (loop for loop in (sface-loops one) append (loop for edge in loop append (mapcar (lambda (point) (nth-value 1 (%face-place one point))) (%redge-box-points edge))))))
          (low (if cone (reduce #'min heights) (/ +turn+ -2))) (high (if cone (reduce #'max heights) (/ +turn+ 2)))
@@ -373,10 +373,16 @@ and a part goes when it is farther from the other surface, or from one of the bo
     (labels ((far-p (point reach)
                (or (< reach (abs (%surface-distance other point)))
                    (loop for box in boxes thereis (loop for x in point for (a b) in box thereis (or (< (+ x reach) a) (< (+ b reach) x))))))
+             (at-edges-p (point)
+               ;; they touch where both end, as a rounded edge does at the next side: the edges are known; a curve that goes on from
+               ;; there comes to places that are not near them
+               (loop for face in (list one other)
+                     always (let ((distance (nth-value 1 (%in-face-p face (%on-surface face point))))) (and distance (< distance (* 1d-2 *solid-size*))))))
              (free-p (u v du dv)
                (let ((reach (+ (* du along-u) (* dv along-v))))
                  (cond ((far-p (values (%face-point one u v)) reach) t)
-                       ((or (minusp (decf budget)) (< reach (* 1d-4 *solid-size*))) nil)
+                       ((minusp (decf budget)) nil)
+                       ((< reach (* 1d-4 *solid-size*)) (at-edges-p (values (%face-point one u v))))
                        ((> (* du along-u) (* dv along-v))
                         (let ((du (/ du 2))) (and (free-p (- u du) v du dv) (free-p (+ u du) v du dv))))
                        (t (let ((dv (/ dv 2))) (and (free-p u (- v dv) du dv) (free-p u (+ v dv) du dv))))))))
