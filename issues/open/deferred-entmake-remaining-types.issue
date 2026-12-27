@@ -53,3 +53,13 @@ Do not probe: HELIX with _T 2.0 _H 0.5 then a height stops AutoCAD 2022; ENTMAKE
 - on AutoCAD the name of the =POLYLINE= itself has none either, not even after the =SEQEND=, and =ENTLAST= stays the entity before it
   until then. A program that keeps the name from =ENTMAKEX= works here and on BricsCAD and not on AutoCAD: take =(entlast)= behind
   the =SEQEND=.
+
+- A group given twice (2.6.240, =probes/sunset/probe-entmod-group-twice.lsp= and =-2.lsp=, AutoCAD 2022, BricsCAD V25 and V27): the last
+  value counts in =ENTMOD= and =ENTMAKEX=, for LINE, CIRCLE, ARC, POINT, TEXT, MTEXT, ELLIPSE, 3DFACE, SOLID, TRACE, INSERT, LEADER,
+  ATTDEF, LWPOLYLINE and the points of an aligned DIMENSION. Not followed:
+  - other types (ATTRIB, SPLINE, HATCH, the other dimensions: not measured);
+  - a second 90 after the points, with which AutoCAD makes a polyline without points, and points given to a polyline that has none,
+    of which it takes only as many as it had (a warning for the first; the points stay as on BricsCAD);
+  - a 43 only after the points is the width of the last point alone in =ENTMAKEX= of BricsCAD; here, as on AutoCAD, of all;
+  - 70 and 44 added to an =INSERT=: =ENTMOD= changes nothing and =ENTMAKEX= is nil on BricsCAD. AutoCAD 2022 hangs in that =ENTMOD=:
+    not to be probed again.

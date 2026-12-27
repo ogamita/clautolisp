@@ -7463,7 +7463,8 @@ AutoCAD."
 
 (defun %entmake-subclass-order-refused-p (data)
   "True when DATA (an ENTMAKE list) puts a group its ancestor subclass
-requires after the family's own subclass marker, which the products refuse."
+requires after the family's own subclass marker, which the products refuse;
+BricsCAD ignores it when it was given before too (probe-entmod-group-twice-2.lsp)."
   (flet ((text (value)
            (cond ((typep value 'autolisp-string) (autolisp-string-value value))
                  ((stringp value) value))))
@@ -7476,6 +7477,7 @@ requires after the family's own subclass marker, which the products refuse."
         (destructuring-bind (ancestor family-marker required products) (rest rule)
           (progn
             (let ((ancestor-seen nil)
+                  (given '())
                   (after-family-marker nil))
               (dolist (pair (%without-embedded-object data) nil)
                 (when (consp pair)
@@ -7488,7 +7490,9 @@ requires after the family's own subclass marker, which the products refuse."
                                ((and marker ancestor-seen
                                      (string-equal marker family-marker))
                                 (setf after-family-marker t)))))
-                      ((and after-family-marker (member code required))
+                      ((and ancestor-seen (not after-family-marker)) (push code given))
+                      ((and after-family-marker (member code required)
+                            (not (and (member code given) (%bricscad-product-p))))
                        (when products   ; one of the products only
                          (%divergence "entity-group" "ENTMAKE"
                                       (format nil "for an ~A the group ~D after ~A"
