@@ -457,3 +457,30 @@ the box that is plotted, or NIL for a layout, its width and its height."
 ;; Bare PLOT opens the Plot dialog in the products; clautolisp is headless, so it
 ;; runs the -PLOT command-line sequence (which writes a PDF), as VPORTS / QSELECT do.
 (define-cador-command "PLOT" '%cmd-plot)
+
+(defun %cmd-exportpdf (host tokens)
+  "EXPORTPDF: write the current layout (or the model) to a PDF file. A dialog in
+the products; clautolisp is headless, so EXPORTPDF takes the output path on the
+command line -- defaulting to <drawing>-<layout>.pdf, as -PLOT proposes -- and
+writes it through the same PDF path as -PLOT, with that layout's stored (or
+default ANSI A, fit-to-paper) settings. The effective plotting area is echoed
+under CMDECHO."
+  (let* ((layout (%find-layout host (%current-layout-name host)))
+         (plot (%plot-of-layout host layout))
+         (default (%plot-file-name host plot))
+         (token (first tokens))
+         (file (cond ((or (null token) (%note-input-end token)) default)
+                     ((equal "" token) (pop tokens) default)
+                     ((%file-answer-p token) (pop tokens) token)
+                     (t default))))
+    (setf file (if (pathname-type (pathname file)) file (concatenate 'string file ".pdf")))
+    (setf (plot-file plot) file)
+    (handler-case
+        (multiple-value-bind (width height) (%write-plot host plot)
+          (when (%cador-cmdecho-on-p host)
+            (%say "Effective plotting area:  ~A wide by ~A high"
+                  (%fixed-text width 2) (%fixed-text height 2))))
+      (file-error () (%say "The file ~A can't be written." file))))
+  tokens)
+
+(define-cador-command "EXPORTPDF" '%cmd-exportpdf)

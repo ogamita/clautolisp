@@ -1785,6 +1785,12 @@ writes the layout or model to a PDF (as =-PLOT=) -- the same headless
 dialog-to-command-line convention as VPORTS / QSELECT / REINIT. See the spec
 TABLE, DIMINSPECT and PLOT Command Entries.
 
+*2.7.16*: *EXPORTPDF writes a PDF headless.* A dialog in the products; clautolisp
+takes the output path on the command line (defaulting to =<drawing>-<layout>.pdf=)
+and writes the current layout -- or the model -- to that PDF through the same
+renderer as =-PLOT=, with the layout's stored (or default ANSI A, fit-to-paper)
+settings. See the spec EXPORTPDF Command Entry.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

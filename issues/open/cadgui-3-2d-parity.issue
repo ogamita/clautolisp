@@ -346,8 +346,9 @@ Findings:
 - Genuinely absent and IMPLEMENTED this pass (headless, the one-line GUI-command
   aliases following the VPORTS / QSELECT / REINIT dialog-to-command-line
   convention): bare TABLE -> -TABLE, bare DIMINSPECT -> -DIMINSPECT, bare PLOT ->
-  -PLOT (clautolisp 2.7.15); and QSELECT (2.7.13 / 2.7.14), REINIT + no-dash
-  VPORTS (2.7.12). CIRCLE Ttt (next; see below).
+  -PLOT (clautolisp 2.7.15); EXPORTPDF -> a wrapper over the -PLOT PDF renderer
+  (clautolisp 2.7.16); and QSELECT (2.7.13 / 2.7.14), REINIT + no-dash VPORTS
+  (2.7.12). With these, the vendor 2D command-line surface is complete.
 
 - Genuinely absent and DEFERRED (not headless-bounded or genuinely hard, kept in
   their own issues): CIRCLE Ttt with curved objects + ellipse tangents (the
@@ -357,8 +358,7 @@ Findings:
   [[deferred-cadgui-parametric-constraints]]); the palette framework (GUI;
   PROPERTIES / TOOLPALETTES are recognised no-ops); the plot dialogs with no
   command-line analog (PAGESETUP / PUBLISH / PREVIEW / PLOTTERMANAGER); bare FIELD
-  (field evaluation already present; the interactive command is low value);
-  EXPORTPDF (next -- a thin wrapper over the -PLOT PDF path).
+  (field evaluation already present; the interactive command is low value).
 
 * Dependencies / sequencing
 

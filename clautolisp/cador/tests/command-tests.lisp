@@ -974,3 +974,23 @@ aliases are ALIASES."
           (gethash "-DIMINSPECT" clautolisp.cador::*cador-commands*)))
   (is (eq (gethash "PLOT" clautolisp.cador::*cador-commands*)
           (gethash "-PLOT" clautolisp.cador::*cador-commands*))))
+
+(test exportpdf-writes-a-pdf-of-the-current-space
+  ;; EXPORTPDF (headless) writes the current space to a PDF via the -PLOT path
+  ;; (deferred-cadgui-layouts-plotting phase-3 reconciliation, 2.7.16).
+  (let ((mock (make-cador)))
+    ;; give the model something to plot so the extents are non-degenerate
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 11 '(100.0d0 50.0d0 0.0d0))))
+    (uiop:with-temporary-file (:pathname pdf :prefix "cador-exportpdf" :type "pdf")
+      (ignore-errors (delete-file pdf))
+      (clautolisp.autolisp-host:host-command mock (list "_.EXPORTPDF" (namestring pdf)))
+      (is (probe-file pdf))
+      (when (probe-file pdf)
+        (with-open-file (in pdf :element-type '(unsigned-byte 8))
+          (is (plusp (file-length in)))
+          (let ((head (make-array 4 :element-type '(unsigned-byte 8))))
+            (read-sequence head in)
+            ;; a PDF file begins with the bytes "%PDF"
+            (is (equalp head #(37 80 68 70)))))))))
