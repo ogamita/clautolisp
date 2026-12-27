@@ -3544,10 +3544,15 @@ many arguments, not the host's \"invalid number of arguments\"."
                         (autolisp-string-value v))
                        (t v)))))
         (is (string= "Drawing.dwg" (prop-as-string vla "Name")))
-        (call-autolisp-function put-prop vla
-                                (make-autolisp-string "Name")
-                                (make-autolisp-string "Renamed.dwg"))
-        (is (string= "Renamed.dwg" (prop-as-string vla "Name")))
+        ;; the name of a document is only read
+        (is (eq :com-read-only-property
+                (handler-case (progn (call-autolisp-function put-prop vla
+                                                             (make-autolisp-string "Name")
+                                                             (make-autolisp-string "Renamed.dwg"))
+                                     :no-error)
+                  (clautolisp.autolisp-runtime:autolisp-runtime-error (e)
+                    (clautolisp.autolisp-runtime:autolisp-runtime-error-code e)))))
+        (is (string= "Drawing.dwg" (prop-as-string vla "Name")))
         (call-autolisp-function invoke vla
                                 (make-autolisp-string "SaveAs")
                                 (make-autolisp-string "Other.dwg"))

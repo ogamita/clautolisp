@@ -82,12 +82,20 @@ nothing on BricsCAD."
         (block-name (%object-block-name object)))
     (cond ((cador-com-object-backing-ename object))
           ((or kind block-name)
-           (let ((record (cador-find-table-record host (or kind :block-record)
-                                                  (or block-name (%table-object-name object)))))
-             (and record (princ-to-string (symbol-table-record-id record))))))))
+           (let ((record (%object-record host object)))
+             (and record (princ-to-string (symbol-table-record-id record)))))
+          ((funcall '%collection-handle host object))
+          ((equal "AutoCAD.Layout" (cador-com-object-progid object))
+           (entity-handle-id (funcall '%layout-entity host (%table-object-name object)))))))
+
+(defun %object-record (host object)
+  "The record of a symbol table OBJECT is, or NIL."
+  (let ((kind (%object-table-kind object)) (block-name (%object-block-name object)))
+    (and (or kind block-name)
+         (cador-find-table-record host (or kind :block-record) (or block-name (%table-object-name object))))))
 
 (defun %handle-vla (host handle)
-  "The VLA-object of the entity or table record HANDLE, or NIL."
+  "The VLA-object of the entity, table record or symbol table HANDLE, or NIL."
   (let ((handle (string-upcase handle)))
     (if (safe-find-entity (cador-active-drawing host) handle)
         (host-vlax-ename->vla-object host (handle->ename host handle))
@@ -103,7 +111,9 @@ nothing on BricsCAD."
                          ((:appid :ucs :vport) (%record-object host (symbol-table-record-kind record)
                                                                name))
                          (:block-record (%block-object host name)))))
-          (and object (com-object->vla object))))))
+          (if object
+              (com-object->vla object)
+              (funcall '%table-collection-vla host handle))))))
 
 (defun %document-handle-to-object (host args)
   (let ((handle (%require-com-string-argument args "HandleToObject")))
@@ -120,11 +130,14 @@ nothing on BricsCAD."
           (%automation-error "Automation Error. Unknown object id: ~D" id)))))
 
 (defun %owner-handle (host object)
-  "The handle of the block record that owns the entity OBJECT is, or NIL."
-  (let* ((handle (cador-com-object-backing-ename object))
+  "The handle of the owner of OBJECT, 0 when that is the database, or NIL."
+  (let* ((handle (%object-handle host object)) (inside nil)
          (owner (and handle
-                     (cdr (assoc 330 (host-entget host (handle->ename host handle)))))))
-    (and owner (ename->handle owner 'ownerid host))))
+                     ;; not one of the group {ACAD_REACTORS
+                     (loop for (code . value) in (host-entget host (handle->ename host handle))
+                           do (when (eql code 102) (setf inside (not (equal (%com-string value) "}"))))
+                              (when (and (eql code 330) (not inside)) (return value))))))
+    (if owner (ename->handle owner 'ownerid host) (and handle "0"))))
 
 ;;; --- DimStyles, as far as ActiveDimStyle needs them ----------------------------
 
@@ -463,32 +476,39 @@ always here."
 
 (defparameter *database-properties*
   '("Blocks" "Layers" "Linetypes" "TextStyles" "DimStyles" "Views" "Layouts"
-    "Dictionaries" "Groups" "Materials" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
+    "Preferences" "PlotConfigurations" "Dictionaries" "Groups" "Materials" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
     "SummaryInfo" "ModelSpace" "PaperSpace" "Limits" "ElevationModelSpace" "ElevationPaperSpace")
   "The properties a Database has, its Document's.")
 
 (defparameter *document-service-properties*
   '("ActiveLinetype" "ActiveDimStyle" "ActiveLayout" "ActiveSpace" "MSpace" "ActivePViewport" "Limits"
     "Database" "DimStyles" "ObjectSnapMode" "PaperSpace" "ElevationModelSpace" "ElevationPaperSpace"
-    "WindowTitle"))
+    "WindowTitle" "Preferences"))
 
 (defparameter *application-service-properties* '("Name" "Caption" "Version"))
 
 (defun %identity-property-p (object name)
   "True for a property every entity and table object has here."
-  (or (and (member name '("Document" "Database" "Application") :test #'string-equal)
-           (or (cador-com-object-backing-ename object) (%object-table-kind object)
-               (%object-block-name object) (equal "AutoCAD.Layout" (cador-com-object-progid object)))
-           t)
-      (and (equal "AutoCAD.Plot" (cador-com-object-progid object)) (string-equal name "Application"))
-      (and (string-equal name "OwnerID") (cador-com-object-backing-ename object) t)
-      (and (member name '("ObjectID" "HasExtensionDictionary") :test #'string-equal)
-           (or (cador-com-object-backing-ename object) (%object-table-kind object)
-               (%object-block-name object))
-           t)
-      (and (string-equal name "Handle")
-           (or (%object-table-kind object) (%object-block-name object))
+  (or (and (member name '("Document" "Database" "Application" "ObjectID" "OwnerID" "HasExtensionDictionary" "Handle")
+                   :test #'string-equal)
+           (%persistent-object-p object))
+      (and (member name '("ObjectID32" "OwnerID32") :test #'string-equal)
+           (not (eq :autocad (%current-product)))
+           (%persistent-object-p object))
+      (and (string-equal name "Application")
+           (or (member (cador-com-object-progid object)
+                       '("AutoCAD.Plot" "AutoCAD.Application" "AutoCAD.Documents" "AutoCAD.SelectionSets" "AutoCAD.SelectionSet")
+                       :test #'string-equal)
+               (eql 0 (search "AutoCAD.Preferences" (cador-com-object-progid object) :test #'char-equal)))
            t)))
+
+(defun %persistent-object-p (object)
+  "True for what is in the drawing: an entity, an object of a dictionary, a symbol table or a record of one."
+  (and (or (cador-com-object-backing-ename object) (%object-table-kind object) (%object-block-name object)
+           (equal "AutoCAD.Layout" (cador-com-object-progid object))
+           (funcall '%collection-table object)
+           (eq :layouts (cador-com-object-collection-kind object)))
+       t))
 
 (defun %service-property-p (object name)
   (flet ((in (names) (and (member name names :test #'string-equal) t)))
@@ -549,6 +569,7 @@ on BricsCAD, where ElevationModelSpace does not change it."
                   append (list (coerce (first point) 'double-float)
                                (coerce (second point) 'double-float)))))
           ((is "Database") (%database-vla host))
+          ((is "Preferences") (funcall '%database-preferences host))
           ;; that of the current layout, or of the last one that was
           ((is "PaperSpace") (com-object->vla (%block-object host "*Paper_Space")))
           ((is "DimStyles") (com-object->vla (%dimstyles-collection host)))
@@ -583,7 +604,7 @@ on BricsCAD, where ElevationModelSpace does not change it."
         ((string-equal name "HasExtensionDictionary")
          (values (%com-boolean-out (%object-extension-dictionary host object)) t))
         (t
-         (let ((handle (if (string-equal name "OwnerID")
+         (let ((handle (if (eql 0 (search "OwnerID" name :test #'char-equal))
                            (%owner-handle host object)
                            (%object-handle host object))))
            (unless handle (%automation-error "Automation Error. ~A: no such object." name))

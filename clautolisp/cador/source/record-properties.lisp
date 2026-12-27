@@ -36,7 +36,18 @@ NAME and, in PUT, VALUE are bound."
 
 (defparameter *read-only-table-properties*
   '(("AutoCAD.Block" "IsLayout" "IsDynamicBlock")
-    ("AutoCAD.Layout" "ModelType"))
+    ("AutoCAD.Layout" "ModelType")
+    ("AutoCAD.SelectionSet" "Name")
+    ("AutoCAD.Viewport" "LowerLeftCorner" "UpperRightCorner")
+    ("AutoCAD.AcCmColor" "Red" "Green" "Blue" "BookName" "ColorName")
+    ("AutoCAD.Application" "Caption" "Documents" "FullName" "Name" "Path" "Preferences" "Version")
+    ("AutoCAD.Preferences" "Files" "Profiles" "Display" "Drafting" "OpenSave" "Output" "Selection" "System" "User")
+    ("AutoCAD.Document" . #1=("Active" "ActiveSelectionSet" "Blocks" "Database" "Dictionaries" "DimStyles" "FullName" "Groups"
+                              "Layers" "Layouts" "Linetypes" "Materials" "ModelSpace" "Name" "PaperSpace" "Path"
+                              "PickfirstSelectionSet" "Plot" "PlotConfigurations" "Preferences" "ReadOnly" "RegisteredApplications"
+                              "Saved" "SelectionSets" "SummaryInfo" "TextStyles" "UserCoordinateSystems" "Utility" "Viewports"
+                              "Views" "WindowTitle"))
+    ("AutoCAD.Database" . #1#))
   "ProgID -> the properties its objects keep themselves that cannot be set.")
 
 (defun %table-property-read-only-p (object name)

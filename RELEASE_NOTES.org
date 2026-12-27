@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.220 / alfe 2.6.220 /
-read-autolisp 2.6.220). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.221 / alfe 2.6.221 /
+read-autolisp 2.6.221). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1645,6 +1645,18 @@ now: BricsCAD's reference names its page =doc_clipboard=, a function that no pro
 =vl-catch-all-error-stack=, =vlr-document-reactor=, =vlr-reaction-name= and =doc_clipboard= exist in clautolisp alone; they still
 work, with the notice =[vendor-operator]= under the dialects of the products, and are absent under =strict=. =vle_g_vecTol= and
 =bcad$disable-extended-error= are variables, no longer functions, and =vle-vector-setTolerance= returns T.
+
+*2.6.221*: *The draw order, the preferences, and what every ActiveX object has.* =AddObject= of the extension dictionary of a block
+makes its =SortentsTable= (="AcDbSortentsTable"=), with =MoveToTop=, =MoveToBottom=, =MoveAbove=, =MoveBelow=, =SwapOrder=,
+=SetRelativeDrawOrder=, =GetFullDrawOrder=, =GetRelativeDrawOrder= and =Block=. =Application.Preferences= has all its objects
+(=Display=, =Drafting=, =Files=, =OpenSave=, =Output=, =Selection=, =System=, =User=) and =Document.Preferences= its nineteen
+properties: those that are a system variable under another name read and set it, the others keep what they are given for the
+session, and what BricsCAD does not implement is an error under its dialects. The symbol tables and the layouts have =Handle=,
+=ObjectID=, =OwnerID=, =GetExtensionDictionary=, =GetXData=, =SetXData=, =Erase= and the others that every object of a drawing has,
+and so have their records; =vlax-vla-object->ename= takes them. =Linetypes.Add= and the =Delete= of a linetype or a dimension style
+are new. The =Delete= of the layer 0, of the current layer or of one in use is an error now, as in the products; it did nothing, or
+removed a layer in use. The dictionaries, groups, materials, styles and the like no longer have =Layer=, =Visible=, =Move= and the
+other members of entities, and what the products only read, such as =Document.Name=, cannot be set.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

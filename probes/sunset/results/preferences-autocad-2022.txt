@@ -1,0 +1,243 @@
+Display AUTOTRACKINGVECCOLOR variant 19 8.4215e+06
+Display CURSORSIZE 5
+Display DISPLAYLAYOUTTABS :vlax-true
+Display DISPLAYSCREENMENU :vlax-false
+Display DISPLAYSCROLLBARS :vlax-false
+Display DOCKEDVISIBLELINES 3
+Display GRAPHICSWINLAYOUTBACKGRNDCOLOR variant 19 1.67772e+07
+Display GRAPHICSWINMODELBACKGRNDCOLOR variant 19 3.156e+06
+Display HISTORYLINES 400
+Display IMAGEFRAMEHIGHLIGHT :vlax-false
+Display LAYOUTCREATEVIEWPORT :vlax-true
+Display LAYOUTCROSSHAIRCOLOR variant 19 0.0
+Display LAYOUTDISPLAYMARGINS :vlax-true
+Display LAYOUTDISPLAYPAPER :vlax-true
+Display LAYOUTDISPLAYPAPERSHADOW :vlax-true
+Display LAYOUTSHOWPLOTSETUP :vlax-false
+Display MAXAUTOCADWINDOW :vlax-false
+Display MODELCROSSHAIRCOLOR variant 19 1.67772e+07
+Display SHOWRASTERIMAGE :vlax-false
+Display TEXTFONT "Consolas"
+Display TEXTFONTSIZE 10
+Display TEXTFONTSTYLE 0
+Display TEXTWINBACKGRNDCOLOR variant 19 1.31586e+07
+Display TEXTWINTEXTCOLOR variant 19 0.0
+Display TRUECOLORIMAGES :vlax-true
+Display XREFFADEINTENSITY 70
+Drafting ALIGNMENTPOINTACQUISITION 0
+Drafting AUTOSNAPAPERTURE :vlax-false
+Drafting AUTOSNAPAPERTURESIZE 10
+Drafting AUTOSNAPMAGNET :vlax-true
+Drafting AUTOSNAPMARKER :vlax-true
+Drafting AUTOSNAPMARKERCOLOR 31
+Drafting AUTOSNAPMARKERSIZE 6
+Drafting AUTOSNAPTOOLTIP :vlax-true
+Drafting AUTOTRACKTOOLTIP :vlax-true
+Drafting FULLSCREENTRACKINGVECTOR :vlax-true
+Drafting POLARTRACKINGVECTOR :vlax-true
+Files ACTIVEINVPROJECT a string of 70
+Files ALTFONTFILE "simplex.shx"
+Files ALTTABLETMENUFILE ""
+Files AUTOSAVEPATH a string of 37
+Files COLORBOOKPATH a string of 133
+Files CONFIGFILE a string of 79
+Files CUSTOMDICTIONARY a string of 85
+Files CUSTOMICONPATH a string of 80
+Files DEFAULTINTERNETURL a string of 23
+Files DRIVERSPATH a string of 42
+Files ENTERPRISEMENUFILE "."
+Files FONTFILEMAP a string of 83
+Files HELPFILEPATH a string of 54
+Files LOGFILEPATH a string of 41
+Files MAINDICTIONARY "frc"
+Files MENUFILE a string of 79
+Files PAGESETUPOVERRIDESTEMPLATEFILE a string of 112
+Files PLOTLOGFILEPATH a string of 65
+Files POSTSCRIPTPROLOGFILE ""
+Files PRINTERCONFIGPATH a string of 75
+Files PRINTERDESCPATH a string of 85
+Files PRINTERSTYLESHEETPATH a string of 87
+Files PRINTFILE "."
+Files PRINTSPOOLERPATH a string of 38
+Files PRINTSPOOLEXECUTABLE ""
+Files QNEWTEMPLATEFILE ""
+Files SUPPORTPATH a string of 721
+Files TEMPFILEPATH a string of 37
+Files TEMPLATEDWGPATH a string of 75
+Files TEMPXREFPATH a string of 37
+Files TEXTEDITOR "Interne"
+Files TEXTUREMAPPATH a string of 77
+Files TOOLPALETTEPATH a string of 86
+Files WORKSPACEPATH a string of 77
+OpenSave AUTOAUDIT :vlax-true
+OpenSave AUTOSAVEINTERVAL 10
+OpenSave CREATEBACKUP :vlax-true
+OpenSave DEMANDLOADARXAPP 3
+OpenSave FULLCRCVALIDATION :vlax-false
+OpenSave INCREMENTALSAVEPERCENT 50
+OpenSave LOGFILEON :vlax-true
+OpenSave MRUNUMBER 9
+OpenSave PROXYIMAGE 1
+OpenSave SAVEASTYPE 64
+OpenSave SAVEPREVIEWTHUMBNAIL :vlax-true
+OpenSave SHOWPROXYDIALOGBOX :vlax-true
+OpenSave TEMPFILEEXTENSION "ac$"
+OpenSave XREFDEMANDLOAD 2
+Output AUTOMATICPLOTLOG :vlax-true
+Output CONTINUOUSPLOTLOG :vlax-true
+Output DEFAULTOUTPUTDEVICE "PDF24"
+Output DEFAULTPLOTSTYLEFORLAYER "Normal"
+Output DEFAULTPLOTSTYLEFOROBJECTS "ByLayer"
+Output DEFAULTPLOTSTYLETABLE ""
+Output DEFAULTPLOTTOFILEPATH a string of 44
+Output OLEQUALITY 3
+Output PLOTLEGACY :vlax-false
+Output PLOTPOLICY 1
+Output PRINTERPAPERSIZEALERT :vlax-false
+Output PRINTERSPOOLALERT 0
+Output USELASTPLOTSETTINGS :vlax-false
+Profiles ACTIVEPROFILE "<<Profil sans nom>>"
+Selection DISPLAYGRIPS :vlax-true
+Selection DISPLAYGRIPSWITHINBLOCKS :vlax-false
+Selection GRIPCOLORSELECTED 12
+Selection GRIPCOLORUNSELECTED 150
+Selection GRIPSIZE error: Erreur Automation Erreur lors de l'obtention des propriétés
+Selection PICKADD :vlax-true
+Selection PICKAUTO :vlax-true
+Selection PICKBOXSIZE 3
+Selection PICKDRAG :vlax-true
+Selection PICKFIRST :vlax-true
+Selection PICKGROUP :vlax-true
+System BEEPONERROR :vlax-false
+System DISPLAYOLESCALE :vlax-true
+System ENABLESTARTUPDIALOG :vlax-false
+System LOADACADLSPINALLDOCUMENTS :vlax-false
+System SHOWWARNINGMESSAGES :vlax-true
+System SINGLEDOCUMENTMODE :vlax-false
+System STORESQLINDEX :vlax-true
+System TABLESREADONLY :vlax-false
+User ADCINSERTUNITSDEFAULTSOURCE 6
+User ADCINSERTUNITSDEFAULTTARGET 6
+User HYPERLINKDISPLAYCURSOR :vlax-true
+User KEYBOARDACCELERATOR 1
+User KEYBOARDPRIORITY 2
+User SCMCOMMANDMODE 1
+User SCMDEFAULTMODE 1
+User SCMEDITMODE 1
+User SCMTIMEMODE :vlax-false
+User SCMTIMEVALUE 250
+User SHORTCUTMENUDISPLAY :vlax-true
+drawing EXTNAMES 1
+drawing ISOLINES 4
+drawing DISPSILH 0
+drawing CELWEIGHT -1
+drawing LWDISPLAY 0
+drawing MAXACTVP 64
+drawing SORTENTS 127
+drawing OLESTARTUP 0
+drawing FACETRES 0.5
+drawing SPLINESEGS 8
+drawing FILLMODE 1
+drawing QTEXTMODE 0
+drawing XEDIT 1
+drawing VISRETAIN 1
+drawing LWDEFAULT 25
+Database ALLOWLONGSYMBOLNAMES :vlax-true, set to :vlax-false gives :vlax-false EXTNAMES 1 -> 0
+Database CONTOURLINESPERSURFACE 4, set to 2 gives 2 ISOLINES 4 -> 2
+Database DISPLAYSILHOUETTE :vlax-false, set to :vlax-true gives :vlax-true DISPSILH 0 -> 1
+Database LINEWEIGHT -1, set to 50 gives 50 CELWEIGHT -1 -> 50
+Database LINEWEIGHTDISPLAY :vlax-false, set to :vlax-true gives :vlax-true LWDISPLAY 0 -> 1
+Database MAXACTIVEVIEWPORTS 64, set to 2 gives 2 MAXACTVP 64 -> 2
+Database OBJECTSORTBYPLOTTING :vlax-true, set to :vlax-false gives :vlax-false SORTENTS 127 -> 95
+Database OBJECTSORTBYPSOUTPUT :vlax-true, set to :vlax-false gives :vlax-false SORTENTS 127 -> 63
+Database OBJECTSORTBYREDRAWS :vlax-true, set to :vlax-false gives :vlax-false SORTENTS 127 -> 123
+Database OBJECTSORTBYREGENS :vlax-true, set to :vlax-false gives :vlax-false SORTENTS 127 -> 111
+Database OBJECTSORTBYSELECTION :vlax-true, set to :vlax-false gives :vlax-false SORTENTS 127 -> 126
+Database OBJECTSORTBYSNAP :vlax-true, set to :vlax-false gives :vlax-false SORTENTS 127 -> 125
+Database OLELAUNCH :vlax-false, set to :vlax-true gives :vlax-true OLESTARTUP 0 -> 1
+Database RENDERSMOOTHNESS 0.5, set to 2.0 gives 2.0 FACETRES 0.5 -> 2.0
+Database SEGMENTPERPOLYLINE 8, set to 2 gives 2 SPLINESEGS 8 -> 2
+Database SOLIDFILL :vlax-true, set to :vlax-false gives :vlax-false FILLMODE 1 -> 0
+Database TEXTFRAMEDISPLAY :vlax-false, set to :vlax-true gives :vlax-true QTEXTMODE 0 -> 1
+Database XREFEDIT :vlax-true, set to :vlax-false gives :vlax-false XEDIT 1 -> 0
+Database XREFLAYERVISIBILITY :vlax-true, set to :vlax-false gives :vlax-false VISRETAIN 1 -> 0
+sysvar CURSORSIZE 5
+sysvar SCREENMENU 0
+sysvar WINDOWSTATE nil
+sysvar TRACKPATH 0
+sysvar APBOX 0
+sysvar APERTURE 10
+sysvar AUTOSNAP 55
+sysvar SAVETIME 10
+sysvar ISAVEBAK 1
+sysvar ISAVEPERCENT 50
+sysvar DEMANDLOAD 3
+sysvar FULLCRC nil
+sysvar LOGFILEMODE 1
+sysvar PROXYSHOW 1
+sysvar PROXYNOTICE 1
+sysvar RASTERPREVIEW nil
+sysvar THUMBSAVE 1
+sysvar XLOADCTL 2
+sysvar XFADECTL 70
+sysvar OLEQUALITY 3
+sysvar PSTYLEPOLICY 1
+sysvar PLOTLEGACY nil
+sysvar PAPERUPDATE 0
+sysvar GRIPS 2
+sysvar GRIPBLOCK 0
+sysvar GRIPCOLOR 150
+sysvar GRIPHOT 12
+sysvar GRIPSIZE 5
+sysvar PICKADD 2
+sysvar PICKAUTO 5
+sysvar PICKBOX 3
+sysvar PICKDRAG 2
+sysvar PICKFIRST 1
+sysvar PICKSTYLE 1
+sysvar STARTUP 3
+sysvar ACADLSPASDOC 0
+sysvar SDI 0
+sysvar STARTUPTODAY nil
+sysvar INSUNITSDEFSOURCE 6
+sysvar INSUNITSDEFTARGET 6
+sysvar SHORTCUTMENU 11
+sysvar SHORTCUTMENUDURATION 250
+sysvar LAYOUTTAB 1
+sysvar IMAGEHLT 0
+sysvar LAYOUTCREATEVIEWPORT 1
+sysvar SAVEFILEPATH a string of 37
+sysvar TEXTED 2
+sysvar MTEXTED "Interne"
+sysvar FONTALT "simplex.shx"
+sysvar FONTMAP a string of 83
+sysvar DCTMAIN "frc"
+sysvar DCTCUST a string of 85
+sysvar INETLOCATION a string of 23
+sysvar TEMPPREFIX a string of 37
+sysvar XLOADPATH a string of 37
+sysvar CPROFILE "<<Profil sans nom>>"
+sysvar HPQUICKPREVIEW 1
+sysvar IMAGEFRAME 0
+sysvar DISPLAYSCREENMENU nil
+sysvar TRACKINGVECTOR nil
+sysvar PLOTROTMODE 2
+sysvar OLEHIDE 0
+sysvar BEEPONERROR nil
+sysvar DBLCLKEDIT 1
+sysvar HYPERLINKOPTIONS nil
+sysvar SAVEFIDELITY 1
+sysvar LAYOUTREGENCTL 2
+sysvar WSCURRENT "Dessin et annotation"
+sysvar PEDITACCEPT 0
+sysvar PUBLISHALLSHEETS 1
+sysvar MAXSORT 1000
+sysvar MENUNAME a string of 79
+sysvar PLOTTRANSPARENCYOVERRIDE 1
+sysvar RTDISPLAY 1
+sysvar BKGCOLOR nil
+sysvar BKGCOLORPS nil
+sysvar SCROLLBARS nil
+sysvar CROSSHAIRCOLOR nil
+sysvar TXTFONT nil
+end

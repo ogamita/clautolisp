@@ -39,12 +39,14 @@ ENTITY, DATA (the groups of the entity), NAME, and in PUT VALUE, are bound."
     :sortentstable :field :fieldlist :imagedef :imagedef_reactor)
   "The kinds of the objects that are not in a block.")
 
+(defun %graphical-object-p (entity) (not (member (entity-handle-kind entity) *not-graphical-kinds*)))
+
 (defun %entity-classes (entity)
   "What the CLASSES of a property name: the kind of ENTITY, :GRAPHICAL, and for the kinds
 with several ObjectNames, :MINSERT, :POLYLINE-2D, :POLYLINE-3D, :POLYGON-MESH, :POLYFACE-MESH or the
 ObjectName."
   (let* ((kind (entity-handle-kind entity)) (classes (list kind)))
-    (unless (member kind *not-graphical-kinds*) (push :graphical classes))
+    (when (%graphical-object-p entity) (push :graphical classes))
     (case kind
       (:insert (when (%minsert-p entity) (push :minsert classes)))
       (:polyline (let ((flags (or (%entity-group-value entity 70) 0)))

@@ -156,18 +156,15 @@ itself a live collection of the entities the block owns."
                                     :collection-p t :collection-kind :layouts))))
 
 (defun %preferences-object (host)
-  "Application.Preferences, with its Files and Profiles objects."
+  "Application.Preferences, with its objects."
   (%live-com-object host "PREFERENCES"
    (lambda ()
      (let ((object (make-cador-com-object :progid "AutoCAD.Preferences")))
-       (setf (gethash "Files" (cador-com-object-properties object))
-             (com-object->vla
-              (%live-com-object host "PREFERENCES-FILES"
-               (lambda () (make-cador-com-object :progid "AutoCAD.PreferencesFiles"))))
-             (gethash "Profiles" (cador-com-object-properties object))
-             (com-object->vla
-              (%live-com-object host "PREFERENCES-PROFILES"
-               (lambda () (make-cador-com-object :progid "AutoCAD.PreferencesProfiles")))))
+       (dolist (name '("Display" "Drafting" "Files" "OpenSave" "Output" "Profiles" "Selection" "System" "User"))
+         (setf (gethash name (cador-com-object-properties object))
+               (com-object->vla
+                (%live-com-object host (concatenate 'string "PREFERENCES-" (string-upcase name))
+                 (lambda () (make-cador-com-object :progid (concatenate 'string "AutoCAD.Preferences" name)))))))
        object))))
 
 (defun %layers-collection (host)
@@ -566,6 +563,13 @@ the new VLA-object."
     (host-vlax-ename->vla-object host (handle->ename host
                                                      (entity-handle-id new)))))
 
+(defun %method-of-entity-p (entity name)
+  "False for a graphical method NAME when ENTITY is an object of a dictionary."
+  (or (funcall '%graphical-object-p entity)
+      (not (member name '("Update" "Move" "Rotate" "Copy" "GetBoundingBox" "IntersectWith" "Mirror" "Mirror3D" "Rotate3D"
+                          "ScaleEntity" "TransformBy" "ArrayPolar" "ArrayRectangular" "Highlight")
+                   :test #'string-equal))))
+
 (defun %entity-fallback-method (host object name args)
   "The entity-backed method surface. Returns (values RESULT T) when
 handled, (values NIL NIL) otherwise."
@@ -573,7 +577,8 @@ handled, (values NIL NIL) otherwise."
     (cond
       ((%extension-dictionary-method-p host object name)
        (values (%get-extension-dictionary host object) t))
-      ((null entity) (values nil nil))
+      ((null entity) (funcall '%call-record-method host object name args))
+      ((not (%method-of-entity-p entity name)) (values nil nil))
       (t
         (cond
           ((and (string-equal name "GetAttributes")
@@ -704,8 +709,9 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
 (defun %entity-fallback-method-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))
     (if (or (null entity) (string-equal name "GetExtensionDictionary"))
-        (%extension-dictionary-method-p host object name)
+        (or (%extension-dictionary-method-p host object name) (funcall '%record-method-p object name))
         (and
+         (%method-of-entity-p entity name)
          (or (and (string-equal name "GetAttributes")
                   (eq (entity-handle-kind entity) :insert))
              (and (member name '("GetBulge" "SetBulge") :test #'string-equal)
@@ -789,6 +795,9 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
        (values nil t))
       ((and (eq kind :linetypes) (string-equal name "Load"))
        (values (%linetypes-load host args) t))
+      ((and (eq kind :linetypes) (string-equal name "Add"))
+       (%linetypes-load host args)
+       (values (com-object->vla (%linetype-object host (%require-com-string-argument args "Add"))) t))
       ((and (%layer-object-p object) (string-equal name "Delete"))
        (values (%layer-delete host object) t))
       (t (%entity-fallback-method host object name args)))))
@@ -804,7 +813,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
         (and (%textstyle-object-p object) (string-equal name "Delete") t)
         (and (eq kind :documents)
              (member name '("Add" "Open" "Close") :test #'string-equal) t)
-        (and (eq kind :linetypes) (string-equal name "Load") t)
+        (and (eq kind :linetypes) (member name '("Load" "Add") :test #'string-equal) t)
         (and (consp kind) (eq (car kind) :block-entities)
              (member name '("Delete" "InsertBlock" "AttachExternalReference" "Unload" "Reload" "Detach" "Bind"
                             "AddLine" "AddAttribute"
@@ -830,7 +839,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 ;;; pass as plain lists.
 
 (defparameter *entity-com-object-names*
-  '((:line . "AcDbLine") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
+  '((:line . "AcDbLine") (:sortentstable . "AcDbSortentsTable") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
     (:arc . "AcDbArc") (:ellipse . "AcDbEllipse") (:ray . "AcDbRay")
     (:xline . "AcDbXline") (:lwpolyline . "AcDbPolyline")
     (:polyline . "AcDb2dPolyline") (:vertex . "AcDb2dVertex")
@@ -888,6 +897,8 @@ Alignment are computed outside this table.")
 NAME, or NIL."
   (let ((entry (assoc name *entity-com-properties* :test #'string-equal)))
     (and entry
+         (or (funcall '%graphical-object-p entity)
+             (not (member name '("Layer" "Linetype") :test #'string-equal)))
          (let ((kinds (getf (cdr entry) :kinds)))
            (or (null kinds)
                (member (entity-handle-kind entity) kinds)))
@@ -1103,7 +1114,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
   (let ((entity (%resolve-backing-entity host object)))
     (and entity
          (or (string-equal name "ObjectName")
-             (string-equal name "Visible")
+             (and (string-equal name "Visible") (funcall '%graphical-object-p entity))
              (%entity-property entity name)
              (and (string-equal name "Coordinate") (%entity-part-method entity name))
              (%alignment-property-p entity name)
@@ -1600,11 +1611,10 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
       ((and (string-equal progid "AutoCAD.PreferencesProfiles")
             (string-equal name "ActiveProfile"))
        (values (host-getvar host "CPROFILE") t))
-      (t (values nil nil)))))
+      (t (funcall '%preference-get host object name)))))
 
 (defun %preferences-com-property-put (host object name value)
   "Setting Preferences.Files.SupportPath sets the support path."
-  (declare (ignore host))
   (if (and (string-equal (cador-com-object-progid object) "AutoCAD.PreferencesFiles")
            (string-equal name "SupportPath"))
       (let ((string (%com-string value)))
@@ -1614,7 +1624,7 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
            "SupportPath expects a string, got ~S." value))
         (clautolisp.autolisp-runtime:set-autolisp-support-path-string string)
         (values value t))
-      (values nil nil)))
+      (funcall '%preference-put host object name value)))
 
 (defun %document-com-property-put (host object name value)
   "Setting Document.ActiveLayer makes VALUE's layer current (CLAYER), setting
@@ -1698,19 +1708,19 @@ ActiveTextStyle its text style (TEXTSTYLE)."
       (and (string-equal (cador-com-object-progid object) "AutoCAD.PreferencesFiles")
            (string-equal name "SupportPath"))
       (and (string-equal (cador-com-object-progid object) "AutoCAD.PreferencesProfiles")
-           (string-equal name "ActiveProfile"))))
+           (string-equal name "ActiveProfile"))
+      (and (funcall '%preference-source object name) t)))
 
 ;;; --- Layer.Delete / Document lifecycle / AddLine / AddAttribute / Load ---
 
 (defun %layer-delete (host object)
-  "Layer.Delete: drop the layer's :layer table record. Layer 0 and the current
-layer (CLAYER) cannot be deleted, as in vendor ActiveX. Returns nil."
+  "Layer.Delete: drop the layer's :layer table record. Layer 0, the current layer (CLAYER) and one that something is on
+cannot be deleted."
   (let ((name (%table-object-name object)))
-    (when (and name
-               (not (string-equal name "0"))
-               (not (string-equal name (%current-layer-name host))))
-      (remhash name (cador-table host :layer))
-      (setf (cador-com-object-released-p object) t))
+    (when (gethash (cons :layer (string-upcase name)) (%names-in-use host))
+      (%automation-error "Automation Error. Object is referenced by other object(s): ~A" name))
+    (remhash name (cador-table host :layer))
+    (setf (cador-com-object-released-p object) t)
     nil))
 
 (defparameter *save-as-types*
@@ -2046,9 +2056,11 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
 (defmethod host-vlax-property-read-only-p ((host cador) vla name)
   (let* ((object (resolve-vla-object host vla 'vlax-property-available-p))
          (entity (%resolve-backing-entity host object)))
-    (if entity
-        (%entity-com-property-read-only-p entity name)
-        (%table-property-read-only-p object name))))
+    (cond ((or (%identity-property-p object name) (funcall '%preference-read-only-p object name)) t)
+          ;; BricsCAD says so too, and sets it
+          ((and (%textstyle-object-p object) (string-equal name "Name")) t)
+          (entity (%entity-com-property-read-only-p entity name))
+          (t (%table-property-read-only-p object name)))))
 
 (defmethod host-vlax-method-applicable-p ((host cador) vla name)
   (let* ((object (resolve-vla-object host vla 'vlax-method-applicable-p))
@@ -2283,8 +2295,7 @@ round-trips and vlax-curve-* can recover the entity."
 (defmethod host-vlax-vla-object->ename ((host cador) vla)
   (let* ((obj (resolve-vla-object host vla 'vlax-vla-object->ename))
          (handle (or (cador-com-object-backing-ename obj)
-                     (and (equal "AutoCAD.Layout" (cador-com-object-progid obj))
-                          (entity-handle-id (%layout-entity host (%table-object-name obj)))))))
+                     (%object-handle host obj))))
     (if handle
         (handle->ename host handle)
         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error

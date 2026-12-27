@@ -234,8 +234,10 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     ("(command-s \"_LINE\" \"pas-un-point\" \"\")" :autocad-2022 nil)
     ("(command-s \"_LAYER\" \"_S\" \"PCAT_NOPE_LAYER\" \"\")" :autocad-2022 nil)
     ("(command-s \"_CIRCLE\" '(0 0) -5)" :autocad-2022 nil)
-    ("(progn (vl-load-com) (vla-objectidtoobject (vla-get-activedocument (vlax-get-acad-object)) 1) nil)"
-     :autocad-2022 (:error :automation-error)))
+    ("(progn (vl-load-com) (vla-objectidtoobject (vla-get-activedocument (vlax-get-acad-object)) 999999) nil)"
+     :autocad-2022 (:error :automation-error))
+    ("(progn (vl-load-com) (setq ms (vla-get-modelspace (vla-get-activedocument (vlax-get-acad-object))) o (vla-addpoint ms (vlax-3d-point 0.0 0.0 0.0))) (vla-swaporder (vla-addobject (vla-getextensiondictionary ms) \"ACAD_SORTENTS\" \"AcDbSortentsTable\") o o) nil)"
+     :bricscad-v27 nil))
   "(SOURCE DIALECT VALUE): SOURCE kills the product of DIALECT; VALUE is what it
 gives there when only warnings are asked for.")
 

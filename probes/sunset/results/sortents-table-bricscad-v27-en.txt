@@ -1,0 +1,72 @@
+item before: VL-CATCH-ALL-APPLY-ERROR
+made: AcDbSortentsTable count 1
+  full :VLAX-TRUE SAFEARRAY 1 2 3 4 5 6
+  full :VLAX-FALSE SAFEARRAY 1 2 3 4 5 6
+  raw SORTENTSTABLE/? AcDbSortentsTable
+Block: *Model_Space
+MoveToTop 2 1 -> nil
+  full :VLAX-TRUE SAFEARRAY 3 4 5 6 1 2
+  full :VLAX-FALSE SAFEARRAY 3 4 5 6 1 2
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/6 331:3/1 331:4/2 331:5/3 331:6/4
+MoveToBottom 5 4 -> nil
+  full :VLAX-TRUE SAFEARRAY 4 5 3 6 1 2
+  full :VLAX-FALSE SAFEARRAY 4 5 3 6 1 2
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/6 331:4/1 331:5/2 331:6/4
+MoveAbove 4 over 3 -> nil
+  full :VLAX-TRUE SAFEARRAY 5 3 4 6 1 2
+  full :VLAX-FALSE SAFEARRAY 5 3 4 6 1 2
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/6 331:3/2 331:4/3 331:5/1 331:6/4
+MoveBelow 1 6 under 5 -> nil
+  full :VLAX-TRUE SAFEARRAY 6 1 5 3 4 2
+  full :VLAX-FALSE SAFEARRAY 6 1 5 3 4 2
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/2 331:2/6 331:3/4 331:4/5 331:5/3 331:6/1
+MoveBelow 3 under itself -> nil
+  full :VLAX-TRUE SAFEARRAY 6 1 5 3 4 2
+  full :VLAX-FALSE SAFEARRAY 6 1 5 3 4 2
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/2 331:2/6 331:3/4 331:4/5 331:5/3 331:6/1
+SwapOrder 1 3 -> nil
+  full :VLAX-TRUE SAFEARRAY 6 3 5 1 4 2
+  full :VLAX-FALSE SAFEARRAY 6 3 5 1 4 2
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/4 331:2/6 331:3/2 331:4/5 331:5/3 331:6/1
+SetRelativeDrawOrder 6 2 4 -> nil
+  full :VLAX-TRUE SAFEARRAY 6 3 5 1 2 4
+  full :VLAX-FALSE SAFEARRAY 6 3 5 1 2 4
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/4 331:2/5 331:3/2 331:4/6 331:5/3 331:6/1
+SetRelativeDrawOrder all -> nil
+  full :VLAX-TRUE SAFEARRAY 1 2 3 4 5 6
+  full :VLAX-FALSE SAFEARRAY 1 2 3 4 5 6
+  raw SORTENTSTABLE/? AcDbSortentsTable
+MoveToTop 1 -> nil
+  full :VLAX-TRUE SAFEARRAY 2 3 4 5 6 1
+  full :VLAX-FALSE SAFEARRAY 2 3 4 5 6 1
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/6 331:2/1 331:3/2 331:4/3 331:5/4 331:6/5
+GetRelativeDrawOrder 5 1 3 :VLAX-TRUE -> Automation Error E_INVALIDARG; [IAcadSortentsTable] invalid argument for [GETRELATIVEDRAWORDER] method.
+
+GetRelativeDrawOrder 5 1 3 :VLAX-FALSE -> Automation Error E_INVALIDARG; [IAcadSortentsTable] invalid argument for [GETRELATIVEDRAWORDER] method.
+
+MoveToTop of an object -> Automation Error E_INVALIDARG; [IAcadSortentsTable] invalid argument for [MOVETOTOP] method.
+
+  full :VLAX-TRUE SAFEARRAY 2 3 4 5 6 1
+  full :VLAX-FALSE SAFEARRAY 2 3 4 5 6 1
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/6 331:2/1 331:3/2 331:4/3 331:5/4 331:6/5
+MoveToTop of a list -> nil
+  full :VLAX-TRUE SAFEARRAY 2 4 5 6 1 3
+  full :VLAX-FALSE SAFEARRAY 2 4 5 6 1 3
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/1 331:3/6 331:4/2 331:5/3 331:6/4
+SORTENTS 0
+  full :VLAX-TRUE SAFEARRAY 2 4 5 6 1 3
+  full :VLAX-FALSE SAFEARRAY 2 4 5 6 1 3
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/1 331:3/6 331:4/2 331:5/3 331:6/4
+AddObject again: the same
+  full :VLAX-TRUE SAFEARRAY 2 4 5 6 1 3
+  full :VLAX-FALSE SAFEARRAY 2 4 5 6 1 3
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/1 331:3/6 331:4/2 331:5/3 331:6/4
+a new circle
+  full :VLAX-TRUE SAFEARRAY 2 4 5 6 1 3 7
+  full :VLAX-FALSE SAFEARRAY 2 4 5 6 1 3 7
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/1 331:3/6 331:4/2 331:5/3 331:6/4
+3 erased
+  full :VLAX-TRUE SAFEARRAY 2 4 5 6 1 7
+  full :VLAX-FALSE SAFEARRAY 2 4 5 6 1 7
+  raw SORTENTSTABLE/? AcDbSortentsTable 331:1/5 331:2/1 331:3/6 331:4/2 331:5/? 331:6/4
+end

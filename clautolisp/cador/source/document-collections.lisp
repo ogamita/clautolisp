@@ -56,13 +56,14 @@
 ;;; --- Dictionaries --------------------------------------------------------------------
 
 (defun %object-collection-kind (host handle)
-  "What the wrapper of the object HANDLE is besides an entity: NIL, :XRECORD, :PLOTSETTINGS, or
+  "What the wrapper of the object HANDLE is besides an entity: NIL, :XRECORD, :SORTENTSTABLE, :PLOTSETTINGS, or
 (KIND . HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :MATERIALS, :PLOT-CONFIGURATIONS,
 :DICTIONARY and :GROUP."
   (let* ((drawing (cador-active-drawing host))
          (entity (safe-find-entity drawing handle)))
     (case (and entity (entity-handle-kind entity))
       (:xrecord :xrecord)
+      (:sortentstable :sortentstable)
       (:plotsettings :plotsettings)
       (:group (cons :group handle))
       (:dictionary
@@ -183,6 +184,8 @@ there is one of the same type."
      (cond ((equalp class "AcDbDictionary") (%dictionary-dxf))
            ((equalp class "AcDbXrecord") (%xrecord-dxf))
            ((equalp class "AcDbTableStyle") (funcall '%table-style-dxf (%string-argument (first args))))
+           ((equalp class "AcDbSortentsTable")
+            (funcall '%sort-table-dxf host (%object-handle-of-kind object)))
            (t (%automation-error "Automation Error. AddObject cannot make a ~A here." class))))))
 
 ;;; --- XRecords ------------------------------------------------------------------------

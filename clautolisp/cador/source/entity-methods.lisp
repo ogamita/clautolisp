@@ -333,13 +333,18 @@ bigger, and goes to the right along a polyline."
 
 ;;; --- Extended data and extension dictionary ------------------------------------------
 
-(defun %xdata-groups (entity) (cdr (find-if #'xdata-cell-p (entity-handle-data entity))))
+(defun %xdata-groups (entity) (%data-xdata-groups (entity-handle-data entity)))
+
+(defun %data-xdata-groups (data) (cdr (find-if #'xdata-cell-p data)))
 
 (defun %entity-get-xdata (host entity application)
-  "GetXData(AppName, Types, Values): the two arrays; those of every application for \"\"."
   (declare (ignore host))
+  (%get-xdata (entity-handle-data entity) application))
+
+(defun %get-xdata (data application)
+  "GetXData(AppName, Types, Values): the two arrays; those of every application for \"\"."
   (let* ((name (%string-argument application))
-         (pairs (loop for (key . more) in (%xdata-groups entity)
+         (pairs (loop for (key . more) in (%data-xdata-groups data)
                       when (or (string= name "") (string-equal name key))
                         append (cons (cons 1001 key) more))))
     (if (null pairs)
@@ -349,7 +354,12 @@ bigger, and goes to the right along a polyline."
                                          collect (%group-variant code value)))))))
 
 (defun %entity-set-xdata (host entity types values)
-  "SetXData(Types, Values): the data of each application named by a 1001 replace those it
+  (setf (entity-handle-data entity) (%data-with-xdata host (entity-handle-data entity) types values))
+  (%signal-entity-changed entity :modified t)
+  nil)
+
+(defun %data-with-xdata (host data types values)
+  "DATA after SetXData(Types, Values): the data of each application named by a 1001 replace those it
 has; none after the name removes them. An unknown application is registered."
   (let* ((method "SetXData")
          (codes (mapcar #'%com-plain (%com-list types))) (values (%com-list values))
@@ -373,19 +383,14 @@ has; none after the name removes them. An unknown application is registered."
     (dolist (group groups)
       (unless (cador-find-table-record host :appid (first group))
         (%add-record host :appid (first group) (list (cons 70 0)))))
-    (let* ((data (entity-handle-data entity))
-           (present (copy-list (%xdata-groups entity))))
+    (let ((present (copy-list (%data-xdata-groups data))))
       (loop for (name . pairs) in groups
             for old = (assoc name present :test #'string-equal)
             do (setf present
                      (cond ((null pairs) (remove old present :test #'eq))
                            (old (substitute (cons (car old) pairs) old present :test #'eq))
                            (t (append present (list (cons name pairs)))))))
-      (setf (entity-handle-data entity)
-            (append (remove-if #'xdata-cell-p data)
-                    (and present (list (cons -3 present)))))
-      (%signal-entity-changed entity :modified t)))
-  nil)
+      (append (remove-if #'xdata-cell-p data) (and present (list (cons -3 present)))))))
 
 (defun %entity-extension-dictionary (host entity)
   "The handle of the extension dictionary of ENTITY, or NIL."
@@ -481,7 +486,7 @@ has; none after the name removes them. An unknown application is registered."
           (setf (entity-handle-data owner) (append (ldiff data from) (nthcdr 3 from))))))))
 
 (defun %extension-dictionary-method-p (host object name)
-  (and (string-equal name "GetExtensionDictionary") (%object-handle host object) t))
+  (and (string-equal name "GetExtensionDictionary") (%persistent-object-p object) (%object-handle host object) t))
 
 ;;; --- ArrayRectangular ---------------------------------------------------------------
 

@@ -1,0 +1,50 @@
+#+TITLE: ActiveX: the properties and methods that objects still lack
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+DATE: 2026-12-27
+
+The probe =members-of-objects= (2026-12-27) asks some hundred objects of AutoCAD 2022, BricsCAD V25 and V27 for every name the
+products list as =vla-get-...=, =vla-put-...= or =vla-...=. Compared with it, clautolisp 2.6.221 got the =SortentsTable=, the
+objects of =Preferences=, =Document.Preferences=, and the members that every object of a drawing has (=Handle=, =ObjectID=, =OwnerID=,
+=GetXData=, =SetXData=, =Erase=...) for the symbol tables and their records; and the objects of the dictionaries lost the members of
+entities, which they do not have.
+
+* What lacks
+
+- =Application=: the window (=Height=, =Width=, =WindowLeft=, =WindowTop=, =WindowState=, =HWND=), =LocaleId=, =MenuBar=, =MenuGroups=,
+  =StatusId=, =VBE=, =Eval=, =LoadArx=, =LoadDVB=, =RunMacro=, =UnloadArx=, =UnloadDVB=, =ZoomPickWindow=; BricsCAD's =StatusBar=.
+- =Document=: the window, =SectionManager=, =Export=, =Import=, =LoadShapeFile=, =New=, =Open=, =Wblock=; on BricsCAD also
+  =FileDependencies=, =NumTransactions=, =StartTransaction=, =EndTransaction=, =AbortTransaction=, =ObjectIdToObject32=.
+- =PreferencesFiles=: =GetProjectFilePath=, =SetProjectFilePath=. =PreferencesProfiles=: =CopyProfile=, =DeleteProfile=,
+  =ExportProfile=, =GetAllProfileNames=, =ImportProfile=, =RenameProfile=, =ResetProfile=. The preferences that no system variable holds
+  are kept for the session only.
+- =Utility=: =GetInput=, =GetSubEntity=, =GetRemoteFile=, =PutRemoteFile=, =IsRemoteFile=, =LaunchBrowserDialog=, the two methods of modeless
+  operations.
+- Blocks: =AddSection=, =AddCustomObject=; BricsCAD's =IsDependent=, =IsFromOverlayReference=, =IsResolved=, =IsUnloaded=, =GetReferences=.
+  =AddPViewport= belongs to =PaperSpace= only.
+- Records: =Layers.GenerateUsageData=, =TextStyle.GetFont= and =SetFont=, =DimStyle.CopyFrom=, =Dictionary.Replace=; of a =View= =CategoryName=,
+  =HasVpAssociation=, =LayerState=, =LayoutId=; of a =Viewport= =ArcSmoothness=, =SnapBasePoint=, =UCSIconAtOrigin=, =Width=,
+  =GetGridSpacing=, =SetGridSpacing=, =GetSnapSpacing=, =SetSnapSpacing=, =SetView=, =Split=.
+- =MLeaderStyle=: all of its forty properties. =TableStyle= and =Table=: the methods of cell styles, data types, formats, grids and
+  overrides (the names that end in =2=, among others), =BitFlags=, =NumCellStyles=, =TemplateId=.
+- Dimensions: the points (=ExtLine1StartPoint=, =ExtLine1EndPoint=, =ExtLine2StartPoint=, =ExtLine2EndPoint=, =AngleVertex=; of the length of an
+  arc =ArcPoint=, =CenterPoint=, =ExtLine1Point=, =ExtLine2Point=, =Leader1Point=, =Leader2Point=...), =DimLineInside=, =DimLineSuppress=,
+  =DimensionLinetype= of radii, =ExtLineFixedLen= of ordinates; on AutoCAD also =DimConstr...=, =DimTxtDirection=, =SubUnitsFactor=,
+  =SubUnitsSuffix= and those of the alternate units. Angular dimensions have here the properties of lengths and of alternate units,
+  which the products do not give them.
+- Entities: =ConvertToAnonymousBlock=, =ConvertToStaticBlock=, =ResetBlock= of an insert; the =MText...= properties and
+  =UpdateMTextAttribute= of attributes; =Closed2=, =Degree2=, =ElevateOrder= of a spline, whose =Weights= can be set; =AppendVertex= of a mesh;
+  =GetLoopAt= of a hatch; =Evaluate= of a leader; =AcCmColor.Delete=, =SetColorBookColor=, =SetNames=; =History=, =ShowHistory= and =Position= of a solid
+  can be set; =LeaderLinetype=, =StyleName=, =TextDirection=, =TextLineSpacingDistance= and =TextLineSpacingStyle= of a multileader too.
+- The =Section= object.
+
+* Smaller differences
+
+- The extended data that =SetXData= gives to a symbol table are kept for the session: the drawing database of clautolisp has no
+  object for the tables themselves, and a file loses them.
+- The =SortentsTable= of AutoCAD loses the pair of an entity that is erased; here, as in BricsCAD, it stays.
+
+* How to compare again
+
+=probe-members-of-objects.lsp= runs in clautolisp too: its names then come from a result of =probe-all-functions.lsp= (the variable
+=okw-names-file=).

@@ -1,0 +1,245 @@
+Blocks Handle "1"
+Blocks HandleToObject object "AcDbBlockTable"
+Blocks ObjectID that of object "AcDbBlockTable" "1"
+Blocks OwnerID 0
+Blocks Document VLA-OBJECT Database VLA-OBJECT
+Blocks ename ename of "TABLE" "1"
+Blocks HasExtensionDictionary :vlax-false
+Blocks GetXData nil nil nil
+Blocks SetXData nil
+Blocks GetXData after nil (1001 1000) ("DV_APP" "text")
+Layers Handle "2"
+Layers HandleToObject object "AcDbLayerTable"
+Layers ObjectID that of object "AcDbLayerTable" "2"
+Layers OwnerID 0
+Layers Document VLA-OBJECT Database VLA-OBJECT
+Layers ename ename of "TABLE" "2"
+Layers HasExtensionDictionary :vlax-true
+Layers GetXData nil nil nil
+Layers SetXData nil
+Layers GetXData after nil (1001 1000) ("DV_APP" "text")
+Linetypes Handle "5"
+Linetypes HandleToObject object "AcDbLinetypeTable"
+Linetypes ObjectID that of object "AcDbLinetypeTable" "5"
+Linetypes OwnerID 0
+Linetypes Document VLA-OBJECT Database VLA-OBJECT
+Linetypes ename ename of "TABLE" "5"
+Linetypes HasExtensionDictionary :vlax-false
+Linetypes GetXData nil nil nil
+Linetypes SetXData nil
+Linetypes GetXData after nil (1001 1000) ("DV_APP" "text")
+TextStyles Handle "3"
+TextStyles HandleToObject object "AcDbTextStyleTable"
+TextStyles ObjectID that of object "AcDbTextStyleTable" "3"
+TextStyles OwnerID 0
+TextStyles Document VLA-OBJECT Database VLA-OBJECT
+TextStyles ename ename of "TABLE" "3"
+TextStyles HasExtensionDictionary :vlax-false
+TextStyles GetXData nil nil nil
+TextStyles SetXData nil
+TextStyles GetXData after nil (1001 1000) ("DV_APP" "text")
+DimStyles Handle "A"
+DimStyles HandleToObject object "AcDbDimStyleTable"
+DimStyles ObjectID that of object "AcDbDimStyleTable" "A"
+DimStyles OwnerID 0
+DimStyles Document VLA-OBJECT Database VLA-OBJECT
+DimStyles ename ename of "TABLE" "A"
+DimStyles HasExtensionDictionary :vlax-false
+DimStyles GetXData nil nil nil
+DimStyles SetXData nil
+DimStyles GetXData after nil (1001 1000) ("DV_APP" "text")
+Layouts Handle "1A"
+Layouts HandleToObject object "AcDbDictionary"
+Layouts ObjectID that of object "AcDbDictionary" "1A"
+Layouts OwnerID that of object "AcDbDictionary" "C"
+Layouts Document VLA-OBJECT Database VLA-OBJECT
+Layouts ename ename of "DICTIONARY" "1A"
+Layouts HasExtensionDictionary :vlax-false
+Layouts GetXData nil nil nil
+Layouts SetXData nil
+Layouts GetXData after nil (1001 1000) ("DV_APP" "text")
+Views Handle "6"
+Views HandleToObject object "AcDbViewTable"
+Views ObjectID that of object "AcDbViewTable" "6"
+Views OwnerID 0
+Views Document VLA-OBJECT Database VLA-OBJECT
+Views ename ename of "TABLE" "6"
+Views HasExtensionDictionary :vlax-false
+Views GetXData nil nil nil
+Views SetXData nil
+Views GetXData after nil (1001 1000) ("DV_APP" "text")
+Viewports Handle "8"
+Viewports HandleToObject object "AcDbViewportTable"
+Viewports ObjectID that of object "AcDbViewportTable" "8"
+Viewports OwnerID 0
+Viewports Document VLA-OBJECT Database VLA-OBJECT
+Viewports ename ename of "TABLE" "8"
+Viewports HasExtensionDictionary :vlax-false
+Viewports GetXData nil nil nil
+Viewports SetXData nil
+Viewports GetXData after nil (1001 1000) ("DV_APP" "text")
+UCSs Handle "7"
+UCSs HandleToObject object "AcDbUCSTable"
+UCSs ObjectID that of object "AcDbUCSTable" "7"
+UCSs OwnerID 0
+UCSs Document VLA-OBJECT Database VLA-OBJECT
+UCSs ename ename of "TABLE" "7"
+UCSs HasExtensionDictionary :vlax-false
+UCSs GetXData nil nil nil
+UCSs SetXData nil
+UCSs GetXData after nil (1001 1000) ("DV_APP" "text")
+RegApps Handle "9"
+RegApps HandleToObject object "AcDbRegAppTable"
+RegApps ObjectID that of object "AcDbRegAppTable" "9"
+RegApps OwnerID 0
+RegApps Document VLA-OBJECT Database VLA-OBJECT
+RegApps ename ename of "TABLE" "9"
+RegApps HasExtensionDictionary :vlax-false
+RegApps GetXData nil nil nil
+RegApps SetXData nil
+RegApps GetXData after nil nil nil
+Dictionaries Handle "C"
+Dictionaries HandleToObject object "AcDbDictionary"
+Dictionaries ObjectID that of object "AcDbDictionary" "C"
+Dictionaries OwnerID 0
+Dictionaries Document VLA-OBJECT Database VLA-OBJECT
+Dictionaries ename ename of "DICTIONARY" "C"
+Dictionaries HasExtensionDictionary :vlax-false
+Dictionaries GetXData nil nil nil
+Dictionaries SetXData nil
+Dictionaries GetXData after nil (1001 1000) ("DV_APP" "text")
+Groups Handle "D"
+Groups HandleToObject object "AcDbDictionary"
+Groups ObjectID that of object "AcDbDictionary" "D"
+Groups OwnerID that of object "AcDbDictionary" "C"
+Groups Document VLA-OBJECT Database VLA-OBJECT
+Groups ename ename of "DICTIONARY" "D"
+Groups HasExtensionDictionary :vlax-false
+Groups GetXData nil nil nil
+Groups SetXData nil
+Groups GetXData after nil (1001 1000) ("DV_APP" "text")
+Block Handle "2AF"
+Block HandleToObject object "AcDbBlockTableRecord"
+Block ObjectID that of object "AcDbBlockTableRecord" "2AF"
+Block OwnerID that of object "AcDbBlockTable" "1"
+Block Document VLA-OBJECT Database VLA-OBJECT
+Block ename ename of "BLOCK_RECORD" "2AF"
+Block HasExtensionDictionary :vlax-false
+Block GetXData nil nil nil
+Block SetXData nil
+Block GetXData after nil (1001 1000) ("DV_APP" "text")
+ModelSpace Handle "1F"
+ModelSpace HandleToObject object "AcDbBlockTableRecord"
+ModelSpace ObjectID that of object "AcDbBlockTableRecord" "1F"
+ModelSpace OwnerID that of object "AcDbBlockTable" "1"
+ModelSpace Document VLA-OBJECT Database VLA-OBJECT
+ModelSpace ename ename of "BLOCK_RECORD" "1F"
+ModelSpace HasExtensionDictionary :vlax-true
+ModelSpace GetXData nil nil nil
+ModelSpace SetXData nil
+ModelSpace GetXData after nil (1001 1000) ("DV_APP" "text")
+Layer Handle "2AE"
+Layer HandleToObject object "AcDbLayerTableRecord"
+Layer ObjectID that of object "AcDbLayerTableRecord" "2AE"
+Layer OwnerID that of object "AcDbLayerTable" "2"
+Layer Document VLA-OBJECT Database VLA-OBJECT
+Layer ename ename of "LAYER" "2AE"
+Layer HasExtensionDictionary :vlax-false
+Layer GetXData nil nil nil
+Layer SetXData nil
+Layer GetXData after nil (1001 1000) ("DV_APP" "text")
+Linetype Handle "16"
+Linetype HandleToObject object "AcDbLinetypeTableRecord"
+Linetype ObjectID that of object "AcDbLinetypeTableRecord" "16"
+Linetype OwnerID that of object "AcDbLinetypeTable" "5"
+Linetype Document VLA-OBJECT Database VLA-OBJECT
+Linetype ename ename of "LTYPE" "16"
+Linetype HasExtensionDictionary :vlax-false
+Linetype GetXData nil nil nil
+Linetype SetXData nil
+Linetype GetXData after nil (1001 1000) ("DV_APP" "text")
+TextStyle Handle "11"
+TextStyle HandleToObject object "AcDbTextStyleTableRecord"
+TextStyle ObjectID that of object "AcDbTextStyleTableRecord" "11"
+TextStyle OwnerID that of object "AcDbTextStyleTable" "3"
+TextStyle Document VLA-OBJECT Database VLA-OBJECT
+TextStyle ename ename of "STYLE" "11"
+TextStyle HasExtensionDictionary :vlax-false
+TextStyle GetXData nil (1001 1000 1071) ("ACAD" "Arial" 34)
+TextStyle SetXData nil
+TextStyle GetXData after nil (1001 1000) ("DV_APP" "text")
+DimStyle Handle "1B0"
+DimStyle HandleToObject object "AcDbDimStyleTableRecord"
+DimStyle ObjectID that of object "AcDbDimStyleTableRecord" "1B0"
+DimStyle OwnerID that of object "AcDbDimStyleTable" "A"
+DimStyle Document VLA-OBJECT Database VLA-OBJECT
+DimStyle ename ename of "DIMSTYLE" nil
+DimStyle HasExtensionDictionary :vlax-false
+DimStyle GetXData nil nil nil
+DimStyle SetXData nil
+DimStyle GetXData after nil (1001 1000) ("DV_APP" "text")
+Layout Handle "22"
+Layout HandleToObject object "AcDbLayout"
+Layout ObjectID that of object "AcDbLayout" "22"
+Layout OwnerID that of object "AcDbDictionary" "1A"
+Layout Document VLA-OBJECT Database VLA-OBJECT
+Layout ename ename of "LAYOUT" "22"
+Layout HasExtensionDictionary :vlax-true
+Layout GetXData nil (1001 1000 1000 1000 1000 1070) ("ACAD_PSEXT" "None" "None" "Not applicable" "The layout will not be plotted unless a new plotter configuration name is selected." 0)
+Layout SetXData nil
+Layout GetXData after nil (1001 1000) ("DV_APP" "text")
+Viewport Handle "EA"
+Viewport HandleToObject object "AcDbViewportTableRecord"
+Viewport ObjectID that of object "AcDbViewportTableRecord" "EA"
+Viewport OwnerID that of object "AcDbViewportTable" "8"
+Viewport Document VLA-OBJECT Database VLA-OBJECT
+Viewport ename ename of "VPORT" "EA"
+Viewport HasExtensionDictionary :vlax-false
+Viewport GetXData nil (1001 1070) ("ACAD_NAV_VCDISPLAY" 3)
+Viewport SetXData nil
+Viewport GetXData after nil (1001 1000) ("DV_APP" "text")
+RegApp Handle "2AD"
+RegApp HandleToObject object "AcDbRegAppTableRecord"
+RegApp ObjectID that of object "AcDbRegAppTableRecord" "2AD"
+RegApp OwnerID that of object "AcDbRegAppTable" "9"
+RegApp Document VLA-OBJECT Database VLA-OBJECT
+RegApp ename ename of "APPID" "2AD"
+RegApp HasExtensionDictionary :vlax-false
+RegApp GetXData nil nil nil
+RegApp SetXData nil
+RegApp GetXData after nil (1001 1000) ("DV_APP" "text")
+Line Handle "2B3"
+Line HandleToObject object "AcDbLine"
+Line ObjectID that of object "AcDbLine" "2B3"
+Line OwnerID that of object "AcDbBlockTableRecord" "1F"
+Line Document VLA-OBJECT Database VLA-OBJECT
+Line ename ename of "LINE" "2B3"
+Line HasExtensionDictionary :vlax-false
+Line GetXData nil nil nil
+Line SetXData nil
+Line GetXData after nil (1001 1000) ("DV_APP" "text")
+Layer DVL Erase nil
+tblsearch DVL T
+Layer 0 Erase error: Erreur Automation Objet référencé par un ou plusieurs autres objets
+Layer 0 Delete error: Erreur Automation Objet référencé par un ou plusieurs autres objets
+Block DVB Erase nil
+tblsearch DVB T
+TextStyle Standard Erase error: Erreur Automation Objet référencé par un ou plusieurs autres objets
+TextStyle DVS Erase nil
+DimStyle DVD Delete nil
+Linetype Continuous Delete error: Erreur Automation Objet référencé par un ou plusieurs autres objets
+Linetypes.Add object "AcDbLinetypeTableRecord"
+Linetype DVT Delete nil
+Layout DVP Erase nil
+Layouts nil
+Application.Caption error: Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+Document.Name error: Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+Document.Layers error: Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+Layer.Handle error: Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+TextStyle.Name error: Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+AcCmColor.Red error: Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+Layer.Foo error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Foo
+Layer get Foo error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Foo
+Group.Move error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Move
+Dictionary.Layer error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: Layer
+end
