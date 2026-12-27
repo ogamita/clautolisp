@@ -1035,6 +1035,16 @@ default, so that these are written.")
     ("MTEXT" "AC1012" (71 . 1) (72 . 1)))
   "The groups with a default that is not 0 and what they are then: the kind, the first format that has them, and they.")
 
+(defun %attribute-for-file (data)
+  "The groups DATA of an attribute as in a file, which has several lines from the format of 2018 on; an older one has their
+text in one line, where the products write an attribute for each line."
+  (multiple-value-bind (own lines) (attribute-parts data)
+    (cond ((null lines) data)
+          ((string< (%dxf-acadver-string (or *dxf-output-version* :ac1032)) "AC1032")
+           (substitute (cons 1 (plain-mtext (or (cdr (assoc 1 (member 101 lines :key #'%dxf-code))) ""))) 1 own :key #'%dxf-code))
+          (t (let ((unwritten (if *dxf-defaults-written* '(50) '(42 43 50))))
+               (joined-attribute own (remove-if (lambda (pair) (or (member (%dxf-code pair) unwritten) (equal pair '(75 . 0)))) lines)))))))
+
 (defun %with-dxf-defaults (pairs)
   "PAIRS with the groups of *DXF-DEFAULTS* that they lack, behind the last subclass marker before any embedded object."
   (let* ((kind (cdr (find-if (lambda (pair) (and (consp pair) (eql 0 (car pair)))) pairs)))

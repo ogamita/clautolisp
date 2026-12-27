@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.223 / alfe 2.6.223 /
-read-autolisp 2.6.223). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.224 / alfe 2.6.224 /
+read-autolisp 2.6.224). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1676,6 +1676,14 @@ degree (=Degree2=, =ElevateOrder=) and other =Weights=, and be made by its contr
 solid can be asked to record its =History=, and moves in BricsCAD when its =Position= is put. Of a multileader, =LeaderLinetype=,
 =StyleName=, =TextDirection= and the spacing of lines can be set. =SetNames= of a colour gives it the names of a colour book, which
 an entity keeps; clautolisp has no colour books, and =SetColorBookColor= refuses all.
+
+*2.6.224*: *Attributes of several lines.* =MTextAttribute= gives an attribute, or its definition in a block, the lines of an MTEXT,
+and takes them back; =MTextAttributeContent=, =MTextBoundaryWidth=, =MTextDrawingDirection= and =UpdateMTextAttribute= work as in
+the products, and so do the groups after =(101 . "Embedded Object")=. The lines are drawn in plots, move with the attribute, go into
+the attributes that an insert or =ATTSYNC= makes, and are kept in DXF and DWG files of the format 2018; in an older format the
+attribute has its text in one line. =ENTMAKE= of such an attribute has the lines, except with AutoCAD's dialects, as in AutoCAD,
+which does not take them. The attributes of a block whose base point is not its origin are in their place when the block is
+inserted, and =SAVEAS= with a release, as =2018=, writes a DWG file after a DXF file too: it wrote the text of a DXF in the =.dwg=.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

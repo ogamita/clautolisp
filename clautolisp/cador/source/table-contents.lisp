@@ -22,9 +22,7 @@
     (loop for (handle . text) in (%cell-attributes cell)
           for attdef = (cador-find-entity-by-handle host handle)
           when attdef
-            collect (%put-group (%attrib-from-attdef attdef (%group insert 10) (%group insert 41) (%group insert 42)
-                                                     (%group insert 43) (%group insert 50) base)
-                                1 (cdr text)))))
+            collect (%attribute-of-definition attdef (cdr text) insert base))))
 
 (defun %insert-groups (name point scale angle)
   (list (cons 2 name) (cons 10 point) (cons 41 scale) (cons 42 scale) (cons 43 scale) (cons 50 angle)))
@@ -240,7 +238,7 @@
         (%put-cell-place cell 91 (logandc2 (%cell-flags cell) +cell-has-content+))
         (let ((attributes (loop for attdef in (%block-attdefs host name)
                                 append (list (cons 331 (entity-handle-id attdef))
-                                             (cons 300 (or (%com-string (%entity-group-value attdef 1)) ""))))))
+                                             (cons 300 (%attribute-text (entity-handle-data attdef)))))))
           (setf (cell-block cell) (append (list (cons 340 handle) (cons 144 1.0d0))
                                           (and (or attributes (not (%bricscad-p)))
                                                (list (cons 179 (floor (length attributes) 2))))

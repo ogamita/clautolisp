@@ -29,9 +29,6 @@ and =entity-members-2=).
   viewports here has one record for each name.
 - =TableStyle= and =Table=: the methods of cell styles, data types, formats, grids and overrides (the names that end in =2=, among
   others), =BitFlags=, =NumCellStyles=, =TemplateId=.
-- Attributes of several lines: =MTextAttribute= can only be false; =MTextAttributeContent=, =MTextBoundaryWidth=,
-  =MTextDrawingDirection= and =UpdateMTextAttribute= are measured (=entity-members=), with the =Embedded Object= that the entity then has:
-  its drawing, its motions, =InsertBlock= and the DWG file need it too.
 - =AcCmColor.SetColorBookColor=: the colour books are files of the products.
 - The =Section= object.
 
@@ -42,6 +39,13 @@ and =entity-members-2=).
 - The =SortentsTable= of AutoCAD loses the pair of an entity that is erased; here, as in BricsCAD, it stays.
 - =MLeaderStyle=: AutoCAD clears =OverwritePropChanged= (the group 295) when it refuses a value; here it stays. =BitFlags=, and what a
   =View= says for the sheets (=CategoryName=, =LayerState=, =LayoutId=, =HasVpAssociation=), are kept for the session.
+- Attributes of several lines (since 2.6.224, probes =entity-members= and =attribute-lines-file=): in a file of 2013 or before
+  the products write an attribute for each line (tags =TAG_001=, =TAG_002=..., with an extension dictionary that makes them one
+  again), here it is one attribute with the text in one line; =GetBoundingBox= is that of the lines on every dialect, where
+  AutoCAD's core console gives that of the text in one line; the definition in a block that is not shown has no box in the
+  products; of the mirrored attribute the lines are placed as in AutoCAD, and its group 74 is not 1; BricsCAD V25 and V27 do not
+  mirror it alike; AutoCAD's groups 42 and 43 are those of the text before the last change, here of the text there is; BricsCAD
+  measures the vertical direction (3), here it is measured as the horizontal one.
 - When a point of the length of an arc moves, the products put =ArcPoint= at a third of the angle or at two, without a rule that the
   probe shows; here at two with the symbol before the text, else at one. BricsCAD's =AddDimArc= sets =DIMARCSYM= 1 in the dimension.
 - Splines: =SplineMethod= 0 of a spline that is not cubic gives AutoCAD's knots and end directions, but the speed at the ends differs by

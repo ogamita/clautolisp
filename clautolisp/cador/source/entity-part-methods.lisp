@@ -327,6 +327,7 @@
     ("GetLoopAt" 1 %hatch-loop-at :hatch)
     ("Evaluate" 0 %nothing-to-do :leader)
     ("ResetBlock" 0 %nothing-to-do :insert)
+    ("UpdateMTextAttribute" 0 %nothing-to-do :attdef :attrib)
     ("ConvertToAnonymousBlock" 0 %convert-to-anonymous-block :insert)
     ("ConvertToStaticBlock" 1 %convert-to-static-block :insert)
     ("GetConstantAttributes" 0 %constant-attributes :insert)
@@ -557,9 +558,3 @@ before an edge that does not show."
   :get (eql 1 (cdr (%lock-position-cell data)))
   :put (let ((cell (%lock-position-cell data)) (new (cons 280 (if value 1 0))))
          (if cell (substitute new cell data :test #'eq) (append data (list new)))))
-
-(define-entity-property "MTextAttribute" (:attdef :attrib)
-  :get nil
-  :put (if value
-           (%automation-error "Automation Error. MTextAttribute: attributes have one line here")
-           nil))
