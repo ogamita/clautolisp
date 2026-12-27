@@ -1295,7 +1295,7 @@ and ActiveX read back the same value. Returns VALUE."
     "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels"
     "Annotative" "EnableBlockRotation" "EnableBlockScale" "EnableDogleg" "EnableFrameText" "EnableLanding" "OverwritePropChanged"
     "DimLineInside" "DimLineSuppress" "DimTxtDirection" "DimConstrForm" "DimConstrReference" "IsPartial" "HasLeader"
-    "UCSIconAtOrigin" "HasVpAssociation")
+    "UCSIconAtOrigin" "HasVpAssociation" "IsDependent" "IsFromOverlayReference" "IsResolved" "IsUnloaded")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")

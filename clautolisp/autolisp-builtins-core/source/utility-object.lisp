@@ -177,9 +177,17 @@ when the user gives none. With BASE the first argument is a point, or none."
              (let ((spaces (not (member (first args) (list nil 0 (%utility-boolean nil))))))
                (or (apply #'builtin-getstring (and spaces (autolisp-true)) (rest args))
                    (make-autolisp-string "")))))
-     (cons "GetEntity" '%utility-get-entity)))
-  "Method name -> function (ARGS). GetInput, GetSubEntity, GetRemoteFile, PutRemoteFile,
-LaunchBrowserDialog and SendModelessOperation... are not there: they are errors.")
+     (cons "GetEntity" '%utility-get-entity)
+     ;; a command of ObjectARX leaves something there
+     (cons "GetInput" (lambda (args) (declare (ignore args)) (make-autolisp-string "")))
+     ;; no file was fetched; the variable, then the value
+     (cons "IsRemoteFile" (lambda (args)
+                            (%utility-string (first args) "IsRemoteFile")
+                            (list (make-autolisp-string "") (%utility-boolean nil))))
+     (cons "SendModelessOperationStart" (lambda (args) (declare (ignore args)) nil))
+     (cons "SendModelessOperationEnded" (lambda (args) (declare (ignore args)) nil))))
+  "Method name -> function (ARGS). GetSubEntity, GetRemoteFile, PutRemoteFile and
+LaunchBrowserDialog are not there: they are errors.")
 
 (defun utility-method (name)
   "The function (ARGS) of the method NAME of Utility, or NIL."

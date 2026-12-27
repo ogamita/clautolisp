@@ -4,6 +4,8 @@
 ;;;; (activex-emulation-2, slice 7). Measured 2026-12-23 in GUI AutoCAD 2022, BricsCAD V25.2 and
 ;;;; V27.1 (probes/sunset/probe-activex-step2m.lsp).
 
+(defvar *bricscad-only-block-properties*)       ; application-members.lisp
+
 (defvar *table-properties* (make-hash-table :test 'equalp)
   "(PROGID . NAME) -> (GETTER PUTTER), functions of the host, the object and the name of its
 record, and the new value.")
@@ -20,7 +22,9 @@ NAME and, in PUT, VALUE are bound."
                             ,put)))))
 
 (defun %table-property (object name)
-  (values (gethash (cons (cador-com-object-progid object) name) *table-properties*)))
+  (unless (and (eq :autocad (%current-product)) (string-equal "AutoCAD.Block" (cador-com-object-progid object))
+               (member name *bricscad-only-block-properties* :test #'string-equal))
+    (values (gethash (cons (cador-com-object-progid object) name) *table-properties*))))
 
 (defun %get-table-property (host object row)
   (funcall (first row) host object (%table-object-name object)))
@@ -54,10 +58,12 @@ NAME and, in PUT, VALUE are bound."
   (let ((row (%table-property object name)))
     (if row
         (null (second row))
-        (and (member name (cdr (assoc (cador-com-object-progid object) *read-only-table-properties*
+        (or (and (or (%application-object-p object) (%document-object-p object)) (funcall '%extra-property-p object name)
+                 (funcall '%extra-property-read-only-p object name))
+         (and (member name (cdr (assoc (cador-com-object-progid object) *read-only-table-properties*
                                       :test #'string-equal))
                      :test #'string-equal)
-             t))))
+             t)))))
 
 ;;; --- Layers and linetypes --------------------------------------------------------------------
 
@@ -94,9 +100,6 @@ NAME and, in PUT, VALUE are bound."
   ;; the drawings here have colour-dependent plot styles
   :get (%al-string (format nil "Color_~D" (abs (or (%layer-record-group host record 62) 7))))
   :put (%refuse-value name value))
-
-(define-table-property "Used" "AutoCAD.Layer"
-  :get (gethash (cons :layer (string-upcase record)) (%names-in-use host)))
 
 (define-table-property "ViewportDefault" "AutoCAD.Layer"
   :get (logtest 2 (or (%layer-record-group host record 70) 0))

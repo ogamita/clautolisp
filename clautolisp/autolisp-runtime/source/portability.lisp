@@ -1546,6 +1546,26 @@ it is unloaded on AutoCAD. Unload, Reload, Bind and Detach of a block that is no
    ("probe" . "probes/sunset/probe-xref-command-3.lsp")))
 
 (register-dialect-warning
+ :tag "document-method"
+ :title "What the products do otherwise with methods of the application and of a document"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [document-method] in C:DEMO: vlax-invoke-method given Wblock and an empty selection set: nil, without a file on AutoCAD, an error on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "Wblock with an empty selection set, or into a directory that is not there, writes nothing on both, and only BricsCAD says
+so, with an error. Import adds a DXF file on BricsCAD; AutoCAD refuses a complete one when the drawing has something.
+LoadShapeFile wants the whole path on AutoCAD, and is an error there for a file that is not there or that is a font; BricsCAD
+refuses the file that is loaded. LoadArx, UnloadArx and DeleteProfile of what is not there, and GetProjectFilePath of an
+unknown project, are errors on AutoCAD only. Used of a layer is false on AutoCAD, and true on BricsCAD, until
+GenerateUsageData is called: call it first."
+ :references
+ '(("probe" . "probes/sunset/probe-application-members.lsp")
+   ("probe" . "probes/sunset/probe-application-members-2.lsp")))
+
+(register-dialect-warning
  :tag "typed-input"
  :title "What the products take otherwise at a prompt of GETPOINT, GETREAL, GETKWORD and the like"
  :kind :vendor-divergence

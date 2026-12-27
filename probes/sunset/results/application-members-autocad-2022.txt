@@ -1,0 +1,77 @@
+Application (type (vlax-get-property dv-app "Height")) -> INT
+Application (type (vlax-get-property dv-app "Width")) -> INT
+Application (type (vlax-get-property dv-app "WindowLeft")) -> INT
+Application (type (vlax-get-property dv-app "WindowTop")) -> INT
+Application (type (vlax-get-property dv-app "WindowState")) -> INT
+Application (type (vlax-get-property dv-app "LocaleId")) -> INT
+Application (type (vlax-get-property dv-app "HWND")) -> INT
+Application (type (vlax-get-property dv-app "Visible")) -> SYM
+Application (type (vlax-get-property dv-app "Caption")) -> STR
+Application (type (vlax-get-property dv-app "Name")) -> STR
+Application (vlax-get-property dv-app "WindowState") -> 1
+Application (vlax-get-property dv-app "LocaleId") -> 1036
+Application (vlax-get-property dv-app "Name") -> "AutoCAD"
+Application (vlax-get-property dv-app "Visible") -> :vlax-true
+Document (type (vlax-get-property dv-doc "Height")) -> INT
+Document (type (vlax-get-property dv-doc "Width")) -> INT
+Document (type (vlax-get-property dv-doc "WindowState")) -> INT
+Document (type (vlax-get-property dv-doc "HWND")) -> INT
+Document (type (vlax-get-property dv-doc "WindowTitle")) -> STR
+Document (type (vlax-get-property dv-doc "SectionManager")) -> error: Erreur Automation. Aucune description n'a été entrée.
+Document (vlax-get-property dv-doc "WindowState") -> 3
+Document (= (vla-get-windowtitle dv-doc) (vla-get-name dv-doc)) -> T
+Document (progn (setq dv-w (vla-get-width dv-doc)) (vla-put-windowstate dv-doc 1) (vla-put-width dv-doc (- dv-w 20)) (- dv-w (vla-get-width dv-doc))) -> 20
+Document (vla-put-width dv-doc -5) -> error: Erreur Automation Argument incorrect
+Document (vla-put-windowstate dv-doc 7) -> error: Erreur Automation Argument incorrect
+Document (progn (vla-put-windowstate dv-doc 3) (vla-get-windowstate dv-doc)) -> 3
+Application (vla-put-windowstate dv-app 9) -> error: Erreur Automation Argument incorrect
+Application (progn (setq dv-w (vla-get-width dv-app)) (vla-put-width dv-app dv-w) (= dv-w (vla-get-width dv-app))) -> T
+Application (vla-get-statusid dv-app (vla-get-activeviewport dv-doc)) -> :vlax-false
+Application (vla-loadarx dv-app "nothere.arx") -> error: Erreur Automation Erreur lors du chargement de l'application ARX
+Application (vla-unloadarx dv-app "nothere.arx") -> error: Erreur Automation Erreur lors du déchargement de l'application ARX
+MenuBar (progn (setq dv-m (vla-get-menubar dv-app)) (> (vla-get-count dv-m) 0)) -> T
+MenuBar (vla-item dv-m 999) -> error: Erreur Automation Argument index incorrect dans Item
+MenuGroups (progn (setq dv-m (vla-get-menugroups dv-app)) (> (vla-get-count dv-m) 0)) -> T
+MenuGroups (mapcar '(lambda (dv-n) (dv-base (vlax-get-property (vla-item dv-m 0) dv-n))) '("Name" "Type" "MenuFileName")) -> ("ACAD" "0" "acad.cuix")
+MenuGroups (mapcar '(lambda (dv-n) (type (vla-get-count (vlax-get-property (vla-item dv-m 0) dv-n)))) '("Menus" "Toolbars")) -> (INT INT)
+MenuGroups (vla-item dv-m "NOTHERE") -> error: Erreur Automation Argument NOTHERE incorrect dans Item
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dvw0.dwg") dv-s) -> nil
+Wblock (progn (dv-take dv-c) (vla-wblock dv-doc (strcat dv-dir "/dvw.dwg") dv-s)) -> nil
+Wblock (list (findfile (strcat dv-dir "/dvw0.dwg")) (if (findfile (strcat dv-dir "/dvw.dwg")) T) (vla-get-erased2 dv-c)) -> error: no function definition: VLA-GET-ERASED2
+Wblock (vla-get-count dv-s) -> 1
+Wblock (vla-get-count dv-ms) -> 2
+Wblock (vla-wblock dv-doc (strcat dv-dir "/dvw.dwg") dv-s) -> nil
+Wblock (vla-wblock dv-doc (strcat dv-dir "/nodir/dvw.dwg") dv-s) -> nil
+Wblock (progn (setq dv-i (vla-insertblock dv-ms (dv-p 0.0 0.0) (strcat dv-dir "/dvw.dwg") 1.0 1.0 1.0 0.0)) (list (vla-get-name dv-i) (vla-get-count (vla-item (vla-get-blocks dv-doc) "dvw")))) -> error: Erreur Automation Clé introuvable
+Export (vla-export dv-doc (strcat dv-dir "/dvx") "DXF" dv-s) -> nil
+Export (mapcar '(lambda (dv-n) (if (findfile (strcat dv-dir "/" dv-n)) dv-n)) '("dvx" "dvx.dxf" "dvx.DXF")) -> (nil "dvx.dxf" "dvx.DXF")
+Export (progn (setq dv-f (open (strcat dv-dir "/dvx.dxf") "r") dv-n 0) (while (and dv-f (setq dv-x (read-line dv-f))) (if (member dv-x '("CIRCLE" "LINE")) (setq dv-n (1+ dv-n)))) (close dv-f) dv-n) -> 3
+Export (vla-export dv-doc (strcat dv-dir "/dvy.dxf") "dxf" dv-s) -> nil
+Export (mapcar '(lambda (dv-n) (if (findfile (strcat dv-dir "/" dv-n)) dv-n)) '("dvy.dxf" "dvy.dxf.dxf")) -> (nil "dvy.dxf.dxf")
+Export (vla-export dv-doc (strcat dv-dir "/dvz") "XYZ" dv-s) -> error: Erreur Automation Argument incorrect
+Export (vla-export dv-doc (strcat dv-dir "/nodir/dvz") "DXF" dv-s) -> nil
+Import (progn (setq dv-e (entlast)) (setq dv-r (vla-import dv-doc (strcat dv-dir "/dvx.dxf") (dv-p 20.0 0.0) 2.0))) -> error: Erreur Automation Fichier DXF incorrect
+Import (dv-new dv-e) -> ""
+Import (vl-prin1-to-string (mapcar '(lambda (dv-q) (assoc dv-q (entget (entlast)))) '(0 2 10 40 41))) -> "((0 . \"LINE\") nil (10 0.0 0.0 0.0) nil nil)"
+Import (vla-import dv-doc (strcat dv-dir "/nothere.dxf") (dv-p 20.0 0.0) 2.0) -> error: Erreur Automation Fichier DXF incorrect
+Import (vla-import dv-doc (strcat dv-dir "/dvw.dwg") (dv-p 20.0 0.0) 2.0) -> error: Erreur Automation Argument incorrect
+LoadShapeFile (vla-loadshapefile dv-doc "ltypeshp.shx") -> error: Erreur Automation Argument ltypeshp.shx incorrect dans LoadShapeFile method
+LoadShapeFile (progn (setq dv-r nil dv-x (tblnext "STYLE" T)) (while dv-x (setq dv-r (cons (list (cdr (assoc 2 dv-x)) (cdr (assoc 3 dv-x)) (cdr (assoc 70 dv-x))) dv-r) dv-x (tblnext "STYLE"))) dv-r) -> (("Annotatif" "arial.ttf" 0) ("Standard" "arial.ttf" 0))
+LoadShapeFile (vla-loadshapefile dv-doc "nothere.shx") -> error: Erreur Automation Argument nothere.shx incorrect dans LoadShapeFile method
+LoadShapeFile (vla-loadshapefile dv-doc "txt.shx") -> error: Erreur Automation Argument txt.shx incorrect dans LoadShapeFile method
+Utility (vla-getinput dv-u) -> ""
+Utility (list (vla-isremotefile dv-u "C:/nothere.dwg" 'dv-r) dv-r) -> (:vlax-false "")
+Utility (vla-sendmodelessoperationstart dv-u "DV") -> nil
+Utility (vla-sendmodelessoperationended dv-u "DV") -> nil
+FAILED (setq dv-b (vla-item (vla-get-blocks dv-doc) "dvw")) error: Erreur Automation Clé introuvable
+Block (vlax-get-property dv-b "IsDependent") -> error: type d'argument incorrect: VLA-OBJECT nil
+Block (vlax-get-property dv-b "IsFromOverlayReference") -> error: type d'argument incorrect: VLA-OBJECT nil
+Block (vlax-get-property dv-b "IsResolved") -> error: type d'argument incorrect: VLA-OBJECT nil
+Block (vlax-get-property dv-b "IsUnloaded") -> error: type d'argument incorrect: VLA-OBJECT nil
+Layers (mapcar 'vla-get-used (list (vla-item (vla-get-layers dv-doc) "0") (vla-add (vla-get-layers dv-doc) "DVL"))) -> (:vlax-true :vlax-false)
+Layers (vla-generateusagedata (vla-get-layers dv-doc)) -> nil
+Layers (mapcar 'vla-get-used (list (vla-item (vla-get-layers dv-doc) "0") (vla-item (vla-get-layers dv-doc) "DVL"))) -> (:vlax-true :vlax-false)
+Profiles (progn (setq dv-f (vla-get-profiles (vla-get-preferences dv-app))) (vla-getallprofilenames dv-f 'dv-r) (list (type dv-r) (if (member (strcase (vla-get-activeprofile dv-f)) (mapcar 'strcase (vlax-safearray->list dv-r))) T))) -> (safearray T)
+Profiles (vla-deleteprofile dv-f "DV nothere") -> error: Erreur Automation Erreur lors de la suppression d'une entrée dans le registre
+Files (vla-getprojectfilepath (vla-get-files (vla-get-preferences dv-app)) "DV nothere") -> error: Erreur Automation Erreur lors de l'obtention des propriétés
+end
