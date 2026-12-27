@@ -1763,6 +1763,14 @@ aliases) now resolves to the same handler as =-VPORTS=, driving the model-space
 tiled configuration (2 / 3 / 4, Horizontal / Vertical, SIngle, Toggle, Save /
 Restore / Delete). See the spec REINIT and VPORTS Command Entries.
 
+*2.7.13*: *QSELECT runs headless.* Quick Select is a GUI dialog in the products;
+clautolisp has none, so =QSELECT <type> [<property> <value>]= takes the filter on
+the command line (<type> = a DXF entity type or =*= / ALL; <property> = Layer /
+Color / LType). The matching objects of the current space become the implied
+(pickfirst) selection -- readable through =(ssget "_I")= and by the next
+command's pickfirst -- and the count is echoed under CMDECHO. See the spec
+QSELECT Command Entry.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

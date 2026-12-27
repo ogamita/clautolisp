@@ -83,6 +83,25 @@ command-qselect-name-property-selects-by-block-name (cador command-tests). Spec
 QSELECT entry (document version 0.14.21) and the clautolisp user manual updated.
 Still deferred: the GUI Quick Select dialog (DCL) and its full property bag.
 
+*MERGE NOTE (clautolisp 2.7.13, 2026-12-27).* The two "DONE (2.5.149 / 2.5.210)"
+paragraphs above are EPIC-era: the 2.7.0 "master base + port cadgui" merge took
+master's cador, which had NO QSELECT at all (grep-verified: no =%cmd-qselect=, no
+=define-cador-command "QSELECT"=, no QSELECT anywhere). The command-line BASE
+form was re-implemented against master at 2.7.13 -- =%cmd-qselect= now lives in
+clautolisp/cador/source/command-more.lisp beside SELECT, builds the DXF filter
+(<type> -> group 0 with = * / ALL = meaning any; Layer -> 8, Color -> 62, LType
+-> 6), selects the matching graphical objects of the current space over
+=%selectable-entities= / =entity-matches-filter-p= (master has no =%ss-select-by=;
+it has =%ss-select-if= and the =entity-matches-filter-p= grammar), and sets them
+as the implied selection via =(setf (cador-pickfirst host) (make-pickset ...))=
+-- the same idiom master's SELECTSIMILAR uses -- with a count echoed under
+CMDECHO. Test: qselect-builds-the-implied-selection-from-a-property-filter
+(cador selection-tests), which also reads the result back through (ssget "_I").
+Spec QSELECT Command Entry flipped to implemented (0.14.96); RELEASE_NOTES 2.7.13.
+NOT yet re-ported from the epic: the Exclude / Append apply-modes and the Name
+(group 2) property of the 2.5.210 increment -- a bounded follow-up on top of this
+base, left for a later pass.
+
 ** Grip-based selection
 
 Picking an entity by clicking one of its grips (as opposed to its body),

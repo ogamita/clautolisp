@@ -518,3 +518,26 @@ CIRCLE with xdata under application MYAPP."
         (is (string= "TESTAPP" (autolisp-string-value (first group))))
         (is (string= "layer-note"
                      (autolisp-string-value (cdr (assoc 1000 (rest group))))))))))
+
+;;; QSELECT -- headless prompt form of the Quick Select dialog
+;;; (deferred-cadgui-selection-submodes; reconciled against master 2.7.13).
+
+(test qselect-builds-the-implied-selection-from-a-property-filter
+  (let ((mock (make-cador)))
+    ;; seed-three-lines: LINE on L1, LINE on L2, CIRCLE on L1.
+    (seed-three-lines mock)
+    (flet ((pf-count ()
+             (length (clautolisp.cador:pickset-members
+                      (clautolisp.cador::cador-pickfirst mock)))))
+      ;; by type: the two LINEs
+      (clautolisp.autolisp-host:host-command mock '("_.QSELECT" "LINE"))
+      (is (eql 2 (pf-count)))
+      ;; any type on a layer: the LINE and the CIRCLE on L1
+      (clautolisp.autolisp-host:host-command mock '("_.QSELECT" "*" "Layer" "L1"))
+      (is (eql 2 (pf-count)))
+      ;; type AND property narrows to the single LINE on L2
+      (clautolisp.autolisp-host:host-command mock '("_.QSELECT" "LINE" "Layer" "L2"))
+      (is (eql 1 (pf-count)))
+      ;; and that implied selection is readable through (ssget "_I")
+      (let ((set (host-ssget mock nil :mode (al-mode "_I"))))
+        (is (eql 1 (host-sslength mock set)))))))

@@ -8,6 +8,49 @@
   "SELECT: what is selected is the previous selection."
   (nth-value 1 (%command-selection host tokens)))
 
+(defun %cmd-qselect (host tokens)
+  "QSELECT: build the implied (pickfirst) selection from a property filter.
+The products' Quick Select is a GUI dialog; clautolisp is headless, so QSELECT
+takes the filter on the command line:
+  QSELECT <type> [<property> <value>]
+<type> is a DXF entity type (LINE, CIRCLE, ...) or * / ALL for any type;
+<property> is Layer, Color or LType with its value. The matching graphical
+objects of the current space become the implied (pickfirst) selection -- what
+the dialog's Apply with 'Include in new selection set' does -- and the count is
+echoed under CMDECHO."
+  (let ((type (first tokens))
+        (filter '()))
+    (cond
+      ((or (null type) (%note-input-end type)) (return-from %cmd-qselect tokens))
+      (t (pop tokens)
+         (unless (or (equal type "") (string= type "*") (string-equal type "ALL"))
+           (push (cons 0 (string-upcase type)) filter))))
+    (let ((prop (first tokens)))
+      (when (and (stringp prop) (not (%note-input-end prop)) (not (equal prop "")))
+        (let ((group (cond ((%command-option-p prop "la" "layer") 8)
+                           ((%command-option-p prop "c" "color" "colour") 62)
+                           ((%command-option-p prop "lt" "ltype" "linetype") 6))))
+          (when group
+            (pop tokens)
+            (let ((value (first tokens)))
+              (when (and (stringp value) (not (%note-input-end value)) (not (equal value "")))
+                (pop tokens)
+                (push (cons group
+                            (if (= group 62)
+                                (or (ignore-errors (round (%num value))) value)
+                                value))
+                      filter)))))))
+    (let* ((filter (nreverse filter))
+           (found (remove-if-not (lambda (entity)
+                                   (and (%in-active-space-p host entity)
+                                        (or (null filter)
+                                            (entity-matches-filter-p entity filter))))
+                                 (reverse (%selectable-entities host)))))
+      (setf (cador-pickfirst host) (make-pickset :members found))
+      (when (%cador-cmdecho-on-p host)
+        (%say "~D object~:P selected." (length found)))))
+  tokens)
+
 (defun %cmd-oops (host tokens)
   "OOPS: bring back what the last ERASE, -BLOCK or -WBLOCK took away."
   (let ((back '()))
@@ -406,6 +449,7 @@ Paper and a height, or Match and a text."
   tokens)
 
 (define-cador-command "SELECT" '%cmd-select)
+(define-cador-command "QSELECT" '%cmd-qselect)
 (define-cador-command "OOPS" '%cmd-oops)
 (define-cador-command '("WBLOCK" "-WBLOCK") '%cmd-wblock)
 (define-cador-command "ATTSYNC" '%cmd-attsync)
