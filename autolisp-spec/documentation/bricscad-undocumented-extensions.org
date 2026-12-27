@@ -198,6 +198,17 @@ bare ~&~ is flagged non-portable: the existing
 ~--dialect bricscad~, matching the harvest. Under ~--dialect strict~ /
 ~autocad~ both spellings warn.
 
+** 3.6 ~do~, ~acons~, ~atan2~, ~consp~, ~nconc~, ~symbolp~, ~symbol-name~, ~symbol-function~, ~gensym~
+
+Present on BricsCAD V25, V26 and V27 (~probes/sunset/probe-common-lisp-of-bricscad.lsp~ and ~-2.lsp~, 2026-12-27) and absent
+from AutoCAD 2022. They work as in Common Lisp, except that ~do~ has no ~return~ and ~gensym~ takes no argument. clautolisp
+implements them; the specification has an entry for each. Elsewhere than under BricsCAD's dialects they get the
+~[vendor-operator]~ line, and under ~--dialect strict~ they are absent. A program that defines ~do~ (or the documented ~until~)
+itself calls its own function, as on BricsCAD.
+
+~symbol-value~ is there too but gives nil for every symbol: like ~setf~, it is not imitated. ~defmacro~, ~format~, ~aref~ and
+~char~ are left out: ~issues/open/deferred-common-lisp-of-bricscad.issue~.
+
 * 4 clautolisp dialect diagnostics
 
 The ~[ext-bricscad-undocumented]~ diagnostic

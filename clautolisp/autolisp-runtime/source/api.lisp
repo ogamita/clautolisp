@@ -1644,6 +1644,14 @@ variable, has no value: it returns the callable that is SYMBOL's value
 *RESOLVE-UNBOUND-FUNCTION-HOOK*: an unset user variable named vla-xxx must
 still read as nil. Set by the builtins layer (RESOLVE-VLA-ACCESSOR-VALUE).")
 
+(defun %hidden-special-operator-p (name context)
+  "True when NAME is a special operator of BricsCAD alone and the dialect of CONTEXT is AutoCAD's, or strict: its
+symbol has no value then."
+  (and (member name '("LET" "UNTIL" "DO") :test #'string=)
+       (or (eq :autocad (ignore-errors
+                         (clautolisp.autolisp-reader:autolisp-dialect-product (current-evaluation-dialect context))))
+           (foreign-operators-absent-p context))))
+
 (defun resolve-unbound-variable-value (symbol context)
   "(values VALUE BOUNDP ORIGIN) for SYMBOL, which has no value: a special
 operator's value is its SUBR (the cell is left alone, so SETQ still works
@@ -1654,12 +1662,7 @@ by *RESOLVE-UNBOUND-VARIABLE-HOOK* and stored, as AutoCAD binds it
 anything else is unbound."
   (cond
     ((and (special-operator-function symbol)
-          ;; LET is a BricsCAD extension: no value under AutoCAD and strict.
-          (not (and (string= "LET" (autolisp-symbol-name symbol))
-                    (or (eq :autocad (ignore-errors
-                                      (clautolisp.autolisp-reader:autolisp-dialect-product
-                                       (current-evaluation-dialect context))))
-                        (foreign-operators-absent-p context)))))
+          (not (%hidden-special-operator-p (autolisp-symbol-name symbol) context)))
      (values (special-operator-subr (autolisp-symbol-name symbol)) t :special))
     ((and *resolve-unbound-variable-hook*
           (let ((accessor (funcall *resolve-unbound-variable-hook* symbol context)))
@@ -3057,7 +3060,8 @@ so ordinary non-debug runs keep defining plain, allocation-free bodies."
       ;; and (boundp 'command) are all T in real AutoCAD/BricsCAD. Report
       ;; those as bound, and do NOT manufacture a NIL variable for them.
       ((or (autolisp-symbol-function-bound-p object)
-           (known-special-operator-p (autolisp-symbol-name object)))
+           (and (known-special-operator-p (autolisp-symbol-name object))
+                (not (%hidden-special-operator-p (autolisp-symbol-name object) context))))
        (autolisp-true-symbol))
       ;; Otherwise an ordinary symbol with no (non-NIL) value. Autodesk
       ;; documents that testing an undefined symbol with BOUNDP creates the
@@ -4016,7 +4020,7 @@ vendor uses instead (\"BricsCAD's own is BASEFILE\")."
    "vendor-operator"
    (lambda ()
      (list name
-           (ecase owner (:autocad "AutoCAD") (:bricscad "BricsCAD"))
+           (ecase owner (:autocad "an AutoCAD") (:bricscad "a BricsCAD"))
            (current-evaluation-dialect-name)))
    :operator name :owners owners))
 
@@ -5801,6 +5805,69 @@ the ordinary undefined-function one."
              (autolisp-eval-progn body context))
         (pop-dynamic-frame context)))))
 
+;;; UNTIL and DO of BricsCAD (V25, V26 and V27 alike; probe-common-lisp-of-bricscad and -2, 2026-12-27). Both names
+;;; are ordinary words that programs define for themselves: such a DEFUN is what is called then, on BricsCAD too.
+
+(defun %call-of-own-function (name arguments context)
+  "When the program has defined a function NAME itself: T and its value for ARGUMENTS, which are evaluated."
+  (multiple-value-bind (function boundp) (lookup-function (intern-autolisp-symbol name) context)
+    (when boundp
+      (values t (apply #'call-autolisp-function-in-context function context
+                       (mapcar (lambda (argument) (autolisp-eval argument context)) arguments))))))
+
+(defun %check-bricscad-form (name)
+  "Report the use of NAME, a special form of BricsCAD alone; under strict it is absent."
+  (cond ((foreign-operators-absent-p)
+         (handler-case (%report-vendor-operator name :bricscad '(:bricscad))
+           (autolisp-runtime-error () nil))
+         (signal-autolisp-runtime-error :undefined-function "Undefined AutoLISP function ~A." name))
+        (t (%report-vendor-operator name :bricscad '(:bricscad)))))
+
+(defun eval-until-form (arguments context)
+  "(until test body...): the body again and again until TEST is true, which is looked at before each round. T, not the
+value of the body as the documentation has it."
+  (multiple-value-bind (own value) (%call-of-own-function "UNTIL" arguments context)
+    (when own (return-from eval-until-form value)))
+  (%check-bricscad-form "UNTIL")
+  (unless arguments
+    (signal-autolisp-runtime-error :wrong-number-of-arguments "UNTIL expects at least one argument."))
+  (loop until (autolisp-true-p (autolisp-eval (first arguments) context))
+        do (autolisp-eval-progn (rest arguments) context))
+  (autolisp-true-symbol))
+
+(defun eval-do-form (arguments context)
+  "(do ((variable [init [step]])...) (test result...) body...), as in Common Lisp but without its block: the inits, and
+the steps, are all evaluated before any variable gets its value. What is no variable in the list is passed over."
+  (multiple-value-bind (own value) (%call-of-own-function "DO" arguments context)
+    (when own (return-from eval-do-form value)))
+  (%check-bricscad-form "DO")
+  (destructuring-bind (&optional bindings end &rest body) arguments
+    (unless (consp end)
+      (signal-autolisp-runtime-error :wrong-number-of-arguments "DO expects variables and an end test."))
+    (let* ((variables (loop for binding in (and (listp bindings) bindings)
+                            for variable = (if (consp binding) binding (list binding))
+                            when (and (first variable) (typep (first variable) 'autolisp-symbol))
+                              collect variable))
+           (values (mapcar (lambda (variable) (autolisp-eval (second variable) context)) variables))
+           (steps (remove-if-not #'cddr variables)))
+      (unwind-protect
+           (progn
+             (push-dynamic-frame context)
+             (loop for (symbol) in variables
+                   for value in values
+                   do (bind-dynamic-variable symbol value context))
+             (loop until (autolisp-true-p (autolisp-eval (first end) context))
+                   do (autolisp-eval-progn body context)
+                      (loop for (symbol) in steps
+                            for value in (mapcar (lambda (variable) (autolisp-eval (third variable) context)) steps)
+                            do (set-variable symbol value context)))
+             (autolisp-eval-progn (rest end) context))
+        (pop-dynamic-frame context)))))
+
+(defun make-uninterned-autolisp-symbol (name)
+  "A new symbol named NAME that READ does not find."
+  (clautolisp.autolisp-runtime.internal::make-autolisp-symbol :name name :original-name name))
+
 (defun maybe-warn-about-rest-separator (lambda-list who &optional function-name)
   "Walk LAMBDA-LIST, find the rest-separator if any, and emit a
 dialect-aware warning via `emit-lambda-list-extension-warning'.
@@ -6256,6 +6323,8 @@ resetting it to a value that stale caches would still match.")
         ;; EVAL-LET-FORM's [ext-bricscad-undocumented] gate. LET* is NOT
         ;; registered — the same harvest proved BricsCAD V26 has no LET*.
         (cons "LET" #'eval-let-form)
+        (cons "UNTIL" #'eval-until-form)
+        (cons "DO" #'eval-do-form)
         (cons "LAMBDA" #'eval-lambda-form)
         (cons "FUNCTION" #'eval-function-form)
         (cons "DEFUN-Q" #'eval-defun-q-form)

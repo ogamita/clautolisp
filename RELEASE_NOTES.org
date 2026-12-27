@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.215 / alfe 2.6.215 /
-read-autolisp 2.6.215). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.216 / alfe 2.6.216 /
+read-autolisp 2.6.216). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1609,6 +1609,14 @@ compared with what clautolisp said. 21 functions were reported as missing on a p
 them, among them =vmon=, =xstrcase=, =fnsplitl=, =ads= and =vl-init= on AutoCAD, and =arx=, =acad_colordlg=, =acad_truecolordlg= and
 =acad_helpdlg= on BricsCAD: no warning any more, and =--dialect strict= has them. =gc= and =showHTMLModalWindow= are not in
 BricsCAD, and a call of them under its dialects now warns.
+
+*2.6.216*: *UNTIL and DO, and what else of Common Lisp BricsCAD has.* The loop =until=, which Bricsys documents, was missing; so
+were =do= and the functions =acons=, =atan2=, =consp=, =gensym=, =nconc=, =symbol-function=, =symbol-name= and =symbolp=, which
+BricsCAD has without documenting them. They do what BricsCAD V25, V26 and V27 do (=until= gives =T=, not the value of its body),
+warn under AutoCAD's dialects and are absent under =strict=; a program that defines =until= or =do= itself calls its own function.
+*Changed*: =remove= and =position= look for the same object, as BricsCAD's do, not for an equal one: a string, a real or a list that
+is only equal is no longer found; use =vl-remove= and =vl-position= for that. Under BricsCAD's dialects =mod= takes integers only,
+and =floor= and =ceiling= one argument.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
