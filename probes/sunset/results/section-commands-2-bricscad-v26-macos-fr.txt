@@ -1,0 +1,73 @@
+product "BricsCAD" "26.0 BricsCAD"
+? a box above and below
+a box above and below => 0 of 3 last prompt ""
+? a box above
+a box above => 0 of 3 last prompt ""
+? a box below
+a box below => 0 of 3 last prompt ""
+? a line
+a line => 0 of 3 last prompt ""
+  LINE
+? a 3DFACE
+a 3DFACE => 0 of 3 last prompt ""
+  3DFACE
+? a line and a box
+a line and a box => 0 of 3 last prompt ""
+  LINE
+? two boxes
+two boxes => 0 of 3 last prompt ""
+? a line, front
+a line, front => 0 of 3 last prompt ""
+  LINE
+? a 3DFACE, front
+a 3DFACE, front => 0 of 3 last prompt ""
+  3DFACE
+? a line and a box, front
+a line and a box, front => 0 of 3 last prompt ""
+  LINE
+? top
+top => 0 of 3 last prompt ""
+  LINE
+? a box, left
+a box, left => 0 of 3 last prompt ""
+? draw, a corner that is not square
+draw, a corner that is not square => 0 of 7 last prompt ""
+? draw, two heights
+draw, two heights => 0 of 7 last prompt ""
+? draw, straight on
+draw, straight on => 0 of 7 last prompt ""
+? draw, side beyond the end
+draw, side beyond the end => 0 of 8 last prompt ""
+? draw, side on the line
+draw, side on the line => 0 of 6 last prompt ""
+? draw, side by a return
+draw, side by a return => 0 of 6 last prompt ""
+? draw, the same point again
+draw, the same point again => 0 of 7 last prompt ""
+? nothing
+nothing => 0 of 3 last prompt ""
+? a point and nothing
+a point and nothing => 0 of 4 last prompt ""
+? a word that it does not know
+a word that it does not know => 0 of 4 last prompt ""
+? type on both
+type on both => 0 of 5 last prompt ""
+? slice of 10
+slice of 10 => 0 of 3 last prompt ""
+? slice of 20 with a box
+slice of 20 with a box => 0 of 3 last prompt ""
+? slice, front
+slice, front => 0 of 3 last prompt ""
+? slice, drawn
+slice, drawn => 0 of 8 last prompt ""
+? LIVESECTION
+LIVESECTION => 11 of 2 last prompt "Cette commande nécessite une licence PRO"
+? LIVESECTION again
+LIVESECTION again => 10 of 2 last prompt "Cette commande nécessite une licence PRO"
+? nothing done, two sections
+nothing done, two sections => 0 of 1 last prompt ""
+? LIVESECTION of the first
+LIVESECTION of the first => 11 of 2 last prompt "Cette commande nécessite une licence PRO"
+? LIVESECTION of a box
+LIVESECTION of a box => 10 of 3 last prompt ""
+END

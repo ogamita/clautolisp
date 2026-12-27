@@ -1,0 +1,23 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the commands for section planes
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+SECTIONPLANE, SECTIONPLANEJOG and LIVESECTION are built since 2.6.236 (=cador/source/command-section-plane.lisp=), as measured on
+2026-12-27 on AutoCAD 2022, BricsCAD V25.2 and V27.1 (=probes/sunset/probe-section-commands.lsp= and =-2.lsp=). BricsCAD V26 on
+macOS does not run SECTIONPLANE from a script.
+
+Left:
+
+- *A point on a face of a solid* at the first prompt: AutoCAD takes the face, puts the plane 1 % of the diagonal of the solids inside it,
+  and ends the command. BricsCAD V25 moves the line to the middle of the height. Here it is a point of the line.
+- *A line that crosses itself* under Draw: AutoCAD refuses the point; BricsCAD V27 goes on with other points, which is not followed.
+- *Draw with points at several heights* on BricsCAD V25: the corners behind the line are at other places than here.
+- *Types* on BricsCAD V27: only Slice is measured, Boundary and Volume are done as on AutoCAD.
+- *Surfaces, bodies and meshes* count for the size of a section like solids; that is not measured.
+- *Commands that are not built*: SECTIONPLANETOBLOCK (GenerateSectionGeometry does its work), SECTIONPLANESETTINGS (a dialog).
+- The mark =BrxDisplay= that BricsCAD writes as extended data on a new section is not written.
+- *Do not repeat*: SECTIONPLANEJOG with a point that is not on the line hangs AutoCAD 2022 in a script.

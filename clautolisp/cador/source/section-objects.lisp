@@ -65,13 +65,13 @@
         (values (subseq name 0 (1- open)) (parse-integer name :start (1+ open) :end end))
         (values name 1))))
 
-(defun %unique-section-name (host name &key except)
-  "NAME, or NAME with the first number after its own that no section has."
-  (flet ((numbered (base from)
+(defun %unique-section-name (host name &key except (numbered (not (%bricscad-p))))
+  "NAME, or NAME with the first number after its own that no section has. NUMBERED: a section without a name gets the usual one."
+  (flet ((next-name (base from)
            (loop for number from from for name = (format nil "~A (~D)" base number)
                  unless (%section-named host name :except except) return name)))
-    (cond ((and (string= name "") (not (%bricscad-p))) (numbered *section-base-name* 1))
-          ((%section-named host name :except except) (multiple-value-bind (base number) (%name-and-number name) (numbered base (1+ number))))
+    (cond ((and (string= name "") numbered) (next-name *section-base-name* 1))
+          ((%section-named host name :except except) (multiple-value-bind (base number) (%name-and-number name) (next-name base (1+ number))))
           (t name))))
 
 ;;; --- AddSection -----------------------------------------------------------------------------------------------------------
@@ -115,6 +115,12 @@
              (listed (if erased-p others (append others (list (cons 330 id))))))
         (setf (entity-handle-data manager) (append head (list (cons 90 (length listed))) listed))))))
 
+(defun %complete-section (host section)
+  "SECTION, that was just made, gets its colour, its settings and its place in the manager."
+  (unless (%bricscad-p) (setf (entity-handle-data section) (%put-indicator-colour (entity-handle-data section) 9)))
+  (%new-section-settings host section)
+  (%note-section host section))
+
 (defun %add-section (host owner from to up)
   "AddSection(FromPoint, ToPoint, planeVector)."
   (let* ((from (%point-argument from "AddSection")) (to (%point-argument to "AddSection")) (up (%point-argument up "AddSection"))
@@ -131,9 +137,7 @@
                                           (list (cons 92 2) (cons 11 from) (cons 11 to) (cons 93 0)))
                                   "AddSection"))
            (section (cador-find-entity-by-handle host (ename->handle ename "AddSection" host))))
-      (unless (%bricscad-p) (setf (entity-handle-data section) (%put-indicator-colour (entity-handle-data section) 9)))
-      (%new-section-settings host section)
-      (%note-section host section)
+      (%complete-section host section)
       ename)))
 
 (setf *creation-methods* (append *creation-methods* '(("AddSection" 3 3 %add-section))))
@@ -234,15 +238,18 @@ AutoCAD."
          (when (and (%bricscad-p) (not (assoc 62 own))) (setf own (%own-section-groups (%put-indicator-colour data 9))))
          (append (%put-group (ldiff data own) 62 (%integer-value value name 0 256)) own)))
 
+(defun %live-section-groups (host section live)
+  "The groups of SECTION with its live section on when LIVE. One at a time is: that of the others goes off."
+  (when live
+    (dolist (other (%all-sections host))
+      (when (and (not (eq other section)) (logtest 1 (%entity-group-value other 91)))
+        (%change-entity other (%put-group (entity-handle-data other) 91 (logandc2 (%entity-group-value other 91) 1))))))
+  (let ((data (entity-handle-data section)))
+    (%put-group data 91 (if live (logior (%group data 91 0) 1) (logandc2 (%group data 91 0) 1)))))
+
 (define-entity-property "LiveSectionEnabled" (:sectionobject)
   :get (%vlax-boolean (logtest 1 (%group data 91 0)))
-  :put (let ((flags (%group data 91 0)))
-         ;; one at a time
-         (when (%com-true-p value)
-           (dolist (other (%all-sections host))
-             (when (and (not (eq other entity)) (logtest 1 (%entity-group-value other 91)))
-               (%change-entity other (%put-group (entity-handle-data other) 91 (logandc2 (%entity-group-value other 91) 1))))))
-         (%put-group data 91 (if (%com-true-p value) (logior flags 1) (logandc2 flags 1)))))
+  :put (%live-section-groups host entity (%com-true-p value)))
 
 (define-entity-property "Normal" (:sectionobject)
   :get (multiple-value-bind (up along) (%section-frame data) (%wrap-com-point (%vunit (%cross-product up along)))))
@@ -386,19 +393,22 @@ axis square to both."
                       (and (<= -1d-9 part (+ 1 1d-9)) (< (%vlen (%v- point (%v+ from (%v* part way)))) 1d-6)))))
           return number))
 
+(defun %jog-section (entity point place)
+  "The line of the section ENTITY goes on a quarter of its extent behind, from POINT on, that is on its part PLACE."
+  (let* ((data (entity-handle-data entity)) (points (%section-points data 11)))
+    (flet ((behind (point) (%v+ point (%v* (/ (%section-extent data) 4) (nth-value 2 (%section-frame data))))))
+      (%change-entity entity (%put-section-points data
+                                                  (append (subseq points 0 (1+ place)) (list point (behind point))
+                                                          (mapcar #'behind (nthcdr (1+ place) points)))
+                                                  (%section-points data 12))))))
+
 (defun %section-create-jog (host entity point)
-  "CreateJog(JogPoint): the line goes on a quarter of its extent behind, from the point on."
+  "CreateJog(JogPoint)."
   (declare (ignore host))
-  (let* ((data (entity-handle-data entity)) (point (%point-argument point "CreateJog")) (place (%section-place data point))
-         (points (%section-points data 11)))
-    (if (null place)
-        (progn (%report-member "CreateJog at a point that is not on the section" "an error" "nothing is done")
-               (unless (%bricscad-p) (%invalid-argument "CreateJog" "point")))
-        (flet ((behind (point) (%v+ point (%v* (/ (%section-extent data) 4) (nth-value 2 (%section-frame data))))))
-          (%change-entity entity (%put-section-points data
-                                                      (append (subseq points 0 (1+ place)) (list point (behind point))
-                                                              (mapcar #'behind (nthcdr (1+ place) points)))
-                                                      (%section-points data 12)))))))
+  (let* ((point (%point-argument point "CreateJog")) (place (%section-place (entity-handle-data entity) point)))
+    (cond (place (%jog-section entity point place))
+          (t (%report-member "CreateJog at a point that is not on the section" "an error" "nothing is done")
+             (unless (%bricscad-p) (%invalid-argument "CreateJog" "point"))))))
 
 (defun %section-hit-test (host entity point)
   "HitTest(Point, Hit, SegmentIndex, PtOnSegment, SubItem)."

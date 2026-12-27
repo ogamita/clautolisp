@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.235 / alfe 2.6.235 /
-read-autolisp 2.6.235). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.236 / alfe 2.6.236 /
+read-autolisp 2.6.236). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1776,6 +1776,11 @@ files keep all of it: AutoCAD 2022 opens and edits the arrays, and arrays that A
 become plain blocks, with a warning. ARRAYASSOCIATIVITY and ARRAYTYPE count. INITCOMMANDVERSION is there: the AutoCAD dialects ask
 for the options of these commands in AutoCAD's two ways. ENTGET of a block record that something watches shows its owner again, not
 the watcher.
+
+*2.6.236*: *Section planes by commands.* SECTIONPLANE makes a section plane from two points, by Draw with corners and a side, across
+the solids by Orthographic, and as a plane, a slice, a boundary or a volume by Type; its heights come from the solids of the
+drawing. LIVESECTION turns a live section on and off, and SECTIONPLANEJOG (AutoCAD) puts a jog into its line. The AutoCAD and the
+BricsCAD dialects each do as their product. A point on a face of a solid is a point of the line, where AutoCAD takes the face.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
