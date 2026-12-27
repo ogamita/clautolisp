@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui selection: typed Previous, Add/Remove/Undo sub-modes, QSELECT, grip-select
-#+STATUS: OPEN
+#+STATUS: TODO
 #+PRIORITY: P3
 #+TYPE: FEATURE
 #+DEPENDS: cadgui-3-2d-parity

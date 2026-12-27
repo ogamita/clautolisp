@@ -1256,7 +1256,7 @@ Deferred cadgui sub-features (filed off the phase work):
 - TODO  [[file:deferred-cadgui-circle-tangent-curved.issue][deferred-cadgui-circle-tangent-curved]] (P3)
 - TODO  [[file:deferred-cadgui-layouts-plotting.issue][deferred-cadgui-layouts-plotting]] (P3)
 - TODO  [[file:deferred-cadgui-selftest-ci.issue][deferred-cadgui-selftest-ci]] (P3)
-- TODO  [[file:deferred-cadgui-selection-submodes.issue][deferred-cadgui-selection-submodes]] (P3) -- note: its file header reads #+STATUS: OPEN (non-standard); treat as TODO, normalise the header when next touched.
+- TODO  [[file:deferred-cadgui-selection-submodes.issue][deferred-cadgui-selection-submodes]] (P3) -- depends on cadgui-3-2d-parity.
 - DEFERRED [[file:deferred-cadgui-parametric-constraints.issue][deferred-cadgui-parametric-constraints]] (P3)
 - DEFERRED [[file:deferred-cadgui-ux-pass1-crossplatform-live-reruns.issue][deferred-cadgui-ux-pass1-crossplatform-live-reruns]] (P3)
 
