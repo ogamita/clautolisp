@@ -403,6 +403,8 @@ cannot stay open."
     (and name
          ;; .x of a point is no command X
          (not (funcall '%coordinate-filter token))
+         ;; nor _none the command NONE of BricsCAD, but an object snap
+         (not (funcall '%snap-word token "LINE"))
          (or (find #\. token)
              (%command-handler host name)
              (not (%command-alias-p host name)))
@@ -1222,23 +1224,36 @@ SEQEND) deleted."
         (%erase-entity-and-run host entity)))
     tokens))
 
-(defun %take-displacement (tokens)
-  "(values VECTOR REST): two points, or one that is the displacement, then RETURN; NIL without."
-  (let* ((alone (when (%command-option-p (first tokens) "d" "displacement") (pop tokens) t))
+(defun %take-displacement (tokens &optional last)
+  "(values VECTOR REST ALONE): two points, or one that is the displacement, then RETURN, or after Displacement or RETURN; NIL
+without. ALONE is true for a displacement; RETURN for it gives LAST."
+  (let* ((alone (when (or (%command-option-p (first tokens) "d" "displacement")
+                          (and (equal (first tokens) "")
+                               (or (%command-token-point (second tokens)) (and last (equal (second tokens) "")))))
+                  (pop tokens) t))
          (from (%command-token-point (first tokens)))
          (to (and from (not alone) (%command-token-point (second tokens)))))
     (cond (to (values (%v- to from) (cddr tokens)))
+          ((and alone last (equal (first tokens) "")) (values last (rest tokens) t))
           ((and from (or alone (equal (second tokens) "")))
            ;; its coordinates, in the UCS
            (values (%v- from (if *command-ucs* (first *command-ucs*) (list 0.0d0 0.0d0 0.0d0)))
-                   (if alone (rest tokens) (cddr tokens))))
+                   (if alone (rest tokens) (cddr tokens))
+                   t))
           (t (values nil (if from (rest tokens) tokens))))))
 
+(defun %take-kept-displacement (host command tokens)
+  "%TAKE-DISPLACEMENT with the last displacement of COMMAND, a keyword, for RETURN; 0,0,0 at first."
+  (multiple-value-bind (vector rest alone)
+      (%take-displacement tokens (getf (cador-edit-choices host) command (list 0.0d0 0.0d0 0.0d0)))
+    (when (and vector alone) (setf (getf (cador-edit-choices host) command) vector))
+    (values vector rest)))
+
 (defun %cmd-move (host tokens)
-  "MOVE: object selection, RETURN, base point, second point; with RETURN for the second one, or
-after Displacement, the first is the displacement."
+  "MOVE: object selection, RETURN, base point, second point; with RETURN for the second one, or after Displacement or
+RETURN, the first is the displacement, and RETURN the last one."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (multiple-value-bind (vector tokens) (%take-displacement tokens)
+    (multiple-value-bind (vector tokens) (%take-kept-displacement host :displacement tokens)
       (when vector
         (dolist (entity entities)
           (%move-entity host entity (apply #'%translation vector))))
@@ -1831,13 +1846,16 @@ tokens it did not consume.")
 
 (defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT" "BSAVE" "MEASUREGEOM" "DIMJOGLINE" "-DIMINSPECT" "SECTIONPLANEJOG"
     "HATCHSETBOUNDARY" "HATCHSETORIGIN" "BREAKATPOINT" "PLANESURF" "THICKEN" "FILLETEDGE"
-    "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP")
+    "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP" "3DMOVE" "3DSCALE")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT" "-BLOCKREPLACE"
     "3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME"
     "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF" "DELEDATA" "COPYEDATA" "MOVEEDATA"
-    "FITLINE" "FITARC" "XFACES" "MAPTRIM" "DIMLEADER" "DIMSTYLESET")
+    "FITLINE" "FITARC" "XFACES" "MAPTRIM" "DIMLEADER" "DIMSTYLESET"
+    "DMEXTRUDE" "DMMOVE" "DMROTATE" "DMDELETE" "DMTHICKEN" "DMPUSHPULL" "DMFILLET" "DMCHAMFER" "DRAG"
+    "ENDPOINT" "MIDPOINT" "CENTER" "NODE" "QUADRANT" "INTERSECTION" "3DINTERSECTION" "INSERTION" "PERPENDICULAR" "TANGENT"
+    "NEAREST" "GCENTER" "APPARENT" "2DINTERSECTION" "EXTENSION" "PARALLEL" "NONE")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)

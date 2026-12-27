@@ -167,7 +167,7 @@ equal at the join (measured on both vendors)."
     rest))
 
 (define-cador-command "XPLODE" '%cmd-xplode)
-(define-cador-command '("ROTATE3D" "3DROTATE") '%cmd-rotate3d)
+(define-cador-command "ROTATE3D" '%cmd-rotate3d)
 (define-cador-command "SPLINEDIT" '%cmd-splinedit)
 ;; ARRAYCLASSIC is a dialog on both vendors.
 (define-cador-command "ARRAYCLASSIC" '%cmd-recognised-noop)

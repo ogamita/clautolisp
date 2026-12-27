@@ -1,0 +1,273 @@
+product "BricsCAD" "27.0 BricsCAD"
+NAME DMEXTRUDE "DMEXTRUDE"
+NAME DMMOVE "DMMOVE"
+NAME DMROTATE "DMROTATE"
+NAME DMDELETE "DMDELETE"
+NAME DMTHICKEN "DMTHICKEN"
+NAME DMPUSHPULL "DMPUSHPULL"
+NAME DMFILLET "DMFILLET"
+NAME DMCHAMFER "DMCHAMFER"
+NAME DRAG "DRAG"
+NAME DIMMARKOVERRIDES "DIMMARKOVERRIDES"
+NAME 3DMOVE nil
+NAME 3DSCALE nil
+NAME 3DROTATE "3DROTATE"
+NAME ENDPOINT "ENDPOINT"
+NAME MIDPOINT "MIDPOINT"
+NAME CENTER "CENTER"
+NAME NODE "NODE"
+NAME QUADRANT "QUADRANT"
+NAME INTERSECTION "INTERSECTION"
+NAME INSERTION "INSERTION"
+NAME PERPENDICULAR "PERPENDICULAR"
+NAME TANGENT "TANGENT"
+NAME NEAREST "NEAREST"
+NAME GCENTER "GCENTER"
+NAME APPARENT "APPARENT"
+NAME 2DINTERSECTION "2DINTERSECTION"
+NAME 3DINTERSECTION "3DINTERSECTION"
+NAME EXTENSION "EXTENSION"
+NAME PARALLEL "PARALLEL"
+NAME NONE "NONE"
+NAME ZCENTER "ZCENTER"
+NAME ZKNOT "ZKNOT"
+NAME ZMIDPOINT "ZMIDPOINT"
+NAME ZNEAREST "ZNEAREST"
+NAME ZNONE "ZNONE"
+NAME ZPERPENDICULAR "ZPERPENDICULAR"
+NAME ZVERTEX "ZVERTEX"
+SNAP ENDPOINT (1 1 16382)
+SNAP MIDPOINT (2 2 16381)
+SNAP CENTER (4 4 16379)
+SNAP NODE (8 8 16375)
+SNAP QUADRANT (16 16 16367)
+SNAP INTERSECTION (32 32 16351)
+SNAP INSERTION (64 64 16319)
+SNAP PERPENDICULAR (128 128 16255)
+SNAP TANGENT (256 256 16127)
+SNAP NEAREST (512 512 15871)
+SNAP GCENTER (1024 1024 15359)
+SNAP APPARENT (2048 2048 14335)
+SNAP 2DINTERSECTION (2048 2048 14335)
+SNAP 3DINTERSECTION (32 32 16351)
+SNAP EXTENSION (4096 4096 12287)
+SNAP PARALLEL (8192 8192 8191)
+SNAP NONE (0 0 0)
+== "_.DMEXTRUDE" (E "" 5.0 "" "" "")
+ :"_.DMEXTRUDE" 1 "Warning. DMEXTRUDE command is deprecated. Use EXTRUDE command instead."
+ :E 1 "1 found."
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <0>: 5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{aaedb115-9832-49a6-95cb-7832cc771bcb}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 2.5) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+== "_.DMEXTRUDE" (E "" 5.0 "" "" "")
+ :"_.DMEXTRUDE" 1 "Warning. DMEXTRUDE command is deprecated. Use EXTRUDE command instead."
+ :E 1 "1 found."
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Create/Slice/Both sides/ALign] <5>: 5"
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{01b52a71-3bbd-4aa6-988a-cb0671cd8b40}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (310 . "A80000000000001040AA4000") (10 0.0 0.0 5.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 2.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer 0 box (0.0 0.0 0.0)(4.0 0.0 5.0)
+== "_.DMEXTRUDE" (E "" -5.0 "" "" "")
+ :"_.DMEXTRUDE" 1 "Warning. DMEXTRUDE command is deprecated. Use EXTRUDE command instead."
+ :E 1 "1 found."
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :-5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <5>: -5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b2d1ade9-a295-4bfc-989d-2b19068355e4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 62.8293 CENTROID (0.0 0.0 -2.5) box (-2.0 -2.0 -5.0)(2.0 2.0 0.0)
+== "_.DMEXTRUDE" (E "" "_T" 5.0 5.0 "" "" "")
+ :"_.DMEXTRUDE" 1 "Warning. DMEXTRUDE command is deprecated. Use EXTRUDE command instead."
+ :E 1 "1 found."
+ :"" 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :"_T" 1 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <-5>: _T"
+ :5.0 1 "Specify angle of taper for extrusion <0>: 5"
+ :5.0 0 "Specify height of extrusion or [Direction/Path/Taper angle/Auto/Subtract/Create/Unite/Both sides/ALign/set Limit] <-5>: 5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4c8da41d-bdad-4628-bac1-39b11e570f34}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 45.9652 CENTROID (2.0 1.5 2.2571) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+== "_.DMEXTRUDE" ((2.0 1.0 2.0) "" 3.0 "" "" "")
+ :"_.DMEXTRUDE" 1 "Warning. DMEXTRUDE command is deprecated. Use EXTRUDE command instead."
+ :(2.0 1.0 2.0) 1 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+ :"" 1 "Invalid window specified."
+ :3.0 1 "Opposite Corner: 3"
+ :"" 0 "Select entities/subentities to extrude or set [MOde/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{561f30f7-c4dd-4a4a-8939-4321ca55bb25}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMMOVE" (E "" (0.0 0.0 0.0) (10.0 1.0 2.0) "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select several entities/subentities [selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Enter base point <0,0,0>: "
+ :(10.0 1.0 2.0) 0 "Enter base point <0,0,0>: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2a20d022-0020-4669-8099-a18e1249a57f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (12.0 2.5 3.0) box (10.0 1.0 2.0)(14.0 4.0 4.0)
+== "_.DMMOVE" ((2.0 1.0 2.0) "" (0.0 0.0 0.0) (0.0 0.0 3.0) "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :(2.0 1.0 2.0) 1 "Select several entities/subentities [selection options (?)]: "
+ :"" 1 "Invalid window specified."
+ :(0.0 0.0 0.0) 1 "Entities in set: 1"
+ :(0.0 0.0 3.0) 1 "Entities in set: 1"
+ :"" 1 "Select several entities/subentities [selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2b17fcf9-adb5-452f-9e1d-5e066c41c215}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMMOVE" ((2.0 1.0 2.0) "" (0.0 0.0 0.0) (1.0 0.0 3.0) "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :(2.0 1.0 2.0) 1 "Select several entities/subentities [selection options (?)]: "
+ :"" 1 "Invalid window specified."
+ :(0.0 0.0 0.0) 1 "Entities in set: 1"
+ :(1.0 0.0 3.0) 1 "Entities in set: 1"
+ :"" 1 "Select several entities/subentities [selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{aae09972-39b7-41fd-b450-f09bbcecacc0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" (0.0 0.0 0.0) (0.0 0.0 1.0) 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select several entities/subentities [selection options (?)]: "
+ :(0.0 0.0 0.0) 1 "Click to start rotation, select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis] <Start>: "
+ :(0.0 0.0 1.0) 1 "Pick start point of rotation: "
+ :90.0 0 "Specify rotation angle or [Copy/Repeat/Base angle]: 90"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{197bfa2b-c19f-4b6b-9aee-24afa4c1bc82}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (1.0 1.5 4.0) box (0.0 0.0 2.0)(2.0 3.0 6.0)
+== "_.DMROTATE" (E "" "_Z" (0.0 0.0 0.0) 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select several entities/subentities [selection options (?)]: "
+ :"_Z" 1 "Click to start rotation, select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis] <Start>: _Z"
+ :(0.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :90.0 1 "Pick start point of rotation: 90"
+ :"" 0 "Specify rotation angle or [Copy/Repeat/Base angle]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{60b1cacb-5174-4692-818b-666514fa3ce2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" "_X" (0.0 0.0 0.0) 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select several entities/subentities [selection options (?)]: "
+ :"_X" 1 "Click to start rotation, select axial entity or define axis by [2Points/Xaxis/Yaxis/Zaxis] <Start>: _X"
+ :(0.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :90.0 1 "Pick start point of rotation: 90"
+ :"" 0 "Specify rotation angle or [Copy/Repeat/Base angle]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e03ed0bb-8583-4b30-9424-51715f1b4d2f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMDELETE" (E "" "")
+ :"_.DMDELETE" 1 "Warning. DMDELETE command is deprecated. Use ERASE command instead."
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+== "_.DMDELETE" (E "" "")
+ :"_.DMDELETE" 1 "Warning. DMDELETE command is deprecated. Use ERASE command instead."
+ :E 1 "Entities in set: 1"
+ :"" 0 "Too few entities selected."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 0.0)(1.0 1.0 0.0)
+== "_.DMTHICKEN" (E "" 2.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to thicken [selection options (?)]: "
+ :2.0 0 "Select entities/subentities to thicken [selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1da425e2-efbe-4f78-81ab-d1a53b5559d8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMTHICKEN" (E "" "_B" 2.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities/subentities to thicken [selection options (?)]: "
+ :"_B" 1 "Specify thickness value or set [SIngle side/Both sides] <SIngle side>: _B"
+ :2.0 0 "Specify thickness value or set [SIngle side/Both sides] <SIngle side>: _B"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c6480acc-94e3-43cf-9bcb-de2e4a9a8def}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 0.0) box (0.0 0.0 -1.0)(4.0 3.0 1.0)
+== "_.DMTHICKEN" (NIL "" 2.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :nil 0 ": _.DMTHICKEN"
+== "_.DMTHICKEN" ((2.0 1.0 2.0) "" 1.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :(2.0 1.0 2.0) 1 "Select entities/subentities to thicken [selection options (?)]: "
+ :"" 1 "Invalid window specified."
+ :1.0 1 "Opposite Corner: 1"
+ :"" 0 "Select entities/subentities to thicken [selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{27c62d58-d5ea-4da2-9b9c-866d42be002a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMPUSHPULL" ((2.0 1.0 2.0) "" 3.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 1.0 2.0) 1 "Entities in set: 1"
+ :"" 1 "Select faces to push/pull [selection options (?)]: "
+ :3.0 0 "Specify distance or [Enable subtract]: 3"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5ec0c9e8-fa34-4fd6-959d-2b590289f582}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 2.5) box (0.0 0.0 0.0)(4.0 3.0 5.0)
+== "_.DMPUSHPULL" ((2.0 1.0 2.0) "" -1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 1.0 2.0) 1 "Entities in set: 1"
+ :"" 1 "Select faces to push/pull [selection options (?)]: "
+ :-1.0 0 "Specify distance or [Enable subtract]: -1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{053519b4-77e0-44c1-9b76-12f2f6cdd9f4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (2.0 1.5 0.5) box (0.0 0.0 0.0)(4.0 3.0 1.0)
+== "_.DMPUSHPULL" ((2.0 1.0 2.0) "" (2.0 1.0 6.0) "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 1.0 2.0) 1 "Entities in set: 1"
+ :"" 1 "Select faces to push/pull [selection options (?)]: "
+ :(2.0 1.0 6.0) 0 "Specify distance or [Enable subtract]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5caae993-19f5-4398-9c6b-7d088f91b7e0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMFILLET" ((2.0 0.0 2.0) "" 0.5 "" "")
+ :"_.DMFILLET" 1 ": _.DMFILLET"
+ :(2.0 0.0 2.0) 1 "Entities in set: 1"
+ :"" 1 "Select edges or [Variable radius mode/Intermediate radius mode/selection options (?)]: "
+ :0.5 0 "Specify radius to fillet edges or [Variable radius mode/Intermediate radius mode]: 0.5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d26be2ce-6af6-4847-baab-211b98448d41}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 23.7854 CENTROID (2.0 1.5125 0.992) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMFILLET" (E "" 0.5 "" "")
+ :"_.DMFILLET" 1 ": _.DMFILLET"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select edges or [Variable radius mode/Intermediate radius mode/selection options (?)]: "
+ :0.5 1 "A point is needed. Please try again."
+ :"" 1 "Select edges or [Variable radius mode/Intermediate radius mode/selection options (?)]: "
+ :"" 1 "Select edges or [Variable radius mode/Intermediate radius mode/selection options (?)]: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{66de152b-72c2-4efc-9f5b-c2a2270c69dc}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMCHAMFER" ((2.0 0.0 2.0) "" 0.5 "" "")
+ :"_.DMCHAMFER" 1 ": _.DMCHAMFER"
+ :(2.0 0.0 2.0) 1 "Entities in set: 1"
+ :"" 1 "Select edges or [Enable advanced mode/selection options (?)]: "
+ :0.5 0 "Specify offset or [Enable advanced mode]: 0.5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d67cd064-96a6-422c-ad39-11cbed3f2f19}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 23.5 CENTROID (2.0 1.5284 0.9823) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMCHAMFER" ((2.0 0.0 2.0) "" "_AS" 0.5 1.0 "" "")
+ :"_.DMCHAMFER" 1 ": _.DMCHAMFER"
+ :(2.0 0.0 2.0) 1 "Entities in set: 1"
+ :"" 1 "Select edges or [Enable advanced mode/selection options (?)]: "
+ :"_AS" 1 "Unable to recognize entry. Please try again."
+ :0.5 0 "Specify offset or [Enable advanced mode]: 0.5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{abb4b9c6-9f5f-4c13-847f-ab8e7c4d6947}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 23.5 CENTROID (2.0 1.5284 0.9823) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DRAG" ((2.0 1.0 2.0) "" 3.0 "" "")
+ :"_.DRAG" 1 ": _.DRAG"
+ :(2.0 1.0 2.0) 1 "Entities in set: 1"
+ :"" 1 "Select planar face(s) [selection options (?)]: "
+ :3.0 0 "Specify distance to drag solid or: 3"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0d7893eb-1291-47ea-8e33-cfbf5f6afe8b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 4.0) box (0.0 0.0 3.0)(4.0 3.0 5.0)
+== "_.DRAG" ((2.0 1.0 2.0) 3.0 "" "")
+ :"_.DRAG" 1 ": _.DRAG"
+ :(2.0 1.0 2.0) 1 "Entities in set: 1"
+ :3.0 1 "Entities in set: 1"
+ :"" 1 "Select planar face(s) [selection options (?)]: "
+ :"" 0 "Specify distance to drag solid or: "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b770dd16-fd63-4d9d-9ff1-ee45348585c9}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DIMMARKOVERRIDES" (E "" "_M" "")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select dimensions with overridden dimtext [selection options (?)]: "
+ :"_M" 0 "Select dimensions with overridden dimtext [selection options (?)]: "
+  ((0 . "DIMENSION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbDimension") (280 . 0) (2 . "*D1") (10 5.0 3.0 0.0) (11 2.5 4.8963 0.0) (12 0.0 0.0 0.0) (70 . 32) (71 . 5) (72 . 1) (41 . 1.0) (42 . 5.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAlignedDimension") (13 0.0 0.0 0.0) (14 5.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0) (100 . "AcDbRotatedDimension"))
+  DIMENSION layer 0 box (-5.0 0.0 0.0)(10.0 6.1335 0.0)
+== "_.DIMMARKOVERRIDES" (E "" "_M" "")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select dimensions with overridden dimtext [selection options (?)]: "
+ :"_M" 0 "Select dimensions with overridden dimtext [selection options (?)]: "
+  ((0 . "DIMENSION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbDimension") (280 . 0) (2 . "*D2") (10 5.0 3.0 0.0) (11 2.5 4.8963 0.0) (12 0.0 0.0 0.0) (70 . 32) (71 . 5) (72 . 1) (41 . 1.0) (42 . 5.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAlignedDimension") (13 0.0 0.0 0.0) (14 5.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0) (100 . "AcDbRotatedDimension"))
+  DIMENSION layer 0 box (-5.0 0.0 0.0)(10.0 6.1335 0.0)
+== "_.DIMMARKOVERRIDES" (E "" "_U" "")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select dimensions with overridden dimtext [selection options (?)]: "
+ :"_U" 0 "Select dimensions with overridden dimtext [selection options (?)]: "
+  ((0 . "DIMENSION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbDimension") (280 . 0) (2 . "*D3") (10 5.0 3.0 0.0) (11 2.5 4.8963 0.0) (12 0.0 0.0 0.0) (70 . 32) (71 . 5) (72 . 1) (41 . 1.0) (42 . 5.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAlignedDimension") (13 0.0 0.0 0.0) (14 5.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0) (100 . "AcDbRotatedDimension"))
+  DIMENSION layer 0 box (-5.0 0.0 0.0)(10.0 6.1335 0.0)
+END

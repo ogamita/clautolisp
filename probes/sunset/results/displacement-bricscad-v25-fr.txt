@@ -1,0 +1,346 @@
+product "BricsCAD" "25.0 BricsCAD"
+== "_.MOVE" (E "" "" (1.0 2.0 3.0) "")
+ :"_.MOVE" 1 ": _.MOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à déplacer [sélectionner les options (?)] : "
+ :"" 1 "Entrez le point de base [Déplacement] <Déplacement> : "
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "" "" "")
+ :"_.MOVE" 1 ": _.MOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à déplacer [sélectionner les options (?)] : "
+ :"" 1 "Entrez le point de base [Déplacement] <Déplacement> : "
+ :"" 0 "Entrez le point de base [Déplacement] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" (1.0 2.0 3.0) "" "")
+ :"_.MOVE" 1 ": _.MOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à déplacer [sélectionner les options (?)] : "
+ :(1.0 2.0 3.0) 1 "Entrez le point de base [Déplacement] <Déplacement> : "
+ :"" 0 "Entrez le point de base [Déplacement] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.MOVE" 1 ": _.MOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à déplacer [sélectionner les options (?)] : "
+ :"_D" 1 "Entrez le point de base [Déplacement] <Déplacement> : _D"
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement] <Déplacement> : _D"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "_D" "" "")
+ :"_.MOVE" 1 ": _.MOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à déplacer [sélectionner les options (?)] : "
+ :"_D" 1 "Entrez le point de base [Déplacement] <Déplacement> : _D"
+ :"" 0 "Entrez le point de base [Déplacement] <Déplacement> : _D"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "" "1,1" "")
+ :"_.MOVE" 1 ": _.MOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à déplacer [sélectionner les options (?)] : "
+ :"" 1 "Entrez le point de base [Déplacement] <Déplacement> : "
+ :"1,1" 0 "Entrez le point de base [Déplacement] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 1.0 0.0)(3.0 1.0 0.0)
+== "_.DMMOVE" (E "" "" (1.0 2.0 3.0) "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"" 1 "Entrez le point de base <0,0,0> : "
+ :(1.0 2.0 3.0) 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.DMMOVE" (E "" "" "" "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"" 1 "Entrez le point de base <0,0,0> : "
+ :"" 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+== "_.DMMOVE" (E "" (1.0 2.0 3.0) "" "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :(1.0 2.0 3.0) 1 "Entrez le point de base <0,0,0> : "
+ :"" 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+== "_.DMMOVE" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_D" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(1.0 2.0 3.0) 1 "Entrez le point de base <0,0,0> : "
+ :"" 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+== "_.DMMOVE" (E "" "_D" "" "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_D" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Entrez le point de base <0,0,0> : "
+ :"" 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+== "_.DMMOVE" (E "" "" "1,1" "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"" 1 "Entrez le point de base <0,0,0> : "
+ :"1,1" 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 1.0 0.0)(3.0 1.0 0.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) (1.0 2.0 3.0) "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" "" "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :"" 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" (1.0 2.0 3.0) "" "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :(1.0 2.0 3.0) 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :"" 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"_D" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" "" "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"_D" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+ :"" 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) (1.0 2.0 3.0) "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" "" "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :"" 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" (1.0 2.0 3.0) "" "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :(1.0 2.0 3.0) 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+ :"" 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"_D" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+ :(1.0 2.0 3.0) 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" "" "")
+ :"_.COPY" 1 ": _.COPY"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Mode de copie courant : Unique"
+ :"_D" 1 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+ :"" 0 "Entrez le point de base [Déplacement/mOde/Multiple] <Déplacement> : _D"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.STRETCH" ("_C" (0.5 -1.0 0.0) (3.0 1.0 0.0) "" "" (1.0 2.0 3.0) "")
+ :"_.STRETCH" 1 ": _.STRETCH"
+ :"_C" 1 "Sélectionnez les entités à étirer par [Fenêtre de capture/polygone de CaPture/Supprimer/Ajouter/sélectionner les options (?)] : _C"
+ :(0.5 -1.0 0.0) 1 "Premier coin de la fenêtre de capture : "
+ :(3.0 1.0 0.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à étirer par [Fenêtre de capture/polygone de CaPture/Supprimer/Ajouter/sélectionner les options (?)] : "
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(1.0 2.0 3.0) 1 "Point de base du déplacement : "
+ :"" 0 "Point de base du déplacement : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.STRETCH" ("_C" (0.5 -1.0 0.0) (3.0 1.0 0.0) "" "" "" "")
+ :"_.STRETCH" 1 ": _.STRETCH"
+ :"_C" 1 "Sélectionnez les entités à étirer par [Fenêtre de capture/polygone de CaPture/Supprimer/Ajouter/sélectionner les options (?)] : _C"
+ :(0.5 -1.0 0.0) 1 "Premier coin de la fenêtre de capture : "
+ :(3.0 1.0 0.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à étirer par [Fenêtre de capture/polygone de CaPture/Supprimer/Ajouter/sélectionner les options (?)] : "
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+== "_.STRETCH" ("_C" (0.5 -1.0 0.0) (3.0 1.0 0.0) "" "_D" (1.0 2.0 3.0) "")
+ :"_.STRETCH" 1 ": _.STRETCH"
+ :"_C" 1 "Sélectionnez les entités à étirer par [Fenêtre de capture/polygone de CaPture/Supprimer/Ajouter/sélectionner les options (?)] : _C"
+ :(0.5 -1.0 0.0) 1 "Premier coin de la fenêtre de capture : "
+ :(3.0 1.0 0.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à étirer par [Fenêtre de capture/polygone de CaPture/Supprimer/Ajouter/sélectionner les options (?)] : "
+ :"_D" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(1.0 2.0 3.0) 1 "Point de base du déplacement : "
+ :"" 0 "Point de base du déplacement : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (2.0 0.0 0.0) "")
+ :"_.SCALE" 1 ": _.SCALE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à mettre à l'échelle [sélectionner les options (?)] : "
+ :(0.0 0.0 0.0) 1 "Point de base : "
+ :(2.0 0.0 0.0) 0 "Point de base : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 0.0 0.0)(8.0 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (0.0 3.0 0.0) "")
+ :"_.SCALE" 1 ": _.SCALE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à mettre à l'échelle [sélectionner les options (?)] : "
+ :(0.0 0.0 0.0) 1 "Point de base : "
+ :(0.0 3.0 0.0) 0 "Point de base : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 6.0 0.0 0.0) (11 12.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (6.0 0.0 0.0)(12.0 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (1.0 1.0 0.0) "")
+ :"_.SCALE" 1 ": _.SCALE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à mettre à l'échelle [sélectionner les options (?)] : "
+ :(0.0 0.0 0.0) 1 "Point de base : "
+ :(1.0 1.0 0.0) 0 "Point de base : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.8284 0.0 0.0) (11 5.6569 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.8284 0.0 0.0)(5.6569 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (0.0 0.0 2.0) "")
+ :"_.SCALE" 1 ": _.SCALE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à mettre à l'échelle [sélectionner les options (?)] : "
+ :(0.0 0.0 0.0) 1 "Point de base : "
+ :(0.0 0.0 2.0) 0 "Point de base : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 0.0 0.0)(8.0 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (1.0 1.0 1.0) "")
+ :"_.SCALE" 1 ": _.SCALE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à mettre à l'échelle [sélectionner les options (?)] : "
+ :(0.0 0.0 0.0) 1 "Point de base : "
+ :(1.0 1.0 1.0) 0 "Point de base : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.4641 0.0 0.0) (11 6.9282 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (3.4641 0.0 0.0)(6.9282 0.0 0.0)
+== "_.SCALE" (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) "")
+ :"_.SCALE" 1 ": _.SCALE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités à mettre à l'échelle [sélectionner les options (?)] : "
+ :(1.0 0.0 0.0) 1 "Point de base : "
+ :(3.0 0.0 0.0) 0 "Point de base : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(5.0 0.0 0.0)
+== "_.DMTHICKEN" (E "" 3.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :3.0 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c1f1b4cb-1e19-4d9a-95d4-6c46d7c28c58}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 36.0 CENTROID (2.0 1.5 1.5) box (0.0 0.0 0.0)(4.0 3.0 3.0)
+== "_.DMTHICKEN" (E "" "_B" "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :"_B" 1 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _B"
+ :"" 0 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _B"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f1310fd0-c7ce-40d7-ba38-4c2c8902a451}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 0.0) box (0.0 0.0 -2.5)(4.0 3.0 2.5)
+== "_.DMTHICKEN" (E "" "_SI" "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :"_SI" 1 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _SI"
+ :"" 0 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _SI"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{64c5e0a7-9951-46fc-a699-ddd49b8d690d}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 30.0 CENTROID (2.0 1.5 1.25) box (0.0 0.0 0.0)(4.0 3.0 2.5)
+== "_.DMTHICKEN" (E "" "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{66e6d5ca-0af9-43e5-b1df-3535737e91e0}"))
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+== "_.DMTHICKEN" (E "" (0.0 0.0 4.0) "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :(0.0 0.0 4.0) 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a7eb3acd-6a62-4b0c-b853-544d26c1c99d}"))
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+== "_.DMTHICKEN" (E "" "_B" "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :"_B" 1 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _B"
+ :"" 0 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _B"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7973c05a-93fa-4d00-ae72-3713c89f7a3e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 7.0686 CENTROID (1.5 0.0 0.0) box (1.0 -1.5 -1.5)(2.0 1.5 1.5)
+END

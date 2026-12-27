@@ -1,0 +1,60 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== "_.3DROTATE" (E "" (0.0 0.0 0.0) "_C" 90.0 "")
+ :"_.3DROTATE" 1 "Angle positif courant dans SCU: ANGDIR=sens horaire contraire ANGBASE=0"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :"_C" 1 "Spécifiez l'angle de rotation ou [Copier/Référence] <0>: _C Rotation d'une copie des objets sélectionnés."
+ :90.0 0 "Spécifiez l'angle de rotation ou [Copier/Référence] <0>: 90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.0 0.0) (11 0.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (0.0 1.0 0.0)(0.0 2.0 0.0)
+== "_.3DROTATE" (E "" (0.0 0.0 0.0) "_R" 10.0 40.0 "")
+ :"_.3DROTATE" 1 "Angle positif courant dans SCU: ANGDIR=sens horaire contraire ANGBASE=0"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :"_R" 1 "Spécifiez l'angle de rotation ou [Copier/Référence] <90>: _R"
+ :10.0 1 "Spécifiez l'angle de référence <0>: 10"
+ :40.0 0 "Spécifiez le nouvel angle ou [Points] <0>: 40"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.866 0.5 0.0) (11 1.7321 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.866 0.5 0.0)(1.7321 1.0 0.0)
+== "_.3DROTATE" (E "" (0.0 0.0 0.0) (0.0 1.0 0.0) "")
+ :"_.3DROTATE" 1 "Angle positif courant dans SCU: ANGDIR=sens horaire contraire ANGBASE=0"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(0.0 1.0 0.0) 0 "Spécifiez l'angle de rotation ou [Copier/Référence] <30>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.0 0.0) (11 0.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.0 0.0)(0.0 2.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) "_C" 2.0 "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :"_C" 1 "Spécifiez le facteur d'échelle ou [Copier/Référence]: _C Mise à l'échelle d'une copie des objets sélectionnés."
+ :2.0 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]: 2"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 0.0 0.0)(4.0 0.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) "_R" 2.0 4.0 "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :"_R" 1 "Spécifiez le facteur d'échelle ou [Copier/Référence]: _R"
+ :2.0 1 "Spécifiez la longueur de référence <1.0000>: 2"
+ :4.0 0 "Spécifiez la nouvelle longueur ou [Points] <1.0000>: 4"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 0.0 0.0)(4.0 0.0 0.0)
+== "_.3DMOVE" (E "" "" (1.0 1.0 0.0) "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :(1.0 1.0 0.0) 0 "Spécifiez le déplacement <0.0000, 0.0000, 0.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 1.0 0.0)(3.0 1.0 0.0)
+END

@@ -283,3 +283,12 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   (here it goes); Bind of NCOPY, which is for external references (here as Insert); the words of DIMSTYLESET. Not done: SIMPLIFY of
   BricsCAD, which moves the vertices that it keeps by a rule that is not known, and GENERATEBOUNDARY, which goes by the place of the cursor.
   TJUST, TEXTFIT, TEXTMASK, TEXTUNMASK, TCIRCLE and TFRAMES are commands in none of the products (GETCNAME gives nil), but functions.
+- DMEXTRUDE, DMMOVE, DMROTATE, DMDELETE, DMTHICKEN, DMPUSHPULL, DMFILLET, DMCHAMFER, DRAG and the commands that switch an object snap
+  (BricsCAD), 3DMOVE and 3DSCALE, and 3DROTATE as it is in AutoCAD, are done in 2.6.249 (=probes/sunset/probe-direct-modelling.lsp= and
+  =-2.lsp=: AutoCAD 2022, BricsCAD V25 and V27). Not followed: a distance or an angle given by a point where BricsCAD goes by the place of
+  the cursor (DMPUSHPULL, DMROTATE without an axis); DMROTATE of V25, which takes Yaxis and Zaxis as the X axis; RETURN or a point
+  for the thickness of DMTHICKEN, and RETURN at the base point of STRETCH in AutoCAD, which go by the cursor too. The displacement that RETURN
+  repeats in MOVE and COPY, and the factor of SCALE by a point, are done in 2.6.249 too (=probes/sunset/probe-displacement.lsp=); whether MOVE
+  and COPY share it is not measured (here they do not), nor why BricsCAD takes the distance itself for the factor in some runs of
+  =probe-edit-options-2.lsp= to =-4.lsp=, perhaps where the entity is not in view. Not done: the surface that DMEXTRUDE makes of an open line, the advanced modes of DMFILLET and
+  DMCHAMFER, and DIMMARKOVERRIDES, which changed nothing in the text of the dimension.

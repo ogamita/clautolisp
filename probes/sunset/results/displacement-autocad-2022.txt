@@ -1,0 +1,344 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+== "_.MOVE" (E "" "" (1.0 2.0 3.0) "")
+ :"_.MOVE" 1 "_.MOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <0.0000, 0.0000, 0.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "" "" "")
+ :"_.MOVE" 1 "Commande: _.MOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" (1.0 2.0 3.0) "" "")
+ :"_.MOVE" 1 "Commande: _.MOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(1.0 2.0 3.0) 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :"" 0 "Spécifiez le second point ou <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.MOVE" 1 "Commande: _.MOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>: _D"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "_D" "" "")
+ :"_.MOVE" 1 "Commande: _.MOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>: _D"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.MOVE" (E "" "" "1,1" "")
+ :"_.MOVE" 1 "Commande: _.MOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :"1,1" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>: 1,1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 1.0 0.0)(3.0 1.0 0.0)
+== "_.3DMOVE" (E "" "" (1.0 2.0 3.0) "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 1.0000, 0.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.3DMOVE" (E "" "" "" "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.3DMOVE" (E "" (1.0 2.0 3.0) "" "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(1.0 2.0 3.0) 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :"" 0 "Spécifiez le second point ou <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.3DMOVE" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>: _D"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.3DMOVE" (E "" "_D" "" "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>: _D"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.3DMOVE" (E "" "" "1,1" "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :"1,1" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>: 1,1"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 1.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 1.0 0.0)(3.0 1.0 0.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <0.0000, 0.0000, 0.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) (1.0 2.0 3.0) "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" "" "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" (1.0 2.0 3.0) "" "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(1.0 2.0 3.0) 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :"" 0 "Spécifiez le second point ou [Réseau] <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>: _D"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" "" "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>: _D"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" (1.0 2.0 3.0) (1.0 2.0 3.0) "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "" "" "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" (1.0 2.0 3.0) "" "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(1.0 2.0 3.0) 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>:"
+ :"" 0 "Spécifiez le second point ou [Réseau] <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" (1.0 2.0 3.0) "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>: _D"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.COPY" (E "" "_D" "" "")
+ :"_.COPY" 1 "Commande: _.COPY"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>: _D"
+ :"" 0 "Spécifiez le déplacement <1.0000, 2.0000, 3.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 2.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(2.0 0.0 0.0)
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.STRETCH" ("_C" (0.5 -1.0 0.0) (3.0 1.0 0.0) "" "" (1.0 2.0 3.0) "")
+ :"_.STRETCH" 1 "Choix des objets à étirer par fenêtre de capture ou polygone..."
+ :"_C" 1 "Sélectionner des objets: _C"
+ :(0.5 -1.0 0.0) 1 "Sélectionner des objets: _C"
+ :(3.0 1.0 0.0) 1 "Spécifiez le premier coin: Spécifiez le coin opposé: 1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement]:"
+ :(1.0 2.0 3.0) 0 "Spécifiez le second point ou <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.549 3.049 3.0) (11 2.549 3.049 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.549 3.049 3.0)(2.549 3.049 3.0)
+== "_.STRETCH" ("_C" (0.5 -1.0 0.0) (3.0 1.0 0.0) "" "" "" "")
+ :"_.STRETCH" 1 "Choix des objets à étirer par fenêtre de capture ou polygone..."
+ :"_C" 1 "Sélectionner des objets: _C"
+ :(0.5 -1.0 0.0) 1 "Sélectionner des objets: _C"
+ :(3.0 1.0 0.0) 1 "Spécifiez le premier coin: Spécifiez le coin opposé: 1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"" 1 "Spécifiez le point de base ou [Déplacement]:"
+ :"" 0 "Spécifiez le second point ou <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.451 -1.049 0.0) (11 2.451 -1.049 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.451 -1.049 0.0)(2.451 -1.049 0.0)
+== "_.STRETCH" ("_C" (0.5 -1.0 0.0) (3.0 1.0 0.0) "" "_D" (1.0 2.0 3.0) "")
+ :"_.STRETCH" 1 "Choix des objets à étirer par fenêtre de capture ou polygone..."
+ :"_C" 1 "Sélectionner des objets: _C"
+ :(0.5 -1.0 0.0) 1 "Sélectionner des objets: _C"
+ :(3.0 1.0 0.0) 1 "Spécifiez le premier coin: Spécifiez le coin opposé: 1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement]: _D"
+ :(1.0 2.0 3.0) 0 "Spécifiez le déplacement <0.0000, 0.0000, 0.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 3.0) (11 3.0 2.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.0 2.0 3.0)(3.0 2.0 3.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (2.0 0.0 0.0) "")
+ :"_.SCALE" 1 "Commande: _.SCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(2.0 0.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 0.0 0.0)(8.0 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (0.0 3.0 0.0) "")
+ :"_.SCALE" 1 "Commande: _.SCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(0.0 3.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 6.0 0.0 0.0) (11 12.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (6.0 0.0 0.0)(12.0 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (1.0 1.0 0.0) "")
+ :"_.SCALE" 1 "Commande: _.SCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(1.0 1.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.8284 0.0 0.0) (11 5.6569 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.8284 0.0 0.0)(5.6569 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (0.0 0.0 2.0) "")
+ :"_.SCALE" 1 "Commande: _.SCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(0.0 0.0 2.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 0.0 0.0)(8.0 0.0 0.0)
+== "_.SCALE" (E "" (0.0 0.0 0.0) (1.0 1.0 1.0) "")
+ :"_.SCALE" 1 "Commande: _.SCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(1.0 1.0 1.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.4641 0.0 0.0) (11 6.9282 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (3.4641 0.0 0.0)(6.9282 0.0 0.0)
+== "_.SCALE" (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) "")
+ :"_.SCALE" 1 "Commande: _.SCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(1.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(3.0 0.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(5.0 0.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) (2.0 0.0 0.0) "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(2.0 0.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 0.0 0.0)(8.0 0.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) (0.0 3.0 0.0) "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(0.0 3.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 6.0 0.0 0.0) (11 12.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (6.0 0.0 0.0)(12.0 0.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) (1.0 1.0 0.0) "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(1.0 1.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.8284 0.0 0.0) (11 5.6569 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (2.8284 0.0 0.0)(5.6569 0.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) (0.0 0.0 2.0) "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(0.0 0.0 2.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (4.0 0.0 0.0)(8.0 0.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) (1.0 1.0 1.0) "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(1.0 1.0 1.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.4641 0.0 0.0) (11 6.9282 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (3.4641 0.0 0.0)(6.9282 0.0 0.0)
+== "_.3DSCALE" (E "" (1.0 0.0 0.0) (3.0 0.0 0.0) "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(1.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(3.0 0.0 0.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 5.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 0.0)(5.0 0.0 0.0)
+END

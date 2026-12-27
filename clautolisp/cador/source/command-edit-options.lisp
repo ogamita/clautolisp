@@ -150,8 +150,8 @@ several copies on a line. AutoCAD has no mOde in a COMMAND."
                  (loop for entity in (funcall '%hatches-first entities)
                        collect (%copy-moved host entity (apply #'%translation vector) :in-command t))))
           (cond
-            ((or (%command-option-p (first tokens) "d" "displacement") (and base (equal (second tokens) "")))
-             (multiple-value-bind (vector rest) (%take-displacement tokens)
+            ((or (%command-option-p (first tokens) "d" "displacement") (equal (first tokens) "") (and base (equal (second tokens) "")))
+             (multiple-value-bind (vector rest) (%take-kept-displacement host :copy-displacement tokens)
                (when vector (copy vector))
                (setf tokens rest)))
             (base
@@ -187,11 +187,18 @@ several copies on a line. AutoCAD has no mOde in a COMMAND."
                 (or (and (%command-bricscad-p) (%command-token-point (third tokens))) kept))))
       (values (%command-token-distance (first tokens) base) (rest tokens))))
 
+(defun %factor-by-point (host entities base point)
+  "The factor that POINT gives SCALE, and its distance from BASE: this is half the longest side of the box of ENTITIES times the
+factor (probe-displacement.lsp, probe-edit-options-2.lsp)."
+  (let* ((distance (%vlen (%v- (%3d point) (%3d base))))
+         (size (reduce #'max (nth-value 1 (%box-of-selection host entities)))))
+    (values (if (< 1d-9 size) (/ (* 2 distance) size) distance) distance)))
+
 (defun %cmd-scale (host tokens)
-  "SCALE: object selection, RETURN, base point; Copy; the factor, a point whose distance is the factor, or
-Reference with the length there is and the new one."
+  "SCALE: object selection, RETURN, base point; Copy; the factor, a point (%FACTOR-BY-POINT), or Reference with the length
+there is and the new one."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (let ((base (%command-token-point (first tokens))) (copy nil) (factor nil))
+    (let ((base (%command-token-point (first tokens))) (copy nil) (factor nil) (kept nil))
       (unless base (return-from %cmd-scale tokens))
       (pop tokens)
       (when (%command-option-p (first tokens) "c" "copy") (pop tokens) (setf copy t))
@@ -207,12 +214,15 @@ Reference with the length there is and the new one."
              (setf (getf (cador-edit-choices host) :scale-reference) old)
              (multiple-value-bind (new rest) (%take-new-length base rest)
                (when new (setf factor (/ new old) tokens rest))))))
-        (t (setf factor (if (equal (first tokens) "")
-                            (getf (cador-edit-choices host) :scale 1)
-                            (%command-token-distance (first tokens) base)))
+        (t (cond ((equal (first tokens) "") (setf factor (getf (cador-edit-choices host) :scale 1)))
+                 ((%command-token-number (first tokens)) (setf factor (%command-token-number (first tokens))))
+                 ((%command-token-point (first tokens))
+                  (multiple-value-bind (by distance) (%factor-by-point host entities base (%command-token-point (first tokens)))
+                    ;; BricsCAD keeps the distance for RETURN
+                    (setf factor by kept (and (%command-bricscad-p) distance)))))
            (when factor (pop tokens))))
       (when (and factor (plusp factor))
-        (setf (getf (cador-edit-choices host) :scale) factor)
+        (setf (getf (cador-edit-choices host) :scale) (or kept factor))
         (dolist (entity entities)
           (if copy
               (%copy-moved host entity (%scaling base (%num factor)) :in-command t)

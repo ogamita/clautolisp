@@ -24,6 +24,9 @@ distance 3 gave 0.6 on AutoCAD 2022 every time (and RETURN, at first, 0.2), what
 LTSCALE or the last reference; BricsCAD gave 0.6 in some runs and 3.0 in others, V25 both in one run. What makes the
 fifth is not known: it may be something of that machine.
 
+Found on 2026-12-27 (2.6.249): the factor is the distance over half the longest side of the box of what is scaled, in the three
+products (=probes/sunset/probe-displacement.lsp=), 3 over half of 10 in most of these probes; done so.
+
 * Known differences, left as they are
 
 - FILLET Polyline, on AutoCAD, puts a second vertex where an arc goes smoothly into a line, in some cases; here there is
