@@ -50,9 +50,16 @@ Left:
 followed:
 - the target is on AutoCAD as high as something in the middle of the screen (1.5, later 1.6875, for a line from 0 to 3); here it is
   the middle of the drawing. =FRONTZ= and =BACKZ= go with it there;
-- =CHSPACE= through a viewport that is turned does not turn what it moves (=%through-viewport=); not measured;
-- a viewport that is made with ActiveX or =ENTMAKE= has the plan view here; whether the products give it that of the model, as
-  =MVIEW= does (2.6.218), is not measured;
 - after =DVIEW= with a distance BricsCAD keeps odd values: a target at the height 3, =FRONTZ= 1, a centre moved by 1.2;
 - =U= does not take a =DVIEW= back on BricsCAD; here it does, as on AutoCAD;
-- =VPMAX=, =VPMIN=: not there.
+
+* CHSPACE, VPMAX, VPMIN (2.6.219)
+
+=probes/sunset/probe-sheet-commands.lsp= and =-2.lsp= on AutoCAD 2022, BricsCAD V25 and V27. Not followed:
+- what AutoCAD moves with =CHSPACE= comes last in the drawing then, the first object that was picked at the end: =ENTLAST= gives
+  it there; here it keeps its place;
+- after =VPMAX= and =VPMIN= from the sheet AutoCAD has 0,0 for group 12, the target in the middle, and a direction as long as 26.6;
+  the viewport was the last in the order of 68, and =MSPACE= went to another one. Here all is as before;
+- while a viewport is maximized AutoCAD turns the others off (68 is 0, 90 has the bit 0x20000);
+- the window is 4 by 3 here; it had the shape of the window on the products;
+- =ENTMAKEX= of a =VIEWPORT= with 68 and 69 but without 12 and 45 is refused by AutoCAD; not looked into.

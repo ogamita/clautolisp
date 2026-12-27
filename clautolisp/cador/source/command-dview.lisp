@@ -88,9 +88,7 @@ target of BricsCAD is where a line of sight through the origin meets the plane o
           (%num (%sysvar-value host "VIEWTWIST" 0)))))
 
 (defmethod host-sheet-view ((host cador))
-  (let* ((shown (and (eql 0 (cador-tilemode host)) (remove-if #'%sheet-p (%shown-viewports host))))
-         (viewport (or (and (%bricscad-p) (find (doc-session-newest-viewport (cador-document-session host)) shown))
-                       (first shown))))
+  (let ((viewport (and (eql 0 (cador-tilemode host)) (%last-viewport host))))
     (when viewport
       (multiple-value-bind (target direction twist) (%viewport-look viewport)
         (list target direction twist (%3d (%entity-group-value viewport 12)) (%3d (%entity-group-value viewport 10))

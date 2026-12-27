@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.218 / alfe 2.6.218 /
-read-autolisp 2.6.218). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.219 / alfe 2.6.219 /
+read-autolisp 2.6.219). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1630,6 +1630,12 @@ as on the products; until now 3 was the world. AutoCAD answers =nil= for every o
 =[trans-space]= tells where they differ. A new viewport of =MVIEW= looks as the view of the model does, turned or not. =VIEWCTR= in
 a UCS is on AutoCAD in its XY plane, and =GetVariable= of a document gives =VIEWDIR=, =TARGET= and =VIEWCTR= in the UCS, as =GETVAR=
 did.
+
+*2.6.219*: *Commands of the sheet.* =VPMAX= makes a viewport fill the window and =VPMIN= brings its size back. =CHSPACE= turns what
+it moves when the viewport shows the model turned or tilted, so that it looks the same; on BricsCAD it goes through the first
+viewport of the sheet. =MSPACE= after =MVIEW= goes to the new viewport on BricsCAD too. =SETBYLAYER=, and now =-SETBYLAYER=, look at
+their two questions and at =SETBYLAYERMODE=, which keeps the answers: ByBlock stays when it is not to be changed, true colours go,
+blocks are changed inside, and what is on a locked layer is left alone.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

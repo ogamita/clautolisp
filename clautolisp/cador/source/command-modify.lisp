@@ -260,13 +260,52 @@ layer and property groups."
                 (if v (%entity-set-property e code v) (%entity-remove-group e code))))))
         rest))))
 
-;;; --- SETBYLAYER: selection, RETURN, then the two yes/no questions -----
-;;; Measured on BricsCAD: a colour override is removed (ByLayer).
+;;; --- SETBYLAYER -------------------------------------------------------
+;;; AutoCAD 2022, BricsCAD V25 and V27: probe-sheet-commands.lsp and -2.lsp (2026-12-27).
+
+(defparameter *by-layer-properties*
+  ;; bit of SETBYLAYERMODE, then the groups and what each is for ByBlock
+  '((1 (62 0) (420) (430)) (2 (6 "ByBlock")) (4 (370 -2)) (8 (347)) (16 (390) (380 1)) (128 (440 #x1000000)))
+  "What SETBYLAYER takes away from an entity.")
+
+(defun %set-by-layer (entity mode)
+  "Take from ENTITY the properties that MODE names, those that are ByBlock only with the bit 32."
+  (loop for (bit . groups) in *by-layer-properties*
+        when (logtest bit mode)
+          do (loop for (code . by-block) in groups
+                   for value = (%entity-group-value entity code)
+                   when (and value
+                             (or (logtest 32 mode)
+                                 (null by-block)
+                                 (not (if (stringp (first by-block))
+                                          (string-equal (first by-block) (or (%com-string value) ""))
+                                          (eql (first by-block) value)))))
+                     do (%entity-remove-group entity code))))
+
 (defun %cmd-setbylayer (host tokens)
+  "SETBYLAYER: objects, then two questions: whether to change ByBlock too, and what is in blocks. RETURN takes what
+SETBYLAYERMODE says, bits 32 and 64, which keeps the answers. What is on a locked layer stays."
   (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (loop repeat 2 while (%command-option-p (first rest) "y" "yes" "n" "no") do (pop rest))
-    (dolist (e entities)
-      (dolist (code '(62 6 370 440)) (%entity-remove-group e code)))
+    (let ((mode (%sysvar-value host "SETBYLAYERMODE" 255)) (done '()))
+      (flet ((ask (bit)
+               (let ((token (first rest)))
+                 (cond ((%command-option-p token "y" "yes") (pop rest) (setf mode (logior mode bit)))
+                       ((%command-option-p token "n" "no") (pop rest) (setf mode (logandc2 mode bit)))
+                       ((equal token "") (pop rest))))))
+        (ask 32)
+        (ask 64))
+      (host-set-derived-sysvar host "SETBYLAYERMODE" mode)
+      (labels ((change (entity)
+                 (let ((block (and (equalp "INSERT" (%data-type-string (entity-handle-data entity)))
+                                   (%com-string (%entity-group-value entity 2)))))
+                   (cond ((funcall '%on-locked-layer-p host entity))
+                         ;; BricsCAD leaves the insert as it is when its block is not to be changed
+                         ((and block (not (logtest 64 mode)) (%command-bricscad-p)))
+                         (t (%set-by-layer entity mode)))
+                   (when (and block (logtest 64 mode) (not (member block done :test #'string-equal)))
+                     (push block done)
+                     (dolist (part (funcall '%dimension-block-entities host block)) (change part))))))
+        (dolist (entity entities) (change entity))))
     rest))
 
 (define-cador-command "CHPROP"      '%cmd-chprop)
@@ -275,3 +314,4 @@ layer and property groups."
 (define-cador-command "STRETCH"     '%cmd-stretch)
 (define-cador-command "MATCHPROP"   '%cmd-matchprop)
 (define-cador-command "SETBYLAYER"  '%cmd-setbylayer)
+(define-cador-command "-SETBYLAYER" '%cmd-setbylayer)
