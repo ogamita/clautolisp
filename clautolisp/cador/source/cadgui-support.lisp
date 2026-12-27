@@ -39,34 +39,30 @@ end should dispatch it as a command, not evaluate it as a lisp symbol)."
   (let ((name (%command-name token)))
     (and name (gethash name *cador-commands*) t)))
 
-;;; --- per-document GUI pick state (was DOC-SESSION slots) ----------------
-
-(defvar *cadgui-last-pick* (make-hash-table :test 'equal)
-  "Document key -> the entity the GUI last picked, for the grip readers.")
-
-(defvar *cadgui-pick-tolerance* (make-hash-table :test 'equal)
-  "Document key -> the GUI pick tolerance (world units), or NIL for exact.")
+;;; --- per-document GUI pick state (DOC-SESSION slots) --------------------
+;;;
+;;; The GUI last-pick and pick tolerance live on master's DOC-SESSION struct
+;;; (model.lisp slots last-pick / pick-tolerance), reached by document key
+;;; through cador-document-session. The session is per host and per document
+;;; key, so a driver thread can set a not-yet-active document's tolerance and
+;;; the owning thread picks with it later -- thread-exact, unlike the earlier
+;;; global side tables keyed only by (reused) document key.
 
 (defun cador-last-pick (host &optional (key (cador-active-document-key host)))
   "The entity the GUI last picked in document KEY of HOST, or NIL. KEY defaults
 to the active document; an MDI reader passes a specific document's key so it
-reports THAT document's pick rather than whichever document is active (the table
-is keyed by the document key, shared across hosts, so reading the active key
-would surface another document's pick)."
-  (gethash key *cadgui-last-pick*))
+reports THAT document's pick rather than whichever document is active."
+  (doc-session-last-pick (cador-document-session host key)))
 
 (defun (setf cador-last-pick) (entity host &optional (key (cador-active-document-key host)))
-  (setf (gethash key *cadgui-last-pick*) entity))
+  (setf (doc-session-last-pick (cador-document-session host key)) entity))
 
 (defun clear-cador-last-pick (host key)
   "Drop the GUI last-pick of document KEY (so the grip/selection readers report
 nothing there), as when a fresh document is created: it has nothing picked yet.
 KEY is a cador document key, which need not be the active one -- so a document
-can be cleared at open time, before it is activated. The side table is keyed by
-the (reused) document key, so without this a prior document's pick under the same
-key would leak into a freshly opened one."
-  (declare (ignore host))
-  (remhash key *cadgui-last-pick*))
+can be cleared at open time, before it is activated."
+  (setf (doc-session-last-pick (cador-document-session host key)) nil))
 
 ;; Route cador's pick-notification hook (typed-input.lisp %ask-pick) to the GUI
 ;; last-pick table, so an entsel/nentsel during a command -- the verb-noun pick --
@@ -79,10 +75,10 @@ key would leak into a freshly opened one."
 
 (defun set-cador-pick-tolerance (host key tolerance)
   "Set the GUI pick tolerance (drawing units, or NIL for the exact headless
-value) of document KEY.  Keyed so the cadgui driver thread can set it from the
-view scale for the document it is about to feed a pick to."
-  (declare (ignore host))
-  (setf (gethash key *cadgui-pick-tolerance*) tolerance))
+value) of document KEY, on its DOC-SESSION.  The cadgui driver thread sets it
+from the view scale for the document it is about to feed a pick to, even when
+that document is not the host's active one."
+  (setf (doc-session-pick-tolerance (cador-document-session host key)) tolerance))
 
 ;;; --- pick-first (noun-verb) selection (was command-geometry) ------------
 
@@ -93,7 +89,7 @@ current pick -- so the grip readers for KEY then return its grips -- and is
 returned; NIL when nothing is hit, which also clears KEY's pick. An MDI caller
 passes the specific document's key so the pick and the readers agree on it even
 when that document is not the host's active one."
-  (let* ((tol (gethash key *cadgui-pick-tolerance*))
+  (let* ((tol (doc-session-pick-tolerance (cador-document-session host key)))
          (*pick-tolerance* (or tol *pick-tolerance*))
          (entity (and (consp point) (%pick-entity host point))))
     (setf (cador-last-pick host key) entity)

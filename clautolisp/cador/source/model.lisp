@@ -299,6 +299,13 @@ that is not part of a drawing."))
   (read-only nil)
   (picksets (make-hash-table :test #'eq))
   (pickfirst nil)
+  ;; cadgui GUI pick state (cadgui-support.lisp): the entity the GUI last picked
+  ;; in this document -- for the grip/selection readers, the verb-noun peer of
+  ;; pickfirst -- and the document's GUI pick tolerance in world units (NIL = the
+  ;; exact headless tolerance). On the DOC-SESSION so a driver thread can set a
+  ;; not-yet-active document's tolerance and the owning thread picks with it later.
+  (last-pick nil)
+  (pick-tolerance nil)
   ;; the members of the last selection SSGET made, for its "_P"
   (previous-selection '())
   ;; the viewport of the sheet that was the last to be current or to be made: MSPACE goes to it, BricsCAD's TRANS through it

@@ -73,30 +73,28 @@ and reconcile its results with master's HOST-OSNAP rather than replacing it.
 
 * Loose ends to finish
 
-** Per-document pick state is a side table, not a DOC-SESSION slot
-cadgui-support holds *cadgui-last-pick* and *cadgui-pick-tolerance* as
-hash tables keyed by the document key, and cador-pick-first-entity binds
-*pick-tolerance* from the active document's stored value around
-%pick-entity. The original epic kept last-pick / pick-tolerance on the
-DOC-SESSION struct, so a driver thread could set the tolerance of a
-not-yet-active document and the owning thread would pick with it later.
-The side-table + active-key form is equivalent for the single-active-document
-headless path the suites exercise, but is not thread-exact for the
-multi-document driver. Decide: add the two slots to master's DOC-SESSION
-(cador/source/model.lisp) and route cadgui-support through them, or confirm
-the active-key form is sufficient and document it.
+** Per-document pick state -- DONE (2.7.6): now DOC-SESSION slots
+The GUI last-pick and pick tolerance are now two slots on master's DOC-SESSION
+struct (model.lisp: last-pick / pick-tolerance), reached by document key through
+cador-document-session. cadgui-support's cador-last-pick / (setf cador-last-pick)
+/ clear-cador-last-pick / set-cador-pick-tolerance / cador-pick-first-entity route
+through those slots; the global hash side tables (*cadgui-last-pick* /
+*cadgui-pick-tolerance*) are gone. This is the storage-form resolution chosen in
+the note below: the session is per host AND per document key, so a driver thread
+can set a not-yet-active document's tolerance and the owning thread picks with it
+later -- thread-exact, which the global side table keyed only by (reused) document
+key was not.
 
-UPDATE (2.7.2): the acute bug the active-key form caused -- the MDI readers read
-the HOST's active-document key, so a pick recorded for one document surfaced for
-another, and the per-pick hook (above) made that leak visible, regressing the
-cadgui-doc-* tests -- is fixed by keying the MDI path explicitly by the document:
-cador-last-pick / (setf cador-last-pick) / cador-pick-first-entity take an
-optional KEY (default the active one); clear-cador-last-pick drops a specific
-key at cadgui-open-document; and cadgui-doc-selection-geometry / -grip-points /
--grip-at-point / -pick-at-point pass their own document's cador-key. So the
-side table is now addressed per document and no longer leaks. The remaining
-question is only the storage FORM (global hash keyed by document key vs a
-DOC-SESSION slot like master's cador-pickfirst); the behaviour is now correct.
+History:
+- The original epic kept last-pick / pick-tolerance on the DOC-SESSION struct;
+  the master-base merge dropped them to global side tables keyed by document key.
+- 2.7.2 fixed the acute leak the side table caused -- the MDI readers read the
+  HOST's active-document key, so a pick recorded for one document surfaced for
+  another, and the per-pick hook made that leak visible, regressing the
+  cadgui-doc-* tests -- by keying the MDI path explicitly by the document
+  (cador-last-pick / cador-pick-first-entity gained an optional KEY; the MDI
+  readers pass their own document's cador-key). Behaviour was correct from 2.7.2;
+  2.7.6 moves the storage onto the DOC-SESSION so it is also thread-exact.
 
 ** *cador-ui-projection* is defined but not consulted -- RESOLVED (2.7.4)
 Now consulted: %cador-read-meta suppresses the read's :DIALOG disposition when
