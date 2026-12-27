@@ -145,6 +145,18 @@ a hole; INTO is the way from the edge into FACE."
 
 (defun %along-side (side from to) (if (eq :line (first side)) (%line-redge from to) (%arc-from-to (second side) from to)))
 
+;; The place where the section of FACE that starts at POINT, on an edge that goes ALONG, and goes INTO it ends, when FOOT is farther
+;; than that and an edge goes the same way there; NIL when FOOT is on FACE.
+(defun %far-edge-foot (face point along into foot)
+  (let* ((reach (%dot-product into (%v- foot point))) (nearest nil))
+    (dolist (loop (sface-loops face) nearest)
+      (unless (%point-loop-p loop)
+        (dolist (edge loop)
+          (when (and (null (redge-centre edge)) (< (%vlen (%cross-product along (%redge-direction edge 0))) 1d-9))
+            (let* ((from (%v- (redge-from edge) point)) (away (%dot-product into from)))
+              (when (and (< 1d-6 away (- reach 1d-6)) (or (null nearest) (< away (%dot-product into (%v- nearest point)))))
+                (setf nearest (%v+ point (%v* away into)))))))))))
+
 (defun %edge-section (sedge size part)
   "(values FACE CENTRE ONE TWO RISE): the FACE of a region across SEDGE at PART of its way, between its sides and what they get: SIZE is
 the radius, or a list of two distances, on ONE and on TWO. ONE and TWO are where it ends on them, CENTRE is that of the arc."
@@ -157,6 +169,23 @@ the radius, or a list of two distances, on ONE and on TWO. ONE and TWO are where
              (setf at-one (%v+ point (%v* (first size) into-one)) at-two (%v+ point (%v* (second size) into-two))))
             (t (setf centre (%ball-between one two along point (if (plusp rise) size (- size)))
                      at-one (%foot-on-side one centre) at-two (%foot-on-side two centre))))
+      ;; a ball larger than a flat side rolls on the edge at the other end of that side
+      (when (and centre (null (redge-centre (sedge-edge sedge))) (eq :line (first one)) (eq :line (first two)))
+        (flet ((rolling (far other face way)
+                 ;; (CENTRE FOOT) of the one that is as high above the side OTHER as before, and SIZE away from that edge at FAR
+                 (when far
+                   (let* ((up (third other)) (height (if (plusp rise) size (- size)))
+                          (low (%dot-product up (%v- far (second other))))
+                          (square (- (* size size) (expt (- height low) 2))))
+                     (when (plusp square)
+                       (let ((foot (%v+ (%v- far (%v* low up)) (%v* (sqrt square) way))))
+                         (unless (%far-edge-foot face point along way foot) (list (%v+ foot (%v* height up)) foot))))))))
+          (let ((far-one (%far-edge-foot (sedge-one sedge) point along into-one at-one))
+                (far-two (%far-edge-foot (sedge-two sedge) point along into-two at-two)) (found nil))
+            (cond ((setf found (rolling far-one two (sedge-two sedge) into-two))
+                   (setf at-one far-one centre (first found) at-two (second found)))
+                  ((setf found (rolling far-two one (sedge-one sedge) into-one))
+                   (setf at-two far-two centre (first found) at-one (second found)))))))
       ;; what is cut off must be there
       (loop with edge = (sedge-edge sedge)
             ;; in the middle of a straight edge: sides that lean are narrower at its ends
@@ -180,25 +209,46 @@ the radius, or a list of two distances, on ONE and on TWO. ONE and TWO are where
                  faces))
 
 (defun %end-of-edge (faces sedge point out)
-  "How the body along the straight SEDGE ends at its end POINT, OUT being the way there: (:SQUARE), (:PLANE NORMAL) or (:BEYOND)."
+  "How the body along the straight SEDGE ends at its end POINT, OUT being the way there: (:SQUARE), (:SMOOTH), (:PLANE NORMAL) or
+\(:BEYOND)."
   (let ((others (%faces-at faces point (sedge-one sedge) (sedge-two sedge)))
         (sides (list (%surface-normal (sedge-one sedge) point) (%surface-normal (sedge-two sedge) point))))
     (flet ((normal (face) (%surface-normal face point)))
-      (cond ((some (lambda (face) (some (lambda (side) (< (%vlen (%v- (normal face) side)) 1d-6)) sides)) others) (list :square))
+      (cond ((some (lambda (face) (some (lambda (side) (< (%vlen (%v- (normal face) side)) 1d-6)) sides)) others) (list :smooth))
             ((and others (null (rest others)) (eq :plane (sface-kind (first others))))
              (let ((normal (normal (first others))))
                (if (< (%vlen (%cross-product normal out)) 1d-9) (list :square) (list :plane normal))))
             (t (list :beyond))))))
 
-(defun %body-along-edge (faces sedge size &key (from 0.0d0) (to 0.0d0))
+(defun %way-out (faces points way)
+  "How far the lines between the first of POINTS and the others go along WAY until they are out of the solid FACES."
+  (let* ((reach (%extent-of faces)) (step (/ reach 400))
+         (places (loop for p in (rest points)
+                       append (loop for part in '(0.02d0 0.1d0 0.3d0 0.5d0 0.7d0 0.9d0 0.98d0)
+                                    collect (%v+ (%v* part p) (%v* (- 1 part) (first points))))))
+         ;; a little inside the solid
+         (places (loop with middle = (%v* 1/3 (reduce #'%v+ points))
+                       for p in places collect (%v+ p (%v* 1d-3 (%v- middle p))))))
+    (loop for by from step to reach by step
+          unless (some (lambda (p) (%in-solid-p faces (%v+ p (%v* by way)))) places)
+            do (return (+ by step))
+          finally (%no-edge :corner))))
+
+(defun %body-along-edge (faces sedge size &key (from 0.0d0) (to 0.0d0) joined)
   "(values BODY RISE): the sides of the body that SEDGE of the solid FACES gets or loses. FROM and TO are how much before the ends of
-a straight edge it ends."
+a straight edge it ends. JOINED are the ends where the body of another edge goes on."
   (multiple-value-bind (section centre one two rise) (%edge-section sedge size 0)
     (declare (ignore centre))
     (let ((edge (sedge-edge sedge)))
       (values
        (if (redge-centre edge)
-           (or (%revolved-faces section (redge-centre edge) (redge-axis edge) (redge-sweep edge)) (%no-edge :size))
+           (or (and (not (%whole-redge-p edge))
+                    (some (lambda (at way) (and (notany (lambda (p) (%near-points-p p at)) joined)
+                                                (eq :smooth (first (%end-of-edge faces sedge at way)))))
+                          (list (redge-from edge) (redge-to edge)) (list (%redge-direction edge 0) (%redge-direction edge 1)))
+                    ;; an arc whose sides go on: not alone
+                    (%no-edge :corner))
+               (%revolved-faces section (redge-centre edge) (redge-axis edge) (redge-sweep edge)) (%no-edge :size))
            (let* ((along (%redge-direction edge 0)) (length (%redge-length edge)) (body nil) (cuts '())
                   (points (list (redge-from edge) one two)) (low from) (high (- length to)))
              (loop for (at way given) in (list (list (redge-from edge) (%v* -1 along) from) (list (redge-to edge) along to))
@@ -206,6 +256,11 @@ a straight edge it ends."
                         (destructuring-bind (kind &optional normal) (%end-of-edge faces sedge at way)
                           (let ((more (ecase kind
                                         (:square 0)
+                                        (:smooth
+                                         ;; straight on, until the solid has turned away
+                                         (cond ((some (lambda (p) (%near-points-p p at)) joined) 0)
+                                               ((plusp rise) (%no-edge :corner))
+                                               (t (%way-out faces (loop for p in points collect (%v+ p (%v- at (redge-from edge)))) way))))
                                         (:beyond (if (plusp rise) (%no-edge :corner)
                                                      (loop for p in points maximize (%vlen (%v- p (redge-from edge))))))
                                         (:plane
@@ -299,9 +354,12 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
                      (push (cons body rise) bodies)
                      (loop for (sedge . way) in ways
                            do (push (list sedge (if (%near-points-p point (redge-from (sedge-edge sedge))) :from :to) way) shorter)))))))
-    (loop for (sedge . size) in blends
+    ;; arcs after the straight ones that they touch
+    (loop for (sedge . size) in (stable-sort (copy-list blends) (lambda (a b) (and b (not a)))
+                                             :key (lambda (blend) (redge-centre (sedge-edge (car blend)))))
           do (multiple-value-bind (body rise)
-                 (apply #'%body-along-edge faces sedge size
+                 (apply #'%body-along-edge faces sedge size :joined
+                        (loop for (point . sedges) in corners when (rest sedges) collect point)
                         (loop for (other end way) in shorter when (eq other sedge) append (list end way)))
                (push (cons body rise) bodies)))
     ;; first what goes, then what comes
@@ -357,6 +415,38 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
        new))
     (:round (%no-edge :taper))))
 
+(defun %curve-as (edge curve)
+  "CURVE, whole, the way round that EDGE goes."
+  (if (and (redge-centre edge) (minusp (%dot-product (redge-axis curve) (redge-axis edge)))) (%reversed-redge curve) curve))
+
+(defun %edge-between (edge curve from to)
+  "What EDGE is when it goes on CURVE, as of %CURVE-AS, FROM one point TO another one."
+  (if (null (redge-centre edge))
+      (let ((new (%line-redge from to)))
+        (unless (< 1d-9 (%dot-product (%redge-way new 0) (%redge-direction edge 0))) (%no-edge :size))
+        new)
+      (flet ((angle (point) (+ (redge-start curve) (* +turn+ (%redge-place curve point)))))
+        (let* ((start (angle from)) (sweep (mod (- (angle to) start) +turn+)))
+          (when (< +half-turn+ (abs (- sweep (redge-sweep edge)))) (%no-edge :size))
+          (%conic-redge (redge-centre curve) (redge-major curve) (redge-ratio curve) (redge-axis curve) start sweep)))))
+
+(defun %checked-solid (made faces)
+  "MADE when its sides close and none crosses itself; it comes from the solid FACES."
+  (dolist (face made)
+    (when (eq :plane (sface-kind face))
+      (let* ((axes (%plane-axes (sface-axis face))) (height (third (%world->plane axes (sface-centre face)))))
+        (when (%loops-cross-p (loop for loop in (sface-loops face)
+                                    collect (loop for edge in loop
+                                                  collect (%mapped-redge edge (lambda (p) (%v- (%world->plane axes p)
+                                                                                               (list 0 0 height)))
+                                                                         (lambda (v) (%world->plane axes v))))))
+          (%no-edge :size)))))
+  (unless (%closed-faces-p made) (%no-edge :corner))
+  (unless (let ((numbers (%numbers-of-solid made)))
+            (and numbers (plusp (* (snumbers-volume numbers) (snumbers-volume (%numbers-of-solid faces))))))
+    (%no-edge :size))
+  made)
+
 (defun %tweaked-solid (faces changes)
   "The solid FACES with the surfaces of CHANGES, ((FACE . SURFACE) ...); the sides around them stay on theirs."
   (let ((corners '()) (*solid-size* (* 4 (%extent-of faces))) (made '()))
@@ -372,15 +462,15 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
                                              (curves (sedge-one sedge) (sedge-two sedge)))
                               (lambda (curve) (nth-value 1 (%nearest-part curve middle))))
                      (%no-edge :size))))
-             (corner (point sedge)
+             (corner (point)
                (or (cdr (find-if (lambda (corner) (%near-points-p point (first corner))) corners))
-                   (let ((new (new-corner point sedge))) (push (cons point new) corners) new)))
-             (new-corner (point sedge)
+                   (let ((new (new-corner point))) (push (cons point new) corners) new)))
+             (new-corner (point)
                (let ((here (%faces-at faces point)))
                  (if (notany #'changed-p here)
                      point
                      (let ((found '()) (all (loop for (a . others) on here append (loop for b in others collect (list a b)))))
-                       (declare (ignorable sedge))
+                       
                        ;; where two of the curves between its sides meet
                        (let ((meeting (loop for (a b) in all
                                             for curves = (if (< (%vlen (%cross-product (%surface-normal a point)
@@ -409,24 +499,14 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
                (let ((edge (sedge-edge sedge)))
                  (if (and (not (changed-p (sedge-one sedge))) (not (changed-p (sedge-two sedge)))
                           (or (%whole-redge-p edge)
-                              (and (%near-points-p (redge-from edge) (corner (redge-from edge) sedge))
-                                   (%near-points-p (redge-to edge) (corner (redge-to edge) sedge)))))
+                              (and (%near-points-p (redge-from edge) (corner (redge-from edge)))
+                                   (%near-points-p (redge-to edge) (corner (redge-to edge))))))
                      edge
                      (let ((curve (if (%smooth-edge-p sedge) (smooth-curve sedge) (curve sedge))))
-                       (if (null (redge-centre edge))
-                           (let ((new (%line-redge (corner (redge-from edge) sedge) (corner (redge-to edge) sedge))))
-                             (unless (< 1d-9 (%dot-product (%redge-way new 0) (%redge-direction edge 0))) (%no-edge :size))
-                             new)
-                           (let* ((curve (if (minusp (%dot-product (redge-axis curve) (redge-axis edge)))
-                                             (%reversed-redge curve) curve)))
-                             (if (%whole-redge-p edge)
-                                 curve
-                                 (flet ((angle (point) (+ (redge-start curve) (* +turn+ (%redge-place curve point)))))
-                                   (let* ((start (angle (corner (redge-from edge) sedge)))
-                                          (sweep (mod (- (angle (corner (redge-to edge) sedge)) start) +turn+)))
-                                     (when (< +half-turn+ (abs (- sweep (redge-sweep edge)))) (%no-edge :size))
-                                     (%conic-redge (redge-centre curve) (redge-major curve) (redge-ratio curve)
-                                                   (redge-axis curve) start sweep))))))))))
+                       (if (%whole-redge-p edge)
+                           (%curve-as edge curve)
+                           (%edge-between edge (%curve-as edge curve)
+                                          (corner (redge-from edge)) (corner (redge-to edge))))))))
              (smooth-curve (sedge)
                ;; two sides that go on smoothly must do so still
                (let ((curves (or (let ((line (touching-line (new-of (sedge-one sedge)) (new-of (sedge-two sedge)))))
@@ -452,23 +532,7 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
                                                           ((eq edge (sedge-edge (car entry))) (cdr entry))
                                                           (t (%reversed-redge (cdr entry)))))))))
             (push new made)))
-        (let ((made (nreverse made)))
-          (dolist (face made)
-            ;; no loop may cross itself or another one now
-            (when (eq :plane (sface-kind face))
-              (let ((axes (%plane-axes (sface-axis face))) (height nil))
-                (setf height (third (%world->plane axes (sface-centre face))))
-                (when (%loops-cross-p (loop for loop in (sface-loops face)
-                                            collect (loop for edge in loop
-                                                          collect (%mapped-redge edge (lambda (p) (%v- (%world->plane axes p)
-                                                                                                       (list 0 0 height)))
-                                                                                 (lambda (v) (%world->plane axes v))))))
-                  (%no-edge :size)))))
-          (unless (%closed-faces-p made) (%no-edge :corner))
-          (unless (let ((numbers (%numbers-of-solid made)))
-                    (and numbers (plusp (* (snumbers-volume numbers) (snumbers-volume (%numbers-of-solid faces))))))
-            (%no-edge :size))
-          made)))))
+        (%checked-solid (nreverse made) faces)))))
 
 (defun %loops-cross-p (loops)
   "Whether edges of LOOPS in the plane of X and Y meet elsewhere than where one follows the other."
@@ -491,3 +555,87 @@ sides leaves. (values BODY RISE WAYS), WAYS being how much of each edge it takes
         (append outer (loop for face in inner
                             collect (let ((new (%other-side face)))
                                       (setf (sface-loops new) (mapcar #'%reversed-loop (sface-loops face))) new))))))
+
+;;; --- a side taken away --------------------------------------------------------------------------------------------
+
+(defun %without-side (faces gone)
+  "The solid FACES without the side GONE: two of the sides around it, across from each other, go on until they meet."
+  (let* ((edges (%edges-of-solid faces)) (loops (sface-loops gone)) (*solid-size* (* 4 (%extent-of faces)))
+         (middle (let ((points (loop for loop in loops append (loop for edge in loop collect (%redge-at edge 1/2)))))
+                   (unless points (%no-edge :gone))
+                   (%v* (/ (length points)) (reduce #'%v+ points)))))
+    (labels ((sedge-of (edge)
+               (or (find-if (lambda (sedge)
+                              (and (or (eq gone (sedge-one sedge)) (eq gone (sedge-two sedge)))
+                                   (%near-points-p (%redge-at edge 1/2) (%redge-at (sedge-edge sedge) 1/2)))) edges)
+                   (%no-edge :gone)))
+             (beside (edge) (let ((sedge (sedge-of edge))) (if (eq gone (sedge-one sedge)) (sedge-two sedge) (sedge-one sedge))))
+             (curves (a b)
+               (if (%same-surface-p a b) '() (handler-case (%surfaces-meet a b) (unknown-meeting () (%no-edge :curve)))))
+             (away (curve) (nth-value 1 (%nearest-part curve middle)))
+             (nearest (things distance) (first (sort (copy-list things) #'< :key distance)))
+             (same-edge-p (a b) (%near-points-p (%redge-at a 1/2) (%redge-at b 1/2)))
+             (around (one two curve)
+               ;; both edges are whole circles
+               (let ((a (beside one)) (b (beside two)))
+                 (loop for face in (remove gone faces :test #'eq)
+                       collect (let ((new (copy-solid-face face)))
+                                 (when (or (eq face a) (eq face b))
+                                   (setf (sface-loops new)
+                                         (loop for loop in (sface-loops face)
+                                               collect (loop for edge in loop
+                                                             collect (if (or (and (eq face a) (same-edge-p edge one))
+                                                                             (and (eq face b) (same-edge-p edge two)))
+                                                                         (%curve-as edge curve) edge)))))
+                                 new))))
+             (across (one end two start curve)
+               ;; GONE has the edges ONE, END, TWO and START; the sides beside ONE and TWO meet in CURVE
+               (let* ((a (beside one)) (b (beside two)) (c (beside end)) (d (beside start)) (moves '()))
+                 (dolist (edge (list end start))
+                   (let* ((other (beside edge))
+                          (at (nearest (remove-if-not (lambda (p) (every (lambda (face) (< (abs (%surface-distance face p)) 1d-6))
+                                                                         (list a b other)))
+                                                      (loop for more in (append (curves a other) (curves b other))
+                                                            append (%redges-cross curve more)))
+                                       (lambda (p) (%vlen (%v- p (%redge-at edge 1/2)))))))
+                     (unless at (%no-edge :gone))
+                     (push (cons (redge-from edge) at) moves) (push (cons (redge-to edge) at) moves)))
+                 (dolist (move moves)
+                   (when (set-difference (%faces-at faces (car move) gone) (list a b c d) :test #'eq) (%no-edge :corner)))
+                 (flet ((moved (point) (or (cdr (find-if (lambda (move) (%near-points-p point (car move))) moves)) point)))
+                   (loop for face in (remove gone faces :test #'eq)
+                         collect (let ((new (copy-solid-face face)))
+                                   (setf (sface-loops new)
+                                         (loop for loop in (sface-loops face)
+                                               collect (if (%point-loop-p loop)
+                                                           loop
+                                                           (loop for edge in loop for from = (moved (redge-from edge)) for to = (moved (redge-to edge))
+                                                                 append (cond ((or (same-edge-p edge end) (same-edge-p edge start))
+                                                                               '())
+                                                                              ((or (same-edge-p edge one) (same-edge-p edge two))
+                                                                               (if (redge-centre curve)
+                                                                                   (list (%edge-between edge (%curve-as edge curve) from to))
+                                                                                   (list (%line-redge from to))))
+                                                                              ((%whole-redge-p edge) (list edge))
+                                                                              ((and (equal from (redge-from edge))
+                                                                                    (equal to (redge-to edge))) (list edge))
+                                                                              (t (list (%edge-between edge edge from to))))))))
+                                   new))))))
+      (when (some #'%point-loop-p loops) (%no-edge :gone))
+      (let ((ways (cond ((and (= 2 (length loops))
+                              (every (lambda (loop) (and (null (rest loop)) (%whole-redge-p (first loop)))) loops))
+                         (destructuring-bind ((one) (two)) loops
+                           (loop for curve in (curves (beside one) (beside two))
+                                 when (redge-centre curve)
+                                   collect (let ((curve curve)) (list (away curve) (lambda () (around one two curve)))))))
+                        ((and (null (rest loops)) (= 4 (length (first loops))))
+                         (destructuring-bind (e f g h) (first loops)
+                           (loop for (one end two start) in (list (list e f g h) (list f g h e))
+                                 append (let ((one one) (end end) (two two) (start start))
+                                          (loop for curve in (handler-case (curves (beside one) (beside two)) (no-such-edge () '()))
+                                                collect (let ((curve curve))
+                                                          (list (away curve) (lambda () (across one end two start curve)))))))))
+                        (t (%no-edge :gone)))))
+        (loop for (nil way) in (sort ways #'< :key #'first)
+              do (let ((made (handler-case (%checked-solid (funcall way) faces) (no-such-edge () nil)))) (when made (return made)))
+              finally (%no-edge :gone))))))

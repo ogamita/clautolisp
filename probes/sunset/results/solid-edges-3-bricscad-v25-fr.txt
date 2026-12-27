@@ -1,0 +1,296 @@
+product "BricsCAD" "25.0 BricsCAD"
+FILLETEDGE is nil
+CHAMFEREDGE is nil
+OFFSETEDGE is nil
+SOLIDEDIT is "EDITSOLIDE"
+IMPRINT is "GRAVER"
+PRESSPULL is nil
+? CHAMFER a box (7.0 0.0 5.0)
+CHAMFER a box (7.0 0.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e90d489f-2ca9-437f-b082-7bd1b932579a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (7.0 10.0 5.0)
+CHAMFER a box (7.0 10.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{858c4376-e899-459b-9f8c-d6c94cb162be}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (7.0 0.0 0.0)
+CHAMFER a box (7.0 0.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9b0babb2-582b-4f94-a83e-65fce6e9a291}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (7.0 10.0 0.0)
+CHAMFER a box (7.0 10.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bc9d84de-d56e-47c0-8ea3-9529563bf4d7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (0.0 3.0 5.0)
+CHAMFER a box (0.0 3.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1f5e40c1-f79b-4207-aa60-0ca203c62415}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (20.0 3.0 5.0)
+CHAMFER a box (20.0 3.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{08c48931-42b8-41ce-8bd6-d9b244df8eb8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (0.0 3.0 0.0)
+CHAMFER a box (0.0 3.0 0.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{77ab6b7b-fce1-4b69-a98b-bb9acfbe220b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 980.0 CENTROID (10.0 5.0884 2.5442) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (20.0 3.0 0.0)
+CHAMFER a box (20.0 3.0 0.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9dc92ea5-5a5e-4180-b61e-243757da61f9}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 990.0 CENTROID (9.9057 5.0 2.5219) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (0.0 0.0 2.0)
+CHAMFER a box (0.0 0.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{12568a98-7983-45f5-b54f-f4267ef718b8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 980.0 CENTROID (10.0 5.0884 2.5442) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (20.0 0.0 2.0)
+CHAMFER a box (20.0 0.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f1155827-d39a-4382-a99a-c34a9a1b4f6e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 990.0 CENTROID (9.9057 5.0 2.5219) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (0.0 10.0 2.0)
+CHAMFER a box (0.0 10.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{52839d58-bf4e-495b-9511-056b3180109e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 990.0 CENTROID (10.0943 5.0 2.5219) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box (20.0 10.0 2.0)
+CHAMFER a box (20.0 10.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7a6ad63a-d82f-4772-9fd4-6836e598b068}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 990.0 CENTROID (9.9057 5.0 2.5219) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (7.0 0.0 5.0)
+CHAMFER an extrusion (7.0 0.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{adf98c69-5cbc-4742-8d90-238a54c0f354}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (7.0 10.0 5.0)
+CHAMFER an extrusion (7.0 10.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{666bdb98-7ec6-4a8b-9f7e-652d069251d8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (7.0 0.0 0.0)
+CHAMFER an extrusion (7.0 0.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2b397826-ce6e-4058-8834-7a8a3e8eea76}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (7.0 10.0 0.0)
+CHAMFER an extrusion (7.0 10.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{42fc3e99-ae39-411a-90ba-ed137b60dec0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (0.0 3.0 5.0)
+CHAMFER an extrusion (0.0 3.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8c01f793-022b-4c55-a8b0-a15d0c0f7493}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (20.0 3.0 5.0)
+CHAMFER an extrusion (20.0 3.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dd4a8daa-197f-4af5-a261-b2f7388f2f4f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (0.0 3.0 0.0)
+CHAMFER an extrusion (0.0 3.0 0.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0b9a8a7c-f1d4-4b99-a063-36753a8a8b54}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.0 CENTROID (10.0469 5.0235 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (20.0 3.0 0.0)
+CHAMFER an extrusion (20.0 3.0 0.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7f307a74-d490-46f0-810e-c4982a5c4500}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.0 CENTROID (9.9514 5.0218 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (0.0 0.0 2.0)
+CHAMFER an extrusion (0.0 0.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1e02c800-01e1-4e34-9747-2733395d979f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.0 CENTROID (10.0469 5.0235 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (20.0 0.0 2.0)
+CHAMFER an extrusion (20.0 0.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a0d60bff-4da6-4aae-b655-8f784a9beb7e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.0 CENTROID (9.9514 5.0218 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (0.0 10.0 2.0)
+CHAMFER an extrusion (0.0 10.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2afb9e28-6800-4621-94a5-a6a9bd151ef6}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 980.0 CENTROID (10.0 4.9116 2.5442) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER an extrusion (20.0 10.0 2.0)
+CHAMFER an extrusion (20.0 10.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e3f3c4db-6261-4a44-be2f-82e3b9c7635e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 995.0 CENTROID (9.9531 4.9765 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a cylinder (5.0 0.0 8.0)
+CHAMFER a cylinder (5.0 0.0 8.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6095c713-9a3f-41cf-824c-68e090ed95c2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.2996 CENTROID (0.0001 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+? CHAMFER a cylinder (5.0 0.0 0.0)
+CHAMFER a cylinder (5.0 0.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3abf496b-3786-4059-a7d1-46a131c2d6c1}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.2996 CENTROID (0.0001 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+? CHAMFER a wedge (0.0 3.0 5.0)
+CHAMFER a wedge (0.0 3.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6a6b765f-5c84-4644-8744-6be1585819bc}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a wedge (20.0 3.0 0.0)
+CHAMFER a wedge (20.0 3.0 0.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8b45e5fa-0214-4643-99b0-705ec63e0ff2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 482.2178 CENTROID (6.5904 5.1716 1.6476) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a wedge (0.0 0.0 2.0)
+CHAMFER a wedge (0.0 0.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e83915f3-b1d0-4840-94bb-2c59c19fbbcf}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 490.0 CENTROID (6.7959 5.0 1.6871) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a wedge (7.0 0.0 0.0)
+CHAMFER a wedge (7.0 0.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7127cf6a-b95a-4289-a280-4e9a19e82c52}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a wedge (7.0 10.0 0.0)
+CHAMFER a wedge (7.0 10.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3eff4cf4-86e5-47c2-988f-525ae2716dc1}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a wedge (8.0 0.0 3.0)
+CHAMFER a wedge (8.0 0.0 3.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{56107d39-c8ca-41a6-b52b-9f496a7cca51}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a wedge (8.0 10.0 3.0)
+CHAMFER a wedge (8.0 10.0 3.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9e9b6a1a-ea06-4e9b-94b5-6036b5b81652}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a wedge (0.0 3.0 0.0)
+CHAMFER a wedge (0.0 3.0 0.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{117e6bfa-9c28-4e8d-9d2d-f929c055f593}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 490.0 CENTROID (6.7959 5.0 1.6871) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box with a hole (7.0 0.0 5.0)
+CHAMFER a box with a hole (7.0 0.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{60a67145-d79b-44af-b75b-b5c32bc7d8d5}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 937.1681 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box with a hole (12.0 5.0 5.0)
+CHAMFER a box with a hole (12.0 5.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{817099ce-2998-483a-970b-e1ca0f4bacdf}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 937.1681 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box with a hole (12.0 5.0 0.0)
+CHAMFER a box with a hole (12.0 5.0 0.0) => 1111111 of 7 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2a14c8ee-7b41-4c68-88fc-e77e497848c2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 937.1681 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a box with a hole (20.0 0.0 2.0)
+CHAMFER a box with a hole (20.0 0.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{20c419f9-35d9-4b21-bdeb-4cbda2144cdc}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 927.1681 CENTROID (9.8993 5.0 2.5234) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a step (7.0 0.0 9.0)
+CHAMFER a step (7.0 0.0 9.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{14ea9307-f2ba-40dc-906e-3f0d14d20568}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1390.0 CENTROID (8.5659 5.0 3.7506) box (0.0 0.0 0.0)(20.0 10.0 9.0)
+? CHAMFER a step (10.0 4.0 9.0)
+CHAMFER a step (10.0 4.0 9.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{82de46ea-f3bf-4271-977b-a9ac7bc4cb99}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1400.0 CENTROID (8.5714 5.0 3.7857) box (0.0 0.0 0.0)(20.0 10.0 9.0)
+? CHAMFER a step (10.0 4.0 5.0)
+CHAMFER a step (10.0 4.0 5.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c12a4975-b66f-47ae-a878-8f4e40d939ad}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1400.0 CENTROID (8.5714 5.0 3.7857) box (0.0 0.0 0.0)(20.0 10.0 9.0)
+? CHAMFER a step (17.0 0.0 5.0)
+CHAMFER a step (17.0 0.0 5.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c62cce96-c26f-4e44-b1b4-0c7ed3e8525f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1390.0 CENTROID (8.5252 5.0312 3.7794) box (0.0 0.0 0.0)(20.0 10.0 9.0)
+? CHAMFER a step (10.0 0.0 7.0)
+CHAMFER a step (10.0 0.0 7.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c3f2bea4-7299-4249-bc8d-2f1ece0e35d0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1396.0 CENTROID (8.5692 5.0134 3.7765) box (0.0 0.0 0.0)(20.0 10.0 9.0)
+? CHAMFER a step (7.0 0.0 0.0)
+CHAMFER a step (7.0 0.0 0.0) => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{98c38418-f46a-47d7-9634-6f71b83d8633}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1400.0 CENTROID (8.5714 5.0 3.7857) box (0.0 0.0 0.0)(20.0 10.0 9.0)
+? CHAMFER from below, a box (7.0 0.0 5.0)
+CHAMFER from below, a box (7.0 0.0 5.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{490c5300-ae75-43e8-af41-19974fcecd48}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 980.0 CENTROID (10.0 5.0884 2.4558) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER from below, a box (7.0 10.0 5.0)
+CHAMFER from below, a box (7.0 10.0 5.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a4ce183e-1ec8-405a-be59-d6563bf9ffb4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 980.0 CENTROID (10.0 4.9116 2.4558) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER from below, a box (20.0 0.0 2.0)
+CHAMFER from below, a box (20.0 0.0 2.0) => 1111110 of 7 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{75331e30-bfdb-4d7d-b5ab-625c5296b4b0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 990.0 CENTROID (9.9057 5.0 2.4781) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+UNION boxes ab in the order 0 1 keeps number 0
+  separate gives (1.0 2.0)
+UNION boxes ab in the order 1 0 keeps number 1
+  separate gives (2.0 1.0)
+UNION boxes ba in the order 0 1 keeps number 0
+  separate gives (2.0 1.0)
+UNION boxes ba in the order 1 0 keeps number 1
+  separate gives (1.0 2.0)
+UNION boxes abc in the order 0 1 2 keeps number 0
+  separate gives (1.0 3.0 2.0)
+UNION boxes abc in the order 2 1 0 keeps number 2
+  separate gives (3.0 1.0 2.0)
+UNION boxes abc in the order 1 0 2 keeps number 1
+  separate gives (2.0 3.0 1.0)
+UNION boxes abc in the order 1 2 0 keeps number 1
+  separate gives (2.0 1.0 3.0)
+UNION boxes cba in the order 0 1 2 keeps number 0
+  separate gives (3.0 1.0 2.0)
+UNION boxes abcd in the order 0 1 2 3 keeps number 0
+  separate gives (1.0 4.0 2.0 3.0)
+UNION boxes abcd in the order 3 2 1 0 keeps number 3
+  separate gives (4.0 1.0 3.0 2.0)
+UNION boxes dbac in the order 0 1 2 3 keeps number 0
+  separate gives (4.0 3.0 2.0 1.0)
+? FILLET 5 of the height
+FILLET 5 of the height => 1111 of 4 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{dac6c1e0-cc46-4014-82a3-f504311bbffc}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET 8
+FILLET 8 => 1111 of 4 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{696f9ba5-29c0-489a-89cc-6f9f37c58411}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET 11
+FILLET 11 => 1111 of 4 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5688c02e-b474-42cd-9eb6-80f2bce3cd38}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET an upright one with 12
+FILLET an upright one with 12 => 1110 of 4 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3179f307-6cef-4bc7-98dd-7b0e97ec3104}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 854.061 CENTROID (8.6883 5.0 2.6836) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET two that meet
+FILLET two that meet => 11111 of 5 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{10998b76-1f45-4f83-9281-879f8e225b3e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET the rim with 5
+FILLET the rim with 5 => 110 of 4 last prompt "Il n'y a aucune arête à la position du curseur."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{392897a1-9fb3-47fb-9508-cb048df81b6b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.2996 CENTROID (0.0001 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+? FILLET the rim with 6
+FILLET the rim with 6 => 110 of 4 last prompt "Il n'y a aucune arête à la position du curseur."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{558415bc-fbc7-434f-a540-4a7c2bd97c01}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.2996 CENTROID (0.0001 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+? CHAMFER 6
+CHAMFER 6 => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{335ad502-f8b0-4e1e-95b5-e1a6e70804c8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET a smooth chain by Chain
+FILLET a smooth chain by Chain => 1111111 of 7 last prompt "Spécification de fenêtre incorrecte."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{36b15c37-eac2-4a3a-a1ac-8c512d2e31aa}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 991.416 CENTROID (9.9173 5.0 2.5178) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? FILLET the bow alone
+FILLET the bow alone => 1110 of 4 last prompt "Spécification de fenêtre incorrecte."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ee455b83-536f-4887-8c3b-5158161334cb}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 989.2688 CENTROID (9.8959 5.0 2.5129) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER beside a bow
+CHAMFER beside a bow => 1111111 of 7 last prompt "Un point est nécessaire. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4be1d138-16b6-4bad-af6e-d2ef061f6d0d}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 991.416 CENTROID (9.9173 5.0 2.5178) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CHAMFER a loop with a bow
+CHAMFER a loop with a bow => 111111111 of 9 last prompt "Sélection de la surface de base..."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{81cff59b-f26c-4ab0-82c8-a9c277707e1c}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 991.416 CENTROID (9.9173 5.0 2.5178) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT delete a cut-off edge
+SOLIDEDIT delete a cut-off edge => 11110 of 7 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{8e5c6030-c54c-4a00-9202-1565f54d8589}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT delete the top
+SOLIDEDIT delete the top => 1111110 of 7 last prompt "l'écart ne peut être raccordé"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bb15fc71-839c-4e68-98f2-375a3d72d792}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT delete a rounded upright edge
+SOLIDEDIT delete a rounded upright edge => 1111110 of 7 last prompt "l'écart ne peut être raccordé"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{05ab0cae-e9d7-4797-afaf-b664f201ab3f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 991.416 CENTROID (9.9173 5.0 2.5178) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT delete one of three rounded edges
+SOLIDEDIT delete one of three rounded edges => 11110 of 7 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c9a0d044-f3f9-42fa-9f30-072e3fa8b939}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 991.416 CENTROID (9.9173 5.0 2.5178) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT delete the round corner
+SOLIDEDIT delete the round corner => 11110 of 7 last prompt "Impossible de reconnaître la saisie. Veuillez réessayer."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7000f67d-703d-456b-88c5-05fabf32214b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 982.8294 CENTROID (9.8331 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? SOLIDEDIT delete the end of a step
+SOLIDEDIT delete the end of a step => 1111110 of 7 last prompt "l'écart ne peut être raccordé"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fa834b5e-7396-4aa4-addf-4a7cdb45e019}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 1400.0 CENTROID (8.5714 5.0 3.7857) box (0.0 0.0 0.0)(20.0 10.0 9.0)
+? SOLIDEDIT delete the slope of a wedge
+SOLIDEDIT delete the slope of a wedge => 1111110 of 7 last prompt "l'écart ne peut être raccordé"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{34889bf7-51d6-4131-ac5d-fb8d5e12afe4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 500.0 CENTROID (6.6667 5.0 1.6667) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+END

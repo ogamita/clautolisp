@@ -23,8 +23,18 @@
   `(handler-case (progn ,@body)
      (unknown-meeting () (%say-unknown-meeting ,name) nil)))
 
+(defun %boxes-apart-p (one other)
+  (destructuring-bind ((low high) (other-low other-high))
+      (loop for faces in (list one other) collect (%box-of-points (mapcan #'%sface-box-points (copy-list faces))))
+    (loop for a in low for b in high for c in other-low for d in other-high thereis (or (< (+ b 1d-6) c) (< (+ d 1d-6) a)))))
+
 (defun %solids-together (one other operation)
   "%COMBINED-SOLIDS, or an UNKNOWN-MEETING when it cannot tell."
+  ;; what is far apart stays as it is, one after the other
+  (when (and (eq :union operation)
+             (let ((shells (%shells-of-faces one)) (others (%shells-of-faces other)))
+               (loop for shell in shells always (loop for more in others always (%boxes-apart-p shell more)))))
+    (return-from %solids-together (append one other)))
   (multiple-value-bind (faces none) (%combined-solids one other operation)
     (cond (faces) (none nil) (t (error 'unknown-meeting)))))
 

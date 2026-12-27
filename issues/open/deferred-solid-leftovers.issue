@@ -76,12 +76,22 @@ centroid of its area (=EXTRUDE=: of its line). A region and a circle go by their
   - under the BricsCAD dialects the pieces of an exploded plane surface keep its layer; V27 put them on the layer 0.
 - FILLET and CHAMFER of solids, FILLETEDGE, CHAMFEREDGE, OFFSETEDGE and SOLIDEDIT are done in 2.6.241
   (=cador/source/solid-edges.lisp=, =command-solid-edges.lisp=; =probes/sunset/probe-solid-edges.lsp=).
-  - *To be measured again*: on AutoCAD 2022 (2026-12-27) the picks of edges and flat faces of the probe found nothing, but
-    for the side of a cylinder; an offset of that side, shells inwards and outwards, Check and seParate were measured, and are
-    the same here. BricsCAD was not measured: the tunnel went down. The order of the prompts is that of the documentation. Open:
-    how an edge is picked in a script; the corner of three edges cut off (here the three cuts meet); which part keeps the name in
-    seParate (on AutoCAD the box drawn first, here the first lump); the messages.
+  - Measured on 2026-12-27 on AutoCAD 2022 and BricsCAD V27 and V25 (=probes/sunset/probe-solid-edges.lsp=, =-2=, =-3=,
+    =-4=), and corrected in 2.6.242: a pick is a point, a pair (ENAME POINT) finds no edge; without Chain an edge is rounded
+    alone and the tool goes straight on where it ends at a bow; a ball larger than a side rolls on its far edge; the side
+    with the first distance; which part keeps the name in seParate; Delete of rounded and cut-off edges; BricsCAD has no
+    Loop in FILLET, and in Rotate two points only. V25 has other edges and faces than the point picked in this script; its
+    volumes are of no use here.
+  - Known differences that stay:
+    - FILLET of a straight edge that ends at a bow, without Chain, makes a curve where two cylinders of different radii meet:
+      refused here, 991.67 on the CADs for the box of the probe. CHAMFER does it.
+    - The side with the first distance: 1 of 6 edges of a step of two boxes differs, 1 of 12 of an extrusion on V27; and in
+      a loop of CHAMFEREDGE one of the four edges has it the other way on AutoCAD (954.333, here 955.333). It comes from the
+      direction of the edges in the body, which clautolisp does not keep.
+    - Two rounded edges that overlap (radius 3 at both ends of a height of 5): 94.4 on AutoCAD, 930.7 on V27, 923.0 here.
+    - CHAMFER 6 6 of a box 5 high: AutoCAD refuses, as clautolisp; V27 cuts to the far edge (704.196).
+    - Delete of the round corner of three rounded edges (992.718), and of a face of a step (the whole upper box goes).
+    - The messages.
   - Not done: corners where edges that stand out meet edges that go in, or rounded edges of several radii; edges of ellipses,
-    and between a flat side and a round one that leans; Path of Extrude; Delete of faces that are not a whole hole or knob (such as
-    a rounded edge); Imprint; colours and materials of faces and edges; the option Expression; whether BricsCAD V27 has
-    FILLETEDGE, CHAMFEREDGE and OFFSETEDGE (V25 has not).
+    and between a flat side and a round one that leans; Path of Extrude; Imprint; colours and materials of faces and edges; the
+    option Expression.

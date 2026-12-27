@@ -13,6 +13,7 @@
      (:leaning "clautolisp cannot do it where a round side does not go along the edge yet")
      (:round-side "clautolisp cuts edges off between flat sides, and between them and cylinders and cones, only")
      (:taper "this side cannot lean that way")
+     (:gone "the sides around it do not meet again without it, or not as clautolisp can find out yet")
      (:curve "these sides would meet in a curve that is no line, circle or ellipse"))))
 
 (defmacro with-solid-sides ((host name) &body body)
@@ -25,11 +26,17 @@
 (defun %world-of-pick (point)
   (if *command-ucs* (%move-point (%frame-motion *command-ucs*) (%3d point)) (%3d point)))
 
-(defun %picked-solid (host token &key only)
+(defun %pair-finds-p (as)
+  "Whether a pick (ENAME POINT) finds the edge or the side at POINT: AS is :FIRST for the first pick of FILLET or CHAMFER, :EDGE or :SIDE."
+  (%report-edit-option "an (ename point) pair as the pick of an edge or a face of a solid" "it finds the solid, but no edge and no flat face; a point does"
+                       "it finds an edge as the first pick of FILLET and CHAMFER only; a point does")
+  (case (%current-product) (:autocad nil) (:bricscad (eq :first as)) (t t)))
+
+(defun %picked-solid (host token &key only as)
   "(values SOLID FACES POINT) of the pick TOKEN: a point on an edge or a side of a solid, or with its ename; POINT is one of the
-world. ONLY: of this solid alone."
+world. ONLY: of this solid alone. AS is that of %PAIR-FINDS-P."
   (let* ((pair (%entsel-token-p token))
-         (point (cond (pair (and (second token) (%world-of-pick (second token))))
+         (point (cond (pair (and (second token) (or (null as) (%pair-finds-p as)) (%world-of-pick (second token))))
                       ((%command-token-point token)
                        (if *command-draws* (%world-of-pick (%command-token-point token)) (%command-token-point token)))))
          (named (cond (pair (%entsel-entity host token))
@@ -37,7 +44,13 @@ world. ONLY: of this solid alone."
                        (cador-find-entity-by-handle host (clautolisp.autolisp-runtime:autolisp-ename-value token)))
                       ((and (stringp token) (not point)) (safe-find-entity (cador-active-drawing host) token)))))
     (cond (named (when (and (%solid-p named) (or (null only) (eq only named)))
-                   (values named (%solid-faces (entity-handle-data named)) point)))
+                   (let ((faces (%solid-faces (entity-handle-data named))))
+                     ;; a pair does find a round side
+                     (when (and pair (null point) (eq :side as) (second token) (eq :autocad (%current-product)))
+                       (let ((sides (%faces-picked host faces (%world-of-pick (second token)))))
+                         (when (and sides (null (rest sides)) (not (eq :plane (sface-kind (first sides)))))
+                           (setf point (%world-of-pick (second token))))))
+                     (values named faces point))))
           (point
            ;; the solid that has an edge or a side there; one seen there when none has
            (let ((reach (%subentity-reach host)) (way (%view-way host)) (best nil) (least nil))
@@ -113,6 +126,47 @@ world. ONLY: of this solid alone."
                                        edges)))
                    (and found (not (%smooth-edge-p found)) (list found))))))
 
+;;; Which of the two sides of an edge comes first, as the base side of CHAMFER and for Loop, was measured on boxes, wedges, cylinders and
+;;; extrusions, alone and together (probe-solid-edges-3). In the products it is the side in whose loop the edge goes forward; here it is
+;;; told from the order of the sides: a box has its bottom and top first, then the sides around, an extrusion the sides first.
+
+(defun %places-of-sides (faces)
+  "What each of FACES is in a box or a prism with its two ends first: ((FACE :END 0 or 1) or (FACE :SIDE at COUNT) ...), or NIL."
+  (destructuring-bind (&optional one two &rest others) faces
+    (when (and one two (eq :plane (sface-kind one)) (eq :plane (sface-kind two)) (< (%dot-product (sface-axis one) (sface-axis two)) (- 1d-9 1)))
+      (let ((sides (loop for face in others
+                         while (and (eq :plane (sface-kind face)) (< (abs (%dot-product (sface-axis face) (sface-axis one))) 1d-9)) collect face)))
+        (list* (list one :end 0) (list two :end 1) (loop for face in sides for at from 0 collect (list face :side at (length sides))))))))
+
+(defun %sides-in-order (sedge faces)
+  "The two sides of SEDGE, the one that the products take first before the other."
+  (let* ((one (sedge-one sedge)) (two (sedge-two sedge)) (places (%places-of-sides faces))
+         (a (rest (assoc one places :test #'eq))) (b (rest (assoc two places :test #'eq))))
+    (flet ((flat-p (face) (eq :plane (sface-kind face)))
+           (wins (a b)
+             ;; the place A before B, two other places
+             (destructuring-bind ((kind at &optional count) (other-kind other-at &optional other)) (list a b)
+               (declare (ignore other))
+               (cond ((and (eq :side kind) (eq :side other-kind))
+                      ;; around the ring, each before the next one; but the second side of a box comes before the first one
+                      (cond ((and (= 4 count) (equal '(0 1) (sort (list at other-at) #'<))) (= 1 at))
+                            ((= (abs (- at other-at)) (1- count)) (< other-at at))
+                            (t (< at other-at))))
+                     ;; the front of a wedge on AutoCAD
+                     ((eq :end kind) (and (= 0 at) (= 3 (or (third b) 0)) (not (%bricscad-p))))
+                     (t (not (and (= 0 other-at) (= 3 count) (not (%bricscad-p)))))))))
+      (let ((first-p (cond ((not (eq (flat-p one) (flat-p two))) (flat-p one))
+                           ((and a b) (wins a b))
+                           ((or a b) (and a t))
+                           ;; of sides that came later: those that stand first
+                           ((and places (flat-p one))
+                            (flet ((level-p (face) (< (- 1 1d-9) (abs (%dot-product (sface-axis face) (sface-axis (first faces)))))))
+                              (if (eq (level-p one) (level-p two)) t (level-p two))))
+                           (t (< (position one faces :test #'eq) (position two faces :test #'eq))))))
+        (if first-p (list one two) (list two one))))))
+
+(defun %other-of-edge (sedge side) (if (eq side (sedge-one sedge)) (sedge-two sedge) (sedge-one sedge)))
+
 ;;; --- rounded edges ------------------------------------------------------------------------------------------------
 
 (defun %blend-solid (host name solid faces blends)
@@ -122,11 +176,19 @@ world. ONLY: of this solid alone."
       (let ((made (with-solid-sides (host name) (%solid-with-blends faces blends))))
         (when made (%change-solid solid made))))))
 
+(defun %rounded-with (sedge edges chain-p)
+  "The edges that a pick of SEDGE rounds: it alone, or with CHAIN-P those that go on smoothly too."
+  (flet ((more () (%edges-with-chains (list sedge) edges)))
+    (cond (chain-p (more))
+          ((or (null (redge-centre (sedge-edge sedge))) (%whole-redge-p (sedge-edge sedge)) (null (rest (more)))) (list sedge))
+          (t (%report-edit-option "FILLET of an arc that goes on smoothly, without Chain" "nothing is rounded" "its neighbours are rounded with it")
+             (if (%bricscad-p) (more) (list sedge))))))
+
 (defun %answer-edges (host solid faces edges size chain-p options)
   "Read picks of EDGES of SOLID until RETURN, as FILLET and FILLETEDGE do. SIZE is that of the next ones; the option Radius changes it.
 \(values BLENDS SIZE)."
   (let ((blends '()) (way (if chain-p :chain :edge)))
-    (flet ((add (sedges) (dolist (sedge (if (consp size) sedges (%edges-with-chains sedges edges)))
+    (flet ((add (sedges) (dolist (sedge (loop for sedge in sedges append (%rounded-with sedge edges (eq :chain way))))
                            (setf blends (append blends (list (cons sedge size)))))))
       (loop
         (let ((token (first *answers*)))
@@ -137,18 +199,23 @@ world. ONLY: of this solid alone."
                  (let ((radius (%answer-distance size))) (when (plusp radius) (setf size radius))))
                 ((and (member :chain options) (%command-option-p token "c" "chain")) (setf way :chain))
                 ((and (member :edge options) (%command-option-p token "e" "edge")) (setf way :edge))
+                ((and (member :loop options) (%command-option-p token "l" "loop")
+                      (progn (%report-edit-option "Loop of FILLET of a solid" "all the edges of a loop of a face" "nothing: the picked edge alone")
+                             (%bricscad-p))))
                 ((and (member :loop options) (%command-option-p token "l" "loop"))
                  ;; an edge, then which of its two sides: Accept or Next
                  (let ((sedge (%answer-edge host solid faces edges)))
                    (when sedge
-                     (let ((side (sedge-one sedge)))
-                       (loop (multiple-value-bind (answer key) (%answer '() '(:next "n" "next") '(:accept "a" "accept" "o" "ok"))
+                     (let ((side (first (%sides-in-order sedge faces))))
+                       (loop (multiple-value-bind (answer key) (%answer '() '(:next "n" "next") '(:accept "a" "accept"))
                                (declare (ignore answer))
                                (if (eq :next key)
-                                   (setf side (if (eq side (sedge-one sedge)) (sedge-two sedge) (sedge-one sedge)))
+                                   (setf side (%other-of-edge sedge side))
                                    (return))))
-                       (add (%loop-of-edge sedge side edges))))))
-                (t (multiple-value-bind (found faces-there point) (%picked-solid host token :only solid)
+                       (setf blends (append blends (loop for each in (%loop-of-edge sedge side edges) collect (cons each size))))))))
+                ;; there it ends the command
+                ((and (%entsel-token-p token) (%bricscad-p)) (%pair-finds-p :edge) (return))
+                (t (multiple-value-bind (found faces-there point) (%picked-solid host token :only solid :as :edge)
                      (declare (ignore faces-there))
                      (let ((sedge (and found point (%edge-at host faces edges point)))) (when sedge (add (list sedge))))))))))
     (values blends size way)))
@@ -156,23 +223,25 @@ world. ONLY: of this solid alone."
 (defun %answer-edge (host solid faces edges)
   (let ((token (pop *answers*)))
     (unless token (throw 'no-more-answers t))
-    (multiple-value-bind (found there point) (%picked-solid host token :only solid)
+    (multiple-value-bind (found there point) (%picked-solid host token :only solid :as :edge)
       (declare (ignore there))
       (and found point (%edge-at host faces edges point)))))
 
 (defun %fillet-solid (host tokens)
   "FILLET whose first pick, the first of TOKENS, is on a solid: the radius, then more edges, Chain, Loop or Radius until RETURN. (values T REST), or NIL when it is no solid."
-  (multiple-value-bind (solid faces point) (%picked-solid host (first tokens))
+  (multiple-value-bind (solid faces point) (%picked-solid host (first tokens) :as :first)
     (when solid
       (let ((*answers* (rest tokens)) (edges (%edges-of-solid faces)))
         (catch 'no-more-answers
           (let* ((sedge (and point (%edge-at host faces edges point)))
-                 (radius (%answer-distance (%num (%sysvar-value host "FILLETRAD" 0.0d0)))))
+                 (radius (%num (%sysvar-value host "FILLETRAD" 0.0d0))))
+            ;; without an edge it asks for one first
+            (when sedge (setf radius (%answer-distance radius)))
             (when (plusp radius) (host-setvar host "FILLETRAD" radius))
             (let ((blends (%answer-edges host solid faces edges radius nil '(:radius :chain :edge :loop))))
               (when (and sedge (plusp radius))
                 (%blend-solid host "FILLET" solid faces
-                              (append (loop for each in (%edges-with-chains (list sedge) edges) collect (cons each radius)) blends))))))
+                              (append (loop for each in (%rounded-with sedge edges nil) collect (cons each radius)) blends))))))
         (values t *answers*)))))
 
 (defun %sized-on (sedge base one other)
@@ -181,15 +250,17 @@ world. ONLY: of this solid alone."
 
 (defun %chamfer-solid (host tokens)
   "CHAMFER whose first pick is on an edge of a solid: the base side, Next or OK, its distance and the other one, then edges of that side or Loop."
-  (multiple-value-bind (solid faces point) (%picked-solid host (first tokens))
+  (multiple-value-bind (solid faces point) (%picked-solid host (first tokens) :as :first)
     (when solid
       (let ((*answers* (rest tokens)) (edges (%edges-of-solid faces)))
         (catch 'no-more-answers
-          (let* ((sedge (and point (%edge-at host faces edges point))) (base (and sedge (sedge-one sedge))))
+          (let* ((sedge (and point (%edge-at host faces edges point))) (base (and sedge (first (%sides-in-order sedge faces)))))
+            ;; without an edge it asks for another object, and ends
+            (unless sedge (pop *answers*))
             (when sedge
               (loop (multiple-value-bind (answer key) (%answer '() '(:next "n" "next") '(:ok "o" "ok" "okay"))
                       (declare (ignore answer))
-                      (if (eq :next key) (setf base (if (eq base (sedge-one sedge)) (sedge-two sedge) (sedge-one sedge)))
+                      (if (eq :next key) (setf base (%other-of-edge sedge base))
                           (return))))
               (let* ((one (%answer-distance (%num (%sysvar-value host "CHAMFERA" 0.0d0))))
                      (other (%answer-distance (%num (%sysvar-value host "CHAMFERB" 0.0d0))))
@@ -206,6 +277,7 @@ world. ONLY: of this solid alone."
       (let ((token (first *answers*)))
         (when (or (null token) (%note-input-end token)) (setf *answers* '()) (throw 'no-more-answers t))
         (cond ((equal "" token) (pop *answers*) (return chosen))
+              ((and (%entsel-token-p token) (%bricscad-p)) (%pair-finds-p :edge) (pop *answers*) (return '()))
               ((%command-option-p token "l" "loop") (pop *answers*) (setf loop-p t))
               ((%command-option-p token "e" "edge") (pop *answers*) (setf loop-p nil))
               (t (let ((sedge (%answer-edge host solid faces edges)))
@@ -266,17 +338,21 @@ world. ONLY: of this solid alone."
                       ((%command-option-p token "d" "distance") (pop *answers*) (ask))
                       ((%command-option-p token "l" "loop")
                        (pop *answers*)
-                       (let* ((sedge (%answer-edge host solid faces edges)) (side (and sedge (sedge-one sedge))))
+                       (let* ((sedge (%answer-edge host solid faces edges)) (side (and sedge (first (%sides-in-order sedge faces)))))
                          (when sedge
                            (loop (multiple-value-bind (answer key) (%answer '() '(:next "n" "next") '(:accept "a" "accept"))
                                    (declare (ignore answer))
                                    (if (eq :next key)
-                                       (setf side (if (eq side (sedge-one sedge)) (sedge-two sedge) (sedge-one sedge))) (return))))
-                           (setf base side chosen (append chosen (%loop-of-edge sedge side edges))))))
+                                       (setf side (%other-of-edge sedge side)) (return))))
+                           ;; the first distance is on the sides around this one
+                           (setf chosen (append chosen (%loop-of-edge sedge side edges)) base (list :around side)))))
                       (t (let ((sedge (%answer-edge host solid faces edges)))
                            (when sedge
                              ;; all of them are edges of one side
-                             (cond ((null chosen) (setf base (list (sedge-one sedge) (sedge-two sedge)) chosen (list sedge)))
+                             (cond ((eq :around (first (and (listp base) base)))
+                                    (when (member (second base) (list (sedge-one sedge) (sedge-two sedge)) :test #'eq)
+                                      (setf chosen (append chosen (list sedge)))))
+                                   ((null chosen) (setf base (%sides-in-order sedge faces) chosen (list sedge)))
                                    (t (let ((common (intersection (if (listp base) base (list base))
                                                                   (list (sedge-one sedge) (sedge-two sedge)) :test #'eq)))
                                         (when common (setf base (if (rest common) common (first common)) chosen
@@ -285,9 +361,10 @@ world. ONLY: of this solid alone."
               (loop (multiple-value-bind (answer key) (%answer '() '(:distance "d" "distance"))
                       (declare (ignore answer))
                       (if (eq :distance key) (ask) (return))))
-              (let ((base (if (listp base) (first base) base)))
+              (let ((around (and (listp base) (eq :around (first base)) (second base))) (base (if (listp base) (first base) base)))
                 (%blend-solid host "CHAMFEREDGE" solid faces
-                              (loop for sedge in chosen collect (%sized-on sedge base one other)))))))))
+                              (loop for sedge in chosen
+                                    collect (if around (%sized-on sedge around other one) (%sized-on sedge base one other))))))))))
     *answers*))
 
 (defun %edge-size (host key &optional default) (getf (cador-rectangle-choices host) key default))
@@ -305,7 +382,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
         (let ((token (pop *answers*)))
           (when (or (null token) (equal "" token)) (return))
           (when (%note-input-end token) (setf *answers* '()) (return))
-          (multiple-value-bind (solid faces point) (%picked-solid host token)
+          (multiple-value-bind (solid faces point) (%picked-solid host token :as :side)
             (let ((face (and solid point (find :plane (%faces-picked host faces point) :key #'sface-kind))))
               (when face
                 (let ((given nil) (through nil))
@@ -316,7 +393,8 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
                                          through (%answer-point)) (return))
                         (:corner (setf rounded (eq :rounded (nth-value 1 (%answer '() '(:sharp "s" "sharp")
                                                                                   '(:rounded "r" "rounded"))))))
-                        (t (when answer (setf through answer) (return))))))
+                        ;; RETURN ends it
+                        (t (unless answer (throw 'no-more-answers t)) (setf through answer) (return)))))
                   (%offset-side host face through given rounded))))))))
     *answers*))
 
@@ -381,7 +459,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
               ((%command-option-p token "a" "add") (setf removing nil))
               ((%command-option-p token "all") (push sides history) (setf sides (if removing '() (copy-list faces))))
               (t (multiple-value-bind (found there point)
-                   (if solid (%picked-solid host token :only solid) (%picked-solid host token))
+                   (%picked-solid host token :only solid :as :side)
                    (when found
                      (unless solid (setf solid found faces there))
                      (let ((picked (and point (%faces-picked host faces point))))
@@ -440,11 +518,26 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
                         (unless (or (null (sface-loops face)) (sface-loops new)) (return-from %without-sides nil))
                         new)))))
 
+(defun %face-like (side faces)
+  "The one of FACES on the surface of SIDE that is nearest to where SIDE is."
+  (let* ((edge (first (first (sface-loops side)))) (point (if edge (%redge-at edge 1/2) (sface-centre side))) (best nil)
+         (least nil))
+    (dolist (face faces best)
+      (when (and (eq (sface-kind face) (sface-kind side)) (%same-surface-p face side))
+        (let ((distance (or (nth-value 1 (%in-face-p face point)) 0.0d0)))
+          (when (or (null least) (< distance least)) (setf best face least distance)))))))
+
 (defun %delete-sides (host solid faces sides)
   (when sides
     (let ((left (%without-sides faces sides)))
-      (if left (%edit-solid solid left)
-          (%region-notice host "SOLIDEDIT: clautolisp deletes the faces of a whole hole or knob only. Nothing is changed.")))))
+      (unless left
+        ;; one after the other: the faces that stay have new edges each time, the ones to go are found again by their surface
+        (setf left (with-solid-sides (host "SOLIDEDIT")
+                     (let ((now faces))
+                       (dolist (side sides now)
+                         (let ((there (or (find side now :test #'eq) (%face-like side now) (%no-edge :gone))))
+                           (setf now (%without-side now there))))))))
+      (when left (%edit-solid solid left)))))
 
 (defun %answer-angle ()
   "An angle in radians: a number of degrees, or the direction between two points."
@@ -454,28 +547,41 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
           (t (* answer (/ +half-turn+ 180))))))
 
 (defun %answer-turn (host)
-  "The axis and the angle of Rotate: a motion."
+  "The axis and the angle of Rotate: a motion. BricsCAD asks for two points and an angle only."
+  (when (and *answers* (not (%command-token-point (first *answers*))))
+    (%report-edit-option "an axis other than two points in Rotate of faces" "Axis, View, Xaxis, Yaxis, Zaxis, and Reference for the angle"
+                         "it is not taken: two points and an angle"))
   (multiple-value-bind (point key)
-      (%answer '(:point) '(:object "a" "axis" "axis by object") '(:view "v" "view") '(:x "x" "xaxis") '(:y "y" "yaxis")
-               '(:z "z" "zaxis") '(:two "2points" "2p"))
-    (let (base way)
-      (ecase key
-        ((nil :two) (setf base (or point (%answer-point)) way (%v- (%answer-point) base)))
-        ((:x :y :z) (setf way (nth (position key '(:x :y :z))
-                                   (if *command-ucs*
-                                       (destructuring-bind (x y) (rest *command-ucs*)
-                                         (list x y (%cross-product x y))) *identity-rows*)) base (%answer-point)))
-        (:view (setf way (%view-way host) base (%answer-point)))
-        (:object
-         (let ((entity (%next-pick host (lambda (entity) (member (entity-handle-kind entity) '(:line :circle :arc :ellipse))))))
-           (if (eq :line (entity-handle-kind entity))
-               (setf base (%3d (%entity-group-value entity 10)) way (%v- (%3d (%entity-group-value entity 11)) base))
-               (let ((edge (first (%redges-of-curve host entity)))) (setf base (redge-centre edge) way (redge-axis edge)))))))
-      (when (< (%vlen way) 1d-9) (throw 'no-more-answers t))
-      (let ((angle (if (%command-option-p (first *answers*) "r" "reference")
-                       (progn (pop *answers*) (let ((from (%answer-angle))) (- (%answer-angle) from)))
-                       (%answer-angle))))
-        (%rotation base (%vunit way) angle)))))
+      (apply #'%answer '(:point) (if (%bricscad-p) '() (%turn-options)))
+    (%turn-from host point key)))
+
+(defun %turn-options ()
+  (list '(:object "a" "axis" "axis by object") '(:view "v" "view") '(:x "x" "xaxis") '(:y "y" "yaxis")
+        '(:z "z" "zaxis") '(:two "2points" "2p")))
+
+(defun %turn-from (host point key)
+  "The motion around the axis that POINT or the option KEY begins."
+  (let (base way)
+    (ecase key
+      ((nil :two) (setf base (or point (%answer-point)) way (%v- (%answer-point) base)))
+      ((:x :y :z) (setf way (nth (position key '(:x :y :z))
+                                 (if *command-ucs*
+                                     (destructuring-bind (x y) (rest *command-ucs*)
+                                       (list x y (%cross-product x y))) *identity-rows*)) base (%answer-point)))
+      (:view (setf way (%view-way host) base (%answer-point)))
+      (:object
+       (let ((entity (%next-pick host (lambda (entity) (member (entity-handle-kind entity) '(:line :circle :arc :ellipse))))))
+         (if (eq :line (entity-handle-kind entity))
+             (setf base (%3d (%entity-group-value entity 10)) way (%v- (%3d (%entity-group-value entity 11)) base))
+             (let ((edge (first (%redges-of-curve host entity)))) (setf base (redge-centre edge) way (redge-axis edge)))))))
+    (when (< (%vlen way) 1d-9) (throw 'no-more-answers t))
+    (let ((angle (if (and (not (%bricscad-p)) (%command-option-p (first *answers*) "r" "reference"))
+                     (progn (pop *answers*) (let ((from (%answer-angle))) (- (%answer-angle) from)))
+                     (let ((angle (%answer-angle)))
+                       ;; BricsCAD asks again for one that is not 0
+                       (loop while (and (%bricscad-p) (zerop angle)) do (setf angle (%answer-angle)))
+                       angle))))
+      (%rotation base (%vunit way) angle))))
 
 (defun %edit-faces (host)
   "The option Face of SOLIDEDIT, until eXit or RETURN."
@@ -537,7 +643,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
                        ((%command-option-p token "u" "undo") (pop chosen))
                        ((%command-option-p token "r" "remove") (setf removing t))
                        ((%command-option-p token "a" "add") (setf removing nil))
-                       (t (multiple-value-bind (solid faces point) (%picked-solid host token)
+                       (t (multiple-value-bind (solid faces point) (%picked-solid host token :as :edge)
                             (let ((sedge (and solid point (%edge-at host faces (%edges-of-solid faces) point))))
                               (when sedge
                                 (flet ((same (other) (and (%near-points-p (%redge-at (sedge-edge sedge) 1/2)
@@ -554,6 +660,15 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
                          (%redge-groups edge (if (redge-centre edge) (redge-axis edge) '(0.0d0 0.0d0 1.0d0)))
                          (%draw-part host (list* type (cons 100 "AcDbEntity")
                                                  (cons 8 (%current-layer-name host)) groups)))))))))))))
+
+(defun %lumps-to-separate (lumps)
+  "LUMPS, in the order in which they came together, as SOLIDEDIT separates them: the first one is what the solid stays."
+  (flet ((with-first (first lumps) (cons first (remove first lumps :test #'eq))) (last-one () (first (last lumps))))
+    (cond ((null (cddr lumps)) lumps)
+          ;; the first one, the last one, the others
+          ((%bricscad-p) (cons (first lumps) (with-first (last-one) (rest lumps))))
+          ;; the last but one, then the others
+          (t (with-first (first (last lumps 2)) lumps)))))
 
 (defun %edit-bodies (host)
   "The option Body of SOLIDEDIT, until eXit or RETURN."
@@ -573,7 +688,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
                (:clean)
                (:imprint (%region-notice host "SOLIDEDIT: clautolisp makes no imprints yet.") (throw 'no-more-answers t))
                (:separate
-                (let ((lumps (%lumps-of-faces faces)))
+                (let ((lumps (%lumps-to-separate (%lumps-of-faces faces))))
                   (cond ((null (rest lumps)) (%region-notice host "The selected solid does not have multiple lumps."))
                         (t (%edit-solid solid (reduce #'append (first lumps)))
                            (dolist (lump (rest lumps))
@@ -590,7 +705,7 @@ again until RETURN. A closed polyline, or a circle, in the plane of the side."
                             ((%command-option-p token "a" "add") (setf removing nil))
                             ((%command-option-p token "r" "remove") (setf removing t))
                             ((%command-option-p token "all") (setf open (if removing (copy-list faces) '())))
-                            (t (multiple-value-bind (found there point) (%picked-solid host token :only solid)
+                            (t (multiple-value-bind (found there point) (%picked-solid host token :only solid :as :side)
                                  (declare (ignore there))
                                  (dolist (side (and found point (%faces-picked host faces point)))
                                    (setf open (if removing (adjoin side open :test #'eq) (remove side open :test #'eq)))))))))
