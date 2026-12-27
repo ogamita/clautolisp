@@ -1,0 +1,64 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+new :vlax-true ((70 . 11952) (72 . 1) (73 . 1) (74 . 0) (75 . 0) (142 . 1.0) (143 . 15.7795) (147 . 0.0633733) (76 . 0) (77 . 2)) type 0 scale 0 use :vlax-true
+put scale 0 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 0) (75 . 0) (142 . 1.0) (143 . 15.7795) (147 . 0.0633733) (76 . 0) (77 . 2)) type 0 scale 0 use :vlax-true
+put scale 16 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 0) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 0 scale 16 use :vlax-true
+put scale 17 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 0) (75 . 17) (142 . 1.0) (143 . 2.0) (147 . 0.5) (76 . 0) (77 . 2)) type 0 scale 17 use :vlax-true
+put scale 0 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 0) (75 . 0) (142 . 1.0) (143 . 15.7795) (147 . 0.0633733) (76 . 0) (77 . 2)) type 0 scale 0 use :vlax-true
+put scale 22 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 0) (75 . 22) (142 . 1.0) (143 . 16.0) (147 . 0.0625) (76 . 0) (77 . 2)) type 0 scale 22 use :vlax-true
+put type 1 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 1) (75 . 22) (142 . 1.0) (143 . 16.0) (147 . 0.0625) (76 . 0) (77 . 2)) type 1 scale 22 use :vlax-true
+put scale 0 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 1) (75 . 0) (142 . 1.0) (143 . 9.52886e+17) (147 . 1.04944e-18) (76 . 0) (77 . 2)) type 1 scale 0 use :vlax-true
+put type 5 (ERROR "Erreur Automation Entrée incorrecte")
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 1) (75 . 0) (142 . 1.0) (143 . 9.52886e+17) (147 . 1.04944e-18) (76 . 0) (77 . 2)) type 1 scale 0 use :vlax-true
+put scale 0 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 1) (75 . 0) (142 . 1.0) (143 . 9.52886e+17) (147 . 1.04944e-18) (76 . 0) (77 . 2)) type 1 scale 0 use :vlax-true
+put type 2 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 2) (75 . 0) (142 . 1.0) (143 . 1.41504) (147 . 0.706696) (76 . 0) (77 . 2)) type 2 scale 0 use :vlax-true
+put scale 0 nil
+  ((70 . 11952) (72 . 1) (73 . 1) (74 . 2) (75 . 0) (142 . 1.0) (143 . 1.41504) (147 . 0.706696) (76 . 0) (77 . 2)) type 2 scale 0 use :vlax-true
+new :vlax-false ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :vlax-true
+put scale 0 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :vlax-true
+put scale 16 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :vlax-true
+put scale 17 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 17) (142 . 1.0) (143 . 2.0) (147 . 0.5) (76 . 0) (77 . 2)) type 5 scale 17 use :vlax-true
+put scale 0 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :vlax-true
+put scale 22 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 22) (142 . 1.0) (143 . 16.0) (147 . 0.0625) (76 . 0) (77 . 2)) type 5 scale 22 use :vlax-true
+put type 1 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 1) (75 . 22) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 1 scale 22 use :vlax-true
+put scale 0 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 1) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 1 scale 0 use :vlax-true
+put type 5 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :vlax-true
+put scale 0 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :vlax-true
+put type 2 (ERROR "Erreur Automation Entrée incorrecte")
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :vlax-true
+put scale 0 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :vlax-true
+layout ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :vlax-true
+put scale 0 nil
+  ((70 . 15024) (72 . 1) (73 . 1) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :vlax-true
+file T
+after * 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psw001.dwg."
+setups of the file nil
+SKTOLERANCE 0.5
+put 0.0 0.0 now 0.0
+put 0.25 0.25 now 0.25
+put 1.0 1.0 now 1.0
+put 1.5 (ERROR "paramètre de la variable AutoCAD rejeté: \"SKTOLERANCE\" 1.5") now 1.0
+put -0.1 (ERROR "paramètre de la variable AutoCAD rejeté: \"SKTOLERANCE\" -0.1") now 1.0
+put 1 1 now 1.0
+put 0 0 now 0.0
+put "a" (ERROR "paramètre de la variable AutoCAD rejeté: \"SKTOLERANCE\" \"a\"") now 0.0
+put nil (ERROR "paramètre de la variable AutoCAD rejeté: \"SKTOLERANCE\" nil") now 0.0
+END

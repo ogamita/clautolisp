@@ -6,7 +6,7 @@
 ;;;;        --eval '(generate)'
 ;;;;
 ;;;; Source: autolisp-spec/documentation/system-variables-inventory.sexp
-;;;; Records: 1836
+;;;; Records: 1837
 ;;;;
 ;;;; Per inventory entry we emit:
 ;;;;   - a sysvar-NAME-getvar-type test asserting (type (getvar "NAME"))
@@ -11846,6 +11846,16 @@
   '((operator . "SKPOLY") (area . "sysvar") (profile . STRICT))
   '(getvar "SKPOLY")
   0)
+
+(deftest "sysvar-sktolerance-getvar-type"
+  '((operator . "SKTOLERANCE") (area . "sysvar") (profile . STRICT))
+  '(type (getvar "SKTOLERANCE"))
+  'real)
+
+(deftest "sysvar-sktolerance-getvar-default"
+  '((operator . "SKTOLERANCE") (area . "sysvar") (profile . STRICT))
+  '(getvar "SKTOLERANCE")
+  0.5)
 
 (deftest "sysvar-skystatus-getvar-type"
   '((operator . "SKYSTATUS") (area . "sysvar") (profile . STRICT))

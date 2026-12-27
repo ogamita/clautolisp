@@ -229,7 +229,7 @@
    #:sysvar-cell-value
    #:sysvar-cell-read-only-p
    #:sysvar-cell-host-derived-p
-   ;; Generated full catalogue (1836 entries from
+   ;; Generated full catalogue (1837 entries from
    ;; autolisp-spec/documentation/system-variables-inventory.sexp).
    #:*full-sysvar-catalogue*
    ;; cador accessors

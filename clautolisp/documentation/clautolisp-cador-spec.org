@@ -224,7 +224,7 @@ populated from the source inventory's scope column, so R17's scope-aware
 snapshot can be correct. Until the slot exists, C4 is *not satisfiable* and the
 tier is only weakly derivable from =host-derived-p=. This is a cador-2 data-model
 change; the scope data itself exists in
-=autolisp-spec/documentation/system-variables-inventory.sexp= (the 1836-entry
+=autolisp-spec/documentation/system-variables-inventory.sexp= (the 1837-entry
 catalogue source). [S: cador/source/sysvars.lisp:73–89] *Per-dialect:* the tier
 differs between AutoCAD and BricsCAD for some variables (R4, E7 grade A/V), so
 the =scope= slot is populated per dialect. Satisfies *C4* (§IV) once landed.

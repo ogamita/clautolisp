@@ -20,6 +20,11 @@ variable probes, =probes/sources/probe-documents.lsp= draws
 - =probes/sources= and =probes/scripts= are the same in both, and the logs
   agree up to that command. The results recorded before it are in the
   artefact; the cases after it are missing.
+- It came back twice on 2026-12-27, once in the pipeline of MR !846 and once
+  in that of MR !848 (address 0x00ea); each time the job run again passed.
+- Six complete passes of the suite on the same machine on 2026-12-27, one
+  after the other and outside CI, did not crash. The crash is not
+  reproducible there so far.
 
 * To do
 

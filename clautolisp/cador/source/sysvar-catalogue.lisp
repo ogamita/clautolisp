@@ -3,7 +3,7 @@
 ;;;;
 ;;;; Source : autolisp-spec/documentation/system-variables-inventory.sexp
 ;;;; Builder: /tmp/sv-build/generate_catalogue.lisp
-;;;; Records: 1836
+;;;; Records: 1837
 ;;;;
 ;;;; Each entry is a five-tuple
 ;;;;     (NAME KIND DEFAULT READ-ONLY-P HOST-DERIVED-P)
@@ -1393,6 +1393,7 @@
     ("SKETCHFEATURECOPYMODE" :INTEGER 1 NIL NIL)
     ("SKETCHINC" :REAL 1.0d0 NIL NIL)
     ("SKPOLY" :INTEGER 0 NIL NIL)
+    ("SKTOLERANCE" :REAL 0.5d0 NIL NIL)
     ("SKYSTATUS" :INTEGER 0 NIL NIL)
     ("SMASSEMBLYEXPORTMODE" :SHORT 0 NIL T)
     ("SMASSEMBLYEXPORTREPORTPATHTYPE" :SHORT 0 NIL NIL)
