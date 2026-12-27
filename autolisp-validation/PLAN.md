@@ -29,6 +29,7 @@ Status: discovery and specification, revision 0.1. No implementation yet.
 - [ ] Control-flow graphs, reaching definitions, liveness, call graphs, dynamic scope/capture and escaping function values.
 - [ ] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.
 - [ ] Project-specific rules, configuration inheritance, waivers, baseline and SARIF.
+- [ ] Implement separate exception files and next-form/line and nested push/exception/pop comments according to documentation/alv-exceptions.org; test authorization, scope isolation and audit.
 - [ ] Differential validation with vendor probes wherever semantic assumptions are doubtful.
 
 ## Phase 3 — advanced and integration

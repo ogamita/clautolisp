@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.1. Study plan, no tests executed. All scenarios are generic
+Revision 0.2. Study plan, no tests executed. All scenarios are generic
 or newly authored; do not import proprietary source code or test
 fixtures into this public repository.
 
@@ -107,6 +107,37 @@ the target's semantics and rule policy.
 | AT-POL-10 | Machine-readable schema and stable sort; relevant span and trace for cross-file findings |
 | AT-POL-11 | Baseline new/persisting/resolved/waived distinction; no automatic baseline overwrite |
 | AT-POL-12 | Multiple targets, same source and differing applicability, severity, certainty |
+
+* Exceptions and inline directive fixtures
+
+| ID | Test family |
+|----+-------------|
+| AT-EXC-01 | External exact rule/file/scope/symbol/target selector; all predicates AND |
+| AT-EXC-02 | External finding fingerprint, semantic modification requires review |
+| AT-EXC-03 | Multiple files explicitly loaded; relative paths; collisions in exception IDs |
+| AT-EXC-04 | Missing file, schema/unknown fields, unknown rule, missing reason |
+| AT-EXC-05 | Broad file/project scope disallowed unless explicitly authorized |
+| AT-EXC-06 | Next form after comments/whitespace, multiline form, not next sibling |
+| AT-EXC-07 | Orphan next-form at EOF or end of containing sequence |
+| AT-EXC-08 | Same-line annotation, multiline primary anchor, related location not sufficient |
+| AT-EXC-09 | Valid push/exception/pop block and combined push/exception convenience directive |
+| AT-EXC-10 | Multiple rules in one directive and multiple exceptions added at different positions |
+| AT-EXC-11 | Nested blocks inherit outer exceptions; pop restores exactly prior effective state |
+| AT-EXC-12 | Outer frame opened earlier, later exception not retroactive |
+| AT-EXC-13 | Unmatched push/pop or invalid directive: diagnostic, invalid frame cannot suppress |
+| AT-EXC-14 | Block boundary across containing sequence invalid; no leakage between files or load edges |
+| AT-EXC-15 | Directive text inside literal string, quoted data or block comment ignored |
+| AT-EXC-16 | Inline scope does not follow call edge or suppress enclosing-function finding |
+| AT-EXC-17 | Overlapping external and inline exceptions: one waived finding, all provenance |
+| AT-EXC-18 | Mandatory rule, denied inline policy, missing approval: not waived |
+| AT-EXC-19 | Malformed source/config, internal error and incomplete coverage cannot be waived |
+| AT-EXC-20 | Expiry date and reproducible analysis date, stale vs unused vs not evaluated |
+| AT-EXC-21 | Invalid/expired exception and configured CI policy, exit status |
+| AT-EXC-22 | Full JSON/SARIF audit retains raw findings and distinct active/waived counts |
+| AT-EXC-23 | Ignore-exceptions mode changes only waiver/gate outcome, not raw facts |
+| AT-EXC-24 | Repeated analysis, nested directives, deterministic IDs and waiver ordering |
+
+See [[file:alv-exceptions.org][exception specification]].
 
 * CAD contract fixtures
 

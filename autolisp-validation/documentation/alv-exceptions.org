@@ -1,0 +1,307 @@
+#+title: ALV — Exceptions, Waivers and Inline Directives
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision: 0.1 (2026-12-27). Proposed contract; not yet implemented.
+
+* Purpose and terminology
+
+A project may deliberately accept an otherwise applicable validation
+finding. An /exception/ (waiver or deviation) authorizes that particular
+finding under an explicit scope and conditions. It is not an AutoLISP
+runtime exception handler, a change to the semantics of a rule, an
+instruction to stop parsing, or a proof that the finding is false.
+
+Distinguish:
+- policy: rule enabled/disabled or assigned a level throughout a
+  configured scope, before evaluation;
+- exception: retain the rule, its facts and the finding, but mark
+  a matching finding as waived for reporting/gating;
+- external contract: additional semantic evidence, such as a declared
+  intentional dynamically scoped argument or a library signature.
+  This may change the analysis itself, whereas a waiver never changes
+  inferred facts;
+- baseline: previously recorded findings with review status, not
+  automatically a set of approved exceptions.
+
+Exceptions can be declared in an independent file, in inline source
+comments, or both. Projects can choose which mechanisms they permit.
+No mechanism executes AutoLISP, Common Lisp read-time forms, shell
+commands or macros.
+
+* Separate exception file
+
+Recommended filename =alv-exceptions.sexp=, referenced explicitly in
+project policy with =:exceptions= (list of pathnames) and/or via a
+proposed repeatable =--exceptions FILE= CLI option. Files associated
+with a policy file resolve relative to that policy file. Selectors
+inside each exception refer to a declared analysis/project root,
+not the current working directory. Normalize source identities
+consistently with the project adapter and target path semantics;
+avoid ambiguous case or symlink matching. Do not silently search the
+user's home directory or outside the allowed project roots.
+
+Illustrative data-only format:
+
+#+begin_src lisp
+(alv-exceptions
+ :schema 1
+ :entries
+ ((:id "LEGACY-CAD-001"
+   :rules ("ALV-EFF-001")
+   :match (:file "src/legacy.lsp"
+           :function "C:LEGACY-EXPORT"
+           :fingerprint "sha256:<reviewed-finding-fingerprint>"
+           :targets ("autocad-2022"))
+   :reason "This entry point must drive a legacy interactive operation."
+   :ticket "QUALITY-123"
+   :owner "CAD team"
+   :expires "2027-06-30")
+  (:id "API-ARGUMENT-001"
+   :rules ("ALV-BIND-004")
+   :match (:file "src/callbacks.lsp"
+           :function "ON-EVENT"
+           :symbol "EVENT-DATA")
+   :reason "The callback interface requires this unused argument.")))
+#+end_src
+
+The file is versioned independently of the analyzer and parsed by a
+restricted data grammar. The example fingerprint is a placeholder for
+an actual tool-generated digest, not a valid match value.
+
+Fields:
+- =:id= mandatory unique stable exception ID (within the run).
+- =:rules= mandatory nonempty list of exact existing rule IDs.
+- =:match= mandatory, combines all present selectors with AND:
+  exact project-relative file, function/scope identity, primary span
+  (when needed), normalized symbol, target(s), specific finding
+  fingerprint, and optionally a rule-defined subkind. A list of
+  targets means OR over that list; conditions on different fields
+  remain AND. Distinguish functions with the same spelling using
+  namespace and structural occurrence when necessary. Use the actual
+  rule's diagnostic fields, not source substring searches.
+- =:reason= mandatory nonempty justification; =:ticket=, =:owner=,
+  =:approved-by=, =:approved-on= and =:expires= optional unless the
+  effective policy requires them. Approval records are metadata, not
+  proof of the approver's identity without a trusted review mechanism.
+- =:expires= ISO calendar date, inclusive through that date, as of a
+  reproducible analysis date included in the run report. Date parsing
+  and timezone convention must be fixed; propose UTC.
+
+Default selectors require an explicit file and at least one of
+function, span or fingerprint, unless a project expressly allows
+broader exceptions. A file-level or project-wide waiver needs an
+explicit wider scope and a policy permitting it. Do not interpret
+arbitrary regular expressions or wildcards in exact fields.
+If pattern selectors are added later, use a separate explicit field
+and restrictive policy; no implied blanket match.
+
+A fingerprint should remain stable through irrelevant spacing,
+comment and symbol-case changes while preserving literal strings,
+semantic scope and diagnostic identity. Include rule revision and
+target relevance. Record a schema version. If a reviewed semantic
+unit changes, require explicit review or a new approved match.
+Do not automatically regenerate waivers to silence new findings.
+
+* Inline comment directives
+
+Syntax inspired by comment-based linter suppression. ALV interprets
+directives only as analyzer metadata in actual line-comment tokens.
+The AutoLISP evaluator continues to ignore them.
+
+Recognize a directive at the start of the comment payload after
+semicolons and optional horizontal whitespace. Initial grammar:
+case-insensitive directive names, case-insensitive canonical rule IDs,
+comma-separated exact rule IDs, and a mandatory justification
+introduced by =--= for directives granting exceptions. Optional
+metadata (ID, ticket, expiration, target) can be supplied before =--=
+as validated key=value fields with explicit quoting/escaping; finalize
+the exact grammar before implementation. Free-form text following
+the justification separator is never parsed as code.
+
+Use exact rule IDs, not message substrings. Unknown names, invalid
+metadata, missing reasons or unauthorized directives are invalid,
+not silent no-ops; ordinary comments without the reserved prefix
+remain ordinary comments. Do not recognize directives within
+strings, block-comment content or quoted-data subtrees. An exception
+for a data-shape finding can be placed before the enclosing executable
+form or in the external file.
+
+** Next complete form
+
+#+begin_src lisp
+(defun legacy-action (point)
+  ;; alv-disable-next ALV-EFF-001 -- Approved CAD command adapter.
+  (command "_.ZOOM" "_Center" point 10.0)
+  (princ))
+#+end_src
+
+=alv-disable-next= applies to the next complete executable form in
+the same containing syntactic sequence, ignoring intervening
+ordinary comments and whitespace. It can apply to a multiline
+form. It cannot cross the end of the enclosing list, a missing
+form, or a file boundary. If the next complete form is a function
+definition, the waiver targets diagnostics whose primary anchors
+are that definition or contained executable forms; policy may
+require explicit permission for such an expansive scope.
+
+A standalone directive must precede the form. It does not apply
+indefinitely to all later forms. A diagnostic whose primary anchor
+is the containing function, a different call site or another file
+is not automatically exempted by a directive before an inner call.
+
+** Same-line annotation
+
+#+begin_src lisp
+(setq i 1) ; alv-disable-line ALV-STYLE-001 -- Conventional short index.
+#+end_src
+
+=alv-disable-line= applies only to the non-comment source text on the
+physical line containing the directive. Match a finding whose primary
+anchor begins on that line; related locations alone do not match.
+It can waive multiple matching findings on the same line; advise
+=alv-disable-next= or a fingerprinted external waiver for finer control.
+For trailing comments, no finding on a later or earlier line is
+implicitly covered. A multiline form anchored earlier is not exempted
+by a trailing directive on the closing-parenthesis line.
+
+** Scoped blocks: push, exception, pop
+
+#+begin_src lisp
+(defun legacy-ui (point)
+  ;; alv-push
+  ;; alv-exception ALV-EFF-001 -- Temporary legacy command adapter.
+  (command "_.ZOOM" "_Center" point 10.0)
+
+  ;; alv-push
+  ;; alv-exception ALV-STYLE-001 -- Conventional loop index names.
+  (setq i 0)
+  (repeat 3
+    (setq i (+ i 1)))
+  ;; alv-pop
+
+  (command "_.REGEN")
+  ;; alv-pop
+
+  (command "_.ZOOM" "_Extents") ; Not covered by either exception.
+  (princ))
+#+end_src
+
+=alv-push= saves the current effective block-exception state and
+opens a new frame. =alv-exception= adds one or more validated
+exceptions to the innermost active frame, from immediately after
+the directive through its matching =alv-pop=. =alv-pop= restores
+the saved state, including that of any surrounding frame.
+Nested frames inherit active outer exceptions and add their own.
+Multiple =alv-exception= directives in a frame accumulate, without
+retroactive effect on earlier forms.
+
+Allow the convenience spelling:
+
+#+begin_src lisp
+;; alv-push/exception ALV-EFF-001 -- Reviewed legacy block.
+(command "_.REGEN")
+;; alv-pop
+#+end_src
+
+It is equivalent to =alv-push= followed immediately by
+=alv-exception= with the given rule IDs and metadata.
+=alv-push= and =alv-pop= alone accept no rule list or justification.
+=alv-exception= outside an active frame is invalid; use
+=alv-disable-next= / =alv-disable-line= for a single site.
+No globally persistent =alv-disable= is proposed.
+
+Block directives must occur on their own comment lines at form
+boundaries. Opening and closing directives must belong to the same
+syntactic containing sequence (top level or one particular list/body)
+and must be properly nested. The body spans complete forms between
+the annotation and closing boundary. A block covering a whole
+definition can cover its descendants, but it does not follow calls
+to other source locations. A block within a definition cannot leak
+into the next definition. At EOF, unmatched pushes, orphan pops or
+crossed scopes are errors; ignore the malformed frame's waivers
+instead of masking the rest of the file. A frame's validity is
+checked before its exceptions are applied. Reset state independently
+for each source file, including files reached via LOAD or ALPM.
+
+* Matching, precedence and authorization
+
+Construct an immutable exception index from validated external
+entries and reader-preserved directives, before applying waivers.
+Associate inline scopes with structural nodes and spans; never use
+a regular expression over raw source as if it were the lexer.
+
+Evaluate all applicable rules normally. For each raw finding:
+1. Establish stable rule identity, target, primary diagnostic anchor
+   and any relevant matching metadata.
+2. Select all external and inline exceptions whose selectors and
+   source scope match that finding. A finding with no primary source
+   anchor is eligible only through an authorized external selector
+   designed for its diagnostic identity, never an inline scope.
+3. Reject expired, disallowed, invalid or insufficiently approved
+   candidates. A mandatory/non-waivable rule takes precedence over
+   every exception, regardless of CLI or source ordering. A project
+   can prohibit inline exceptions, require external registration
+   or allow only certain exception scopes/rules.
+4. If one or more authorized exceptions match, mark the finding as
+   waived once and record every matching authorized exception ID.
+   Specificity does not silently hide overlapping declarations.
+   Nested scopes only affect whether an exception applies, not rule
+   severity. Overlap may be flagged for review.
+5. Apply the configured CI threshold to unwaived findings only,
+   independently of coverage and operational failures.
+
+By default, malformed source/reader integrity, incomplete analysis,
+internal failures and invalid configuration/directives are not
+waivable. Do not conflate an ordinary policy warning about a
+reader-supported extension with a reader failure. Exceptions cannot
+make an unparsed file or an unresolved required analysis appear
+analyzed; no effect on raw fact computation or rule coverage.
+
+* Reports, auditing and maintenance
+
+Record a waiver's origin (file or inline location), ID, rule,
+scope, reason, authorization metadata, effective date and actual
+matched finding identities. Inline directives lacking explicit IDs
+receive deterministic/generated IDs from structural context;
+these are not a substitute for reviewed persistent IDs.
+
+Reports contain raw, active and waived counts with disjoint categories
+and per-rule/per-target coverage, plus unused, stale, expired,
+invalid, denied and overlapping exception candidates. Full audit
+output preserves original diagnostics, levels, certainty and related
+locations. Default human output may summarize waived findings but
+must expose counts. Machine-readable output includes all finding
+status and waiver provenance; define mapping to SARIF suppression
+records at the output boundary.
+
+Illustrative CLI:
+- =--exceptions FILE= (repeatable): add external exception file.
+- =--ignore-exceptions=: run with no waivers applied, preserving
+  normal rule selection and showing what would match if valid.
+- =--list-exceptions=: display resolved declarations, scopes and
+  usage if an analysis is performed.
+- =--show-waived=: include waived findings in human-readable output.
+
+An exception with no eligible match in the analyzed scope is
+/unused/ or /stale/ depending on metadata, but an exception outside
+the analyzed file/target set is /not evaluated/, not stale. If the
+scope was only partly analyzed, the match status can be unresolved.
+Expired records are reported distinctly. Policy determines whether
+unused/expired waivers fail a CI run; invalid schema, malformed
+directives and attempts to waive locked rules fail by default.
+Code execution is never required to apply waivers.
+
+* Acceptance criteria
+
+See [[file:alv-test-inventory.org][test inventory]] for dedicated
+exception fixtures. Each supported syntax must be tested for
+legitimate use, scope isolation, malformed input, audit output,
+repeatability, interaction with targets and blocked waivers.
+
+* Source Notes
+
+Implementation-defined proposed ALV behavior. Comment-based
+linter annotations are a design inspiration, not a compatibility
+claim. Exception reason, scope and audit conventions follow the
+project's own static-analysis policy.

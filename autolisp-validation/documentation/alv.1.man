@@ -12,5 +12,11 @@ Placeholder manual page for an unimplemented program.
 The planned tool checks syntax, target compatibility, semantic issues
 and project rules without executing the analyzed program.
 Options and exit status are not finalized.
+.SH EXCEPTIONS (PROPOSED)
+Separate exception files and inline line-comment annotations are planned.
+Proposed directives: alv-disable-next, alv-disable-line, alv-push,
+alv-exception, alv-push/exception, and alv-pop.
+Proposed options: --exceptions FILE, --ignore-exceptions,
+--list-exceptions, and --show-waived. These are not available yet.
 .SH SEE ALSO
 read-autolisp(1), clautolisp(1), alfe(1)

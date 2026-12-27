@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision: 0.2 (2026-12-27). Status: study draft; proposed requirements,
+Revision: 0.3 (2026-12-27). Status: study draft; proposed requirements,
 not a normative claim about any vendor's semantics.
 
 * Scope and terminology
@@ -239,6 +239,17 @@ User code must never run by default; no network or CAD calls by default.
 
 ** Source Notes
 Implementation-defined draft. [[https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html][OASIS SARIF 2.1.0]] for interchange.
+
+* Exceptions and waivers
+
+Support a separate versioned exception file and source comment
+annotations at form, line and nested block scope, including push,
+exception and pop directives. Apply waivers after evaluating rules,
+preserve original findings and evidence, and report unmatched or
+invalid declarations. See [[file:alv-exceptions.org][exception specification]].
+
+** Source Notes
+Implementation-defined proposal.
 
 * Operator and command contracts
 

@@ -11,6 +11,25 @@ and profile. Review source-located diagnostics and incomplete-analysis
 notices, adjust justified local policy, and integrate a reproducible
 failure threshold into CI.
 
+* Exceptions (draft)
+
+Specify justified local deviations in a separate =alv-exceptions.sexp=
+file, which can be referenced by project policy, or in comments:
+
+#+begin_src lisp
+;; alv-disable-next ALV-EFF-001 -- Reviewed command adapter.
+(command "_.REGEN")
+;; alv-push/exception ALV-EFF-001 -- Reviewed legacy block.
+(command "_.ZOOM" "_Extents")
+(command "_.REGEN")
+;; alv-pop
+#+end_src
+
+The proposed alternatives are =alv-disable-line= and an explicit
+=alv-push= followed by =alv-exception= then =alv-pop=. Waived findings
+remain visible to audit. See [[file:alv-exceptions.org][exception specification]].
+No directive or option is implemented yet.
+
 * Illustrative commands (not available yet)
 
 #+begin_example
@@ -21,6 +40,8 @@ alv project.prv
 alv project.alpm
 alv --dialect autocad-2022 --profile correctness source.lsp
 alv --config alv-policy.sexp --format sarif project.alpm
+alv --exceptions alv-exceptions.sexp project.alpm
+alv --ignore-exceptions --show-waived project.alpm
 #+end_example
 
 Actual option names, precedence, default profile and exit codes are

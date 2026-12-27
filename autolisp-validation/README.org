@@ -18,6 +18,7 @@ is yet an executable or a promise of certification.
 - [[file:documentation/alv-specifications.org][Requirements and architecture]]
 - [[file:documentation/alv-rule-catalogue.org][Candidate rule catalogue]]
 - [[file:documentation/alv-rule-configuration.org][Policy and extension design]]
+- [[file:documentation/alv-exceptions.org][Exception files and inline directives]]
 - [[file:documentation/alv-research.org][Prior art and study protocol]]
 - [[file:documentation/alv-cad-rule-families.org][CAD operator and command contracts]]
 - [[file:documentation/alv-test-inventory.org][Initial acceptance test inventory]]

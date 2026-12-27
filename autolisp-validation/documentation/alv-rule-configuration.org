@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.1. Draft. Syntax, defaults and rule IDs below are illustrative.
+Revision 0.2. Draft. Syntax, defaults and rule IDs below are illustrative.
 
 * Registry and rule contract
 
@@ -41,6 +41,7 @@ reader capable of read-time evaluation; grammar to specify):
  :schema 1
  :targets ("autocad-2022" "bricscad-v26")
  :profiles ("correctness" "portability")
+ :exceptions ("alv-exceptions.sexp")
  :rules (("ALV-BIND-002" :level :warning)
          ("ALV-EFF-001" :level :error
           :allowed-roles ("command-entry" "cad-adapter"))
@@ -93,13 +94,13 @@ unsupported facts magically complete; report failure and timeout.
 
 * Deviations, suppression and baselines
 
-Support centrally versioned waivers scoped to rule ID, target, file,
-function and/or finding fingerprint; optionally inline annotations
-with a well-defined grammar. Record reason, author/approval reference,
-scope, expiration and matched occurrences. Unknown, stale, expired
-or overbroad waivers should be visible. Mandatory rules can be
-non-waivable by policy. Suppression never turns analysis failure
-into success or drops audit records.
+Support separate versioned exception files and inline comments,
+including per-form and same-line annotations and nested push/exception/pop
+blocks. See [[file:alv-exceptions.org][exceptions and inline directives]] for
+scope, authorization, matching, validity and audit requirements.
+Policy disables whole rules or permits waivers; a waiver does not
+alter raw facts or rule coverage. Mandatory/non-waivable rules and
+operational failures cannot be suppressed by local exceptions.
 
 Legacy adoption: compare against versioned baseline with stable
 fingerprints (rule, semantic identity and contextual evidence, not
