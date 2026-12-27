@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.16. The registry and documentation tooling exist; the ALV
+Revision 0.17. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.16).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.17).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -240,3 +240,12 @@ per rule); the expected outcome is per-rule, not a clean overall run.
 No vendor command automaton or analyzer is implemented. Guard geometry
 shape, selection order, edition, command state, entity lifetime and
 input/output coordinate frame independently.
+
+* Revision 0.17 — exchange, persistence and external resources
+
+49 new candidates (CMD-080–096, CAD-235–266; 805 total, 2,415 scenarios).
+The positive and negative scenarios depend on effective file format,
+document write scope, resource closure, host settings and geometric or
+representation requirements. Unknown cases remain inconclusive. The 24
+source-level scenarios in =tests/exchange-command-fixtures.tsv= describe
+conditional acceptance examples, not executable analyzer tests.

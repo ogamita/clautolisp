@@ -433,6 +433,44 @@ class RegistryTests(unittest.TestCase):
         unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
         self.assertTrue({"SELECTIONMODES", "LOFTNORMALS", "SPLINESEGS", "MASSPROPACCURACY"} <= unresolved)
 
+    def test_exchange_command_review_and_source_fixtures(self):
+        import csv
+        from collections import Counter
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("CMD-081", "project-contracts", "xref"),
+            ("CMD-083", "geometry-contracts", "units"),
+            ("CMD-088", "host-state", "document"),
+            ("CAD-237", "sysvar-contracts", "sheet"),
+            ("CAD-247", "abstract-values", "DPI"),
+            ("CAD-251", "file-contracts", "IDS"),
+            ("CAD-255", "geometry-contracts", "coordinates"),
+            ("CAD-262", "file-contracts", "relative")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            fixtures = " ".join(x["fixture"] for x in r["test-map"].values())
+            self.assertIn(sample.lower(), fixtures.lower())
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        with (ROOT / "tests" / "exchange-command-fixtures.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(cases), 24)
+        self.assertEqual(len({r["case-id"] for r in cases}), len(cases))
+        for r in cases:
+            self.assertIn("ALV-"+r["rule-suffix"], by_id)
+            self.assertEqual(r["status"], "scenario")
+            self.assertEqual(r["expect"], {"positive": "finding", "negative": "no-finding", "unknown": "inconclusive"}[r["kind"]])
+            self.assertTrue(r["source"].startswith("(") and r["context"])
+        for suffix in {r["rule-suffix"] for r in cases}:
+            self.assertEqual(Counter(r["kind"] for r in cases if r["rule-suffix"] == suffix),
+                             {"positive": 1, "negative": 1, "unknown": 1})
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = list(csv.DictReader(stream, delimiter="\t"))
+        for kind, count in (("command-entry", 324), ("system-variable-entry", 701)):
+            self.assertGreaterEqual(sum(r["kind"] == kind and r["semantic-status"] != "pending" for r in entries), count)
+        unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
+        self.assertTrue({"DWFVERSION", "EXPORTACISFORMATVERSION", "EXPORTGEOMETRYFLAGS", "RECOVERAUTO"} <= unresolved)
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

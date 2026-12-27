@@ -130,6 +130,21 @@ rule may validly report a separate defect. These are acceptance scenarios,
 not executed CAD scripts or complete prompt automata. Do not execute them
 on production drawings; future vendor probes must use disposable drawings.
 
+* Exchange and persistence (revision 0.17)
+
+CMD-080–096 and CAD-235–266 specify format/version, coordinate and
+unit effects, data selection, representation, file and document write
+scope, and external resource requirements. Model RECOVERALL's nested
+writes and SAVEALL's modified-document write set separately from
+command prompt validity. For imports/exports require the effective
+target-specific options plus a project obligation; a correct prompt
+sequence alone cannot prove export equivalence, completeness or
+validation. Check the actual target contract before assigning severity.
+The supplemental =tests/exchange-command-fixtures.tsv= contains 24
+conditional positive, negative and unknown source scenarios. Where a
+prompt trace is abstracted, the fixture explicitly assumes the proven
+operation; it is not a recorded command transcript.
+
 * Generation
 
 =make spec-review= creates the ledger, both sysvar suites and the command

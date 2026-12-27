@@ -892,6 +892,35 @@ behavior need independent confirmation. No universal mask or numeric
 accuracy guarantee is inferred. 25 tooling tests and deterministic
 regeneration checks pass. No vendor runtime or analyzer executed.
 
+* Semantic review pass 11 (registry revision 0.17)
+
+Review 158 further system variables and 100 command entries, revisiting
+one prior decision. Add 49 atomic candidates / 147 scenario definitions,
+for 805 rules and 2,415 registry scenarios. Add 24 supplemental source-level
+scenarios for eight predicates with explicit target and host-state assumptions.
+The generated sysvar, binary and command-effect triples are unchanged.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 566 | 138 | 97 |
+| Mapped | 1425 | 512 | 227 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 104 | 51 | 0 |
+| Pending | 2618 | 1139 | 1297 |
+
+701 of 1,840 system variables and 324 of 1,621 command entries have
+individual decisions. The new rules concern ACIS format and units, DGN
+resource and model conversion, import repair/representation, save and
+recovery write scope, clipboard lifetime, PDF and IFC output semantics,
+and STL coordinate adjustment. A configured option is not evidence of
+successful output or complete dependency delivery. New unresolved
+bit-coded labels: DWFVERSION, EXPORTACISFORMATVERSION,
+EXPORTCATIAV4FORMATVERSION, EXPORTCATIAV5FORMATVERSION,
+EXPORTGEOMETRYFLAGS, EXPORTPARASOLIDFORMATVERSION,
+EXPORTXCGMFORMATVERSION and RECOVERAUTO. Do not infer valid bit
+combinations from a label. 26 tooling tests and deterministic regeneration
+checks pass. No vendor runtime or ALV analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

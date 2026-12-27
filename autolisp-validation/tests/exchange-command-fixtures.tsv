@@ -1,0 +1,25 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CMD-081-POSITIVE-EXAMPLE	CMD-081	positive	scenario	"(command ""_RECOVERALL"" root)"	Nested xref outside write-authorized scope.	finding
+CMD-081-NEGATIVE-EXAMPLE	CMD-081	negative	scenario	"(command ""_RECOVERALL"" root)"	All nested dependencies isolated in authorized copies.	no-finding
+CMD-081-UNKNOWN-EXAMPLE	CMD-081	unknown	scenario	"(command ""_RECOVERALL"" root)"	Reference closure unknown.	inconclusive
+CMD-083-POSITIVE-EXAMPLE	CMD-083	positive	scenario	"(command ""_ACISIN"" sat)"	Verified BricsCAD contract; file meters, DWG millimeters; expects automatic scaling.	finding
+CMD-083-NEGATIVE-EXAMPLE	CMD-083	negative	scenario	"(command ""_ACISIN"" sat)"	Verified BricsCAD; source and drawing units identical.	no-finding
+CMD-083-UNKNOWN-EXAMPLE	CMD-083	unknown	scenario	"(command ""_ACISIN"" sat)"	Source file units unknown.	inconclusive
+CMD-088-POSITIVE-EXAMPLE	CMD-088	positive	scenario	"(command ""_SAVEALL"")"	Two modified named documents; only active document authorized.	finding
+CMD-088-NEGATIVE-EXAMPLE	CMD-088	negative	scenario	"(command ""_SAVEALL"")"	All modified documents explicitly authorized.	no-finding
+CMD-088-UNKNOWN-EXAMPLE	CMD-088	unknown	scenario	"(command ""_SAVEALL"")"	Open document set unknown.	inconclusive
+CAD-237-POSITIVE-EXAMPLE	CAD-237	positive	scenario	"(progn (setvar ""DGNIMPIMPORTPAPERSPACEMODELS"" 0) (command ""_DGNIMPORT"" p))"	Verified BricsCAD; successful assignment; known required sheet models; import trace abstracted.	finding
+CAD-237-NEGATIVE-EXAMPLE	CAD-237	negative	scenario	"(progn (setvar ""DGNIMPIMPORTPAPERSPACEMODELS"" 1) (command ""_DGNIMPORT"" p))"	Same target and intent; required sheet models included.	no-finding
+CAD-237-UNKNOWN-EXAMPLE	CAD-237	unknown	scenario	"(command ""_DGNIMPORT"" p)"	Effective import setting unknown.	inconclusive
+CAD-247-POSITIVE-EXAMPLE	CAD-247	positive	scenario	"(progn (setvar ""PDFVECTORRESOLUTIONDPI"" 300) (setvar ""PDFIMAGEDPI"" 600))"	Verified BricsCAD and attempted effective DPI pair; supported individual values.	finding
+CAD-247-NEGATIVE-EXAMPLE	CAD-247	negative	scenario	"(progn (setvar ""PDFVECTORRESOLUTIONDPI"" 600) (setvar ""PDFIMAGEDPI"" 300))"	Same target, allowed individual values and reaching assignments.	no-finding
+CAD-247-UNKNOWN-EXAMPLE	CAD-247	unknown	scenario	"(setvar ""PDFIMAGEDPI"" 600)"	Effective vector DPI unknown.	inconclusive
+CAD-251-POSITIVE-EXAMPLE	CAD-251	positive	scenario	"(progn (setvar ""IFCEXPORTIDSPROPERTIESONLY"" 1) (command ""_IFCEXPORT""))"	Verified BricsCAD enabled IDS-only value; imported IDS omits required property; export trace abstracted.	finding
+CAD-251-NEGATIVE-EXAMPLE	CAD-251	negative	scenario	"(progn (setvar ""IFCEXPORTIDSPROPERTIESONLY"" 0) (command ""_IFCEXPORT""))"	Verified all-properties mode, same required property exists.	no-finding
+CAD-251-UNKNOWN-EXAMPLE	CAD-251	unknown	scenario	"(command ""_IFCEXPORT"")"	IDS applicability and effective filter unknown.	inconclusive
+CAD-255-POSITIVE-EXAMPLE	CAD-255	positive	scenario	"(progn (setvar ""STLPOSITIVEQUADRANT"" 1) (command ""_STLOUT"" ss """" p))"	Verified BricsCAD adjustment; model has negative coordinates; absolute positions required; trace abstracted.	finding
+CAD-255-NEGATIVE-EXAMPLE	CAD-255	negative	scenario	"(progn (setvar ""STLPOSITIVEQUADRANT"" 0) (command ""_STLOUT"" ss """" p))"	Verified disabling adjustment preserves required positions wrt this setting.	no-finding
+CAD-255-UNKNOWN-EXAMPLE	CAD-255	unknown	scenario	"(command ""_STLOUT"" ss """" p)"	Effective translation setting unknown.	inconclusive
+CAD-262-POSITIVE-EXAMPLE	CAD-262	positive	scenario	"(setvar ""IMPORTNXALTERNATESEARCHPATHS"" ""relative;C:/cad"")"	Verified BricsCAD Windows; relative component violates documented path-list contract.	finding
+CAD-262-NEGATIVE-EXAMPLE	CAD-262	negative	scenario	"(setvar ""IMPORTNXALTERNATESEARCHPATHS"" ""C:/cad;D:/parts"")"	Verified fully qualified components on Windows.	no-finding
+CAD-262-UNKNOWN-EXAMPLE	CAD-262	unknown	scenario	"(setvar ""IMPORTNXALTERNATESEARCHPATHS"" paths)"	Path-list abstract value unknown.	inconclusive

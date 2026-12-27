@@ -342,3 +342,16 @@ explicit project intent establishes obligations such as retained source,
 non-destructive edits, subset-only visibility or unchanged coordinates.
 See [[file:alv-command-contracts.org][command contracts]] and supplemental
 source-level fixtures; no diagnostic is confirmed from prose alone.
+
+* Exchange, persistence and external resources (revision 0.17)
+
+Represent input format/version, unit and coordinate transforms, document
+identity and write sets, nested reference closure, model/layout selection,
+and content representation as separate abstract facts. A successful export
+does not imply complete delivery, preservation of geometry semantics or
+successful schema validation. Distinguish an external attachment from
+embedded data, a clipboard value from its origin and an autosave path
+from the last explicitly saved drawing. A verified RECOVERALL contract
+can write nested xrefs. Compare effective target options and declared
+project requirements rather than warning solely on use of a command or
+system variable. Missing decisive evidence produces no confirmed finding.
