@@ -14379,4 +14379,381 @@
     (:id "ALV-CMD-493-NEG" :kind :negative :status :scenario :fixture "Use verified INTERSECT operation for solid intersection" :expect :no-finding)
     (:id "ALV-CMD-493-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
+  (:id "ALV-CAD-472" :revision 1 :category :cad :volume :cad
+   :title "Implicit publication on drawing save or close violates output scope"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Implicit publication on drawing save or close violates output scope" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: AUTODWFPUBLISH" "AutoLISP Spec 0.14.87 / System Variable Entry: AUTOMATICPUB")
+   :tests (
+    (:id "ALV-CAD-472-POS" :kind :positive :status :scenario :fixture "Verified enabled automatic electronic publication on reachable save/close creates files outside declared delivery scope" :expect :finding)
+    (:id "ALV-CAD-472-NEG" :kind :negative :status :scenario :fixture "Disable automatic publication for this operation or authorize the resulting files and restore the prior preference" :expect :no-finding)
+    (:id "ALV-CAD-472-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective publication setting, trigger or authorized destination cannot be established" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-473" :revision 1 :category :cad :volume :cad
+   :title "Plot artifact consumed before background production completes"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :effects)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Plot artifact consumed before background production completes" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: BACKGROUNDPLOT")
+   :tests (
+    (:id "ALV-CAD-473-POS" :kind :positive :status :scenario :fixture "Verified effective target mode queues the plotting or publishing operation and the next operation consumes the artifact before completion" :expect :finding)
+    (:id "ALV-CAD-473-NEG" :kind :negative :status :scenario :fixture "Establish synchronous mode for the selected operation or wait for verified successful completion" :expect :no-finding)
+    (:id "ALV-CAD-473-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective plot versus publish mode or completion state unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-474" :revision 1 :category :cad :volume :cad
+   :title "Current plot style change assumed to restyle existing entities"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Current plot style change assumed to restyle existing entities" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: CPLOTSTYLE")
+   :tests (
+    (:id "ALV-CAD-474-POS" :kind :positive :status :scenario :fixture "Verified CPLOTSTYLE affects newly created objects and consumer requires existing objects restyled" :expect :finding)
+    (:id "ALV-CAD-474-NEG" :kind :negative :status :scenario :fixture "Set existing entity plot style explicitly through a verified applicable operation" :expect :no-finding)
+    (:id "ALV-CAD-474-UNKNOWN" :kind :unknown :status :scenario :fixture "Entity creation order or required style unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-475" :revision 1 :category :cad :volume :cad
+   :title "Legacy or template-free drawing defaults assumed to alter current drawing"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Legacy or template-free drawing defaults assumed to alter current drawing" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DEFLPLSTYLE" "AutoLISP Spec 0.14.87 / System Variable Entry: DEFPLSTYLE" "AutoLISP Spec 0.14.87 / System Variable Entry: PSTYLEPOLICY")
+   :tests (
+    (:id "ALV-CAD-475-POS" :kind :positive :status :scenario :fixture "Verified default applies to opening legacy drawing or creating template-free drawing and code relies on change to an already open current drawing" :expect :finding)
+    (:id "ALV-CAD-475-NEG" :kind :negative :status :scenario :fixture "Set or convert current drawing properties explicitly under applicable plot style mode" :expect :no-finding)
+    (:id "ALV-CAD-475-UNKNOWN" :kind :unknown :status :scenario :fixture "Drawing creation/opening history or effective mode unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-476" :revision 1 :category :cad :volume :cad
+   :title "Full drawing pathname sent to plot spooler contrary to disclosure policy"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :effects)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
+   :parameters ()
+   :message "Full drawing pathname sent to plot spooler contrary to disclosure policy" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: FULLPLOTPATH")
+   :tests (
+    (:id "ALV-CAD-476-POS" :kind :positive :status :scenario :fixture "Verified full-path spool transmission enabled; drawing path contains protected directory information and spooler outside approved trust boundary" :expect :finding)
+    (:id "ALV-CAD-476-NEG" :kind :negative :status :scenario :fixture "Disable full-path transmission or use approved spooler and verify actual disclosure" :expect :no-finding)
+    (:id "ALV-CAD-476-UNKNOWN" :kind :unknown :status :scenario :fixture "Spooler trust or effective setting unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-477" :revision 1 :category :cad :volume :cad
+   :title "Obsolete plot setting relied on to select active plot configuration"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Obsolete plot setting relied on to select active plot configuration" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PLOTID" "AutoLISP Spec 0.14.87 / System Variable Entry: PLOTTER")
+   :tests (
+    (:id "ALV-CAD-477-POS" :kind :positive :status :scenario :fixture "Verified target retains no-effect compatibility setting and code relies on its write to choose device or identify actual plot job" :expect :finding)
+    (:id "ALV-CAD-477-NEG" :kind :negative :status :scenario :fixture "Use a supported plot configuration or job identity mechanism" :expect :no-finding)
+    (:id "ALV-CAD-477-UNKNOWN" :kind :unknown :status :scenario :fixture "Target version or downstream reliance unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-478" :revision 1 :category :cad :volume :cad
+   :title "Plot offset interpreted in wrong reference frame"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Plot offset interpreted in wrong reference frame" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PLOTOFFSET")
+   :tests (
+    (:id "ALV-CAD-478-POS" :kind :positive :status :scenario :fixture "Verified offset is relative to paper edge but computation assumes printable-area origin or vice versa, with nonzero margins" :expect :finding)
+    (:id "ALV-CAD-478-NEG" :kind :negative :status :scenario :fixture "Convert using verified offset frame and actual printable margins" :expect :no-finding)
+    (:id "ALV-CAD-478-UNKNOWN" :kind :unknown :status :scenario :fixture "Offset mode or device margins unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-479" :revision 1 :category :cad :volume :cad
+   :title "Plot transparency override contradicts required output appearance"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Plot transparency override contradicts required output appearance" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PLOTTRANSPARENCYOVERRIDE")
+   :tests (
+    (:id "ALV-CAD-479-POS" :kind :positive :status :scenario :fixture "Verified effective override suppresses or forces transparency contrary to declared output contract" :expect :finding)
+    (:id "ALV-CAD-479-NEG" :kind :negative :status :scenario :fixture "Establish effective plot transparency including layout settings and override" :expect :no-finding)
+    (:id "ALV-CAD-479-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective override, layout mode or required appearance unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-480" :revision 1 :category :cad :volume :cad
+   :title "Quiet plot script assumed to prove successful output"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :effects)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Quiet plot script assumed to prove successful output" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PLQUIET")
+   :tests (
+    (:id "ALV-CAD-480-POS" :kind :positive :status :scenario :fixture "Verified script suppresses optional plot dialogs or nonfatal errors and caller treats absence of interaction as successful artifact creation" :expect :finding)
+    (:id "ALV-CAD-480-NEG" :kind :negative :status :scenario :fixture "Check verified plot result and required artifact rather than absence of dialogs" :expect :no-finding)
+    (:id "ALV-CAD-480-UNKNOWN" :kind :unknown :status :scenario :fixture "Output success, setting or downstream assumption unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-481" :revision 1 :category :cad :volume :cad
+   :title "Publish dialog initially includes unintended open drawings"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :effects)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Publish dialog initially includes unintended open drawings" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PUBLISHALLSHEETS")
+   :tests (
+    (:id "ALV-CAD-481-POS" :kind :positive :status :scenario :fixture "Verified selection defaults include all open drawings and automated publication accepts that list despite narrower declared scope" :expect :finding)
+    (:id "ALV-CAD-481-NEG" :kind :negative :status :scenario :fixture "Explicitly establish the sheet list and validate it against approved drawings" :expect :no-finding)
+    (:id "ALV-CAD-481-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective initial sheet list or final selection unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-482" :revision 1 :category :cad :volume :cad
+   :title "Plot job ordering assumed independent of collate mode"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :effects)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Plot job ordering assumed independent of collate mode" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PUBLISHCOLLATE")
+   :tests (
+    (:id "ALV-CAD-482-POS" :kind :positive :status :scenario :fixture "Verified target mode permits intervening jobs yet workflow requires contiguous set output on shared spooler" :expect :finding)
+    (:id "ALV-CAD-482-NEG" :kind :negative :status :scenario :fixture "Establish verified collation mode ensuring required job ordering or isolate the spooler" :expect :no-finding)
+    (:id "ALV-CAD-482-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective collation or concurrent job state unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-483" :revision 1 :category :cad :volume :cad
+   :title "Published hatch representation incompatible with downstream object processing"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Published hatch representation incompatible with downstream object processing" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PUBLISHHATCH")
+   :tests (
+    (:id "ALV-CAD-483-POS" :kind :positive :status :scenario :fixture "Verified DWF/DWFx publication represents hatch as one object and downstream contract requires separate components, or vice versa" :expect :finding)
+    (:id "ALV-CAD-483-NEG" :kind :negative :status :scenario :fixture "Choose verified representation appropriate to downstream processing" :expect :no-finding)
+    (:id "ALV-CAD-483-UNKNOWN" :kind :unknown :status :scenario :fixture "Export format, representation or downstream requirement unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-484" :revision 1 :category :cad :volume :cad
+   :title "Device switch assumes unchanged physical plot scale"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Device switch assumes unchanged physical plot scale" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: RASTERDPI")
+   :tests (
+    (:id "ALV-CAD-484-POS" :kind :positive :status :scenario :fixture "Verified switch between dimensional and dimensionless output devices without accounting for effective raster DPI when required physical size differs" :expect :finding)
+    (:id "ALV-CAD-484-NEG" :kind :negative :status :scenario :fixture "Calculate and validate output size using effective device scaling and DPI" :expect :no-finding)
+    (:id "ALV-CAD-484-UNKNOWN" :kind :unknown :status :scenario :fixture "Device units or effective DPI unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-485" :revision 1 :category :cad :volume :cad
+   :title "Raster printing percentage confused with megabyte threshold"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Raster printing percentage confused with megabyte threshold" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: RASTERPERCENT" "AutoLISP Spec 0.14.87 / System Variable Entry: RASTERTHRESHOLD")
+   :tests (
+    (:id "ALV-CAD-485-POS" :kind :positive :status :scenario :fixture "Verified percentage budget is treated as megabytes or threshold in megabytes treated as percentage" :expect :finding)
+    (:id "ALV-CAD-485-NEG" :kind :negative :status :scenario :fixture "Keep relative virtual-memory budget and absolute image threshold distinct" :expect :no-finding)
+    (:id "ALV-CAD-485-UNKNOWN" :kind :unknown :status :scenario :fixture "Input units or relevant target semantics unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-486" :revision 1 :category :cad :volume :cad
+   :title "Plot stamp formatting assumed to imply enabled stamp"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Plot stamp formatting assumed to imply enabled stamp" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: INCLUDEPLOTSTAMP" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPFOOTER" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPHEADER" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPFONTSTYLE" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPFONTSIZE" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPFOOTEROFFSETX" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPFOOTEROFFSETY" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPHEADEROFFSETX" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPHEADEROFFSETY" "AutoLISP Spec 0.14.87 / System Variable Entry: STAMPUNITS")
+   :tests (
+    (:id "ALV-CAD-486-POS" :kind :positive :status :scenario :fixture "Verified plot stamp disabled and code changes stamp text, font, offset or units while relying on text appearing on printed output" :expect :finding)
+    (:id "ALV-CAD-486-NEG" :kind :negative :status :scenario :fixture "Establish applicable enabled stamp and validate formatted output" :expect :no-finding)
+    (:id "ALV-CAD-486-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective stamp enablement or output intent unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-487" :revision 1 :category :cad :volume :cad
+   :title "Complex gradient SVG output conflicts with declared artifact size budget"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Complex gradient SVG output conflicts with declared artifact size budget" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SVGBLENDEDGRADIENTS")
+   :tests (
+    (:id "ALV-CAD-487-POS" :kind :positive :status :scenario :fixture "Verified blended gradients create output exceeding explicit artifact budget" :expect :finding)
+    (:id "ALV-CAD-487-NEG" :kind :negative :status :scenario :fixture "Select acceptable simple-gradient representation or verify output meets budget" :expect :no-finding)
+    (:id "ALV-CAD-487-UNKNOWN" :kind :unknown :status :scenario :fixture "Artifact size or required gradient fidelity unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-488" :revision 1 :category :cad :volume :cad
+   :title "SVG image export exposes absolute source paths"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :effects)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
+   :parameters ()
+   :message "SVG image export exposes absolute source paths" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SVGIMAGEBASE")
+   :tests (
+    (:id "ALV-CAD-488-POS" :kind :positive :status :scenario :fixture "Verified unset image base causes absolute paths in SVG and output policy prohibits these paths" :expect :finding)
+    (:id "ALV-CAD-488-NEG" :kind :negative :status :scenario :fixture "Configure an approved base and verify emitted references are within disclosure scope" :expect :no-finding)
+    (:id "ALV-CAD-488-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective image base or emitted reference policy unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-489" :revision 1 :category :cad :volume :cad
+   :title "Explicit SVG page dimensions ignored with positive scale factor"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Explicit SVG page dimensions ignored with positive scale factor" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SVGOUTPUTWIDTH" "AutoLISP Spec 0.14.87 / System Variable Entry: SVGOUTPUTHEIGHT" "AutoLISP Spec 0.14.87 / System Variable Entry: SVGSCALEFACTOR")
+   :tests (
+    (:id "ALV-CAD-489-POS" :kind :positive :status :scenario :fixture "Verified positive SVG scale factor computes page dimensions and code relies on independent configured output width or height" :expect :finding)
+    (:id "ALV-CAD-489-NEG" :kind :negative :status :scenario :fixture "Use zero scale factor for fit-to-page dimensions or compute and validate dimensions from positive factor" :expect :no-finding)
+    (:id "ALV-CAD-489-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective scale factor or required pixel dimensions unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-490" :revision 1 :category :cad :volume :cad
+   :title "SVG scale factor interpreted as paper units rather than pixels per drawing unit"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "SVG scale factor interpreted as paper units rather than pixels per drawing unit" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SVGSCALEFACTOR")
+   :tests (
+    (:id "ALV-CAD-490-POS" :kind :positive :status :scenario :fixture "Verified positive factor expresses pixels per DWG unit and caller supplies inverse factor or physical millimeters without required conversion" :expect :finding)
+    (:id "ALV-CAD-490-NEG" :kind :negative :status :scenario :fixture "Derive pixels per drawing unit from intended physical scale and target pixel density" :expect :no-finding)
+    (:id "ALV-CAD-490-UNKNOWN" :kind :unknown :status :scenario :fixture "Drawing units, scale direction or required pixel density unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-491" :revision 1 :category :cad :volume :cad
+   :title "SVG lineweight scale mistaken for global page geometry scale"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "SVG lineweight scale mistaken for global page geometry scale" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SVGLINEWEIGHTSCALE")
+   :tests (
+    (:id "ALV-CAD-491-POS" :kind :positive :status :scenario :fixture "Verified lineweight-only setting used to establish overall SVG dimensions" :expect :finding)
+    (:id "ALV-CAD-491-NEG" :kind :negative :status :scenario :fixture "Use SVG geometry scale or fit mode independently of lineweight" :expect :no-finding)
+    (:id "ALV-CAD-491-UNKNOWN" :kind :unknown :status :scenario :fixture "Intended geometry scale or effective target contract unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-494" :revision 1 :category :cmd :volume :cad
+   :title "Plot table conversion assumed to convert current drawing mode"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Plot table conversion assumed to convert current drawing mode" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTCTB")
+   :tests (
+    (:id "ALV-CMD-494-POS" :kind :positive :status :scenario :fixture "Verified CONVERTCTB creates separate named-style table but code assumes current drawing uses named styles" :expect :finding)
+    (:id "ALV-CMD-494-NEG" :kind :negative :status :scenario :fixture "Convert table and separately establish desired drawing mode" :expect :no-finding)
+    (:id "ALV-CMD-494-UNKNOWN" :kind :unknown :status :scenario :fixture "Current mode or completion of conversion unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-495" :revision 1 :category :cmd :volume :cad
+   :title "Plot mode conversion toggles from unintended starting mode"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Plot mode conversion toggles from unintended starting mode" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTPSTYLES")
+   :tests (
+    (:id "ALV-CMD-495-POS" :kind :positive :status :scenario :fixture "Verified command converts to opposite mode and source already uses intended target mode or required current mode is different" :expect :finding)
+    (:id "ALV-CMD-495-NEG" :kind :negative :status :scenario :fixture "Read current mode and perform conversion only when appropriate, then validate style mapping" :expect :no-finding)
+    (:id "ALV-CMD-495-UNKNOWN" :kind :unknown :status :scenario :fixture "Starting mode or conversion completion unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-496" :revision 1 :category :cmd :volume :cad
+   :title "Dialog-based plotting or export command used as a deterministic token protocol"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Dialog-based plotting or export command used as a deterministic token protocol" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PAGESETUP" "AutoLISP Spec 0.14.87 / Command Entry: CPAGESETUP" "AutoLISP Spec 0.14.87 / Command Entry: PRINT" "AutoLISP Spec 0.14.87 / Command Entry: PLOTSTAMP" "AutoLISP Spec 0.14.87 / Command Entry: PSETUPIN" "AutoLISP Spec 0.14.87 / Command Entry: SVGOPTIONS" "AutoLISP Spec 0.14.87 / Command Entry: PSOUT")
+   :tests (
+    (:id "ALV-CMD-496-POS" :kind :positive :status :scenario :fixture "Verified target command opens a dialog and unattended code supplies prompt tokens or expects completed configuration without allowed interaction" :expect :finding)
+    (:id "ALV-CMD-496-NEG" :kind :negative :status :scenario :fixture "Use a verified command-line variant or explicitly permit and verify interactive completion" :expect :no-finding)
+    (:id "ALV-CMD-496-UNKNOWN" :kind :unknown :status :scenario :fixture "Dialog behavior under selected version, host mode or latch unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-497" :revision 1 :category :cmd :volume :cad
+   :title "Page setup import assumes AutoCAD prompt trace on BricsCAD"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Page setup import assumes AutoCAD prompt trace on BricsCAD" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PSETUPIN")
+   :tests (
+    (:id "ALV-CMD-497-POS" :kind :positive :status :scenario :fixture "Verified AutoCAD FILEDIA=0 sequence is sent to BricsCAD target whose actual operation is dialog-based" :expect :finding)
+    (:id "ALV-CMD-497-NEG" :kind :negative :status :scenario :fixture "Use target-specific verified import path and validate imported named setup" :expect :no-finding)
+    (:id "ALV-CMD-497-UNKNOWN" :kind :unknown :status :scenario :fixture "BricsCAD command availability known but prompt mode not verified" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-498" :revision 1 :category :cmd :volume :cad
+   :title "Page setup assumes configured device supports requested paper size and units"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Page setup assumes configured device supports requested paper size and units" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PAGESETUP")
+   :tests (
+    (:id "ALV-CMD-498-POS" :kind :positive :status :scenario :fixture "Verified requested paper size or units are unsupported by selected output device despite valid command tokens" :expect :finding)
+    (:id "ALV-CMD-498-NEG" :kind :negative :status :scenario :fixture "Resolve media against selected device and validate plot units before configuring" :expect :no-finding)
+    (:id "ALV-CMD-498-UNKNOWN" :kind :unknown :status :scenario :fixture "Selected device media capabilities or exact prompt branch unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-499" :revision 1 :category :cmd :volume :cad
+   :title "Plot stamp log writes outside approved artifact scope"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :effects)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
+   :parameters ()
+   :message "Plot stamp log writes outside approved artifact scope" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: -PLOTSTAMP")
+   :tests (
+    (:id "ALV-CMD-499-POS" :kind :positive :status :scenario :fixture "Verified selected log-file branch writes outside approved directory or exposes unauthorized drawing information" :expect :finding)
+    (:id "ALV-CMD-499-NEG" :kind :negative :status :scenario :fixture "Authorize destination and included fields or disable logging" :expect :no-finding)
+    (:id "ALV-CMD-499-UNKNOWN" :kind :unknown :status :scenario :fixture "Effective logging path, fields or authorization unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-500" :revision 1 :category :cmd :volume :cad
+   :title "Quick print relies on absent or unintended default printer"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Quick print relies on absent or unintended default printer" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: QPRINT")
+   :tests (
+    (:id "ALV-CMD-500-POS" :kind :positive :status :scenario :fixture "Verified no default printer is configured or its device differs from required approved output destination" :expect :finding)
+    (:id "ALV-CMD-500-NEG" :kind :negative :status :scenario :fixture "Configure and verify default print configuration before invoking quick print" :expect :no-finding)
+    (:id "ALV-CMD-500-UNKNOWN" :kind :unknown :status :scenario :fixture "Default printer or required target unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-501" :revision 1 :category :cmd :volume :cad
+   :title "Paper-space text scaling applied outside required model-space layout viewport"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Paper-space text scaling applied outside required model-space layout viewport" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PSTSCALE")
+   :tests (
+    (:id "ALV-CMD-501-POS" :kind :positive :status :scenario :fixture "Verified operation requires model-space layout viewport and supported text entities but current context or selection violates it" :expect :finding)
+    (:id "ALV-CMD-501-NEG" :kind :negative :status :scenario :fixture "Select supported text in correct layout viewport and establish Set/Update branch" :expect :no-finding)
+    (:id "ALV-CMD-501-UNKNOWN" :kind :unknown :status :scenario :fixture "Current space, viewport or entity types unknown" :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-502" :revision 1 :category :cmd :volume :cad
+   :title "Previously paper-scaled text not updated after viewport scale change"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Previously paper-scaled text not updated after viewport scale change" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PSTSCALE")
+   :tests (
+    (:id "ALV-CMD-502-POS" :kind :positive :status :scenario :fixture "Verified previously scaled text and changed viewport scale require recomputation but downstream plot expects old paper height retained" :expect :finding)
+    (:id "ALV-CMD-502-NEG" :kind :negative :status :scenario :fixture "Use verified Update operation or recalculate text height and validate plotted size" :expect :no-finding)
+    (:id "ALV-CMD-502-UNKNOWN" :kind :unknown :status :scenario :fixture "Prior scaling or viewport change unknown" :expect :inconclusive)
+   ))
 ))

@@ -1,0 +1,31 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CAD-472-POSITIVE-EXAMPLE	CAD-472	positive	scenario	"(command ""_QSAVE"")"	Verified AutoCAD automatic DWF/PDF publication enabled; project forbids side artifacts.	finding
+CAD-472-NEGATIVE-EXAMPLE	CAD-472	negative	scenario	"(command ""_QSAVE"")"	Verified automatic publication disabled or explicitly authorized.	no-finding
+CAD-472-UNKNOWN-EXAMPLE	CAD-472	unknown	scenario	"(command ""_QSAVE"")"	Publication setting unknown.	inconclusive
+CAD-473-POSITIVE-EXAMPLE	CAD-473	positive	scenario	"(progn (command ""_PUBLISH"") (consume-output path))"	Verified publishing is asynchronous and artifact is not complete.	finding
+CAD-473-NEGATIVE-EXAMPLE	CAD-473	negative	scenario	"(progn (command ""_PUBLISH"") (await-publish-success) (consume-output path))"	Completion helper establishes successful publication of this artifact.	no-finding
+CAD-473-UNKNOWN-EXAMPLE	CAD-473	unknown	scenario	"(progn (command ""_PUBLISH"") (consume-output path))"	Foreground/background mode unknown.	inconclusive
+CAD-475-POSITIVE-EXAMPLE	CAD-475	positive	scenario	"(progn (setvar ""PSTYLEPOLICY"" 0) (use-named-style e))"	Verified already-open color-dependent drawing; setter only changes policy for future applicable drawings.	finding
+CAD-475-NEGATIVE-EXAMPLE	CAD-475	negative	scenario	(progn (ensure-named-plot-mode) (use-named-style e))	Helper establishes verified current drawing mode and valid style.	no-finding
+CAD-475-UNKNOWN-EXAMPLE	CAD-475	unknown	scenario	"(progn (setvar ""PSTYLEPOLICY"" 0) (use-named-style e))"	Current plot style mode unknown.	inconclusive
+CAD-486-POSITIVE-EXAMPLE	CAD-486	positive	scenario	"(progn (setvar ""STAMPHEADER"" ""APPROVED"") (command ""_QPRINT""))"	Verified BricsCAD INCLUDEPLOTSTAMP disabled; required header absent.	finding
+CAD-486-NEGATIVE-EXAMPLE	CAD-486	negative	scenario	"(progn (ensure-plot-stamp-enabled) (setvar ""STAMPHEADER"" ""APPROVED"") (command ""_QPRINT""))"	Verified stamp enabled and supported print configuration.	no-finding
+CAD-486-UNKNOWN-EXAMPLE	CAD-486	unknown	scenario	"(progn (setvar ""STAMPHEADER"" ""APPROVED"") (command ""_QPRINT""))"	Stamp enablement unknown.	inconclusive
+CAD-488-POSITIVE-EXAMPLE	CAD-488	positive	scenario	(export-svg path)	Verified BricsCAD SVGIMAGEBASE unset; external delivery prohibits absolute local paths.	finding
+CAD-488-NEGATIVE-EXAMPLE	CAD-488	negative	scenario	(progn (configure-svg-image-base base) (export-svg path))	Verified generated references use approved base.	no-finding
+CAD-488-UNKNOWN-EXAMPLE	CAD-488	unknown	scenario	(export-svg path)	Effective image base unknown.	inconclusive
+CAD-489-POSITIVE-EXAMPLE	CAD-489	positive	scenario	"(progn (setvar ""SVGOUTPUTWIDTH"" 1024) (setvar ""SVGSCALEFACTOR"" 3.0) (export-svg path))"	Verified BricsCAD positive factor; computed page width differs from required exact 1024 pixels.	finding
+CAD-489-NEGATIVE-EXAMPLE	CAD-489	negative	scenario	"(progn (setvar ""SVGSCALEFACTOR"" 0.0) (setvar ""SVGOUTPUTWIDTH"" 1024) (setvar ""SVGOUTPUTHEIGHT"" 768) (export-svg path))"	Verified fit-to-page mode and 1024 by 768 page required.	no-finding
+CAD-489-UNKNOWN-EXAMPLE	CAD-489	unknown	scenario	"(progn (setvar ""SVGOUTPUTWIDTH"" 1024) (export-svg path))"	Effective scale factor unknown.	inconclusive
+CMD-494-POSITIVE-EXAMPLE	CMD-494	positive	scenario	"(progn (command ""_CONVERTCTB"") (use-named-style e))"	Verified table conversion completed but current drawing still color-dependent.	finding
+CMD-494-NEGATIVE-EXAMPLE	CMD-494	negative	scenario	"(progn (command ""_CONVERTCTB"") (ensure-named-plot-mode) (use-named-style e))"	Verified named mode and table installed.	no-finding
+CMD-494-UNKNOWN-EXAMPLE	CMD-494	unknown	scenario	"(progn (command ""_CONVERTCTB"") (use-named-style e))"	Drawing mode unknown.	inconclusive
+CMD-496-POSITIVE-EXAMPLE	CMD-496	positive	scenario	"(command ""_PAGESETUP"" ""A4"")"	Verified dialog-based command; unattended automation supplies unsupported token.	finding
+CMD-496-NEGATIVE-EXAMPLE	CMD-496	negative	scenario	"(command ""_PAGESETUP"")"	Interactive workflow permits dialog and validates resulting settings.	no-finding
+CMD-496-UNKNOWN-EXAMPLE	CMD-496	unknown	scenario	"(command ""_PAGESETUP"" ""A4"")"	Target prompt behavior unknown.	inconclusive
+CMD-497-POSITIVE-EXAMPLE	CMD-497	positive	scenario	"(command ""_-PSETUPIN"" file setup)"	Target BricsCAD with verified dialog branch; console tokens are not accepted as intended.	finding
+CMD-497-NEGATIVE-EXAMPLE	CMD-497	negative	scenario	"(command ""_-PSETUPIN"" file setup)"	Verified AutoCAD FILEDIA=0 prompt trace and existing named setup.	no-finding
+CMD-497-UNKNOWN-EXAMPLE	CMD-497	unknown	scenario	"(command ""_-PSETUPIN"" file setup)"	Target prompt mode unknown.	inconclusive
+CMD-500-POSITIVE-EXAMPLE	CMD-500	positive	scenario	"(command ""_QPRINT"")"	Verified no default printer configured; required print output.	finding
+CMD-500-NEGATIVE-EXAMPLE	CMD-500	negative	scenario	"(command ""_QPRINT"")"	Verified approved default printer and page settings.	no-finding
+CMD-500-UNKNOWN-EXAMPLE	CMD-500	unknown	scenario	"(command ""_QPRINT"")"	Default printer unknown.	inconclusive

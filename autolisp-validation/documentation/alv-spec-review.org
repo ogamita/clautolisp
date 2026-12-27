@@ -1141,6 +1141,41 @@ The review does not infer a command's execution contract solely from
 name presence. 32 tooling tests and deterministic regeneration checks
 pass. No vendor runtime or analyzer executed.
 
+* Semantic review pass 18 (registry revision 0.24)
+
+Review 45 system variables and 14 command entries previously pending
+in pinned AutoLISP Spec 0.14.87. Add 29 candidate predicates
+(CAD-472–491 and CMD-494–502), 87 registry scenarios and 30
+conditional source examples for ten predicates. The registry now contains
+1,436 candidates and 4,308 scenarios.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 1260 | 399 | 513 |
+| Mapped | 2009 | 830 | 511 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 216 | 137 | 23 |
+| Pending | 1228 | 474 | 574 |
+
+1,366 of 1,840 system variables and 1,047 of 1,621 commands have
+individual decisions. Generated sysvar, binary and command-effect
+scenario counts are unchanged.
+
+Separate plotting and publishing completion, default policy versus actual
+drawing mode, CTB file conversion versus drawing STB/CTB mode conversion,
+page setup import prompt differences and printer availability. Explicit
+delivery policy is required for unexpected automatic publication,
+spooler path disclosure and plot stamp logs. SVG export distinguishes
+page-fit mode from positive pixel-per-drawing-unit scale, lineweight
+scale from geometry scale, and external image references from embedded
+content. Numeric settings must not be interpreted by guessed mode values.
+
+Seven unresolved decisions concern BGCOREPUBLISH and PLOTROTMODE
+numeric modes, SVG color policy, image extension support, generic font
+family bit encoding, image URL resolution and SVG precision semantics.
+Exact target traces, stamp unit mapping and interaction of plot settings
+remain evidence obligations. No vendor runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

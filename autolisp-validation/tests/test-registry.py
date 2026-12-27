@@ -781,6 +781,62 @@ class RegistryTests(unittest.TestCase):
         unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
         self.assertTrue({"SPACHECKLEVEL", "SPAUSEFACETRES", "FITLINEFITARCMODE", "AI_BOX", "ELEV", "RULESURF"} <= unresolved)
 
+    def test_plot_publication_review_and_source_fixtures(self):
+        import csv
+        from collections import Counter
+        registry, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for prefix, start, end in (("CAD", 472, 491), ("CMD", 494, 502)):
+            for n in range(start, end + 1):
+                r = by_id[f"ALV-{prefix}-{n}"]
+                self.assertIn("target", r["requires"])
+                self.assertIn("code-flow", r["requires"])
+                self.assertIn("verified-target-contract", r["applicability"])
+                self.assertEqual(r["status"], "candidate")
+                self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        for suffix, fact, sample in (
+            ("CAD-473", "effects", "completion"),
+            ("CAD-475", "object-contracts", "template-free"),
+            ("CAD-478", "geometry-contracts", "printable-area"),
+            ("CAD-485", "abstract-values", "megabytes"),
+            ("CAD-489", "geometry-contracts", "zero scale factor"),
+            ("CAD-490", "geometry-contracts", "pixels"),
+            ("CMD-494", "object-contracts", "drawing"),
+            ("CMD-497", "host-state", "FILEDIA"),
+            ("CMD-500", "host-state", "printer"),
+            ("CMD-501", "selection-contracts", "viewport")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            self.assertIn(sample.lower(), " ".join(
+                x["fixture"] for x in r["test-map"].values()).lower())
+        for suffix in ("CAD-476", "CAD-488", "CMD-499"):
+            self.assertIn("security", by_id["ALV-"+suffix]["profiles"])
+        with (ROOT / "tests" / "plot-publication-fixtures.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(cases), 30)
+        self.assertEqual(len({r["case-id"] for r in cases}), len(cases))
+        for r in cases:
+            self.assertIn("ALV-"+r["rule-suffix"], by_id)
+            self.assertEqual(r["status"], "scenario")
+            self.assertEqual(r["expect"], {
+                "positive": "finding", "negative": "no-finding",
+                "unknown": "inconclusive"}[r["kind"]])
+            self.assertTrue(r["source"].startswith("(") and r["context"])
+        for suffix in {r["rule-suffix"] for r in cases}:
+            self.assertEqual(Counter(r["kind"] for r in cases
+                                     if r["rule-suffix"] == suffix),
+                             {"positive": 1, "negative": 1, "unknown": 1})
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = list(csv.DictReader(stream, delimiter="\t"))
+        for kind, count in (("command-entry", 1047), ("system-variable-entry", 1366)):
+            self.assertGreaterEqual(sum(r["kind"] == kind and
+                                        r["semantic-status"] != "pending" for r in entries), count)
+        unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries
+                      if r["semantic-status"] == "unresolved"}
+        self.assertTrue({"BGCOREPUBLISH", "PLOTROTMODE", "SVGCOLORPOLICY",
+                         "SVGDEFAULTIMAGEEXTENSION", "SVGGENERICFONTFAMILY",
+                         "SVGIMAGEURL", "SVGPRECISION"} <= unresolved)
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))
