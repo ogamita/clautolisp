@@ -1,0 +1,1 @@
+(alpm-define-system 1 '(name "sample" exports ("helper") files ((file "b" depends-on ("a")) "a")))

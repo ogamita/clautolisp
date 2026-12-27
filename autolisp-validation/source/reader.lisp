@@ -103,7 +103,7 @@
     (index-forms analysis (read-source analysis path (lambda () (parse-source analysis path text))))
     (complete-index analysis check-calls)))
 
-(defun analyze-files (paths &key (dialect "strict") external-format (check-calls t) globals require-declarations)
+(defun analyze-loose-files (paths &key (dialect "strict") external-format encodings (check-calls t) globals require-declarations)
   (let* ((paths (mapcar (lambda (path) (etypecase path
                                          (string path)
                                          (pathname (namestring path)))) paths))
@@ -113,5 +113,5 @@
                                   :units (copy-list paths))))
     (unless paths (setf (analysis-incomplete-p analysis) t))
     (dolist (path paths)
-      (index-forms analysis (read-source analysis path (lambda () (parse-file analysis path external-format)))))
+      (index-forms analysis (read-source analysis path (lambda () (parse-file analysis path (or external-format (cdr (assoc path encodings :test #'equal))))))))
     (attach-byte-spans (complete-index analysis check-calls))))

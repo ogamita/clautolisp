@@ -1,0 +1,1 @@
+(alpm-define-system 1 '(name "sample" files ((file "a" depends-on ("a")))))

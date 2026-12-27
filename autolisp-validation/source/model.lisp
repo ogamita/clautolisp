@@ -8,7 +8,7 @@
 (defstruct occurrence name kind span owner binding symbol-record resolution certainty)
 (defstruct resolution occurrence cell origin caller target)
 (defstruct finding id severity message span path reader-code byte-start byte-end)
-(defstruct analysis dialect units globals require-declarations disabled gaps calls-blocked-p
+(defstruct analysis dialect units project globals require-declarations disabled gaps calls-blocked-p
   (byte-maps (make-hash-table :test 'equal))
   (unit-forms nil) (resolutions nil) (indexed-objects (make-hash-table :test 'eq))
   (diagnostics '()) (definitions '()) (occurrences '())

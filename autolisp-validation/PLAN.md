@@ -79,7 +79,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 
 ## Phase 2 — project-aware analysis
 
-- [ ] Declarative PRJ/PRV and ALPM adapters; dependency graph, provenance, ordered top-level forms, exports, namespaces and external assumptions.
+- [x] Declarative PRJ/PRV and ALPM adapters; dependency graph, provenance, ordered top-level forms, exports, namespaces and external assumptions.
 - [ ] Control-flow graphs, reaching definitions, liveness, call graphs, dynamic scope/capture and escaping function values.
 - [ ] Integrate bounded data-to-code flow (EVAL, callable lists, DEFUN-Q, runtime transformations), dynamic frames and source provenance; report unresolved sinks.
 - [ ] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.

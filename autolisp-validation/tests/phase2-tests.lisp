@@ -1,0 +1,16 @@
+(in-package #:clautolisp.alv)
+
+(defun phase-two-tests ()
+  (flet ((ensure-test (value message) (unless value (error "ALV phase 2: ~A" message)))
+         (fixture (name)
+           (namestring (asdf:system-relative-pathname "autolisp-validation"
+                                                      (concatenate 'string "tests/project/" name)))))
+    (dolist (path '("sample.alpm" "sample.prv"))
+      (let ((a (analyze-files (list (fixture path)))))
+        (ensure-test (= 1 (exit-status a)) (mapcar #'finding-message (analysis-diagnostics a)))
+        (ensure-test (equal (analysis-units a) (mapcar #'fixture '("a.lsp" "b.lsp"))) "order")
+        (ensure-test (analysis-project a) "provenance")))
+    (dolist (path '("cycle.alpm" "unsafe.alpm"))
+      (ensure-test (= 2 (exit-status (analyze-files (list (fixture path))))) path)))
+  (format t "ALV phase 2 tests passed.~%")
+  :done)

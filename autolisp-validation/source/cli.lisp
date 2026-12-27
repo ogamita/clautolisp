@@ -64,6 +64,9 @@
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
+          (check-destinations (append (analysis-units analysis)
+                                      (getf (analysis-project analysis) :descriptors))
+                              output junit format)
           (apply-policy analysis policy)
           (emit-report analysis profile format output)
           (when junit (emit-report analysis profile "junit" junit))
