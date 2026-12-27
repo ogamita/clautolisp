@@ -1,0 +1,41 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: dwg-losses-in-a-rich-drawing --- what a drawing of AutoCAD loses when clautolisp reads its DWG file and writes another
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+
+Measured on 2026-12-27 with clautolisp 2.6.232: a drawing of 1100 objects that AutoCAD 2022 saved as 2018, read, written as 2018 and read
+again. AutoCAD opens the result without an error in AUDIT, but:
+
+- the angle of a rotated DIMENSION, the group 50, comes back as 52, the obliquity of its extension lines: so all dimensions that are
+  not horizontal, 11 of 33 here;
+- 4 of 21 MULTILEADERs are gone;
+- the strings of a FIELD (the group 1 of a value of the kind 4) are empty, and its reactors are gone;
+- the one seed point of a HATCH is gone (98 is 0);
+- the group 70 of a 3DFACE, its invisible edges, is gone;
+- the colours 176, 177 and 178 of a DIMSTYLE are read as the numbers that the DWG file has, -1056964608 for ByBlock and -1073741824 for
+  ByLayer, and not as 0 and 256: DIMCLRD, DIMCLRE and DIMCLRT are wrong in every drawing read from a DWG file since 2004;
+- an ACSH_PYRAMID_CLASS is not read, and the graph that owns it has the pointer 0.
+
+The comparison: the entities of =read-drawing= before and after, group by group, by handle, as the test
+=drawings-read-from-dwg-files-are-saved-again-whole= does for the samples of libredwg.
+
+* Done (2.6.233)
+
+All faults are in libredwg 0.15, mended in =clal_dwg.c= and =build-libredwg.sh=:
+- its DXF reader puts the group 50 of a DIMENSION into =oblique_angle=, in every format;
+- it does not read the labels of a MULTILEADER (330, 302, 177, 44 after the context), and takes their 330 for the owner of the entity, which
+  is then in the list of no block: it gets a copy of the DXF file without these, and the labels are filled in afterwards;
+- since 2007 the text of a value is in =data_date= as bytes, not in =data_string=;
+- it leaves out a seed point 0,0 of a HATCH without pattern lines, and sets =has_no_flags= of each 3DFACE;
+- its DXF writer gives the =rgb= of a colour for all group codes from 90 on, so also for 176 to 178;
+- it gives the =index= of a colour in the header (CECOLOR, INTERFERECOLOR, DIMTFILLCLR, DIMCLRD, DIMCLRE, DIMCLRT), which since 2004 is
+  in =rgb=: CECOLOR was BYLAYER after reading any such file. Found while testing the item above;
+- it makes of the colour 256 of a DXF file the value c2000000, a black;
+- ACSH_PYRAMID_CLASS is listed as unstable, though its fields are read and written whole.
+
+Checked: the drawing above written as 2018 and read again differs in no group; as 2000 and 2007 all 1125 objects are there, without what
+these formats do not have. AutoCAD 2022 AUDIT: no error in 2007 and 2018, two in 2000, for the layer of a viewport, as before; the
+samples of libredwg in three formats: no error. Test: =what-a-rich-drawing-lost-in-a-dwg-file=.

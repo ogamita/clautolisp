@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.232 / alfe 2.6.232 /
-read-autolisp 2.6.232). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.233 / alfe 2.6.233 /
+read-autolisp 2.6.233). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1753,6 +1753,14 @@ points; solids whose data are longer than 4096 characters, and those of files of
 associative arrays and associative dimensions of surfaces cannot be written to a DWG file by LibreDWG: they are left out with a
 warning that says how many, the entities stay, and a DXF file has them all. Solids of files of 2000 can now be moved, rotated and
 copied elsewhere like others.
+
+*2.6.233*: *What a rich drawing lost in a DWG file.* A drawing of 1100 objects made by AutoCAD, read from its DWG file and saved
+again as 2018, now comes back with all its objects and all their data. Until now a dimension turned by an angle got it as the slant
+of its extension lines instead, in every DWG file that clautolisp wrote; multileaders whose block has attributes disappeared; the
+values of fields were empty; a hatch of one colour lost the point it was made from, and a face its invisible edges; the history of a
+pyramid was left out. The current colour (CECOLOR) and the colours of dimension lines, extension lines and dimension text (DIMCLRD,
+DIMCLRE, DIMCLRT), also those of dimension styles, are now right when a DWG file since 2004 is read: CECOLOR was always ByLayer, and
+the styles had large negative numbers.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

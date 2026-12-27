@@ -371,6 +371,18 @@ if [ -f "$lr/src/encode.h" ]; then
   fi
 fi
 
+# The history of a pyramid is read and written completely, but its class is
+# listed as unstable, and the reader passes over such objects.
+if [ -f "$lr/src/classes.inc" ]; then
+  sed 's/UNSTABLE_CLASS\( *(ACTION, ACSH_PYRAMID_CLASS)\)/STABLE_CLASS\1/' \
+    "$lr/src/classes.inc" > "$lr/src/classes.inc.tmp.$$"
+  if cmp -s "$lr/src/classes.inc" "$lr/src/classes.inc.tmp.$$"; then
+    rm -f "$lr/src/classes.inc.tmp.$$"
+  else
+    mv "$lr/src/classes.inc.tmp.$$" "$lr/src/classes.inc"
+  fi
+fi
+
 # The value handed to cmake. On MSYS2/MinGW pass the BASENAME, not the absolute
 # POSIX path: MSYS2 converts a path-shaped argument to Windows form
 # (/mingw64/bin/gcc -> C:/msys64/mingw64/bin/gcc) at the process boundary, and
