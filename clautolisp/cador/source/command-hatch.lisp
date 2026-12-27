@@ -29,16 +29,31 @@
 
 (defparameter *hatch-patterns-metric*
   ;; name -> lines (angle-degrees x0 y0 dx dy . dashes), as measured.
+  ;; MEASUREMENT 1 (acadiso.pat). ANSI32/34/35/36/38 ported from the stock
+  ;; acadiso.pat (deferred-cadgui-port-onto-master-cador).
   '(("ANSI31" (45 0 0 0 3.175))
+    ("ANSI32" (45 0 0 0 9.525) (45 4.49013 0 0 9.525))
     ("ANSI33" (45 0 0 0 6.35) (45 4.490128 0 0 6.35 3.175 -1.5875))
-    ("ANSI37" (45 0 0 0 3.175) (135 0 0 0 3.175))))
+    ("ANSI34" (45 0 0 0 19.05) (45 4.49013 0 0 19.05)
+              (45 8.98026 0 0 19.05) (45 13.4704 0 0 19.05))
+    ("ANSI35" (45 0 0 0 6.35) (45 4.49013 0 0 6.35 7.9375 -1.5875 0 -1.5875))
+    ("ANSI36" (45 0 0 5.55625 3.175 7.9375 -1.5875 0 -1.5875))
+    ("ANSI37" (45 0 0 0 3.175) (135 0 0 0 3.175))
+    ("ANSI38" (45 0 0 0 3.175) (135 0 0 6.35 3.175 7.9375 -4.7625))))
 
 (defparameter *hatch-patterns-imperial*
-  ;; MEASUREMENT 0, measured in round 2 (BricsCAD job 16916238723):
+  ;; MEASUREMENT 0 (acad.pat), measured in round 2 (BricsCAD job 16916238723):
   ;; ANSI31 / ANSI37 lines 0.125 apart (offset -0.088388, 0.088388 at 45).
+  ;; ANSI32/34/35/36/38 ported from the stock acad.pat.
   '(("ANSI31" (45 0 0 0 0.125))
+    ("ANSI32" (45 0 0 0 0.375) (45 0.176776695 0 0 0.375))
     ("ANSI33" (45 0 0 0 0.25) (45 0.176776695 0 0 0.25 0.125 -0.0625))
-    ("ANSI37" (45 0 0 0 0.125) (135 0 0 0 0.125))))
+    ("ANSI34" (45 0 0 0 0.75) (45 0.176776695 0 0 0.75)
+              (45 0.353553391 0 0 0.75) (45 0.530330086 0 0 0.75))
+    ("ANSI35" (45 0 0 0 0.25) (45 0.176776695 0 0 0.25 0.3125 -0.0625 0 -0.0625))
+    ("ANSI36" (45 0 0 0.21875 0.125 0.3125 -0.0625 0 -0.0625))
+    ("ANSI37" (45 0 0 0 0.125) (135 0 0 0 0.125))
+    ("ANSI38" (45 0 0 0 0.125) (135 0 0 0.25 0.125 0.3125 -0.1875))))
 
 (defun %hatch-pattern-lines (host name)
   "The line family of pattern NAME for the drawing's MEASUREMENT, or

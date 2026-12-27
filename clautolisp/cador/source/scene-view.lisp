@@ -206,6 +206,35 @@ heavier follow-ons tracked by deferred-cadgui-text-hatch-rendering)."
                              (list (%scene-df (first anchor)) (%scene-df (second anchor))
                                    height rot-deg obl-deg wfactor h v string))))))))))
 
+(defun %scene-empty-text-box-item (host handle entity)
+  "A box placeholder for an empty-string TEXT entity: one closed :POLYLINE, one em
+tall and one em wide, at the baseline anchor (group 11 when justified, else group
+10). Master's %entity-bounding-box gives empty text no ink box -- an empty string
+has no glyphs, so pick / extents stay vendor-faithful -- but a GUI still wants to
+show WHERE the empty text sits, so the scene keeps a visible placeholder here
+(deferred-cadgui-port-onto-master-cador). NIL unless ENTITY is a TEXT carrying the
+empty string."
+  (when (and (eq (entity-handle-kind entity) :text)
+             (let ((s (%entity-group-value entity 1)))
+               (and (stringp s) (zerop (length s)))))
+    (let* ((h (let ((v (%entity-group-value entity 72))) (if (integerp v) v 0)))
+           (v (let ((v (%entity-group-value entity 73))) (if (integerp v) v 0)))
+           (anchor (if (and (zerop h) (zerop v))
+                       (%entity-group-value entity 10)
+                       (or (%entity-group-value entity 11)
+                           (%entity-group-value entity 10)))))
+      (when anchor
+        (let* ((ax (%scene-df (first anchor))) (ay (%scene-df (second anchor)))
+               (ht (%scene-df (or (%entity-group-value entity 40) 1.0d0)))
+               (wf (%scene-df (or (%entity-group-value entity 41) 1.0d0)))
+               (w (* ht wf)))
+          (%scene-make-polyline
+           handle (%scene-layer-of entity)
+           (let ((aci (%entity-group-value entity 62))) (if (integerp aci) aci 256))
+           t                                     ; a closed loop
+           (list ax ay (+ ax w) ay (+ ax w) (+ ay ht) ax (+ ay ht))
+           (%scene-entity-style host entity)))))))
+
 ;;; MTEXT inline formatting -> per-span display model.
 ;;;
 ;;; An MTEXT content string carries inline codes that change the appearance of the
@@ -1012,6 +1041,8 @@ nothing is drawable."
        (or (%scene-text-stroke-items host handle entity)   ; SHX style -> glyph strokes
            (let ((item (%scene-text-item host handle entity)))
              (and item (list item)))
+           (let ((item (%scene-empty-text-box-item host handle entity)))
+             (and item (list item)))            ; empty string -> box placeholder
            (single)))
       ((eq (entity-handle-kind entity) :mtext)
        (or (%scene-mtext-stroke-items host handle entity)   ; SHX style -> glyph strokes

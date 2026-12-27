@@ -123,31 +123,31 @@ file-dialog disposition on the READ path, which is what the cadgui tests need; a
 separate FILEDIA-suppression pass over individual file COMMANDS -- -WBLOCK etc. --
 remains its own concern if one surfaces.)
 
-** scene-view rendering fidelity that master's cador does not yet provide
-The scene-view-tests suite (cador/tests/scene-view-tests.lisp) was written
-against the epic's cador entity model. Most of it passes on master's cador
-(and the linear-dimension test was re-based to master's richer, AutoCAD-
-faithful *D block); three tests are SKIPPED because master's cador renders
-less than the epic's and the gap is real, not a stale expectation. Making
-each pass means porting the behaviour onto master's model, then restoring the
-assertion:
+** scene-view rendering fidelity -- DONE (2.7.5)
+All three skipped scene-view-tests are restored and green:
 
-- *Angular dimension scene geometry.* On master, (host-command mock
-  '("._dimangular" ...)) yields an empty scene display list, where the linear
-  dimension renders its full block. Port the angular-dimension *D block (two
-  extension lines, the sampled dimension ARC, arrowheads, angle text) onto
-  master's dimension model; then restore
-  scene-dimangular-renders-its-arc-as-a-sampled-curve.
-- *Empty-string TEXT box placeholder.* Master renders a TEXT entity whose
-  string is "" as no geometry; the epic drew a one-:polyline box placeholder.
-  Decide whether the placeholder is wanted (it helps a GUI show the insertion
-  point of an empty text) and, if so, port it; then restore
-  scene-text-without-a-string-keeps-the-box-placeholder.
-- *Extended ANSI hatch patterns.* The epic added ANSI32/34/35/36/38 to the
-  cador hatch-pattern catalogue from the stock acad.pat / acadiso.pat; master
-  carries only ANSI31/33/37. Port the extra pattern definitions into master's
-  hatch catalogue (%hatch-pattern-lines); then restore
-  hatch-catalogue-has-the-ansi-family.
+- *Angular dimension scene geometry.* NOT a rendering gap: master's angular *D
+  block (%add-dim-3-point-angular / %angular-look) and the arc sampler
+  (%ss-entity-outline) already render -- an angular dimension entered via master's
+  canonical form produces a :dimension with a 10-primitive block including a
+  130-vertex sampled arc. The epic drove ._dimangular with four BARE points, which
+  master -- like AutoCAD/BricsCAD -- rejects (it expects an entity pick, or RETURN
+  then the vertex-and-two-points form). So the test now uses the vendor-faithful
+  RETURN-first form ('("._dimangular" "" ...)), which the cadgui angular-dim action
+  already feeds (fixed 2.7.1). No cador source change -- test-only.
+  Restored scene-dimangular-renders-its-arc-as-a-sampled-curve.
+- *Empty-string TEXT box placeholder.* Ported: %scene-empty-text-box-item
+  (scene-view.lisp) synthesizes one closed :polyline box (one em, at the insertion
+  point) for a TEXT whose string is "", wired into the :text arm of
+  %scene-entity-items as a fallback. bounding-box.lisp is left untouched -- master
+  gives empty text no ink box on purpose (pick / extents stay vendor-faithful); the
+  placeholder is a GUI affordance only, so it lives in the scene view.
+  Restored scene-text-without-a-string-keeps-the-box-placeholder.
+- *Extended ANSI hatch patterns.* Ported ANSI32/34/35/36/38 into both
+  *hatch-patterns-metric* and *hatch-patterns-imperial* (command-hatch.lisp) from
+  the stock acadiso.pat / acad.pat, in master's existing line-family form; the
+  valid-names list already accepted them, so %hatch-pattern-lines now returns their
+  families instead of :unknown. Restored hatch-catalogue-has-the-ansi-family.
 
 ** The cooperative scheduler resumes a served context asynchronously
 master's scheduler-serve-park / scheduler-resume-context push the response to

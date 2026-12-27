@@ -204,12 +204,27 @@
         (is (>= (horizontal-at 3.0d0) 2)))))) ; dimension line at y = 3, split by the text
 
 (test scene-dimangular-renders-its-arc-as-a-sampled-curve
-  ;; PORT LOOSE END (deferred-cadgui-port-onto-master-cador): on master's cador
-  ;; an angular dimension (._dimangular) does not expand to any scene geometry
-  ;; (the display list is empty), unlike the linear dimension which renders its
-  ;; full *D block. The epic's sampled-arc expectation cannot hold until the
-  ;; angular-dimension *D block is ported onto master's dimension model.
-  (skip "angular-dimension scene expansion not yet ported onto master cador"))
+  ;; DIMANGULAR vertex (0,0), rays to (1,0) and (0,1), arc through (1,1), entered
+  ;; via master's canonical RETURN-first 3-point form (RETURN, then the two ray
+  ;; points, the vertex, and the arc location): one :dimension entity whose
+  ;; anonymous *D block expands to its drawn geometry, including the dimension ARC
+  ;; rendered as its true sampled outline (many vertices), not a four-corner
+  ;; bounding box.
+  ;;
+  ;; PORT NOTE (deferred-cadgui-port-onto-master-cador): the epic drove this with
+  ;; four bare points; master's DIMANGULAR -- like AutoCAD/BricsCAD -- takes an
+  ;; entity pick unless RETURN selects the vertex-and-two-points form, so the test
+  ;; uses the vendor-faithful form (the cadgui angular-dim action already feeds the
+  ;; leading RETURN, fixed in 2.7.1). The angular *D block (%add-dim-3-point-angular
+  ;; / %angular-look) and the arc sampler (%ss-entity-outline) already render on
+  ;; master -- the only gap was the epic's non-standard command form -- so no cador
+  ;; source change was needed, only this test's invocation.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimangular" "" "1,0" "0,1" "0,0" "1,1"))
+    (is (equal '(:dimension) (clautolisp.cador:cador-scene-entity-kinds mock)))
+    (let ((prims (%scene-list mock)))
+      (is (= 10 (length prims)))                                   ; full expanded *D block
+      (is (some (lambda (p) (> (length (sixth p)) 8)) prims)))))   ; the sampled arc curve
 
 (test scene-leader-renders-as-a-vertex-polyline-plus-an-arrowhead
   ;; LEADER (0,0)-(5,0) with no annotation: one :leader entity rendering as two
@@ -300,11 +315,19 @@
         (is (every (lambda (x) (typep x 'double-float)) (list tx ty height)))))))
 
 (test scene-text-without-a-string-keeps-the-box-placeholder
-  ;; PORT LOOSE END (deferred-cadgui-port-onto-master-cador): master's cador
-  ;; renders a TEXT entity with an empty string as no scene geometry at all,
-  ;; where the epic's model drew a box placeholder (one :polyline). Skipped
-  ;; until the empty-string box placeholder is ported onto master's text render.
-  (skip "empty-string TEXT box placeholder not yet ported onto master cador"))
+  ;; A TEXT entity whose string is "" keeps a visible box placeholder -- one closed
+  ;; :polyline at the insertion point -- so a GUI can show WHERE the empty text
+  ;; sits. Master's %entity-bounding-box gives empty text no ink box (pick / extents
+  ;; stay vendor-faithful -- an empty string has no glyphs), so the placeholder is
+  ;; synthesized in the scene view (%scene-empty-text-box-item), not from the
+  ;; bounding box (deferred-cadgui-port-onto-master-cador).
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "TEXT") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 1 "")))
+    (let ((prims (%scene-list mock)))
+      (is (= 1 (length prims)))
+      (is (eq :polyline (first (first prims)))))))       ; empty string -> box, not :text
 
 (test scene-text-with-top-right-justification-anchors-on-group-11
   (let ((mock (make-cador)))
@@ -538,12 +561,16 @@
     (is (< (abs (- 5d0 (cdr (first runs)))) 1d-6))))
 
 (test hatch-catalogue-has-the-ansi-family
-  ;; PORT LOOSE END (deferred-cadgui-port-onto-master-cador): the epic extended
-  ;; the cador hatch-pattern catalogue with ANSI32/34/35/36/38 from the stock
-  ;; acad.pat / acadiso.pat; master's catalogue carries only ANSI31/33/37.
-  ;; Skipped until those extra pattern definitions are ported onto master's
-  ;; hatch catalogue.
-  (skip "extended ANSI hatch patterns (32/34/35/36/38) not yet ported onto master cador"))
+  ;; ANSI32..ANSI38 were ported onto master's hatch catalogue from the stock
+  ;; acad.pat / acadiso.pat (deferred-cadgui-port-onto-master-cador); master had
+  ;; only ANSI31/33/37 before.
+  (let ((mock (make-cador)))
+    (dolist (name '("ANSI32" "ANSI33" "ANSI34" "ANSI35" "ANSI36" "ANSI38"))
+      (is (not (eq :unknown (clautolisp.cador::%hatch-pattern-lines mock name)))))
+    ;; ANSI33 has two families and family 2 is dashed (lengths after the offset).
+    (let ((fams (clautolisp.cador::%hatch-pattern-lines mock "ANSI33")))
+      (is (= 2 (length fams)))
+      (is (plusp (length (nthcdr 5 (second fams))))))))
 
 (test scene-dashed-pattern-hatch-renders-dashed-segments
   ;; ANSI33: a continuous family plus a dashed family. The dashed family breaks into
