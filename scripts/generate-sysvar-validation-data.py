@@ -18,13 +18,21 @@ SETVAR validates against (setvar-validation-as-measured):
                             16-bit integer and keeps 0 or 1 of it. KIND is
                             :any (every value but 0 is 1) or :one (every value
                             but 1 is 0);
+  *sysvar-real-ranges*      ("NAME" PRODUCT LO HI WAY): the values that a
+                            real variable takes, measured by bisection
+                            (probe-real-variables-2.lsp). LO / HI NIL when
+                            unbounded; WAY is :above when LO itself is
+                            refused, :not-0 when only 0 is, :read-only, or NIL.
+                            A variable that both products have has an entry for
+                            each as soon as one of them refuses something;
+  *sysvar-silent-refusals*  those whose refusal leaves ERRNO alone on AutoCAD;
   *sysvar-2d-point-names*   the point variables the inventory types :point
                             (2D), as opposed to :point3d.
 
 Usage: python3 scripts/generate-sysvar-validation-data.py
 Re-run after the inventory or a B5 capture changes; never edit the output.
 """
-import re, sys, os
+import math, re, sys, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INVENTORY = os.path.join(ROOT, 'autolisp-spec/documentation/system-variables-inventory.sexp')
@@ -46,6 +54,11 @@ MEASURED_RANGES = {'CMDECHO': (0, 1),
 TRIED = {
     'autocad': 'probes/sunset/results/integer-variables-autocad-2022.txt',
     'bricscad': 'probes/sunset/results/integer-variables-bricscad-v27-en.txt',
+}
+# Real variables: which exist (the first capture) and their limits (the second).
+REAL = {
+    'autocad': ('real-variables-autocad-2022.txt', 'real-variables-2-autocad-2022.txt'),
+    'bricscad': ('real-variables-bricscad-v27-en.txt', 'real-variables-2-bricscad-v27-en.txt'),
 }
 # Values that B5 stored with another reading: the values given that read 1, by
 # the kind of switch.
@@ -103,6 +116,56 @@ def tried(path):
             else:
                 del ranges[m.group(1)]
     return ranges, switches
+
+
+def nice(x, product):
+    """The limit X as it is meant: BricsCAD takes 1e-10 more on both sides, and
+    the bisection from 1e20 is only good to some 100."""
+    if product == 'bricscad':
+        for angle in (math.pi / 36, math.pi / 2, 2 * math.pi):
+            if abs(x - angle) < 1e-8:
+                return angle
+        x = round(x, 8)
+    else:
+        for angle in (math.pi / 36, math.pi / 2, 2 * math.pi):
+            if abs(x - angle) < 1e-11:
+                return angle
+    if abs(abs(x) - 1e6) < 100:
+        return math.copysign(1e6, x)
+    return round(x, 6) + 0.0
+
+
+def real_limits():
+    """[(NAME, PRODUCT, LO, HI, WAY)] and the names that AutoCAD refuses silently."""
+    have, limits, silent = {}, {}, []
+    for product, (first, second) in REAL.items():
+        path = os.path.join(ROOT, 'probes/sunset/results/')
+        have[product] = {line.split()[0] for line in open(path + first, encoding='utf-8')
+                         if re.search(r' (takes|refuses) ', line) or ' takes all' in line}
+        for line in open(path + second, encoding='utf-8'):
+            m = re.match(r'(\w+)((?: (?:from|to) \S+)*)((?: [-+]\d+)+) errno -1e20 (\w+) (\d+)', line)
+            if not m:
+                continue
+            name, bounds = m.group(1), re.findall(r'(from|to) (\S+)', m.group(2))
+            if m.group(5) == '20':
+                limits[name, product] = (None, None, ':read-only')
+                continue
+            if [b[0] for b in bounds] == ['to', 'from']:
+                limits[name, product] = (None, None, ':not-0')
+            else:
+                b = {k: float(v) for k, v in bounds}
+                lo, hi, way = b.get('from'), b.get('to'), None
+                if lo is not None and 0 < lo < 1e-20:
+                    lo, way = 0.0, ':above'
+                limits[name, product] = tuple(None if x is None else nice(x, product) for x in (lo, hi)) + (way,)
+            if product == 'autocad' and m.group(4) == 'refused' and m.group(5) == '7':
+                silent.append(name)
+    entries = []
+    for name in sorted({n for n, _ in limits}):
+        ways = [(name, p) + limits.get((name, p), (None, None, None)) for p in REAL if name in have[p]]
+        if any(w[2:] != (None, None, None) for w in ways):
+            entries += ways
+    return entries, sorted(silent)
 
 
 def main():
@@ -171,6 +234,20 @@ def main():
 (defparameter *sysvar-switches*
   '(''')
         out.write('\n    '.join('("%s" :%s :%s)' % x for x in sorted(switches)))
+        reals, silent = real_limits()
+        def real(x):
+            return 'NIL' if x is None else repr(x).replace('e', 'd') if 'e' in repr(x) else repr(x) + 'd0'
+        out.write('''))
+
+(defparameter *sysvar-real-ranges*
+  '(''')
+        out.write('\n    '.join('("%s" :%s %s %s%s)' % (n, p, real(lo), real(hi), ' ' + way if way else '')
+                                for n, p, lo, hi, way in reals))
+        out.write('''))
+
+(defparameter *sysvar-silent-refusals*
+  '(''')
+        out.write('\n    '.join('"%s"' % n for n in silent))
         out.write('''))
 
 (defparameter *sysvar-2d-point-names*

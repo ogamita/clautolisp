@@ -310,4 +310,8 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   from a leaning side has 96 short lines for each of its two outlines here, a SPLINE on the products, and AutoCAD hides no part of them.
   Not followed on BricsCAD: arcs and circles cut in two where an outline or the seam meets them; what it hides wrongly where solids go
   through each other; V25, which draws nothing of two solids. Not done: FLATSHOT with its dialog; Export of -FLATSHOT; the words of the
-  3D object snaps at a point. Measured, and to do: LTSCALE refuses 0 at its prompt on AutoCAD (here the variable takes it).
+  3D object snaps at a point.
+- SETVAR and the names of variables as commands refuse the numbers that the products refuse, since 2.6.254
+  (=probes/sunset/probe-real-variables.lsp= and =-2.lsp=). Not measured: the real variables that are kept with the program and not in
+  the drawing. Not followed: BricsCAD keeps the former value when the new one differs by less than 1e-10, and takes strings for its
+  variables of sheet metal (V27).

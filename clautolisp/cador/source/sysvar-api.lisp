@@ -187,9 +187,47 @@ hash tables.")
      16)
     (t 32)))
 
-(defparameter *sysvar-real-ranges* '(("SKTOLERANCE" 0 1))
-  "(NAME LO HI) of the real system variables that SETVAR was measured to refuse a value of
-(probe-page-setups.lsp).")
+;;; The real variables (probe-real-variables.lsp and -2, 2026-12-27; *SYSVAR-REAL-RANGES* is generated). BricsCAD takes 1e-10 more on both
+;;; sides of a limit and leaves ERRNO alone. On AutoCAD ERRNO is 22, but for *SYSVAR-SILENT-REFUSALS*.
+(defparameter *sysvar-silent-refusals-of-words* '("CENTERLTSCALE" "SKTOLERANCE" "VSADRAFTANGLEHIGH")
+  "The real variables that leave ERRNO alone on AutoCAD when they are given what is no number.")
+
+(defun %real-taken-p (entry value)
+  "Whether the product of ENTRY, one of *SYSVAR-REAL-RANGES*, takes VALUE."
+  (destructuring-bind (name product lo hi &optional way) entry
+    (let ((more (if (eq :bricscad product) 1d-10 0)))
+      (cond ((eq :read-only way) nil)
+            ((eq :not-0 way) (/= 0 value))
+            ;; V25 has no limits for it
+            ((and (string= "CVANGLESAMPLINGINTERVAL" name) (eql 25 (%current-dialect-version))))
+            (t (and (or (null lo) (if (eq :above way) (< lo value) (<= (- lo more) value)))
+                    (or (null hi) (<= value (+ hi more)))))))))
+
+(defun %real-kept (name bricscad value)
+  "What the real variable NAME keeps of VALUE."
+  (cond ((string-equal "SNAPANG" name)
+         (cond (bricscad (rem value (* 2 pi))) ((<= 1d20 (abs value)) 0.0d0) (t (mod value (* 2 pi)))))
+        (bricscad value)
+        ((string-equal "TEXTSIZE" name) (abs value))
+        ((string-equal "EXPVALUE" name) (/ (floor (+ (* 10 value) 1/2)) 10.0d0))
+        (t value)))
+
+(defun %checked-real (name bricscad value)
+  (let* ((entries (remove-if-not (lambda (entry) (string-equal name (first entry))) *sysvar-real-ranges*))
+         (own (find (if bricscad :bricscad :autocad) entries :key #'second)))
+    (flet ((way (product)
+             (let ((entry (find product entries :key #'second)))
+               (and entry (if (%real-taken-p entry value) "it is taken" "an error")))))
+      (let ((autocad (way :autocad)) (other (way :bricscad)))
+        (when (and autocad other (string/= autocad other))
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "sysvar-range" "SETVAR" (let ((*read-default-float-format* 'double-float)) (format nil "~A for ~A" value name)) autocad other))))
+    (when (and own (not (%real-taken-p own value)))
+      (%setvar-refuse (cond ((eq :read-only (fifth own)) 20)
+                            ((or bricscad (member name *sysvar-silent-refusals* :test #'string-equal)) 0)
+                            (t 22))
+                      name value))
+    (%real-kept name bricscad value)))
 
 (defun %setvar-refuse (errno name value)
   (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno
@@ -242,12 +280,14 @@ leaving the product's ERRNO (see the table above)."
                  name value n width)))))
          (%sysvar-switch-value name bricscad n)))
       ((:real)
-       (if (and (realp value)
-                (destructuring-bind (&optional (lo value) (hi value))
-                    (rest (assoc name *sysvar-real-ranges* :test #'string-equal))
-                  (<= lo value hi)))
-           (coerce value 'double-float)
-           (%setvar-refuse (if bricscad 0 87) name value)))
+       (unless (realp value)
+         (%setvar-refuse (cond ((and bricscad (find-if (lambda (entry) (and (string-equal name (first entry)) (eq :read-only (fifth entry))))
+                                                       *sysvar-real-ranges*))
+                                20)
+                               ((or bricscad (member name *sysvar-silent-refusals-of-words* :test #'string-equal)) 0)
+                               (t 87))
+                         name value))
+       (%checked-real name bricscad (coerce value 'double-float)))
       ((:string)
        (or (cador-string-of value) (%setvar-refuse 0 name value)))
       ((:point)
@@ -680,7 +720,7 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
       (t
        (when (and (> (length string) 6) (string-equal "CENTER" string :end2 6)
                   (funcall '%center-variable-refused-p host string value))
-         (%setvar-refuse (if (%bricscad-p) 0 87) string value))
+         (%setvar-refuse (if (or (%bricscad-p) (string-equal "CENTERLTSCALE" string)) 0 87) string value))
        (let* ((coerced (funcall 'command-log-before-setvar host string
                                 (validate-setvar-value (sysvar-cell-kind cell) value string)))
               (document

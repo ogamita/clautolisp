@@ -1101,6 +1101,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/project-geometry-tests")
    (:file "autolisp-builtins-core/tests/swept-surfaces-tests")
    (:file "autolisp-builtins-core/tests/solid-profiles-tests")
+   (:file "autolisp-builtins-core/tests/real-variables-tests")
    (:file "autolisp-builtins-core/tests/sheet-commands-tests")
    (:file "autolisp-builtins-core/tests/common-members-tests")
    (:file "autolisp-builtins-core/tests/express-tools-tests")

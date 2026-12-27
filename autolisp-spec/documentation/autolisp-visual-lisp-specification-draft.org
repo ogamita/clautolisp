@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.107
+#+VERSION: 0.14.108
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -39266,7 +39266,7 @@ real
 50.0
 
 *** Read-Only
-yes
+no (yes on BricsCAD)
 
 *** Scope
 drawing; saved in drawing

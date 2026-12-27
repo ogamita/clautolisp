@@ -7367,11 +7367,6 @@
   '(type (getvar "LENSLENGTH"))
   'real)
 
-(deftest-error "sysvar-lenslength-setvar-readonly-signals"
-  '((operator . "LENSLENGTH") (area . "sysvar") (profile . STRICT))
-  '(setvar "LENSLENGTH" 0.0)
-  'sysvar-read-only)
-
 (deftest "sysvar-levelofdetail-getvar-type"
   '((operator . "LEVELOFDETAIL") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "LEVELOFDETAIL"))

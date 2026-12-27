@@ -2525,6 +2525,35 @@ The variable keeps its value on AutoCAD. The numbers -1 and -2 are for both.
 
 - clautolisp: the ticket: issues/open/deferred-current-properties-leftovers.issue
 
+** =[sysvar-range]= --- A number that one product refuses for a system variable
+
+*** Message
+
+: [sysvar-range] in C:DEMO: SETVAR given 0.0 for DIMLFAC: an error on AutoCAD, it is taken on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects refuse what BricsCAD refuses, the others what AutoCAD refuses.
+
+*** Why it matters
+
+Most real variables have the same limits on both products: a scale is above 0, a length is not negative. DIMLFAC and DONUTOD take 0,
+PSOLHEIGHT any number and TEXTSIZE no negative one on BricsCAD only; AutoCAD keeps a negative TEXTSIZE as a positive one and lets SKETCHINC be
+negative. LENSLENGTH is read-only on BricsCAD.
+
+*** References
+
+- probe-real-variables.lsp: probes/sunset/probe-real-variables.lsp
+- probe-real-variables-2.lsp: probes/sunset/probe-real-variables-2.lsp
+
 ** =[trans-space]= --- TRANS to or from what is no coordinate system
 
 *** Message

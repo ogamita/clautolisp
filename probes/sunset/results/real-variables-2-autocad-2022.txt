@@ -1,0 +1,97 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+CELTSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+CENTERLTSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 7
+CHAMFERA from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+CHAMFERB from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+CHAMFERC from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+CIRCLERAD from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMALTF from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMALTRND from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMASZ from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMDLE from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMDLI from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMEXE from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMEXO from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMJOGANG from 8.726646259972E-02 to 1.570796326795E+00 -0 +1 -90 -180 -10 errno -1e20 refused 22 string refused 87
+DIMLFAC to -8.673617379884E-25 from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 taken 7 string refused 87
+DIMRND from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMSCALE from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 87
+DIMTFAC from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMTSZ from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DIMTXT from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DONUTID from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+DONUTOD from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+EXPVALUE from -6.000000000000E+00 to 2.100000000000E+01 +0 +1 -90 -180 +10 errno -1e20 refused 22 string refused 87
+EXPWHITEBALANCE from 1.000000000000E+03 to 2.000000000000E+04 -0 -1 -90 -180 -10 errno -1e20 refused 22 string refused 87
+FACETRES from 1.000000000000E-02 to 1.000000000000E+01 -0 +1 -90 -180 +10 errno -1e20 refused 22 string refused 87
+FILLETRAD from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+GFCLRLUM from 0.000000000000E+00 to 1.000000000000E+00 +0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 87
+HPSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+HPSPACE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+LATITUDE from -9.000000000000E+01 to 9.000000000000E+01 +0 +1 +90 -180 +10 errno -1e20 refused 22 string refused 87
+LENSLENGTH from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+LOFTANG1 from 0.000000000000E+00 to 6.283185307180E+00 +0 +1 -90 -180 -10 errno -1e20 refused 22 string refused 87
+LOFTANG2 from 0.000000000000E+00 to 6.283185307180E+00 +0 +1 -90 -180 -10 errno -1e20 refused 22 string refused 87
+LOFTMAG1 from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+LOFTMAG2 from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+LONGITUDE from -1.800000000000E+02 to 1.800000000000E+02 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+LTSCALE from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+MLEADERSCALE from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 87
+MSOLESCALE from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 87
+PLINEWID from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+PSOLHEIGHT from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+PSOLWIDTH from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+PSVPSCALE from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 7 string refused 87
+SKTOLERANCE from -1.000000000000E-06 to 1.000001000000E+00 +0 +1 -90 -180 -10 errno -1e20 refused 7 string refused 7
+STEPSIZE from 1.000000000000E-06 to 1.000000000000E+06 -0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+STEPSPERSEC from 1.000000000000E+00 to 3.000000000000E+01 -0 +1 -90 -180 +10 errno -1e20 refused 22 string refused 87
+TEXTSIZE to -8.673617379884E-25 from 8.673617379884E-25 -0 +1 +90 +180 +10 errno -1e20 taken 7 string refused 87
+TRACEWID from 0.000000000000E+00 +0 +1 +90 +180 +10 errno -1e20 refused 22 string refused 87
+TSPACEFAC from 2.500000000000E-01 to 4.000000000000E+00 -0 +1 -90 -180 -10 errno -1e20 refused 22 string refused 87
+VSADRAFTANGLEHIGH from -9.000000100000E+01 to 9.000000100000E+01 +0 +1 +90 -180 +10 errno -1e20 refused 7 string refused 7
+SKETCHINC +0 +1 +90 +180 +10 errno -1e20 taken 7 string refused 87
+EXPVALUE -6 reads -6
+EXPVALUE -0.3 reads -0.3
+EXPVALUE 0.04 reads 0
+EXPVALUE 0.06 reads 0.1
+EXPVALUE 0.24 reads 0.2
+EXPVALUE 0.26 reads 0.3
+EXPVALUE 0.5 reads 0.5
+EXPVALUE 1.24 reads 1.2
+EXPVALUE 1.26 reads 1.3
+EXPVALUE 6 reads 6
+EXPVALUE 6.2831853 reads 6.3
+EXPVALUE 6.4 reads 6.4
+EXPVALUE 7 reads 7
+EXPVALUE -2 reads -2
+SNAPANG -7 reads 5.5663706144
+SNAPANG -6 reads 0.2831853072
+SNAPANG -0.3 reads 5.9831853072
+SNAPANG 0.04 reads 0.04
+SNAPANG 0.06 reads 0.06
+SNAPANG 0.24 reads 0.24
+SNAPANG 0.26 reads 0.26
+SNAPANG 0.5 reads 0.5
+SNAPANG 1.24 reads 1.24
+SNAPANG 1.26 reads 1.26
+SNAPANG 6 reads 6
+SNAPANG 6.2831853 reads 6.2831853
+SNAPANG 6.4 reads 0.1168146928
+SNAPANG 7 reads 0.7168146928
+SNAPANG -2 reads 4.2831853072
+TEXTSIZE -7 reads 7
+TEXTSIZE -6 reads 6
+TEXTSIZE -0.3 reads 0.3
+TEXTSIZE 0.04 reads 0.04
+TEXTSIZE 0.06 reads 0.06
+TEXTSIZE 0.24 reads 0.24
+TEXTSIZE 0.26 reads 0.26
+TEXTSIZE 0.5 reads 0.5
+TEXTSIZE 1.24 reads 1.24
+TEXTSIZE 1.26 reads 1.26
+TEXTSIZE 6 reads 6
+TEXTSIZE 6.2831853 reads 6.2831853
+TEXTSIZE 6.4 reads 6.4
+TEXTSIZE 7 reads 7
+TEXTSIZE -2 reads 2
+END
