@@ -1814,6 +1814,15 @@ and inserts its representation. The graphical authoring surface (BPARAMETER /
 BACTION in the block editor) and grips remain deferred. See the clautolisp user
 manual, /The CLAL- namespace/.
 
+*2.7.21*: *Dynamic blocks persist through save and open.* A dynamic block's
+descriptor (its parameters and actions) is written into the drawing on save -- as an
+XRECORD under the block's extension dictionary -- and rebuilt on open, so a block
+authored with CLAL-DYNBLOCK is still a dynamic block after a save/open round-trip, and
+an inserted representation keeps its EffectiveName. This is clautolisp's own round-trip
+through DXF (and DWG via the same objects); it does not write AutoCAD's native
+AcDbEvalGraph form, so another product does not read it back as a dynamic block. See the
+clautolisp user manual, /The CLAL- namespace/.
+
 *2.7.19*: *External references -- the "Orphaned" status.* =-XREF ?= now reports a
 nested reference whose parent reference is itself Not Found (or Orphaned) with the
 vendors' "Orphaned" status, instead of dropping it. A nested reference's parent is

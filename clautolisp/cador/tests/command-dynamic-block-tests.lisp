@@ -313,3 +313,46 @@
       (is (not (find :circle m2 :key #'clautolisp.cador::entity-handle-kind)))
       (is (every (lambda (e) (eq :line (clautolisp.cador::entity-handle-kind e))) m2)))))
 
+
+(test a-dynamic-block-descriptor-round-trips-through-dxf
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (persistence): the descriptor is
+  ;; flushed into the block's BLOCK_RECORD extension dictionary on save and rebuilt on
+  ;; open, so after a DXF round-trip the authored block is still a dynamic block (with
+  ;; its parameter) and an inserted *U representation keeps its EffectiveName.
+  (let* ((directory (%log-temp-directory))
+         (path (concatenate 'string directory "dyn.dxf")))
+    (unwind-protect
+         (progn
+           (ensure-directories-exist directory)
+           (let ((mock (make-cador)) (rep nil))
+             (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYN"))
+             (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+             (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+             (clautolisp.cador::%define-dynamic-block
+              mock "DYN"
+              :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                                      :direction '(1.0d0 0.0d0)))
+              :actions (list (list :type :move :parameter "D" :selection '(0))))
+             (setf rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN" '(("D" . 5.0d0))))
+             (is (clautolisp.cador::%block-record-dynamic-p mock "DYN"))
+             (is (stringp rep))
+             (is (equal "DYN" (clautolisp.cador::%block-effective-name mock rep)))
+             (clautolisp.cador::cador-save-drawing mock (cador-active-drawing mock)
+                                                   path :format :dxf-ascii)
+             ;; reopen as a fresh document in the same host
+             (let ((other (clautolisp.cador::cador-prepare-document-drawing
+                           mock (clautolisp.drawing:read-drawing path))))
+               (setf (cador-active-drawing mock) other)
+               ;; the authored dynamic block is dynamic again, parameter intact
+               (is (clautolisp.cador::%block-record-dynamic-p mock "DYN"))
+               (let* ((descriptor (clautolisp.cador::%dynamic-block-descriptor mock "DYN"))
+                      (param (first (getf descriptor :parameters))))
+                 (is (not (null descriptor)))
+                 (is (equal "D" (getf param :name)))
+                 (is (eq :linear (getf param :type)))
+                 ;; :effective-name NIL round-trips as NIL (not the keyword :NIL)
+                 (is (null (getf descriptor :effective-name))))
+               ;; the *U representation kept its EffectiveName = the dynamic parent
+               (is (equal "DYN" (clautolisp.cador::%block-effective-name mock rep))))))
+      (uiop:delete-directory-tree (uiop:ensure-directory-pathname directory)
+                                  :validate t :if-does-not-exist :ignore))))

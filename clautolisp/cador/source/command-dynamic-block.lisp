@@ -559,3 +559,115 @@ non-dynamic block or a malformed alist is a no-op. Returns the unconsumed tokens
   tokens)
 
 (define-cador-command "CLAL-DYNINSERT" '%cmd-dyninsert)
+
+;;;; Persistence (deferred-cadgui-dynamic-blocks-residual-cases). The descriptor lives
+;;;; in the in-memory dynamic-blocks table; it is flushed into the drawing on save and
+;;;; rebuilt on open, as an XRECORD under the block's BLOCK_RECORD extension dictionary
+;;;; -- the layer-states.lisp seam (a per-document structure persisted as objects, which
+;;;; the OBJECTS section round-trips losslessly). This is clautolisp's OWN round-trip
+;;;; (cador to cador, DXF and -- through the same OBJECTS seam -- DWG): AutoCAD's native
+;;;; AcDbEvalGraph / AcDbBlockRepresentation binary form is NOT written, so a vendor does
+;;;; not read this back as a dynamic block. The *U representation blocks carry a
+;;;; descriptor too (:effective-name), so their EffectiveName survives the round-trip.
+
+(defparameter +dynamic-block-dictionary-key+ "CLAL_DYNAMIC_BLOCK"
+  "The key, under a block record's extension dictionary, of the XRECORD that stores the
+block's dynamic-block descriptor.")
+
+(defun %dynblock-persist-print (descriptor)
+  "Serialize DESCRIPTOR (a dynamic-block plist) to a string. Printed in a CL-using
+package (not the keyword package of %dynblock-read-descriptor, which would read a bare
+NIL back as the keyword :NIL and corrupt :effective-name), so keywords print with their
+colon and NIL / numbers / strings / lists round-trip faithfully through
+%dynblock-persist-read."
+  (let ((*package* (find-package '#:clautolisp.cador))
+        (*read-default-float-format* 'double-float)
+        (*print-readably* nil) (*print-escape* t) (*print-circle* nil)
+        (*print-pretty* nil) (*print-length* nil) (*print-level* nil)
+        (*print-gensym* nil))
+    (prin1-to-string descriptor)))
+
+(defun %dynblock-persist-read (string)
+  "Read back a descriptor serialized by %dynblock-persist-print: *read-eval* nil, a
+CL-using package so NIL / T read as themselves, double floats. A list, or :error."
+  (handler-case
+      (let ((*read-eval* nil)
+            (*package* (find-package '#:clautolisp.cador))
+            (*read-default-float-format* 'double-float))
+        (let ((object (read-from-string string)))
+          (if (listp object) object :error)))
+    (error () :error)))
+
+(defun %dynblock-string-chunks (string)
+  "STRING split into <=255-character pieces, in order (DXF string groups are safest at or
+below 255 characters, so a long descriptor is stored as several code-1 groups)."
+  (if (zerop (length string))
+      (list "")
+      (loop for start from 0 below (length string) by 255
+            collect (subseq string start (min (length string) (+ start 255))))))
+
+(defun %persist-one-dynamic-block (host name descriptor)
+  "Write DESCRIPTOR for block NAME into its BLOCK_RECORD extension dictionary as the
+XRECORD +dynamic-block-dictionary-key+ (chunked code-1 strings). No-op when NAME has no
+block record. The cador extension-dictionary cache is live during a save, so
+%ensure-extension-dictionary is used here (the load path reads the record pointer
+directly, as a freshly-read block record's xdict is not cached)."
+  (let ((owner (%extension-dictionary-owner-handle host (list :block-record name))))
+    (when owner
+      (let ((xdict (%ensure-extension-dictionary host owner)))
+        (when xdict
+          (%add-dictionary-object host xdict +dynamic-block-dictionary-key+ (%xrecord-dxf))
+          (let ((xrecord (safe-find-entity
+                          (cador-active-drawing host)
+                          (%dictionary-entry host xdict +dynamic-block-dictionary-key+))))
+            (when xrecord
+              (setf (entity-handle-data xrecord)
+                    (append (ldiff (entity-handle-data xrecord) (%xrecord-pairs xrecord))
+                            (mapcar (lambda (chunk) (cons 1 chunk))
+                                    (%dynblock-string-chunks
+                                     (%dynblock-persist-print descriptor))))))))))))
+
+(defun %persist-dynamic-blocks (host drawing)
+  "Flush every descriptor of DRAWING's document-session dynamic-blocks table into the
+drawing (called at save with DRAWING active). A no-op when there are none."
+  (declare (ignore drawing))
+  (maphash (lambda (name descriptor) (%persist-one-dynamic-block host name descriptor))
+           (cador-dynamic-blocks host)))
+
+(defun %block-xdict-handle-of-record (host name)
+  "Block NAME's extension dictionary handle, read straight from its record's
+{ACAD_XDICTIONARY (360 . handle) group (NOT the cador cache, so it works for a freshly
+read drawing), or NIL."
+  (let ((record (cador-find-table-record host :block-record name)))
+    (when record
+      (loop for tail on (symbol-table-record-data record)
+            for pair = (car tail)
+            when (and (consp pair) (eql 102 (car pair))
+                      (equal (cdr pair) "{ACAD_XDICTIONARY"))
+              return (cdr (assoc 360 (cdr tail)))))))
+
+(defun %load-one-dynamic-block (host name)
+  "Read block NAME's stored descriptor from its extension dictionary, or NIL."
+  (let ((xdict (%block-xdict-handle-of-record host name)))
+    (when (and xdict (%live-handle-p host xdict))
+      (let* ((entry (cdr (assoc +dynamic-block-dictionary-key+
+                                (%dictionary-entries host xdict) :test #'string-equal)))
+             (xrecord (and entry (safe-find-entity (cador-active-drawing host) entry))))
+        (when xrecord
+          (let* ((string (apply #'concatenate 'string
+                                (loop for pair in (%xrecord-pairs xrecord)
+                                      when (eql 1 (car pair)) collect (cdr pair))))
+                 (descriptor (%dynblock-persist-read string)))
+            (and (listp descriptor) (not (eq descriptor :error)) descriptor)))))))
+
+(defun %load-dynamic-blocks (host drawing)
+  "Rebuild the document-session dynamic-blocks table from DRAWING's block-record
+extension dictionaries (called at open with DRAWING active)."
+  (declare (ignore drawing))
+  (let ((table (cador-dynamic-blocks host)) (names '()))
+    (clautolisp.drawing:map-blocks (lambda (name header) (declare (ignore header))
+                                     (push name names))
+                                   (cador-active-drawing host))
+    (dolist (name names)
+      (let ((descriptor (%load-one-dynamic-block host name)))
+        (when descriptor (setf (gethash name table) descriptor))))))

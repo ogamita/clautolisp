@@ -5113,7 +5113,13 @@ is deferred here. These two clautolisp-only commands reach the engine from
 
 After authoring, ~vlax-get~ on a reference reports =IsDynamicBlock= and
 =EffectiveName= (the dynamic parent of a ~*U~ representation) truthfully.
-The graphical authoring surface and parameter grips are not yet
+A dynamic block persists: its descriptor is written into the drawing on
+save (an XRECORD under the block's extension dictionary) and rebuilt on
+open, so the block is still a dynamic block after a save/open round-trip,
+and an inserted ~*U~ representation keeps its =EffectiveName=. This is
+clautolisp's own round-trip; clautolisp does not write AutoCAD's native
+dynamic-block form, so another product does not read it back as a dynamic
+block. The graphical authoring surface and parameter grips are not yet
 implemented.
 
 The full normative entries for these functions live in
