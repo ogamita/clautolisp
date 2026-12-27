@@ -1,0 +1,74 @@
+Table (vla-get-allowmanualheights ta) -> :vlax-false
+Table (vla-put-allowmanualheights ta :vlax-true) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-allowmanualheights ta) -> :vlax-true
+Table (vla-get-allowmanualpositions ta) -> :vlax-false
+Table (vla-put-allowmanualpositions ta :vlax-true) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-allowmanualpositions ta) -> :vlax-true
+Table (vla-get-repeattoplabels ta) -> :vlax-false
+Table (vla-put-repeattoplabels ta :vlax-true) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-repeattoplabels ta) -> :vlax-true
+Table (vla-get-repeatbottomlabels ta) -> :vlax-false
+Table (vla-put-repeatbottomlabels ta :vlax-true) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-repeatbottomlabels ta) -> :vlax-true
+Table (vla-get-breaksenabled ta) -> :vlax-false
+Table (vla-put-breaksenabled ta :vlax-true) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-breaksenabled ta) -> :vlax-true
+Table (vla-get-breakspacing ta) -> 24.75
+Table (vla-put-breakspacing ta 20.0) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-breakspacing ta) -> 20.0
+Table (vla-get-tablebreakflowdirection ta) -> 1
+Table (vla-put-tablebreakflowdirection ta acTableBottomToTop) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-tablebreakflowdirection ta) -> 1
+Table (vla-get-tablebreakflowdirection ta) -> 1
+Table (vla-put-tablebreakflowdirection ta 2) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-tablebreakflowdirection ta) -> 2
+Table (vla-get-tablebreakflowdirection ta) -> 2
+Table (vla-put-tablebreakflowdirection ta 4) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-tablebreakflowdirection ta) -> 4
+Table (vla-get-tablebreakheight ta) -> 38.0
+Table (vla-put-tablebreakheight ta 20.0) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-tablebreakheight ta) -> 20.0
+Table (vla-get-tablebreakheight ta) -> 20.0
+Table (vla-put-tablebreakheight ta -1.0) -> nil
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-tablebreakheight ta) -> -1.0
+Table (vla-get-breakspacing ta) -> 20.0
+Table (vla-put-breakspacing ta -1.0) -> error: Erreur Automation Entrée incorrecte
+Table   | "(NEW nil GONE nil)"
+Table (vla-get-breakspacing ta) -> 20.0
+Table (list (vla-get-rows ta) (vla-get-height ta) (vla-getbreakheight ta 0) (vla-getbreakheight ta 1)) -> (4 38.0 -1.0 0.0)
+Table (progn (vla-getboundingbox ta 'dv-a 'dv-b) (list (dv-text dv-a) (dv-text dv-b))) -> ("(-110.0 -29.0 0.0)" "(90.0 0.0 0.0)")
+Table (vla-put-breaksenabled ta :vlax-false) -> nil
+Table (progn (vla-getboundingbox ta 'dv-a 'dv-b) (list (dv-text dv-a) (dv-text dv-b))) -> ("(0.0 -38.0 0.0)" "(90.0 0.0 0.0)")
+Table (setq dv-a 0 dv-b 0) -> 0
+Table (list (vla-select ta (dv-p 35.0 -12.0) (vlax-3d-point '(0.0 0.0 1.0)) (vlax-3d-point '(1.0 0.0 0.0)) 1.0 1.0 :vlax-false 'dv-a 'dv-b) dv-a dv-b) -> (nil 1 1)
+Table (progn (setq dv-a 0 dv-b 0) (list (vla-select ta (dv-p 35.0 12.0) (vlax-3d-point '(0.0 0.0 1.0)) (vlax-3d-point '(1.0 0.0 0.0)) 1.0 1.0 :vlax-false 'dv-a 'dv-b) dv-a dv-b)) -> error: Erreur Automation Hors des limites
+Table (progn (setq dv-a 0 dv-b 0) (list (vla-select ta (dv-p 35.0 12.0) (vlax-3d-point '(0.0 0.0 1.0)) (vlax-3d-point '(1.0 0.0 0.0)) 1.0 1.0 :vlax-true 'dv-a 'dv-b) dv-a dv-b)) -> (nil 0 0)
+Table (vla-get-hassubselection ta) -> :vlax-false
+Table (vla-settext ta 2 1 "%<\AcExpr (1+2)>%") -> nil
+Table (= 0 (setq dv-id (vla-getfieldid ta 2 1))) -> nil
+Table (vla-setfieldid ta 3 1 dv-id acCellOptionNone) -> error: Trop de paramètres réels
+Table (list (= dv-id (vla-getfieldid ta 3 1)) (= 0 (vla-getfieldid ta 3 1)) (= dv-id (vla-getfieldid ta 2 1)) (vla-gettext ta 3 1) (vla-gettext ta 2 1)) -> (nil T T "" "####")
+Table (vla-setfieldid2 ta 3 2 0 dv-id acCellOptionNone) -> error: Le serveur ActiveX a renvoyé une erreur: Paramètre non facultatif
+Table (list (= dv-id (vla-getfieldid ta 3 2)) (= 0 (vla-getfieldid ta 3 2)) (vla-gettext ta 3 2)) -> (nil T "")
+Table (vla-setfieldid ta 3 1 0 acCellOptionNone) -> error: Trop de paramètres réels
+Table (vla-gettext ta 3 1) -> ""
+Table (vla-setfieldid ta 3 1 (vla-get-objectid (vla-get-layers dv-doc)) acCellOptionNone) -> error: Trop de paramètres réels
+Style (vla-get-name ts) -> "DVT"
+Style (vla-put-name ts "DVU") -> nil
+Style (vla-get-name ts) -> "DVU"
+Style (mapcar '(lambda (dv-n) (= (type (dv-try 'vla-item (list tsd dv-n))) 'VLA-OBJECT)) '("DVT" "DVU")) -> (nil T)
+Style (vla-put-name ts "Standard") -> nil
+Style (vla-put-name ts "") -> error: Erreur Automation Entrée incorrecte
+Style (vla-put-bitflags ts 1) -> nil
+Style (vla-get-bitflags ts) -> 1

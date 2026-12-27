@@ -1,0 +1,109 @@
+groups ((0 . "VIEWPORT") (100 . "AcDbEntity") (67 . 1) (8 . "0") (100 . "AcDbViewport") (10 100.0 100.0 0.0) (40 . 80.0) (41 . 60.0) (68 . 3) (69 . 3) (12 0.0 0.0 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 60.0) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 557152) (1 . "") (281 . 0) (71 . 1) (74 . 0) (110 0.0 0.0 0.0) (111 1.0 0.0 0.0) (112 0.0 1.0 0.0) (79 . 0) (146 . 0.0) (170 . 0) (61 . 5) (348 . <Entity name: e05b8c50>) (292 . 0) (282 . 1) (141 . 0.0) (142 . 0.0) (63 . 256) (361 . <Entity name: f09a73f0>))
+Grid (progn (setq dv-a nil dv-b nil) (list (vla-getgridspacing vp 'dv-a 'dv-b) dv-a dv-b)) -> (NIL 10.0 10.0)
+Grid (vla-setgridspacing vp 2.0 3.0) -> nil
+Grid   | (15 2.0 3.0 0.0) (-3 ("ACAD" (1000 . "MVIEW") (1002 . "{") (1070 . 16) (1010 0.0 0.0 0.0) (1010 0.0 0.0 1.0) (1040 . 0.0) (1040 . 60.0) (1040 . 0.0) (1040 . 0.0) (1040 . 50.0) (1040 . 0.0) (1040 . 0.0) (1070 . 0) (1070 . 100) (1070 . 0) (1070 . 3) (1070 . 0) (1070 . 0) (1070 . 0) (1070 . 0) (1040 . 0.0) (1040 . 0.0) (1040 . 0.0) (1040 . 10.0) (1040 . 10.0) (1040 . 2.0) (1040 . 3.0) (1070 . 0) (1002 . "{") (1002 . "}") (1002 . "}")))
+Grid (progn (setq dv-a nil dv-b nil) (list (vla-getgridspacing vp 'dv-a 'dv-b) dv-a dv-b)) -> (NIL 2.0 3.0)
+Grid (vla-setgridspacing vp 0.0 3.0) -> nil
+Grid   | (15 0.0 3.0 0.0) (-3 ("ACAD" (1000 . "MVIEW") (1002 . "{") (1070 . 16) (1010 0.0 0.0 0.0) (1010 0.0 0.0 1.0) (1040 . 0.0) (1040 . 60.0) (1040 . 0.0) (1040 . 0.0) (1040 . 50.0) (1040 . 0.0) (1040 . 0.0) (1070 . 0) (1070 . 100) (1070 . 0) (1070 . 3) (1070 . 0) (1070 . 0) (1070 . 0) (1070 . 0) (1040 . 0.0) (1040 . 0.0) (1040 . 0.0) (1040 . 10.0) (1040 . 10.0) (1040 . 0.0) (1040 . 3.0) (1070 . 0) (1002 . "{") (1002 . "}") (1002 . "}")))
+Grid (vla-setgridspacing vp -1.0 3.0) -> nil
+Grid   | (15 -1.0 3.0 0.0) (-3 ("ACAD" (1000 . "MVIEW") (1002 . "{") (1070 . 16) (1010 0.0 0.0 0.0) (1010 0.0 0.0 1.0) (1040 . 0.0) (1040 . 60.0) (1040 . 0.0) (1040 . 0.0) (1040 . 50.0) (1040 . 0.0) (1040 . 0.0) (1070 . 0) (1070 . 100) (1070 . 0) (1070 . 3) (1070 . 0) (1070 . 0) (1070 . 0) (1070 . 0) (1040 . 0.0) (1040 . 0.0) (1040 . 0.0) (1040 . 10.0) (1040 . 10.0) (1040 . -1.0) (1040 . 3.0) (1070 . 0) (1002 . "{") (1002 . "}") (1002 . "}")))
+Grid (vla-setgridspacing vp 4 5) -> nil
+Grid   | (15 4.0 5.0 0.0) (-3 ("ACAD" (1000 . "MVIEW") (1002 . "{") (1070 . 16) (1010 0.0 0.0 0.0) (1010 0.0 0.0 1.0) (1040 . 0.0) (1040 . 60.0) (1040 . 0.0) (1040 . 0.0) (1040 . 50.0) (1040 . 0.0) (1040 . 0.0) (1070 . 0) (1070 . 100) (1070 . 0) (1070 . 3) (1070 . 0) (1070 . 0) (1070 . 0) (1070 . 0) (1040 . 0.0) (1040 . 0.0) (1040 . 0.0) (1040 . 10.0) (1040 . 10.0) (1040 . 4.0) (1040 . 5.0) (1070 . 0) (1002 . "{") (1002 . "}") (1002 . "}")))
+Snap (progn (setq dv-a nil dv-b nil) (list (vla-getsnapspacing vp 'dv-a 'dv-b) dv-a dv-b)) -> (NIL 10.0 10.0)
+Snap (vla-setsnapspacing vp 2.0 3.0) -> nil
+Snap   | (14 2.0 3.0 0.0) (-3 ("ACAD" (1000 . "MVIEW") (1002 . "{") (1070 . 16) (1010 0.0 0.0 0.0) (1010 0.0 0.0 1.0) (1040 . 0.0) (1040 . 60.0) (1040 . 0.0) (1040 . 0.0) (1040 . 50.0) (1040 . 0.0) (1040 . 0.0) (1070 . 0) (1070 . 100) (1070 . 0) (1070 . 3) (1070 . 0) (1070 . 0) (1070 . 0) (1070 . 0) (1040 . 0.0) (1040 . 0.0) (1040 . 0.0) (1040 . 2.0) (1040 . 3.0) (1040 . 4.0) (1040 . 5.0) (1070 . 0) (1002 . "{") (1002 . "}") (1002 . "}")))
+Snap (progn (setq dv-a nil dv-b nil) (list (vla-getsnapspacing vp 'dv-a 'dv-b) dv-a dv-b)) -> (NIL 2.0 3.0)
+Snap (vla-setsnapspacing vp 0.0 3.0) -> nil
+Snap   |
+Snap (vla-setsnapspacing vp -1.0 3.0) -> nil
+Snap   |
+Snap (vla-get-snapbasepoint vp) -> (0.0 0.0)
+Snap (vla-put-snapbasepoint vp (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble '(0 . 1)) '(7.0 8.0)))) -> nil
+Snap   | (13 7.0 8.0 0.0) (-3 ("ACAD" (1000 . "MVIEW") (1002 . "{") (1070 . 16) (1010 0.0 0.0 0.0) (1010 0.0 0.0 1.0) (1040 . 0.0) (1040 . 60.0) (1040 . 0.0) (1040 . 0.0) (1040 . 50.0) (1040 . 0.0) (1040 . 0.0) (1070 . 0) (1070 . 100) (1070 . 0) (1070 . 3) (1070 . 0) (1070 . 0) (1070 . 0) (1070 . 0) (1040 . 0.0) (1040 . 7.0) (1040 . 8.0) (1040 . 2.0) (1040 . 3.0) (1040 . 4.0) (1040 . 5.0) (1070 . 0) (1002 . "{") (1002 . "}") (1002 . "}")))
+Snap (vla-get-snapbasepoint vp) -> (7.0 8.0)
+Snap (vla-put-snapbasepoint vp (dv-p 1.0 2.0)) -> nil
+Snap   | (13 1.0 2.0 0.0) (-3 ("ACAD" (1000 . "MVIEW") (1002 . "{") (1070 . 16) (1010 0.0 0.0 0.0) (1010 0.0 0.0 1.0) (1040 . 0.0) (1040 . 60.0) (1040 . 0.0) (1040 . 0.0) (1040 . 50.0) (1040 . 0.0) (1040 . 0.0) (1070 . 0) (1070 . 100) (1070 . 0) (1070 . 3) (1070 . 0) (1070 . 0) (1070 . 0) (1070 . 0) (1040 . 0.0) (1040 . 1.0) (1040 . 2.0) (1040 . 2.0) (1040 . 3.0) (1040 . 4.0) (1040 . 5.0) (1070 . 0) (1002 . "{") (1002 . "}") (1002 . "}")))
+Label (vla-get-labelblockid vp) -> 0
+Label (setq dv-bl (vla-add (vla-get-blocks dv-doc) (dv-p 0.0 0.0) "DVLB")) -> object
+Label (vla-put-labelblockid vp (vla-get-objectid dv-bl)) -> error: Automation Error 80200191; [IAcadPViewport] Error accessing [LABELBLOCKID] property. ErrIndex=0;
+Id objet incorrect
+Label   |
+Label (= (vla-get-labelblockid vp) (vla-get-objectid dv-bl)) -> nil
+Label (vla-put-labelblockid vp 0) -> error: Automation Error 80200191; [IAcadPViewport] Error accessing [LABELBLOCKID] property. ErrIndex=0;
+Id objet incorrect
+Label   |
+Label (vla-get-labelblockid vp) -> 0
+Style (vla-get-stylesheet vp) -> ""
+Style (vla-put-stylesheet vp "monochrome.ctb") -> nil
+Style   | (1 . "monochrome.ctb")
+Style (vla-get-stylesheet vp) -> "monochrome.ctb"
+Style (vla-put-stylesheet vp "dvnone.ctb") -> nil
+Style   | (1 . "dvnone.ctb")
+Style (vla-get-stylesheet vp) -> "dvnone.ctb"
+Style (vla-put-stylesheet vp "") -> nil
+Style   | (1 . "")
+Style (vla-get-stylesheet vp) -> ""
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 1) -> nil
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 2) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 3) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 5) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 6) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 11) -> nil
+Visual   | (348 . ename of "VISUALSTYLE")
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 99) -> error: Automation Error E_INVALIDARG; [IAcadPViewport] invalid argument for [VISUALSTYLE] property.
+
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp -1) -> nil
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Visual (vla-put-visualstyle vp 0) -> nil
+Visual   |
+Visual (vla-get-visualstyle vp) -> 0
+Over (vla-get-layerpropertyoverrides vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [LAYERPROPERTYOVERRIDES] not implemented yet
+
+View (vla-get-modelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View (vla-get-sheetview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SHEETVIEW] not implemented yet
+
+View (vla-get-hassheetview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [HASSHEETVIEW] not implemented yet
+
+View (vla-syncmodelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SYNCMODELVIEW] not implemented yet
+
+View (vla-put-modelview vp dv-v) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View   |
+View (vla-get-name (vla-get-modelview vp)) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View (vla-put-center dv-v (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble '(0 . 1)) '(15.0 16.0)))) -> nil
+View (vla-syncmodelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SYNCMODELVIEW] not implemented yet
+
+View   |
+View (vla-put-sheetview vp dv-v) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SHEETVIEW] not implemented yet
+
+View   |
+View (vla-get-name (vla-get-sheetview vp)) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [SHEETVIEW] not implemented yet
+
+View (vla-get-hassheetview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [HASSHEETVIEW] not implemented yet
+
+View (vla-get-hasvpassociation dv-v) -> :VLAX-FALSE
+View (vla-put-modelview vp nil) -> error: Automation Error DISP_E_PARAMNOTOPTIONAL; [IAcadPViewport] Required argument is not optional for [MODELVIEW] property.
+
+View   |
+View (vla-get-modelview vp) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+View (progn (vla-delete dv-v) (vla-get-modelview vp)) -> error: Automation Error E_NOTIMPL; [IAcadPViewport] function [MODELVIEW] not implemented yet
+
+end

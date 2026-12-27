@@ -64,7 +64,7 @@
   "Whether NAME is a property of this file of the application or a document."
   (or (and (%window-property object name) t)
       (if (%application-object-p object)
-          (and (member name '("MenuBar" "MenuGroups") :test #'string-equal) t)
+          (and (member name '("MenuBar" "MenuGroups" "Application") :test #'string-equal) t)
           (or (string-equal name "SectionManager")
               (and (string-equal name "NumTransactions") (%has-bricscad-members-p))))))
 
@@ -73,6 +73,7 @@
     (cond (window (values (gethash (%window-key object name) (%window-notes host object)
                                    ;; the window of BricsCAD is maximized
                                    (if (and (eq :state (third window)) (%bricscad-p)) 3 (second window)))))
+          ((string-equal name "Application") (host-vlax-get-acad-object host))
           ((string-equal name "MenuBar") (%empty-collection host "AutoCAD.MenuBar"))
           ((string-equal name "MenuGroups") (%menu-groups host))
           ((string-equal name "NumTransactions") (length (%transactions host)))
@@ -88,6 +89,12 @@
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :com-read-only-property "VLA-OBJECT property ~A is read-only." name))
   (%put-window-property host object name value))
+
+(macrolet ((of-menus (&rest names)
+             `(progn ,@(loop for progid in '("AutoCAD.MenuBar" "AutoCAD.MenuGroups")
+                             append (loop for name in names
+                                          collect `(define-table-property ,name ,progid :get (host-vlax-get-acad-object host)))))))
+  (of-menus "Application" "Parent"))
 
 ;;; --- The application --------------------------------------------------------------------------------------------------
 
@@ -340,7 +347,8 @@ origin goes to the point."
 (defun %extra-method (object name)
   "The function (HOST OBJECT ARGS) of a method of this file that a block or an object of the preferences has, or NIL."
   (flet ((is (progid method) (and (string-equal progid (cador-com-object-progid object)) (string-equal method name))))
-    (cond ((is "AutoCAD.Block" "GetReferences") (and (%has-bricscad-members-p) '%block-get-references))
+    (cond ((is "AutoCAD.Block" "GetReferences")
+           (and (%has-bricscad-members-p) (not (%space-object-p object)) '%block-get-references))
           ((is "AutoCAD.PreferencesProfiles" "GetAllProfileNames") '%all-profile-names)
           ((is "AutoCAD.PreferencesProfiles" "DeleteProfile") '%delete-profile)
           ((is "AutoCAD.PreferencesFiles" "GetProjectFilePath") '%get-project-file-path)

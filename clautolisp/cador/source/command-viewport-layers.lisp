@@ -208,14 +208,16 @@ group of the value.")
          (xdata (and record (cdr (assoc -3 (symbol-table-record-data record))))))
     (cdr (assoc 1071 (cdr (assoc "AcCmTransparency" xdata :test #'equal))))))
 
+(defun %overrides-in-viewport-p (host handle)
+  "Whether a layer has a property of its own in the viewport HANDLE."
+  (loop for name in (%table-names-sorted host :layer)
+        thereis (loop for (property) in *viewport-layer-properties*
+                      thereis (assoc handle (%layer-overrides host name property) :test #'equalp))))
+
 (defun %viewport-overrides-p (host)
   "Whether a layer has a property of its own in the current viewport of a layout."
-  (let* ((viewport (and (not (eql 1 (cador-tilemode host))) (%current-viewport host)))
-         (handle (and viewport (entity-handle-id viewport))))
-    (and handle
-         (loop for name in (%table-names-sorted host :layer)
-               thereis (loop for (property) in *viewport-layer-properties*
-                             thereis (assoc handle (%layer-overrides host name property) :test #'equalp))))))
+  (let ((viewport (and (not (eql 1 (cador-tilemode host))) (%current-viewport host))))
+    (and viewport (%overrides-in-viewport-p host (entity-handle-id viewport)))))
 
 (defun %viewport-layer-value (host tokens)
   "(values PROPERTY VALUE REST) of the options Color, Ltype, LWeight and TRansparency of VPLAYER."

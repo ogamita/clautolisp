@@ -876,7 +876,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     ("EffectiveName"      :group 2   :type :string  :read-only t
                           :kinds (:insert))
     ("InsertionPoint"     :group 10  :type :point
-                          :kinds (:mtext :point))
+                          :kinds (:mtext))
     ;; curve geometry stored in groups (cador-curve-length-and-sampling);
     ;; angles are radians, as in entget and ActiveX.
     ("StartPoint"         :group 10  :type :point   :kinds (:line))
@@ -897,6 +897,7 @@ Alignment are computed outside this table.")
 NAME, or NIL."
   (let ((entry (assoc name *entity-com-properties* :test #'string-equal)))
     (and entry
+         (not (%member-not-there-p entity name))
          (or (funcall '%graphical-object-p entity)
              (not (member name '("Layer" "Linetype") :test #'string-equal)))
          (let ((kinds (getf (cdr entry) :kinds)))
@@ -1156,7 +1157,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
 
 (defun %curve-com-property-entry (entity name)
   (let ((entry (assoc name *curve-com-properties* :test #'string-equal)))
-    (and entry (member (entity-handle-kind entity) (second entry)) entry)))
+    (and entry (member (entity-handle-kind entity) (second entry)) (not (%member-not-there-p entity name)) entry)))
 
 (defun %curve-com-property-p (entity name)
   (and (%curve-com-property-entry entity name) t))

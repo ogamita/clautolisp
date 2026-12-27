@@ -60,15 +60,33 @@ ObjectName."
 
 (defparameter *autocad-only-properties*
   '("SplineFrame" "SplineMethod" "KnotParameterization" "Closed2" "Degree2" "SubUnitsFactor" "SubUnitsSuffix" "AltSubUnitsFactor" "AltSubUnitsSuffix"
-    "DimConstrDesc" "DimConstrExpression" "DimConstrName" "DimConstrValue" "DimConstrForm" "DimConstrReference")
+    "DimConstrDesc" "DimConstrExpression" "DimConstrName" "DimConstrValue" "DimConstrForm" "DimConstrReference" "DimTxtDirection")
   "The properties the entities do not have on BricsCAD.")
 
 (defparameter *autocad-only-style-properties* '("TextAttachmentDirection" "TextTopAttachmentType" "TextBottomAttachmentType")
   "Those that a multileader style does not have there, but a multileader has.")
 
+(defparameter *members-not-there*
+  '((:polyline-3d "Area" "Thickness")
+    (:polygon-mesh "Area" "Closed" "Length" "Thickness")
+    (:polyface-mesh "Area" "Closed" "Length" "Thickness"))
+  "Class -> the properties that other entities of the same kind have, and it has not.")
+
+(defun %member-not-there-p (entity name)
+  "Whether ENTITY has no property NAME in spite of its kind: see *MEMBERS-NOT-THERE*. Path is of external references alone."
+  (or (loop with classes = (%entity-classes entity)
+            for (class . names) in *members-not-there*
+              thereis (and (member class classes) (member name names :test #'string-equal)))
+      (and (string-equal name "Path") (eq :insert (entity-handle-kind entity))
+           (let ((host (clautolisp.autolisp-runtime:current-evaluation-host)))
+             ;; BricsCAD gives an empty string all the same
+             (and (typep host 'cador) (not (%bricscad-p))
+                  (not (funcall '%external-reference-p host (%entity-group-value entity 2))))))))
+
 (defun %entity-property (entity name)
   "The (CLASSES GETTER PUTTER) of the property NAME of ENTITY, or NIL."
-  (let ((entries (and (not (and (or (member name *autocad-only-properties* :test #'string-equal)
+  (let ((entries (and (not (%member-not-there-p entity name))
+                      (not (and (or (member name *autocad-only-properties* :test #'string-equal)
                                     (and (eq :mleaderstyle (entity-handle-kind entity))
                                          (member name *autocad-only-style-properties* :test #'string-equal)))
                                 (%bricscad-p)))
@@ -533,7 +551,7 @@ turn."
   :get (let ((block (%group data 2)))
          (if (%external-reference-p host block)
              (%al-string (or (%block-header-group host block 1) ""))
-             (%automation-error "Automation Error. ~A is no external reference" block)))
+             (%al-string "")))
   :put (let ((block (%group data 2)))
          (unless (%external-reference-p host block)
            (%automation-error "Automation Error. ~A is no external reference" block))

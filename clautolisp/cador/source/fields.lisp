@@ -779,7 +779,11 @@
 
 (defun %put-cell-field (host table cell text)
   "Have CELL show TEXT, that has fields."
-  (let* ((handle (%make-field host (entity-handle-id (%ensure-root-dictionary host)) "_text" text)) (field (%field-object host handle)))
+  (%cell-shows-field host table cell (%make-field host (entity-handle-id (%ensure-root-dictionary host)) "_text" text)))
+
+(defun %cell-shows-field (host table cell handle)
+  "The field HANDLE is what CELL has."
+  (let ((field (%field-object host handle)))
     (%drop-cell-block cell)
     (setf (cell-value cell) (cons (cons 344 handle) (if (%bricscad-p) (%value-groups 0 4 (list (cons 1 "")) "") (%value-groups 1 0 nil ""))))
     (%put-cell-place cell 91 (logior (%cell-flags cell) +cell-has-content+))
@@ -856,6 +860,21 @@
   (declare (ignore content))
   (let ((field (%cell-field (%cell-argument (%entity-table entity) row column "GetFieldId") host)))
     (if field (%object-id-of-handle (entity-handle-id field)) 0)))
+
+(defun %table-set-field-id (host entity row column id)
+  "SetFieldId(Row, Column, FieldId): the cell shows the field of that number, which stays that of the other cells; 0 empties it."
+  (let* ((id (%com-integer-argument (%com-plain id) "SetFieldId")) (handle (format nil "~X" id))
+         (field (and (plusp id) (%field-object host handle))))
+    (when (zerop id) (clautolisp.autolisp-runtime:report-vendor-crash "SetFieldId" "the number 0" :autocad "AutoCAD ends"))
+    (unless (or (zerop id) (and field (eq :field (entity-handle-kind field)))) (%invalid-argument "SetFieldId" "field"))
+    (with-changed-table (table)
+      (let ((cell (%cell-argument table row column "SetFieldId")))
+        (cond (field (%cell-shows-field host table cell handle) (setf *cell-with-new-field* cell))
+              (t (%put-cell-content cell "")))))))
+
+(defun %table-set-field-id-of-content (host entity row column content id option)
+  (declare (ignore content option))
+  (%table-set-field-id host entity row column id))
 
 (defun %copy-table-fields (host entity)
   "The fields of the cells of ENTITY, a copy, become its own."

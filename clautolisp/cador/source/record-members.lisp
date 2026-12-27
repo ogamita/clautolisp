@@ -182,9 +182,50 @@ that is not there."
                 do (%set-table-record-group host :vport record code value)))
       nil)))
 
+(defparameter *viewport-splits*
+  (let ((a 1/3) (b 2/3) (h 1/2))
+    `(((0 ,h 1 1) (0 0 1 ,h))
+      ((,h 0 1 1) (0 0 ,h 1))
+      ((,h 0 1 1) (0 ,h ,h 1) (0 0 ,h ,h))
+      ((,h ,h 1 1) (0 0 ,h 1) (,h 0 1 ,h))
+      ((0 ,b 1 1) (0 0 1 ,a) (0 ,a 1 ,b))
+      ((,b 0 1 1) (0 0 ,a 1) (,a 0 ,b 1))
+      ((0 ,h 1 1) (,h 0 1 ,h) (0 0 ,h ,h))
+      ((,h ,h 1 1) (0 0 1 ,h) (0 ,h ,h 1))
+      ((,h ,h 1 1) (,h 0 1 ,h) (0 ,h ,h 1) (0 0 ,h ,h))))
+  "For each of the constants acViewport2Horizontal... (0 to 8) the parts (X0 Y0 X1 Y1) of a viewport on AutoCAD; the viewport
+becomes the first: probe-last-members-3.lsp.")
+
+(defun %viewport-corners-of (host object record)
+  "(X0 Y0 X1 Y1) of the viewport of RECORD on the screen, from 0 to 1; of the active one those of the current viewport."
+  (if (%active-viewport-p object)
+      (rest (first (cador-model-viewports host)))
+      (flet ((corner (code default) (%doubles (subseq (or (%group (symbol-table-record-data record) code) default) 0 2))))
+        (append (corner 10 '(0 0)) (corner 11 '(1 1))))))
+
+(define-table-property "LowerLeftCorner" "AutoCAD.Viewport"
+  :get (%wrap-com-point (subseq (%viewport-corners-of host object (cador-find-table-record host :vport record)) 0 2)))
+(define-table-property "UpperRightCorner" "AutoCAD.Viewport"
+  :get (%wrap-com-point (subseq (%viewport-corners-of host object (cador-find-table-record host :vport record)) 2)))
+
 (defun %viewport-split (host object args)
-  (declare (ignore host object args))
-  (%automation-error "Automation Error E_NOTIMPL; [Split] ~:[is not in clautolisp~;not implemented yet~]" (%bricscad-p)))
+  "Split(NumWins): the configuration of the viewport has several; they are shown when it is made the active one. BricsCAD does
+not have it."
+  (%report-member "Split of a viewport" "the viewport is divided" "an error")
+  (when (%bricscad-p) (%automation-error "Automation Error E_NOTIMPL; [Split] not implemented yet"))
+  (let* ((kind (%com-integer-argument (first args) "Split")) (parts (and (<= 0 kind 8) (nth kind *viewport-splits*)))
+         (name (%table-object-name object)) (record (cador-find-table-record host :vport name)))
+    (unless parts (%invalid-argument "Split" "number of windows"))
+    (destructuring-bind (x0 y0 x1 y1) (%viewport-corners-of host object record)
+      (flet ((place (from to part) (+ from (* (- to from) (float part 1.0d0)))))
+        (let ((places (loop for (left bottom right top) in parts
+                            collect (list (place x0 x1 left) (place y0 y1 bottom) (place x0 x1 right) (place y0 y1 top)))))
+          (setf (gethash name (%cador-viewport-configurations host)) (loop for place in places for id from 2 collect (cons id place)))
+          (destructuring-bind (left bottom right top) (first places)
+            (%set-table-record-group host :vport name 10 (list left bottom))
+            (%set-table-record-group host :vport name 11 (list right top)))
+          (when (%active-viewport-p object) (%vports-restore host name)))))
+    nil))
 
 ;;; --- A view -------------------------------------------------------------------------------------------------------------
 

@@ -15,14 +15,14 @@
   "Every VIEWPORT made in the drawing. The scan goes on from where the last one ended."
   (let* ((order (cador-creation-order host))
          (cache (cador-live-collection-ids host))
-         (known (gethash "VIEWPORTS" cache))
+         (known (gethash :viewport-handles cache))
          (new (loop for rest on order
                     until (and known (eq rest (car known)))
                     for entity = (gethash (car rest) (cador-entities host))
                     when (and entity (equalp "VIEWPORT" (%data-type-string (entity-handle-data entity))))
                       collect (car rest) into handles
                     finally (return (if (and rest known) (append handles (cdr known)) handles)))))
-    (setf (gethash "VIEWPORTS" cache) (cons order new))
+    (setf (gethash :viewport-handles cache) (cons order new))
     (loop for handle in new
           for entity = (gethash handle (cador-entities host))
           when entity collect entity)))
@@ -557,6 +557,9 @@ current, or back, and looks the same on the sheet."
                                  (if (and sheet (not bricscad)) (%entity-group-value sheet 12) (list 0.0d0 0.0d0 0.0d0))
                                  (if (and sheet (not bricscad)) (%entity-group-value sheet 45) height)
                                  :made)))
+      ;; one of BricsCAD has a visual style from the start
+      (let ((style (and bricscad (cdr (assoc "2dWireframe" (funcall '%styles-of-view host) :test #'string-equal)))))
+        (when style (setf data (funcall '%put-group-after data 348 style 61))))
       (%new-viewport-layers host data))))
 
 (define-entity-property "Center" (:viewport)
@@ -576,7 +579,15 @@ current, or back, and looks the same on the sheet."
 (define-entity-property "SnapRotationAngle" (:viewport)
   :get (%num (%group data 50 0.0d0)) :put (%put-group data 50 (%real-value value name)))
 (define-entity-property "SnapBasePoint" (:viewport)
-  :get (%wrap-com-point (subseq (%3d (%group data 13)) 0 2)))
+  :get (%wrap-com-point (subseq (%3d (%group data 13)) 0 2))
+  :put (let ((point (%unwrap-com-point value name)))
+         (unless (= 2 (length point))
+           (%report-member "SnapBasePoint of three numbers" "an error" "the first two are taken")
+           (unless (%bricscad-p) (%refuse-value name value)))
+         (%put-group data 13 (append (%doubles (subseq point 0 2)) (list 0.0d0)))))
+(define-entity-property "StyleSheet" (:viewport)
+  :get (progn (funcall '%only-on-bricscad name) (%al-string (or (%com-string (%group data 1)) "")))
+  :put (progn (funcall '%only-on-bricscad name) (%put-group data 1 (%string-value value name))))
 (define-entity-property "ArcSmoothness" (:viewport)
   :get (%group data 72 100) :put (%put-group data 72 (%integer-value value name 1 20000)))
 (define-entity-property "ShadePlot" (:viewport)
@@ -584,8 +595,6 @@ current, or back, and looks the same on the sheet."
 (define-entity-property "UCSPerViewport" (:viewport)
   :get (%vlax-boolean (eql 1 (%group data 71 1))) :put (%put-group data 71 (if (%com-true-p value) 1 0)))
 (define-entity-property "Clipped" (:viewport) :get (%vlax-boolean (%flag-value data 90 #x10000)))
-(define-entity-property "LabelBlockId" (:viewport) :get 0)
-(define-entity-property "HasSheetView" (:viewport) :get (%vlax-boolean nil))
 
 (macrolet ((flags (&rest rows)
              `(progn ,@(loop for (name bit) in rows

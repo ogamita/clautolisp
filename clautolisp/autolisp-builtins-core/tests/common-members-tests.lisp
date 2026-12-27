@@ -381,3 +381,103 @@
                "(vla-createcellstyle ts \"Big\") (vla-settextheight2 ts \"Big\" 8.0) (vla-setcolor2 ts \"Big\" red) (vla-put-stylename ta \"DVT\") (vla-setcellstyle ta 3 1 \"Big\") (setq x (list (vla-getcellstyle ta 3 1) (vla-getcelltextheight ta 3 1) (own 10))) (vla-deletecellstyle ts \"Big\") (append x (list (vla-getcellstyle ta 3 1)))"))
       (gives :autocad-2022 "(err 0 ok 2)" "(list (bad 'vla-getcellstyles (list ts 'o5)) (vla-get-templateid ts) (progn (vla-setdatatype2 ts \"_DATA\" 2 1) (bad 'vla-getdatatype2 (list ts \"_DATA\" 'o1 'o2))) o1)")
       (gives :bricscad-v27 "((\"_DATA\" \"_TITLE\" \"_HEADER\") err err)" "(vla-getcellstyles ts 'o5) (list (vlax-safearray->list o5) (bad 'vla-get-templateid (list ts)) (bad 'vla-getdatatype2 (list ts \"_DATA\" 'o1 'o2)))"))))
+
+;;; probes/sunset/probe-last-members.lsp and -2.lsp
+
+(test what-a-table-says-of-its-breaks
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%cells-give dialect "((:vlax-false :vlax-true) (:vlax-false :vlax-true) (:vlax-false :vlax-true) (:vlax-false :vlax-true) (:vlax-false :vlax-true))"
+                 "(mapcar '(lambda (n / x) (setq x (vlax-get-property ta n)) (vlax-put-property ta n :vlax-true) (list x (vlax-get-property ta n))) '(AllowManualHeights AllowManualPositions RepeatTopLabels RepeatBottomLabels BreaksEnabled))")
+    (%cells-give dialect "(1 4 20.0 20.0 -1.0 err 20.0)"
+                 "(setq x (vla-get-tablebreakflowdirection ta)) (vla-put-tablebreakflowdirection ta 4) (vla-put-tablebreakheight ta 20.0) (setq x (list x (vla-get-tablebreakflowdirection ta) (vla-get-tablebreakheight ta) (vla-getbreakheight ta 0))) (vla-put-tablebreakheight ta -1.0) (vla-put-breakspacing ta 20.0) (append x (list (vla-get-tablebreakheight ta) (bad 'vla-put-breakspacing (list ta -1.0)) (vla-get-breakspacing ta)))"))
+  (%cells-give :autocad-2022 "T" "(= (vla-get-height ta) (vla-get-tablebreakheight ta))")
+  (%cells-give :bricscad-v27 "0.0" "(vla-get-tablebreakheight ta)"))
+
+(test the-cell-of-a-table-at-a-point
+  (flet ((source (y outside)
+           (format nil "(list (bad 'vla-select (list ta (vlax-3d-point '(35.0 ~F 0.0)) (vlax-3d-point '(0 0 1)) (vlax-3d-point '(1 0 0)) 1.0 1.0 ~A 'o1 'o2)) o1 o2)" y outside)))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (%cells-give dialect "(ok 1 1)" (source -12.0 ":vlax-false"))
+      ;; the title is one cell
+      (%cells-give dialect "(ok 0 0)" (source 12.0 ":vlax-true")))
+    (%cells-give :autocad-2022 "(err 0 0)" (source 12.0 ":vlax-false"))
+    (%cells-give :bricscad-v27 "(ok -1 -1)" (source 12.0 ":vlax-false"))))
+
+(test the-name-and-the-formats-of-a-table-style
+  (flet ((gives (dialect expected source)
+           (%cells-give dialect expected
+                        (concatenate 'string "(setq td (vla-item (vla-get-dictionaries doc) \"ACAD_TABLESTYLE\") ts (vla-addobject td \"DVT\" \"AcDbTableStyle\")) " source))))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (gives dialect "(\"DVU\" err T err 0 6)"
+             "(vla-put-name ts \"DVU\") (setq x (list (vla-get-name ts) (bad 'vla-item (list td \"DVT\")) (= (vla-get-handle ts) (vla-get-handle (vla-item td \"DVU\"))) (bad 'vla-put-name (list ts \"\")) (vla-get-bitflags ts))) (vla-put-bitflags ts 6) (append x (list (vla-get-bitflags ts)))")
+      ;; the format of the rows is that of their cell style
+      (gives dialect "(\"\" \"%lu2\" \"%lu2\" \"\")"
+             "(setq x (vla-getformat ts acDataRow)) (vla-setformat ts acDataRow \"%lu2\") (vla-getformat2 ts \"_DATA\" 'o5) (list x (vla-getformat ts acDataRow) o5 (vla-getformat ts acTitleRow))")
+      (gives dialect "(nil T nil T)"
+             "(list (vlax-method-applicable-p ts 'GetContentColor) (vlax-method-applicable-p ts 'GetColor) (vlax-method-applicable-p ta 'GetColor) (vlax-method-applicable-p ta 'GetContentColor))"))
+    (gives :autocad-2022 "ok" "(bad 'vla-put-name (list ts \"Standard\"))")
+    (gives :bricscad-v27 "err" "(bad 'vla-put-name (list ts \"Standard\"))")
+    (gives :bricscad-v27 "(ok err)" "(list (bad 'vla-setdatatype (list ts acDataRow acLong acUnitless)) (bad 'vla-getdatatype (list ts acDataRow 'o1 'o2)))")))
+
+(test the-members-that-an-object-does-not-have
+  (flet ((gives (dialect expected source)
+           (is (string-equal expected (%activex-print dialect (concatenate 'string *members-prelude* source))) "~A: ~A" dialect source)))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (gives dialect "(nil T err)"
+             "(setq p (vla-addpoint ms (vlax-3d-point '(1 2 0)))) (list (vlax-property-available-p p 'InsertionPoint) (vlax-property-available-p p 'Coordinates) (bad 'vla-get-insertionpoint (list p)))")
+      (gives dialect "(nil nil T T)"
+             "(command \"_.3DPOLY\" '(0 0 0) '(1 0 0) '(1 1 1) \"\") (setq p (vlax-ename->vla-object (entlast))) (mapcar '(lambda (n) (vlax-property-available-p p n)) '(Area Thickness Length Closed))")
+      (gives dialect "(nil nil T)"
+             "(list (vlax-method-applicable-p ms 'AddPViewport) (vlax-method-applicable-p (vla-add (vla-get-blocks doc) (vlax-3d-point '(0 0 0)) \"B\") 'AddPViewport) (vlax-method-applicable-p (vla-get-paperspace doc) 'AddPViewport))")
+      ;; reading the viewports of the model does not keep one from being added to a layout
+      (gives dialect "\"AcDbViewport\""
+             "(vlax-for v (vla-get-viewports doc) (vla-get-name v)) (vla-get-objectname (vla-addpviewport (vla-get-paperspace doc) (vlax-3d-point '(5 5 0)) 4.0 3.0))")
+      (gives dialect "(T T T)"
+             "(mapcar '(lambda (o) (= (vla-get-name app) (vla-get-name o))) (list (vla-get-application app) (vla-get-parent (vla-get-menubar app)) (vla-get-application (vla-get-menugroups app))))"))
+    (gives :autocad-2022 "nil" "(vlax-method-applicable-p (vla-addtable ms (vlax-3d-point '(0 0 0)) 4 3 9.0 30.0) 'GetFieldId32)")
+    (gives :bricscad-v27 "(T 0)" "(setq ta (vla-addtable ms (vlax-3d-point '(0 0 0)) 4 3 9.0 30.0)) (list (vlax-method-applicable-p ta 'GetFieldId32) (vlax-invoke-method ta 'GetFieldId32 2 1))")))
+
+(test the-field-of-a-cell-in-another-cell
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%cells-give dialect "(T T T nil err)"
+                 "(vla-settext ta 2 1 \"%<\\\\AcExpr (1+2)>%\") (setq id (vla-getfieldid ta 2 1)) (vla-setfieldid ta 3 1 id) (list (= id (vla-getfieldid ta 3 1)) (/= 0 id) (= (vla-gettext ta 3 1) (vla-gettext ta 2 1)) (= \"\" (vla-gettext ta 3 1)) (bad 'vla-setfieldid (list ta 3 2 (vla-get-objectid ta))))"))
+  (%cells-give :bricscad-v27 "(\"\" 0)" "(vla-setfieldid ta 2 1 0) (list (vla-gettext ta 2 1) (vla-getfieldid ta 2 1))"))
+
+;;; probes/sunset/probe-viewport-members.lsp, -2.lsp and -3.lsp
+
+(test the-grid-and-the-style-of-a-viewport-of-a-layout
+  (flet ((gives (dialect expected source)
+           (is (string-equal expected (%activex-print dialect (concatenate 'string *members-prelude* "(setq o1 nil o2 nil vp (vla-addpviewport (vla-get-paperspace doc) (vlax-3d-point '(5 5 0)) 4.0 3.0)) (defun g (c) (cdr (assoc c (entget (vlax-vla-object->ename vp))))) " source)))
+               "~A: ~A" dialect source)))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (gives dialect "(10.0 10.0 2.0 3.0 (2.0 3.0 0.0) 4.0 5.0 (4.0 5.0 0.0))"
+             "(vla-getgridspacing vp 'o1 'o2) (setq x (list o1 o2)) (vla-setgridspacing vp 2.0 3.0) (vla-getgridspacing vp 'o1 'o2) (setq x (append x (list o1 o2 (g 15)))) (vla-setsnapspacing vp 4 5) (vla-getsnapspacing vp 'o1 'o2) (append x (list o1 o2 (g 14)))")
+      (gives dialect "(7.0 8.0 0.0)"
+             "(vla-put-snapbasepoint vp (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble '(0 . 1)) '(7.0 8.0)))) (g 13)"))
+    (gives :bricscad-v27 "(\"\" \"mono.ctb\" \"mono.ctb\")"
+           "(setq x (vla-get-stylesheet vp)) (vla-put-stylesheet vp \"mono.ctb\") (list x (vla-get-stylesheet vp) (g 1))")
+    (let ((source "(setq w (vla-add (vla-get-views doc) \"W\") x (list (bad 'vla-get-stylesheet (list vp)) (bad 'vla-get-modelview (list vp)) (bad 'vla-syncmodelview (list vp)) (bad 'vla-put-sheetview (list vp w)))) (append x (list (bad 'vla-get-hassheetview (list vp)) (bad 'vla-get-layerpropertyoverrides (list vp))))"))
+      (gives :autocad-2022 "(err ok err ok :vlax-true :vlax-false)" source)
+      (gives :bricscad-v27 "(\"\" err err err err err)" source))
+    (gives :autocad-2022 "(:vlax-false nil \"W\" :vlax-true nil)"
+           "(setq w (vla-add (vla-get-views doc) \"W\") x (list (vla-get-hassheetview vp) (vla-get-sheetview vp))) (vla-put-sheetview vp w) (setq x (append x (list (vla-get-name (vla-get-sheetview vp)) (vla-get-hassheetview vp)))) (vla-delete w) (append x (list (vla-get-sheetview vp)))")
+    (let ((source "(list (bad 'vla-setgridspacing (list vp -1.0 3.0)) (bad 'vla-setsnapspacing (list vp 0.0 3.0)) (g 14) (bad 'vla-put-snapbasepoint (list vp (vlax-3d-point '(1 2 0)))))"))
+      (gives :autocad-2022 "(err err (10.0 10.0 0.0) err)" source)
+      (gives :bricscad-v27 "(ok ok (10.0 10.0 0.0) ok)" source))
+    (gives :autocad-2022 "(1 3 2 \"Hidden\" err 3)"
+           "(setq x (vla-get-visualstyle vp)) (vla-put-visualstyle vp 3) (list x (vla-get-visualstyle vp) (g 281) (cdr (assoc 2 (entget (g 348)))) (bad 'vla-put-visualstyle (list vp -1)) (vla-get-visualstyle vp))")
+    (gives :bricscad-v27 "(1 3 2 \"Hidden\" err 3)"
+           "(setq x (vla-get-visualstyle vp)) (vla-put-visualstyle vp 3) (list x (vla-get-visualstyle vp) (g 281) (cdr (assoc 2 (entget (g 348)))) (bad 'vla-put-visualstyle (list vp 99)) (vla-get-visualstyle vp))")
+    ;; V25 always answers 0
+    (gives :bricscad-v25 "(0 0 0)" "(setq x (vla-get-visualstyle vp)) (vla-put-visualstyle vp 3) (list x (vla-get-visualstyle vp) (g 281))")))
+
+(test the-parts-of-a-viewport
+  (flet ((gives (dialect expected source)
+           (is (string-equal expected
+                             (%activex-print dialect (concatenate 'string *members-prelude* "(setq vps (vla-get-viewports doc) vp (vla-add vps \"DV\")) (defun corner (v) (vlax-safearray->list (vlax-variant-value (vla-get-lowerleftcorner v)))) " source)))
+               "~A: ~A" dialect source)))
+    (gives :autocad-2022 "((0.0 0.5) 1 (0.0 0.5) ((0.0 0.5) (0.5 0.0) (0.0 0.0)) err)"
+           "(vla-split vp acViewport3Above) (setq x (corner vp) y (length (vports))) (vla-put-activeviewport doc vp) (list x y (corner (vla-item vps \"*Active\")) (mapcar 'cadr (vports)) (bad 'vla-split (list vp 9)))")
+    (gives :autocad-2022 "((0.5 0.0) (0.5 0.5))"
+           "(vla-split vp acViewport2Vertical) (setq x (corner vp)) (vla-split vp acViewport4) (list x (progn (vla-split (vla-get-activeviewport doc) acViewport4) (corner (vla-get-activeviewport doc))))")
+    (gives :bricscad-v27 "(err (0.0 0.0))" "(list (bad 'vla-split (list vp acViewport4)) (corner vp))")))

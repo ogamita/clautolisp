@@ -1359,7 +1359,11 @@ go on on AutoCAD when it is after the last one."
 (setf *entity-part-methods*
       (append (remove-if (lambda (row) (equal (cdddr row) '(:acad_table))) *entity-part-methods*)
               (loop for (name arguments function . classes) in *table-methods*
-                    collect (list* name arguments function :acad_table classes))))
+                    collect (list* name arguments function
+                                   ;; what the texts are written in is GetContentColor of a table, GetColor of a style
+                                   (cond ((member name '("GetColor" "SetColor") :test #'string=) classes)
+                                         ((member name '("GetContentColor" "SetContentColor") :test #'string=) '(:acad_table))
+                                         (t (cons :acad_table classes)))))))
 
 ;;; --- The properties --------------------------------------------------------------------------------------------------------------------------
 
@@ -1472,16 +1476,32 @@ go on on AutoCAD when it is after the last one."
               nil))
 
 (define-entity-property "HasSubSelection" (:acad_table) :get (funcall '%has-sub-selection-p entity))
-(define-entity-property "AllowManualHeights" (:acad_table) :get nil)
-(define-entity-property "AllowManualPositions" (:acad_table) :get nil)
-(define-entity-property "BreaksEnabled" (:acad_table) :get nil)
-(define-entity-property "RepeatTopLabels" (:acad_table) :get nil)
-(define-entity-property "RepeatBottomLabels" (:acad_table) :get nil)
-(define-entity-property "TableBreakFlowDirection" (:acad_table) :get 1)
-(define-entity-property "TableBreakHeight" (:acad_table) :get 0.0d0)
+
+;;; What a table says of its breaks is in no group that ENTGET shows: it is noted for the session, and the table stays whole.
+
+(macrolet ((switches (&rest names)
+             `(progn ,@(loop for name in names
+                             collect `(define-entity-property ,name (:acad_table)
+                                        :get (funcall '%table-note entity '(:switch ,name))
+                                        :put (funcall '%put-table-note entity '(:switch ,name) value))))))
+  (switches "AllowManualHeights" "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels"))
+
+(define-entity-property "TableBreakFlowDirection" (:acad_table)
+  :get (funcall '%table-note entity '(:break-flow) 1)
+  :put (funcall '%put-table-note entity '(:break-flow) (%integer-value value name)))
+(define-entity-property "TableBreakHeight" (:acad_table)
+  :get (or (funcall '%table-note entity '(:break nil nil 0))
+           ;; without one, the height of the table on AutoCAD
+           (if (%bricscad-p) 0.0d0 (reduce #'+ (table-heights (%table-of data)))))
+  :put (funcall '%put-table-note entity '(:break nil nil 0) (%real-value value name)))
 (define-entity-property "TableStyleOverrides" (:acad_table) :get (funcall '%table-style-overrides entity))
 (define-entity-property "BreakSpacing" (:acad_table)
-  :get (if (%bricscad-p) 0.99d0 (* 5.5d0 (%num (%type-value host (%table-of data) :data :text-height)))))
+  :get (cond ((funcall '%table-note entity '(:break-spacing)))
+             ((%bricscad-p) 0.99d0)
+             (t (* 5.5d0 (%num (%type-value host (%table-of data) :data :text-height)))))
+  :put (let ((spacing (%real-value value name)))
+         (when (minusp spacing) (%refuse-value name value))
+         (funcall '%put-table-note entity '(:break-spacing) spacing)))
 
 ;;; --- The styles --------------------------------------------------------------------------------------------------------------------------------
 
@@ -1501,7 +1521,8 @@ go on on AutoCAD when it is after the last one."
                                   (t (cons code value)))))))
 
 (define-entity-property "Name" (:tablestyle)
-  :get (%al-string (%table-style-name host (entity-handle-id entity))))
+  :get (%al-string (%table-style-name host (entity-handle-id entity)))
+  :put (progn (%rename-style host entity name value) nil))
 (define-entity-property "Description" (:tablestyle)
   :get (%al-string (%com-string (%group data 3 "")))
   :put (%put-group data 3 (%string-value value name)))

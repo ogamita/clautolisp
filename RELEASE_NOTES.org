@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.226 / alfe 2.6.226 /
-read-autolisp 2.6.226). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.227 / alfe 2.6.227 /
+read-autolisp 2.6.227). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1704,6 +1704,16 @@ of a cell (a locked one refuses a text), names of columns, custom data, the regi
 their look; =SetCellStyle= gives one to a cell. What the products keep in no group of the table is kept for the session, and a file
 does not have it. BricsCAD's dialects refuse what BricsCAD has not implemented. A table style made with =AddObject= is as in the
 products, and =ENTGET= of one no longer fails with AutoCAD's dialects.
+
+*2.6.227*: *The members of tables, table styles and viewports that lacked in ActiveX.* What a =Table= says of its breaks can be put
+(=BreaksEnabled=, =TableBreakHeight=, =BreakSpacing=, =TableBreakFlowDirection=, =RepeatTopLabels=, =AllowManualHeights=...); it is
+kept for the session, and the table stays whole. =Select= gives the cell at a point, =SetFieldId= shows the field of one cell in
+another. A =TableStyle= can be renamed, and has =BitFlags= and the data types and formats of its kinds of rows. A viewport of a
+layout has =GetGridSpacing=, =SetGridSpacing=, =GetSnapSpacing=, =SetSnapSpacing=, =VisualStyle=, on BricsCAD =StyleSheet=, and a
+=SnapBasePoint= that can be put, and on AutoCAD =SheetView= and =HasSheetView=. =Split= of a viewport of the model divides it, as in
+AutoCAD; BricsCAD does not have it. Objects no longer claim members that they do not have in the products (=InsertionPoint= of a
+point, =Area= of a 3D polyline, =Path= of an insert that is no external reference...), and =AddPViewport= works after a program
+looked at the =Viewports= of the drawing, where it failed.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

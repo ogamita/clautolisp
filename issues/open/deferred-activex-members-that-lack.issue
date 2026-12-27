@@ -12,7 +12,9 @@ dimension styles, views and viewports (probes =mleaderstyle=, =dimension-members
 clautolisp 2.6.223 got those of splines, hatches, inserts, meshes, solids, leaders, multileaders and colours (probes =entity-members=
 and =entity-members-2=).
 clautolisp 2.6.225 got those of the application, the documents, the utility, the blocks and the layers (probes =application-members=
-and =application-members-2=), and clautolisp 2.6.226 those of tables and table styles (probes =table-members= and =table-members-2=).
+and =application-members-2=), clautolisp 2.6.226 those of tables and table styles (probes =table-members= and =table-members-2=), and
+clautolisp 2.6.227 what still lacked of tables, table styles, groups and viewports (probes =last-members= to =last-members-3= and
+=viewport-members= to =viewport-members-3=).
 
 * What lacks
 
@@ -22,11 +24,8 @@ and =application-members-2=), and clautolisp 2.6.226 those of tables and table s
 - =PreferencesProfiles=: =CopyProfile=, =ExportProfile=, =ImportProfile=, =RenameProfile=, =ResetProfile=. The preferences that no
   system variable holds are kept for the session only, and so are the paths of projects.
 - =Utility=: =GetSubEntity=, =GetRemoteFile=, =PutRemoteFile=, =LaunchBrowserDialog=.
-- Blocks: =AddSection=, =AddCustomObject=. =AddPViewport= belongs to =PaperSpace= only.
-- Records: =Split= of a =Viewport=, which AutoCAD does and BricsCAD does not implement: the table of the viewports here has one
-  record for each name.
-- =Table=: =SetFieldId= and =SetFieldId2=, and the names that end in =32=; =SetTemplateId= of a =TableStyle=. =AllowManualHeights=,
-  =BreaksEnabled= and the like only tell their first values.
+- Blocks: =AddSection=, =AddCustomObject=.
+- =TableStyle=: =SetTemplateId=. BricsCAD's =PreferencesOutput.PDF=, =StatusID= as a property, =ObjectId32ToObjectIdString=.
 - =AcCmColor.SetColorBookColor=: the colour books are files of the products.
 - The =Section= object.
 
@@ -65,6 +64,15 @@ and =application-members-2=), and clautolisp 2.6.226 those of tables and table s
   =GetCellGridVisibility= of a line that =SetGridVisibility2= showed again is false in BricsCAD, true here. =TableStyleOverrides= of a
   BricsCAD table after =SetTextHeight= has 4 and 5, not 23. An empty cell of AutoCAD has the group 93 as 3 until it is changed itself,
   here as 7 after any change of the table. =GetTextStyleId= of a new cell style is not that of =Standard= in AutoCAD.
+- What a table says of its breaks (=BreaksEnabled=, =TableBreakHeight=, =BreakSpacing=...) is kept for the session: the table is drawn
+  whole, and so is its =GetBoundingBox=, where the products break it. The object id 0 ends or hangs AutoCAD in =SetFieldId=,
+  =TableStyle.TemplateId= and =PViewport.LabelBlockId=.
+- =Split= of a =Viewport= (AutoCAD): the collection =Viewports= gives one object for each configuration, where AutoCAD gives one for
+  each of its parts; =VPORTS= has them all. Of the active viewport the parts are shown at once, in AutoCAD when it is made the
+  active one again; when the function =VPORTS= has them there was not looked at. When =ActiveViewport= is put, BricsCAD changes the
+  names of the two viewports, not here.
+- =SheetView= of a viewport is kept for the session, where AutoCAD writes an extension dictionary; clautolisp has no sheet sets.
+- The viewports of layouts of BricsCAD have the extended data =ACAD= =MVIEW= and a =SUN= (group 361), not here.
 - =Table.GetContentColor2= and =Table.GetGridColor2= end BricsCAD V25 and V27; here a dialect warning tells it. The methods of a =TableStyle=
   that return a colour were not asked there.
 

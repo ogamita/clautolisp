@@ -1,0 +1,7 @@
+Field (vla-settext ta 2 1 "%<\\AcExpr (1+2)>%") -> nil
+Field (= 0 (setq dv-id (vla-getfieldid ta 2 1))) -> nil
+Field (vla-setfieldid ta 3 1 dv-id) -> nil
+Field (list (= dv-id (vla-getfieldid ta 3 1)) (= 0 (vla-getfieldid ta 3 1)) (= dv-id (vla-getfieldid ta 2 1)) (vla-gettext ta 3 1) (vla-gettext ta 2 1)) -> (T nil T "3" "3")
+Field (vla-setfieldid2 ta 3 2 0 dv-id) -> error: nombre de paramètres réels insuffisant
+Field (vla-setfieldid2 ta 3 2 0 dv-id 0 0) -> error: Trop de paramètres réels
+Field (list (= dv-id (vla-getfieldid ta 3 2)) (= 0 (vla-getfieldid ta 3 2)) (vla-gettext ta 3 2)) -> (nil T "")

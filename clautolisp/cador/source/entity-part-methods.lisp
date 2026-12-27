@@ -352,9 +352,23 @@
     ("FieldCode" 0 %entity-field-code :text :mtext))
   "(METHOD ARGUMENTS FUNCTION . CLASSES), CLASSES as in DEFINE-ENTITY-PROPERTY.")
 
+(defparameter *methods-of-32*
+  (loop for (name . numbers) in '(("BlockAttributeValue" "" "2") ("BlockTableRecordId" "" "2") ("FieldId" "" "2") ("GridLinetype" ""))
+        append (loop for number in numbers
+                     collect (format nil "Get~A~A" name number) collect (format nil "Set~A~A" name number)))
+  "The methods that BricsCAD has a second time with 32 after the name, for numbers of objects of 32 bits.")
+
+(defun %name-of-32 (name)
+  "NAME without a 32 at its end that BricsCAD adds to a method."
+  (let ((end (- (length name) 2)))
+    (if (and (plusp end) (string= "32" name :start2 end) (%bricscad-p)
+             (member (subseq name 0 end) *methods-of-32* :test #'string-equal))
+        (subseq name 0 end)
+        name)))
+
 (defun %entity-part-method (entity name)
   "The row of the method NAME of ENTITY in *ENTITY-PART-METHODS*, or NIL."
-  (let ((rows (remove name *entity-part-methods* :key #'first :test-not #'string-equal)))
+  (let ((rows (remove (%name-of-32 name) *entity-part-methods* :key #'first :test-not #'string-equal)))
     (and rows
          (let ((classes (%entity-classes entity)))
            (find-if (lambda (row) (intersection (cdddr row) classes)) rows)))))
@@ -554,7 +568,9 @@ before an edge that does not show."
   "The last group 280: AutoCAD has another before the prompt."
   (find 280 data :key #'car :from-end t))
 
-(define-entity-property "LockPosition" (:attdef :attrib)
+(define-entity-property "LockPosition" (:attrib)
+  :get (eql 1 (cdr (%lock-position-cell data))))
+(define-entity-property "LockPosition" (:attdef)
   :get (eql 1 (cdr (%lock-position-cell data)))
   :put (let ((cell (%lock-position-cell data)) (new (cons 280 (if value 1 0))))
          (if cell (substitute new cell data :test #'eq) (append data (list new)))))
