@@ -248,3 +248,35 @@ notes also cite epic-era 2.5.x functions/tests); check before building on their
 - XOPEN: =clautolisp/cador/source/command-xopen.lisp=.
 - [[deferred-cadgui-blocks-dynamic-xref]] (the omnibus parent),
   [[cadgui-release-3.0-epic]].
+
+* Finding -- "Orphaned" status needs a lifecycle change, not a status tweak (clautolisp 2.7.18 probe, 2026-12-27)
+
+While taking the remaining headless item (the vendors' "Orphaned" status -- a nested
+reference whose parent is Not Found), a probe established that cador's reference
+lifecycle does not produce the state the status would describe:
+
+- Attaching A (whose file references B) yields TWO references in the host: "a"
+  (top-level, =%nested-reference-p= NIL) and "b" (nested, T). B keeps its own name
+  "b" -- it is NOT namespaced as "a|b". B's insert is owned by block "a", so the only
+  parent link is insert ownership.
+- When A's file is deleted and A is reloaded (A -> "Not Found"), the host forgets B
+  entirely: =%reference-names= then returns ("a") alone, and A's one dangling insert
+  has owner NIL. There is no surviving nested reference to label "Orphaned".
+
+So "Orphaned" cannot be added by extending =%reference-status=: the nested reference
+is dropped the moment its parent cannot be resolved (the opposite of the vendor
+behaviour, where it persists in an Orphaned state). A faithful implementation needs:
+
+1. a PERSISTENT parent store populated at splice time (the insert-ownership link
+   vanishes on unload, so it cannot be recovered afterwards); and
+2. a lifecycle change: on a parent's reload-failure, KEEP its nested children (marked
+   Orphaned) instead of forgetting them -- touching =%reload-reference=,
+   =%unload-reference= / =%detach-reference=, and the -XREF ? listing.
+
+This is a reference-lifecycle change with ripple into binding / detach / listing, not a
+bounded status addition. It is left DEFERRED here, with this finding recorded, rather
+than undertaken as a tail-end change; the current drop-nested-on-parent-failure
+behaviour is retained (a reasonable, if non-vendor, behaviour). Everything else in the
+xref surface (XATTACH / XREF / XBIND / XCLIP / XOPEN, namespacing, overlay nesting,
+resolution, and the Loaded / Unloaded / Unreferenced / Not Found statuses) is
+implemented and tested on master.
