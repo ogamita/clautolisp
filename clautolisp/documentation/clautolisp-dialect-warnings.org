@@ -1854,8 +1854,11 @@ brings its margins on AutoCAD only. The height of the command -TABLE is in lines
 the height of a row on BricsCAD; two near corners give a row of data at least on AutoCAD, one row in all on BricsCAD. In a
 cell, BricsCAD refuses a number where a text or a block is, shows integers in a format and
 reads a format of angles, and does not know GetCellDataType nor SetBlockTableRecordId2;
-AutoCAD puts the number, shows the integer as it is and has both functions. The BricsCAD dialects do as BricsCAD, the others as
-AutoCAD.
+AutoCAD puts the number, shows the integer as it is and has both functions. Of the methods for one cell and one cell style,
+BricsCAD has not implemented FormatValue, ResetCellValue, SetDataType, GetFormat, SetFormat, GetCustomData, SetCustomData,
+IsMergeAllEnabled, EnableMergeAll and TemplateId, and refuses the variables of GetDataType and GetDataType2; AutoCAD's
+GetGridVisibility2 tells the contrary, its GetGridDoubleLineSpacing the lineweight, its GetGridColor2 the color 0, and its
+GetCellStyles is an error. The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
 
 *** Why it matters
 
@@ -1864,6 +1867,8 @@ The table has not the same texts, lines or sizes on the two products.
 *** References
 
 - clautolisp: the ticket: issues/open/deferred-table-leftovers.issue
+- probe: probes/sunset/probe-table-members.lsp
+- probe: probes/sunset/probe-table-members-2.lsp
 
 ** =[group-command]= --- A command that makes or copies groups
 

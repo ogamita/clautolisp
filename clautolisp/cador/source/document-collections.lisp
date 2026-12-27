@@ -183,7 +183,7 @@ there is one of the same type."
      host (%object-handle-of-kind object) (%require-com-string-argument args "AddObject")
      (cond ((equalp class "AcDbDictionary") (%dictionary-dxf))
            ((equalp class "AcDbXrecord") (%xrecord-dxf))
-           ((equalp class "AcDbTableStyle") (funcall '%table-style-dxf (%string-argument (first args))))
+           ((equalp class "AcDbTableStyle") (funcall '%table-style-dxf host))
            ((equalp class "AcDbMLeaderStyle") (funcall '%mleader-style-dxf host))
            ((equalp class "AcDbSortentsTable")
             (funcall '%sort-table-dxf host (%object-handle-of-kind object)))

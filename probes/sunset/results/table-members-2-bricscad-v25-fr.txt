@@ -1,0 +1,75 @@
+Table (list (vla-getgridvisibility2 ta 2 1 acHorzTop) (vla-getgridlineweight2 ta 2 1 acHorzTop) (vla-getgridlinestyle ta 2 1 acHorzTop) (vla-getgriddoublelinespacing ta 2 1 acHorzTop)) -> (:VLAX-TRUE -2 1 0.045)
+Table (vla-setgridlineweight2 ta 2 1 acHorzTop 50) -> nil
+Table   | "(NEW ((4 91 . 4096) (7 91 . 263168)) GONE ((7 91 . 262144)))"
+Table (list (vla-getgridlineweight2 ta 2 1 acHorzTop) (vla-getcellgridlineweight ta 2 1 acTopMask) (vla-getgriddoublelinespacing ta 2 1 acHorzTop) (vla-getgridvisibility2 ta 2 1 acHorzTop)) -> (50 50 0.045 :VLAX-TRUE)
+Table (vla-setgridvisibility2 ta 2 1 acHorzTop :vlax-false) -> nil
+Table   | "(NEW ((4 91 . 69632) (7 91 . 279552)) GONE ((4 91 . 4096) (7 91 . 263168)))"
+Table (list (vla-getgridvisibility2 ta 2 1 acHorzTop) (vla-getcellgridvisibility ta 2 1 acTopMask)) -> (:VLAX-FALSE :VLAX-TRUE)
+Table (vla-setgridvisibility2 ta 2 1 acHorzTop :vlax-true) -> nil
+Table   | "(NEW ((4 91 . 4096) (7 91 . 263168)) GONE ((4 91 . 69632) (7 91 . 279552)))"
+Table (list (vla-getgridvisibility2 ta 2 1 acHorzTop) (vla-getcellgridvisibility ta 2 1 acTopMask)) -> (:VLAX-TRUE :VLAX-FALSE)
+Table (vla-get-colorindex (vla-getcellgridcolor ta 2 1 acTopMask)) -> 0
+Table (vla-getcellstyleoverrides ta 2 1) -> (140 144)
+Table (mapcar '(lambda (dv-m) (vla-getoverride ta dv-m 1 0)) '(2 3)) -> (0 0)
+Table (vla-setoverride ta 3 1 0 32) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (vla-getoverride ta 3 1 0) -> 32
+Table (vla-settextheight2 ta 3 1 0 6.0) -> nil
+Table   | "(NEW ((10 91 . 32) (10 140 . 6.0)) GONE NIL)"
+Table (vla-setoverride ta 3 1 0 0) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (vla-getoverride ta 3 1 0) -> 128
+Table (= (vla-getgridlinetype ta 2 1 acHorzTop) (vla-get-objectid (vla-item (vla-get-linetypes dv-doc) "ByBlock"))) -> T
+Table (= (vla-getgridlinetype ta 2 1 acHorzTop) (vla-get-objectid (vla-item (vla-get-linetypes dv-doc) "ByLayer"))) -> nil
+Table (vla-getgridlinetype ta 2 1 acHorzTop) -> 2168629776
+Table (vla-setgridlinetype ta 2 1 acHorzTop (vla-get-objectid (vla-item (vla-get-linetypes dv-doc) "Continuous"))) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (= (vla-getgridlinetype ta 2 1 acHorzTop) (vla-get-objectid (vla-item (vla-get-linetypes dv-doc) "Continuous"))) -> T
+Table (mapcar '(lambda (dv-m) (vla-getdatatype2 ta 2 0 0 'dv-a 'dv-b) (vla-setdatatype2 ta 2 0 0 acDouble dv-m) (vla-getdatatype2 ta 2 0 0 'dv-a 'dv-b) (list dv-a dv-b)) (list acUnitless acUnitAngle acUnitArea acUnitVolume)) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+
+Table (vla-setcellstyle ta 3 2 "_TITLE") -> nil
+Table   | "(NEW ((11 91 . 33) (11 170 . 5) (11 140 . 6.0)) GONE NIL)"
+Table (list (vla-getcellstyle ta 3 2) (vla-ismergeallenabled ta 3 2) (vla-getoverride ta 3 2 0)) -> error: Automation Error 80200003; [IAcadTable] Error accessing [ISMERGEALLENABLED] method. ErrIndex=0;
+Non implémenté
+
+Table (vla-setcellstyle ta 3 2 "_DATA") -> nil
+Table   | "(NEW NIL GONE ((11 91 . 33) (11 170 . 5) (11 140 . 6.0)))"
+Table (vla-getcellstyle ta 3 2) -> "_DATA"
+Table (vla-setcellstyle ta 3 2 "") -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (progn (vla-setcellstyle ta 3 2 "_HEADER") (vla-setmargin ta 3 2 acCellMarginTop 2.0) (vla-setcolumnname ta 2 "Three") (vla-createcontent ta 3 2 1) (vla-settextstring ta 3 2 1 "more") (vla-insertrows ta 2 9.0 1) (vla-insertcolumns ta 0 30.0 1) (list (vla-getcellstyle ta 4 3) (vla-getcellstyle ta 3 2) (vla-getmargin ta 4 3 acCellMarginTop) (vla-getcolumnname ta 3) (vla-gettextstring ta 4 3 1))) -> ("_HEADER" "" 2.0 "Three" "more")
+Table (vla-gettextstring ta 4 3 2) -> ""
+Table (vla-settextstring ta 4 3 2 "none") -> nil
+Table (vla-createcontent ta 4 3 -1) -> 3
+Table (vla-createcontent ta 4 3 7) -> 4
+Table (vla-gettext ta 4 3) -> ""
+Table (vla-getcontenttype ta 4 3) -> 1
+Table (progn (vla-setcellstate ta 4 3 acCellStateContentLocked) (vla-setcellvalue ta 4 3 "x")) -> error: Automation Error 80200063; [IAcadTable] Error accessing [SETCELLVALUE] method. ErrIndex=0;
+L'écriture est protégée
+Table (progn (vla-setcellstate ta 4 3 acCellStateFormatLocked) (vla-setcellalignment ta 4 3 acTopLeft)) -> nil
+Table (list (vla-iscontenteditable ta 4 3) (vla-isformateditable ta 4 3)) -> (:VLAX-TRUE :VLAX-TRUE)
+Table (progn (vla-setcellstate ta 4 3 acCellStateContentReadOnly) (list (vla-iscontenteditable ta 4 3) (vla-isformateditable ta 4 3))) -> (:VLAX-FALSE :VLAX-TRUE)
+Table (vla-deletecellcontent ta 4 3) -> error: Automation Error 80200063; [IAcadTable] Error accessing [DELETECELLCONTENT] method. ErrIndex=0;
+L'écriture est protégée
+Table (vla-setcellstate ta 4 3 0) -> nil
+Table (progn (setq dv-a 0 dv-b 0 dv-c1 0 dv-d 0) (list (vla-selectsubregion ta (dv-p 35.0 -12.0) (dv-p 80.0 -30.0) (vlax-3d-point '(0.0 0.0 1.0)) (vlax-3d-point '(1.0 0.0 0.0)) 2 :vlax-false 'dv-a 'dv-b 'dv-c1 'dv-d) dv-a dv-b dv-c1 dv-d)) -> (#<variant 0 > 1 3 1 2)
+Table (vla-get-hassubselection ta) -> :VLAX-FALSE
+Table (progn (setq dv-a 0 dv-b 0 dv-c1 0 dv-d 0) (list (vla-getsubselection ta 'dv-a 'dv-b 'dv-c1 'dv-d) dv-a dv-b dv-c1 dv-d)) -> (NIL -1 -1 -1 -1)
+Style (vla-get-bitflags (vla-item (vla-item (vla-get-dictionaries dv-doc) "ACAD_TABLESTYLE") "Standard")) -> 0
+Style (progn (setq dv-r nil) (vla-getcellstyles ts 'dv-r) (type dv-r)) -> SAFEARRAY
+Style (vla-get-bitflags ts) -> 0
+Style (vla-settextheight2 ts "Nothere" 3.0) -> nil
+Style (vla-gettextheight2 ts "Nothere") -> 0.0
+Style (vla-getcellclass ts "Nothere") -> 0
+Style (vla-settextheight2 ts "_DATA" 3.0) -> nil
+Style (vla-gettextheight ts acDataRow) -> 3.0
+Table (progn (vla-createcellstyle ts "Big") (vla-settextheight2 ts "Big" 8.0) (vla-setcolor2 ts "Big" dv-col) (vla-put-stylename ta "DVT") (vla-setcellstyle ta 4 1 "Big")) -> nil
+Table   | "(NEW ((17 91 . 41) (17 170 . 1) (17 64 . 1) (17 140 . 8.0) (19 91 . 33) (19 140 . 4.5)) GONE ((19 91 . 1)))"
+Table (list (vla-getcellstyle ta 4 1) (vla-getcelltextheight ta 4 1) (vla-getiscellstyleinuse ts "Big")) -> ("Big" 8.0 :VLAX-FALSE)
+Style (vla-deletecellstyle ts "Big") -> nil
+Style (progn (vla-setdatatype2 ts "_DATA" acDouble acUnitDistance) (vla-getdatatype2 ts "_DATA" 'dv-a 'dv-b) (list dv-a dv-b)) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTableStyle] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+L'écriture est protégée
+Table (vla-getcellstyle ta 4 1) -> ""
+Table (progn (vla-settextheight ta acDataRow 5.0) (vla-get-tablestyleoverrides ta)) -> (4 5)
+Table (progn (vla-cleartablestyleoverrides ta 0) (vla-gettextheight ta acDataRow)) -> 3.0
+end

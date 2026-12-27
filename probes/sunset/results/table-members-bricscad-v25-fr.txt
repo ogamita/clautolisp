@@ -1,0 +1,195 @@
+Table (list (vla-getdatatype2 ta 2 1 0 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+
+Table (list (vla-getdatatype2 ta 2 0 0 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+
+Table (list (vla-getcelldatatype ta 2 0 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETCELLDATATYPE] method.
+
+Table (vla-getcellformat ta 2 0) -> ""
+Table (vla-getdataformat ta 2 0 0) -> ""
+Table (vla-setdatatype2 ta 2 0 0 acDouble acUnitDistance) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-getdatatype2 ta 2 0 0 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+
+Table (vla-setcellvaluefromtext ta 2 0 "12.5" acParseOptionNone) -> nil
+Table   | "(NEW ((6 91 . 262144) (6 93 . 6) (6 90 . 4) (6 1 . \"12.5\") (6 302 . \"12.5\")) GONE ((6 91 . 0) (6 93 . 3) (6 90 . 0) (6 91 . 0) (6 302 . \"\")))"
+Table (list (vla-gettext ta 2 0) (vla-getcellvalue ta 2 0) (vla-getcelltype ta 2 0)) -> ("12.5" #<variant 8 12.5> 1)
+Table (vla-setdataformat ta 2 0 0 "%lu2%pr1") -> nil
+Table   | "(NEW ((6 93 . 4) (6 300 . \"%lu2%pr1\")) GONE ((6 93 . 6) (6 300 . \"\")))"
+Table (list (vla-gettext ta 2 0) (vla-getcellformat ta 2 0) (vla-getdataformat ta 2 0 0)) -> ("12.5" "%lu2%pr1" "%lu2%pr1")
+Table (vla-setcellformat ta 2 0 "%lu2%pr3") -> nil
+Table   | "(NEW ((6 300 . \"%lu2%pr3\")) GONE ((6 300 . \"%lu2%pr1\")))"
+Table (list (vla-gettext ta 2 0) (vla-getdataformat ta 2 0 0)) -> ("12.5" "%lu2%pr3")
+Table (vla-formatvalue ta 2 0 0 0) -> error: Automation Error E_NOTIMPL; [IAcadTable] function [FORMATVALUE] not implemented yet
+
+Table (vla-setvalue ta 2 2 0 7) -> error: Automation Error E_INVALIDARG; [IAcadTable] invalid argument for [SETVALUE] method.
+
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-gettext ta 2 2) (vla-getvalue ta 2 2 0)) -> ("" #<variant 0 >)
+Table (list (vla-getdatatype2 ta 2 2 0 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+
+Table (vla-setvaluefromtext ta 3 0 0 "3/4" acParseOptionNone) -> nil
+Table   | "(NEW ((9 91 . 262144) (9 93 . 6) (9 90 . 4) (9 1 . \"3/4\") (9 302 . \"3/4\")) GONE ((9 91 . 0) (9 93 . 3) (9 90 . 0) (9 91 . 0) (9 302 . \"\")))"
+Table (list (vla-gettext ta 3 0) (vla-getvalue ta 3 0 0)) -> ("3/4" #<variant 8 3/4>)
+Table (vla-resetcellvalue ta 2 0) -> error: Automation Error E_NOTIMPL; [IAcadTable] function [RESETCELLVALUE] not implemented yet
+
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-gettext ta 2 0) (vla-getcellvalue ta 2 0) (vla-getcelltype ta 2 0) (vla-isempty ta 2 0)) -> ("12.5" #<variant 8 12.5> 1 :VLAX-FALSE)
+Table (list (vla-getdatatype ta acDataRow 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE] method.
+
+Table (vla-setdatatype ta acDataRow acLong acUnitless) -> error: Automation Error E_NOTIMPL; [IAcadTable] function [SETDATATYPE] not implemented yet
+
+Table (list (vla-getdatatype ta acDataRow 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE] method.
+
+Table (vla-getformat ta acDataRow) -> error: Automation Error E_NOTIMPL; [IAcadTable] function [GETFORMAT] not implemented yet
+
+Table (vla-setformat ta acDataRow "%lu2%pr2") -> error: Automation Error E_NOTIMPL; [IAcadTable] function [SETFORMAT] not implemented yet
+
+Table (vla-getformat ta acDataRow) -> error: Automation Error E_NOTIMPL; [IAcadTable] function [GETFORMAT] not implemented yet
+
+Table (vla-setcontentcolor2 ta 2 1 0 dv-col) -> nil
+Table   | "(NEW ((7 91 . 262152) (7 64 . 1)) GONE ((7 91 . 262144)))"
+Table (vla-get-colorindex (vla-getcellcontentcolor ta 2 1)) -> 1
+Table (vla-settextheight2 ta 2 1 0 6.0) -> nil
+Table   | "(NEW ((7 91 . 262184) (7 140 . 6.0)) GONE ((7 91 . 262152)))"
+Table (list (vla-gettextheight2 ta 2 1 0) (vla-getcelltextheight ta 2 1)) -> (6.0 6.0)
+Table (vla-settextstyle2 ta 2 1 0 "Standard") -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (vla-gettextstyle2 ta 2 1 0) -> "Standard"
+Table (vla-setgridcolor2 ta 2 1 acHorzTop dv-col) -> nil
+Table   | "(NEW ((4 91 . 256) (7 91 . 262248)) GONE ((7 91 . 262184)))"
+Table (vla-setgridlineweight2 ta 2 1 acHorzTop 50) -> nil
+Table   | "(NEW ((4 91 . 4352) (7 91 . 263272)) GONE ((4 91 . 256) (7 91 . 262248)))"
+Table (list (vla-getgridlineweight2 ta 2 1 acHorzTop) (vla-getgridlineweight2 ta 2 1 acVertLeft)) -> (50 -2)
+Table (vla-setgridvisibility2 ta 2 1 acVertLeft :vlax-false) -> nil
+Table   | "(NEW ((6 91 . 294912) (7 91 . 394344)) GONE ((6 91 . 262144) (7 91 . 263272)))"
+Table (list (vla-getgridvisibility2 ta 2 1 acVertLeft) (vla-getgridvisibility2 ta 2 1 acHorzTop)) -> (:VLAX-FALSE :VLAX-TRUE)
+Table (list (vla-getgridlinestyle ta 2 1 acHorzTop) (vla-getgriddoublelinespacing ta 2 1 acHorzTop)) -> (1 0.045)
+Table (vla-setgridlinestyle ta 2 1 acHorzTop acGridLineStyleDouble) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (vla-setgriddoublelinespacing ta 2 1 acHorzTop 0.5) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-getgridlinestyle ta 2 1 acHorzTop) (vla-getgriddoublelinespacing ta 2 1 acHorzTop)) -> (2 0.5)
+Table (mapcar '(lambda (dv-m) (vla-getmargin ta 2 1 dv-m)) (list acCellMarginTop acCellMarginLeft acCellMarginBottom acCellMarginRight acCellMarginHorzSpacing acCellMarginVertSpacing)) -> (1.5 1.5 1.5 1.5 1.5 1.5)
+Table (vla-setmargin ta 2 1 acCellMarginLeft 3.0) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-getmargin ta 2 1 acCellMarginLeft) (vla-getmargin ta 2 1 acCellMarginRight) (vla-getmargin ta 2 0 acCellMarginLeft)) -> (3.0 1.5 1.5)
+Table (mapcar '(lambda (dv-m) (vla-getminimumcolumnwidth ta dv-m)) '(0 1 2)) -> (9.0 12.0 7.5)
+Table (vla-getoverride ta 2 1 0) -> 224
+Table (vla-getcellstyleoverrides ta 2 1) -> (133 134 135 136 140 147)
+Table (vla-getcellstyleoverrides ta 3 1) -> array that has no list, -1
+Table (vla-get-tablestyleoverrides ta) -> array that has no list, -1
+Table (vla-removealloverrides ta 2 1) -> nil
+Table   | "(NEW ((6 91 . 262144) (7 91 . 262144)) GONE ((4 91 . 4352) (6 91 . 294912) (7 91 . 394344) (7 64 . 1) (7 140 . 6.0)))"
+Table (vla-getoverride ta 2 1 0) -> 0
+Table (vla-cleartablestyleoverrides ta 0) -> nil
+Table (list (vla-getdatatype ta acDataRow 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTable] Argument #1 can not be coerced to parameter in [GETDATATYPE] method.
+
+Table (vla-getcolumnname ta 1) -> ""
+Table (vla-setcolumnname ta 1 "Two") -> nil
+Table (list (vla-getcolumnname ta 1) (vla-getcolumnname ta 0)) -> ("Two" "")
+Table (vla-setcustomdata ta 2 1 "Key" "value") -> error: Automation Error E_NOTIMPL; [IAcadTable] function [SETCUSTOMDATA] not implemented yet
+
+Table (list (vla-getcustomdata ta 2 1 "Key" 'dv-r) dv-r) -> error: Automation Error E_NOTIMPL; [IAcadTable] function [GETCUSTOMDATA] not implemented yet
+
+Table (list (vla-getcustomdata ta 2 1 "No" 'dv-r) dv-r) -> error: Automation Error E_NOTIMPL; [IAcadTable] function [GETCUSTOMDATA] not implemented yet
+
+Table (mapcar '(lambda (dv-m) (vla-getcellstyle ta dv-m 1)) '(0 1 2)) -> ("" "" "")
+Table (vla-setcellstyle ta 2 1 "_HEADER") -> nil
+Table   | "(NEW ((7 91 . 262145) (7 170 . 5)) GONE ((7 91 . 262144)))"
+Table (list (vla-getcellstyle ta 2 1) (vla-getcelltextheight ta 2 1) (vla-getcellalignment ta 2 1)) -> ("_HEADER" 4.5 5)
+Table (vla-setcellstyle ta 2 1 "Nothere") -> nil
+Table (vla-getcellstate ta 2 1) -> 0
+Table (vla-setcellstate ta 2 1 acCellStateContentLocked) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-getcellstate ta 2 1) (vla-iscontenteditable ta 2 1) (vla-isformateditable ta 2 1)) -> (1 :VLAX-FALSE :VLAX-TRUE)
+Table (vla-settext ta 2 1 "locked") -> error: Automation Error 80200063; [IAcadTable] Error accessing [SETTEXT] method. ErrIndex=0;
+L'écriture est protégée
+Table (vla-gettext ta 2 1) -> "data"
+Table (vla-setcellstate ta 2 1 acCellStateNone) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-getcontentlayout ta 2 1) (vla-getcontenttype ta 2 1) (vla-getcontenttype ta 3 2)) -> (1 1 1)
+Table (vla-setcontentlayout ta 2 1 acCellContentLayoutStackedVertical) -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (vla-getcontentlayout ta 2 1) -> 4
+Table (vla-createcontent ta 2 1 1) -> 1
+Table (vla-settextstring ta 2 1 1 "second") -> nil
+Table (list (vla-gettext ta 2 1) (vla-gettextstring ta 2 1 0) (vla-gettextstring ta 2 1 1)) -> ("data" "data" "second")
+Table (vla-movecontent ta 2 1 0 1) -> nil
+Table (vla-gettextstring ta 2 1 0) -> "second"
+Table (vla-deletecontent ta 2 1) -> nil
+Table (vla-gettext ta 2 1) -> ""
+Table (vla-ismergeallenabled ta 0 0) -> error: Automation Error 80200003; [IAcadTable] Error accessing [ISMERGEALLENABLED] method. ErrIndex=0;
+Non implémenté
+
+Table (vla-enablemergeall ta 2 0 :vlax-true) -> error: Automation Error 80200003; [IAcadTable] Error accessing [ENABLEMERGEALL] method. ErrIndex=0;
+Non implémenté
+
+Table   | "(NEW NIL GONE NIL)"
+Table (list (vla-ismergeallenabled ta 2 0) (vla-ismergeallenabled ta 3 0)) -> error: Automation Error 80200003; [IAcadTable] Error accessing [ISMERGEALLENABLED] method. ErrIndex=0;
+Non implémenté
+
+Table (vla-get-hassubselection ta) -> :VLAX-FALSE
+Table (vla-setsubselection ta 1 2 0 1) -> nil
+Table (vla-get-hassubselection ta) -> :VLAX-TRUE
+Table (list (vla-getsubselection ta 'dv-a 'dv-b 'dv-c1 'dv-d) dv-a dv-b dv-c1 dv-d) -> (NIL 1 2 0 1)
+Table (vla-reselectsubregion ta) -> variant 0 
+Table (vla-clearsubselection ta) -> nil
+Table (vla-get-hassubselection ta) -> :VLAX-FALSE
+Table (vla-getbreakheight ta 0) -> 0.0
+Table (vla-setbreakheight ta 0 20.0) -> nil
+Table (vla-getbreakheight ta 0) -> 20.0
+Table (vla-settooltip ta 2 1 "tip") -> nil
+Table   | "(NEW NIL GONE NIL)"
+Table (vla-getautoscale2 ta 2 1 0) -> :VLAX-FALSE
+Style (list (vla-get-numcellstyles ts) (vla-get-templateid ts) (vla-get-bitflags ts)) -> error: Automation Error E_NOTIMPL; [IAcadTableStyle] function [TEMPLATEID] not implemented yet
+
+Style (progn (setq dv-r nil) (vla-getcellstyles ts 'dv-r) dv-r) -> ("_DATA" "_TITLE" "_HEADER")
+Style (vla-createcellstyle ts "Mine") -> nil
+Style (vla-createcellstylefromstyle ts "Yours" "_TITLE") -> nil
+Style (vla-createcellstyle ts "Mine") -> error: Automation Error 80200005; [IAcadTableStyle] Error accessing [CREATECELLSTYLE] method. ErrIndex=0;
+Paramètre incorrect.
+
+Style (progn (setq dv-r nil) (vla-getcellstyles ts 'dv-r) (list (vla-get-numcellstyles ts) (dv-text dv-r))) -> (5 "(\"_DATA\" \"_TITLE\" \"_HEADER\" \"Mine\" \"Yours\")")
+Style (vla-getuniquecellstylename ts "Mine") -> "Mine (2)"
+Style (vla-getuniquecellstylename ts "Other") -> "Other"
+Style (list (vla-getiscellstyleinuse ts "Mine") (vla-getiscellstyleinuse ts "_DATA")) -> (:VLAX-FALSE :VLAX-FALSE)
+Style (mapcar '(lambda (dv-n) (vla-getcellclass ts dv-n)) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> (2 1 1 2 1)
+Style (progn (vla-setcellclass ts "Mine" 2) (vla-getcellclass ts "Mine")) -> 2
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getalignment2 (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("2" "5" "5" "1" "5")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-gettextheight2 (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("4.5" "6.0" "4.5" "4.5" "6.0")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getrotation (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("0.0" "0.0" "0.0" "0.0" "0.0")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getismergeallenabled (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> (":VLAX-FALSE" ":VLAX-TRUE" ":VLAX-FALSE" ":VLAX-FALSE" ":VLAX-TRUE")
+Style (mapcar '(lambda (dv-n) (vl-prin1-to-string (dv-try 'vla-getbackgroundcolornone (list ts dv-n)))) '("_DATA" "_TITLE" "_HEADER" "Mine" "Yours")) -> ("#<catch-all-apply-error>" "#<catch-all-apply-error>" "#<catch-all-apply-error>" "#<catch-all-apply-error>" "#<catch-all-apply-error>")
+Style (progn (vla-setalignment2 ts "Mine" acBottomRight) (vla-settextheight2 ts "Mine" 7.0) (vla-enablemergeall ts "Mine" :vlax-true) (list (vla-getalignment2 ts "Mine") (vla-gettextheight2 ts "Mine") (vla-getismergeallenabled ts "Mine"))) -> (9 7.0 :VLAX-TRUE)
+Style (progn (vla-setrotation ts "Mine" 1.0) (vla-getrotation ts "Mine")) -> 1.0
+Style (vla-setcolor2 ts "Mine" dv-col) -> nil
+Style (vla-setbackgroundcolor2 ts "Mine" dv-col) -> nil
+Style (list (setq dv-a 0 dv-b 0) (vla-getdatatype2 ts "Mine" 'dv-a 'dv-b) dv-a dv-b) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTableStyle] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+Paramètre incorrect.
+
+Style (progn (vla-setdatatype2 ts "Mine" acDouble acUnitArea) (vla-getdatatype2 ts "Mine" 'dv-a 'dv-b) (list dv-a dv-b)) -> error: Automation Error DISP_E_TYPEMISMATCH; [IAcadTableStyle] Argument #1 can not be coerced to parameter in [GETDATATYPE2] method.
+Paramètre incorrect.
+
+Style (list (vla-getformat2 ts "Mine" 'dv-r) dv-r) -> (NIL "")
+Style (progn (setq dv-r nil) (vla-setformat2 ts "Mine" "%lu2%pr4") (vla-getformat2 ts "Mine" 'dv-r) dv-r) -> "%lu2%pr4"
+Style (list (vla-getgridlineweight2 ts "Mine" acHorzTop) (vla-getgridvisibility2 ts "Mine" acHorzTop)) -> (-2 :VLAX-TRUE)
+Style (progn (vla-setgridcolor2 ts "Mine" acHorzTop dv-col) (vla-setgridlineweight2 ts "Mine" acHorzTop 50) (vla-setgridvisibility2 ts "Mine" acHorzTop :vlax-false) (list (vla-getgridlineweight2 ts "Mine" acHorzTop) (vla-getgridvisibility2 ts "Mine" acHorzTop) (vla-getgridlineweight2 ts "Mine" acVertLeft))) -> (50 :VLAX-FALSE -2)
+Style (= (vla-gettextstyleid ts "Mine") (vla-get-objectid (vla-item (vla-get-textstyles dv-doc) "Standard"))) -> T
+Style (vla-renamecellstyle ts "Mine" "Renamed") -> nil
+Style (vla-renamecellstyle ts "_DATA" "Other") -> error: Automation Error 80200005; [IAcadTableStyle] Error accessing [RENAMECELLSTYLE] method. ErrIndex=0;
+Paramètre incorrect.
+
+Style (vla-deletecellstyle ts "Yours") -> nil
+Style (vla-deletecellstyle ts "_DATA") -> error: Automation Error 80200005; [IAcadTableStyle] Error accessing [DELETECELLSTYLE] method. ErrIndex=0;
+Paramètre incorrect.
+
+Style (vla-deletecellstyle ts "Nothere") -> error: Automation Error 80200005; [IAcadTableStyle] Error accessing [DELETECELLSTYLE] method. ErrIndex=0;
+Paramètre incorrect.
+
+Style (progn (setq dv-r nil) (vla-getcellstyles ts 'dv-r) (list (vla-get-numcellstyles ts) (dv-text dv-r))) -> (4 "(\"_DATA\" \"_TITLE\" \"_HEADER\" \"Renamed\")")
+Style (vla-getalignment2 ts "Nothere") -> 1
+Style (dv-groups (cdr (member '(100 . "AcDbTableStyle") (entget dv-e)))) -> "((3 . \"\") (70 . 0) (71 . 0) (40 . 1.5) (41 . 1.5) (280 . 0) (281 . 0) (7 . \"Standard\") (140 . 4.5) (170 . 2) (62 . 0) (63 . 257) (283 . 0) (90 . 4) (91 . 0) (1 . \"\") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (67 . 0) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0) (7 . \"Standard\") (140 . 6.0) (170 . 5) (62 . 0) (63 . 257) (283 . 0) (90 . 4) (91 . 0) (1 . \"\") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (67 . 0) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0) (7 . \"Standard\") (140 . 4.5) (170 . 5) (62 . 0) (63 . 257) (283 . 0) (90 . 4) (91 . 0) (1 . \"\") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (67 . 0) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0))"
+Style (dv-groups (progn (setq dv-x (cdr (assoc 360 (entget dv-e)))) (entget dv-x))) -> error: bad argument type <NIL> ; expected ENTITYNAME at [entget]
+Table (dv-groups (vl-remove-if '(lambda (dq-g) (not (member (car dq-g) '(0 100 102 360)))) (entget te))) -> "((0 . \"ACAD_TABLE\") (100 . \"AcDbEntity\") (100 . \"AcDbBlockReference\") (100 . \"AcDbTable\"))"
+Table (dv-groups (progn (setq dv-x (cdr (assoc 360 (entget te)))) (if dv-x (entget dv-x)))) -> "nil"
+end
