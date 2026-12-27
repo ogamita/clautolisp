@@ -65,3 +65,36 @@ test-standalone-sbcl: build-alv-sbcl
 	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alv-sbcl$(EXE)"
 test-standalone-ccl: build-alv-ccl
 	$(PYTHON) tests/test-standalone.py "$(ALV_BIN)/alv-ccl$(EXE)"
+
+# The repository stage supplies an empty PREFIX and an absolute DESTDIR.
+PREFIX ?= /opt/local
+INSTALL_LISPS ?= $(ALV_IMPL)
+DEFAULT_LISP ?= $(firstword $(INSTALL_LISPS))
+BIN_INSTALL_DIR := $(DESTDIR)$(PREFIX)/bin
+
+.PHONY: install-programs uninstall
+install-programs: ## Copy the selected prebuilt images into the program tree
+	install -d "$(BIN_INSTALL_DIR)"
+	@set -e; for impl in $(INSTALL_LISPS); do \
+	  install -m 0755 "$(ALV_BIN)/alv-$$impl$(EXE)" "$(BIN_INSTALL_DIR)/"; \
+	done
+ifneq ($(filter $(DEFAULT_LISP),$(INSTALL_LISPS)),)
+ifeq ($(EXE),)
+	ln -sfn "alv-$(DEFAULT_LISP)" "$(BIN_INSTALL_DIR)/alv"
+else
+	install -m 0755 "$(ALV_BIN)/alv-$(DEFAULT_LISP)$(EXE)" "$(BIN_INSTALL_DIR)/alv$(EXE)"
+endif
+endif
+
+uninstall:
+	rm -f "$(BIN_INSTALL_DIR)/alv" "$(BIN_INSTALL_DIR)/alv.cmd" "$(BIN_INSTALL_DIR)/alv.exe" \
+	  "$(BIN_INSTALL_DIR)/alv-sbcl$(EXE)" "$(BIN_INSTALL_DIR)/alv-ccl$(EXE)"
+	rm -f "$(DESTDIR)$(PREFIX)"/libexec/clautolisp/binaries/*/*/alv-sbcl$(EXE) \
+	  "$(DESTDIR)$(PREFIX)"/libexec/clautolisp/binaries/*/*/alv-ccl$(EXE)
+
+.PHONY: test-installed
+test-installed: ## Test the installed launcher with each requested Lisp
+	@set -e; for impl in $(INSTALL_LISPS); do \
+	  echo "Testing installed alv with $$impl"; \
+	  ALV_LISP=$$impl $(PYTHON) tests/test-standalone.py --installed "$(BIN_INSTALL_DIR)/alv"; \
+	done

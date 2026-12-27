@@ -13,6 +13,11 @@ Unix diagnostics and coverage notices go to standard error. The preview
 returns 0 for a completed run without errors, 1 for syntax errors and 2
 for operational failures or incomplete required coverage.
 
+The repository stages only the requested =RELEASE_LISPS= images beneath
+=libexec/clautolisp/binaries/<os>/<arch>/=. The installed =bin/alv=
+launcher resolves the prefix at runtime. =ALV_LISP= takes precedence over
+=CLAUTOLISP_LISP=. Explicit selections must resolve to an installed image.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

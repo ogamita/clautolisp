@@ -21,6 +21,25 @@ The syntax preview returns 0 for a completed check without errors, 1 for
 syntax errors and 2 for input or option failures. The default correctness
 profile returns 2 because its analysis is incomplete.
 
+* Install from the repository root
+
+The root =stage-programs= target builds the selected Lisp images and
+prepares the program tree under =dist/stage/programs/=. The root
+=install-programs= target stages and copies it into =DESTDIR= plus
+=PREFIX=. The following example uses a private installation directory.
+
+#+begin_src sh
+make install-programs RELEASE_LISPS="sbcl ccl" PREFIX="$PWD/build/local"
+ALV_LISP=ccl build/local/bin/alv --profile syntax-preview autolisp-validation/tests/phase1-a.lsp
+make -C autolisp-validation test-installed INSTALL_LISPS="sbcl ccl" PREFIX="$PWD/build/local"
+#+end_src
+
+The installed launcher =bin/alv= looks up its images relative to the
+prefix. Set =ALV_LISP= to =sbcl= or =ccl= to select an installed image
+for ALV. Otherwise it uses =CLAUTOLISP_LISP=, then SBCL if available,
+then CCL. An explicit request for a missing image fails. The default
+build includes SBCL only. Move the entire prefix to relocate an installation.
+
 * Intended workflow
 
 Choose a source collection or project descriptor, target dialect(s)

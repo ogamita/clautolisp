@@ -219,10 +219,12 @@ build: build-programs build-libraries  ## Build the program binaries + native li
 build-sbcl:  ## Strictly build SBCL images across subprojects (errors if sbcl is missing).
 	"$(MAKE)" -C clautolisp         build-sbcl
 	"$(MAKE)" -C autolisp-front-end build-sbcl
+	"$(MAKE)" -C autolisp-validation build-alv-sbcl
 
 build-ccl:  ## Strictly build CCL images across subprojects (errors if ccl is missing).
 	"$(MAKE)" -C clautolisp         build-ccl
 	"$(MAKE)" -C autolisp-front-end build-ccl
+	"$(MAKE)" -C autolisp-validation build-alv-ccl
 
 test:  ## Run the clautolisp test suite plus the autolisp-test conformance corpus.
 	"$(MAKE)" -C clautolisp test
@@ -910,7 +912,7 @@ endef
 # Rearrange a staged program tree ($(1)) into the <os>/<arch> dispatch
 # hierarchy that dispatch.sh expects and the CI collect phase unions across
 # hosts (install-release-staging-divergence.issue). The per-Lisp images of the
-# three dispatchable programs move under
+# dispatchable programs move under
 # libexec/clautolisp/binaries/<os>/<arch>/, and each bare launcher becomes a
 # copy of dispatch.sh (+ dispatch.cmd on Windows) that resolves the right image
 # at run time. Auxiliary components (alref libs, run-file-compat,
@@ -921,7 +923,7 @@ endef
 define dispatch-layout
 bindir="$(1)/libexec/clautolisp/binaries/$(REL_OS)/$(REL_ARCH)" ; \
 mkdir -p "$$bindir" ; \
-for stem in clautolisp read-autolisp alfe ; do \
+for stem in clautolisp read-autolisp alfe alv ; do \
   for lisp in sbcl ccl ; do \
     for ext in "" .exe ; do \
       img="$(1)/bin/$$stem-$$lisp$$ext" ; \
@@ -950,6 +952,7 @@ stage-programs: build-programs  ## Build the programs and stage them (bin/, libe
 	"$(MAKE)" -C clautolisp         install-programs PREFIX= DESTDIR="$(STAGE_PROGRAMS)" INSTALL_LISPS='$(RELEASE_LISPS)' $(LISP_VARS)
 	"$(MAKE)" -C autolisp-test      install-programs PREFIX= DESTDIR="$(STAGE_PROGRAMS)" INSTALL_LISPS='$(RELEASE_LISPS)' $(LISP_VARS)
 	"$(MAKE)" -C autolisp-front-end install-programs PREFIX= DESTDIR="$(STAGE_PROGRAMS)" INSTALL_LISPS='$(RELEASE_LISPS)' $(LISP_VARS)
+	"$(MAKE)" -C autolisp-validation install-programs PREFIX= DESTDIR="$(STAGE_PROGRAMS)" INSTALL_LISPS='$(RELEASE_LISPS)' $(LISP_VARS)
 	"$(MAKE)" -C autolisp-benchmark install-programs PREFIX= DESTDIR="$(STAGE_PROGRAMS)" INSTALL_LISPS='$(RELEASE_LISPS)' $(LISP_VARS)
 	@$(call dispatch-layout,$(STAGE_PROGRAMS))
 	@if [ "$(REL_OS)" = windows ]; then bash scripts/bundle-windows-dlls.sh "$(STAGE_PROGRAMS)"; fi
@@ -986,7 +989,7 @@ install: install-programs install-libraries install-documentation  ## Install ev
 # slow documentation phase entirely — as must any host that lacks the
 # documentation toolchain (Emacs + TeX/xelatex + makeinfo), since the
 # global `install' target now covers all three phases.
-install-programs:  ## Install only the program binaries (clautolisp/alfe/read-autolisp + the test harness) + the alref reference libs + alfe's plug-ins — no docs. The CI fast path.
+install-programs:  ## Install only the program binaries (clautolisp/alfe/read-autolisp/alv + the test harness) + the alref reference libs + alfe's plug-ins — no docs. The CI fast path.
 	@$(call stage-as-user,stage-programs)
 	@$(call copy-stage,$(STAGE_PROGRAMS))
 
@@ -1017,6 +1020,7 @@ uninstall:  ## Remove every subproject's install from $$PREFIX.
 	"$(MAKE)" -C clautolisp         uninstall $(INSTALL_VARS)
 	"$(MAKE)" -C autolisp-test      uninstall $(INSTALL_VARS)
 	"$(MAKE)" -C autolisp-front-end uninstall $(INSTALL_VARS)
+	"$(MAKE)" -C autolisp-validation uninstall $(INSTALL_VARS)
 	"$(MAKE)" -C autolisp-benchmark uninstall $(INSTALL_VARS)
 
 # ---------------------------------------------------------------------

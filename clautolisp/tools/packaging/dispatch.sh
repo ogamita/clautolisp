@@ -8,7 +8,7 @@
 # relocatable (no absolute paths baked in).
 #
 # Lisp implementation selection (downcased): the per-program override
-# (ALFE_LISP for alfe), else CLAUTOLISP_LISP, else sbcl.
+# (ALFE_LISP for alfe, ALV_LISP for alv), else CLAUTOLISP_LISP, else sbcl.
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -19,13 +19,20 @@ os=$(uname | tr 'A-Z' 'a-z' | sed -e 's/^mingw.*/windows/' -e 's/^msys.*/windows
 arch=$(uname -m | tr 'A-Z' 'a-z' | sed -e 's/^x86_64$/x86-64/' -e 's/^amd64$/x86-64/' -e 's/^aarch64$/arm64/')
 prog=$(basename -- "$0")
 
-lisp=${CLAUTOLISP_LISP:-sbcl}
+images="$prefix/libexec/clautolisp/binaries/$os/$arch"
+ext=""
+[ "$os" = windows ] && ext=.exe
+lisp=${CLAUTOLISP_LISP:-}
 case "$prog" in
   alfe) lisp=${ALFE_LISP:-$lisp} ;;
+  alv)
+    lisp=${ALV_LISP:-$lisp}
+    if [ -z "$lisp" ] && [ ! -x "$images/alv-sbcl$ext" ] && [ -x "$images/alv-ccl$ext" ]; then
+      lisp=ccl
+    fi ;;
 esac
-
-bin="$prefix/libexec/clautolisp/binaries/$os/$arch/$prog-$lisp"
-[ "$os" = windows ] && bin="$bin.exe"   # Windows executables keep .exe
+lisp=${lisp:-sbcl}
+bin="$images/$prog-$lisp$ext"
 if [ ! -x "$bin" ]; then
   echo "$prog: no binary for $os/$arch with lisp=$lisp" >&2
   echo "  expected: $bin" >&2

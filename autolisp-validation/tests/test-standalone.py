@@ -1,4 +1,4 @@
-"""Exercise a relocated ALV executable without a Lisp launcher or user init."""
+"""Exercise a relocated executable or the launcher in an installed prefix."""
 import os
 from pathlib import Path
 import shutil
@@ -7,11 +7,19 @@ import sys
 import tempfile
 
 
-def test_program(source):
+def test_program(source, *, installed=False):
     with tempfile.TemporaryDirectory(prefix="alv test ") as directory:
         root = Path(directory)
-        program = shutil.copy2(source, root / source.name)
-        env = dict(os.environ, HOME=directory, PATH=directory)
+        env = dict(os.environ, HOME=directory)
+        if installed:
+            program = source.absolute()
+            if program.is_symlink():
+                program = program.with_name("alv-" + env["ALV_LISP"])
+            # A per-program selection must override the shared setting.
+            env["CLAUTOLISP_LISP"] = "unavailable"
+        else:
+            program = shutil.copy2(source, root / source.name)
+            env["PATH"] = directory
         preview = ["--profile", "syntax-preview"]
 
         def check(args, status, diagnostic="", output=""):
@@ -35,9 +43,15 @@ def test_program(source):
         check([*preview, "missing.lsp"], 2, "ALV-INPUT")
         check([*preview, "invalid.lsp"], 2, "byte offset 1 [ALV-READ-001]")
         check([*preview, "--encoding", "cp1252", "invalid.lsp"], 0, "syntax-preview")
-        print(f"{source.name}: standalone checks passed")
+        if installed and os.name == "posix" and not source.is_symlink():
+            env["ALV_LISP"] = "unavailable"
+            check(["--help"], 127, "no binary")
+        print(f"{source}: CLI checks passed")
 
 
 if __name__ == "__main__":
-    for argument in sys.argv[1:]:
-        test_program(Path(argument))
+    if sys.argv[1:2] == ["--installed"]:
+        test_program(Path(sys.argv[2]), installed=True)
+    else:
+        for argument in sys.argv[1:]:
+            test_program(Path(argument))

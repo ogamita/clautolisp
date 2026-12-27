@@ -83,7 +83,7 @@ only this narrow subset: 0 no detected error, 1 detected syntax
 error, 2 operational/input failure. A preview pass is not equivalent
 to a clean full-profile result. Reader spans are line/column spans,
 not byte offsets. UTF-8 decoding failures report the zero-based file byte
-offset of the malformed sequence, including any leading BOM in the count. Project execution, JUnit, JSON, configuration, waivers and installation
+offset of the malformed sequence, including any leading BOM in the count. Project execution, JUnit, JSON, configuration and waivers
 remain outside the preview.
 
 * Standalone executable

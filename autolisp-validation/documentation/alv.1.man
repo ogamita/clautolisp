@@ -14,6 +14,9 @@ The default dialect is strict and the default encoding is UTF-8.
 Unix diagnostics go to standard error in file, line, column and rule order.
 Identical findings appear once. UTF-8 errors include a zero-based byte offset.
 Use \-\-help to print usage.
+.SH ENVIRONMENT
+The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
+then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.
 .SH EXIT STATUS
 With \-\-profile syntax-preview, 0 indicates completion without detected errors,
 1 indicates syntax errors and 2 indicates an operational or input failure.
