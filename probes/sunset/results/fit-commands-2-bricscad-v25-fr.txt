@@ -1,0 +1,386 @@
+product "BricsCAD" "25.0 BricsCAD"
+== "_.FITLINE" ("_D" "_N" E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_D" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/sélectionner les options (?)] : _D"
+ :"_N" 1 "Supprimer les entités originales après l'ajustement ?[Oui/Non] <Non> : _N"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 6.0033 0.1399 0.0) (11 -0.0003 0.0166 0.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_D" "" E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_D" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _D"
+ :"" 1 "Supprimer les entités originales après l'ajustement ?[Oui/Non] <Non> : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0084 0.0897 0.0) (40 . 4.9561) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2652) (51 . 2.5136))
+== "_.FITARC" ("_D" "_N" E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_D" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _D"
+ :"_N" 1 "Supprimer les entités originales après l'ajustement ?[Oui/Non] <Non> : _N"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0084 0.0897 0.0) (40 . 4.9561) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2652) (51 . 2.5136))
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0084 0.0897 0.0) (40 . 4.9561) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2652) (51 . 2.5136))
+== "_.FITLINE" ("_D" "" E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_D" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/sélectionner les options (?)] : _D"
+ :"" 1 "Supprimer les entités originales après l'ajustement ?[Oui/Non] <Non> : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 6.0033 0.1399 0.0) (11 -0.0003 0.0166 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_E" "_Y" "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_E" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/sélectionner les options (?)] : _E"
+ :"_Y" 1 "Utiliser le dessin entier comme entrée ? [Oui/Non] <Non> : _Y"
+ :"" 0 "Utiliser le dessin entier comme entrée ? [Oui/Non] <Non> : _Y"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 9.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.5798 3.5431 0.0) (11 0.0924 -0.2322 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_E" "_N" "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_E" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/sélectionner les options (?)] : _E"
+ :"_N" 1 "Utiliser le dessin entier comme entrée ? [Oui/Non] <Oui> : _N"
+ :"" 0 "Utiliser le dessin entier comme entrée ? [Oui/Non] <Oui> : _N"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 9.0 5.0 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"" 0 ": _.FITLINE"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 9.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.5798 3.5431 0.0) (11 0.0924 -0.2322 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 3"
+ :"" 0 "Entités dans le jeu : 3"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 9.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 7.0 7.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 8.4501 5.6667 0.0) (11 0.6398 -0.7756 0.0) (210 0.0 0.0 1.0))
+== "_.FITARC" (E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :"" 0 "Entités dans le jeu : 4"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 7.0 7.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 0.0 5.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -5.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 1.3807 1.7987 0.0) (40 . 5.4536) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 5.822) (51 . 3.4164))
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 9.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.6564 -1.0934 0.0) (40 . 6.16) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.2466) (51 . 2.4205))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "OTHER") (62 . 4) (100 . "AcDbPolyline") (90 . 6) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.2) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 -0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 0.1) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 0.3) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "OTHER") (62 . 4) (100 . "AcDbLine") (10 6.0033 0.1399 0.0) (11 -0.0003 0.0166 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 1.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -922337203685478.0 -922337203685478.0 -922337203685478.0) (11 -922337203685478.0 -922337203685478.0 -922337203685478.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 4.3865 2.3392 0.0) (11 0.0986 -0.1686 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.5) (91 . 0) (10 6.0 1.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 9.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.0422 1.8002 0.0) (11 0.0218 -0.1033 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 1.0 1.0 0.0) (11 4.0 1.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5) (41 . 0.0) (42 . 2.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -922337203685478.0 -922337203685478.0 -922337203685478.0) (11 -922337203685478.0 -922337203685478.0 -922337203685478.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (40 . 2.0) (10 0.0 0.0 0.0) (10 2.0 3.0 0.0) (10 4.0 -1.0 0.0) (10 6.0 2.0 0.0) (10 9.0 1.0 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.0 1.0 0.0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 2"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1.0 1.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 6.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 1.0 0.0) (11 5.0 6.0 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" (E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 5.0 3.0 0.0) (13 0.0 2.0 0.0) (70 . 0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 5.2502 2.003 0.0) (11 -0.1618 0.6447 0.0) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_F" "_Y" E E E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_F" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/sélectionner les options (?)] : _F"
+ :"_Y" 1 "Ajuster en 3D ? [Oui/Non] <Non> : _Y"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :"" 0 "Entités dans le jeu : 4"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 0.0 1.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 2.0 0.3 2.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 5.5) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0454 0.0776 -0.0409) (11 5.0253 0.071 5.4773) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_F" "" E E E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_F" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/sélectionner les options (?)] : _F"
+ :"" 1 "Ajuster en 3D ? [Oui/Non] <Oui> : "
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :"" 0 "Entités dans le jeu : 4"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 0.0 1.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 2.0 0.3 2.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 5.5) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0454 0.0776 -0.0409) (11 5.0253 0.071 5.4773) (210 0.0 0.0 1.0))
+== "_.FITLINE" ("_F" "_N" E E E E "" "")
+ :"_.FITLINE" 1 ": _.FITLINE"
+ :"_F" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/sélectionner les options (?)] : _F"
+ :"_N" 1 "Ajuster en 3D ? [Oui/Non] <Oui> : _N"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :E 1 "Entités dans le jeu : 4"
+ :"" 0 "Entités dans le jeu : 4"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 0.0 0.0 1.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.0 0.0 1.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 2.0 0.3 1.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 1.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.075 0.0) (11 5.0 0.075 0.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_F" "_Y" E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_F" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _F"
+ :"_Y" 1 "Ajuster en 3D ? [Oui/Non] <Non> : _Y"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 0.9273))
+== "_.FITARC" ("_F" "_N")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_F" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _F"
+ :"_N" 1 "Ajuster en 3D ? [Oui/Non] <Oui> : _N"
+== "_.FITARC" (E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :"" 0 "Entités dans le jeu : 6"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 2.7015 4.2074 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -2.0807 4.5465 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -4.95 0.7056 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -3.2682 -3.784 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.4183 -4.7946 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2832) (51 . 5.0))
+== "_.FITARC" ("_G" 60.0 E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :60.0 1 "Spécifiez l'angle d'écartement maximal <60>  : 60"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :"" 0 "Entités dans le jeu : 6"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 2.7015 4.2074 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -2.0807 4.5465 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -4.95 0.7056 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -3.2682 -3.784 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.4183 -4.7946 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 6.2832) (51 . 5.0))
+== "_.FITARC" ("_G" 90.0 E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :90.0 1 "Spécifiez l'angle d'écartement maximal <60>  : 90"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :E 1 "Entités dans le jeu : 6"
+ :"" 0 "Entités dans le jeu : 6"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 2.7015 4.2074 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -2.0807 4.5465 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -4.95 0.7056 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -3.2682 -3.784 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 1.4183 -4.7946 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_G" 60.0 E E E E E E E E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :60.0 1 "Spécifiez l'angle d'écartement maximal <90>  : 60"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :E 1 "Entités dans le jeu : 9"
+ :"" 0 "Entités dans le jeu : 9"
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 5.0 0.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.8242 3.2211 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 0.8498 4.9272 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -2.5242 4.316 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -4.7111 1.6749 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -4.6823 -1.7539 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 -2.4513 -4.3579 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 0.9326 -4.9123 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.8778 -3.1563 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0))
+== "_.FITARC" ("_G" 200.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :200.0 1 "Spécifiez l'angle d'écartement maximal <60>  : 200"
+== "_.FITARC" ("_G" 0.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :0.0 1 "Spécifiez l'angle d'écartement maximal <60>  : 0"
+== "_.FITARC" ("_G" 400.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :400.0 1 "Spécifiez l'angle d'écartement maximal <60>  : 400"
+== "_.FITARC" ("_G" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :"" 1 "Spécifiez l'angle d'écartement maximal <60>  : "
+== "_.FITARC" ("_G" 60.0)
+ :"_.FITARC" 1 ": _.FITARC"
+ :"_G" 1 "Sélectionnez des entités d'ajustement ou [utiliser le dessin ENtier/Ajuster en 3d/SUpprimer les entités d'origine après l'ajustement/angle d'écarteMent maximal/sélectionner les options (?)] : _G"
+ :60.0 1 "Spécifiez l'angle d'écartement maximal <60>  : 60"
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 8) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -4.0 3.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 -3.0 -4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 3.0 -4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0))
+== "_.FITARC" (E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entités dans le jeu : 2"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 5.0 0.0 0.0) (11 4.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 4.0 0.0) (11 0.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.0) (51 . 1.5708))
+== "_.FITARC" (E "" "")
+ :"_.FITARC" 0 ": _.FITARC"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 1.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.FITARC" (E E "" "")
+ :"_.FITARC" 1 ": _.FITARC"
+ :E 1 "Entités dans le jeu : 2"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 1.0 2.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 0.5) (51 . 2.5))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 3.0 1.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 1.0514 4.348 0.0) (40 . 4.198) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 2.9841) (51 . 0.0113))
+== "_.XFACES" ((1.0 1.0 2.0) (2.0 1.0 2.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 2.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :(2.0 1.0 2.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f1b896d6-deb9-466d-9306-0f6bf25a7fa7}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b21393db-8af1-4d6f-8ff2-28aa4b36f8bb}"))
+== "_.XFACES" ((1.0 0.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 0.0 0.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{49edb67b-c133-496f-bd6d-c914185f1cf5}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c3f24ce5-888a-4f42-913b-dfa4c42701dc}"))
+== "_.XFACES" ("_M" (1.0 1.0 2.0) "" (0.0 0.0 0.0) (10.0 0.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :"_M" 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : _M"
+ :(1.0 1.0 2.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :(0.0 0.0 0.0) 1 "Entrez le point de base [Déplacement] <Déplacement> : "
+ :(10.0 0.0 0.0) 0 "Entrez le point de base [Déplacement] <Déplacement> : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f6277117-6797-4d9a-90b1-6e502fa4a24a}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6db30bd0-4fbd-469d-86a7-045db295943c}"))
+== "_.XFACES" ((1.0 1.0 2.0) "_M" (0.0 0.0 0.0) (10.0 0.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 2.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"_M" 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : _M"
+ :(0.0 0.0 0.0) 1 "Entrez le point de base [Déplacement] <Déplacement> : "
+ :(10.0 0.0 0.0) 0 "Entrez le point de base [Déplacement] <Déplacement> : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7dd71d5a-9502-4b4a-9dfe-d33cb47b9aa0}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d4a4e0e1-bf5e-49c2-b3c8-e9f20eed3412}"))
+== "_.XFACES" ((1.0 1.0 2.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 2.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{41ba30e4-ef6a-4068-8bcb-5d38411eaa91}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "OTHER") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5db136f0-cae9-4dbf-af3b-f7fc3c76386c}"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  REGION layer OTHER AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 2.0)(4.0 3.0 2.0)
+== "_.XFACES" ((1.0 1.0 5.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 1.0 5.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{42d5c0cb-f109-48b5-ab1b-cff45886f057}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a3d89833-7278-46f6-860b-aebe7c719d70}"))
+== "_.XFACES" ((0.0 0.0 5.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(0.0 0.0 5.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{712d544a-5a96-4106-b993-dedf404b8510}") (100 . "AcDb3dSolid"))
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{43dc715b-58c1-4313-a32e-52e00bd11b48}"))
+  3DSOLID layer 0 VOLUME 141.3674 CENTROID (0.0 0.0 2.5) box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+  REGION layer 0 AREA 28.2743 CENTROID (0.0 0.0) box (-3.0 -3.0 5.0)(3.0 3.0 5.0)
+== "_.XFACES" ((0.0 -3.0 2.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(0.0 -3.0 2.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{063bf02d-cb0f-415f-887b-f77e2aaf0e18}") (100 . "AcDb3dSolid"))
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c089f647-09ac-4f71-aecc-aedf027e13ff}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  3DSOLID layer 0 VOLUME 141.3674 CENTROID (0.0 0.0 2.5) box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+  SURFACE layer 0 box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+== "_.XFACES" ((1.0 0.0 1.0) (4.0 1.0 1.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(1.0 0.0 1.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :(4.0 1.0 1.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{488c2865-6cc5-4b27-8034-b03f7e0e0b26}") (100 . "AcDb3dSolid"))
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4d04ef3c-b03a-4a1e-8f2f-e1d9f1a082c5}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+  SURFACE layer 0 box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.XFACES" ((15.0 15.0 0.0) "")
+ :"_.XFACES" 1 ": _.XFACES"
+ :(15.0 15.0 0.0) 1 "Sélectionnez les faces à extraire [Déplacer/sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{35bf2b2f-6188-4170-8104-2ef3818b89ae}") (100 . "AcDb3dSolid"))
+END

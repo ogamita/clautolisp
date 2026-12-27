@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.246 / alfe 2.6.246 /
-read-autolisp 2.6.246). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.247 / alfe 2.6.247 /
+read-autolisp 2.6.247). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1837,6 +1837,12 @@ COMMAND call of its own is no longer taken for a command when its handle is the 
 of the file, as AutoCAD and BricsCAD do. The standard scale 0 (fit to the paper) of a layout or a page setup gives the ratio 1:1
 where there is nothing to fit, and no longer keeps the one that was there before. The system variable SKTOLERANCE of AutoCAD is
 known: a real from 0 to 1, 0.5 at first, saved in the drawing.
+
+*2.6.247*: *Lines and arcs fitted to entities, faces of solids, MODEL.* FITLINE and FITARC of BricsCAD draw the line, or the arc or
+circle, that is nearest to the points of the entities selected, in the plane of the UCS or in space; the options Entire drawing, Fit
+in 3d, Delete and maximum anGle gap are kept from one time to the next, as there. XFACES of BricsCAD copies picked faces of solids:
+a flat one as a region, faces that meet or are curved as a surface, with Move for a displacement. MODEL goes to the model; BricsCAD
+V25 does not have it.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

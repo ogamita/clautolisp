@@ -1,0 +1,35 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+NAME FITLINE nil c: nil
+NAME FITARC nil c: nil
+NAME FITPOLYLINE nil c: nil
+NAME XFACES nil c: nil
+NAME EDGE nil c: SUBR
+NAME MODEL "OBJET" c: nil
+== "_.EDGE" ((2.0 0.0 0.0) "")
+ :"_.EDGE" 0 "Commande: _.EDGE Commande inconnue \"EDGE\".  Appuyez sur F1 pour obtenir de l'aide."
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 3.0 0.0) (13 0.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (12 8.0 3.0 0.0) (13 4.0 3.0 0.0) (70 . 8))
+== "_.EDGE" ((4.0 1.5 0.0) "")
+ :"_.EDGE" 0 "Commande: _.EDGE Commande inconnue \"EDGE\".  Appuyez sur F1 pour obtenir de l'aide."
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 3.0 0.0) (13 0.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (12 8.0 3.0 0.0) (13 4.0 3.0 0.0) (70 . 8))
+== "_.EDGE" ((2.0 0.0 0.0) (0.0 1.5 0.0) "")
+ :"_.EDGE" 0 "Commande: _.EDGE Commande inconnue \"EDGE\".  Appuyez sur F1 pour obtenir de l'aide."
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 3.0 0.0) (13 0.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (12 8.0 3.0 0.0) (13 4.0 3.0 0.0) (70 . 8))
+== "_.EDGE" ("_D" "_A" (4.0 1.5 0.0) "")
+ :"_.EDGE" 0 "Commande: _.EDGE Commande inconnue \"EDGE\".  Appuyez sur F1 pour obtenir de l'aide."
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 3.0 0.0) (13 0.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (12 8.0 3.0 0.0) (13 4.0 3.0 0.0) (70 . 8))
+== "_.EDGE" ((15.0 15.0 0.0) (2.0 0.0 0.0) "")
+ :"_.EDGE" 0 "Commande: _.EDGE Commande inconnue \"EDGE\".  Appuyez sur F1 pour obtenir de l'aide."
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 3.0 0.0) (13 0.0 3.0 0.0) (70 . 0))
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0) (12 8.0 3.0 0.0) (13 4.0 3.0 0.0) (70 . 8))
+CTAB Présentation1
+== "_.MODEL" nil
+ :"_.MODEL" 0 "_.MODEL Restauration des fenêtres enregistrées en mémoire cache."
+CTAB Model
+== "_.MODEL" nil
+ :"_.MODEL" 0 "Commande: _.MODEL"
+CTAB Model
+END

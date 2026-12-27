@@ -1836,7 +1836,8 @@ tokens it did not consume.")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT" "-BLOCKREPLACE"
     "3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME"
-    "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF" "DELEDATA" "COPYEDATA" "MOVEEDATA")
+    "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF" "DELEDATA" "COPYEDATA" "MOVEEDATA"
+    "FITLINE" "FITARC" "XFACES")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)
@@ -1850,6 +1851,9 @@ tokens it did not consume.")
           ((among *bricscad-commands*)
            (report "an unknown command" "it runs")
            (not (eq :autocad (%current-product))))
+          ;; BricsCAD V25 does not have it (probe-fit-commands.lsp)
+          ((string-equal name "MODEL")
+           (not (and (eq :bricscad (%current-product)) (< (or (%current-dialect-version) 27) 26))))
           (t t))))
 
 (defun %command-handler (host name)
