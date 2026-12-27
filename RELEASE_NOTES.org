@@ -1737,6 +1737,15 @@ of a drawing with a table saved as 2007 or older. A drawing with a field, which 
 files older than 2010 a table no longer loses whether its title is suppressed. Reading a table from a DWG file still gives one
 without rows: use DXF to bring a table into clautolisp.
 
+*2.7.8*: *The command XOPEN.* =(command "_.XOPEN" ...)= opens the drawing of a
+selected external reference (xref) as a new open document and makes it current,
+as AutoCAD and BricsCAD open a reference in its own window for editing. The xref
+is selected graphically; as a clautolisp convenience a reference's name is also
+accepted, so a script can =(command "XOPEN" "<xref-name>")=. A selection with no
+external reference, or a reference whose file is not found, opens nothing with a
+"; cador:" notice and no AutoLISP error. See the AutoLISP spec XOPEN Command
+Entry.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

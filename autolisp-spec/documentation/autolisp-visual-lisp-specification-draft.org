@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.92
+#+VERSION: 0.14.93
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -168788,14 +168788,19 @@ file
 - BricsCAD, all versions: documented.
 - AutoCAD 2022 (registry): present -- loaded on demand (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "XOUVRIR" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (opens the referenced drawing as a new open document).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+Implemented. The selected external reference's drawing is opened as a NEW open document (read through the same path as the OPEN command, host-open-document-from-file) and made current; the current document is unchanged otherwise. cador owns the documents and a UI layered over it draws a window per document, so "open in its own window for editing" is, at the cador level, "open as a new document"; the GUI renders the window.
+
+The reference is selected graphically as in the vendors; as a clautolisp scripting convenience a leading token that NAMES a loaded external reference is also accepted, so a script can (command "XOPEN" "<xref-name>"). A selection with no external reference, or a reference whose file cannot be found or opened, prints a "; cador:" notice and opens nothing, never an AutoLISP error. The nested-xref "which to open" chooser is a GUI affordance; headless, the selected reference opens.
+
+Support tier: implemented (2D).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-6CD56F5F-AB89-482C-B1DC-57A95987ABED.htm

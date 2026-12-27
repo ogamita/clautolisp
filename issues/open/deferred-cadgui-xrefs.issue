@@ -164,8 +164,22 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
   dimstyle, and nested blocks since 2.5.303) to =xrefname$N$symbol= by reusing the per-symbol
   =%xref-bind-symbol= path, so the bound block references the local names. Test:
   command-xref-bind-renames-dependent-symbols (cador).
-- =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
-  editing).
+- =XCLIP= (a clip boundary on the reference): present in the MERGED tree as
+  master's command-xclip.lisp (%cmd-xclip, registered), with SPATIAL_FILTER
+  boundary + ON/OFF/Clipdepth/Delete/Polyline/New and plot-time clipping. (This
+  is master's implementation, not the epic's -- see the merge note below.)
+- =XOPEN= (open the external drawing for editing): DONE (clautolisp 2.7.8). New
+  command-xopen.lisp (%cmd-xopen, registered): the selected xref's drawing is
+  opened as a NEW open document via host-open-document-from-file (the OPEN
+  command's path) and made current -- cador owns documents, the GUI renders a
+  window per document, so "open in its own window" is "open as a new document"
+  at the cador level. The reference is selected graphically, or by name as a
+  clautolisp scripting convenience ((command "XOPEN" "<xref-name>")); a selection
+  with no external reference, or an unresolvable file, prints a "; cador:" notice
+  and opens nothing (no AutoLISP error). Tests:
+  xopen-opens-the-referenced-drawing-of-an-xref,
+  xopen-of-a-non-reference-opens-nothing-without-error (cador insert-file-tests).
+  Spec XOPEN Command Entry flipped to implemented (spec 0.14.93); RELEASE_NOTES.
 - Nested-block (group 2) dependent-symbol namespacing at XATTACH: DONE (clautolisp
   2.5.302). When a spliced model-space member is an INSERT,
   =%xref-namespace-insert-block= rewrites its group-2 block name to the dependent spelling
@@ -184,10 +198,38 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
   command-xattach-drops-a-nested-overlay-but-keeps-a-nested-attach (cador). STILL REMAINING:
   a resolution / notification model for missing files.
 
+* MERGE NOTE (2.7.8): this issue's "DONE (2.5.x)" notes describe the EPIC's xref implementation, which the 2.7.0 merge superseded
+
+Found while implementing XOPEN (2.7.8): the "DONE (clautolisp 2.5.203 ..
+2.5.317)" progress notes above describe the qt6-gui EPIC's xref implementation --
+the =%xref-bind-symbol= / =%splice-xref-members= / =%xref-namespace-insert-block=
+/ =%xref-ensure-dependent-block= / =rename-block= function family and the
+=command-x*= cador tests they cite. The 2.7.0 forward merge was done as "master
+base + port cadgui" (pjb), so cador's xref code is MASTER's, not the epic's:
+=%bind-reference= / =%load-reference= / =%reload-reference= / =%cmd-xref=
+(=-XREF= Attach/Overlay/Bind/Detach/Reload/Unload/Path) in
+=external-references.lisp=, and master's =command-xclip.lisp=. The epic's
+=%xref-*= functions and the =command-xattach-*= / =command-xbind-*= tests this
+issue names are ABSENT from the merged tree (verified by grep).
+
+So the per-increment "DONE" claims above are NOT a description of the merged
+code; what the merged tree actually provides is master's (differently factored)
+xref surface, into which XOPEN (2.7.8) was added using master's helpers
+(=%external-reference-p= / =%block-header-group= / =%reference-file=). A proper
+reconciliation of this issue against the merged cador -- confirming which
+vendor-faithful xref behaviours master's implementation covers vs. the epic's,
+and re-pointing or re-writing the cited tests -- is pending; per the TRIAGE
+=Re-synced 2026-12-27= note, the qt6-gui issue addendum is reconciled at the
+epic's merge-back to master. The same supersession likely affects
+[[deferred-cadgui-dynamic-blocks]] and [[deferred-cadgui-block-editor]] (their
+notes also cite epic-era 2.5.x functions/tests); check before building on their
+"DONE" claims.
+
 * References
 
 - vlax block records / the synthesized group-1 path:
   =clautolisp/cador/source/vlax-api.lisp=.
 - The drawing-open path: the =drawing= package and =(command "_.OPEN" ...)=.
+- XOPEN: =clautolisp/cador/source/command-xopen.lisp=.
 - [[deferred-cadgui-blocks-dynamic-xref]] (the omnibus parent),
   [[cadgui-release-3.0-epic]].

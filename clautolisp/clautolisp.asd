@@ -385,6 +385,7 @@
    (:file "cador/source/command-image")
    (:file "cador/source/raster-images")
    (:file "cador/source/command-xclip")
+   (:file "cador/source/command-xopen")
    (:file "cador/source/plot-gradients")
    (:file "cador/source/command-table")
    (:file "cador/source/command-refedit")

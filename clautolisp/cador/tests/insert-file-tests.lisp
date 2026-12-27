@@ -209,3 +209,33 @@ ENTITIES. Its base point is 1,1."
       (fiveam:signals autolisp-runtime-error
         (host-vlax-invoke-method mock space "AttachExternalReference"
                                  (list path "" '(0d0 0d0 0d0) 1d0 1d0 1d0 0d0 nil))))))
+
+;;; XOPEN: open the referenced drawing of an xref as a new document.
+
+(test xopen-opens-the-referenced-drawing-of-an-xref
+  (%with-part (directory path)
+    (let* ((mock (%ct-run (list "_.-XREF" "_A" path "5,5" "" "" "" "")))
+           (name (first (clautolisp.cador::%reference-names mock)))
+           (before (length (cador-documents mock))))
+      ;; the reference attached and is an external reference
+      (is (stringp name))
+      (is (clautolisp.cador::%external-reference-p mock name))
+      ;; XOPEN it (by name -- the clautolisp scripting convenience)
+      (%if-command mock "XOPEN" name)
+      ;; a new document opened
+      (is (= (1+ before) (length (cador-documents mock))))
+      ;; and it is the referenced drawing: its LINE is there
+      (let ((opened (cdr (first (last (cador-documents mock)))))
+            (kinds '()))
+        (clautolisp.drawing:map-entities
+         (lambda (e) (push (clautolisp.drawing:entity-kind e) kinds))
+         opened)
+        (is (member :line kinds))))))
+
+(test xopen-of-a-non-reference-opens-nothing-without-error
+  ;; A name that is not a loaded reference opens no document and raises no
+  ;; AutoLISP error (a "; cador:" notice, the spec's no-op channel).
+  (let* ((mock (make-cador))
+         (before (length (cador-documents mock))))
+    (%if-command mock "XOPEN" "no-such-xref")
+    (is (= before (length (cador-documents mock))))))
