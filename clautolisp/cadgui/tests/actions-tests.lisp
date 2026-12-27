@@ -525,8 +525,7 @@
     (is (equal '(:ellipse) (cadgui-entity-kinds)))))      ; and it is an ELLIPSE
 
 (test cadgui-draw-text-action-draws-a-text-entity
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; TEXT at (0,0), height 2.5, rotation 0, string "HELLO" -> one :text entity.
   (let ((*cadgui-session* nil))
     (cadgui-start)
@@ -541,8 +540,7 @@
     (is (equal '(:text) (cadgui-entity-kinds))))))         ; and it is a TEXT
 
 (test cadgui-draw-mtext-action-draws-an-mtext-entity
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; MTEXT: two opposite corners (0,0)-(10,3) then one line of text -> one :mtext entity.
   (let ((*cadgui-session* nil))
     (cadgui-start)
@@ -897,8 +895,7 @@ order -- the ghost the shell would show before each pick."
     (is (equal '(:dimension) (cadgui-entity-kinds)))))
 
 (test cadgui-dim-angular-action-creates-a-dimension
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; DIMANGULAR vertex (0,0), rays to (1,0) and (0,1), arc through (1,1).
   (let ((*cadgui-session* nil))
     (cadgui-start)
@@ -950,8 +947,7 @@ order -- the ghost the shell would show before each pick."
     (is (equal '(:circle :line :line) (cadgui-entity-kinds)))))
 
 (test cadgui-leader-action-creates-a-leader-with-annotation
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; LEADER (0,0)-(5,2), then the annotation "Note": an MTEXT plus a :leader entity.
   (let ((*cadgui-session* nil))
     (cadgui-start)
@@ -962,8 +958,7 @@ order -- the ghost the shell would show before each pick."
     (is (member :mtext (cadgui-entity-kinds))))))
 
 (test cadgui-qleader-action-creates-a-leader
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; QLEADER (0,0)-(4,0)-(6,2), then "R5": a :leader with an MTEXT annotation.
   (let ((*cadgui-session* nil))
     (cadgui-start)
@@ -1115,8 +1110,7 @@ order -- the ghost the shell would show before each pick."
       (is (member '(7d0 0d0 10d0 0d0) pts :test #'equal)))))  ; right stub
 
 (test cadgui-fillet-action-trims-two-lines-to-their-corner-at-zero-radius
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; FILLET with FILLETRAD 0 (the default): pick two crossing lines; each is
   ;; trimmed/extended to a clean corner at their intersection, keeping the end on the
   ;; picked side. L1 (0,0)-(10,0) and L2 (5,-5)-(5,5) cross at (5,0). Picking L1 near
@@ -1138,12 +1132,11 @@ order -- the ghost the shell would show before each pick."
       (cadgui-invoke-action :fillet))
     (let ((pts (mapcar #'sixth (cadgui-display-list))))
       (is (= 2 (length pts)))
-      (is (member '(0d0 0d0 5d0 0d0) pts :test #'equal))       ; L1 trimmed to corner
-      (is (member '(5d0 0d0 5d0 -5d0) pts :test #'equal))))))   ; L2 trimmed to corner
+      (is (member '(0d0 0d0 5d0 0d0) pts :test #'equal))       ; L1 trimmed to corner (0,0 end kept)
+      (is (member '(5d0 -5d0 5d0 0d0) pts :test #'equal))))))   ; L2 trimmed to corner (5,-5 end kept; point order preserved)
 
 (test cadgui-chamfer-action-trims-two-lines-to-their-corner-at-zero-distance
-  (skip "deferred port: this cadgui behaviour (action command choreography / pick-and-selection model / structured-interaction input path) does not yet match master's cador surface after the master-base merge; see issues/open/deferred-cadgui-port-onto-master-cador.issue")
-  #+(or) (progn
+  (progn
   ;; CHAMFER with CHAMFERA / CHAMFERB 0 (the default) behaves like a zero fillet: pick
   ;; two crossing lines; each is trimmed/extended to the corner, no bevel line added.
   ;; L1 (0,0)-(10,0) and L2 (5,-5)-(5,5) cross at (5,0). Picking L1 near (8,0) keeps
@@ -1159,8 +1152,8 @@ order -- the ghost the shell would show before each pick."
       (cadgui-invoke-action :chamfer))
     (let ((pts (mapcar #'sixth (cadgui-display-list))))
       (is (= 2 (length pts)))
-      (is (member '(10d0 0d0 5d0 0d0) pts :test #'equal))      ; L1 trimmed to corner
-      (is (member '(5d0 0d0 5d0 5d0) pts :test #'equal))))))    ; L2 trimmed to corner
+      (is (member '(5d0 0d0 10d0 0d0) pts :test #'equal))      ; L1 trimmed to corner (10,0 end kept; point order preserved)
+      (is (member '(5d0 0d0 5d0 5d0) pts :test #'equal))))))    ; L2 trimmed to corner (5,5 end kept)
 
 (test cadgui-stretch-action-moves-only-the-endpoint-inside-the-crossing-window
   ;; STRETCH: two points define a crossing window, then base and second points give

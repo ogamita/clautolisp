@@ -30,8 +30,15 @@ Drives zoom-extents."
    (cadgui-session-host (cadgui-session-or-start))))
 
 (defun cadgui-entity-count ()
-  "Number of drawable primitives currently in the scene (a coarse regen signal)."
-  (length (cadgui-display-list)))
+  "Number of drawable ENTITIES currently in the scene (a coarse regen signal).
+Counts model-space graphical entities -- the per-entity peer of
+cadgui-entity-kinds -- NOT display-list primitives: on master's cador one TEXT
+renders as many glyph strokes (stroke font) and a dimension/leader as many
+block-expansion strokes, so a stroke count is not an entity count. Was
+(length (cadgui-display-list)), which only coincided with the entity count while
+every entity rendered as a single stroke."
+  (length (clautolisp.cador:cador-scene-entity-kinds
+           (cadgui-session-host (cadgui-session-or-start)))))
 
 (defun cadgui-entity-kinds ()
   "The model kind (:LINE :LWPOLYLINE :CIRCLE :ARC :POINT ...) of each entity in the

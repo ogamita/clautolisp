@@ -179,16 +179,25 @@ These tests are SKIPPED (fiveam skip; the original body is preserved after a
 reader #+(or) guard, not deleted) pending per-feature reconciliation. Grouped
 by the reconciliation each needs:
 
-*** Action command choreography (actions-tests.lisp)
-TEXT/MTEXT/DIM/LEADER/FILLET/CHAMFER action strings must be re-aligned to
-master's cador command prompt sequences (or those commands adjusted):
-- cadgui-draw-text-action-draws-a-text-entity
-- cadgui-draw-mtext-action-draws-an-mtext-entity
-- cadgui-dim-angular-action-creates-a-dimension
-- cadgui-leader-action-creates-a-leader-with-annotation
-- cadgui-qleader-action-creates-a-leader
-- cadgui-fillet-action-trims-two-lines-to-their-corner-at-zero-radius
-- cadgui-chamfer-action-trims-two-lines-to-their-corner-at-zero-distance
+*** Action command choreography (actions-tests.lisp) -- DONE (2.7.1)
+All seven reconciled and un-skipped; the cadgui suite is green. The root causes,
+and what they needed, were NOT seven command-string rewrites:
+- the dominant cause was CADGUI-ENTITY-COUNT counting display-list PRIMITIVES
+  (strokes), not entities. On master's cador one TEXT renders as many glyph
+  strokes (stroke font) and a leader as many block-expansion strokes, so the
+  stroke count stopped equalling the entity count the whole suite assumes
+  ("a SINGLE entity, not four"). Fixed CADGUI-ENTITY-COUNT to count model-space
+  entities (the per-entity peer of CADGUI-ENTITY-KINDS). This alone fixed
+  draw-text, draw-mtext, leader and qleader.
+- DIMANGULAR 3-point needed a leading RETURN ("") in the action string to enter
+  its vertex-and-two-points mode (its first prompt offers arc / circle / two
+  lines, or RETURN for 3-point); without it the engine read the vertex as an
+  object pick and made nothing. Added "" to +cadgui-dim-angular-command+.
+- FILLET / CHAMFER were not behaviour bugs: master trims each line to the corner
+  preserving the entity's 10->11 point order (the picked-away end moves, the kept
+  end stays), which is correct AutoCAD/BricsCAD behaviour; the test expected the
+  two trimmed segments' endpoints in the opposite order. Corrected the two
+  expected tuples.
 
 *** Pick / selection / grip entity model (input-tests.lisp, actions-tests.lisp)
 cadgui-support's cador-pick-first-entity / entity-grip-points and the

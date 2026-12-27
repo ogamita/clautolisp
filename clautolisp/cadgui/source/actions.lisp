@@ -459,10 +459,13 @@ linear DIMENSION.")
 (getpoint x2) and the dimension-line location (getpoint); draws a DIMENSION parallel to
 the two origins.")
 (defparameter +cadgui-dim-angular-command+
-  "(command \"DIMANGULAR\" (getpoint) (getpoint) (getpoint) (getpoint))"
+  "(command \"DIMANGULAR\" \"\" (getpoint) (getpoint) (getpoint) (getpoint))"
   "The :dim-angular action's AutoLISP: DIMANGULAR (3-point) reading the vertex, the two
 ray endpoints and the arc location (getpoint x4); draws an angular DIMENSION measuring the
-angle between the rays.")
+angle between the rays. The leading \"\" is the RETURN that selects DIMANGULAR's
+vertex-and-two-points mode (its first prompt offers an arc / circle / two lines, or RETURN
+for the 3-point form); without it the engine reads the vertex as an object pick, finds
+nothing, and makes no dimension.")
 (defparameter +cadgui-dim-radius-command+
   "(command \"DIMRADIUS\" (entsel) (getpoint))"
   "The :dim-radius action's AutoLISP: DIMRADIUS picking a CIRCLE/ARC (entsel) and the text
