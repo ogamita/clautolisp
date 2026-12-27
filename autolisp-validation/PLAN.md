@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.1. No implementation yet.
+Status: discovery and specification, revision 0.3. No implementation yet.
 
 ## Phase 0 — inventory and decisions
 
@@ -9,7 +9,8 @@ Status: discovery and specification, revision 0.1. No implementation yet.
 - [ ] Study MISRA, CERT, SPARK/GNATprove, avionics practices, general linters and static analyzers; derive AutoLISP-specific rules, not a claim of compliance.
 - [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
 - [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
-- [ ] Expand each candidate to one stable rule identifier, examples and counterexamples, required facts, evidence level, precision limits, defaults and fixtures; review duplicates.
+- [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
+- [ ] Materialize runnable fixtures for each atomic ID, exact spans, rule-level contracts and parameters, uncertainty/target cases, precision limits and profile defaults; review independent semantic evidence and remaining overlap.
 - [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
 - [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.
 - [ ] Decide default dialect/profile, severity vs confidence, exact CLI/exit codes, config syntax, extension API, namespace/entry-point assumptions and limits.

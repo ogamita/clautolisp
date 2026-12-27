@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.2. Study plan, no tests executed. All scenarios are generic
+Revision 0.3. Study plan, no tests executed. All scenarios are generic
 or newly authored; do not import proprietary source code or test
 fixtures into this public repository.
 
@@ -159,6 +159,19 @@ See [[file:alv-exceptions.org][exception specification]].
 See [[file:alv-cad-rule-families.org][CAD contracts]] for the operator and command classification.
 Include named vendor probes for target divergences, separate from
 the normal ALV test run.
+
+* Atomic catalogue acceptance
+
+The [[file:alv-rule-catalogue.org][consolidated catalogue]] defines
+297 atomic positive/negative fixture pairs (594 cases)
+in addition to this cross-cutting inventory. Each rule has an explicit
+violation predicate and expected outcome. The
+[[file:alv-rule-crosswalk.org][crosswalk]] includes 12 additional engine
+acceptance scenarios (AT-CONS). These cover fidelity, coverage,
+determinism, safe transformation policy and diagnostic ownership.
+The rule-specific and cross-cutting inventories overlap intentionally
+at the scenario level, not at the diagnostic-ID level. None of these
+new scenarios has been executed.
 
 * Source Notes
 

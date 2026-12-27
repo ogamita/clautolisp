@@ -1,0 +1,223 @@
+#+title: ALV — Rule Consolidation and Coverage Crosswalk
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 0.3. This is a migration/coverage index, not a second registry.
+Only ALV-prefixed IDs designate independently configurable rules.
+AT-prefixed IDs designate analyzer acceptance tests, not waivable
+diagnostics of a program. All lists are nonexclusive mappings: one
+candidate may split, several candidates may point to the same rule.
+No external source text, private paths, customer code or proprietary
+project conventions are reproduced.
+
+* Previous ALV catalogue (93 candidate families)
+
+Revision 0.2 is preserved in repository history. Where the old ID
+survives, its first atomic predicate retains the number; other checks
+receive new IDs. A pre-consolidation family ID is not a wildcard.
+
+| Previous family | Canonical rules or engine tests |
+|-----------------+---------------------------------|
+| READ-001 | ALV-READ-001, ALV-READ-101, ALV-READ-102 |
+| READ-002 | ALV-READ-002, ALV-READ-103, ALV-READ-104 |
+| READ-003 | ALV-READ-003, ALV-READ-105, ALV-READ-106, ALV-READ-107, ALV-READ-108 |
+| READ-004 | ALV-READ-004, ALV-READ-109, ALV-READ-110 |
+| READ-005 | ALV-READ-005 |
+| READ-006 | ALV-READ-006, ALV-READ-111 |
+| READ-007 | ALV-READ-007 |
+| SYN-001 | ALV-SYN-001, ALV-SYN-101 |
+| SYN-002 | ALV-SYN-002, ALV-SYN-102, ALV-SYN-103, ALV-SYN-104, ALV-SYN-105 |
+| SYN-003 | ALV-SYN-003, ALV-SYN-106, ALV-SYN-107, AT-CONS-09 |
+| SYN-004 | ALV-SYN-004, ALV-SYN-108 |
+| SYN-005 | ALV-GEO-002, ALV-SEL-007, ALV-SYN-005, ALV-TYPE-109 |
+| SYN-006 | ALV-TYPE-001, AT-CONS-09 |
+| DIA-001 | ALV-DIA-001, ALV-DIA-101, ALV-DIA-102 |
+| DIA-002 | ALV-DIA-002, ALV-DIA-103 |
+| DIA-003 | ALV-DIA-003 |
+| DIA-004 | ALV-DIA-001, ALV-DIA-004, ALV-DIA-101 |
+| DIA-005 | ALV-CMD-001, ALV-CMD-002, ALV-DIA-005, ALV-DIA-104, ALV-DIA-105 |
+| DIA-006 | ALV-DIA-006 |
+| DIA-007 | ALV-DIA-007, ALV-DIA-106 |
+| BIND-001 | ALV-BIND-001, ALV-BIND-101 |
+| BIND-002 | ALV-BIND-002 |
+| BIND-003 | ALV-BIND-003 |
+| BIND-004 | ALV-BIND-004, ALV-BIND-102, ALV-BIND-103 |
+| BIND-005 | ALV-BIND-005, ALV-BIND-104, ALV-BIND-105 |
+| BIND-006 | ALV-BIND-006, ALV-BIND-008, ALV-BIND-106, ALV-BIND-107, ALV-PROJ-111 |
+| BIND-007 | ALV-BIND-007, ALV-BIND-108 |
+| BIND-008 | ALV-BIND-008, ALV-BIND-109, ALV-BIND-110 |
+| BIND-009 | ALV-BIND-009 |
+| BIND-010 | ALV-BIND-010, ALV-BIND-111 |
+| BIND-011 | ALV-BIND-011 |
+| BIND-012 | ALV-BIND-012, ALV-STYLE-001 |
+| CALL-001 | ALV-CALL-001, ALV-CALL-101 |
+| CALL-002 | ALV-CALL-002 |
+| CALL-003 | ALV-CALL-003, ALV-CALL-102, ALV-CALL-103 |
+| CALL-004 | ALV-CALL-004 |
+| CALL-005 | ALV-CALL-005 |
+| CALL-006 | ALV-CALL-006 |
+| CALL-007 | ALV-CALL-007, ALV-CALL-104 |
+| CALL-008 | ALV-CALL-008 |
+| CALL-009 | ALV-CALL-009, ALV-CALL-105 |
+| CALL-010 | ALV-CALL-010, ALV-CALL-106 |
+| FLOW-001 | ALV-FLOW-001, ALV-FLOW-101 |
+| FLOW-002 | ALV-FLOW-002, ALV-FLOW-102, ALV-FLOW-103, ALV-FLOW-104 |
+| FLOW-003 | ALV-FLOW-003, ALV-FLOW-105, ALV-FLOW-106 |
+| FLOW-004 | ALV-FLOW-004, ALV-FLOW-107 |
+| FLOW-005 | ALV-FLOW-005 |
+| FLOW-006 | ALV-FLOW-006, ALV-FLOW-108 |
+| TYPE-001 | ALV-FLOW-004, ALV-TYPE-001, ALV-TYPE-113, ALV-TYPE-114, ALV-TYPE-115, ALV-TYPE-116 |
+| TYPE-002 | ALV-TYPE-002 |
+| TYPE-003 | ALV-TYPE-003, ALV-TYPE-101, ALV-TYPE-102, ALV-TYPE-103, ALV-TYPE-104, ALV-TYPE-118 |
+| TYPE-004 | ALV-TYPE-004, ALV-TYPE-105, ALV-TYPE-106, ALV-TYPE-107, ALV-TYPE-108, ALV-TYPE-117 |
+| TYPE-005 | ALV-SEL-007, ALV-TYPE-005, ALV-TYPE-109, ALV-TYPE-110 |
+| TYPE-006 | ALV-CAD-008, ALV-TYPE-006, ALV-TYPE-111 |
+| TYPE-007 | ALV-TYPE-007, ALV-TYPE-112 |
+| EFF-001 | ALV-EFF-001, ALV-EFF-101 |
+| EFF-002 | ALV-EFF-002, ALV-EFF-102, ALV-EFF-103 |
+| EFF-003 | ALV-EFF-003, ALV-EFF-104, ALV-EFF-105, ALV-EFF-106 |
+| EFF-004 | ALV-EFF-004, ALV-EFF-107 |
+| EFF-005 | ALV-EFF-005, ALV-EFF-108 |
+| RES-001 | ALV-RES-001, ALV-RES-101, ALV-RES-102, ALV-RES-103 |
+| RES-002 | ALV-FLOW-104, ALV-RES-002, ALV-RES-104, ALV-RES-110 |
+| RES-003 | ALV-CAD-110, ALV-RES-003, ALV-RES-105, ALV-RES-106, ALV-RES-107, ALV-RES-108 |
+| RES-004 | ALV-RES-004, ALV-RES-109 |
+| CAD-001 | ALV-CAD-001, ALV-CAD-101 |
+| CAD-002 | ALV-CAD-002, ALV-CAD-102, ALV-CAD-103 |
+| CAD-003 | ALV-CAD-003, ALV-CAD-101, ALV-CAD-104, ALV-CAD-105, ALV-CAD-106 |
+| CAD-004 | ALV-CAD-003, ALV-CAD-004, ALV-CMD-001, ALV-CMD-002, ALV-CMD-003, ALV-CMD-004, ALV-CMD-005, ALV-CMD-006, ALV-CMD-007, ALV-CMD-008, ALV-CMD-009, ALV-CMD-010, ALV-CMD-011, ALV-CMD-012, ALV-CMD-013, ALV-CMD-014, ALV-CMD-015 |
+| CAD-005 | ALV-CAD-005, ALV-CAD-107, ALV-OBJ-003 |
+| CAD-006 | ALV-CAD-006, ALV-FLOW-104, ALV-TYPE-002 |
+| CAD-007 | ALV-CAD-007, ALV-CAD-108, ALV-CAD-109, ALV-CAD-110, ALV-CAD-111, ALV-CAD-112, ALV-CAD-113 |
+| CAD-008 | ALV-CAD-008, ALV-CAD-114, ALV-CAD-115, ALV-CAD-116, ALV-DCL-001, ALV-DXF-001, ALV-DXF-002, ALV-DXF-003, ALV-DXF-004, ALV-DXF-005, ALV-DXF-006, ALV-DXF-007, ALV-DXF-008, ALV-DXF-009, ALV-DXF-010, ALV-DXF-011, ALV-ERR-001, ALV-GEO-001, ALV-GEO-002, ALV-INPUT-001, ALV-INPUT-002, ALV-INPUT-003, ALV-INPUT-004, ALV-INPUT-005, ALV-IO-001, ALV-IO-002, ALV-IO-003, ALV-OBJ-001, ALV-OBJ-002, ALV-OBJ-003, ALV-SEL-001, ALV-SEL-002, ALV-SEL-003, ALV-SEL-004, ALV-SEL-005, ALV-SEL-006, ALV-SEL-007, ALV-SEL-008, ALV-SEL-009, ALV-TYPE-005, ALV-TYPE-006, ALV-TYPE-110, ALV-TYPE-111 |
+| PROJ-001 | ALV-PROJ-001, ALV-PROJ-101, ALV-PROJ-102, ALV-PROJ-103, ALV-PROJ-104 |
+| PROJ-002 | ALV-PROJ-002, ALV-PROJ-105, ALV-PROJ-106, ALV-PROJ-107 |
+| PROJ-003 | ALV-PROJ-003, ALV-PROJ-108, ALV-PROJ-109 |
+| PROJ-004 | ALV-PROJ-004, ALV-PROJ-110, ALV-PROJ-111, ALV-PROJ-112 |
+| PROJ-005 | ALV-PROJ-005, ALV-PROJ-113, ALV-PROJ-114 |
+| PROJ-006 | ALV-PROJ-006, ALV-PROJ-102, ALV-PROJ-115, ALV-PROJ-116 |
+| PROJ-007 | ALV-BIND-007, ALV-EFF-107 |
+| MET-001 | ALV-MET-001, ALV-MET-101, ALV-MET-102 |
+| MET-002 | ALV-MET-002 |
+| MET-003 | ALV-MET-003, ALV-MET-103, ALV-MET-104, ALV-MET-105, ALV-MET-106, ALV-MET-107, ALV-MET-108, ALV-MET-109 |
+| MET-004 | ALV-MET-004, ALV-MET-110, ALV-MET-111 |
+| MET-005 | ALV-MET-005, ALV-MET-112, ALV-MET-113, ALV-MET-114, ALV-PROJ-113 |
+| STYLE-001 | ALV-BIND-012, ALV-STYLE-001, ALV-STYLE-101, ALV-STYLE-102, ALV-STYLE-103, ALV-STYLE-104, ALV-STYLE-105, ALV-STYLE-106 |
+| STYLE-002 | ALV-STYLE-002, ALV-STYLE-107, ALV-STYLE-108 |
+| STYLE-003 | ALV-BIND-002, ALV-STYLE-003, ALV-STYLE-109, ALV-STYLE-110 |
+| SEC-001 | ALV-SEC-001, ALV-SEC-101, ALV-SEC-102, ALV-SEC-103, ALV-SEC-104 |
+| SEC-002 | ALV-SEC-002, ALV-SEC-105, ALV-SEC-106, ALV-SEC-107 |
+| SEC-003 | ALV-SEC-003, ALV-SEC-108 |
+| SEC-004 | ALV-CALL-105, ALV-FLOW-106, ALV-SEC-004, ALV-SEC-109 |
+| SEC-005 | ALV-SEC-005, ALV-SEC-110, ALV-SEC-111 |
+| SEC-006 | ALV-SEC-006, ALV-SEC-112, ALV-SEC-113, ALV-SEC-114 |
+
+* Comparison catalogue (69 entries)
+
+The comparison identifiers below are coverage labels only, not ALV
+identifiers. The review was of the 69-entry AutoLISP validation
+inventory; generic concepts were independently specified here.
+64 entries map to source/project rules; five map to analyzer
+acceptance requirements instead. No external example text has been
+imported.
+
+| Comparison key | Canonical rules or engine tests |
+|----------------+---------------------------------|
+| SYN-001 | ALV-SYN-002, ALV-SYN-003, ALV-SYN-102, ALV-SYN-104, ALV-SYN-105, ALV-SYN-106, ALV-SYN-107 |
+| SYN-002 | ALV-SYN-103 |
+| SYN-003 | AT-CONS-01 |
+| SYN-004 | AT-CONS-02, AT-CONS-03 |
+| SYM-001 | ALV-BIND-002 |
+| SYM-002 | ALV-BIND-006, ALV-BIND-106, ALV-BIND-107, ALV-SYN-108 |
+| SYM-003 | ALV-BIND-004 |
+| SYM-004 | ALV-BIND-102, ALV-BIND-103 |
+| SYM-005 | ALV-BIND-003 |
+| SYM-006 | ALV-CALL-001, ALV-CALL-101 |
+| TYP-001 | ALV-CALL-002, ALV-TYPE-001 |
+| TYP-002 | ALV-TYPE-002 |
+| TYP-003 | ALV-TYPE-114 |
+| TYP-004 | ALV-INPUT-002, ALV-INPUT-003, ALV-INPUT-005 |
+| TYP-005 | ALV-TYPE-113 |
+| NUM-001 | ALV-TYPE-003 |
+| NUM-002 | ALV-TYPE-104 |
+| NUM-003 | ALV-TYPE-007, ALV-TYPE-112 |
+| NUM-004 | ALV-TYPE-115 |
+| CMD-001 | ALV-CMD-001, ALV-CMD-002 |
+| CMD-002 | ALV-CMD-004 |
+| CMD-003 | ALV-CMD-005 |
+| CMD-004 | ALV-CMD-006 |
+| CMD-005 | ALV-CMD-007 |
+| CMD-006 | ALV-CMD-014 |
+| CMD-007 | ALV-GEO-001 |
+| CMD-008 | ALV-CMD-008, ALV-CMD-009, ALV-CMD-010 |
+| ETAT-001 | ALV-CAD-003 |
+| ETAT-002 | ALV-CAD-104, ALV-CAD-105, ALV-CAD-106 |
+| ETAT-003 | ALV-CAD-001, ALV-RES-109 |
+| ETAT-004 | ALV-ERR-001 |
+| ETAT-005 | ALV-CAD-101 |
+| DXF-001 | ALV-DXF-001, ALV-FLOW-104, ALV-TYPE-002, ALV-TYPE-110 |
+| DXF-002 | ALV-DXF-002 |
+| DXF-003 | ALV-DXF-003, ALV-DXF-004 |
+| DXF-004 | ALV-DXF-005 |
+| DXF-005 | ALV-DXF-006 |
+| DXF-006 | ALV-DXF-007 |
+| DXF-007 | ALV-CAD-006 |
+| DXF-008 | ALV-DXF-008 |
+| DXF-009 | ALV-DXF-009 |
+| GEO-001 | ALV-TYPE-111 |
+| GEO-002 | ALV-CAD-008 |
+| GEO-003 | ALV-TYPE-006 |
+| SEL-001 | ALV-TYPE-002 |
+| SEL-002 | ALV-SEL-001, ALV-SEL-002 |
+| SEL-003 | ALV-RES-107 |
+| SEL-004 | ALV-SEL-003, ALV-SEL-004, ALV-SEL-005 |
+| SEL-005 | ALV-SEL-006 |
+| IO-001 | ALV-RES-001, ALV-RES-101 |
+| IO-002 | ALV-IO-001 |
+| IO-003 | ALV-DIA-104, ALV-IO-002 |
+| EVT-001 | ALV-CAD-007 |
+| EVT-002 | ALV-CAD-108, ALV-CAD-109, ALV-CAD-110 |
+| EVT-003 | ALV-CAD-111, ALV-CALL-010, ALV-CALL-103 |
+| EVT-004 | ALV-CAD-112 |
+| PORT-001 | ALV-DIA-001, ALV-DIA-101 |
+| PORT-002 | ALV-DIA-001 |
+| PORT-003 | ALV-DIA-004 |
+| PORT-004 | ALV-DIA-102 |
+| PORT-005 | ALV-DIA-003 |
+| PORT-006 | ALV-DIA-007, ALV-DIA-106 |
+| QUAL-001 | ALV-BIND-012, ALV-STYLE-001 |
+| QUAL-002 | AT-CONS-04, AT-CONS-05 |
+| QUAL-003 | AT-CONS-06, AT-CONS-07 |
+| QUAL-004 | AT-CONS-08 |
+| SEC-001 | ALV-SEC-001, ALV-SEC-101, ALV-SEC-104 |
+| SEC-002 | ALV-SEC-102 |
+| SEC-003 | ALV-SEC-106, ALV-SEC-107 |
+
+* Engine-level acceptance scenarios
+
+These checks verify the analyzer, not the user's source. Positive
+cases exercise the defect or regression to detect (a failure of the
+analyzer contract); negative cases exercise conforming behavior.
+They supplement the existing AT inventory. No waiver of an engine
+failure is permitted.
+
+| Test ID | Requirement | Positive regression case | Negative / correct case |
+|---------+-------------+--------------------------+-------------------------|
+| AT-CONS-01 | Inert quotation and literal strings produce no read/write/call effects | literal quoted assignment generates a false write (reject analyzer) | same assignment when reached by statically resolved EVAL yields a write; inert data yields none |
+| AT-CONS-02 | Symbol case folding preserves semantic identity | mixed-case variants give different symbol resolution (reject analyzer) | canonical-equivalent variants have equal semantic results and original spellings remain available |
+| AT-CONS-03 | Comments and strings do not modify syntactic nesting or executable facts | parenthesis in comment or string changes AST structure (reject analyzer) | line/block comments and strings preserve intended parsed forms and raw text |
+| AT-CONS-04 | Unsupported source or missing fact is explicit coverage, not clean validation | valid vendor syntax unsupported internally produces a passed result (reject analyzer) | not-run/inconclusive is reported with cause and required-coverage gate |
+| AT-CONS-05 | Zero source inputs are distinguished from analyzed empty files | zero inputs reported as successful source analysis (reject analyzer) | zero inputs are explicit; readable empty file is analyzed with zero forms |
+| AT-CONS-06 | Analysis is deterministic and facts immutable | rule scheduling or hash seed changes findings (reject analyzer) | same analysis snapshot and policy produce identical normalized report |
+| AT-CONS-07 | Recoverable failure does not abort unrelated files | first invalid file hides findings from later independently readable file (reject analyzer) | both files reported, affected facts flagged incomplete |
+| AT-CONS-08 | No unsafe automatic rewrite; first release has no rewrite operation | future optimizer replaces (or x nil) with x in value position even though x can be a number (reject under boolean-return contract); also reject rewrites changing order/effects/errors | future transformation accepted only under proved preconditions and differential tests; for current release reject any rewrite request |
+| AT-CONS-09 | Syntactic validity checked even in unreachable code | malformed unreachable IF silently omitted (reject analyzer) | syntax finding reported; semantic path-dependent findings remain unreachable |
+| AT-CONS-10 | Output by reference and iteration use actual binding semantics | known output parameter or iteration binding missed or counted as mere quoted data (reject analyzer) | resolved binding and write facts follow versioned operator contract |
+| AT-CONS-11 | Actual CAD semantics established separately | contract promoted using only an unverified example or different product result (reject promotion) | source/probe evidence for specific target and distinct untested status |
+| AT-CONS-12 | Specific finding owns one semantic defect per occurrence | generic type and specialized input alternative checks both report identical mismatch (reject analyzer) | one canonical finding, related facts and other independent findings preserved |
+
+* Source Notes
+
+Independent consolidation of generic language/host validation concepts
+and previous ALV inventories. Comparison keys are bookkeeping labels;
+they are not an assertion of vendor semantics or implementation.

@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.2. Draft. Syntax, defaults and rule IDs below are illustrative.
+Revision 0.3. Draft. Syntax, defaults and rule IDs below are illustrative.
 
 * Registry and rule contract
 
@@ -12,6 +12,12 @@ sets, applicability predicate, parameter schema/types/defaults,
 default level by profile, evidence requirements, supported targets,
 known limits, references, examples and remediation. A rule returns
 zero or more structured findings plus coverage/applicability status.
+
+Use the [[file:alv-rule-catalogue.org][atomic catalogue]] as the canonical
+ID registry proposal. A former candidate family, operator metadata tag,
+comparison key or engine-test ID is not a rule selector. Apply diagnostic
+ownership before waiver matching; do not re-emit a generic fallback
+because the more specific finding was waived.
 
 Separate engine facts, rule semantics and policy. Changing a rule's
 meaning may require a new revision or a new ID; document compatibility

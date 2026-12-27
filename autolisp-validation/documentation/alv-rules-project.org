@@ -1,0 +1,112 @@
+#+title: ALV — Atomic Rules: Project, metrics, style and security
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Catalogue revision 0.3. Status: specified candidates, not implemented.
+See [[file:alv-rule-catalogue.org][catalogue conventions, scope and evidence]].
+74 distinct rule IDs. Each row describes one violation predicate and
+two independently instantiated acceptance fixtures. Plus means trigger;
+minus means no finding for this ID, not necessarily a clean program.
+Cases involving contracts are conditional on verified target metadata.
+All cases are original illustrative examples or fixture descriptions;
+none is claimed to have been executed.
+
+* PROJ (22)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-PROJ-001 | J | Required source input missing | manifest references absent LSP | existing source |
+| ALV-PROJ-002 | J | Declared load-order constraints contain cycle | A requires B before load and B requires A | acyclic load DAG |
+| ALV-PROJ-003 | J | Source uses dependency not declared under required dependency policy | call supplied only by unlisted module | declared module dependency |
+| ALV-PROJ-004 | J | Export lacks corresponding visible definition | manifest exports absent callable | export resolves |
+| ALV-PROJ-005 | P | Module dependency violates allowed layer direction | geometry module imports UI module against policy | UI imports geometry |
+| ALV-PROJ-006 | F | Nonliteral load target cannot be resolved under required dependency coverage | LOAD of opaque pathname with no external contract | literal or finite declared targets |
+| ALV-PROJ-101 | J | Required source unreadable | file permissions prevent reading | readable source |
+| ALV-PROJ-102 | J | Dependency resolution ambiguous | two equally eligible providers with no tie rule | unique provider |
+| ALV-PROJ-103 | J | Descriptor violates supported schema | ALPM definition has malformed required entry | valid declarative entry |
+| ALV-PROJ-104 | J | Descriptor version unsupported | unknown ALPM schema version | supported v1 |
+| ALV-PROJ-105 | J | Same canonical source identity repeated contrary to load policy | same LSP listed twice unintentionally | one identity occurrence |
+| ALV-PROJ-106 | J | Conflicting encoding declarations for same source | same file assigned incompatible encodings | consistent encoding |
+| ALV-PROJ-107 | J | Project variants impose incompatible build constraints | two selected variants require conflicting namespace modes | compatible or separately selected variants |
+| ALV-PROJ-108 | F | Callable or value consumed before load provider becomes available | top-level call precedes provider loading | provider loaded first |
+| ALV-PROJ-109 | J | Declared dependency proven redundant under closed-world policy | unused provider with no load effect or dynamic references | provider required by contract |
+| ALV-PROJ-110 | J | Cross-module access violates private visibility | module calls unexported private routine | call via exported API |
+| ALV-PROJ-111 | J | Conflicting exports share visible canonical name | two incompatible public definitions in same namespace | distinct exports |
+| ALV-PROJ-112 | J | Exported signature incompatible with declared interface | definition arity differs from public contract | matching interface |
+| ALV-PROJ-113 | P | Module dependency cycle violates acyclic architecture policy | two runtime modules depend mutually despite policy | acyclic module graph |
+| ALV-PROJ-114 | P | Call bypasses required architectural adapter | domain module directly calls restricted host primitive | call via approved adapter |
+| ALV-PROJ-115 | J | Dependency path escapes approved project roots | resolved source outside approved roots | source inside approved root |
+| ALV-PROJ-116 | J | Search path collisions under target filesystem identity | two sources differ only by case on case-insensitive target | distinct canonical identities |
+
+* MET (19)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-MET-001 | P | Executable form count exceeds configured limit | function has 61 executable forms with max 60 | function has 60 |
+| ALV-MET-002 | P | Normalized CFG cyclomatic complexity exceeds configured limit | CFG M=11 with max 10 | CFG M=10 |
+| ALV-MET-003 | P | Executable nesting depth exceeds configured limit | five levels with max four | four levels |
+| ALV-MET-004 | P | Structural clone exceeds configured similarity/size threshold | two normalized bodies identical above minimum | short incidental idiom below minimum |
+| ALV-MET-005 | P | Count of mutable globals exceeds project budget | eleven globals with budget ten | ten |
+| ALV-MET-101 | P | Physical source line count exceeds configured limit | function span 101 lines with max 100 | 100 lines |
+| ALV-MET-102 | P | Logical executable line count exceeds configured limit | 21 executable lines with max 20 | 20 executable lines |
+| ALV-MET-103 | P | Required parameter count exceeds configured limit | six required parameters with max five | five |
+| ALV-MET-104 | P | Slash-local count exceeds configured limit | eleven locals with max ten | ten |
+| ALV-MET-105 | P | Distinct caller count exceeds configured coupling limit | nine known callers with max eight | eight callers |
+| ALV-MET-106 | P | Distinct direct callee count exceeds configured limit | nine known callees with max eight | eight callees |
+| ALV-MET-107 | P | Modeled exit count exceeds configured limit | five CFG exits with max four | four exits |
+| ALV-MET-108 | P | Known maximum acyclic call depth exceeds configured limit | chain depth six with max five | depth five |
+| ALV-MET-109 | P | Module size exceeds configured metric limit | module has 101 definitions with max 100 | 100 definitions |
+| ALV-MET-110 | P | Redundant pure computation repeated with same reaching operands | same costly pure expression twice on path with no changes | operand changed between computations |
+| ALV-MET-111 | P | Nested linear traversal violates configured complexity heuristic | linear lookup inside loop over another collection | preindexed lookup with verified contract |
+| ALV-MET-112 | P | Distinct free dynamic dependencies exceed function budget | four undeclared dependencies with maximum three | three |
+| ALV-MET-113 | P | Distinct effect categories exceed role budget | four effect categories with max three | three |
+| ALV-MET-114 | P | Unresolved call-site fraction exceeds project threshold | 3 unresolved of 10 with max 20 percent | 2 of 10 |
+
+* STYLE (13)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-STYLE-001 | P | Identifier shorter than configured role minimum | local name has two characters with minimum three and no allowance | three characters or approved index name |
+| ALV-STYLE-002 | P | Literal violates named-constant policy in configured context | unnamed project-specific threshold number | declared named constant |
+| ALV-STYLE-003 | P | Declarations violate explicit ordering convention | local list unordered where sorted order required | ordered list |
+| ALV-STYLE-101 | P | Function/file prefix violates configured project naming policy | export name lacks module prefix | export matches prefix |
+| ALV-STYLE-102 | P | Required documentation absent | public function lacks required contract comment | documented function |
+| ALV-STYLE-103 | P | Indentation violates configured formatting rule | misindented body under chosen style | consistent indentation |
+| ALV-STYLE-104 | P | Line exceeds configured maximum width | 81 columns with max 80 | 80 columns |
+| ALV-STYLE-105 | P | Trailing whitespace forbidden by style policy | line ends in spaces | no trailing whitespace |
+| ALV-STYLE-106 | P | Required final newline absent | nonempty source ends before newline | terminal newline present |
+| ALV-STYLE-107 | P | Repeated literal exceeds configured repetition threshold | same nontrivial literal three times with max two | shared named value |
+| ALV-STYLE-108 | P | Condition expression exceeds configured local complexity limit | predicate with five boolean operands above limit | predicate within limit |
+| ALV-STYLE-109 | P | Noncanonical idiom prohibited by a verified style pattern | explicit configured pattern matched in code position | canonical allowed form or quoted data |
+| ALV-STYLE-110 | P | Comment looks like disabled executable code under opt-in heuristic | large commented-out function body | ordinary prose comment |
+
+* SEC (20)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-SEC-001 | F | Untrusted data reaches executable evaluation sink without trust refinement | external text parsed then EVAL receives result | parse and validate as data without execution |
+| ALV-SEC-002 | F | Untrusted pathname escapes intended filesystem root | user pathname reaches file write outside approved root | canonicalized confined path |
+| ALV-SEC-003 | P | Literal secret matches configured credential detector | synthetic test credential in assignment with matching pattern | reference to approved secret store |
+| ALV-SEC-004 | F | External data exceeds required validated type/schema | unvalidated external decoded object reaches trusted domain boundary | schema validated before crossing |
+| ALV-SEC-005 | P | Reflective operation forbidden by restricted subset | EVAL in profile disallowing reflection | ordinary explicitly resolved computation |
+| ALV-SEC-006 | P | Required precondition contract missing | public routine lacks mandated precondition | required precondition declared |
+| ALV-SEC-101 | F | Untrusted value controls executable load target | input-derived filename passed to LOAD without allowlist | resolution constrained to approved code origins |
+| ALV-SEC-102 | F | Untrusted value controls external process invocation | external string forms interpreter argument without validated contract | fixed executable and approved argument schema |
+| ALV-SEC-103 | F | Untrusted value controls command identity or command-control token without trust refinement | external text used as command-name token without validation | allowlisted command identity and validated argument roles |
+| ALV-SEC-104 | F | Untrusted value reaches executable DCL action string | external data interpolated into ACTION_TILE code | fixed action code and separate validated data |
+| ALV-SEC-105 | P | File deletion or overwrite violates explicit authorization policy | delete target outside allowed write set | authorized scoped operation |
+| ALV-SEC-106 | F | Trust enforcement setting weakened contrary to target security policy | known security setting lowered below project minimum | policy-compliant setting retained |
+| ALV-SEC-107 | F | Executable trust roots expanded to unapproved location | append unapproved directory to trusted root setting | install within already approved location |
+| ALV-SEC-108 | F | Sensitive value reaches logging sink without redaction | credential value sent to log | redacted marker logged |
+| ALV-SEC-109 | F | External data exceeds required size/resource budget | unbounded user collection allocated despite declared limit | length checked before allocation |
+| ALV-SEC-110 | P | Nondeterministic operation forbidden by restricted subset | random or clock primitive in deterministic profile | deterministic input argument |
+| ALV-SEC-111 | P | Mutation forbidden by restricted subset | destructive host update in immutable profile | functional result construction |
+| ALV-SEC-112 | P | Required postcondition contract missing | public routine lacks mandated postcondition | required postcondition declared |
+| ALV-SEC-113 | P | Required loop invariant missing | loop in assurance subset lacks invariant | declared invariant |
+| ALV-SEC-114 | F | Required contract obligation cannot be established | reachable call argument not proven to satisfy precondition | guard or proof establishes precondition |
+
+* Source Notes
+
+Implementation-defined candidates. Contract-dependent semantics must be
+verified against AutoLISP Spec, target documentation or named probes.
+See [[file:alv-cad-rule-families.org][operator contract requirements]].

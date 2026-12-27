@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision: 0.3 (2026-12-27). Status: study draft; proposed requirements,
+Revision: 0.4 (2026-12-27). Status: study draft; proposed requirements,
 not a normative claim about any vendor's semantics.
 
 * Scope and terminology
@@ -265,7 +265,10 @@ verified sources and probes.
 
 * Testing and acceptance
 
-Each rule needs examples triggering it, near misses not triggering it,
+The [[file:alv-rule-catalogue.org][atomic catalogue]] defines 297 candidate
+rule IDs and positive/negative fixture descriptions, with diagnostic
+ownership and a coverage crosswalk. Each implemented rule needs examples
+triggering it, near misses not triggering it,
 unknown cases, evidence and exact expected ID/span. Include quote,
 case folding, dynamic scope, file order, namespace, encoding, malformed
 source recovery, dialect matrix and recursive/higher-order cases.

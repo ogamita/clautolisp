@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.1. Independent proposed specification. All semantic
+Revision 0.2. Independent proposed specification. All semantic
 assertions about a CAD product must be established separately from
 official documentation, local AutoLISP Spec entries or versioned probes.
 No command is executed on analyzed input.
@@ -50,9 +50,9 @@ rule. External/project contracts use the same schema with provenance.
 
 * Operator family inventory
 
-The following IDs identify candidate validation families, not finished
-rules. Split each into atomic checks, define applicability and create
-positive, negative, unknown and target-variant tests. The names are
+The following IDs identify metadata families, not configurable rules.
+Their atomic rule mappings are given below; see the canonical tables for
+positive/negative fixtures and acceptance requirements. The names are
 representative, not a closed list.
 
 | Family | Representative operators | Facts and checks |
@@ -103,7 +103,7 @@ using each operator's own documented semantics, including evaluation
 order, partial execution and pause/continuation behavior; do not assume
 the same contract in all products.
 
-Candidate command-specific checks:
+Command protocol metadata dimensions (mapped to atomic rules below):
 
 - CMD-NAME: unknown, unavailable, obsolete or ambiguous command or
   command option for the declared product/version/locale.
@@ -154,6 +154,50 @@ a possible finding (or unresolved if insufficient facts). Report the
 related token span, state, expected shapes and contract version.
 Allow dynamic continuation across calls only when the driver and
 known state permit it. Never implicitly start CAD to infer the state.
+
+* Mapping to canonical atomic rules
+
+These are metadata and protocol tags, not additional diagnostics or
+waiver IDs. The mapping is representative of the reusable checks each
+family drives. Further applications use the same canonical predicates;
+add a rule only for a genuinely distinct violation condition.
+See [[file:alv-rules-cad.org][CAD rules]] and [[file:alv-rules-language.org][language rules]].
+
+| Family | Canonical rule IDs |
+|--------+--------------------|
+| OP-NUM | ALV-TYPE-001, ALV-TYPE-003, ALV-TYPE-101, ALV-TYPE-102, ALV-TYPE-104, ALV-TYPE-118 |
+| OP-LIST | ALV-SYN-005, ALV-TYPE-004, ALV-TYPE-106, ALV-TYPE-107, ALV-TYPE-108, ALV-FLOW-006 |
+| OP-SORT | ALV-TYPE-115, ALV-TYPE-116 |
+| OP-STR | ALV-TYPE-105, ALV-TYPE-117, ALV-DIA-104, ALV-DIA-105 |
+| OP-HOF | ALV-CALL-003, ALV-CALL-102, ALV-CALL-103, ALV-CALL-004, ALV-CALL-005 |
+| OP-REFLECT | ALV-CALL-007, ALV-CALL-104, ALV-SEC-001, ALV-SEC-005 |
+| OP-INPUT | ALV-TYPE-002, ALV-TYPE-114, ALV-INPUT-001, ALV-INPUT-002, ALV-INPUT-003, ALV-INPUT-004, ALV-INPUT-005 |
+| OP-ERROR | ALV-CAD-003, ALV-CAD-104, ALV-CAD-105, ALV-CAD-106, ALV-ERR-001, ALV-CAD-101 |
+| OP-FILE | ALV-RES-001, ALV-RES-101, ALV-RES-102, ALV-RES-103, ALV-IO-001, ALV-IO-002, ALV-IO-003 |
+| OP-SYSVAR | ALV-CAD-001, ALV-CAD-002, ALV-CAD-102, ALV-CAD-103 |
+| OP-GEO | ALV-TYPE-111, ALV-TYPE-006, ALV-CAD-008, ALV-GEO-002, ALV-TYPE-007 |
+| OP-SEL | ALV-TYPE-002, ALV-SEL-001, ALV-SEL-002, ALV-RES-107, ALV-SEL-003, ALV-SEL-004, ALV-SEL-005, ALV-SEL-006, ALV-SEL-007, ALV-SEL-009, ALV-SEL-008 |
+| OP-ENTITY | ALV-CAD-005, ALV-CAD-107, ALV-DXF-001, ALV-TYPE-109, ALV-TYPE-110, ALV-DXF-002, ALV-DXF-003, ALV-DXF-004, ALV-DXF-005, ALV-DXF-006, ALV-DXF-007, ALV-CAD-006, ALV-DXF-008, ALV-DXF-009, ALV-DXF-010, ALV-DXF-011 |
+| OP-TABLE | ALV-CAD-114, ALV-CAD-115, ALV-CAD-116 |
+| OP-OBJ | ALV-OBJ-001, ALV-OBJ-002, ALV-RES-003, ALV-RES-105, ALV-RES-106, ALV-DIA-004, ALV-OBJ-003 |
+| OP-REACT | ALV-CALL-010, ALV-RES-108, ALV-CAD-007, ALV-CAD-108, ALV-CAD-109, ALV-CAD-110, ALV-CAD-111 |
+| OP-DCL | ALV-RES-002, ALV-RES-104, ALV-DCL-001, ALV-RES-110, ALV-CAD-112, ALV-FLOW-104 |
+| OP-MODULE | ALV-DIA-106, ALV-DIA-007, ALV-PROJ-006, ALV-PROJ-108, ALV-DIA-004 |
+| OP-COMMAND | ALV-CAD-004, ALV-CMD-001, ALV-CMD-002, ALV-CMD-003, ALV-CMD-004, ALV-CMD-005, ALV-CMD-006, ALV-CMD-007, ALV-CMD-008, ALV-CMD-009, ALV-CMD-010, ALV-CMD-011, ALV-CMD-012, ALV-CMD-013, ALV-CMD-014, ALV-CMD-015 |
+| OP-EXTERNAL | ALV-EFF-005, ALV-SEC-102, ALV-SEC-002, ALV-SEC-105, ALV-SEC-106 |
+| OP-VENDOR | ALV-DIA-001, ALV-DIA-101, ALV-DIA-102, ALV-DIA-103, ALV-DIA-003, ALV-DIA-004 |
+| CMD-NAME | ALV-CAD-004, ALV-CMD-008 |
+| CMD-LOCALE | ALV-CMD-001, ALV-CMD-002, ALV-CMD-003 |
+| CMD-DRIVER | ALV-CMD-004, ALV-CMD-005, ALV-CMD-006, ALV-CAD-003 |
+| CMD-TOKEN | ALV-CMD-008, ALV-CMD-009, ALV-CMD-010, ALV-CMD-011 |
+| CMD-STATE | ALV-CMD-012, ALV-CMD-005, ALV-CMD-011 |
+| CMD-GEO | ALV-TYPE-111, ALV-TYPE-006, ALV-GEO-001 |
+| CMD-RESULT | ALV-CMD-007, ALV-FLOW-104, ALV-CAD-006 |
+| CMD-CONTEXT | ALV-CAD-003, ALV-CAD-007, ALV-CAD-112, ALV-CAD-113, ALV-EFF-001, ALV-EFF-101 |
+| CMD-BOUNDARY | ALV-CMD-013 |
+| CMD-ENTRY | ALV-CMD-014, ALV-BIND-008, ALV-PROJ-111 |
+| CMD-STATE-CLEANUP | ALV-CAD-001, ALV-RES-109, ALV-CMD-005, ALV-CAD-101 |
+| CMD-API-POLICY | ALV-CMD-015 |
 
 * Test priorities
 

@@ -1,251 +1,172 @@
-#+title: ALV — Candidate Static Validation Rule Catalogue
+#+title: ALV — Consolidated Atomic Static Validation Rule Catalogue
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.2. Inventory, not implemented. See also
-[[file:alv-cad-rule-families.org][operator and command families]] and
-[[file:alv-test-inventory.org][acceptance test inventory]]. IDs are proposed stable
-mnemonics; each bullet is a candidate family until split into atomic
-testable rules. Every eventual rule specifies prerequisites, violation,
-exceptions, evidence, message, location, level per profile, examples,
-counterexamples, limits and tests.
+Revision 0.3 (2026-12-27). Specification candidates, not implemented.
+The previous 93 candidate families and a comparison inventory of 69
+entries have been reviewed. The canonical catalogue now contains
+297 independently addressable candidate rules; each has a
+positive and a negative acceptance case (594 cases).
+Five comparison entries concern the engine itself rather than source
+violations; they have been moved to acceptance requirements.
+See [[file:alv-rule-crosswalk.org][complete 93/69 coverage crosswalk]].
 
-* Lexical and reader syntax (ALV-READ)
+* Canonical tables
 
-- READ-001 invalid encoding, undecodable/replaced bytes, BOM mismatch.
-- READ-002 malformed token, invalid escape or unterminated string.
-- READ-003 unexpected EOF, unmatched parentheses, misplaced dot,
-  malformed dotted list, malformed quoting and comments.
-- READ-004 literal integer overflow or target-dependent representation;
-  nonportable numeric/string lexeme and control characters.
-- READ-005 protected/binary input or unsupported text format.
-- READ-006 suspicious confusable/invisible characters in identifiers.
-- READ-007 reader lax-only acceptance; strict vs target reader comparison.
+| Document | Rules | Cases (+/-) |
+|----------+-------+-------------|
+| [[file:alv-rules-language.org][Language, dialect, binding and data flow]] | 122 | 244 |
+| [[file:alv-rules-cad.org][Effects, resources, operator and CAD command contracts]] | 101 | 202 |
+| [[file:alv-rules-project.org][Project, metrics, style and security]] | 74 | 148 |
+| Total | 297 | 594 |
 
-* Form grammar (ALV-SYN)
+| Prefix | Rule count |
+|--------+------------|
+| ALV-READ | 18 |
+| ALV-SYN | 13 |
+| ALV-DIA | 13 |
+| ALV-BIND | 23 |
+| ALV-CALL | 16 |
+| ALV-FLOW | 14 |
+| ALV-TYPE | 25 |
+| ALV-EFF | 13 |
+| ALV-RES | 14 |
+| ALV-CAD | 24 |
+| ALV-CMD | 15 |
+| ALV-GEO | 2 |
+| ALV-DXF | 11 |
+| ALV-SEL | 9 |
+| ALV-OBJ | 3 |
+| ALV-DCL | 1 |
+| ALV-INPUT | 5 |
+| ALV-ERR | 1 |
+| ALV-IO | 3 |
+| ALV-PROJ | 22 |
+| ALV-MET | 19 |
+| ALV-STYLE | 13 |
+| ALV-SEC | 20 |
 
-- SYN-001 invalid operator position, improper application list.
-- SYN-002 invalid DEFUN/DEFUN-Q/LAMBDA parameter grammar, slash placement,
-  duplicate parameter/local, invalid binding name or missing body where required.
-- SYN-003 malformed IF, COND, PROGN, SETQ, WHILE, REPEAT, FOREACH,
-  FUNCTION, QUOTE, LET or supported extension; arity/parity of forms.
-- SYN-004 invalid assignment target, binding of reserved constant.
-- SYN-005 malformed literal data when used as a known association list,
-  point, DXF list, or selection filter; distinguish quoted data from code.
-- SYN-006 unreachable malformed form still syntactically diagnosable;
-  suspicious quoted executable form or unintentionally evaluated data
-  only under evidence of intended context.
+[[file:alv-cad-rule-families.org][Operator/command metadata design]]
+and [[file:alv-test-inventory.org][cross-cutting test inventory]] are
+supporting documents, not alternative rule registries.
 
-* Dialect and portability (ALV-DIA)
+* Atomicity and identity
 
-- DIA-001 operator or syntax unavailable for target product/version/platform.
-- DIA-002 extensions (clautolisp macro/LET etc.), legacy/deprecated APIs.
-- DIA-003 same operator different semantics, including argument-shape
-  dependent divergences, FOREACH bindings/empty body, numeric ranges.
-- DIA-004 host-specific COM, VLA/VLAX, Express Tools, DOSLib, VLE,
-  ObjectDBX, ARX/BRX and unsupported OS availability.
-- DIA-005 nonportable paths, encoding, locale, system variables and
-  command names/options; distinguish target OS from analyzer OS.
-- DIA-006 dynamic dialect selection, guard proven/unknown, unverified
-  vendor behavior; emit evidence status rather than invent availability.
-- DIA-007 namespace/packaging semantics differ by version or host.
-  Use shared availability and version tables and spec chapter 25.
+One rule means one violation predicate at a defined anchor: one
+binding, token, call, path, operation, metric or project-level
+obligation. Parameterize it over operators, entity kinds, command
+names and targets; do not make a duplicate rule for each API spelling
+when the predicate is the same. Conversely split independent checks
+(arity vs type, dead assignment vs unused declaration, resource leak
+vs use-after-close, command option vs command token kind, etc.).
+Required analysis and policy are distinct. IDs are stable and never
+reused; the old families are migration labels only, never automatic
+waiver groups. Existing illustrative configuration IDs retain their
+first concrete meaning. Group selectors, if ever supported, must be
+explicitly expanded and audited, not aliases for arbitrary waivers.
 
-* Bindings, symbols and name capture (ALV-BIND)
+** Facts and applicability
 
-- BIND-001 free variable reads; distinguish declared global, implicit
-  dynamic dependency and unresolved binding.
-- BIND-002 free writes (often missing slash local); global pollution.
-- BIND-003 read of uninitialized or implicitly NIL local; not simply
-  copying CL unbound-variable semantics.
-- BIND-004 unused parameter/local, never read assignment or dead store;
-  include deliberate placeholders and dynamic downstream reads.
-- BIND-005 shadowed/captured variable or function name; actual vs
-  possible capture via caller binding, nested functions and indirect calls.
-- BIND-006 redefinition of builtin, predefined symbol, command or
-  exported name; collisions across files, case and namespaces.
-- BIND-007 inconsistent global initialisation order, use before
-  definition/initialisation, global state unexpectedly reset.
-- BIND-008 duplicate definitions, conditional conflicting definitions,
-  nested DEFUN modifying shared environment.
-- BIND-009 accidental dynamic coupling between ostensibly independent
-  functions; recursive calls with shared nonlocal temporaries.
-- BIND-010 access to global state not declared by project contract.
-- BIND-011 names misleadingly reused in disjoint roles or conflicting
-  variable/function positions under actual target lookup semantics.
-- BIND-012 naming convention for locals/globals/commands/private exports;
-  spelling consistency rather than case-sensitive semantic comparison.
+| Code | Required fact class | Typical primary location |
+|------+---------------------+--------------------------|
+| R | Decoded source, target reader/CST | offending bytes/token/delimiter |
+| S | Annotated AST and grammar/known signature | form, operand or declaration |
+| F | CFG, bindings, calls, abstract values, effects, lifetimes and/or provenance | consumer, write, call, acquisition or failing edge |
+| C | Versioned product/OS/locale/module/operator/command contract plus applicable local or flow facts | invocation, token, member or declaration |
+| J | Manifest, identity, ordered dependency and namespace graph | manifest entry, dependency edge or source identity |
+| P | Explicit policy, metric or role contract plus all necessary underlying facts | policy-subject declaration, operation or metric owner |
 
-* Function calls and funargs (ALV-CALL)
+A type/arity/reader contract must be sourced before the corresponding
+rule is considered applicable. For F/C/J/P rules, the relevant facts
+and policy/contract are determined by the predicate; not all fact
+classes imply a complete pass. Record confirmed, possible or
+unresolved evidence, not-run/not-applicable/inconclusive separately.
+A definite syntax/contract defect may default to error in correctness
+profiles after verification; possible defects are warnings at most
+by default. Coverage obligations, style and architecture are explicit
+policy, not intrinsic AutoLISP errors. Actual enabled sets, severity
+defaults and priorities are deferred until validated. ALV-READ-005
+unsupported input is coverage, not proof of invalid AutoLISP.
+Waivability is independently governed by [[file:alv-exceptions.org][exceptions]].
 
-- CALL-001 unknown/unresolved direct or indirect callable; distinguish
-  host/external/dynamic definitions and closed-world assumptions.
-- CALL-002 wrong number of arguments for known function or builtin.
-- CALL-003 invalid callable value, APPLY arguments not a proper list,
-  higher-order callback arity/shape mismatch.
-- CALL-004 returned/stored/registered function with free dynamic
-  references used outside intended binding lifetime (upward funarg).
-- CALL-005 downward funarg exposed to intervening dynamic shadowing.
-- CALL-006 dynamic function-name rebinding/capture at a callsite.
-- CALL-007 uncontrolled or nonliteral EVAL, READ, APPLY, generated
-  function definitions; analysis boundary, not universal invalidity.
-- CALL-008 unreachable or unused private function (entry points include
-  C: commands, exports, DCL actions, reactors, autoload and host hooks).
-- CALL-009 recursion and mutual recursion, potentially unbounded depth,
-  cycles and incomplete termination argument (opt-in restriction).
-- CALL-010 incorrect callback context, signature or lifetime.
+** Acceptance contract for every row
 
-* Control/data flow and types (ALV-FLOW, ALV-TYPE)
+Each row names two scenario fixtures =<rule-id>-POS= and
+=<rule-id>-NEG=. Positive means the rule fires (not "valid source");
+negative means the same ID does not fire. Instantiate prose cases
+as source/manifests, metadata stubs, policy and expected diagnostics.
+Use fresh synthetic examples, an explicitly declared target (or a
+synthetic contract when exercising the engine), known entry points,
+and the smallest relevant facts. Assume unrelated bindings and
+dependencies well-formed unless the case says otherwise.
 
-- FLOW-001 unreachable code, constant predicates, impossible branches.
-- FLOW-002 missing or redundant branch, duplicate predicate, mistaken
-  assignment vs comparison, discarded result in a value-required context.
-- FLOW-003 loop with no progress, invariant stop condition, zero/negative
-  or unknown invalid REPEAT count, possible unbounded traversal.
-- FLOW-004 inconsistent result shapes or missing expected result.
-- FLOW-005 swallowed error or cancellation, unchecked status/result.
-- FLOW-006 ineffective mutation of data, destructive or shared-state
-  aliasing where supported.
-- TYPE-001 possible/definite wrong argument or return kind, invalid
-  numeric/string/list/point/ename/pickset/VLA-object use.
-- TYPE-002 unexpected NIL, unchecked failed selection or lookup.
-- TYPE-003 division by zero, arithmetic range/overflow, domain error,
-  loss of precision or suspicious coercion.
-- TYPE-004 list shape/length/index assumptions, nth/substr bounds,
-  missing association/DXF code, dotted pair vs proper list.
-- TYPE-005 invalid selection filter, invalid literal DXF type/code/value.
-- TYPE-006 inconsistent units, angle degrees vs radians, coordinate
-  system (WCS/UCS/OCS) mismatch using explicit contracts.
-- TYPE-007 suspicious exact comparison of computed floating points
-  without tolerance; policy not universal error.
+- POS asserts applicable, exact ID and one intended finding at the
+  described offending occurrence, appropriate evidence status and
+  related locations where necessary. Threshold cases use strict
+  greater-than and define the metric before running.
+- NEG asserts applicable and analyzed with zero findings for this ID,
+  not just absence caused by disabling it or a crash. Other unrelated
+  findings are not failures of this particular assertion.
+- Add a third =<rule-id>-UNKNOWN= case for every fact-dependent rule:
+  remove the decisive contract, value, path, provider or policy fact.
+  Assert unresolved/inconclusive coverage (or possible only with a
+  witnessed feasible violation), never an invented certainty. Do not
+  turn unavailable metadata into an unavailable feature.
+- For target-dependent rules instantiate supporting, rejecting and
+  unknown target profiles. Run separately against versioned CAD
+  evidence where needed, never by running input source in ALV.
+- Run quote/data and case variations where meaningful; check exact
+  primary span, related binding/trace, severity under chosen profile,
+  deterministic ordering, exception filtering and raw evidence.
+- Scenarios are specifications, not runnable test files yet; exact
+  byte spans, metadata references and rule-specific applicability
+  must be materialized before promoting any rule to a shipped default.
 
-* Effects, resources and CAD correctness (ALV-EFF, ALV-RES, ALV-CAD)
+** Deduplication and diagnostic ownership
 
-- EFF-001 COMMAND/COMMAND-S/VL-CMDF in forbidden function role or
-  context; direct and transitive checks, separate IDs if necessary.
-- EFF-002 computation mixed with user interaction, drawing mutation
-  or file/network I/O contrary to declared role.
-- EFF-003 impurity of declared pure functions; global read/write,
-  random/time, hidden transitive effects or unknown effects.
-- EFF-004 mutable globals as channels between unrelated functions;
-  unexpected load-time side effects (commands, prompts, file writes).
-- EFF-005 forbidden process launch, network, registry or file operation;
-  undeclared effect or dependency on ambient environment.
-- RES-001 OPEN without guaranteed CLOSE; invalid descriptor, double
-  close, leak on early exit/error/cancellation.
-- RES-002 DCL load/unload, new_dialog/start_dialog/done_dialog sequence;
-  invalid lifecycle or unhandled status.
-- RES-003 COM/VLA references released incorrectly; selection-set and
-  reactor lifecycle and resource limits where target evidence permits.
-- RES-004 temporary files not removed, undo marks/transactions unbalanced.
-- CAD-001 SETVAR without restoration on normal and exceptional paths;
-  preserve previous value, model nested saves.
-- CAD-002 invalid or nonportable system variable or value range.
-- CAD-003 missing/incorrect *error* handler restoration; unsafe commands
-  in error-handler context per target semantics.
-- CAD-004 invalid command sequence, interactive command localization,
-  missing termination, unchecked command result; host-dependent
-  command grammar must be versioned and uncertainty reported.
-- CAD-005 invalid/stale entity reference after deletion or document switch;
-  missing document/database context.
-- CAD-006 missing checks for ENTMOD/ENTMAKE/ENTMAKEX/SSGET/GETPOINT/etc.
-- CAD-007 unsafe reactor reentrancy, unregistering, callbacks, document
-  ownership or mutation during forbidden contexts.
-- CAD-008 coordinates, drawing units, tolerances, block/table/layer
-  names, DXF structure and selection filters with explicit contracts.
+Underlying facts can feed multiple independent predicates. A generic
+rule must not reissue the same finding when a more specific predicate
+explains the same occurrence and cause. Match normalized source span,
+semantic event, target and cause rather than message string. Aggregate
+same-cause results for compatible targets; do not erase different
+causes or separate policy obligations. The following explicit ownership
+relations are initial requirements (not a global suppression of IDs).
 
-* Project and dependency structure (ALV-PROJ)
+| Generic or neighboring rule | More specific rule(s) / distinction | Ownership |
+|-----------------------------+-------------------------------------+-----------|
+| ALV-TYPE-001 | ALV-TYPE-113, ALV-TYPE-114, ALV-ERR-001, ALV-TYPE-002, ALV-BIND-003 | Generic argument-kind mismatch is a fallback. Report the most specific known origin/alternative; no duplicate for same bad value and consumer. |
+| ALV-TYPE-002 | ALV-BIND-003 | Implicit initial NIL from local binding has the more specific reaching-definition diagnostic. |
+| ALV-DIA-003 | ALV-CMD-004, ALV-CMD-005, ALV-CMD-006 | A target-specific protocol defect owns the occurrence if it explains the portability divergence. Attach affected targets. |
+| ALV-CAD-113 | ALV-CAD-003, ALV-CAD-007, ALV-CAD-112 | Specific proven execution context owns the diagnostic; generic modal/batch rule is residual. |
+| ALV-CAD-111 | ALV-CAD-108 | A specific forbidden mutation takes precedence for identical callback operation and cause. |
+| ALV-FLOW-104 | ALV-CMD-007 | Ignoring a required result and relying on an unsuitable result are distinct; a result actually tested is not discarded. |
+| ALV-CMD-009 | ALV-CMD-008 | A token identified as an invalid option is diagnosed by the option rule, not both option and type rules. |
+| ALV-BIND-007 | ALV-CALL-001, ALV-PROJ-108 | Missing provider, known provider not loaded, and loaded value not initialized are distinct reaching states; choose the demonstrated cause. |
+| ALV-EFF-003 | ALV-EFF-105 | Nondeterministic source is specific; generic mutable-state read is residual for the same effect. |
+| ALV-PROJ-115 | ALV-SEC-002 | Independent requirements: static project boundary vs untrusted runtime path. When both refer to same load/path and identical boundary, emit the more specific taint finding, record both policy bases. |
 
-- PROJ-001 missing/unreadable/ambiguous source or external dependency;
-  unsupported/project descriptor schema and version.
-- PROJ-002 inconsistent or cyclic declared load constraints, duplicate
-  source entries, incompatible encodings, conflicting project variants.
-- PROJ-003 undeclared dependency, load-before-use, inconsistent
-  inferred dependencies vs descriptor, redundant declared edge (not
-  proven unused if dynamic resolution remains).
-- PROJ-004 missing exported definition, use of private symbol, namespace
-  collision, duplicate public API, mismatched export/signature.
-- PROJ-005 layer/module dependency forbidden by architecture; circular
-  modules; illegal direct access bypassing approved wrapper.
-- PROJ-006 nonliteral or outside-root dependency, ambiguous search
-  path or case collisions across target platforms.
-- PROJ-007 unexpected load-time effects or initialisation ordering.
+For protected-symbol binding use SYN when target actually prohibits it;
+BIND policy checks are residual for permitted-but-unwanted masking.
+For generic type vs schema-specific DXF, selection, system-variable
+or host member defects, report the specific schema predicate. File,
+selection, entity and lookup nil results share ALV-TYPE-002;
+required-result discard shares ALV-FLOW-104.
+Direct effect violation belongs to the actual call; transitive role
+violation belongs to the distinct caller's call edge or summary, not
+another finding at the same direct site. For architecture role vs
+purity profiles, if same role obligation is instantiated twice, unify
+at the most specific effect predicate and retain both policy origins.
+Do not conflate implicit globals with intentional captured bindings.
 
-* Maintainability and metrics (ALV-MET, ALV-STYLE)
-
-- MET-001 function size in physical/logical lines and/or AST executable
-  forms; exclude comments, declarations, nested function bodies
-  according to distinct documented metrics.
-- MET-002 cyclomatic complexity, M = E - N + 2P for CFG with P weakly
-  connected components and consistently normalized exits; distinguish
-  short-circuit AND/OR and COND, loops, exceptions explicitly.
-- MET-003 nesting depth, parameter/local count, fan-in/fan-out,
-  return/exit count, function coupling, call depth, module size.
-- MET-004 duplicate code/structurally similar functions, repeated
-  expensive computation, linear search in nested loops; no guessed
-  execution time.
-- MET-005 excessive globals, dynamic dependencies, effects, dependency
-  graph cycles, ratio of unresolved calls (separate facts vs thresholds).
-- STYLE-001 naming pattern, file/function prefix, docstring/comments,
-  consistent indentation, line length, trailing whitespace, EOF newline.
-- STYLE-002 magic constants (especially DXF codes where project requires
-  named abstractions), repeated literals, overly complex conditions.
-- STYLE-003 inconsistent ordering, use canonical idioms, explicit
-  local declarations, suspicious commented-out code (heuristic).
-
-* Security, robustness and assurance (ALV-SEC)
-
-- SEC-001 tainted external data reaching EVAL/READ-as-code, dynamic LOAD,
-  command strings or process launch without validation.
-- SEC-002 untrusted file/path use, path traversal, uncontrolled deletion
-  or overwrite, unsafe search path/trust assumptions.
-- SEC-003 hard-coded secrets or unsafe credential logging (redact finding
-  values); configurable rules.
-- SEC-004 unvalidated external inputs, unexpected type/size, resource
-  exhaustion, unbounded recursion and loops in restricted profiles.
-- SEC-005 forbidden reflective operations, nondeterminism, mutation and
-  other constructs in a restricted high-assurance subset.
-- SEC-006 missing pre/post/invariant contracts where project requires them;
-  analysis unable to prove contract or absence of runtime failure.
-
-* Study notes and examples
-
-#+begin_src lisp
-(defun f (x / tmp)
-  (setq tmp (+ x 1))
-  (g tmp))
-(defun g (y) (+ y tmp))
-#+end_src
-
-G has a free read of TMP; a call from F can receive F's dynamic local.
-A call from a different context may see another binding or NIL. A
-warning should point to both references and the call edge, distinguish
-intended contract from unintended capture, and not treat this as
-ordinary lexical closure.
-
-#+begin_src lisp
-(defun make-adder (n) (function (lambda (x) (+ x n))))
-#+end_src
-
-Candidate upward-funarg finding: determine whether the target's
-representation and later invocation preserve the intended N binding.
-Contrast a lambda passed to MAPCAR and consumed during dynamic extent.
-Test target-specific FUNCTION/LAMBDA behavior before asserting any
-runtime outcome.
-
-#+begin_src lisp
-(defun calc-length (a b)
-  (prompt "Computing length...")
-  (distance a b))
-#+end_src
-
-For a project-declared pure geometry function, report the direct
-interactive effect; a caller also inherits that effect. In a profile
-without the purity requirement this is valid source.
+Apply ownership before exceptions and baselines; an exception to the
+canonical owner cannot cause a generic duplicate to reappear.
+Evidence and coverage remain intact for non-owning rule evaluations.
 
 * Source Notes
 
-Inventory derived from the requested scope, repository AutoLISP Spec,
-and proposed analysis methods; each entry is implementation-defined
-candidate or under-specified, not proof of vendor behavior.
-See [[file:alv-research.org][research notes]].
+All predicates are proposed ALV requirements, not copied vendor
+diagnostics. See AutoLISP Spec and its versioned probes for semantic
+evidence. The previous draft and coverage crosswalk record the
+inventory lineage. Actual numeric limits, syntax alternatives, APIs,
+command grammar and platform distinctions must be confirmed before
+activation; no claim of industrial certification.

@@ -1,0 +1,179 @@
+#+title: ALV — Atomic Rules: Effects, resources, operator and CAD command contracts
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Catalogue revision 0.3. Status: specified candidates, not implemented.
+See [[file:alv-rule-catalogue.org][catalogue conventions, scope and evidence]].
+101 distinct rule IDs. Each row describes one violation predicate and
+two independently instantiated acceptance fixtures. Plus means trigger;
+minus means no finding for this ID, not necessarily a clean program.
+Cases involving contracts are conditional on verified target metadata.
+All cases are original illustrative examples or fixture descriptions;
+none is claimed to have been executed.
+
+* EFF (13)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-EFF-001 | P | Command dispatch directly violates declared function role | pure geometry routine calls COMMAND | command allowed in designated adapter |
+| ALV-EFF-002 | P | Calculation role performs interactive input/output | geometry helper calls GETPOINT or PROMPT | input/output confined to controller |
+| ALV-EFF-003 | P | Declared pure function observes nonpermitted mutable state | pure function reads current sysvar | pure function uses parameter |
+| ALV-EFF-004 | P | Shared global channel violates architecture | unrelated components communicate via forbidden mutable global | explicit data parameter |
+| ALV-EFF-005 | P | External effect prohibited by explicit capability policy | process launch in restricted profile | approved effect in permitted role |
+| ALV-EFF-101 | F | Transitive command dispatch violates declared function role | geometry routine calls helper that dispatches | helper performs calculation only |
+| ALV-EFF-102 | P | Calculation role performs drawing mutation | distance routine calls ENTMOD | mutation confined to adapter |
+| ALV-EFF-103 | P | Calculation role performs external I/O | pure formula writes report file | orchestrator writes computed report |
+| ALV-EFF-104 | P | Declared pure function mutates nonlocal state | pure function assigns global | pure function assigns own local |
+| ALV-EFF-105 | P | Declared pure function observes nondeterministic value | pure function reads clock | clock value passed as argument |
+| ALV-EFF-106 | F | Purity cannot be established because reachable effect unknown | pure routine invokes contractless external helper | helper has verified pure summary |
+| ALV-EFF-107 | P | Load-time effect violates project bootstrap policy | top-level command dispatch or prompt forbidden by policy | top-level definition only |
+| ALV-EFF-108 | P | Ambient environment dependency missing from contract | computation reads undocumented environment setting | declared environment input |
+
+* RES (14)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-RES-001 | F | Owned file descriptor not closed on feasible exit | open succeeds then early return leaks descriptor | close on all owning exits |
+| ALV-RES-002 | F | Successfully loaded dialog resource not unloaded | LOAD_DIALOG succeeds then return without UNLOAD_DIALOG | unload on all owning exits |
+| ALV-RES-003 | F | Owned COM reference leaks under target ownership contract | acquired reference retained with no release | release or declared ownership transfer |
+| ALV-RES-004 | F | Owned temporary file survives required cleanup | temp file created then error exits without deletion | delete on all owning exits |
+| ALV-RES-101 | F | File operation uses descriptor after closure | WRITE-LINE after CLOSE | write before close |
+| ALV-RES-102 | F | File descriptor closed more than once | two CLOSE calls on same live acquisition | one close |
+| ALV-RES-103 | F | Open descriptor does not support requested operation | read from write-only descriptor per contract | read from read-open descriptor |
+| ALV-RES-104 | F | Dialog transition violates lifecycle | START_DIALOG before successful NEW_DIALOG | valid load/new/start sequence |
+| ALV-RES-105 | F | COM operation after release | method call on released reference | call before release |
+| ALV-RES-106 | F | COM reference released twice | double release of same ownership unit | one release |
+| ALV-RES-107 | F | Selection sets retained beyond target resource limit | loop stores unbounded newly acquired sets | reuse/drop references within bound |
+| ALV-RES-108 | F | Registered reactor not removed at required owner teardown | document owner closes while registration retained | remove at owner teardown |
+| ALV-RES-109 | F | Undo/transaction scope left unbalanced | undo mark opened then early return | matching close on all supported exits |
+| ALV-RES-110 | F | Dialog action uses tile outside active dialog lifetime | SET_TILE after dialog closed | SET_TILE in active dialog |
+
+* CAD (24)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-CAD-001 | F | Temporary sysvar change not restored to entry value on all exits | temporary CMDECHO change left on error path | restore saved value on all exits, including cancellation; intentional persistent changes excluded |
+| ALV-CAD-002 | C | System variable unknown or unavailable on target | GETVAR name absent in complete target registry | known supported variable |
+| ALV-CAD-003 | C | Command driver forbidden in active error-handler mode | handler invokes driver lacking required mode preparation | permitted driver or verified mode; validate per product |
+| ALV-CAD-004 | C | Command name unavailable under selected target contract | literal unsupported command at command-name position | verified available command |
+| ALV-CAD-005 | F | Entity reference used after proven deletion | ENTDEL invalidates reference then ENTMOD consumes it | live entity reference |
+| ALV-CAD-006 | F | ENTLAST assumed to identify new entity without verified creation/identity | creation may fail, old last entity then modified | new entity identity and expected creation established |
+| ALV-CAD-007 | C | Interactive effect forbidden in registered reactor context | reactor callback transitively invokes forbidden input | read-only callback or deferred interaction; exclusions follow event-specific contract |
+| ALV-CAD-008 | F | Displacement transformed as point | vector-tagged argument to TRANS without displacement flag | TRANS with flag for displacement |
+| ALV-CAD-101 | F | Cleanup restores state before successful acquisition/save | handler uses saved variable before save can run | validity flag guards restoration |
+| ALV-CAD-102 | C | Read-only system variable assigned | SETVAR on contract read-only variable | SETVAR on supported writable variable |
+| ALV-CAD-103 | C | System variable value outside target domain | SETVAR with known out-of-range value | value within domain |
+| ALV-CAD-104 | F | Error mode push not matched by required pop | push mode then normal/error path leaves mode active | matched restoration on all exits |
+| ALV-CAD-105 | F | Previous error handler not restored when temporarily replaced | handler replacement survives function exit against policy | previous handler restored |
+| ALV-CAD-106 | F | Handler references dynamic local unavailable in verified active error mode | handler reads abandoned stack binding | handler uses allowed saved state |
+| ALV-CAD-107 | F | Entity/object reference used in wrong document context | entity from drawing A edited while drawing B is current | owner document selected or explicit context |
+| ALV-CAD-108 | F | Callback mutates notifying object where forbidden | callback updates its own event source | deferred update outside callback |
+| ALV-CAD-109 | F | Callback can re-trigger same event without reentrancy control | event handler performs operation raising same event | guarded or deferred operation |
+| ALV-CAD-110 | F | Registration duplicated contrary to uniqueness contract | reload registers same callback twice | idempotent registration |
+| ALV-CAD-111 | C | Noninteractive host API forbidden in registered callback context | callback invokes prohibited entity method per event contract | permitted API in event |
+| ALV-CAD-112 | C | Command dispatch forbidden in DCL action execution context | constant ACTION_TILE calls helper dispatching command | action sets intent, dispatch after START_DIALOG returns |
+| ALV-CAD-113 | C | Command driver forbidden in modal/batch context other than specialized handler/reactor/DCL checks | interactive command in target-defined noninteractive context | supported noninteractive operation |
+| ALV-CAD-114 | C | Symbol-table/dictionary name invalid under known schema | name violates target table naming contract | valid name |
+| ALV-CAD-115 | F | Required table/dictionary key absent before use | known missing key dereferenced without fallback | lookup checked or key proven present |
+| ALV-CAD-116 | F | Insertion violates required dictionary key uniqueness | add already present key where operation forbids it | fresh key |
+
+* CMD (15)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-CMD-001 | C | Command name lacks required localization strategy | literal localized command in multilingual policy | supported internationalized name |
+| ALV-CMD-002 | C | Command option lacks required localization strategy | unprefixed locale-specific keyword at option state | internationalized option; data strings unchanged |
+| ALV-CMD-003 | C | Native/redefined command dispatch contradicts explicit identity contract | name resolves to redefined command when native required | verified native dispatch |
+| ALV-CMD-004 | C | Driver receives pause token forbidden by target | AutoCAD profile whose contract forbids PAUSE in COMMAND-S: pass actual PAUSE token | all inputs preacquired; inert comment mentioning PAUSE has no effect |
+| ALV-CMD-005 | C | Driver call ends without reaching required terminal state | split LINE token trace across calls under a contract requiring each call complete | known complete trace under same contract |
+| ALV-CMD-006 | F | Argument reads effect unavailable before driver's eager evaluation | argument queries entity intended to be created by same call | query after completed call |
+| ALV-CMD-007 | F | Driver return used as proof of effect without appropriate contract | boolean test of constant return assumed creation success | verify intended entity or postcondition |
+| ALV-CMD-008 | C | Token option invalid in proven prompt state | known TEXT prompt state does not accept supplied option under fixed-height style contract | accepted option at matching prompt state |
+| ALV-CMD-009 | C | Token type invalid in proven prompt state | known TEXT prompt state skips height and rejects supplied numeric height | tokens selected according to verified current text style |
+| ALV-CMD-010 | C | Extra token supplied after terminal state | trailing token consumed as unintended next prompt | stop at intended terminal state |
+| ALV-CMD-011 | C | Termination/cancel token used before required state reached | empty token terminates before required data under contract | complete required data then terminate |
+| ALV-CMD-012 | C | Command invoked while incompatible command state active | second command starts in forbidden active prompt | finish or cancel first |
+| ALV-CMD-013 | F | Dynamic token trace unresolved under required protocol coverage | opaque generated tokens with no contract | finite resolved token alternatives |
+| ALV-CMD-014 | C | Prompt-exposed C: entry requires Lisp arguments | C: command exported to prompt with one required parameter | zero-argument wrapper |
+| ALV-CMD-015 | P | Prompt automation violates direct-API policy with equivalent supported API | known equivalent direct operation but forbidden automation selected | approved direct API |
+
+* DXF (11)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-DXF-001 | C | Required DXF creation group missing | known creation schema requires radius and literal lacks it | all required groups supplied |
+| ALV-DXF-002 | F | Created object lacks required owner before save | owner-required object created then persisted without owner link | appropriate owner assigned before save |
+| ALV-DXF-003 | C | ENTMOD changes field immutable under target schema | modify entity type or handle where immutable | modify permitted field |
+| ALV-DXF-004 | C | Entity kind cannot be modified by selected operator | known excluded entity class passed to ENTMOD | supported entity kind |
+| ALV-DXF-005 | F | Lower-priority color code change masked by higher-priority color data | ACI change while overriding TrueColor remains | remove override or update effective color intentionally |
+| ALV-DXF-006 | F | Vertex edit lacks required parent polyline context | interleaved vertex edits without establishing relevant parent | parent context established before edit |
+| ALV-DXF-007 | F | DXF field extraction relies on non-guaranteed list position | NTH used for layer field from unordered entity data | lookup by group code |
+| ALV-DXF-008 | F | Representation block name used as effective business name | dynamic block internal name compared to required effective name | supported effective-name resolution |
+| ALV-DXF-009 | F | Polyline vertex traversal incompatible with known entity representation | walk child VERTEX chain for lightweight polyline | dispatch to correct representation-specific traversal |
+| ALV-DXF-010 | F | Entity modification requires visual update per applicable contract | edit leaves required redraw pending | verified update performed |
+| ALV-DXF-011 | F | Block definition edit can introduce prohibited cyclic reference | known insertion creates cycle in definition graph | acyclic insertion |
+
+* GEO (2)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-GEO-001 | F | Calculated exact point exposed to unintended snap adjustment | point enters snap-sensitive prompt with snaps active against exact-position contract | permitted snap suppression or explicit snap intention |
+| ALV-GEO-002 | F | Point dimension violates target-specific geometric contract | contract requires 3D point and two coordinates supplied with no allowed default | supported point dimension |
+
+* SEL (9)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-SEL-001 | F | Selection index outside known valid range | index equal to known SSLENGTH | index strictly below length |
+| ALV-SEL-002 | C | Selection index representation unsupported at magnitude | index 40000 as integer under verified contract requiring real above 32767 | 40000.0 with selection length greater than 40000 |
+| ALV-SEL-003 | F | Selection uniqueness assumed without guarantee | nested selection mode can yield duplicate identity and destructive loop assumes uniqueness | deduplicate identities before destructive loop |
+| ALV-SEL-004 | F | Selection main/subentity assumption violates mode contract | main entity result treated as subentity | resolve supported subentity metadata |
+| ALV-SEL-005 | F | Selection space assumption violates document/space contract | mixed-space selection processed as current space only | filter or partition space |
+| ALV-SEL-006 | F | View-sensitive selection used under view-independent completeness requirement | graphical selection for exhaustive batch scan with unknown viewport | non-view-dependent scan or verified controlled view |
+| ALV-SEL-007 | C | Selection-filter logical group structure invalid | unmatched logical group markers | balanced supported logical group |
+| ALV-SEL-008 | C | Selection mode combination invalid for target | mutually exclusive modes combined | supported mode |
+| ALV-SEL-009 | C | Selection filter group code prohibited by filter schema | literal filter includes unsupported group code | permitted filter group code |
+
+* OBJ (3)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-OBJ-001 | C | Host object member invoked on incompatible class | method on proven unsupported object class | appropriate class |
+| ALV-OBJ-002 | C | Variant/safearray shape violates host contract | rank-two array supplied to required rank-one argument | matching rank and element kind |
+| ALV-OBJ-003 | F | Object revision invalidates cached geometry reference | cached subentity used after operation proven to replace it | refresh reference after replacement |
+
+* DCL (1)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-DCL-001 | C | DCL action references absent tile key | literal key missing in known dialog definition | key present |
+
+* INPUT (5)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-INPUT-001 | F | Input setup consumed before intended input operation | setup applied to earlier compatible input then relied on for next | fresh setup for intended input |
+| ALV-INPUT-002 | C | Input setup flag inapplicable to receiving input operator | verified ignored bit relied upon by receiving input operation | supported flag for receiving operator (including high-order bits where documented) |
+| ALV-INPUT-003 | C | Input setup uses unsupported flag bits | mask includes bit absent from target contract | mask contains only supported bits |
+| ALV-INPUT-004 | C | Input keyword declaration violates target grammar | invalid literal keyword list per target contract | valid keyword list |
+| ALV-INPUT-005 | F | Input setup not followed by intended compatible consumer on required path | setup followed by incompatible operation then required input never occurs | setup reaches intended compatible input |
+
+* ERR (1)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-ERR-001 | F | Caught error object reaches normal-value consumer without discrimination | VL-CATCH-ALL-APPLY result used as numeric value | error predicate guards normal-value branch |
+
+* IO (3)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-IO-001 | P | File open mode contradicts declared persistence intent | cumulative log opened in truncating mode | append mode or declared replacement intent |
+| ALV-IO-002 | C | Relative path resolution does not meet explicit base-directory contract | relative file expected under project root but resolves under drawing root | explicit approved base directory |
+| ALV-IO-003 | C | File open mode unsupported by target contract | invalid literal mode | supported mode |
+
+* Source Notes
+
+Implementation-defined candidates. Contract-dependent semantics must be
+verified against AutoLISP Spec, target documentation or named probes.
+See [[file:alv-cad-rule-families.org][operator contract requirements]].

@@ -1,0 +1,175 @@
+#+title: ALV — Atomic Rules: Language, dialect, binding and data flow
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Catalogue revision 0.3. Status: specified candidates, not implemented.
+See [[file:alv-rule-catalogue.org][catalogue conventions, scope and evidence]].
+122 distinct rule IDs. Each row describes one violation predicate and
+two independently instantiated acceptance fixtures. Plus means trigger;
+minus means no finding for this ID, not necessarily a clean program.
+Cases involving contracts are conditional on verified target metadata.
+All cases are original illustrative examples or fixture descriptions;
+none is claimed to have been executed.
+
+* READ (18)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-READ-001 | R | Invalid byte sequence for declared encoding | UTF-8 source contains isolated continuation byte | valid UTF-8 accented string |
+| ALV-READ-002 | R | Token rejected by target lexical grammar | token outside validated target alphabet | supported punctuation in symbol |
+| ALV-READ-003 | R | List not closed before EOF | opening parenthesis with no closing delimiter | balanced nested list |
+| ALV-READ-004 | R | Integer literal outside target range | literal one greater than contract maximum | maximum representable literal |
+| ALV-READ-005 | R | Input is protected or binary rather than supported text | compiled binary supplied as LSP | plain text LSP |
+| ALV-READ-006 | P | Identifier contains configured confusable character | Latin name mixed with lookalike Cyrillic letter | ordinary Latin identifier |
+| ALV-READ-007 | R | Source accepted only by lax reader, rejected by target | fixture known to require lax extension | form accepted by strict target |
+| ALV-READ-101 | R | BOM conflicts with explicit encoding | UTF-16 BOM with declared UTF-8 | matching UTF-8 BOM |
+| ALV-READ-102 | R | Lossy decoding silently substitutes source characters | replacement required for an invalid byte | lossless legacy decoding |
+| ALV-READ-103 | R | Escape sequence forbidden by selected reader contract | fixture containing a contract-invalid escape | supported escaped quote |
+| ALV-READ-104 | R | String not terminated | opening double quote followed by EOF | closed string containing escaped quote |
+| ALV-READ-105 | R | Unexpected closing delimiter | extra closing parenthesis after complete form | balanced top-level forms |
+| ALV-READ-106 | R | Invalid dotted-list grammar | quote followed by list with two dots | quoted pair (a . b) |
+| ALV-READ-107 | R | Quotation prefix lacks operand | quote prefix at EOF | quoted symbol |
+| ALV-READ-108 | R | Unterminated block comment where supported | block-comment opener without terminator | closed block comment |
+| ALV-READ-109 | R | Literal representation differs across selected targets | same literal parsed as integer vs real in verified contracts | same value and representation in both |
+| ALV-READ-110 | R | Forbidden control character in source token | identifier containing contract-forbidden control byte | tab between forms |
+| ALV-READ-111 | P | Identifier contains configured invisible character | name with zero-width character | visible name |
+
+* SYN (13)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-SYN-001 | S | Operator position violates target application grammar | numeric literal as call head where forbidden | known function symbol as head |
+| ALV-SYN-002 | S | Function parameter list violates target grammar | DEFUN parameter list is a number | DEFUN parameter list is a proper list |
+| ALV-SYN-003 | S | Special form has invalid operand count | (if t 4 5 6) | (if t 4 5) |
+| ALV-SYN-004 | S | Assignment target is not a legal variable designator | (setq 2 3) | (setq count 3) |
+| ALV-SYN-005 | F | Association-list element violates known pair schema | (assoc 'a '(3 4)) under alist contract | (assoc 'a '((a . 4))) |
+| ALV-SYN-101 | S | Application argument list is improper | unquoted call with dotted atomic tail | proper argument list |
+| ALV-SYN-102 | S | Slash delimiter occurs in invalid position or multiplicity | two slash delimiters in DEFUN list | one legal delimiter |
+| ALV-SYN-103 | S | Duplicate canonical binding name in one parameter/local list | (defun f (item / ITEM) item) | (defun f (item / temp) item); duplicate severity governed by target, not assumed invalid |
+| ALV-SYN-104 | S | Binding position contains non-symbol | (defun f (17) 1) | (defun f (n) n) |
+| ALV-SYN-105 | S | Required function body absent under target grammar | bodyless DEFUN on target requiring a body | DEFUN with body |
+| ALV-SYN-106 | S | SETQ has unmatched binding/value operand | (setq item 1 other) | (setq item 1 other 2) |
+| ALV-SYN-107 | S | COND clause has illegal structure under target grammar | (cond 7) | (cond ((> x 0) x)) |
+| ALV-SYN-108 | S | Binding or assignment prohibited by target protection contract | assignment to protected constant in strict mode | assignment to permitted local |
+
+* DIA (13)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-DIA-001 | C | Operator unavailable in reachable target context | call to verified vendor-only primitive on unsupported target | call guarded to supporting product |
+| ALV-DIA-002 | P | Deprecated but still supported API violates selected policy | use of contract-marked deprecated operator | approved replacement |
+| ALV-DIA-003 | C | Reachable operation depends on cross-target semantic divergence | contracted result differs and both targets required | required behavior same across target contracts or product branches provide equivalents |
+| ALV-DIA-004 | F | Required host library initialization does not dominate call | COM call with initialization required and missing | bootstrap dominates all such calls |
+| ALV-DIA-005 | C | Path syntax incompatible with declared target OS | Windows-only drive path used under POSIX contract | target-appropriate resolved path |
+| ALV-DIA-006 | F | Target-dependent guard unresolved; required availability cannot be established | unknown product predicate guards vendor API | guard contract excludes unsupported target |
+| ALV-DIA-007 | C | Namespace/packaging contract differs across required target builds | private binding assumed visible across isolated modules | explicit exported contract on both |
+| ALV-DIA-101 | C | Host member absent for required class/target | call to unsupported property on known class | supported property on that class |
+| ALV-DIA-102 | C | Argument alternative unavailable in target version | OPEN encoding argument in verified legacy target lacking alternative | same call on compatible target/version/engine mode |
+| ALV-DIA-103 | C | Syntax extension not supported on target | target rejects known extension form | same form in supporting dialect |
+| ALV-DIA-104 | C | Declared file encoding incompatible with target engine or implicit default | UTF-8 contract with incompatible legacy default | supported explicit encoding |
+| ALV-DIA-105 | C | Locale-dependent parsing/formatting violates explicit portable data schema | localized decimal output persisted to invariant format | explicit invariant format |
+| ALV-DIA-106 | F | Per-document initialization missing on reachable document context | library loaded only in first drawing but required in second | verified per-document bootstrap |
+
+* BIND (23)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-BIND-001 | F | Read has no declared or resolved binding | free read in closed world with no supplier | declared global or parameter read |
+| ALV-BIND-002 | F | Write may escape declared bindings into global state | SETQ, resolved SET, iteration binding or documented output argument writes undeclared name under target contract | slash-local, active declared dynamic binding or approved global write |
+| ALV-BIND-003 | F | Implicit initial NIL local reaches consumer requiring non-NIL | (defun f (/ n) (+ 2 n)) | (defun f (/ n) (setq n 4) (+ 2 n)) |
+| ALV-BIND-004 | F | Parameter is never read, excluding mandated unused signature | (defun f (n) 4), or reference to n only in inert quote | (defun f (n) (+ 4 n)), proven transitive read, or unused parameter required by signature |
+| ALV-BIND-005 | F | Dynamic variable capture proven at call edge | callee free name resolves to unexpected caller local | callee parameter explicitly passed |
+| ALV-BIND-006 | C | Permitted redefinition of predefined callable violates policy | DEFUN uses builtin name under no-redefinition policy | ordinary private name |
+| ALV-BIND-007 | F | Required value read before its initialization (including cross-file bootstrap) | entry or load-time initializer reads value before bootstrap sets it | initializer dominates use |
+| ALV-BIND-008 | F | Multiple definitions of same callable execute in one load namespace contrary to policy | two files define same canonical function in one namespace | separate namespaces or authorized replacement |
+| ALV-BIND-009 | F | Recursive invocation shares a nonlocal temporary that is clobbered | recursive routine overwrites global accumulator needed by caller | per-invocation slash-local accumulator |
+| ALV-BIND-010 | P | Global access violates explicit allowed-state contract | function reads forbidden but declared global | function reads permitted global |
+| ALV-BIND-011 | P | Same name reused for incompatible declared roles | identifier used as data and callable contrary to project name-role contract | separate identifiers |
+| ALV-BIND-012 | P | Binding name violates configured role pattern | global lacks requested earmuffs | global matches configured pattern |
+| ALV-BIND-101 | P | Free dynamic read not declared as intentional dependency | callee reads a caller local without contract | explicit dynamic dependency contract |
+| ALV-BIND-102 | F | Slash-local declaration is never referenced | (defun f (/ unused) 4) | (defun f (/ used) (setq used 4) used) |
+| ALV-BIND-103 | F | Assigned value overwritten or abandoned without any read | two assignments to local before its only read | read between assignments |
+| ALV-BIND-104 | F | Free variable capturable by another admitted caller | open caller set permits same-name local | closed call graph or explicit capture contract |
+| ALV-BIND-105 | F | Local binding shadows intended enclosing binding | nested binding hides referenced outer value against role contract | distinct binding names or intentional shadow |
+| ALV-BIND-106 | C | Local binding masks builtin callable under target lookup contract | local named after callable shadows it | distinct local name |
+| ALV-BIND-107 | C | Write overwrites nonprotected predefined value contrary to policy | assignment to predefined mutable constant-like name | explicitly permitted host update |
+| ALV-BIND-108 | F | Established persistent global reset unexpectedly | reload unconditionally resets session state declared persistent | guarded first initialization |
+| ALV-BIND-109 | F | Mutually exclusive definitions give incompatible callable contracts | branches define same function with different arity | compatible branch signatures |
+| ALV-BIND-110 | P | Nested DEFUN mutates shared function environment contrary to policy | entry defines global helper on each call | top-level private helper |
+| ALV-BIND-111 | P | Global write violates explicit allowed-state contract | function writes read-only declared global | function only reads it |
+
+* CALL (16)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-CALL-001 | F | Direct callable has no provider in declared closed world | misspelled function with no provider | declared external callable |
+| ALV-CALL-002 | S | Resolved ordinary call argument count incompatible with signature | (sqrt 2 3) | (sqrt 2) |
+| ALV-CALL-003 | F | Value used as callable is not callable under target contract | APPLY target is an integer | APPLY target is known callable designator |
+| ALV-CALL-004 | F | Escaping function value refers to expired intended dynamic binding | returned lambda reads maker parameter after maker returns | returned callable takes required value explicitly |
+| ALV-CALL-005 | F | Downward funarg executes under unintended intervening binding | callback free name masked by intermediary local | direct invocation without mask |
+| ALV-CALL-006 | F | Callable reference captured by unexpected dynamic binding | call resolves to caller-bound designator rather than intended global under verified lookup | call resolves to intended definition |
+| ALV-CALL-007 | F | Dynamic evaluation cannot be resolved under coverage contract | EVAL of opaque generated form | EVAL of statically resolved safe literal analyzed as code |
+| ALV-CALL-008 | F | Private callable unreachable from complete declared entry set | unused private helper in closed graph | helper referenced by registered callback |
+| ALV-CALL-009 | P | Recursive SCC violates no-recursion policy | direct or mutual recursion | acyclic call graph |
+| ALV-CALL-010 | F | Registered callback signature incompatible with event contract | wrong required arguments for known event | matching event signature |
+| ALV-CALL-101 | F | Indirect callable cannot be resolved under required coverage | APPLY target from unknown input | APPLY target from finite known callable set |
+| ALV-CALL-102 | F | APPLY argument container is not proper list | (apply '+ '(1 . 2)) | (apply '+ '(1 2)) |
+| ALV-CALL-103 | F | Higher-order callback arity incompatible with invocation protocol | one-argument predicate used by a two-argument comparator | two-argument comparator |
+| ALV-CALL-104 | F | Reflective symbol access unresolved under coverage contract | SET with unknown symbol target | SET with known quoted local symbol |
+| ALV-CALL-105 | F | Recursive termination/depth bound not established when required | recursive call without decreasing measure or bound | contracted decreasing bounded measure |
+| ALV-CALL-106 | F | Callback outlives required resource or document context | callback kept after resource owner disposed | callback removed before disposal |
+
+* FLOW (14)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-FLOW-001 | F | Statement unreachable under verified CFG | statement after unconditional exit | statement on reachable branch |
+| ALV-FLOW-002 | F | Required decision outcome missing | declared two-result contract but IF has no else and false result invalid | both outcomes satisfy contract |
+| ALV-FLOW-003 | F | Loop progress absent under declared termination measure | WHILE tests immutable counter and body cannot change it | counter advances toward bound |
+| ALV-FLOW-004 | F | Non-NIL return kind violates declared signature on feasible path | one branch returns string but contract number | all branches return numbers |
+| ALV-FLOW-005 | P | Caught failure or cancellation silently ignored contrary to handling policy | error branch does nothing then resumes unsafe operation | error branch returns or reports according to policy |
+| ALV-FLOW-006 | F | Functional update result discarded with no effective mutation | (subst 'b 'a items) where intended updated list is never used | assign returned list |
+| ALV-FLOW-101 | F | Predicate constant on every reaching state | IF of known always-true value | predicate on unconstrained argument |
+| ALV-FLOW-102 | F | Later branch predicate duplicates already excluded predicate | COND repeats identical pure test after first clause | distinct feasible predicates |
+| ALV-FLOW-103 | P | Assignment used as condition contrary to explicit intent policy | SETQ in branch predicate under prohibition | separate assignment and predicate |
+| ALV-FLOW-104 | P | Required operation result discarded despite explicit result-use obligation | creation, mutation or dialog status discarded before dependent work | status consumed or explicit permitted ignore |
+| ALV-FLOW-105 | F | REPEAT count violates target count contract | count outside verified allowed domain | valid count |
+| ALV-FLOW-106 | F | Required traversal bound cannot be established | walk follows unbounded unknown links | contracted finite bounded traversal |
+| ALV-FLOW-107 | F | Required non-NIL return absent on feasible path | contract requires non-NIL but implicit NIL path | all exits return required non-NIL value |
+| ALV-FLOW-108 | F | Mutation through alias violates ownership contract | shared host object modified through borrowed alias | independent owned object modified |
+
+* TYPE (25)
+
+| Rule ID | Facts | Violation predicate | Positive: trigger | Negative: no trigger |
+|---------+-------+---------------------+-------------------+----------------------|
+| ALV-TYPE-001 | F | Argument kind incompatible with resolved contract outside named special cases | (strlen 42) or a quoted arithmetic form supplied to a numeric consumer | (strlen "abc") or actual evaluated numeric result |
+| ALV-TYPE-002 | F | Nullable result reaches consumer requiring non-NIL without dominating refinement | SSGET result passed directly to SSLENGTH | branch guards selection before SSLENGTH |
+| ALV-TYPE-003 | F | Divisor can be zero on feasible path | (/ 11 0) | (/ 11 3) or guarded divisor; deliberate caught error handled under explicit policy |
+| ALV-TYPE-004 | F | Sequence index outside contract domain | NTH beyond known list length where element required | valid index |
+| ALV-TYPE-005 | C | Selection filter uses invalid typed group value | literal filter key with incompatible value type | matching type per filter schema |
+| ALV-TYPE-006 | F | Quantity unit mismatches consumer contract | degree-tagged value passed to radians-only interface | explicit degree-to-radian conversion |
+| ALV-TYPE-007 | P | Exact equality of computed floating quantities violates tolerance policy | two computed coordinates compared exactly | comparison with project tolerance |
+| ALV-TYPE-101 | F | Arithmetic exceeds target numeric range | known multiplication outside representable range | bounded multiplication |
+| ALV-TYPE-102 | F | Argument outside mathematical domain | (sqrt -4) under real-only contract | (sqrt 4) |
+| ALV-TYPE-103 | F | Unintended precision loss through numeric conversion | FIX discards required fractional part | conversion with known integral input |
+| ALV-TYPE-104 | F | Integer division truncates required fractional quantity | integer operands used as fractional scaling factor | one real operand or intentional quotient |
+| ALV-TYPE-105 | F | Substring bounds violate target or intended slice contract | known start beyond required string range | valid start and length |
+| ALV-TYPE-106 | F | Required association key absent | consumer needs missing key in known alist | key present or absence handled |
+| ALV-TYPE-107 | F | Proper-list consumer receives improper list | LENGTH on known dotted pair under proper-list contract | proper list |
+| ALV-TYPE-108 | F | List has insufficient elements for declared shape | two elements supplied to required triple contract | three elements |
+| ALV-TYPE-109 | C | DXF group code invalid for entity/operation schema | unsupported code in known creation schema | permitted code |
+| ALV-TYPE-110 | C | DXF group value has wrong type for code | numeric value supplied for text-valued code | text value |
+| ALV-TYPE-111 | F | Coordinate frame mismatches consumer contract | OCS point passed to WCS consumer | verified transformation to WCS |
+| ALV-TYPE-112 | F | Identity test used where structural equality required | EQ on independently constructed point lists | structural comparison or identity intended |
+| ALV-TYPE-113 | F | Boolean-only result consumed as domain value | numeric addition consumes OR as fallback number | IF returns actual numeric fallback |
+| ALV-TYPE-114 | F | Input keyword alternative reaches numeric/point consumer | keyword-enabled point input passed directly to geometry operation | branch discriminates string alternative |
+| ALV-TYPE-115 | F | Sort may discard occurrences required by multiplicity contract | VL-SORT applied to sample series requiring all observations | index-based ordering or intentional deduplication |
+| ALV-TYPE-116 | F | Comparator violates required ordering contract | comparator returns true for equal operands where strict relation required | strict comparator with verified contract |
+| ALV-TYPE-117 | C | String pattern invalid under target wildcard grammar | contract-rejected pattern passed to WCMATCH | contract-accepted pattern |
+| ALV-TYPE-118 | F | Required real quantity underflows target representable magnitude | verified nonzero quantity rounds to zero outside declared precision | quantity representable within required tolerance |
+
+* Source Notes
+
+Implementation-defined candidates. Contract-dependent semantics must be
+verified against AutoLISP Spec, target documentation or named probes.
+See [[file:alv-cad-rule-families.org][operator contract requirements]].
