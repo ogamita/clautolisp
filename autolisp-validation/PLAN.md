@@ -1,19 +1,21 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.26. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence, exact lisp-analyse identification and runnable fixture/baseline work stay open. Phase 1 can start; no production analyzer yet.
+Status: discovery and specification, revision 0.27. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 can start; no production analyzer yet.
 
 See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, provenance and limits.
 
 ## Phase 0 — inventory and decisions
 
 - [x] Survey the accessible Informatimago XREF drivers and source-form implementation, algorithms, dialect assumptions, license and tests.
-- [ ] Identify and review the exact lisp-analyse implementation if distinct from the surveyed drivers; obtain its source and dependency revisions.
+- [x] Identify lisp-analyse as the CI job of a separate AutoLISP parser and review its accessible source read-only; internal implementation and provenance are not redistributed. Execution and dependency reproducibility are not verified.
+- [x] Review five public Lisp linter rule catalogues (339 entries), selected other tools and style guides; record per-rule portability decisions, dialect counterexamples and one additional policy-qualified undo grouping candidate. See documentation/alv-lisp-prior-art.org.
+- [ ] Optional follow-up: review remaining lower-priority tools/style guides, exact native tool diagnostics and full external rule catalogues where only a documented subset was available; collect independently authorized comparative execution evidence.
 - [x] Inventory existing reader diagnostics, source-map, compiler, portability families, availability/version tables, builtin signatures, system variables and probe evidence; identify reusable APIs and gaps.
 - [x] Study MISRA, CERT, SPARK/GNATprove, avionics practices, general linters and static analyzers; derive AutoLISP-specific rules, not a claim of compliance.
 - [x] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
-- [x] Elaborate the 4,491 scenario worklist with explicit facts and expected outcomes; runnable fixtures remain below.
+- [x] Elaborate the 4,494 scenario worklist with explicit facts and expected outcomes; runnable fixtures remain below.
 - [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
-- [x] Formalize registry in data-only S-expressions (1497 candidates; 4491 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
+- [x] Formalize registry in data-only S-expressions (1498 candidates; 4494 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
 - [x] Specify default Unix diagnostics and additive/primary JUnit XML reporting.
 - [x] Inventory and structurally triage all 4,727 AutoLISP Spec 0.14.87 sections, reconcile companion name inventories, add 94 specific candidates and 606 draft sysvar scenario triples; review ledger and reproducible checks.
 - [x] Review all 180 remaining pending general, reader, normative, type and index sections; 4,727 decisions (2,079 mapped, 1,610 candidate, 116 no-new-rule, 922 unresolved).

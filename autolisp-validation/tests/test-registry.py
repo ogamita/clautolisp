@@ -907,6 +907,50 @@ class RegistryTests(unittest.TestCase):
                          {t["id"] for rule in rules for t in rule["test-map"].values()})
         self.assertTrue(all(r["execution"] == "scenario-only" for r in cases))
 
+    def test_lisp_prior_art_crosswalk_and_dialect_scenarios(self):
+        import csv
+        from collections import Counter
+        def read(path):
+            with (ROOT / path).open(encoding="utf-8", newline="") as stream:
+                return list(csv.DictReader(stream, delimiter="\t"))
+        _, rules = doc.load_registry(ROOT / "rules")
+        known = {r["id"][4:] for r in rules}
+        rows = read("rules/lisp-prior-art-crosswalk.tsv")
+        self.assertEqual(len(rows), len({(r["tool"], r["external-id"]) for r in rows}))
+        self.assertEqual(Counter(r["tool"] for r in rows),
+                         {"mallet": 48, "ocicl": 49, "sift": 111,
+                          "lisp-critic": 112, "autolisp-lint": 19})
+        self.assertEqual(Counter(r["disposition"] for r in rows),
+                         {"reject": 165, "adapt": 81, "policy": 81, "mapped": 8, "defer": 4})
+        for row in rows:
+            with self.subTest(tool=row["tool"], rule=row["external-id"]):
+                links = set(filter(None, row["alv-rule-suffixes"].split(",")))
+                self.assertTrue(row["note"] and row["name"])
+                self.assertLessEqual(links, known)
+                if row["disposition"] == "reject":
+                    self.assertFalse(links)
+                elif row["disposition"] != "defer":
+                    self.assertTrue(links)
+        cases = read("tests/lisp-prior-art-fixtures.tsv")
+        self.assertEqual(len(cases), 18)
+        self.assertEqual(len(cases), len({r["id"] for r in cases}))
+        for case in cases:
+            self.assertTrue(case["source"] and case["context"])
+            if case["rule-suffix"] == "rewrite-guard":
+                self.assertEqual(case["expect"], "no-rewrite")
+            else:
+                self.assertIn(case["rule-suffix"], known)
+                self.assertIn(case["expect"], {"finding", "no-finding", "inconclusive"})
+        indexed = {r["id"]: r["expect"] for r in cases}
+        for name in ("DYNAMIC-ARG", "DYNAMIC-WRITE", "NIL-LOCAL", "LAST-LIST",
+                     "UNDO-CALLER", "UNDO-NO-POLICY"):
+            self.assertEqual(indexed[name], "no-finding")
+        for name in ("DYNAMIC-OPEN", "UNDO-UNKNOWN", "COMMAND-UNKNOWN"):
+            self.assertEqual(indexed[name], "inconclusive")
+        undo = next(r for r in rules if r["id"] == "ALV-RES-112")
+        self.assertEqual(undo["profiles"], ["architecture"])
+        self.assertIn("required-parameters-resolved", undo["applicability"])
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

@@ -1,0 +1,340 @@
+tool	external-id	name	disposition	alv-rule-suffixes	note
+mallet	wrong-otherwise	wrong-otherwise	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	mixed-optional-and-key	mixed-optional-and-key	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	asdf-if-feature-keyword	asdf-if-feature-keyword	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	asdf-secondary-system-name	asdf-secondary-system-name	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	coalton-missing-to-boolean	coalton-missing-to-boolean	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	asdf-operate-in-perform	asdf-operate-in-perform	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	no-package-use	no-package-use	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	no-allow-other-keys	no-allow-other-keys	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	double-colon-access	double-colon-access	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	asdf-reader-conditional	asdf-reader-conditional	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	asdf-component-strings	asdf-component-strings	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	coalton-missing-declare	coalton-missing-declare	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	package-entry	package-entry	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	unused-local-functions	unused-local-functions	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	unused-local-nicknames	unused-local-nicknames	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	unused-imported-symbols	unused-imported-symbols	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	one-package-per-file	one-package-per-file	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	defpackage-interned-symbol	defpackage-interned-symbol	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	needless-let*	needless-let*	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	asdf-redundant-package-prefix	asdf-redundant-package-prefix	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	missing-package-docstring	missing-package-docstring	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	missing-struct-docstring	missing-struct-docstring	reject		CL/ASDF/Coalton construct or package model is not portable AutoLISP; use target grammar and availability rather than importing a CL diagnostic.
+mallet	no-eval	no-eval	adapt	CALL-007,SEC-001,SEC-005,CALL-104	Reflective operations may be legitimate; track resolved code, trust and explicit restricted-subset policy, not a blanket ban.
+mallet	runtime-intern	runtime-intern	adapt	CALL-007,SEC-001,SEC-005,CALL-104	Reflective operations may be legitimate; track resolved code, trust and explicit restricted-subset policy, not a blanket ban.
+mallet	runtime-unintern	runtime-unintern	adapt	CALL-007,SEC-001,SEC-005,CALL-104	Reflective operations may be legitimate; track resolved code, trust and explicit restricted-subset policy, not a blanket ban.
+mallet	no-ignore-errors	no-ignore-errors	adapt	ERR-001,FLOW-005,ERR-002	AutoLISP catches and error handlers are different; require actual handling obligations, not CL condition classes.
+mallet	error-without-custom-condition	error-without-custom-condition	adapt	ERR-001,FLOW-005,ERR-002	AutoLISP catches and error handlers are different; require actual handling obligations, not CL condition classes.
+mallet	bare-float-literal	bare-float-literal	adapt	READ-109,TYPE-103	Target number width and literal grammar; do not require CL float suffixes.
+mallet	unused-variables	unused-variables	adapt	BIND-004,BIND-102,BIND-103	Include transitive dynamic reads and writes, recursion, callback and reflective edges; unknown callees prevent certainty.
+mallet	unused-loop-variables	unused-loop-variables	adapt	BIND-004,BIND-102,BIND-103	Include transitive dynamic reads and writes, recursion, callback and reflective edges; unknown callees prevent certainty.
+mallet	stale-suppression	stale-suppression	defer		Audit waiver applicability and expiry after implemented rule execution; no unused waiver claim before a complete applicable run.
+mallet	missing-else	missing-else	adapt	FLOW-002,FLOW-107	A missing branch returning NIL is valid absent a demonstrated return or decision obligation; COND has target-specific syntax.
+mallet	missing-otherwise	missing-otherwise	adapt	FLOW-002,FLOW-107	A missing branch returning NIL is valid absent a demonstrated return or decision obligation; COND has target-specific syntax.
+mallet	progn-in-conditional	progn-in-conditional	policy	STYLE-109	Only a proven equivalent target rewrite can be suggested; an IF branch may require PROGN.
+mallet	redundant-progn	redundant-progn	policy	STYLE-109	Only a proven equivalent target rewrite can be suggested; an IF branch may require PROGN.
+mallet	special-variable-naming	special-variable-naming	policy	BIND-012,STYLE-101	All native local bindings are dynamic; configurable naming denotes intended role, not CL special declarations or constants.
+mallet	constant-naming	constant-naming	policy	BIND-012,STYLE-101	All native local bindings are dynamic; configurable naming denotes intended role, not CL special declarations or constants.
+mallet	missing-docstring	missing-docstring	policy	STYLE-102	Use AutoLISP-compatible documentation comments or external contracts; a string in a body is executable data, not a CL declaration.
+mallet	missing-variable-docstring	missing-variable-docstring	policy	STYLE-102	Use AutoLISP-compatible documentation comments or external contracts; a string in a body is executable data, not a CL declaration.
+mallet	trailing-whitespace	trailing-whitespace	policy	STYLE-105	Inspect trivia only, never whitespace inside strings.
+mallet	missing-final-newline	missing-final-newline	policy	STYLE-106	File presentation policy, preserve encoding.
+mallet	no-tabs	no-tabs	policy	STYLE-103	Use configured concrete-source trivia policy; preserve comments, strings and line spans.
+mallet	closing-paren-on-own-line	closing-paren-on-own-line	policy	STYLE-103	Use configured concrete-source trivia policy; preserve comments, strings and line spans.
+mallet	consecutive-blank-lines	consecutive-blank-lines	policy	STYLE-103	Use configured concrete-source trivia policy; preserve comments, strings and line spans.
+mallet	line-length	line-length	policy	STYLE-104	Configurable physical line length.
+mallet	function-length	function-length	policy	MET-001,MET-101,MET-102	Use defined executable form or line metric, not arbitrary CL threshold.
+mallet	cyclomatic-complexity	cyclomatic-complexity	policy	MET-002	Use AutoLISP CFG and explicit threshold.
+mallet	comment-ratio	comment-ratio	defer		Quantity of comments is not documentation quality; collect opt-in metric only after agreed denominator and threshold.
+ocicl	whitespace-after-open-paren	whitespace-after-open-paren	policy	STYLE-103	Concrete-source formatting only; no rewrite inside strings or comments.
+ocicl	whitespace-before-close-paren	whitespace-before-close-paren	policy	STYLE-103	Concrete-source formatting only; no rewrite inside strings or comments.
+ocicl	no-tabs	no-tabs	policy	STYLE-103	Concrete-source formatting only; no rewrite inside strings or comments.
+ocicl	closing-parens-same-line	closing-parens-same-line	policy	STYLE-103	Concrete-source formatting only; no rewrite inside strings or comments.
+ocicl	consecutive-blank-lines	consecutive-blank-lines	policy	STYLE-103	Concrete-source formatting only; no rewrite inside strings or comments.
+ocicl	trailing-whitespace	trailing-whitespace	policy	STYLE-105	Inspect trivia only.
+ocicl	final-newline	final-newline	policy	STYLE-106	Configured newline policy.
+ocicl	use-first-rest	use-first-rest	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	use-eql	use-eql	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	setf-vs-setq	setf-vs-setq	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	quote-keyword	quote-keyword	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	cons-cons-acons	cons-cons-acons	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	append-single	append-single	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	rplaca	rplaca	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	rplacd	rplacd	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	not-consp	not-consp	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	when-for-unless	when-for-unless	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	unless-for-when	unless-for-when	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	if-no-else	if-no-else	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	cond-vs-if	cond-vs-if	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	progn-in-when	progn-in-when	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	progn-in-if	progn-in-if	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	setf-incf	setf-incf	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	setf-decf	setf-decf	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	setq-incf	setq-incf	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	use-identity	use-identity	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	use-constantly	use-constantly	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	needless-shiftf	needless-shiftf	reject		CL replacement operator, reader syntax or generalized place semantics are not portable AutoLISP. In some BricsCAD extensions availability still requires a contract.
+ocicl	quote-true	quote-true	reject		An ordinary user symbol TRUE need not have value T; replacing quoted symbol changes data.
+ocicl	quoted-nil	quoted-nil	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	quote-number	quote-number	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	car-cdr	car-cdr	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	cdr-cdr	cdr-cdr	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	cons-with-nil	cons-with-nil	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	cons-list	cons-list	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	append-list-list	append-list-list	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	equal-with-nil	equal-with-nil	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	if-for-not	if-for-not	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	redundant-progn	redundant-progn	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	plus-one	plus-one	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	minus-one	minus-one	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	use-zerop	use-zerop	policy	STYLE-109	Only target-verified operand domain, binding, evaluation/effects, result and identity equivalence permit a style suggestion; no default fix.
+ocicl	not-null	not-null	adapt	TYPE-113,STYLE-109	Boolean simplification can change returned value or short-circuit effects. AutoLISP AND/OR return T or NIL, not CL operand values.
+ocicl	needless-and	needless-and	adapt	TYPE-113,STYLE-109	Boolean simplification can change returned value or short-circuit effects. AutoLISP AND/OR return T or NIL, not CL operand values.
+ocicl	needless-or	needless-or	adapt	TYPE-113,STYLE-109	Boolean simplification can change returned value or short-circuit effects. AutoLISP AND/OR return T or NIL, not CL operand values.
+ocicl	needless-and-t	needless-and-t	adapt	TYPE-113,STYLE-109	Boolean simplification can change returned value or short-circuit effects. AutoLISP AND/OR return T or NIL, not CL operand values.
+ocicl	needless-or-nil	needless-or-nil	adapt	TYPE-113,STYLE-109	Boolean simplification can change returned value or short-circuit effects. AutoLISP AND/OR return T or NIL, not CL operand values.
+ocicl	if-or	if-or	adapt	TYPE-113,STYLE-109	Boolean simplification can change returned value or short-circuit effects. AutoLISP AND/OR return T or NIL, not CL operand values.
+ocicl	add-zero	add-zero	adapt	TYPE-101,TYPE-103,STYLE-109	Numeric kind, validation/error, redefinition and arithmetic conversion can differ; require proof before algebraic rewrite.
+sift	SIFT068	append-nothing	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT064	apply-of-list	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT046	beta-reduction	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT045	eta-reduction	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT065	let-sibling	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT048	let-simplification	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT033	negated-if	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT030	redundant-identity	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT006	redundant-progn	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT054	quote-of-constant	adapt	STYLE-109,CALL-003,BIND-005	Only target availability, proper lists, callable value and dynamic-frame behavior, return and effect equivalence; no default rewrite.
+sift	SIFT088	call-arity	adapt	CALL-002,SYN-003	Use target signature and resolved callable or special form; unknown dynamic binding is not definite failure.
+sift	SIFT058	too-many-arguments	adapt	CALL-002,SYN-003	Use target signature and resolved callable or special form; unknown dynamic binding is not definite failure.
+sift	SIFT094	cognitive-complexity	defer		Define metric precisely before adding; existing cyclomatic and nesting metrics are not the same measure.
+sift	SIFT095	cyclomatic-complexity	policy	MET-002	Compute AutoLISP CFG paths using a configured threshold.
+sift	SIFT044	nesting-depth	policy	MET-003	Count executable forms, not inert quoted data.
+sift	SIFT052	blank-line-in-body	policy	STYLE-103	Configuration-dependent trivia only; no forced dialect formatter.
+sift	SIFT051	comment-semicolons	policy	STYLE-103	Configuration-dependent trivia only; no forced dialect formatter.
+sift	SIFT027	dangling-paren	policy	STYLE-103	Configuration-dependent trivia only; no forced dialect formatter.
+sift	SIFT002	tabs	policy	STYLE-103	Configuration-dependent trivia only; no forced dialect formatter.
+sift	SIFT010	trailing-blank-lines	policy	STYLE-103	Configuration-dependent trivia only; no forced dialect formatter.
+sift	SIFT001	trailing-whitespace	policy	STYLE-105	Outside string content only.
+sift	SIFT003	line-length	policy	STYLE-104	Configured physical source width.
+sift	SIFT004	unmatched-parens	mapped	READ-003,READ-105	Use AutoLISP concrete reader and recovered spans.
+sift	SIFT007	reader-prefix-break	adapt	READ-002,READ-107	Use AutoLISP quotation grammar and target rules; no CL/Scheme reader assumptions.
+sift	SIFT056	cond-else-not-last	adapt	FLOW-001,FLOW-101,SYN-107	A proven always-true test (e.g. T) makes later clauses unreachable; ELSE/OTHERWISE are not core reserved default markers.
+sift	SIFT037	duplicate-binding	mapped	SYN-103,SYN-102	Canonical parameter/slash-local names and target support.
+sift	SIFT005	empty-body	adapt	SYN-105,SYN-003	Target-specific special form and lambda grammar; NIL can be intentional data.
+sift	SIFT008	empty-form	adapt	SYN-105,SYN-003	Target-specific special form and lambda grammar; NIL can be intentional data.
+sift	SIFT067	eq-nil	adapt	TYPE-112,STYLE-109	Use identity vs equality plus actual target type contract, not another dialect's comparison rules.
+sift	SIFT092	eq-non-symbol	adapt	TYPE-112,STYLE-109	Use identity vs equality plus actual target type contract, not another dialect's comparison rules.
+sift	SIFT055	eq-on-literal	adapt	TYPE-112,STYLE-109	Use identity vs equality plus actual target type contract, not another dialect's comparison rules.
+sift	SIFT109	eval-after-load	adapt	CALL-007,SEC-001,SEC-101	Track load and executable sink separately; do not replace dynamic code without proof.
+sift	SIFT012	if-without-else	adapt	FLOW-002,FLOW-107	Only under return or decision obligation.
+sift	SIFT011	internal-define	adapt	BIND-110,BIND-008	Nested DEFUN can modify shared dynamic namespace rather than establish lexical local function.
+sift	SIFT061	library-not-found	adapt	PROJ-001,PROJ-108,PROJ-102	Resolve approved descriptor source and search roots without executing project.
+sift	SIFT040	naming-convention	policy	BIND-012,STYLE-001,STYLE-101	Role names and project prefixes only, no mandatory CL predicate suffix or package syntax.
+sift	SIFT041	predicate-name	policy	BIND-012,STYLE-001,STYLE-101	Role names and project prefixes only, no mandatory CL predicate suffix or package syntax.
+sift	SIFT053	single-letter-name	policy	BIND-012,STYLE-001,STYLE-101	Role names and project prefixes only, no mandatory CL predicate suffix or package syntax.
+sift	SIFT042	special-variable-name	policy	BIND-012,STYLE-001,STYLE-101	Role names and project prefixes only, no mandatory CL predicate suffix or package syntax.
+sift	SIFT025	package-prefix	policy	BIND-012,STYLE-001,STYLE-101	Role names and project prefixes only, no mandatory CL predicate suffix or package syntax.
+sift	SIFT090	number-literal-argument	adapt	TYPE-001	Known operator argument type based on target and operand; no blanket name pattern.
+sift	SIFT089	string-literal-argument	adapt	TYPE-001	Known operator argument type based on target and operand; no blanket name pattern.
+sift	SIFT043	unused-argument	adapt	BIND-004,BIND-102,BIND-103	Dynamic descendant uses, callbacks and unknown effects must be included.
+sift	SIFT039	unused-binding	adapt	BIND-004,BIND-102,BIND-103	Dynamic descendant uses, callbacks and unknown effects must be included.
+sift	SIFT062	unused-definition	adapt	CALL-008	Closed-world entry roots and reachable external callbacks required.
+sift	SIFT028	defun-no-docstring	policy	STYLE-102	Documentation comment/contract, not CL docstring semantics.
+sift	SIFT096	arguments-quoted	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT080	assoc-ref-outputs	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT111	autoload-private	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT069	case-literal-datum	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT022	checkdoc-style-verb	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT036	clause-brackets	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT099	commentary-missing	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT047	composition	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT024	declare-indent	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT059	defcustom-without-type	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT071	defpackage-use	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT034	docstring-arguments	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT038	docstring-before-interactive	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT018	docstring-first-line	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT019	docstring-indent	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT017	docstring-missing	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT035	docstring-texinfo	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT026	double-colon	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT057	duplicate-case-datum	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT009	duplicate-keyword	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT072	ecase-otherwise	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT079	gexp-output-script	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT077	gexp-quoted	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT087	inputs-label-alist	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT097	inputs-modify	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT076	interactive-without-arguments	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT021	interactive-without-docstring	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT032	keyword-arguments	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT070	letrec-init-reference	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT015	letrec-single-binding	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT107	lexical-binding-first-line	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT020	lexical-binding-missing	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT110	literal-emacs-path	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT029	loop-keyword-style	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT073	mixed-lambda-list	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT066	needless-let*	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT098	origin-git-source	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT085	package-description-literal	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT103	package-keywords	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT106	package-name-emacs	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT104	package-requires	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT100	package-summary	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT084	package-synopsis	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT101	package-url	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT102	package-version	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT082	phase-name-quoting	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT105	provide-mismatch	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT023	provide-missing	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT093	quasiquote-dotted-unquote	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT016	quasiquote-unquote-constant	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT074	require-cl	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT108	reserved-keybindings	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT075	save-excursion-set-buffer	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT086	sha256-base32	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT081	string-append-file-append	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT049	sxml-attributes	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT050	sxml-child	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT063	sxml-empty-element	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT078	ungexp-outside-gexp	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT014	unless-without-body	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT060	unused-import	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT091	unused-import-from	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT083	use-modules-in-gexp	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT013	when-without-body	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+sift	SIFT031	wrap-in-let	reject		Premise depends on Scheme/Racket/Emacs/CL syntax, lexical forms, metadata or libraries; evaluate separately only for an explicitly supported extension.
+lisp-critic	function-too-long	function-too-long	policy	MET-001,MET-101,MET-102	Configurable size metrics; not intrinsic correctness.
+lisp-critic	nested-defuns	nested-defuns	adapt	BIND-110,BIND-008	Shared dynamic namespace mutation, not automatic lexical helper.
+lisp-critic	sets-globals	sets-globals	adapt	BIND-002,BIND-111,BIND-103	Parameter writes and dynamic side effects may be intended; policy and reaching bindings required.
+lisp-critic	sets-parameters	sets-parameters	adapt	BIND-002,BIND-111,BIND-103	Parameter writes and dynamic side effects may be intended; policy and reaching bindings required.
+lisp-critic	eql-on-numbers	eql-on-numbers	reject		CL EQL replacement is not a portable target operator; equality semantics differ.
+lisp-critic	use-eql	use-eql	reject		CL EQL replacement is not a portable target operator; equality semantics differ.
+lisp-critic	equal-with-nil	equal-with-nil	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	needless-cond	needless-cond	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	needless-cond-not	needless-cond-not	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	needless-if	needless-if	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	nested-and-or	nested-and-or	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	nested-ifs	nested-ifs	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	nested-cond-else-cond	nested-cond-else-cond	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	nested-if-else-cond	nested-if-else-cond	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	if-for-not	if-for-not	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	progn-in-cond	progn-in-cond	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	progn-in-defun	progn-in-defun	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	progn-in-lambda	progn-in-lambda	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	progn-single-form	progn-single-form	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	qnil	qnil	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	qnumber	qnumber	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	car-cdr	car-cdr	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	nth-for-cdr	nth-for-cdr	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	nth-on-list	nth-on-list	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	cons-with-nil	cons-with-nil	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	cons-list	cons-list	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	append-list-list	append-list-list	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	append-list2-list	append-list2-list	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	x-plus-1	x-plus-1	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	x-minus-1	x-minus-1	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	greater-difference-0	greater-difference-0	policy	STYLE-109	Require target equivalence including return, evaluation order, numeric type, errors, identity and dynamic binding; no automatic fix.
+lisp-critic	cond-without-default	cond-without-default	adapt	FLOW-002,FLOW-107,SYN-107	Default/empty clauses are target forms or legitimate NIL behavior; require actual contract.
+lisp-critic	cond-test-no-exp	cond-test-no-exp	adapt	FLOW-002,FLOW-107,SYN-107	Default/empty clauses are target forms or legitimate NIL behavior; require actual contract.
+lisp-critic	cond-else-no-exp	cond-else-no-exp	adapt	FLOW-002,FLOW-107,SYN-107	Default/empty clauses are target forms or legitimate NIL behavior; require actual contract.
+lisp-critic	if-no-else	if-no-else	adapt	FLOW-002,FLOW-107,SYN-107	Default/empty clauses are target forms or legitimate NIL behavior; require actual contract.
+lisp-critic	needless-and-t	needless-and-t	adapt	TYPE-113,STYLE-109	CL truthy value propagation differs from AutoLISP Boolean results; verify short-circuit effects.
+lisp-critic	needless-or-nil	needless-or-nil	adapt	TYPE-113,STYLE-109	CL truthy value propagation differs from AutoLISP Boolean results; verify short-circuit effects.
+lisp-critic	needless-and	needless-and	adapt	TYPE-113,STYLE-109	CL truthy value propagation differs from AutoLISP Boolean results; verify short-circuit effects.
+lisp-critic	needless-or	needless-or	adapt	TYPE-113,STYLE-109	CL truthy value propagation differs from AutoLISP Boolean results; verify short-circuit effects.
+lisp-critic	if->or	if->or	adapt	TYPE-113,STYLE-109	CL truthy value propagation differs from AutoLISP Boolean results; verify short-circuit effects.
+lisp-critic	cond->or	cond->or	adapt	TYPE-113,STYLE-109	CL truthy value propagation differs from AutoLISP Boolean results; verify short-circuit effects.
+lisp-critic	progn-in-if	progn-in-if	reject		CL WHEN/UNLESS substitution cannot be assumed native; IF/PROGN often necessary.
+lisp-critic	needless-when	needless-when	reject		CL WHEN/UNLESS substitution cannot be assumed native; IF/PROGN often necessary.
+lisp-critic	if-for-unless	if-for-unless	reject		CL WHEN/UNLESS substitution cannot be assumed native; IF/PROGN often necessary.
+lisp-critic	progn-in-when	progn-in-when	reject		CL WHEN/UNLESS substitution cannot be assumed native; IF/PROGN often necessary.
+lisp-critic	when-for-unless	when-for-unless	reject		CL WHEN/UNLESS substitution cannot be assumed native; IF/PROGN often necessary.
+lisp-critic	unless-for-when	unless-for-when	reject		CL WHEN/UNLESS substitution cannot be assumed native; IF/PROGN often necessary.
+lisp-critic	copy-array	copy-array	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	typep-primitive	typep-primitive	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	setq-in-do	setq-in-do	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	setf-in-do-inc	setf-in-do-inc	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	progn-in-do-body	progn-in-do-body	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	progn-in-do-exit	progn-in-do-exit	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	setf-push	setf-push	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	cond-instead-of-case	cond-instead-of-case	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	lambda-for-identity	lambda-for-identity	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	let-atoms	let-atoms	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	let*-single	let*-single	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	do-with-body	do-with-body	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	do*-single-var	do*-single-var	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	format-constant-string	format-constant-string	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	quote-keyword	quote-keyword	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	using-print	using-print	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	dolist-setf	dolist-setf	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	substitute-use	substitute-use	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	rplaca	rplaca	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	rplacd	rplacd	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	concatenate-list	concatenate-list	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	cons-cons-acons	cons-cons-acons	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	cons-cons-list*	cons-cons-list*	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	incf-1	incf-1	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	floor-with-/	floor-with-/	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	return-done	return-done	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	apply-for-funcall	apply-for-funcall	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	optionals	optionals	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	list-length	list-length	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	not-consp	not-consp	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	listp-for-consp	listp-for-consp	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	when-in-do	when-in-do	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	find-member-for-assoc	find-member-for-assoc	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	make-pathname-file	make-pathname-file	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	uses-prog	uses-prog	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	needless-setf	needless-setf	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	needless-push	needless-push	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	needless-shiftf	needless-shiftf	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	setf-incf	setf-incf	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	setf-decf	setf-decf	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	setf-incf-value	setf-incf-value	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	setf-decf-value	setf-decf-value	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	multiple-value-list	multiple-value-list	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	not-atom	not-atom	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	export-keyword	export-keyword	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	return-from-block-defun	return-from-block-defun	reject		Pattern or suggested replacement depends on noncore CL operator, package, lexical, generalized place, loop or multiple-value semantics.
+lisp-critic	misspelled-occurrence	misspelled-occurrence	policy	BIND-012,STYLE-101	Project-specific naming policy; do not infer misspelling or global role from a spelling alone.
+lisp-critic	misspells-occurrences	misspells-occurrences	policy	BIND-012,STYLE-101	Project-specific naming policy; do not infer misspelling or global role from a spelling alone.
+lisp-critic	verbose-generic-var-name	verbose-generic-var-name	policy	BIND-012,STYLE-101	Project-specific naming policy; do not infer misspelling or global role from a spelling alone.
+lisp-critic	?-for-predicate	?-for-predicate	policy	BIND-012,STYLE-101	Project-specific naming policy; do not infer misspelling or global role from a spelling alone.
+lisp-critic	check-prefix	check-prefix	policy	BIND-012,STYLE-101	Project-specific naming policy; do not infer misspelling or global role from a spelling alone.
+lisp-critic	helper-suffix	helper-suffix	policy	BIND-012,STYLE-101	Project-specific naming policy; do not infer misspelling or global role from a spelling alone.
+lisp-critic	append-list-loop	append-list-loop	adapt	MET-111,TYPE-107	Potential cost only under verified list size/traversal and allocation semantics.
+lisp-critic	append-list-recursion	append-list-recursion	adapt	MET-111,TYPE-107	Potential cost only under verified list size/traversal and allocation semantics.
+lisp-critic	add-zero	add-zero	adapt	STYLE-109,TYPE-101,TYPE-132	Require type/domain and result equivalence; NIL shared with empty list; do not remove useful validation.
+lisp-critic	length=num	length=num	adapt	STYLE-109,TYPE-101,TYPE-132	Require type/domain and result equivalence; NIL shared with empty list; do not remove useful validation.
+lisp-critic	null-then-listp	null-then-listp	adapt	STYLE-109,TYPE-101,TYPE-132	Require type/domain and result equivalence; NIL shared with empty list; do not remove useful validation.
+lisp-critic	quote-false	quote-false	reject		Quoted arbitrary ordinary symbols are data; no CL teaching convention is a target truth constant.
+lisp-critic	quote-true	quote-true	reject		Quoted arbitrary ordinary symbols are data; no CL teaching convention is a target truth constant.
+lisp-critic	constant-bad-eof	constant-bad-eof	adapt	RES-001,RES-101,IO-003,TYPE-002	AutoLISP file handles, NIL EOF and cleanup on every exit; no WITH-OPEN-FILE assumption.
+lisp-critic	constant-bad-eof-var	constant-bad-eof-var	adapt	RES-001,RES-101,IO-003,TYPE-002	AutoLISP file handles, NIL EOF and cleanup on every exit; no WITH-OPEN-FILE assumption.
+lisp-critic	uses-open	uses-open	adapt	RES-001,RES-101,IO-003,TYPE-002	AutoLISP file handles, NIL EOF and cleanup on every exit; no WITH-OPEN-FILE assumption.
+lisp-critic	with-open-close	with-open-close	adapt	RES-001,RES-101,IO-003,TYPE-002	AutoLISP file handles, NIL EOF and cleanup on every exit; no WITH-OPEN-FILE assumption.
+lisp-critic	evil-eval	evil-eval	adapt	CALL-007,SEC-001,SEC-005	Model dynamic code/trust, not a blanket ban.
+lisp-critic	unused-mapcar-value	unused-mapcar-value	adapt	FLOW-104,FLOW-006	Discarded return is not a defect if callback side effects are intended; require result-use contract or demonstrated no effective mutation.
+autolisp-lint	AL001	AL001	adapt	READ-002,READ-109,DIA-103	Leading dot decimal grammar and accepted representation vary by target; don't blindly rewrite.
+autolisp-lint	AL002	AL002	adapt	READ-101,DIA-104,READ-001	BOM and encoding depend on selected character engine/target; no unconditional removal.
+autolisp-lint	AL101	AL101	adapt	CALL-001,DIA-001,CALL-101	Open-world dynamic callable and explicit targets; unknown is not a misspelling.
+autolisp-lint	AL102	AL102	mapped	TYPE-133	AutoLISP LAST returns a final element rather than CL last cons; distinguish intended list-valued element.
+autolisp-lint	AL103	AL103	adapt	DIA-004,DIA-001	Require dominating initialization only where target expects/supports it; no universal insert.
+autolisp-lint	AL201	AL201	adapt	CAD-002	Literal sysvar name availability and version; suggestions advisory.
+autolisp-lint	AL202	AL202	adapt	CAD-103,DIA-119	Version-specific type/domain/coercion, no unconditional string/numeric rewrite.
+autolisp-lint	AL203	AL203	mapped	CAD-102	Require verified target writability; retain conflicts such as ERRNO.
+autolisp-lint	AL301	AL301	defer	TYPE-103	Precision risk for native ObjectID family: no exact ALV per-member version/consumer contract established; collect vendor evidence before new predicate.
+autolisp-lint	AL302	AL302	mapped	TYPE-002	Proven NIL alternative plus consumer requires non-NIL; path-sensitive guards.
+autolisp-lint	AL401	AL401	adapt	BIND-002,BIND-111,BIND-101	Intentional global and dynamically inherited locals; include multi-file callers.
+autolisp-lint	AL402	AL402	mapped	CAD-105,CAD-106	Handler ownership/lifetime and restoration across error paths; not every global definition forbidden.
+autolisp-lint	AL403	AL403	adapt	BIND-110,BIND-008,BIND-106	Lisp-1 helper name can shadow or escape caller bindings; intent and target model required.
+autolisp-lint	AL501	AL501	adapt	CMD-001,CMD-002,CMD-003,CAD-385	Locale, command names/aliases, prompt state and native override; never add period by default.
+autolisp-lint	AL502	AL502	mapped	ERR-002,FLOW-005	Localized and version-dependent error message is not stable classification; handle cancellation and cleanup.
+autolisp-lint	AL601	AL601	mapped	CAD-001,CAD-101	Restore entry sysvar value on all required exits, not just normal return.
+autolisp-lint	AL602	AL602	adapt	RES-109,RES-112	Balanced scope is distinct from absence of scope; RES-112 requires explicit undo/transaction policy and verified mutation, including caller-provided scope.
+autolisp-lint	AL701	AL701	adapt	DIA-001,DIA-101	Target product/version/OS/member support; avoid prefix-only blanket prohibition.
+autolisp-lint	AL702	AL702	adapt	EFF-005,SEC-101,SEC-102,SEC-105	Configured capability or trusted path obligation, not every OS/COM operation.

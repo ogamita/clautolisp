@@ -1,0 +1,129 @@
+#+title: ALV — Lisp linters and style prior art
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Review date: 2026-12-27. This is a source/documentation inventory, not an
+execution benchmark. The user-supplied inventory guided selection. The
+private CI checker was identified separately and reviewed read-only; no
+private implementation or fixtures are reproduced in this public study.
+
+* Public catalogue review
+
+[[file:../rules/lisp-prior-art-crosswalk.tsv][Machine-readable crosswalk]]:
+one row per reviewed published rule or source pattern; IDs are external,
+ALV suffixes refer to candidate predicates (not implemented checks).
+
+| Tool | Reviewed source (Git blob) | Entries |
+|------+---------------------------+---------|
+| [[https://github.com/fukamachi/mallet/blob/main/RULES.md][Mallet]] | RULES.md 25765f72addfc97c563d5cfd0e0730d89877d26c | 48 |
+| [[https://github.com/ocicl/ocicl][ocicl]] | README.md 2f299f6e90464129a11050ed283cc31f37b4da8a, documented fixable subset | 49 |
+| [[https://github.com/jjba23/sift][Sift]] | docs/rules.org 91f70388d261616f8ac249e5ee4b554ccc0e24e7 | 111 |
+| [[https://github.com/g000001/lisp-critic][Lisp Critic]] | lisp-rules.lisp c50a5495f237185cfd3fc759b453ba965969a50f, define-lisp-pattern forms | 112 |
+| [[https://github.com/whos-dwg/autolisp-lint][AutoLISP Lint]] | README.md 63948c2b6167add37698f29321a05b2afb1781de | 19 |
+|------+---------------------------+---------|
+| Total | No claim of exhaustive coverage of every tool/version | 339 |
+
+165 reject; 81 adapt; 81 policy; 8 mapped; 4 defer. Reject means the CL or
+other dialect assumption is not transferable (not that the source rule is
+invalid in its own language). Adapt means require an AutoLISP-specific
+predicate, contract, or binding analysis; policy means opt-in, not a
+correctness defect. Mapped means an existing candidate covers the concept,
+not proven identical diagnostics. Deferred requires additional evidence.
+
+Mallet: useful separation of analysis from evaluation and style/complexity
+checks; package, ASDF, Coalton and CL declarations are not portable.
+ocicl: useful candidate rewrite inventory; no blind fixes, even for apparently
+equivalent Boolean or list forms. Sift: per-dialect catalogues, source and
+diagnostic architecture, configurable rules; do not use Scheme, Racket,
+Clojure or Emacs Lisp semantics as proxies. Lisp Critic: structural pattern
+matching is a useful candidate discovery mechanism, not a semantic proof.
+AutoLISP Lint: directly relevant, particularly target compatibility,
+nilability, sysvars, state restoration and command localization. Each is
+still conditional on exact target evidence.
+
+* Other tool and guide review
+
+- [[https://github.com/cxxxr/sblint][sblint]] obtains SBCL compiler diagnostics
+  by loading ASDF systems. Appropriate for authorized Common Lisp
+  implementation builds, not for untrusted AutoLISP input.
+- [[https://github.com/vindarel/colisper][Colisper]]: structural Comby
+  rewriting; require target grammar, effects and value equivalence rather
+  than porting its rewrite patterns.
+- [[https://github.com/loreaccurateclown/lispnt][lispnt]]: parser and small
+  interpreter; syntax/arity and diagnostic traces are useful ideas, but
+  do not execute analyzed input or inherit its numeric/type assumptions.
+- [[https://github.com/emacs-elsa/Elsa][Elsa]]: guard narrowing and type
+  inference; Emacs Lisp has a separate function namespace and optional
+  lexical binding. [[https://github.com/clj-kondo/clj-kondo][clj-kondo]]:
+  example of source-aware lint, configuration and unresolved references,
+  not a binding or macro model for AutoLISP.
+- Historical LINT source not independently verified. Wrappers and CI
+  integrations, formatters, native Visual LISP diagnostics and the other
+  Scheme/Racket/Clojure/Emacs Lisp/Fennel tools in the inventory are
+  follow-up candidates; no exhaustive rule review claimed for them.
+- [[https://google.github.io/styleguide/lispguide.html][Google CL style guide]],
+  [[https://www.cs.umd.edu/~nau/cmsc421/norvig-lisp-style.pdf][Norvig and Pitman]],
+  and [[https://lisp-lang.org/style-guide/][lisp-lang.org]] inform naming,
+  readability, clear interfaces, abstractions, comments and small cohesive
+  functions. Naming length, indentation, documentation strings, use of
+  dynamic dependencies and complexity are configurable conventions or
+  architectural contracts, not unconditional faults. CL package naming,
+  lexical closure assumptions, special declarations, CL iteration/macro
+  idioms and CL docstring semantics are not portable. Remaining style
+  guides and native formatter details were not reviewed individually.
+
+* Required semantic distinctions
+
+AutoLISP is Lisp-1 with dynamic binding. Analyze the actual invocation stack
+and namespace, not CL's function cell or lexical environment. A slash local
+is initially NIL; it may be read without assignment, or be written/read via
+a helper called in its dynamic extent. A syntactically free assignment may
+update a caller binding, not a global; an explicitly declared shared global
+is legitimate. An asterisk naming convention is not a declaration.
+An argument unused in its immediate body may be read by a callee or
+callback. Conversely a quoted symbol, string or shadowed binding with the
+same spelling is not evidence that the argument is used. Unknown callees,
+load order, EVAL and callbacks require uncertainty, not a confirmed verdict.
+
+Use target reader and binding identity, distinguish executable and inert
+forms, and retain source spans and ordered control flow. Track read, write,
+call, and escape edges; do not infer liveness from unordered symbol sets.
+A function stored as a callable list may be used dynamically. A nested
+definition may escape or be dynamically scoped; do not presume a lexical
+closure. Check known arity, not CL lambda-list syntax.
+
+AutoLISP AND/OR return T or NIL, so CL value-preserving Boolean rewrites
+are not generally valid. IF without an else can be intentional; a PROGN
+branch serves a purpose and WHEN/UNLESS are not assumed native. LAST
+returns the last element, which can itself be a list. A quoted list may
+be refashioned into executable data; it is not inherently a call.
+Do not conflate CL equality/coercion, mutation or generalized assignment
+operators with a target's semantics. Every suggested fix needs preservation
+of value, effects, argument evaluation order and dynamic bindings in the
+specified context.
+
+COMMAND usage is legitimate; only verified target/role restrictions or
+proved equivalence justify a finding or migration suggestion (CMD-015).
+No blanket replacement by VLA or COMMAND-S: platform, version, prompt
+protocol, interactivity, side effects and error context may differ.
+CAD state and error handling must be checked across supported exits,
+including cancellation, against actual entry values and target contracts.
+
+* Registry extension and scenarios
+
+Public AutoLISP Lint AL602 suggests a distinction missing from RES-109:
+unbalanced acquired undo scope versus missing undo grouping under an
+explicit project policy. New candidate ALV-RES-112 requires verified
+mutating effects, target mechanism, a selected architecture policy and
+known active scope, including a caller's scope. An undo group is not
+necessarily an atomic rollback transaction; do not promise rollback.
+No blanket warning for read-only code or ordinary mutations without an
+obligation. Unknown host/caller state is inconclusive.
+
+[[file:../tests/lisp-prior-art-fixtures.tsv][Independent source examples]]
+document counterexamples and expected decisions under listed assumptions.
+These are scenario oracles, not executable native CAD tests; the build
+tests check crosswalk integrity, links and scenario completeness. No
+external linter was installed or run and no source, rule implementation
+or rewrite code was copied. The 922 specification-evidence gaps are
+unchanged; no native verification or production analyzer is implied.

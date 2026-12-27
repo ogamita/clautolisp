@@ -1,0 +1,19 @@
+id	rule-suffix	expect	source	context
+DYNAMIC-ARG	BIND-102	no-finding	(defun helper () offset) (defun caller (offset) (helper))	Complete resolved call graph; helper reads the current caller binding.
+DYNAMIC-WRITE	BIND-002	no-finding	(defun child () (setq scratch 7)) (defun main (/ scratch) (child) scratch)	Closed entry main; child writes its inherited dynamic binding.
+DYNAMIC-OPEN	BIND-102	inconclusive	(defun caller (offset) (external-helper))	Unknown external helper may read offset.
+NIL-LOCAL	BIND-102	no-finding	(defun f (/ scratch) (null scratch))	Slash local initialized NIL and read.
+QUOTED-NAME	BIND-102	finding	"(defun f (offset) (list (quote offset) ""offset""))"	Closed call graph; inert symbol and string do not read binding.
+CALLABLE	CALL-001	no-finding	(defun f (/ op) (setq op (quote ((x) (+ x 1)))) (op 4))	Target supports callable lists; direct callable resolves to binding.
+LAST-LIST	TYPE-133	no-finding	(car (last '((1 2) (3 4))))	Target LAST returns last element, here a list; CAR intentional.
+LAST-ATOM	TYPE-133	finding	(car (last '(1 2 3)))	Known final element is integer, not cons.
+COMMAND-INTERACTIVE	CMD-015	no-finding	"(defun c:example () (command ""_.LINE"") (princ))"	Verified interactive intent; no proven equivalent replacement.
+COMMAND-UNKNOWN	CMD-015	inconclusive	(defun c:example () (command cmd))	Unknown command and prompt state; no rewrite.
+UNDO-CALLER	RES-112	no-finding	(defun edit-pair (a b) (entdel a) (entdel b))	Explicit undo policy; verified caller group covers both mutations.
+UNDO-ABSENT	RES-112	finding	(defun edit-pair (a b) (entdel a) (entdel b))	Explicit undo policy; verified mutations and absent qualifying group.
+UNDO-UNKNOWN	RES-112	inconclusive	(defun edit-pair (a b) (entdel a) (entdel b))	Explicit policy; caller scope unknown.
+UNDO-NO-POLICY	RES-112	no-finding	(defun edit-pair (a b) (entdel a) (entdel b))	No selected undo grouping obligation.
+BOOL-OR	rewrite-guard	no-rewrite	(or nil 17)	Native OR returns T, not integer 17.
+BOOL-AND	rewrite-guard	no-rewrite	(and t 17)	Native AND returns T, not integer 17.
+IF-OPTIONAL	rewrite-guard	no-rewrite	(if flag (setq x 1))	Valid target IF without else; WHEN not assumed available.
+IF-PROGN	rewrite-guard	no-rewrite	(if flag (progn (setq x 1) (setq y 2)))	Valid branch with multiple forms; no CL macro replacement.

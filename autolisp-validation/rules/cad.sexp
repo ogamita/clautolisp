@@ -351,6 +351,19 @@
     (:id "ALV-RES-110-NEG" :kind :negative :status :scenario :fixture "SET_TILE in active dialog" :expect :no-finding)
     (:id "ALV-RES-110-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
+  (:id "ALV-RES-112" :revision 1 :category :res :volume :cad
+   :title "Required undo grouping absent on a mutating path"
+   :class :f :scope :path :requires (:source-spans :cfg :code-flow :effects :lifetimes :operator-contracts :target :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract :policy-selected :required-parameters-resolved) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("architecture") :waiver :policy
+   :parameters ((:undo-policy :type :contract-ref :default :required :unit :none :description "Explicit project obligation to group specified model mutations as one undo unit; include caller-provided active scope"))
+   :message "Required undo grouping absent on a mutating path" :anchor "First uncovered required mutation; relate project obligation and caller scope"
+   :references ("https://github.com/whos-dwg/autolisp-lint / AL602")
+   :tests (
+    (:id "ALV-RES-112-POS" :kind :positive :status :scenario :fixture "Explicit grouping policy and verified target mutation; two required edits occur on a path with no active qualifying undo group" :expect :finding)
+    (:id "ALV-RES-112-NEG" :kind :negative :status :scenario :fixture "Verified caller-provided undo group covers both edits; read-only functions and absence of policy are not violations" :expect :no-finding)
+    (:id "ALV-RES-112-UNKNOWN" :kind :unknown :status :scenario :fixture "Required policy selected but caller scope, mutation effect or target mechanism remains unknown; do not infer missing scope" :expect :inconclusive)
+   ))
   (:id "ALV-CAD-001" :revision 1 :category :cad :volume :cad
    :title "Temporary sysvar change not restored to entry value on all exits"
    :class :f :scope :path :requires (:code-flow :source-spans :cfg :abstract-values :operator-contracts :sysvar-contracts :host-state :project-contracts)

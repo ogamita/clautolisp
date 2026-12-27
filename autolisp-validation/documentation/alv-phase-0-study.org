@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 1, 2026-12-27. Design decisions, not native verification or production
+Revision 2, 2026-12-27. Design decisions, not native verification or production
 implementation. Source baseline: clautolisp branch feat-autolisp-validation,
 commit fe908150ef777a052b72efcd73884c0c71fee576; spec header 0.14.87.
 See [[file:alv-spec-review.org][specification review]], [[file:alv-code-flow.org][code flow]],
@@ -10,11 +10,16 @@ See [[file:alv-spec-review.org][specification review]], [[file:alv-code-flow.org
 
 * Lisp analysis: surveyed implementation and limits
 
-No repository named lisp-analyse was found in the accessible Informatimago
-GitHub/GitLab projects. The closest identified implementation is the
-[[https://gitlab.com/com-informatimago/com-informatimago/-/tree/6f1c3efcf16a8c3519ebf88d5f961041446f9edc][Informatimago Common Lisp collection at 6f1c3efc]].
-If lisp-analyse denotes a different implementation, its path and revision
-remain an open input; this study must not be misrepresented as its review.
+The user clarified that lisp-analyse is a CI job of a separate AutoLISP
+parser, not the name of the Informatimago XREF implementation. Its accessible
+source and documentation were inspected read-only. Internal source, paths,
+revision identifiers and fixtures are not redistributed here. No execution,
+dependency reproducibility or diagnostic accuracy is asserted. The independent
+public rule comparison and dialect-specific decisions are recorded in
+[[file:alv-lisp-prior-art.org][Lisp prior art study]].
+
+The previously surveyed [[https://gitlab.com/com-informatimago/com-informatimago/-/tree/6f1c3efcf16a8c3519ebf88d5f961041446f9edc][Informatimago Common Lisp collection at 6f1c3efc]]
+remains separate prior art:
 
 | Source (relative to that revision) | Observed technique | ALV decision |
 |------------------------------------+--------------------+--------------|
@@ -116,7 +121,7 @@ dictionary-key refinement.
 | [[https://clang.llvm.org/docs/ClangStaticAnalyzer.html][Clang Static Analyzer]] | Path-sensitive interprocedural summaries with budget cutoffs and diagnostic witness paths; don't assume C semantics. |
 | [[https://github.com/clj-kondo/clj-kondo][clj-kondo]] and [[https://github.com/emacs-elsa/Elsa][Elsa]] | Lisp-aware syntax and reusable rule configuration; never execute arbitrary project macros or infer CL lexical scope. |
 
-The pre-existing 1,497 candidate predicates and registry controls implement
+The 1,498 candidate predicates and registry controls implement
 the design inventory, not those external standards. In particular
 ALV-SEC-001/101/103 address code, load and command injection; ALV-RES-*
 addresses resource ownership; ALV-BIND-* dynamic state; ALV-CALL-105
