@@ -1208,3 +1208,60 @@ Trouves en chargeant et testant (autolisp-test) les .lsp livres par les deux pro
 [[file:../closed/protected-lisp-load-diagnostic.issue][protected-lisp-load-diagnostic]] : FERME 2026-12-09 (2.4.42) : load d un Lisp protege dit "protected Lisp file" au lieu d une erreur d encodage. NOUVEAU 2026-12-09 : Lisp protege (BWF / AutoCAD PROTECTED LISP) : erreur d encodage au lieu d un diagnostic clair.
 ** DONE probe-file-of-a-vanishing-file (P2)
 [[file:../closed/probe-file-of-a-vanishing-file.issue][probe-file-of-a-vanishing-file]] : FERME 2026-12-22 (2.6.60) : probe-file de SBCL signale une erreur de type quand le fichier est supprime pendant l appel ; present-file rend NIL (findfile, load, vl-file-*, attentes d alfe). Sous Windows, les marqueurs de --front-end-action-boundaries sont relus tant qu un autre programme les tient.
+
+* Re-synced 2026-12-27 after the 2.7.0 master->qt6-gui merge (branch qt6-gui)
+
+The forward merge of origin/master into the release-3.0 cadgui epic took
+master's TRIAGE.org wholesale (master base), so every cadgui / qt6-gui epic
+issue -- which lives only on qt6-gui -- was unindexed, and four master-side
+issues filed since the last master sweep were likewise unindexed. Indexed
+below. This section is the qt6-gui-branch addendum; it is dropped (its cadgui
+rows become moot, the four master rows fold into the P2/P3 tiers) when the epic
+eventually merges back to master.
+
+** cadgui / qt6-gui -- the release-3.0 epic (branch qt6-gui)
+
+Epic index (the active, authoritative one):
+- NEXT  [[file:cadgui-release-3.0-epic.issue][cadgui-release-3.0-epic]] (P3) --
+  Qt6 GUI CAD host on embedded ECL. Phases 1 (ECL port), 2 (cadgui host),
+  the Action Layer and the dimension/leader suite are DONE; phases 3-6 are
+  scoped-and-deferred in their sub-issues.
+- NEXT  [[file:qt6-drawing-canvas-first-increment.issue][qt6-drawing-canvas-first-increment]]
+  (P3, branch ecl-qt6-cad) -- SUPERSEDED: this 823-line file is the epic's
+  predecessor; cadgui-release-3.0-epic was restructured out of it (its footer
+  says so). *Flagged for pjb confirm-close* -- both carry #+STATUS: NEXT and
+  only one can be the live index. Still present on origin/master open/ too.
+
+Immediate qt6-gui work (the merge's own loose ends -- effectively NEXT here):
+- TODO  [[file:deferred-cadgui-port-onto-master-cador.issue][deferred-cadgui-port-onto-master-cador]]
+  (P2) -- finish porting the cadgui GUI layer onto master's cador base. The
+  2.7.0 merge made the suites green (two symbol collisions fixed: %leader-vertices
+  and the host-osnap override; recovered the grip-model snap helpers); remaining
+  are 20 skipped cadgui integration tests (action choreography, pick/selection,
+  structured-interaction / get-family input) and the scene-view catalogue gaps,
+  each enumerated in the issue for deliberate reconciliation with master's cador.
+
+Phase sub-issues (all DEFERRED, gated behind the epic's phase order):
+- DEFERRED [[file:cadgui-3-2d-parity.issue][cadgui-3-2d-parity]] (P3) -- full 2D user compatibility (the next real phase once the port loose ends close).
+- DEFERRED [[file:cadgui-4-crx-api.issue][cadgui-4-crx-api]] (P3) -- the CRX C/C++ extension ABI (ARX/BRX-like, source-compatible).
+- DEFERRED [[file:cadgui-5-3d-file.issue][cadgui-5-3d-file]] (P3) -- 3D file support (OCCT + ACIS); the long pole.
+- DEFERRED [[file:cadgui-6-3d-gui.issue][cadgui-6-3d-gui]] (P3) -- 3D GUI (BricsCAD-like).
+
+Deferred cadgui sub-features (filed off the phase work):
+- TODO  [[file:deferred-cadgui-block-editor.issue][deferred-cadgui-block-editor]] (P2)
+- TODO  [[file:deferred-cadgui-dynamic-blocks.issue][deferred-cadgui-dynamic-blocks]] (P2)
+- TODO  [[file:deferred-cadgui-xrefs.issue][deferred-cadgui-xrefs]] (P2)
+- TODO  [[file:deferred-cadgui-app-shell-palettes.issue][deferred-cadgui-app-shell-palettes]] (P3)
+- TODO  [[file:deferred-cadgui-circle-tangent-curved.issue][deferred-cadgui-circle-tangent-curved]] (P3)
+- TODO  [[file:deferred-cadgui-layouts-plotting.issue][deferred-cadgui-layouts-plotting]] (P3)
+- TODO  [[file:deferred-cadgui-selftest-ci.issue][deferred-cadgui-selftest-ci]] (P3)
+- TODO  [[file:deferred-cadgui-selection-submodes.issue][deferred-cadgui-selection-submodes]] (P3) -- note: its file header reads #+STATUS: OPEN (non-standard); treat as TODO, normalise the header when next touched.
+- DEFERRED [[file:deferred-cadgui-parametric-constraints.issue][deferred-cadgui-parametric-constraints]] (P3)
+- DEFERRED [[file:deferred-cadgui-ux-pass1-crossplatform-live-reruns.issue][deferred-cadgui-ux-pass1-crossplatform-live-reruns]] (P3)
+
+** Master-side issues filed since the last master sweep (fold into the tiers at the next master rebuild)
+
+- TODO     [[file:deferred-acad-table-and-field.issue][deferred-acad-table-and-field]] (P2 -- language/builtins) -- ACAD_TABLE entities and FIELD text.
+- DEFERRED [[file:deferred-dim-star-mutation-commands.issue][deferred-dim-star-mutation-commands]] (P2) -- remaining DIM* mutation/interactive commands (DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK / DIMINSPECT / DIMJOGLINE / DIM / QDIM).
+- TODO     [[file:deferred-dwg-roundtrip-fidelity.issue][deferred-dwg-roundtrip-fidelity]] (P3 -- drawing/DWG) -- DWG/DXF 2D round-trip fidelity: the BLOCKS gap, DXFIN, the R2018 write fork.
+- TODO     [[file:template-dxf-premature-eof-in-strict-readers.issue][template-dxf-premature-eof-in-strict-readers]] (P3 -- drawing) -- bundled template DXF reports "premature EOF" at the OBJECTS/plot-settings region under BricsCAD ODA; root cause unidentified.
