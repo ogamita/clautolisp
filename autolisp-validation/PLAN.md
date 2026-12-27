@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 started with an experimental reader/index and dynamic binding model; no production analyzer yet.
+Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 delivers an experimental static validator for ordered loose files with explicit coverage limits.
 
 See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, provenance and limits.
 
@@ -75,8 +75,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Check reader grammar, source encodings and byte spans.
 - [x] Load the versioned registry and validate data-only configuration.
 - [x] Render Unix, JSON, S-expression and JUnit reports.
-- [ ] Extend coverage to recursion summaries, declarative globals, target-specific dispatch, rest parameters and further verified builtin contracts. Verify all enabled rules.
-- [ ] Integrate versioned rule registry, config validation, full Unix and JUnit XML reports, other structured reports, and coverage-aware exit status. Preview exit status is documented; full profile cannot report success.
+- [x] Gate phase 1 correctness on coverage.
 
 ## Phase 2 — project-aware analysis
 

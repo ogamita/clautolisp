@@ -157,7 +157,8 @@
     (dolist (name (analysis-globals analysis))
       (setf (gethash name namespace) (make-abstract-cell)))
     (labels
-        ((invalidate (frames)
+        ((invalidate (frames &optional (reason "Unresolved operator or execution effects"))
+           (coverage-gap analysis reason)
            (clrhash namespace)
            (dolist (frame frames)
              (loop for cell being the hash-values of (invocation-frame-cells frame)
@@ -193,6 +194,7 @@
              (dolist (form forms result)
                (setf result (visit form frames caller)))))
          (recursive-effects (target frames)
+           (coverage-gap analysis "Recursive effects approximated")
            ;; Close the may-write set over reachable source callees. A
            ;; recursive invocation gets fresh locals, while free writes
            ;; can reach cells on the active chain.
@@ -231,7 +233,8 @@
              (cond
                ;; Unknown operators may consume unevaluated operands and
                ;; change any global, including previously known functions.
-               ((null arity) (invalidate frames))
+               ((null arity)
+                (invalidate frames (format nil "Unresolved call to ~A" (name-of head))))
                ((not (accepts-count-p arity (length args)))
                 (unless (member arity (gethash form reported) :test #'equal)
                   (push arity (gethash form reported))
@@ -463,7 +466,19 @@
     analysis))
 
 (defun complete-index (analysis check-calls)
-  (when check-calls (resolve-calls analysis))
+  (cond ((not check-calls) (coverage-gap analysis "Call analysis not requested"))
+        ((analysis-incomplete-p analysis) (coverage-gap analysis "Input incomplete"))
+        ((find :error (analysis-diagnostics analysis) :key #'finding-severity)
+         (setf (analysis-calls-blocked-p analysis) t))
+        (t
+         (resolve-calls analysis)
+         (let ((reached (make-hash-table :test 'eq)))
+           (dolist (use (analysis-resolutions analysis))
+             (setf (gethash (resolution-target use) reached) t))
+           (dolist (definition (analysis-definitions analysis))
+             (unless (gethash definition reached)
+               (coverage-gap analysis "Function body without an invocation context"))))))
+  (setf (analysis-gaps analysis) (nreverse (analysis-gaps analysis)))
   (setf (analysis-resolutions analysis) (nreverse (analysis-resolutions analysis))
         (analysis-unit-forms analysis) nil
         (analysis-indexed-objects analysis) nil)

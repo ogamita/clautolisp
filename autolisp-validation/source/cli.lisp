@@ -2,7 +2,7 @@
 
 (defun usage (stream)
   (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit] [--output FILE] [--junit FILE] [--config FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
-                  Experimental: correctness coverage is incomplete (exit 2).~%"))
+                  Phase 1: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
@@ -18,9 +18,8 @@
                    ((and options-p (string= argument "--require-declarations"))
                     (setf require-declarations t))
                    ((and options-p (string= argument "--config"))
-                    (unless (and arguments (null policy)) (error "Expected one --config FILE"))
-                    (setf config (pop arguments)
-                          policy (parse-policy (uiop:read-file-string config :external-format :utf-8))))
+                    (unless (and arguments (null config)) (error "Expected one --config FILE"))
+                    (setf config (pop arguments)))
                    ((and options-p (string= argument "--global"))
                     (unless (and arguments (plusp (length (first arguments))))
                       (error "Missing global name"))
@@ -41,6 +40,16 @@
                    ((and options-p (plusp (length argument)) (char= (char argument 0) #\-))
                     (error "Unknown option: ~A" argument))
                    (t (push argument paths)))))
+        (check-destinations (if config (cons config paths) paths) output junit format)
+        (when config
+          (handler-case
+              (setf policy (parse-policy (uiop:read-file-string config :external-format :utf-8)))
+            (error (condition)
+              (when (or junit (equal format "junit"))
+                (let ((failure (make-analysis :incomplete-p t :units (list config))))
+                  (add-finding failure "ALV-CONFIG" (princ-to-string condition) :path config)
+                  (emit-report failure "unconfigured" "junit" (or junit output))))
+              (error condition))))
         (setf dialect (or dialect (first (getf policy :targets)) "strict")
               profile (or profile (first (getf policy :profiles)) "correctness")
               globals (append globals (getf policy :globals))
@@ -51,7 +60,6 @@
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
-        (check-destinations (if config (cons config paths) paths) output junit format)
         (let ((analysis (analyze-files (nreverse paths) :dialect dialect
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
@@ -60,7 +68,11 @@
           (emit-report analysis profile format output)
           (when junit (emit-report analysis profile "junit" junit))
           (if (string= profile "correctness")
-              (format *error-output* "alv: error: required correctness coverage is not implemented~%")
+              (if (= 2 (exit-status analysis))
+                  (format *error-output* "alv: error: required correctness coverage incomplete: ~{~A~^, ~}~%"
+                          (mapcar #'printable (coverage-reasons analysis)))
+                  (format *error-output* "alv: phase 1 correctness, ~D selected rules~%"
+                          (length (selected-rules analysis profile))))
               (format *error-output* "alv: note: ~A only; full correctness not evaluated~%" profile))
           (exit-status analysis :profile profile)))
     (error (condition)

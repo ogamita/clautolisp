@@ -55,13 +55,15 @@ and dialect options override policy defaults. Each run selects one profile
 and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit 2.
 .PP
 Choose --format unix|json|sexp|junit. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
+.PP
+The default correctness run covers the phase 1 subset for ordered loose files. It selects 24 rules plus two optional declaration checks before policy exclusions. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.
 .SH EXIT STATUS
 With \-\-profile syntax-preview or calls-preview, 0 indicates completion without detected errors,
 1 indicates syntax or arity errors and 2 indicates an operational or input failure.
-The default correctness profile returns 2 because required coverage is incomplete.
+The default phase 1 correctness profile also returns 2 for incomplete required coverage.
 .SH REPORTING (PROPOSED)
 Default Unix compiler-style diagnostics on stderr:
 path:line:column: level: message [rule-id].

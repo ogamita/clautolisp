@@ -11,11 +11,22 @@
           :end-column (when span (clautolisp.autolisp-reader:source-span-end-column span))
           :byte-start (finding-byte-start finding) :byte-end (finding-byte-end finding))))
 
+(defun selected-rules (analysis profile)
+  (remove-if (lambda (id)
+               (or (and (not (analysis-require-declarations analysis))
+                        (uiop:string-prefix-p "ALV-BIND-" id))
+                   (and (equal profile "syntax-preview")
+                        (or (uiop:string-prefix-p "ALV-BIND-" id)
+                            (uiop:string-prefix-p "ALV-CALL-" id)))
+                   (member id (analysis-disabled analysis) :test #'equal)))
+             *phase-rules*))
+
 (defun report-data (analysis profile)
-  (list :schema 1 :registry (registry-revision) :profile profile
+  (list :schema 1 :scope "phase-1" :registry (registry-revision) :profile profile
         :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
                                   (analysis-dialect analysis)))
         :sources (analysis-units analysis)
+        :rules (selected-rules analysis profile) :gaps (coverage-reasons analysis)
         :exit (exit-status analysis :profile profile)
         :findings (mapcar #'finding-data (ordered-report-findings analysis))))
 
@@ -64,39 +75,36 @@
                     (format out "\\u~4,'0X" (char-code ch))
                     (write-char ch out)))))))
 
-(defun selected-rules (analysis profile)
-  (remove-if (lambda (id)
-               (or (and (not (analysis-require-declarations analysis))
-                        (uiop:string-prefix-p "ALV-BIND-" id))
-                   (and (equal profile "syntax-preview")
-                        (or (uiop:string-prefix-p "ALV-BIND-" id)
-                            (uiop:string-prefix-p "ALV-CALL-" id)))
-                   (member id (analysis-disabled analysis) :test #'equal)))
-             *phase-rules*))
-
 (defun write-junit (analysis profile stream)
   (let* ((findings (ordered-report-findings analysis))
-         (ids (remove-duplicates (append (selected-rules analysis profile)
+         (ids (remove-duplicates (append (when (analysis-dialect analysis)
+                                          (selected-rules analysis profile))
                                          (mapcar #'finding-id findings)) :test #'equal))
          (incomplete (= 2 (exit-status analysis :profile profile)))
          (unit (xml-text (format nil "~{~A~^|~}@~A" (analysis-units analysis)
-                                 (getf (report-data analysis profile) :target))))
+                                 (if (analysis-dialect analysis) (getf (report-data analysis profile) :target) "unknown"))))
+         (operational '("ALV-CONFIG" "ALV-INPUT" "ALV-READ-001" "ALV-READ-005"))
          (failures 0) (errors 0) (skips 0)
          (body
            (with-output-to-string (out)
-             (when (and incomplete (not (analysis-incomplete-p analysis)))
+             (when (and incomplete
+                        (not (some (lambda (f) (member (finding-id f) operational :test #'equal))
+                                   findings)))
                (push "ALV-COVERAGE" ids))
              (dolist (id ids)
                (let* ((group (remove-if-not (lambda (f) (equal (finding-id f) id)) findings))
                       (tag (cond ((or (equal id "ALV-COVERAGE")
                                       (and (analysis-incomplete-p analysis) group
-                                           (member id '("ALV-INPUT" "ALV-READ-001" "ALV-READ-005")
-                                                   :test #'equal)))
+                                           (member id operational :test #'equal)))
                                   (incf errors) "error")
                                  ((find :error group :key #'finding-severity)
                                   (incf failures) "failure")
                                  (group "system-out")
-                                 ((analysis-incomplete-p analysis) (incf skips) "skipped"))))
+                                 ((or (analysis-incomplete-p analysis)
+                                      (and (coverage-reasons analysis)
+                                           (or (uiop:string-prefix-p "ALV-CALL-" id)
+                                               (uiop:string-prefix-p "ALV-BIND-" id))))
+                                  (incf skips) "skipped"))))
                  (format out "    <testcase classname=\"~A\" name=\"~A\">" unit id)
                  (when tag
                    (format out "<~A>" tag)
@@ -104,13 +112,14 @@
                      (write-string (xml-text (with-output-to-string (line)
                                                (write-unix-finding finding line))) out)
                      (terpri out))
-                   (unless group (write-string "Required coverage incomplete" out))
+                   (unless group
+                     (format out "~{~A~^, ~}" (mapcar #'xml-text (coverage-reasons analysis))))
                    (format out "</~A>" tag))
                  (write-line "</testcase>" out))))))
     (let ((counts (format nil "tests=\"~D\" failures=\"~D\" errors=\"~D\" skipped=\"~D\""
                           (length ids) failures errors skips)))
       (format stream "<?xml version=\"1.0\" encoding=\"UTF-8\"?>~%<testsuites ~A>~%  <testsuite name=\"alv\" ~A>~%" counts counts)
-      (format stream "    <properties><property name=\"registry\" value=\"~A\"/><property name=\"profile\" value=\"~A\"/></properties>~%"
+      (format stream "    <properties><property name=\"scope\" value=\"phase-1\"/><property name=\"registry\" value=\"~A\"/><property name=\"profile\" value=\"~A\"/></properties>~%"
               (registry-revision) (xml-text profile))
       (write-string body stream)
       (format stream "  </testsuite>~%</testsuites>~%"))))

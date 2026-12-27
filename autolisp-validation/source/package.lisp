@@ -5,7 +5,7 @@
    #:analysis-resolutions #:resolution #:resolution-occurrence #:resolution-cell
    #:resolution-origin #:resolution-caller #:resolution-target #:definition-arity
    #:analysis-definitions #:analysis-occurrences #:analysis-incomplete-p
-   #:analysis-dialect #:analysis-units #:analysis-symbols
+   #:analysis-gaps #:analysis-dialect #:analysis-units #:analysis-symbols
    #:symbol-record #:symbol-record-name
    #:finding #:finding-id #:finding-severity #:finding-message #:finding-span
    #:finding-byte-start #:finding-byte-end #:finding-path #:finding-reader-code

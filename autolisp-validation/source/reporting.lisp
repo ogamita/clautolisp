@@ -58,10 +58,21 @@
     (terpri stream))
   analysis)
 
+(defun coverage-reasons (analysis)
+  (cond ((analysis-calls-blocked-p analysis) '("Source errors blocked call analysis"))
+        ((and (analysis-incomplete-p analysis) (null (analysis-gaps analysis)))
+         '("Analysis interrupted"))
+        (t (analysis-gaps analysis))))
+
 (defun exit-status (analysis &key (profile "correctness"))
-  ;; The default full profile cannot silently pass in this preview.
-  (cond ((or (analysis-incomplete-p analysis)
-             (not (member profile '("syntax-preview" "calls-preview") :test #'string=))) 2)
-        ((some (lambda (finding) (eq :error (finding-severity finding)))
-               (analysis-diagnostics analysis)) 1)
-        (t 0)))
+  (let ((failed (find :error (analysis-diagnostics analysis) :key #'finding-severity)))
+    (cond ((analysis-incomplete-p analysis) 2)
+          ((not (member profile '("correctness" "syntax-preview" "calls-preview")
+                        :test #'equal)) 2)
+          ;; Syntax errors are definitive. Hiding them cannot make the
+          ;; skipped invocation pass successful.
+          ((and (equal profile "correctness")
+                (or (analysis-gaps analysis)
+                    (and (analysis-calls-blocked-p analysis) (not failed)))) 2)
+          (failed 1)
+          (t 0))))

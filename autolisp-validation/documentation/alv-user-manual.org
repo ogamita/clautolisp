@@ -18,8 +18,7 @@ and invoke it directly. Run =make test-standalone= to check both builds.
 
 Use =--help= for usage and =--= before a filename beginning with a dash.
 The syntax preview returns 0 for a completed check without errors, 1 for
-syntax errors and 2 for input or option failures. The default correctness
-profile returns 2 because its analysis is incomplete.
+syntax errors and 2 for input or option failures. The default correctness profile also requires coverage of the phase 1 call checks.
 
 * Check direct calls
 
@@ -119,6 +118,10 @@ and one target. Unknown keys, duplicates and unavailable rule IDs fail with exit
 
 Choose --format unix|json|sexp|junit. Unix diagnostics go to stderr and structured reports to stdout. Use --output FILE to replace a report after writing a temporary sibling. Add --junit FILE to a non-JUnit run for CI. Keep reports separate from sources and configuration. JSON and S-expression schema 1 include ordered sources, target, profile, registry revision, exit status and sorted findings. JUnit groups findings by rule within the ordered input unit.
 
+** Gate phase 1 correctness on coverage
+
+The default correctness run covers the phase 1 subset for ordered loose files. It selects 24 rules plus two optional declaration checks before policy exclusions. The larger registry describes candidate checks for future phases. Exit 0 means no active error in the selected scope, 1 means a source error and 2 means operational failure or missing required coverage. Unresolved calls, approximated recursive effects and definitions without invocation contexts can prevent completion. Source errors that block call analysis still fail with 1. Suppressing all such errors yields 2. JSON and S-expression reports list selected rules and coverage gaps. JUnit records mandatory gaps as errors.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
@@ -213,8 +216,7 @@ See [[file:alv-spec-review.org][review report]] for coverage limitations.
 The library and CLI are described in
 [[file:alv-phase-1-implementation.org][Phase 1 implementation]]. The proposed
 production options above are not yet all available. The preview has
-=--dialect=, =--encoding=, and =--profile syntax-preview= or =--profile calls-preview=. Without an explicit
-preview profile, correctness coverage is incomplete and exit status is 2.
+=--dialect=, =--encoding=, and =--profile syntax-preview= or =--profile calls-preview=. Missing required coverage gives exit status 2 in the default profile.
 The default profile includes the direct call diagnostics.
 
 The Unix preview sorts findings by file spelling, line, column and rule ID.

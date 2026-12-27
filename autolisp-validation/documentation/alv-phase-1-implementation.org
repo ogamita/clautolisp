@@ -127,16 +127,13 @@ DEFUN/DEFUN-Q/LAMBDA parameter-list subset), source spans and an
 ordered multi-file syntactic index. For reader diagnostics with no safe
 one-to-one mapping, ALV-READER is an operational identifier retaining
 the original reader diagnostic code; ALV-INPUT identifies source-open
-failure. These are not new atomic registry candidates. The calls preview covers a subset of ALV-CALL-002. No
-unbound/global, unused-variable, CAD or portability verdicts are emitted.
+failure. These are not new atomic registry candidates. The calls preview covers a subset of ALV-CALL-002. Declaration checks require explicit policy. Unused-variable and CAD checks remain outside phase 1.
 The registry implementation flags remain unchanged pending actual
 execution tests and complete predicates.
 
 The initial command uses a conservative strict reader by default
 (not a verified intersection of native targets), explicit encoding
-(default UTF-8), and reports Unix-style diagnostics. The full
-correctness profile always exits 2 because its required coverage
-is incomplete. The explicit profiles =syntax-preview= and =calls-preview= return
+(default UTF-8), and reports Unix-style diagnostics. The phase 1 correctness profile checks the selected subset of 26 rules and reports missing required coverage with exit 2. See [[file:alv-user-manual.org][the manual]] for the limits of this subset. The explicit profiles =syntax-preview= and =calls-preview= return
 0 for no detected error, 1 for a finding at error level and 2 for
 operational or input failure. A preview pass is not equivalent
 to a clean full-profile result. File findings include byte ranges for mapped codecs alongside line and column spans. UTF-8 decoding failures report the zero-based file byte

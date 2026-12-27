@@ -43,7 +43,7 @@ def test_program(source, *, installed=False):
               "caller.lsp:1:15: error: HELPER expects 1 argument, got 0 [ALV-CALL-002]")
         check([*calls, "caller.lsp", "provider.lsp"], 0, "calls-preview")
         check([*preview, "provider.lsp", "caller.lsp"], 0, "syntax-preview")
-        check(["provider.lsp", "caller.lsp"], 2, "ALV-CALL-002")
+        check(["provider.lsp", "caller.lsp"], 1, "ALV-CALL-002")
         (root / "branches.lsp").write_bytes(
             b"(defun h () (cond (x (helper)) (t (helper 1))))\n"
             b"(defun g (x) (if flag (h) (helper 2))) (g 1)")
@@ -71,6 +71,8 @@ def test_program(source, *, installed=False):
         check(["--config", policy.name, "provider.lsp", "caller.lsp"], 0, "warning: HELPER")
         policy.write_text('#.(error "unsafe")', encoding="utf-8")
         check(["--config", policy.name, "caller.lsp"], 2, "Unsupported data token")
+        check(["--config", policy.name, "--junit", "bad.xml", "caller.lsp"], 2)
+        assert ET.parse(root / "bad.xml").getroot().get("errors") == "1"
         (root / "a&b.lsp").write_bytes(b"(car) (car)")
         report = root / "report.json"
         xml = root / "report.xml"
@@ -93,7 +95,19 @@ def test_program(source, *, installed=False):
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")
-        check(["entrée test.lsp"], 2, "required correctness coverage")
+        check(["entrée test.lsp"], 0, "phase 1 correctness, 24 selected rules")
+        check(["--", "-bad.lsp"], 1, "ALV-SYN-003")
+        (root / "protected.lsp").write_bytes(b"AutoCAD PROTECTED LISP")
+        check(["protected.lsp"], 2, "ALV-READ-005")
+        check(["--format", "json", "--output", report.name, "--junit", xml.name,
+               "caller.lsp", "provider.lsp"], 2, "required correctness coverage")
+        data = json.loads(report.read_text())
+        assert data["scope"] == "phase-1" and data["gaps"] and "ALV-CALL-002" in data["rules"]
+        assert ET.parse(xml).getroot().get("errors") == "1"
+        policy.write_text('(alv-policy :schema 1 :rules (("ALV-SYN-003" :level :off)))')
+        check(["--config", policy.name, "--", "-bad.lsp"], 2, "coverage")
+        policy.write_text('(alv-policy :schema 1 :rules (("ALV-CALL-002" :level :off)))')
+        check(["--config", policy.name, "a&b.lsp"], 0)
         check([*preview, "entrée test.lsp"], 0, "syntax-preview")
         check([*preview, "entrée test.lsp", "--", "-bad.lsp"], 1, "ALV-SYN-003")
         check([*preview, "missing.lsp"], 2, "ALV-INPUT")
