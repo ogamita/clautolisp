@@ -119,6 +119,10 @@ Use --format sarif for SARIF 2.1.0. Project analysis checks cycles, missing sour
 
 Repeat --exceptions FILE for schema 1 alv-exceptions data. Use a project-relative file plus function, fingerprint or one-based line and column. Expiration uses inclusive UTC dates. Inline grants require :inline-rules ("ALV-CALL-002") or another explicitly eligible ID in the policy. Only arity, optional declaration and dialect warnings are eligible. Use alv-disable-next, alv-disable-line or nested alv-push, alv-exception and alv-pop with a double hyphen and reason on each grant. JSON audit entries count matches including zero. Invalid scopes and unauthorized directives fail the run.
 
+** Check ALV against recorded vendor observations
+
+The regression suite compares eight BricsCAD V26 batch observations with abstract outcomes and checks FOREACH against archived AutoCAD 2022 and BricsCAD results. BricsCAD V26 selects measured list operations and reports ALV-CALL-003 for a known NIL local masking a source function. Other target contracts remain conservative. See tests/vendor-probe.lsp and documentation/alv-vendor-evidence.org for replay instructions.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

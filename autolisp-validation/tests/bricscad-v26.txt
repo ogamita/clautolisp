@@ -1,0 +1,9 @@
+OBSERVE alv.dynamic 7
+OBSERVE alv.list 7
+OBSERVE alv.replace 9
+OBSERVE alv.foreach list
+OBSERVE alv.terpri error
+OBSERVE alv.eval 7
+OBSERVE alv.shadow error
+OBSERVE alv.rest list
+OBSERVATIONS 8

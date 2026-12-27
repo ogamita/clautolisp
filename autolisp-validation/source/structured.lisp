@@ -14,7 +14,11 @@
 
 (defun selected-rules (analysis profile)
   (remove-if (lambda (id)
-               (or (and (null (analysis-project analysis)) (uiop:string-prefix-p "ALV-PROJ-" id))
+               (or (and (equal id "ALV-CALL-003")
+                        (not (eq :bricscad-v26
+                                 (clautolisp.autolisp-reader:autolisp-dialect-name
+                                  (analysis-dialect analysis)))))
+                   (and (null (analysis-project analysis)) (uiop:string-prefix-p "ALV-PROJ-" id))
                    (and (not (analysis-require-declarations analysis))
                         (uiop:string-prefix-p "ALV-BIND-" id))
                    (and (equal profile "syntax-preview")

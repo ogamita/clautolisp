@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 delivers an experimental static validator for ordered loose files with explicit coverage limits.
+Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 2 extends the experimental validator to ordered projects, bounded data flow and review policies. See the manual for coverage limits.
 
 See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, provenance and limits.
 
@@ -85,7 +85,9 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.
 - [x] Project-specific rules, configuration inheritance, waivers, baseline and SARIF.
 - [x] Implement separate exception files and next-form/line and nested push/exception/pop comments according to documentation/alv-exceptions.org; test authorization, scope isolation and audit.
-- [ ] Differential validation with vendor probes wherever semantic assumptions are doubtful.
+- [x] Differential validation with vendor probes wherever semantic assumptions are doubtful.
+
+See [phase 2 vendor evidence and replay limits](documentation/alv-vendor-evidence.org).
 
 ## Phase 3 — advanced and integration
 

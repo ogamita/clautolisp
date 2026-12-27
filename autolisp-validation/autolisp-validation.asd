@@ -25,7 +25,7 @@
 
 (asdf:defsystem "autolisp-validation/tests"
   :depends-on ("autolisp-validation")
-  :components ((:file "tests/phase1-tests") (:file "tests/phase2-tests"))
+  :components ((:file "tests/phase1-tests") (:file "tests/vendor-tests") (:file "tests/phase2-tests"))
   :perform (asdf:test-op (op system)
              (declare (ignore op system))
              (uiop:symbol-call :clautolisp.alv.tests :run-tests)

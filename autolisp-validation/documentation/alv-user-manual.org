@@ -1,6 +1,19 @@
 #+title: ALV — User Manual
 #+language: en
 
+* Phase 2 command examples
+
+#+begin_src sh
+alv --format sarif --output report.sarif --junit report.xml project.alpm
+alv --config policy.sexp --exceptions alv-exceptions.sexp app.prv
+#+end_src
+
+The current phase 2 profile extends the phase 1 rules below. Its JSON
+rules array gives the selection for the input, dialect and policy.
+The default profile gates on incomplete coverage. Use the same input
+spellings and working directory when comparing position-based baselines.
+See [[file:alv-vendor-evidence.org][vendor evidence]] for tested dialect differences.
+
 * Build and run the standalone preview
 
 From =autolisp-validation/= with the reader dependencies available to ASDF,
@@ -149,6 +162,10 @@ Use --format sarif for SARIF 2.1.0. Project analysis checks cycles, missing sour
 ** Authorize and audit exception scopes
 
 Repeat --exceptions FILE for schema 1 alv-exceptions data. Use a project-relative file plus function, fingerprint or one-based line and column. Expiration uses inclusive UTC dates. Inline grants require :inline-rules ("ALV-CALL-002") or another explicitly eligible ID in the policy. Only arity, optional declaration and dialect warnings are eligible. Use alv-disable-next, alv-disable-line or nested alv-push, alv-exception and alv-pop with a double hyphen and reason on each grant. JSON audit entries count matches including zero. Invalid scopes and unauthorized directives fail the run.
+
+** Check ALV against recorded vendor observations
+
+The regression suite compares eight BricsCAD V26 batch observations with abstract outcomes and checks FOREACH against archived AutoCAD 2022 and BricsCAD results. BricsCAD V26 selects measured list operations and reports ALV-CALL-003 for a known NIL local masking a source function. Other target contracts remain conservative. See tests/vendor-probe.lsp and documentation/alv-vendor-evidence.org for replay instructions.
 
 * Install from the repository root
 

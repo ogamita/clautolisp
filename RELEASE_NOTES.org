@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Check ALV against recorded vendor observations. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Authorize and audit exception scopes. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Review projects and emit SARIF. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

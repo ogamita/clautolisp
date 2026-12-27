@@ -1,0 +1,38 @@
+#+title: ALV phase 2 vendor evidence
+
+* BricsCAD V26 on thalassa
+
+A fresh batch session on 2026-12-27 produced [[file:../tests/bricscad-v26.txt][eight observations]].
+The probe contains only fixed example programs. To reproduce it from
+the autolisp-validation directory with a local BricsCAD installation:
+
+#+begin_src sh
+../autolisp-front-end/tools/alfe/bin/alfe-sbcl --no-init --bricscad --backend launch --mode batch --timeout 90 -l tests/vendor-probe.lsp
+#+end_src
+
+The unit tests parse the probe as data, extract each expression and
+compare the abstract result with the observed token. They do not launch
+a CAD process. These examples establish results for the tested inputs.
+They do not certify every possible argument or dialect.
+
+| Case | BricsCAD V26 | Consequence |
+|------+--------------+-------------|
+| Dynamic assignment through EVAL | 7 | write reaches caller local |
+| Callable list | 7 | bind actual in decoded body |
+| Replaced DEFUN-Q | 9 | use new body |
+| Bodyless FOREACH | list | differs from AutoCAD |
+| TERPRI with NIL | error | reject one argument |
+| CONS followed by EVAL | 7 | preserve constructed form |
+| NIL local masking a function | error | report ALV-CALL-003 |
+| Excess arguments with &REST | list | gather remaining arguments |
+
+* Archived evidence
+
+The tests also match successful records from the foreach-scope suite in
+[[file:../../probe-results/autocad/ms-windows/20260831T130043Z/results.sexp][AutoCAD 2022 on Windows]] and
+[[file:../../probe-results/bricscad/macos/20260831T140019Z/results.sexp][BricsCAD on macOS]].
+On both targets, a global and a caller local survive the iteration,
+and an empty input skips the body. A nonempty FOREACH without a body
+returns NIL on AutoCAD and the input list on BricsCAD. Only the
+BricsCAD batch session above was rerun for this change. A fresh
+AutoCAD run and evidence on other product versions remain open.

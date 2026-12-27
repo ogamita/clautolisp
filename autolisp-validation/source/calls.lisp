@@ -30,7 +30,8 @@
                ("DEFUN-Q-LIST-SET" . 2) ("DEFUN-Q-LIST-REF" . 1))
              *core-call-signatures*))
     (:autocad-2026 (cons '("TERPRI" . 0) *core-call-signatures*))
-    (:bricscad-v26 '(("TERPRI" . 0)))
+    (:bricscad-v26 '(("TERPRI" . 0) ("EVAL" . 1) ("CAR" . 1) ("CONS" . 2)
+                      ("DEFUN-Q-LIST-SET" . 2) ("DEFUN-Q-LIST-REF" . 1)))
     (otherwise nil)))
 
 (defun accepts-count-p (arity count)
@@ -251,6 +252,9 @@
                 (if (and (name-of v) (not (eq :frame (nth-value 1
                                           (resolve-dynamic-cell (name-of v) frames namespace)))))
                     (progn
+                      ;; A replaced definition is not a missing entry point.
+                      (let ((old (cell-result (gethash (name-of v) namespace))))
+                        (when (definition-p old) (pushnew old (analysis-replaced analysis))))
                       (setf (gethash (name-of v) namespace)
                             (make-abstract-cell :value (or (generated-callable (second values) v form)
                                                             :unknown-body) :value-known-p t))
@@ -275,6 +279,13 @@
              (cond
                ;; Unknown operators may consume unevaluated operands and
                ;; change any global, including previously known functions.
+               ((and (eq :frame (resolution-origin use)) (null value)
+                     (eq :bricscad-v26 (clautolisp.autolisp-reader:autolisp-dialect-name
+                                        (analysis-dialect analysis)))
+                     (definition-p (cell-result (gethash (name-of head) namespace))))
+                (add-finding analysis "ALV-CALL-003" "NIL dynamic binding masks a function"
+                             :span (object-span form))
+                :unknown)
                ((eq target :unknown-body) (sink-gap form frames "ALV-CALL-107"))
                ((null arity)
                 (invalidate frames (format nil "Unresolved call to ~A" (name-of head))))
@@ -507,7 +518,7 @@
              (t form))))
       (unless (or (analysis-incomplete-p analysis) (find :error (analysis-diagnostics analysis) :key #'finding-severity))
         (dolist (forms (reverse (analysis-unit-forms analysis)))
-          (sequence-of forms nil nil))))
+          (setf (analysis-last-value analysis) (sequence-of forms nil nil)))))
     analysis))
 
 (defun complete-index (analysis check-calls)
@@ -521,7 +532,7 @@
            (dolist (use (analysis-resolutions analysis))
              (setf (gethash (resolution-target use) reached) t))
            (dolist (definition (analysis-definitions analysis))
-             (unless (gethash definition reached)
+             (unless (or (gethash definition reached) (member definition (analysis-replaced analysis)))
                (coverage-gap analysis "Function body without an invocation context"))))))
   (when check-calls (build-flow analysis) (summarize-program analysis))
   (setf (analysis-gaps analysis) (nreverse (analysis-gaps analysis)))
