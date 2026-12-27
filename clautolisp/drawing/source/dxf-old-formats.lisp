@@ -474,13 +474,55 @@ another object has the null pointer."
   (let ((type (cdr (assoc 0 data))) (data (%picture-size data 92 160)))
     (cond ((member type '("ACAD_PROXY_OBJECT" "ACAD_PROXY_ENTITY") :test #'equal) (%proxy-as-now data))
           ((equal type "ACDBDATATABLE") (data-table-for-format data "AC1032"))
-          ((equal type "VISUALSTYLE") (%visual-style-as-now data))
+          ((equal type "VISUALSTYLE") (%visual-style-as-now (%without-version-note data)))
           ((equal type "HATCH") (%converted-spline-edges data #'%with-fit-points))
           ((and (equal type "ACAD_TABLE") (not (find "CELL_VALUE" data :key #'cdr :test #'equal)))
            (%converted-cells data #'%new-cell))
           ((and (equal type "FIELD") (not (find "ACVALUE_END" data :key #'cdr :test #'equal)))
            (%new-field data))
           (t data))))
+
+;;; Before 2018 a visual style says in its extended data which version of the object it is, and before 2010 a multileader and its
+;;; style do. Without these notes AutoCAD reads the DWG file of the formats 2000 and 2004 as if the objects were older ones, and
+;;; refuses it. (AutoCAD 2022, 2026-12-27.)
+
+(defparameter *version-notes*
+  '(("VISUALSTYLE" "AC1032" "ACAD" (1000 . "AcDbSavedByObjectVersion") (1070 . 0))
+    ("MLEADERSTYLE" "AC1024" "ACAD_MLEADERVER" (1070 . 2))
+    ("MULTILEADER" "AC1024" "ACAD_MLEADERVER" (1070 . 2)))
+  "(TYPE FORMAT APPLICATION . VALUES): the extended data of the objects of TYPE in the files older than FORMAT.")
+
+(defun %with-version-note (data format)
+  "The groups DATA of an object as in a file of FORMAT, with the note of its version."
+  (destructuring-bind (&optional type newer application &rest values) (assoc (cdr (assoc 0 data)) *version-notes* :test #'equalp)
+    (let ((extended (assoc -3 data)))
+      (cond ((or (null type) (string<= newer format)
+                 (assoc application (rest extended) :test #'equalp)
+                 (find-if (lambda (pair) (and (consp pair) (eql 1001 (car pair)) (equalp application (cdr pair)))) data))
+             data)
+            (extended (substitute (append extended (list (cons application values))) extended data :test #'eq))
+            (t (append data (list (cons 1001 application)) values))))))
+
+(defun %without-version-note (data)
+  "The groups DATA of a visual style of a file, without the note that a file of 2018 does not have."
+  (let ((note (search '((1001 . "ACAD") (1000 . "AcDbSavedByObjectVersion")) data :test #'equal)) (extended (assoc -3 data)))
+    (cond (note (append (subseq data 0 note) (nthcdr (+ 3 note) data)))
+          (extended
+           (let ((left (remove-if (lambda (entry) (equal '(1000 . "AcDbSavedByObjectVersion") (second entry))) (rest extended))))
+             (if left (substitute (cons -3 left) extended data :test #'eq) (remove extended data :test #'eq))))
+          (t data))))
+
+(defun version-note-applications (drawing format)
+  "The applications of the notes that a file of FORMAT needs and DRAWING has not registered."
+  (when (string<= "AC1015" format)
+    (loop with needed = '()
+          for (type newer application) in *version-notes*
+          when (and (string< format newer) (not (member application needed :test #'equal)) (not (find-table-record drawing :appid application))
+                    (block found
+                      (map-entities (lambda (entity) (when (equalp type (cdr (assoc 0 (entity-handle-data entity)))) (return-from found t))) drawing)
+                      nil))
+            do (push application needed)
+          finally (return (nreverse needed)))))
 
 (defun groups-for-format (data format)
   "The groups DATA of an entity, an object or a record, as in a file of 2018, for a file of FORMAT, \"AC1015\" to \"AC1032\"."
@@ -501,4 +543,4 @@ another object has the null pointer."
                   ((string-equal type "TABLESTYLE") (when (before "AC1024") (setf data (%table-style-without-version data))))
                   ((string-equal type "ACAD_TABLE") (when (before "AC1021") (setf data (%converted-cells data #'%old-cell))))
                   ((string-equal type "FIELD") (when (before "AC1021") (setf data (%old-field data)))))
-            data)))))
+            (%with-version-note data format))))))

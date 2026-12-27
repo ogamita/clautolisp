@@ -1248,6 +1248,9 @@ drawing, unless something of DRAWING has it."
               drawing)
   nil)
 
+(defvar *dxf-added-applications* '()
+  "(NAME . HANDLE) of the applications that the file being written has and the drawing has not.")
+
 (defun dxf-write-tables (drawing)
   "Emit the TABLES section: all the tables, empty or not, as the CADs have them."
   (dxf-write-section
@@ -1262,7 +1265,7 @@ drawing, unless something of DRAWING has it."
               (mapc #'dxf-write-data-pair (dxf-extension-dictionary-groups handle))
               (dxf-emit 330 "0")
               (dxf-emit 100 "AcDbSymbolTable")
-              (dxf-emit 70 (if table (hash-table-count table) 0))
+              (dxf-emit 70 (+ (if table (hash-table-count table) 0) (if (eq kind :appid) (length *dxf-added-applications*) 0)))
               (when (eq kind :dimstyle)
                 (dxf-emit 100 "AcDbDimStyleTable")
                 (dxf-emit 71 0))
@@ -1280,6 +1283,9 @@ drawing, unless something of DRAWING has it."
                                                  handle class
                                                  (symbol-table-record-name record))))))
                          table))
+              (when (eq kind :appid)
+                (loop for (name . record-handle) in *dxf-added-applications*
+                      do (dxf-write-object (dxf-record-groups (list (cons 0 "APPID") (cons 2 name) (cons 70 0)) record-handle handle class name))))
               (dxf-emit 0 "ENDTAB")))))
 
 (defun dxf-record-handle (record)
@@ -1705,7 +1711,9 @@ writing them would name a record that had already gone out without it."
          (*dxf-left-out* (left-out-objects drawing (%dxf-acadver-string *dxf-output-version*)))
          (*dxf-table-handles* (dxf-table-handles drawing))
          (*dxf-links* (dxf-find-links drawing))
-         (*dxf-block-handles* (make-hash-table :test #'equalp)))
+         (*dxf-block-handles* (make-hash-table :test #'equalp))
+         (*dxf-added-applications* (loop for name in (version-note-applications drawing (%dxf-acadver-string *dxf-output-version*))
+                                         collect (cons name (handle->string (allocate-handle drawing))))))
     ;; before the header, which says what the next handle is
     (dolist (name (dxf-block-names drawing))
       (setf (gethash name *dxf-block-handles*)

@@ -31,7 +31,7 @@
   ;; the last 295 of a multileader, not that of its context
   (let ((leader '((0 . "MULTILEADER") (100 . "AcDbMLeader") (270 . 2) (300 . "CONTEXT_DATA{") (295 . 0) (272 . 9) (301 . "}") (45 . 1.0d0) (271 . 0) (295 . 0))))
     (is (equal (butlast leader) (first (%for-format leader "AC1024"))))
-    (is (equal '(0 100 300 295 301 45) (%codes-of (first (%for-format leader "AC1021"))))))
+    (is (equal '(0 100 300 295 301 45 1001 1070) (%codes-of (first (%for-format leader "AC1021"))))))
   (let ((style '((0 . "TABLESTYLE") (100 . "AcDbTableStyle") (280 . 0) (3 . "S") (70 . 0) (280 . 1) (281 . 0) (7 . "Standard") (90 . 512) (91 . 0) (1 . ""))))
     (is (equal '(0 100 3 70 280 281 7 90 91 1) (%codes-of (first (%for-format style "AC1021")))))
     (is (equal '(0 100 3 70 280 281 7) (%codes-of (first (%for-format style "AC1018")))))))
@@ -47,7 +47,9 @@
   "A visual style as in a file of 2018: 58 values, of which these are the first 30.")
 
 (test visual-styles-of-older-formats
-  (destructuring-bind (since-2010 since-2004) (%for-format *a-visual-style* "AC1024" "AC1018")
+  (destructuring-bind (since-2010 since-2004)
+      ;; the note of the version is another test's
+      (mapcar #'clautolisp.drawing::%without-version-note (%for-format *a-visual-style* "AC1024" "AC1018"))
     (is (equal '((70 . 27) (177 . 2) (291 . 1) (71 . 1) (176 . 1) (72 . 2) (176 . 1) (73 . 3) (176 . 1) (90 . 0) (176 . 1) (40 . 0.6d0) (176 . 1)
                  (41 . 30.0d0) (176 . 1) (63 . 7) (176 . 1))
                (subseq since-2010 4 21)))
@@ -67,9 +69,44 @@
         (is (equal '((62 . 256) (176 . 0) (40 . 1.0d0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif") (176 . 1) (290 . 0) (176 . 1)
                      (40 . 1.0d0) (176 . 1) (40 . 1.0d0) (176 . 1))
                    (last now 14)))
-        (is (equal old (first (%for-format now (if (eq old since-2010) "AC1024" "AC1018")))))))
+        (is (equal old (clautolisp.drawing::%without-version-note
+                        (first (%for-format now (if (eq old since-2010) "AC1024" "AC1018"))))))))
     ;; one that has that form already stays
-    (is (equal (list since-2010) (%for-format since-2010 "AC1024")))))
+    (is (equal since-2010 (clautolisp.drawing::%without-version-note (first (%for-format since-2010 "AC1024")))))))
+
+(test versions-of-objects-are-noted-in-older-formats
+  (let ((note '((1001 . "ACAD") (1000 . "AcDbSavedByObjectVersion") (1070 . 0))))
+    (destructuring-bind (now since-2013 since-2000) (%for-format *a-visual-style* "AC1032" "AC1027" "AC1015")
+      (is (null (member 1001 now :key #'car)))
+      (is (equal note (last since-2013 3)))
+      (is (equal note (last since-2000 3)))
+      ;; said once, and not kept on reading
+      (is (= 1 (count 1001 (first (%for-format since-2013 "AC1027")) :key #'car)))
+      (is (null (member 1001 (clautolisp.drawing::groups-as-now since-2013) :key #'car)))))
+  (dolist (type '("MLEADERSTYLE" "MULTILEADER"))
+    (destructuring-bind (since-2010 since-2007) (%for-format `((0 . ,type) (5 . "2F")) "AC1024" "AC1021")
+      (is (null (member 1001 since-2010 :key #'car)))
+      (is (equal '((1001 . "ACAD_MLEADERVER") (1070 . 2)) (last since-2007 2)))))
+  ;; beside extended data of its own
+  (is (equal '((0 . "MULTILEADER") (-3 ("A" (1070 . 1)) ("ACAD_MLEADERVER" (1070 . 2))))
+             (first (%for-format '((0 . "MULTILEADER") (-3 ("A" (1070 . 1)))) "AC1018"))))
+  ;; the application is registered in the file, and not in the drawing
+  (let ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+        (path (format nil "~Aclal-version-notes-~D.dxf" (namestring (uiop:temporary-directory)) (get-internal-real-time))))
+    (flet ((places (version)
+             (unwind-protect
+                  (progn (clautolisp.drawing:write-drawing d path :format :dxf-ascii :version version)
+                         ;; the code before the name
+                         (loop for (code value) on (mapcar (lambda (line) (string-trim " " line)) (uiop:read-file-lines path :external-format :latin-1))
+                               when (equal value "ACAD_MLEADERVER") collect code))
+               (ignore-errors (delete-file path)))))
+      (is (equal '() (places :ac1018)))
+      (clautolisp.drawing:add-entity d '((0 . "MULTILEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbMLeader")))
+      (clautolisp.drawing:add-entity d '((0 . "MLEADERSTYLE") (100 . "AcDbMLeaderStyle")))
+      (is (null (clautolisp.drawing:find-table-record d :appid "ACAD_MLEADERVER")))
+      (is (equal '("2" "1001" "1001") (places :ac1018)))
+      (is (equal '() (places :ac1032)))
+      (is (null (clautolisp.drawing:find-table-record d :appid "ACAD_MLEADERVER"))))))
 
 (defun %a-value (kind type text &rest value)
   (append (list (cons 301 "CELL_VALUE") (cons 93 kind) (cons 90 type)) value

@@ -81,11 +81,26 @@ things that a DWG needs:
   the name =*D= and the flag of anonymous blocks, the way a SPLINE is made (without it AutoCAD refuses the whole file), the end
   mark of solids, and absolute handles for the boundaries of a hatch.
 
-Left, all in the writer of libredwg 0.15 (and of its master of 2026-12-26, which was tried too):
-- a drawing with a 3DSOLID is refused by AutoCAD (ErrorStatus 53) in every format; BricsCAD V27 opens it with all its objects;
-- R2000 is refused and R2004 crashes AutoCAD, whatever they hold;
-- the samples example_2007, _2010, _2013 and _2018 of libredwg, in which AutoCAD finds no error, are refused once
-  =dwg_read_file= and =dwg_write_file= have read and written them: the simplest case to report upstream;
-- the repetition of the first case of this issue (=make-empty-dwg.sh=) with 0.15.
+Solved in 2.6.229 (AutoCAD 2022, core console and AUDIT, 2026-12-27: a line and a text; these with a box, a sphere and a cylinder; and
+these with a circle, two dimensions, an mtext, a polyline, a hatch, an ellipse, a spline, a region, a multileader, an insert with an
+attribute and a point; the formats 2000, 2004, 2007, 2010, 2013 and 2018: all objects, no error;
+BricsCAD V25 and V27 open them all). What it was:
+- solids, regions and bodies were refused in every format: libredwg's DXF reader leaves =isoline_present= 0 (=complete_dwg= sets it),
+  and says 400 in the first line of any ACIS text, whatever its version, so that the text must be of ACIS 4 (=%acis-for-file=);
+- R2000 was refused whatever it held: a VISUALSTYLE before 2018, and an MLEADERSTYLE or a MULTILEADER before 2010, say in extended data
+  which version of the object they are (=*version-notes*= in =drawing/source/dxf-old-formats.lisp=, for DXF files too);
+- R2004 crashed AutoCAD: =bit_write_T16= writes an empty string of the summary information as the length 0, AutoCAD as the length 1 and a
+  NUL. A file of AutoCAD's own crashes it once libredwg has written it again. =build-libredwg.sh= patches it.
+These three are worth a report upstream.
 
-To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open=.
+The first case of this issue is solved too: =sample_2000.dwg= of libredwg, opened and saved by clautolisp as 2000 and as 2018, opens
+with its 6 objects and no error.
+
+Left:
+- an ACAD_TABLE: libredwg's DXF reader gives up at its group 2, the name of the block, so the DWG file has a table without place, cells
+  and block. AUDIT says =BTR Id invalid=, and BricsCAD V25 and V27 show nothing at all of the drawing in the formats 2000, 2004 and 2007;
+- the samples =example_2000= to =example_2018= of libredwg, which have some fifty kinds of entities and objects, are refused
+  (ErrorStatus 53) once clautolisp has opened and saved them, as 2000 and as 2018.
+
+To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open= (probe
+=dwg-of-ours-2=).

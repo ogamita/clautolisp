@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.228 / alfe 2.6.228 /
-read-autolisp 2.6.228). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.229 / alfe 2.6.229 /
+read-autolisp 2.6.229). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1722,6 +1722,14 @@ own where they differ: BricsCAD has no =State2= and names a section with an empt
 edges behind the section. =Document.SectionManager= lists the sections and tells the live one. A DXF file keeps them as AutoCAD
 writes them. LibreDWG cannot write a section plane: a DWG file is written without it, and a message says so. The =Linetype= of an
 entity that names none reads =ByLayer=, as in the products.
+
+*2.6.229*: *DWG files that AutoCAD opens.* AutoCAD 2022 opens the DWG files of drawings made in clautolisp in all the formats, 2000
+to 2018, and its AUDIT finds nothing in them. Until now it refused every one of the format 2000, crashed on every one of the format
+2004, and refused a drawing with a solid or a region in any format, as well as one with a multileader before 2010. The causes were
+the notes of the versions of visual styles, multileaders and their styles, which older DXF files have too now, the way in which
+LibreDWG writes empty texts, and the version of the ACIS text. A table still comes into a DWG file without its cells, and BricsCAD
+then shows nothing of a drawing saved as 2007 or older: save such a drawing as DXF. The same goes for drawings of other programs
+with rarer objects, which AutoCAD may still refuse as DWG once clautolisp has saved them.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
