@@ -1,1 +1,1 @@
-(vlisp-project-list :name sample :own-list ("a" "b.lsp"))
+(vlisp-project-list :name Sample :own-list ("a" "b.lsp"))

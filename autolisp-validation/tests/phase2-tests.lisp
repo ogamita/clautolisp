@@ -13,4 +13,7 @@
     (dolist (path '("cycle.alpm" "unsafe.alpm"))
       (ensure-test (= 2 (exit-status (analyze-files (list (fixture path))))) path)))
   (format t "ALV phase 2 tests passed.~%")
+  (let* ((file (asdf:system-relative-pathname "autolisp-validation" "tests/project/sample.prj"))
+         (plan (analysis-project (analyze-files (list file)))))
+    (assert (equal "Sample" (getf (first (getf plan :metadata)) :name))))
   :done)

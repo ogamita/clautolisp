@@ -126,6 +126,10 @@ The default correctness run covers the phase 1 subset for ordered loose files. I
 
 Pass one PRJ, PRV or ALPM v1 file as the sole input. Resolution stays under its directory. ALPM systems in the descriptor and file dependencies use stable dependency order. Explicit encoding overrides descriptor defaults. The analysis-project property list retains graph edges, descriptors, exports and external assumptions. Opaque providers and separate namespaces cause incomplete coverage. No project code runs.
 
+** Preserve VLISP project metadata
+
+The PRJ reader follows the ordered path and name conventions of outils-autolisp/autolisp-test/vlisp-project.lsp. It preserves original name spelling and descriptor fields. Unknown keys retain their source location and flag uncertainty. Paths must stay inside the project directory.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

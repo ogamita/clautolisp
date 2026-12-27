@@ -14,7 +14,7 @@
 (defun fields-of (items allowed)
   (loop with result = nil for (k v) on items by #'cddr
         for key = (string-left-trim ":" (or (name-of k) ""))
-        do (unless (and v (member key allowed :test #'equal)
+        do (unless (and v (or (null allowed) (member key allowed :test #'equal))
                         (not (assoc key result :test #'equal)))
              (error "Invalid or duplicate project key ~A" key))
            (push (cons key v) result)
@@ -58,7 +58,7 @@
 
 (defun project-plan (analysis path)
   (let ((root (uiop:pathname-directory-pathname (truename path)))
-        files descriptors edges exports assumptions encodings namespaces)
+        metadata files descriptors edges exports assumptions encodings namespaces)
     (labels
         ((resolve (dir name &optional extension)
            (let* ((relative (uiop:parse-native-namestring (substitute #\/ #\\ name)))
@@ -123,8 +123,16 @@
                                     (lambda (fields) (system-files file dir fields)) #'dependency))
                ((rest forms) (error "Extra descriptor forms"))
                ((and (string-equal kind "prj") (named-p (first items) "VLISP-PROJECT-LIST"))
-                (let ((fields (fields-of (rest items) '("NAME" "OWN-LIST" "FAS-DIRECTORY"
-                                                         "TMP-DIRECTORY" "PROJECT-KEYS" "CONTEXT-ID"))))
+                (let* ((fields (fields-of (rest items) nil))
+                       (name (field-of fields "NAME")))
+                  (push (list :path file :fields fields :form (first forms)
+                              :name (when name
+                                      (clautolisp.autolisp-reader:symbol-object-original-name name)))
+                        metadata)
+                  (dolist (pair fields)
+                    (unless (member (car pair) '("NAME" "OWN-LIST" "FAS-DIRECTORY" "TMP-DIRECTORY"
+                                                 "PROJECT-KEYS" "CONTEXT-ID") :test #'equal)
+                      (push (car pair) assumptions)))
                   (dolist (x (children (field-of fields "OWN-LIST")))
                     (source file dir (project-text x) x))))
                ((and (string-equal kind "prv") (named-p (first items) "PRV-DEF"))
@@ -144,7 +152,7 @@
       (descriptor (namestring (truename path)))
       (unless files (error "No readable project sources"))
       (list :files (reverse files) :descriptors (reverse descriptors) :edges (reverse edges)
-            :exports (reverse exports) :namespaces namespaces :encodings encodings
+            :metadata metadata :exports (reverse exports) :namespaces namespaces :encodings encodings
             :assumptions assumptions))))
 
 (defun analyze-files (paths &rest options &key (dialect "strict") &allow-other-keys)
