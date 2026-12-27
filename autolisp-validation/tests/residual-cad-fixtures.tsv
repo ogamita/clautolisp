@@ -1,0 +1,184 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CAD-492-POSITIVE-EXAMPLE	CAD-492	positive	scenario	"(command ""_COMPARE"" other)"	Verified comparison excludes hatch, text or required property changes despite completeness obligation	finding
+CAD-492-NEGATIVE-EXAMPLE	CAD-492	negative	scenario	"(command ""_COMPARE"" other)"	Enable each required comparison axis and validate effective mode	no-finding
+CAD-492-UNKNOWN-EXAMPLE	CAD-492	unknown	scenario	"(command ""_COMPARE"" other)"	Effective comparison axes or scope unknown	inconclusive
+CAD-493-POSITIVE-EXAMPLE	CAD-493	positive	scenario	"(command ""_COMPARE"" other)"	Verified effective comparison tolerance considers a required difference identical	finding
+CAD-493-NEGATIVE-EXAMPLE	CAD-493	negative	scenario	"(command ""_COMPARE"" other)"	Use tolerance meeting declared audit precision	no-finding
+CAD-493-UNKNOWN-EXAMPLE	CAD-493	unknown	scenario	"(command ""_COMPARE"" other)"	Tolerance units or required threshold unknown	inconclusive
+CAD-494-POSITIVE-EXAMPLE	CAD-494	positive	scenario	"(command ""_DWGCOMPARE"")"	Verified comparison bounds omit entities required by audit	finding
+CAD-494-NEGATIVE-EXAMPLE	CAD-494	negative	scenario	"(command ""_DWGCOMPARE"")"	Bound the audited scope within verified limit and check completeness	no-finding
+CAD-494-UNKNOWN-EXAMPLE	CAD-494	unknown	scenario	"(command ""_DWGCOMPARE"")"	Limit handling or entity count unknown	inconclusive
+CAD-495-POSITIVE-EXAMPLE	CAD-495	positive	scenario	"(command ""_ACTRECORD"")"	Verified macro loads executable content from untrusted search path or writes outside approved roots	finding
+CAD-495-NEGATIVE-EXAMPLE	CAD-495	negative	scenario	"(command ""_ACTRECORD"")"	Constrain source and output to verified authorized roots	no-finding
+CAD-495-UNKNOWN-EXAMPLE	CAD-495	unknown	scenario	"(command ""_ACTRECORD"")"	Effective search order or trust unknown	inconclusive
+CAD-496-POSITIVE-EXAMPLE	CAD-496	positive	scenario	"(setvar ""CLOUDLOG"" mode)"	Verified logging writes prohibited data or destination	finding
+CAD-496-NEGATIVE-EXAMPLE	CAD-496	negative	scenario	"(setvar ""CLOUDLOG"" mode)"	Disable logging or authorize exact content and destination	no-finding
+CAD-496-UNKNOWN-EXAMPLE	CAD-496	unknown	scenario	"(setvar ""CLOUDLOG"" mode)"	Logging mode or destination unknown	inconclusive
+CAD-497-POSITIVE-EXAMPLE	CAD-497	positive	scenario	"(setvar ""DATACOLLECTION"" mode)"	Verified configuration enables collection or crash reporting contrary to approved policy	finding
+CAD-497-NEGATIVE-EXAMPLE	CAD-497	negative	scenario	"(setvar ""DATACOLLECTION"" mode)"	Establish approved data categories and effective disabled or authorized collection	no-finding
+CAD-497-UNKNOWN-EXAMPLE	CAD-497	unknown	scenario	"(setvar ""DATACOLLECTION"" mode)"	Effective collection mode or policy unknown	inconclusive
+CAD-498-POSITIVE-EXAMPLE	CAD-498	positive	scenario	"(setvar ""COMMANDASSIST"" mode)"	Verified personalized suggestions required while prerequisite application-data collection is disabled	finding
+CAD-498-NEGATIVE-EXAMPLE	CAD-498	negative	scenario	"(setvar ""COMMANDASSIST"" mode)"	Use nonpersonalized workflow or verify authorized prerequisite enabled	no-finding
+CAD-498-UNKNOWN-EXAMPLE	CAD-498	unknown	scenario	"(setvar ""COMMANDASSIST"" mode)"	Prerequisite flag encoding or effective setting unknown	inconclusive
+CAD-499-POSITIVE-EXAMPLE	CAD-499	positive	scenario	"(princ (getvar ""PROXYSERVERPASSWORD""))"	Verified credential value from proxy setting flows to unauthorized log or external consumer	finding
+CAD-499-NEGATIVE-EXAMPLE	CAD-499	negative	scenario	"(princ (getvar ""PROXYSERVERPASSWORD""))"	Keep value in approved credential handling boundary	no-finding
+CAD-499-UNKNOWN-EXAMPLE	CAD-499	unknown	scenario	"(princ (getvar ""PROXYSERVERPASSWORD""))"	Value classification or sink authorization unknown	inconclusive
+CAD-500-POSITIVE-EXAMPLE	CAD-500	positive	scenario	"(setvar ""CLOUDSERVER"" endpoint)"	Verified effective endpoint, client or permission scope violates approved service policy	finding
+CAD-500-NEGATIVE-EXAMPLE	CAD-500	negative	scenario	"(setvar ""CLOUDSERVER"" endpoint)"	Validate endpoint and least privilege scope before use	no-finding
+CAD-500-UNKNOWN-EXAMPLE	CAD-500	unknown	scenario	"(setvar ""CLOUDSERVER"" endpoint)"	Effective endpoint or scope unknown	inconclusive
+CAD-501-POSITIVE-EXAMPLE	CAD-501	positive	scenario	"(progn (command ""_SUBTRACT"" base """" tool """") (entget tool))"	Verified SUBTRACT deletes tool entity subsequently reused	finding
+CAD-501-NEGATIVE-EXAMPLE	CAD-501	negative	scenario	"(progn (command ""_SUBTRACT"" base """" tool """") (entget tool))"	Retain tool under verified mode or create authorized independent copy	no-finding
+CAD-501-UNKNOWN-EXAMPLE	CAD-501	unknown	scenario	"(progn (command ""_SUBTRACT"" base """" tool """") (entget tool))"	Tool retention behavior or identity unknown	inconclusive
+CAD-502-POSITIVE-EXAMPLE	CAD-502	positive	scenario	(consume-field field)	Verified source changed while update not performed; stale field or extraction consumed as current	finding
+CAD-502-NEGATIVE-EXAMPLE	CAD-502	negative	scenario	(consume-field field)	Refresh via verified update mechanism and check result before consuming	no-finding
+CAD-502-UNKNOWN-EXAMPLE	CAD-502	unknown	scenario	(consume-field field)	Update triggers, freshness or dependency unknown	inconclusive
+CAD-503-POSITIVE-EXAMPLE	CAD-503	positive	scenario	"(command ""_-HATCH"" pattern)"	Verified hatch requires more dashes than effective target limit	finding
+CAD-503-NEGATIVE-EXAMPLE	CAD-503	negative	scenario	"(command ""_-HATCH"" pattern)"	Use allowed pattern scale or verified limit within resource policy	no-finding
+CAD-503-UNKNOWN-EXAMPLE	CAD-503	unknown	scenario	"(command ""_-HATCH"" pattern)"	Dash count or actual limit unknown	inconclusive
+CAD-504-POSITIVE-EXAMPLE	CAD-504	positive	scenario	"(setvar ""MAXTHREADS"" 0)"	Verified zero selects automatic thread count but program relies on zero workers	finding
+CAD-504-NEGATIVE-EXAMPLE	CAD-504	negative	scenario	"(setvar ""MAXTHREADS"" 0)"	Configure verified supported explicit thread policy or permit automatic choice	no-finding
+CAD-504-UNKNOWN-EXAMPLE	CAD-504	unknown	scenario	"(setvar ""MAXTHREADS"" 0)"	Thread setting semantics unknown	inconclusive
+CAD-505-POSITIVE-EXAMPLE	CAD-505	positive	scenario	"(command ""_PROPERTIES"")"	Verified selected population exceeds effective bulk edit limit and program relies on full mutation	finding
+CAD-505-NEGATIVE-EXAMPLE	CAD-505	negative	scenario	"(command ""_PROPERTIES"")"	Limit batches and verify affected objects	no-finding
+CAD-505-UNKNOWN-EXAMPLE	CAD-505	unknown	scenario	"(command ""_PROPERTIES"")"	Effective limit or selected count unknown	inconclusive
+CAD-506-POSITIVE-EXAMPLE	CAD-506	positive	scenario	"(command ""_OVERKILL"")"	Verified move-duplicates branch uses layer outside declared target	finding
+CAD-506-NEGATIVE-EXAMPLE	CAD-506	negative	scenario	"(command ""_OVERKILL"")"	Select authorized destination and verify moved entities	no-finding
+CAD-506-UNKNOWN-EXAMPLE	CAD-506	unknown	scenario	"(command ""_OVERKILL"")"	Effective branch or destination layer unknown	inconclusive
+CAD-507-POSITIVE-EXAMPLE	CAD-507	positive	scenario	"(setvar ""SUPPRESSALERTS"" mode)"	Verified alerts for older-format save suppressed when policy requires loss review	finding
+CAD-507-NEGATIVE-EXAMPLE	CAD-507	negative	scenario	"(setvar ""SUPPRESSALERTS"" mode)"	Preserve warning or independently verify conversion loss	no-finding
+CAD-507-UNKNOWN-EXAMPLE	CAD-507	unknown	scenario	"(setvar ""SUPPRESSALERTS"" mode)"	Alert conditions or project policy unknown	inconclusive
+CAD-508-POSITIVE-EXAMPLE	CAD-508	positive	scenario	"(= (getvar ""LASTPROMPT"") expected)"	Verified prompt text is localized or stale and is used as sole branch/state evidence	finding
+CAD-508-NEGATIVE-EXAMPLE	CAD-508	negative	scenario	"(= (getvar ""LASTPROMPT"") expected)"	Use target-qualified protocol state and verify prompt identity only as supporting evidence	no-finding
+CAD-508-UNKNOWN-EXAMPLE	CAD-508	unknown	scenario	"(= (getvar ""LASTPROMPT"") expected)"	Prompt provenance or locale unknown	inconclusive
+CAD-509-POSITIVE-EXAMPLE	CAD-509	positive	scenario	"(setvar ""VPROTATEASSOC"" mode)"	Verified viewport rotation also rotates view contrary to required view orientation	finding
+CAD-509-NEGATIVE-EXAMPLE	CAD-509	negative	scenario	"(setvar ""VPROTATEASSOC"" mode)"	Establish effective mode or explicitly restore and verify view	no-finding
+CAD-509-UNKNOWN-EXAMPLE	CAD-509	unknown	scenario	"(setvar ""VPROTATEASSOC"" mode)"	Viewport state or association mode unknown	inconclusive
+CAD-510-POSITIVE-EXAMPLE	CAD-510	positive	scenario	"(setvar ""WIPEOUTFRAME"" mode)"	Verified display frame visible but effective plot policy hides frame required in output	finding
+CAD-510-NEGATIVE-EXAMPLE	CAD-510	negative	scenario	"(setvar ""WIPEOUTFRAME"" mode)"	Check display and plot frame modes separately	no-finding
+CAD-510-UNKNOWN-EXAMPLE	CAD-510	unknown	scenario	"(setvar ""WIPEOUTFRAME"" mode)"	FRAME precedence or plot mode unknown	inconclusive
+CAD-511-POSITIVE-EXAMPLE	CAD-511	positive	scenario	"(command ""_-SETBYLAYER"" ss """")"	Verified property excluded by mask while code requires resetting it	finding
+CAD-511-NEGATIVE-EXAMPLE	CAD-511	negative	scenario	"(command ""_-SETBYLAYER"" ss """")"	Establish target mask for all required properties and check selection	no-finding
+CAD-511-UNKNOWN-EXAMPLE	CAD-511	unknown	scenario	"(command ""_-SETBYLAYER"" ss """")"	Bit encoding or required property set unknown	inconclusive
+CMD-503-POSITIVE-EXAMPLE	CMD-503	positive	scenario	"(command ""_-ARRAYCLOSE"" ""_Yes"")"	Verified array is not checked out for source editing when close requested	finding
+CMD-503-NEGATIVE-EXAMPLE	CMD-503	negative	scenario	"(command ""_-ARRAYCLOSE"" ""_Yes"")"	Start verified source editing and close within same array session	no-finding
+CMD-503-UNKNOWN-EXAMPLE	CMD-503	unknown	scenario	"(command ""_-ARRAYCLOSE"" ""_Yes"")"	Array editing state unknown	inconclusive
+CMD-504-POSITIVE-EXAMPLE	CMD-504	positive	scenario	"(command ""_-ARRAYCLOSE"" ""_No"")"	Verified discard branch followed by dependent use of changed array source	finding
+CMD-504-NEGATIVE-EXAMPLE	CMD-504	negative	scenario	"(command ""_-ARRAYCLOSE"" ""_No"")"	Commit changes or expect original source and verify	no-finding
+CMD-504-UNKNOWN-EXAMPLE	CMD-504	unknown	scenario	"(command ""_-ARRAYCLOSE"" ""_No"")"	Save/discard branch unknown	inconclusive
+CMD-505-POSITIVE-EXAMPLE	CMD-505	positive	scenario	"(command ""_ACTUSERINPUT"")"	Verified macro playback pauses for user input/message dismissal in unattended workflow	finding
+CMD-505-NEGATIVE-EXAMPLE	CMD-505	negative	scenario	"(command ""_ACTUSERINPUT"")"	Use approved deterministic playback without interactive pause or allow and verify completion	no-finding
+CMD-505-UNKNOWN-EXAMPLE	CMD-505	unknown	scenario	"(command ""_ACTUSERINPUT"")"	Pause or playback context unknown	inconclusive
+CMD-506-POSITIVE-EXAMPLE	CMD-506	positive	scenario	"(command ""_WEBLOAD"" url)"	Verified untrusted command file, URL or process argument reaches executable sink	finding
+CMD-506-NEGATIVE-EXAMPLE	CMD-506	negative	scenario	"(command ""_WEBLOAD"" url)"	Validate exact script or executable identity and dependencies within explicit trust policy	no-finding
+CMD-506-UNKNOWN-EXAMPLE	CMD-506	unknown	scenario	"(command ""_WEBLOAD"" url)"	Source integrity or trust unknown	inconclusive
+CMD-507-POSITIVE-EXAMPLE	CMD-507	positive	scenario	"(command ""_RSCRIPT"")"	Verified script repeats indefinitely with no allowed cancellation or stopping condition	finding
+CMD-507-NEGATIVE-EXAMPLE	CMD-507	negative	scenario	"(command ""_RSCRIPT"")"	Bound execution or require explicitly interactive cancellation policy	no-finding
+CMD-507-UNKNOWN-EXAMPLE	CMD-507	unknown	scenario	"(command ""_RSCRIPT"")"	Actual repeat branch or stop condition unknown	inconclusive
+CMD-508-POSITIVE-EXAMPLE	CMD-508	positive	scenario	"(command ""_STOPSCRIPT"")"	Verified STOPSCRIPT used without recording or required input occurs outside active recording interval	finding
+CMD-508-NEGATIVE-EXAMPLE	CMD-508	negative	scenario	"(command ""_STOPSCRIPT"")"	Verify start and stop lifecycle and produced artifact	no-finding
+CMD-508-UNKNOWN-EXAMPLE	CMD-508	unknown	scenario	"(command ""_STOPSCRIPT"")"	Recording state unknown	inconclusive
+CMD-509-POSITIVE-EXAMPLE	CMD-509	positive	scenario	"(command ""_SECURITYOPTIONS"")"	Verified BricsCAD encryption dialog treated as AutoCAD executable restriction configuration or reverse	finding
+CMD-509-NEGATIVE-EXAMPLE	CMD-509	negative	scenario	"(command ""_SECURITYOPTIONS"")"	Select verified dialect-specific security capability and check resulting state	no-finding
+CMD-509-UNKNOWN-EXAMPLE	CMD-509	unknown	scenario	"(command ""_SECURITYOPTIONS"")"	Exact product, version or effect unknown	inconclusive
+CMD-510-POSITIVE-EXAMPLE	CMD-510	positive	scenario	"(command ""_SHARE"")"	Verified drawing or edit permission leaves authorized recipient or access scope	finding
+CMD-510-NEGATIVE-EXAMPLE	CMD-510	negative	scenario	"(command ""_SHARE"")"	Authorize actual recipients, file and permissions before sharing	no-finding
+CMD-510-UNKNOWN-EXAMPLE	CMD-510	unknown	scenario	"(command ""_SHARE"")"	Effective recipient, file content or permission unknown	inconclusive
+CMD-511-POSITIVE-EXAMPLE	CMD-511	positive	scenario	"(command ""_COMPAREEXPORT"")"	Verified operation requires active comparison but none exists	finding
+CMD-511-NEGATIVE-EXAMPLE	CMD-511	negative	scenario	"(command ""_COMPAREEXPORT"")"	Establish active comparison session and verify mode	no-finding
+CMD-511-UNKNOWN-EXAMPLE	CMD-511	unknown	scenario	"(command ""_COMPAREEXPORT"")"	Comparison lifecycle unknown	inconclusive
+CMD-512-POSITIVE-EXAMPLE	CMD-512	positive	scenario	"(command ""_COMPAREEXPORT"")"	Verified snapshot contains overlapping comparison blocks but consumer expects original entity structure	finding
+CMD-512-NEGATIVE-EXAMPLE	CMD-512	negative	scenario	"(command ""_COMPAREEXPORT"")"	Use original drawing or explicitly interpret snapshot representation	no-finding
+CMD-512-UNKNOWN-EXAMPLE	CMD-512	unknown	scenario	"(command ""_COMPAREEXPORT"")"	Output structure or consumer obligation unknown	inconclusive
+CMD-513-POSITIVE-EXAMPLE	CMD-513	positive	scenario	"(command ""_COUNTAREA"" boundary)"	Verified selected count boundary is open, self-intersecting or contains curved segments	finding
+CMD-513-NEGATIVE-EXAMPLE	CMD-513	negative	scenario	"(command ""_COUNTAREA"" boundary)"	Use verified closed simple line-segment polyline or another supported area branch	no-finding
+CMD-513-UNKNOWN-EXAMPLE	CMD-513	unknown	scenario	"(command ""_COUNTAREA"" boundary)"	Boundary shape or selected branch unknown	inconclusive
+CMD-514-POSITIVE-EXAMPLE	CMD-514	positive	scenario	"(command ""_COUNTFIELD"")"	Verified no count active when field creation requested	finding
+CMD-514-NEGATIVE-EXAMPLE	CMD-514	negative	scenario	"(command ""_COUNTFIELD"")"	Start intended count and verify active session	no-finding
+CMD-514-UNKNOWN-EXAMPLE	CMD-514	unknown	scenario	"(command ""_COUNTFIELD"")"	Count state unknown	inconclusive
+CMD-515-POSITIVE-EXAMPLE	CMD-515	positive	scenario	"(command ""_-LAYDEL"" layer)"	Verified selected layer or objects deleted or merged beyond intended scope	finding
+CMD-515-NEGATIVE-EXAMPLE	CMD-515	negative	scenario	"(command ""_-LAYDEL"" layer)"	Authorize deletion/merge and verify affected objects and dependent layers	no-finding
+CMD-515-UNKNOWN-EXAMPLE	CMD-515	unknown	scenario	"(command ""_-LAYDEL"" layer)"	Source layer identity, protected status or branch unknown	inconclusive
+CMD-516-POSITIVE-EXAMPLE	CMD-516	positive	scenario	"(command ""_LAYERP"")"	Verified code expects LAYERP to restore deleted/renamed layers or tracking disabled	finding
+CMD-516-NEGATIVE-EXAMPLE	CMD-516	negative	scenario	"(command ""_LAYERP"")"	Use applicable undo transaction or verified recorded reversible layer property change	no-finding
+CMD-516-UNKNOWN-EXAMPLE	CMD-516	unknown	scenario	"(command ""_LAYERP"")"	Tracking state or type of prior change unknown	inconclusive
+CMD-517-POSITIVE-EXAMPLE	CMD-517	positive	scenario	"(command ""_LAYWALK"")"	Verified layer walk exits retaining modified visibility contrary to required prior state	finding
+CMD-517-NEGATIVE-EXAMPLE	CMD-517	negative	scenario	"(command ""_LAYWALK"")"	Select restore option or snapshot and verify original state	no-finding
+CMD-517-UNKNOWN-EXAMPLE	CMD-517	unknown	scenario	"(command ""_LAYWALK"")"	Exit branch or prior layer state unknown	inconclusive
+CMD-518-POSITIVE-EXAMPLE	CMD-518	positive	scenario	"(command ""_-ATTEXT"" template)"	Verified selected extraction mode requires existing valid template that is unavailable	finding
+CMD-518-NEGATIVE-EXAMPLE	CMD-518	negative	scenario	"(command ""_-ATTEXT"" template)"	Resolve and validate template for target format before invoking	no-finding
+CMD-518-UNKNOWN-EXAMPLE	CMD-518	unknown	scenario	"(command ""_-ATTEXT"" template)"	Template existence, format or selected branch unknown	inconclusive
+CMD-519-POSITIVE-EXAMPLE	CMD-519	positive	scenario	"(command ""_DESIGNTABLE"")"	Verified Empty branch creates blank table subsequently relied on for named configuration	finding
+CMD-519-NEGATIVE-EXAMPLE	CMD-519	negative	scenario	"(command ""_DESIGNTABLE"")"	Populate required parameters/configurations or import validated CSV	no-finding
+CMD-519-UNKNOWN-EXAMPLE	CMD-519	unknown	scenario	"(command ""_DESIGNTABLE"")"	Branch or required parameter set unknown	inconclusive
+CMD-520-POSITIVE-EXAMPLE	CMD-520	positive	scenario	"(command ""_OOPS"")"	Verified prior removal is PURGE, not a supported last erase operation	finding
+CMD-520-NEGATIVE-EXAMPLE	CMD-520	negative	scenario	"(command ""_OOPS"")"	Use supported last erase recovery or backup for purged objects	no-finding
+CMD-520-UNKNOWN-EXAMPLE	CMD-520	unknown	scenario	"(command ""_OOPS"")"	Removal provenance unknown	inconclusive
+CMD-521-POSITIVE-EXAMPLE	CMD-521	positive	scenario	"(command ""_REDO"")"	Verified prior undo followed by operation invalidating required redo state	finding
+CMD-521-NEGATIVE-EXAMPLE	CMD-521	negative	scenario	"(command ""_REDO"")"	Perform applicable redo immediately within verified history context	no-finding
+CMD-521-UNKNOWN-EXAMPLE	CMD-521	unknown	scenario	"(command ""_REDO"")"	Undo history or intervening state unknown	inconclusive
+CMD-522-POSITIVE-EXAMPLE	CMD-522	positive	scenario	"(command ""_RTEXT"")"	Verified text depends on external file or DIESEL expression despite self-contained artifact requirement	finding
+CMD-522-NEGATIVE-EXAMPLE	CMD-522	negative	scenario	"(command ""_RTEXT"")"	Materialize text or package and verify authorized external dependency	no-finding
+CMD-522-UNKNOWN-EXAMPLE	CMD-522	unknown	scenario	"(command ""_RTEXT"")"	Source type or artifact policy unknown	inconclusive
+CMD-523-POSITIVE-EXAMPLE	CMD-523	positive	scenario	"(command ""_SHAPE"" name)"	Verified requested shape absent from loaded SHX definitions	finding
+CMD-523-NEGATIVE-EXAMPLE	CMD-523	negative	scenario	"(command ""_SHAPE"" name)"	Load approved matching shape file and resolve name before insertion	no-finding
+CMD-523-UNKNOWN-EXAMPLE	CMD-523	unknown	scenario	"(command ""_SHAPE"" name)"	Loaded shape set unknown	inconclusive
+CMD-524-POSITIVE-EXAMPLE	CMD-524	positive	scenario	"(command ""_VPMAX"")"	Verified maximize switches to model space but dependent operation requires paper space	finding
+CMD-524-NEGATIVE-EXAMPLE	CMD-524	negative	scenario	"(command ""_VPMAX"")"	Restore intended viewport context and verify space before operation	no-finding
+CMD-524-UNKNOWN-EXAMPLE	CMD-524	unknown	scenario	"(command ""_VPMAX"")"	Current maximize state or context unknown	inconclusive
+CMD-525-POSITIVE-EXAMPLE	CMD-525	positive	scenario	"(command ""_VPSYNC"")"	Verified operation requires paper space but current context is model space	finding
+CMD-525-NEGATIVE-EXAMPLE	CMD-525	negative	scenario	"(command ""_VPSYNC"")"	Select verified compatible layout viewports in paper space	no-finding
+CMD-525-UNKNOWN-EXAMPLE	CMD-525	unknown	scenario	"(command ""_VPSYNC"")"	Space or viewport selection unknown	inconclusive
+CMD-526-POSITIVE-EXAMPLE	CMD-526	positive	scenario	"(command ""_TRACE"")"	Verified BricsCAD geometry TRACE invoked expecting AutoCAD collaboration overlay or converse	finding
+CMD-526-NEGATIVE-EXAMPLE	CMD-526	negative	scenario	"(command ""_TRACE"")"	Resolve actual dialect operation and verify representation/effect	no-finding
+CMD-526-UNKNOWN-EXAMPLE	CMD-526	unknown	scenario	"(command ""_TRACE"")"	Target dialect, release or semantics unknown	inconclusive
+CMD-527-POSITIVE-EXAMPLE	CMD-527	positive	scenario	"(command ""_NONE"")"	Verified transparent snap suppression affects current point only but code relies on persistent OSMODE/3DOSMODE change	finding
+CMD-527-NEGATIVE-EXAMPLE	CMD-527	negative	scenario	"(command ""_NONE"")"	Set verified persistent variable or use override only for current point	no-finding
+CMD-527-UNKNOWN-EXAMPLE	CMD-527	unknown	scenario	"(command ""_NONE"")"	Command context or snap contract unknown	inconclusive
+CMD-528-POSITIVE-EXAMPLE	CMD-528	positive	scenario	"(command ""_FROM"" base offset)"	Verified modifier entered without active compatible point prompt	finding
+CMD-528-NEGATIVE-EXAMPLE	CMD-528	negative	scenario	"(command ""_FROM"" base offset)"	Use modifier only in verified point-entry state	no-finding
+CMD-528-UNKNOWN-EXAMPLE	CMD-528	unknown	scenario	"(command ""_FROM"" base offset)"	Prompt state unknown	inconclusive
+CMD-529-POSITIVE-EXAMPLE	CMD-529	positive	scenario	"(command ""_-UNITS"")"	Verified format/precision change leaves existing coordinate values unchanged where rescaling was required	finding
+CMD-529-NEGATIVE-EXAMPLE	CMD-529	negative	scenario	"(command ""_-UNITS"")"	Perform explicit verified scale conversion and check geometry	no-finding
+CMD-529-UNKNOWN-EXAMPLE	CMD-529	unknown	scenario	"(command ""_-UNITS"")"	Selected unit branch or rescale behavior unknown	inconclusive
+CMD-530-POSITIVE-EXAMPLE	CMD-530	positive	scenario	"(command ""_QQUIT"")"	Verified command closes unauthorized documents or encounters unhandled unsaved drawing prompts	finding
+CMD-530-NEGATIVE-EXAMPLE	CMD-530	negative	scenario	"(command ""_QQUIT"")"	Authorize all affected documents and handle verified save/discard behavior	no-finding
+CMD-530-UNKNOWN-EXAMPLE	CMD-530	unknown	scenario	"(command ""_QQUIT"")"	Open document set or dirty state unknown	inconclusive
+CAD-512-POSITIVE-EXAMPLE	CAD-512	positive	scenario	"(setvar ""QTEXTMODE"" mode)"	Verified display-only setting relied on as proof of persistent geometry or stored property	finding
+CAD-512-NEGATIVE-EXAMPLE	CAD-512	negative	scenario	"(setvar ""QTEXTMODE"" mode)"	Query actual model property or artifact separately	no-finding
+CAD-512-UNKNOWN-EXAMPLE	CAD-512	unknown	scenario	"(setvar ""QTEXTMODE"" mode)"	Whether setting affects model, output or UI only unknown	inconclusive
+CAD-513-POSITIVE-EXAMPLE	CAD-513	positive	scenario	"(if (getvar ""ADCSTATE"") (consume-data))"	Verified UI open/closed state used as proof of data availability, command completion or committed change	finding
+CAD-513-NEGATIVE-EXAMPLE	CAD-513	negative	scenario	"(if (getvar ""ADCSTATE"") (consume-data))"	Verify underlying data or completion independently	no-finding
+CAD-513-UNKNOWN-EXAMPLE	CAD-513	unknown	scenario	"(if (getvar ""ADCSTATE"") (consume-data))"	State encoding or UI/model relation unknown	inconclusive
+CAD-514-POSITIVE-EXAMPLE	CAD-514	positive	scenario	"(resolve-resource (getvar ""CENTERLTYPEFILE""))"	Verified configured resource unavailable while operation requires access	finding
+CAD-514-NEGATIVE-EXAMPLE	CAD-514	negative	scenario	"(resolve-resource (getvar ""CENTERLTYPEFILE""))"	Resolve exact resource in target search context and validate availability	no-finding
+CAD-514-UNKNOWN-EXAMPLE	CAD-514	unknown	scenario	"(resolve-resource (getvar ""CENTERLTYPEFILE""))"	Resource syntax, search order or current existence unknown	inconclusive
+CAD-515-POSITIVE-EXAMPLE	CAD-515	positive	scenario	"(setvar ""CENTEREXE"" length)"	Verified creation default changed but code assumes it retroactively changes existing objects	finding
+CAD-515-NEGATIVE-EXAMPLE	CAD-515	negative	scenario	"(setvar ""CENTEREXE"" length)"	Query actual property and explicitly change affected objects if required	no-finding
+CAD-515-UNKNOWN-EXAMPLE	CAD-515	unknown	scenario	"(setvar ""CENTEREXE"" length)"	Whether setting governs creation or existing objects unknown	inconclusive
+CAD-516-POSITIVE-EXAMPLE	CAD-516	positive	scenario	"(setq observed (getvar ""COUNTNUMBER""))"	Verified saved observed value used after event or owner change invalidated its relevance	finding
+CAD-516-NEGATIVE-EXAMPLE	CAD-516	negative	scenario	"(setq observed (getvar ""COUNTNUMBER""))"	Read from intended state owner at relevant time or establish invariant	no-finding
+CAD-516-UNKNOWN-EXAMPLE	CAD-516	unknown	scenario	"(setq observed (getvar ""COUNTNUMBER""))"	Mutation or observation semantics unknown	inconclusive
+CMD-531-POSITIVE-EXAMPLE	CMD-531	positive	scenario	"(command ""_ADCENTER"")"	Verified panel-only action assumed to have produced persistent model change or completed a separate operation	finding
+CMD-531-NEGATIVE-EXAMPLE	CMD-531	negative	scenario	"(command ""_ADCENTER"")"	Invoke or verify actual model operation; use panel state only for visibility	no-finding
+CMD-531-UNKNOWN-EXAMPLE	CMD-531	unknown	scenario	"(command ""_ADCENTER"")"	Whether action is panel-only or has required additional effect unknown	inconclusive
+CMD-532-POSITIVE-EXAMPLE	CMD-532	positive	scenario	"(command ""_REDRAW"")"	Verified presentation-only operation assumed to change actual geometry	finding
+CMD-532-NEGATIVE-EXAMPLE	CMD-532	negative	scenario	"(command ""_REDRAW"")"	Use explicit geometry operation or verify presentation-only intent	no-finding
+CMD-532-UNKNOWN-EXAMPLE	CMD-532	unknown	scenario	"(command ""_REDRAW"")"	Target operation or effect unknown	inconclusive
+CMD-533-POSITIVE-EXAMPLE	CMD-533	positive	scenario	"(command ""_DDSETVAR"" name value)"	Verified dialog without compatible token protocol but unattended sequence assumes command-line input	finding
+CMD-533-NEGATIVE-EXAMPLE	CMD-533	negative	scenario	"(command ""_DDSETVAR"" name value)"	Use verified command-line equivalent or allowed and verified interaction	no-finding
+CMD-533-UNKNOWN-EXAMPLE	CMD-533	unknown	scenario	"(command ""_DDSETVAR"" name value)"	Dialog latch, target mode or prompt contract unknown	inconclusive
+CMD-534-POSITIVE-EXAMPLE	CMD-534	positive	scenario	"(command ""_STATUS"")"	Verified reports data rather than performing required mutation or providing stable typed return	finding
+CMD-534-NEGATIVE-EXAMPLE	CMD-534	negative	scenario	"(command ""_STATUS"")"	Use typed target API or independently validate report and requested state	no-finding
+CMD-534-UNKNOWN-EXAMPLE	CMD-534	unknown	scenario	"(command ""_STATUS"")"	Report format, result channel or intent unknown	inconclusive
+CMD-535-POSITIVE-EXAMPLE	CMD-535	positive	scenario	"(command ""_ENDPOINT"")"	Verified snap modifier only alters running or prompt-specific snap state but program requires actual geometry creation	finding
+CMD-535-NEGATIVE-EXAMPLE	CMD-535	negative	scenario	"(command ""_ENDPOINT"")"	Use valid snap within required point acquisition and explicit geometry construction	no-finding
+CMD-535-UNKNOWN-EXAMPLE	CMD-535	unknown	scenario	"(command ""_ENDPOINT"")"	Snap mode, prompt context or actual target effect unknown	inconclusive
+CMD-536-POSITIVE-EXAMPLE	CMD-536	positive	scenario	"(command ""_PNGOUT"" path)"	Verified export captures selected objects or visible representation but consumer requires full independent editable CAD model	finding
+CMD-536-NEGATIVE-EXAMPLE	CMD-536	negative	scenario	"(command ""_PNGOUT"" path)"	Select appropriate native export and validate completeness and representation	no-finding
+CMD-536-UNKNOWN-EXAMPLE	CMD-536	unknown	scenario	"(command ""_PNGOUT"" path)"	Format, visible region or selection scope unknown	inconclusive
+CMD-537-POSITIVE-EXAMPLE	CMD-537	positive	scenario	"(command ""_SUPPORTFOLDER"")"	Verified navigation does not itself attach or import required artifact	finding
+CMD-537-NEGATIVE-EXAMPLE	CMD-537	negative	scenario	"(command ""_SUPPORTFOLDER"")"	Resolve selected resource and import through verified operation	no-finding
+CMD-537-UNKNOWN-EXAMPLE	CMD-537	unknown	scenario	"(command ""_SUPPORTFOLDER"")"	Whether actual import or only navigation occurred unknown	inconclusive
+CMD-538-POSITIVE-EXAMPLE	CMD-538	positive	scenario	"(command ""_QSELECT"")"	Verified helper only changes or filters selection while code assumes mutation or broader selection	finding
+CMD-538-NEGATIVE-EXAMPLE	CMD-538	negative	scenario	"(command ""_QSELECT"")"	Resolve selected entities against required predicate and use explicit mutation if intended	no-finding
+CMD-538-UNKNOWN-EXAMPLE	CMD-538	unknown	scenario	"(command ""_QSELECT"")"	Selection criteria, active space or helper effect unknown	inconclusive

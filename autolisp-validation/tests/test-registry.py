@@ -837,6 +837,51 @@ class RegistryTests(unittest.TestCase):
                          "SVGDEFAULTIMAGEEXTENSION", "SVGGENERICFONTFAMILY",
                          "SVGIMAGEURL", "SVGPRECISION"} <= unresolved)
 
+    def test_residual_cad_review_and_source_fixtures(self):
+        import csv
+        from collections import Counter
+        _, rules = doc.load_registry(ROOT / "rules")
+        known = {r["id"]: r for r in rules}
+        with (ROOT / "documentation/alv-spec-review-0.14.87.tsv").open() as stream:
+            ledger = {r["id"]: r for r in csv.DictReader(stream, delimiter="\t")}
+        for kind, expected in (("system-variable-entry", 1840), ("command-entry", 1621)):
+            rows = [r for r in ledger.values() if r["kind"] == kind]
+            self.assertEqual(len(rows), expected)
+            self.assertFalse(any(r["semantic-status"] == "pending" for r in rows))
+            self.assertTrue(all(r["semantic-note"] and r["semantic-rule-suffixes"] for r in rows))
+            # The existence of a decision is not evidence that the contract is resolved.
+            self.assertTrue(any(r["semantic-status"] == "unresolved" for r in rows))
+        with (ROOT / "rules/spec-review-decisions.tsv").open() as stream:
+            decisions = list(csv.DictReader(stream, delimiter="\t"))
+        residual = decisions[-1048:]
+        self.assertEqual(Counter(ledger[r["id"]]["kind"] for r in residual),
+                         {"system-variable-entry": 474, "command-entry": 574})
+        for r in residual:
+            self.assertEqual(r["sha256"], ledger[r["id"]]["sha256"])
+            self.assertIn("Source synopsis:", r["note"])
+            if r["status"] == "unresolved":
+                self.assertIn("Evidence needed:", r["note"])
+        ids = {f"CAD-{n}" for n in range(492, 517)} | {f"CMD-{n}" for n in range(503, 539)}
+        for suffix in ids:
+            rule = known["ALV-" + suffix]
+            self.assertEqual(rule["status"], "candidate")
+            self.assertIn("verified-target-contract", rule["applicability"])
+            self.assertIn("target", rule["requires"])
+            self.assertEqual(set(rule["test-map"]), {"positive", "negative", "unknown"})
+        with (ROOT / "tests/residual-cad-fixtures.tsv").open() as stream:
+            fixtures = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(fixtures), 3 * len(ids))
+        self.assertEqual(len({r["case-id"] for r in fixtures}), len(fixtures))
+        self.assertEqual({r["rule-suffix"] for r in fixtures}, ids)
+        for suffix in ids:
+            self.assertEqual(Counter(r["kind"] for r in fixtures if r["rule-suffix"] == suffix),
+                             {"positive": 1, "negative": 1, "unknown": 1})
+        for r in fixtures:
+            self.assertEqual(r["status"], "scenario")
+            self.assertEqual(r["expect"], {"positive": "finding", "negative": "no-finding",
+                                           "unknown": "inconclusive"}[r["kind"]])
+            self.assertTrue(r["source"].startswith("(") and r["context"])
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

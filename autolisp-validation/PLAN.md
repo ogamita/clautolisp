@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.24. Registry tooling implemented; no analyzer yet.
+Status: discovery and specification, revision 0.25. Registry tooling implemented; no analyzer yet.
 
 ## Phase 0 — inventory and decisions
 
@@ -10,7 +10,7 @@ Status: discovery and specification, revision 0.24. Registry tooling implemented
 - [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
 - [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
 - [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
-- [x] Formalize registry in data-only S-expressions (1436 candidates; 4308 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
+- [x] Formalize registry in data-only S-expressions (1497 candidates; 4491 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
 - [x] Specify default Unix diagnostics and additive/primary JUnit XML reporting.
 - [x] Inventory and structurally triage all 4,727 AutoLISP Spec 0.14.87 sections, reconcile companion name inventories, add 94 specific candidates and 606 draft sysvar scenario triples; review ledger and reproducible checks.
 - [ ] Complete semantic adjudication of all remaining generic/section triage rows, resolve conflicts and exact target/version evidence, including dictionary key grammar; validate full command automata and alias/option contexts.
@@ -32,7 +32,8 @@ Status: discovery and specification, revision 0.24. Registry tooling implemented
 - [x] Review 42 further system variables and 97 command entries for civil drawing, survey, geographic systems, TIN and point-cloud workflows, revisit 9 earlier entries; add 140 predicates and 78 source-level examples. Distinguish NURBS CV commands from civil CV settings.
 - [x] Review 57 further system variables and 92 commands for geometry construction, curves, NURBS, meshes, surfaces, ACIS tessellation and transformations; add 133 predicates and 72 conditional source examples; extend existing CMD-066 and CMD-184.
 - [x] Review 45 further system variables and 14 commands for plotting, page setup, publication, plot styles, raster printing and SVG export; add 29 predicates and 30 conditional source examples.
-- [ ] Resolve outstanding evidence gaps; review 474 pending individual sysvars and 574 pending command entries; validate actual command automata and complete target/event-family callback contracts (the 48-row evidence catalogue is partial).
+- [x] Record source-linked decisions for the remaining 474 system variables and 574 commands; add 61 target-qualified candidate rules and 183 conditional source scenarios. All 1,840 sysvars and 1,621 commands now have decisions.
+- [ ] Resolve 454 system-variable and 404 command evidence gaps, including 698 new residual decisions requiring description-specific or target evidence; validate actual command automata and complete target/event-family callback contracts (the 48-row evidence catalogue is partial).
 - [ ] Materialize runnable fixtures for each atomic ID, exact spans, rule-level contracts and parameters, uncertainty/target cases, precision limits and profile defaults; review independent semantic evidence and remaining overlap.
 - [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
 - [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.

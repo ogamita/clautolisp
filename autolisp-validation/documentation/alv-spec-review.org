@@ -1176,6 +1176,54 @@ family bit encoding, image URL resolution and SVG precision semantics.
 Exact target traces, stamp unit mapping and interaction of plot settings
 remain evidence obligations. No vendor runtime or analyzer executed.
 
+* CAD residual review pass 19 (registry revision 0.25)
+
+Adjudicate or explicitly defer the remaining 474 system-variable and
+574 command entries from the pinned 0.14.87 source. Add 61 candidate
+predicates (CAD-492–516 and CMD-503–538), 183 registry scenarios and 183
+conditional source-level fixtures. The registry now contains 1,497
+candidates and 4,491 scenarios.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 1610 | 556 | 706 |
+| Mapped | 2009 | 830 | 511 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 914 | 454 | 404 |
+| Pending | 180 | 0 | 0 |
+
+All 3,461 CAD entries now have a source-digested decision. This closes
+the CAD decision *inventory*, not semantic verification. In this pass
+350 entries have specialized candidate associations; 698 are explicitly
+unresolved (317 variables and 381 commands), even where generic
+availability, writability/domain, cador effect, or prompt-token
+predicates are applicable. The residual notes retain the source synopsis
+and identify the remaining contract obligation; they are not a claim
+that every description-specific semantic effect has been adjudicated.
+The old 160 CAD unresolved decisions remain unchanged. The other 180
+pending ledger sections are outside the CAD entry inventory.
+
+Candidate predicates cover comparison filtering and tolerance, action
+recording, script execution and trust, telemetry and proxy settings,
+drawing disclosure, array source editing, field/extraction freshness,
+layer history and destructive operations, count boundaries, remote
+text, viewport context, snap overrides, and TRACE dialect divergence.
+Shared candidates distinguish display-only state from persistent
+geometry, resource preferences from resource availability, creation
+defaults from actual object properties, and UI navigation or inquiries
+from model operations. Each requires verified target-specific effect,
+a demonstrated conflicting use or explicit project obligation, and
+inconclusive treatment of missing evidence. Generic CAD/CMD findings
+retain independent ownership; specialized findings take precedence
+only for the same evidenced cause.
+
+The residual fixtures are abstract conditional scenarios, not runnable
+vendor probes. No actual CAD command, analyzer, external script or
+network effect was executed. Exact native prompt automata, version
+availability, flag encodings, target scope and effect semantics remain
+separate evidence obligations. The prior generated sysvar/command
+contract catalogues and draft triples are unchanged.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,
