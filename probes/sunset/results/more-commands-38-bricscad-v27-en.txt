@@ -1,0 +1,124 @@
+product "BricsCAD" "27.0 BricsCAD"
+files (NIL NIL)
+-- corner gap
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 6.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- corner over
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 6.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- one straight on
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 9.0 0.0 0.0))
+-- side by side
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Entities selected: 2
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0))
+  ((0 . "LINE") (8 . "0") (10 0.0 1.0 0.0) (11 5.0 1.0 0.0))
+-- tee
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 5.0 6.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- touching
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 5.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- far
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 50.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 50.0 60.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- square
+== _.CONNECT (E E E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 1 Entities selected: 3
+ 1 Entities selected: 4
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 1) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- line and arc
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.9652) (10 5.1415 3.995) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- polylines
+== _.CONNECT (E E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 1 Entities selected: 2
+ 0 Select entities [selection options (?)]: 
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 3.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 3.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 8.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+-- one line
+== _.CONNECT (E "" "")
+ 1 : _.CONNECT
+ 1 Entities selected: 1
+ 0 Entities selected: 1
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0))
+-- entire
+== _.CONNECT ("_E" "")
+ 1 : _.CONNECT
+ 0 Select entities or [Entire drawing/selection options (?)] <Entire drawing>: _E
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 6.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+== _.LCONNECT (E E "" "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 0 1 found.
+  3DSOLID layer 0 VOLUME 13.0 CENTROID (3.2564 0.4872 1.0) box (0.0 0.0 0.0)(7.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 17.0 CENTROID (6.5098 4.7451 1.0) box (6.0 0.0 0.0)(7.0 9.0 2.0)
+== _.LCONNECT (E E "" "_S" "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 0 1 found.
+  3DSOLID layer 0 VOLUME 9.0 CENTROID (2.2593 0.4815 1.0) box (0.0 0.0 0.0)(5.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 17.0 CENTROID (4.5098 4.7451 1.0) box (4.0 0.0 0.0)(5.0 9.0 2.0)
+== _.SECTIONPLANE ((0.0 2.0 0.0) (8.0 2.0 0.0))
+ 1 : _.SECTIONPLANE
+ 1 Specify start point or [select Face/Draw/Orthographic/Type]: : 
+ 0 Specify start point or [select Face/Draw/Orthographic/Type]: : 
+  "SECTIONOBJECT"((90 . 1) (91 . 4) (70 . 70))
+== _.CLIPDISPLAY (E "" "")
+ 1 : _.CLIPDISPLAY
+ 0 Select a section entity [selection options (?)]: 
+  ((90 . 1) (91 . 4) (70 . 70))
+== _.LOOKFROM ("")
+ 1 : _.LOOKFROM
+ 0 : _.LOOKFROM
+== _.IMAGEFRAME ("")
+ 1 : _.IMAGEFRAME
+ 0 : _.IMAGEFRAME
+-- OPTIMIZE
+== _.OPTIMIZE ("_E" "" "" "" "")
+ 1 : _.OPTIMIZE
+ 1 Unable to recognize entry. Please try again.
+ 0 All selected entities are flattened: elevation = 0
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0))
+  ((0 . "LINE") (8 . "0") (10 5.0 0.0 0.0) (11 5.0 4.0 0.0))
+  ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 3.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (10 3.0 3.0001) (40 . 0.0) (41 . 0.0) (42 . 0.0))
+END

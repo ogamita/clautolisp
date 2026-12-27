@@ -1,0 +1,106 @@
+product "BricsCAD" "27.0 BricsCAD"
+files (NIL NIL)
+-- colours
+  new ((0 . "LWPOLYLINE") (8 . "0") (62 . 1) (70 . 0) (43 . 0.0) (10 0.0 0.0) (42 . 0.0) (10 6.0 0.0) (42 . 0.0) (10 6.0 5.0) (42 . 0.0))
+-- colours turned
+  new ((0 . "LWPOLYLINE") (8 . "0") (62 . 1) (70 . 0) (43 . 0.0) (10 0.0 0.0) (42 . 0.0) (10 6.0 0.0) (42 . 0.0) (10 6.0 5.0) (42 . 0.0))
+-- crossing
+  new ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 3.0 6.0) (42 . 0.0) (10 3.0 0.0) (42 . 0.0) (10 10.0 0.0) (42 . 0.0))
+-- u
+  new ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 0.0 5.0) (42 . 0.0) (10 0.0 0.0) (42 . 0.0) (10 10.0 0.0) (42 . 0.0) (10 10.0 5.0) (42 . 0.0))
+-- zigzag
+  new ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 0.0 0.0) (42 . 0.0) (10 5.0 0.0) (42 . 0.0) (10 5.0 7.0) (42 . 0.0) (10 12.0 7.0) (42 . 0.0) (10 12.0 12.0) (42 . 0.0))
+-- comb
+  same 2 ((0 . "LINE") (8 . "0") (10 5.0 1.0 0.0) (11 5.0 6.0 0.0))
+  new ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 8.0 6.0) (42 . 0.0) (10 8.0 0.0) (42 . 0.0) (10 2.0 0.0) (42 . 0.0) (10 2.0 6.0) (42 . 0.0))
+-- straight on, a step
+  same 0 ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 5.0 0.0 0.0))
+  same 1 ((0 . "LINE") (8 . "0") (10 6.0 0.5 0.0) (11 9.0 0.5 0.0))
+-- straight over
+  same 1 ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 9.0 0.0 0.0))
+-- slanted
+  new ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 0.0 0.0) (42 . 0.0) (10 5.5 0.0) (42 . 0.0) (10 9.0 7.0) (42 . 0.0))
+-- behind
+  new ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 9.0 4.0) (42 . 0.0) (10 -3.0 0.0) (42 . 0.0) (10 5.0 0.0) (42 . 0.0))
+-- polyline and line
+  same 0 ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 0.0 0.0) (42 . 0.0) (10 4.0 0.0) (42 . 0.0) (10 4.0 4.0) (42 . 0.0) (10 9.0 4.0) (42 . 0.0))
+-- closed and line
+  same 0 ((0 . "LWPOLYLINE") (8 . "0") (70 . 1) (43 . 0.0) (10 0.0 0.0) (42 . 0.0) (10 4.0 0.0) (42 . 0.0) (10 4.0 3.0) (42 . 0.0))
+  same 1 ((0 . "LINE") (8 . "0") (10 5.0 1.0 0.0) (11 9.0 1.0 0.0))
+-- two arcs
+  new ((0 . "LWPOLYLINE") (8 . "0") (70 . 0) (43 . 0.0) (10 5.0 3.0) (42 . 0.2514) (10 2.5 1.6583) (42 . 0.2514) (10 0.0 3.0) (42 . 0.0))
+-- same circle
+  same 0 ((0 . "ARC") (8 . "0") (10 0.0 0.0 0.0) (50 . 0.0) (51 . 3.0))
+-- arc and line away
+  same 0 ((0 . "ARC") (8 . "0") (10 0.0 0.0 0.0) (50 . 0.0) (51 . 1.5708))
+  same 1 ((0 . "LINE") (8 . "0") (10 -2.0 5.0 0.0) (11 -6.0 5.0 0.0))
+-- circle
+  same 0 ((0 . "CIRCLE") (8 . "0") (10 0.0 0.0 0.0))
+  same 1 ((0 . "LINE") (8 . "0") (10 4.0 0.0 0.0) (11 8.0 0.0 0.0))
+-- elevation
+  same 0 ((0 . "LINE") (8 . "0") (10 0.0 0.0 1.0) (11 5.0 0.0 1.0))
+  same 1 ((0 . "LINE") (8 . "0") (10 6.0 1.0 0.0) (11 6.0 5.0 0.0))
+-- both ends
+  same 1 ((0 . "LWPOLYLINE") (8 . "0") (70 . 1) (43 . 0.0) (10 6.0 0.0) (42 . 0.0) (10 6.0 5.0) (42 . 0.0) (10 -1.0 5.0) (42 . 0.0) (10 -1.0 0.0) (42 . 0.0))
+-- meet
+== _.LCONNECT (E E "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 0 1 found.
+  3DSOLID layer 0 VOLUME 11.0 CENTROID (2.7576 0.4848 1.0) box (0.0 0.0 0.0)(6.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 13.0 CENTROID (5.5128 3.7436 1.0) box (5.0 0.0 0.0)(6.0 7.0 2.0)
+-- switch 1
+== _.LCONNECT (E E "_S" "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 1 Select base entity [Switch] <Accept>: _S
+ 0 Select base entity [Switch] <Accept>: _S
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 0.5 1.0) box (0.0 0.0 0.0)(6.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 18.0 CENTROID (6.5 4.5 1.0) box (6.0 0.0 0.0)(7.0 9.0 2.0)
+-- switch 2
+== _.LCONNECT (E E "_S" "_S" "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 1 Select base entity [Switch] <Accept>: _S
+ 1 Select base entity [Switch] <Accept>: _S
+ 0 Select base entity [Switch] <Accept>: _S
+  3DSOLID layer 0 VOLUME 14.0 CENTROID (3.5 0.5 1.0) box (0.0 0.0 0.0)(7.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 16.0 CENTROID (6.5 5.0 1.0) box (6.0 1.0 0.0)(7.0 9.0 2.0)
+-- switch 3
+== _.LCONNECT (E E "_S" "_S" "_S" "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 1 Select base entity [Switch] <Accept>: _S
+ 1 Select base entity [Switch] <Accept>: _S
+ 1 Select base entity [Switch] <Accept>: _S
+ 0 Select base entity [Switch] <Accept>: _S
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (3.0 0.5 1.0) box (0.0 0.0 0.0)(6.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 16.0 CENTROID (6.5 5.0 1.0) box (6.0 1.0 0.0)(7.0 9.0 2.0)
+-- turned
+== _.LCONNECT (E E "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 0 1 found.
+  3DSOLID layer 0 VOLUME 17.0 CENTROID (6.5098 4.7451 1.0) box (6.0 0.0 0.0)(7.0 9.0 2.0)
+  3DSOLID layer 0 VOLUME 13.0 CENTROID (3.2564 0.4872 1.0) box (0.0 0.0 0.0)(7.0 1.0 2.0)
+-- through
+== _.LCONNECT (E E "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 1 1 found.
+ 0 1 found.
+  3DSOLID layer 0 VOLUME 9.0 CENTROID (6.7407 0.4815 1.0) box (4.0 0.0 0.0)(9.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 17.0 CENTROID (4.4902 4.7451 1.0) box (4.0 0.0 0.0)(5.0 9.0 2.0)
+-- in a row
+== _.LCONNECT (E E "" "")
+ 1 : _.LCONNECT
+ 1 1 found.
+ 0 Select entities to connect [selection options (?)]: 
+  3DSOLID layer 0 VOLUME 8.0 CENTROID (2.0 0.5 1.0) box (0.0 0.0 0.0)(4.0 1.0 2.0)
+  3DSOLID layer 0 VOLUME 6.0 CENTROID (7.5 0.5 1.0) box (6.0 0.0 0.0)(9.0 1.0 2.0)
+END
