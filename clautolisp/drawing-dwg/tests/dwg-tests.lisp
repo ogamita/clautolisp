@@ -702,3 +702,49 @@ R14, 1015 for R2000 ...), or 0."
            (is (member :line types))
            (is (not (member :sectionobject types))))
       (ignore-errors (delete-file out)))))
+
+(defun %cell-groups (text &key (flags 0) (merged 0) (wide 1) field)
+  "The groups of a cell of a table that shows TEXT."
+  `((171 . 1) (172 . 0) (173 . ,merged) (174 . 0) (175 . ,wide) (176 . 1) (91 . ,flags) (178 . 0) (145 . 0d0) (92 . 0)
+    ,@(when field `((344 . ,field)))
+    (301 . "CELL_VALUE") (93 . 6) (90 . 4) (1 . ,text) (94 . 0) (300 . "") (302 . ,text) (304 . "ACVALUE_END")))
+
+(test a-table-keeps-its-cells-in-a-dwg-file
+  ;; and its field, which names an object that LibreDWG's reader gives up
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1032))
+    (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+           (out (format nil "~Aclal-dwg-table-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+           (field (clautolisp.drawing:entity-handle-id
+                   (clautolisp.drawing:add-entity
+                    d `((0 . "FIELD") (330 . ,(clautolisp.drawing:drawing-root-dictionary-handle d)) (100 . "AcDbField") (1 . "AcExpr")
+                        (2 . "\\AcExpr (1+2)") (90 . 0) (97 . 0) (91 . 63) (92 . 0) (94 . 59) (95 . 2) (96 . 0) (300 . "")
+                        (93 . 1) (6 . "KEY") (93 . 2) (90 . 1) (91 . 63) (94 . 0) (300 . "") (302 . "") (304 . "ACVALUE_END")
+                        (7 . "ACFD_FIELD_VALUE") (93 . 4) (90 . 2) (140 . 3d0) (94 . 0) (300 . "") (302 . "3.0") (304 . "ACVALUE_END")
+                        (301 . "3.0") (98 . 3))))))
+      (clautolisp.drawing:add-entity
+       d `((0 . "ACAD_TABLE") (8 . "0") (100 . "AcDbEntity") (100 . "AcDbBlockReference") (2 . "*T1") (10 40d0 30d0 0d0) (100 . "AcDbTable")
+           (280 . 0) (342 . "0") (11 1d0 0d0 0d0) (90 . 6) (91 . 2) (92 . 2) (93 . 13) (94 . 0) (95 . 0) (96 . 0)
+           (70 . 0) (40 . 2.5d0) (280 . 1) (141 . 9d0) (141 . 11d0) (142 . 40d0) (142 . 50d0)
+           ,@(%cell-groups "côté" :wide 2) ,@(%cell-groups "" :merged 1) ,@(%cell-groups "one") ,@(%cell-groups "3.0" :field field)))
+      (unwind-protect
+           (let ((data nil) (value nil))
+             (clautolisp.drawing:write-drawing d out :format :dwg :version version)
+             (clautolisp.drawing:map-entities (lambda (entity)
+                                                (let ((groups (clautolisp.drawing:entity-handle-data entity)))
+                                                  (cond ((equal "ACAD_TABLE" (cdr (assoc 0 groups))) (setf data groups))
+                                                        ((equal "FIELD" (cdr (assoc 0 groups))) (setf value groups)))))
+                                              (clautolisp.drawing:read-drawing out))
+             (flet ((all (code) (loop for (c . v) in data when (eql c code) collect v)))
+               (is (equal '(40d0 30d0 0d0) (cdr (assoc 10 data))) "~A: place ~S" version (cdr (assoc 10 data)))
+               (is (equal '(9d0 11d0) (all 141)) "~A: heights ~S" version (all 141))
+               (is (equal '(40d0 50d0) (all 142)) "~A: widths ~S" version (all 142))
+               (is (equal '(2 1 1 1) (all 175)) "~A: merged ~S" version (all 175))
+               (is (equal '("côté" "one") (remove "" (subseq (append (all 1) (list "" "" "")) 0 3) :test #'equal))
+                   "~A: texts ~S" version (all 1))
+               ;; since 2010 LibreDWG does not give them back
+               (when (member version '(:ac1015 :ac1018 :ac1021))
+                 (is (equal 1 (car (last (all 280)))) "~A: title suppressed ~S" version (all 280))
+                 (is (equalp (list field) (all 344)) "~A: fields ~S" version (all 344)))
+               (is (equal "\\AcExpr (1+2)" (cdr (assoc 2 value))) "~A: field ~S" version value)
+               (is (equal 3d0 (cdr (assoc 140 value))) "~A: value ~S" version value)))
+        (ignore-errors (delete-file out))))))

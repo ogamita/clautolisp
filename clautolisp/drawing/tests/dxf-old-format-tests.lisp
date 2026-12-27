@@ -114,7 +114,7 @@
 
 (defparameter *a-table*
   (flet ((cell (kind flags &rest more) (append (list (cons 171 kind) (cons 172 0) (cons 175 1) (cons 91 flags) (cons 178 0) (cons 145 0.0d0)) more)))
-    (append '((0 . "ACAD_TABLE") (100 . "AcDbEntity") (100 . "AcDbTable") (280 . 0) (342 . "64") (90 . 22) (91 . 1) (92 . 5) (141 . 9.0d0) (142 . 40.0d0))
+    (append '((0 . "ACAD_TABLE") (100 . "AcDbEntity") (100 . "AcDbTable") (280 . 0) (342 . "64") (90 . 22) (91 . 1) (92 . 5) (93 . 1) (280 . 1) (141 . 9.0d0) (142 . 40.0d0))
             (apply #'cell 1 262144 (cons 92 0) (%a-value 6 4 "Title" (cons 1 "Title")))
             (apply #'cell 1 454336 (cons 279 50) (cons 69 3) (cons 288 1) (cons 92 0) (%a-value 6 4 "grid" (cons 1 "grid")))
             (apply #'cell 1 0 (cons 92 0) (cons 344 "BB") (%a-value 1 4 ""))
@@ -125,7 +125,7 @@
 
 (test cells-of-tables-before-2007
   (let ((old (first (%for-format *a-table* "AC1018"))))
-    (is (equal '((0 . "ACAD_TABLE") (100 . "AcDbEntity") (100 . "AcDbTable") (342 . "64") (90 . 22) (91 . 1) (92 . 5) (141 . 9.0d0) (142 . 40.0d0)
+    (is (equal '((0 . "ACAD_TABLE") (100 . "AcDbEntity") (100 . "AcDbTable") (342 . "64") (90 . 22) (91 . 1) (92 . 5) (93 . 1) (280 . 1) (141 . 9.0d0) (142 . 40.0d0)
                  (171 . 1) (172 . 0) (175 . 1) (177 . 0) (178 . 0) (145 . 0.0d0) (1 . "Title")
                  (171 . 1) (172 . 0) (175 . 1) (177 . -4416) (178 . 0) (145 . 0.0d0) (1 . "grid") (279 . 50) (69 . 3) (288 . 1)
                  (171 . 1) (172 . 0) (175 . 1) (177 . 0) (178 . 0) (145 . 0.0d0) (344 . "BB")

@@ -96,11 +96,24 @@ These three are worth a report upstream.
 The first case of this issue is solved too: =sample_2000.dwg= of libredwg, opened and saved by clautolisp as 2000 and as 2018, opens
 with its 6 objects and no error.
 
-Left:
-- an ACAD_TABLE: libredwg's DXF reader gives up at its group 2, the name of the block, so the DWG file has a table without place, cells
-  and block. AUDIT says =BTR Id invalid=, and BricsCAD V25 and V27 show nothing at all of the drawing in the formats 2000, 2004 and 2007;
-- the samples =example_2000= to =example_2018= of libredwg, which have some fifty kinds of entities and objects, are refused
-  (ErrorStatus 53) once clautolisp has opened and saved them, as 2000 and as 2018.
+Solved in 2.6.230 (AutoCAD 2022, core console and AUDIT, 2026-12-27: two tables, with merged cells, colours, a turned text, a block with
+an attribute, a field, a text style, lines of their own and the title suppressed, in the six formats: no error; the first one is the same
+in the DWG file, group by group, as in one that AutoCAD saves):
+- an ACAD_TABLE: libredwg's DXF reader gives up at its group 2, the name of the block, so the DWG file had a table without place, cells and
+  block. =complete_from_dxf= in =clal_dwg.c= reads the groups again and fills both forms, the cells up to 2007 and the content since 2010;
+- the cells up to 2007 were not as AutoCAD has them in =dwg2.spec= (reading as well as writing): the handle of the field and the text
+  style in one member, a string too many in 2007, a text for the cells with a field, no number of attributes of a block cell, the
+  suppressed header read always, a handle after the background colour of the data cells. =build-libredwg.sh= patches them;
+- a FIELD: the DXF reader gives up at its key or its value and leaves the object out, while its owner still names it; AutoCAD refuses such
+  a file. =make_field= makes it;
+- the objects TABLECONTENT and TABLEGEOMETRY, which the DXF reader does not read, stay out: AutoCAD makes them again.
+These are worth a report upstream too.
 
-To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open= (probe
-=dwg-of-ours-2=).
+Left:
+- reading: the DXF writer of libredwg puts the columns of a table before its rows, and what is said for the whole table at its end, so
+  clautolisp reads a table without rows; since 2010 it also leaves out the looks, fields, kinds and blocks of the cells;
+- the samples =example_2000= to =example_2018= of libredwg, which have some fifty kinds of entities and objects, were refused
+  (ErrorStatus 53) once clautolisp 2.6.229 had opened and saved them, as 2000 and as 2018.
+
+To repeat it: write the drawing with =write-drawing= and =:format :dwg :version :ac1015=, then open it with =vla-open= (probes
+=dwg-of-ours-2= and =dwg-tables=).
