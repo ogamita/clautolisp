@@ -242,6 +242,15 @@
     (destructuring-bind (dialect text expected) case
       (check (= expected (length (analysis-diagnostics (analyze-string text :dialect dialect))))
              text)))
+  (let ((text "(defun h () (setq result x)) (defun g (/ x) (h)) (g) missing"))
+    (check (null (analysis-diagnostics (analyze-string text))) "declaration policy is opt-in")
+    (check (equal '("ALV-BIND-002" "ALV-BIND-001")
+                  (mapcar #'finding-id (analysis-diagnostics
+                                        (analyze-string text :require-declarations t))))
+           "only namespace writes and unsupplied reads need declarations")
+    (check (null (analysis-diagnostics (analyze-string text :require-declarations t
+                                                      :globals '("result" "Missing"))))
+           "declared globals and caller locals are accepted"))
   (test-loop-calls)
   (test-branch-calls)
   (test-direct-calls)

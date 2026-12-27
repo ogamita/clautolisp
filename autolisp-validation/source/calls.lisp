@@ -154,6 +154,8 @@
           do (setf (gethash name namespace)
                    (make-abstract-cell :value (make-primitive :name name :arity arity)
                                        :value-known-p t)))
+    (dolist (name (analysis-globals analysis))
+      (setf (gethash name namespace) (make-abstract-cell)))
     (labels
         ((invalidate (frames)
            (clrhash namespace)
@@ -167,6 +169,21 @@
                (multiple-value-bind (cell origin)
                    (resolve-dynamic-cell (occurrence-name occurrence) frames namespace
                                          :complete-chain-p t)
+                 (when (and (analysis-require-declarations analysis)
+                            (not (eq origin :frame))
+                            (not (member (occurrence-name occurrence) (analysis-globals analysis)
+                                         :test #'equal)))
+                   (let ((name (occurrence-name occurrence)))
+                     (case (occurrence-kind occurrence)
+                       (:read
+                        (unless cell
+                          (add-finding analysis "ALV-BIND-001"
+                                       (format nil "~A has no declared supplier" name)
+                                       :severity :warning :span (object-span object))))
+                       (:write
+                        (add-finding analysis "ALV-BIND-002"
+                                     (format nil "Write to undeclared global ~A" name)
+                                     :severity :warning :span (object-span object))))))
                  (let ((use (make-resolution :occurrence occurrence :cell cell
                                              :origin origin :caller caller)))
                    (push use (analysis-resolutions analysis))

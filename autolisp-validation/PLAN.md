@@ -71,6 +71,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Summarize direct and mutual recursion.
 - [x] Check variadic DEFUN signatures.
 - [x] Select builtin signatures by dialect.
+- [x] Declare global suppliers and check namespace writes.
 - [ ] Extend coverage to recursion summaries, declarative globals, target-specific dispatch, rest parameters and further verified builtin contracts. Verify all enabled rules.
 - [ ] Integrate versioned rule registry, config validation, full Unix and JUnit XML reports, other structured reports, and coverage-aware exit status. Preview exit status is documented; full profile cannot report success.
 

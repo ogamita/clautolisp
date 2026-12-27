@@ -55,8 +55,10 @@
       (add-finding analysis "ALV-INPUT" "Cannot open input source" :path path)
       nil)))
 
-(defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t))
-  (let ((analysis (make-analysis :dialect (resolve-reader-dialect dialect)
+(defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t) globals require-declarations)
+  (let ((analysis (make-analysis :globals (mapcar #'string-upcase globals)
+                                 :require-declarations require-declarations
+                                 :dialect (resolve-reader-dialect dialect)
                                  :units (list path))))
     (index-forms analysis
                  (read-source analysis path
@@ -65,11 +67,13 @@
                                  text :source-name path :options (reader-options analysis path)))))
     (complete-index analysis check-calls)))
 
-(defun analyze-files (paths &key (dialect "strict") (external-format :utf-8) (check-calls t))
+(defun analyze-files (paths &key (dialect "strict") (external-format :utf-8) (check-calls t) globals require-declarations)
   (let* ((paths (mapcar (lambda (path) (etypecase path
                                          (string path)
                                          (pathname (namestring path)))) paths))
-         (analysis (make-analysis :dialect (resolve-reader-dialect dialect)
+         (analysis (make-analysis :globals (mapcar #'string-upcase globals)
+                                 :require-declarations require-declarations
+                                 :dialect (resolve-reader-dialect dialect)
                                   :units (copy-list paths))))
     (unless paths (setf (analysis-incomplete-p analysis) t))
     (dolist (path paths)

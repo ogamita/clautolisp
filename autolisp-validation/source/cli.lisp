@@ -1,19 +1,25 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--] FILE ...~%~
+  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--global NAME] [--require-declarations] [--] FILE ...~%~
                   Experimental: correctness coverage is incomplete (exit 2).~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
       (let ((dialect "strict") (profile "correctness") (encoding :utf-8)
-            (paths nil) (options-p t))
+            (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
                    (cond
                    ((and options-p (member argument '("-h" "--help") :test #'string=))
                     (usage *standard-output*) (return-from main 0))
                    ((and options-p (string= argument "--")) (setf options-p nil))
+                   ((and options-p (string= argument "--require-declarations"))
+                    (setf require-declarations t))
+                   ((and options-p (string= argument "--global"))
+                    (unless (and arguments (plusp (length (first arguments))))
+                      (error "Missing global name"))
+                    (push (pop arguments) globals))
                    ((and options-p (member argument '("--dialect" "--profile" "--encoding") :test #'string=))
                     (unless arguments (error "Missing argument for ~A" argument))
                     (let ((value (pop arguments)))
@@ -29,6 +35,7 @@
         (unless (clautolisp.autolisp-reader:external-format-available-p encoding)
           (error "Unsupported encoding: ~A" encoding))
         (let ((analysis (analyze-files (nreverse paths) :dialect dialect
+                                       :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
           (write-unix-report analysis)

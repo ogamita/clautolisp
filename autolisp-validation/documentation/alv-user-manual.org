@@ -90,6 +90,13 @@ including optional argument ranges. Native AutoCAD 2026 and BricsCAD V26
 TERPRI accept zero arguments. The local extension accepts one file handle.
 Unverified combinations receive no builtin arity verdict.
 
+** Declare global suppliers and check namespace writes
+
+Use --global NAME repeatedly to declare global variables. Select
+--require-declarations to warn about unsupplied reads (ALV-BIND-001)
+and undeclared namespace writes (ALV-BIND-002). Dynamic caller
+bindings take precedence. Declarations do not supply a concrete value.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
