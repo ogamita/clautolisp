@@ -8,15 +8,12 @@
 ;;;;   -ARRAY rectangular  column by column on AutoCAD (0,0) (0,2) (3,0) ...
 ;;;;                       (job 16915375455), row by row on BricsCAD
 ;;;;                       (0,0) (3,0) (6,0) (0,2) ...
-;;;;   ARRAYRECT          column by column (BricsCAD; AutoCAD's console run
-;;;;                       has not answered yet)
 ;;;;   3DARRAY            levels innermost; then rows, columns outermost on
 ;;;;                       AutoCAD (its 3darray.lsp add-on, job 16915676646);
 ;;;;                       columns, rows outermost on BricsCAD
 ;;;;   polar              counter-clockwise from the original
-;;;; The original stays the first item. The array commands are modelled
-;;;; NON-associative (plain copies); an associative array is an array object
-;;;; the headless model does not hold.
+;;;; The original stays the first item. ARRAYRECT, ARRAYPOLAR, ARRAYPATH and
+;;;; ARRAYEDIT are in associative-arrays.lisp.
 
 (defun %copy-translated (host entity dx dy &optional (dz 0.0d0))
   (%copy-moved host entity (%translation dx dy dz) :in-command t))
@@ -57,92 +54,6 @@ and itself rotated when ROTATE-ITEMS."
           do (dolist (e entities)
                (%copy-rotated host e center angle rotate)))))
 
-;;; -ARRAY: selection, then _Rectangular rows cols row-gap col-gap, or
-;;; _Polar center items fill-angle rotate?.
-;;; ARRAYRECT / ARRAYPOLAR / ARRAY: selection (ARRAY then a type), then
-;;; option / value pairs until _X or RETURN.
-(defun %take-array-options (tokens)
-  "Consume the array option loop; returns (values PLIST REMAINING)."
-  (let ((opts '()))
-    (loop
-      (let ((token (first tokens)))
-        (cond ((null tokens) (return))
-              ((or (equal token "") (%command-option-p token "x" "exit")) (pop tokens) (return))
-              ((%command-option-p token "as" "associative")
-               (pop tokens)
-               (setf (getf opts :associative) (not (%command-option-p (pop tokens) "n" "no"))))
-              ((%command-option-p token "cou" "count")
-               (pop tokens)
-               (setf (getf opts :cols) (%command-token-number (pop tokens))
-                     (getf opts :rows) (%command-token-number (pop tokens))))
-              ((%command-option-p token "s" "spacing")
-               (pop tokens)
-               (setf (getf opts :col-gap) (%command-token-number (pop tokens))
-                     (getf opts :row-gap) (%command-token-number (pop tokens))))
-              ((%command-option-p token "col" "columns")
-               (pop tokens)
-               (setf (getf opts :cols) (%command-token-number (pop tokens))
-                     (getf opts :col-gap) (%command-token-number (pop tokens))))
-              ((%command-option-p token "r" "rows")
-               (pop tokens)
-               (setf (getf opts :rows) (%command-token-number (pop tokens))
-                     (getf opts :row-gap) (%command-token-number (pop tokens))))
-              ((%command-option-p token "i" "items")
-               (pop tokens) (setf (getf opts :items) (%command-token-number (pop tokens))))
-              ((%command-option-p token "f" "fill")
-               (pop tokens) (setf (getf opts :fill) (%command-token-number (pop tokens))))
-              ((%command-option-p token "rot" "rotate")
-               (pop tokens)
-               (setf (getf opts :rotate) (not (%command-option-p (pop tokens) "n" "no"))))
-              (t (return)))))
-    (values opts tokens)))
-
-(defun %run-rect-array (host entities opts &key (column-major t))
-  (%rect-array host entities
-               (round (or (getf opts :rows) 3)) (round (or (getf opts :cols) 4))
-               (or (getf opts :row-gap) 1.0d0) (or (getf opts :col-gap) 1.0d0)
-               :column-major column-major))
-
-(defun %cmd-arrayrect (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (multiple-value-bind (opts rest) (%take-array-options rest)
-      (%run-rect-array host entities opts)
-      rest)))
-
-(defun %cmd-arraypolar (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (let ((center (%command-token-point (first rest))))
-      (unless center (return-from %cmd-arraypolar rest))
-      (pop rest)
-      (multiple-value-bind (opts rest) (%take-array-options rest)
-        (%polar-array host entities center (round (or (getf opts :items) 6))
-                      (or (getf opts :fill) 360)
-                      (if (member :rotate opts) (getf opts :rotate) t))
-        rest))))
-
-(defun %cmd-array (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (cond ((%command-option-p (first rest) "r" "rectangular")
-           (pop rest)
-           (multiple-value-bind (opts rest) (%take-array-options rest)
-             ;; Measured on BricsCAD: ARRAY _R makes its copies row by
-             ;; row. AutoCAD's console has not answered (its ARRAY left the
-             ;; session waiting); column by column there follows its
-             ;; -ARRAY -- UNVERIFIED.
-             (%run-rect-array host entities opts
-                              :column-major (not (%command-bricscad-p)))
-             rest))
-          ((%command-option-p (first rest) "po" "polar")
-           (pop rest)
-           (let ((center (%command-token-point (pop rest))))
-             (multiple-value-bind (opts rest) (%take-array-options rest)
-               (when center
-                 (%polar-array host entities center (round (or (getf opts :items) 6))
-                               (or (getf opts :fill) 360)
-                               (if (member :rotate opts) (getf opts :rotate) t)))
-               rest)))
-          (t rest))))
-
 ;;; 3DARRAY _Rectangular: rows columns levels, then the three distances.
 (defun %cmd-3darray (host tokens)
   (multiple-value-bind (entities rest) (%command-selection host tokens)
@@ -165,19 +76,6 @@ and itself rotated when ROTATE-ITEMS."
               (loop for r below rows do (loop for c below cols do (cell r c)))
               (loop for c below cols do (loop for r below rows do (cell r c)))))))
     rest))
-
-;;; --- Places along an outline (ARRAYPATH) ------------------------------
-
-(defun %outline-length (segments)
-  (reduce #'+ (mapcar (lambda (s) (%vlen (%v- (second s) (first s)))) segments)))
-
-(defun %point-at-length (segments d)
-  (loop for (a b) in segments
-        for len = (%vlen (%v- b a))
-        do (if (<= d len)
-               (return (%v+ a (%v* (/ d (if (zerop len) 1 len)) (%v- b a))))
-               (decf d len))
-        finally (return (second (car (last segments))))))
 
 ;;; --- ADDSELECTED: a new object of the selected one's kind --------------
 ;;; Measured: a circle selected, then "5,5" "2" -> a CIRCLE at (5,5) r 2,
@@ -205,9 +103,6 @@ and itself rotated when ROTATE-ITEMS."
                         (when v (%entity-set-property e code v)))))
                   remaining)))))))
 
-(define-cador-command "ARRAYRECT"   '%cmd-arrayrect)
-(define-cador-command "ARRAYPOLAR"  '%cmd-arraypolar)
-(define-cador-command "ARRAY"       '%cmd-array)
 (define-cador-command "3DARRAY"     '%cmd-3darray)
 (define-cador-command "ADDSELECTED" '%cmd-addselected)
 

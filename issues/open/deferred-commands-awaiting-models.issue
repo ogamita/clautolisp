@@ -27,14 +27,15 @@ ignored." notice, as for any command cador does not execute.
 
 | Command              | Needs first                                             |
 |----------------------+---------------------------------------------------------|
-| ARRAYEDIT            | associative arrays: BricsCAD's ARRAYRECT makes an INSERT |
-| ARRAYCLOSE           | of an anonymous block (*U9) plus association objects;    |
-|                      | AutoCAD's core console left the source alone             |
+| ARRAYCLOSE           | ARRAYEDIT Source: the editing of the objects of an array |
 
 The full measurements are in issues/closed/autolisp-spec-alref-commands.issue,
 "Final round, measured (2026-10-06, MR !423)".
 
-REGION was in this table; it is built since 2.6.194, with UNION, SUBTRACT, INTERSECT and MASSPROP
+ARRAYEDIT was in this table; it is built since 2.6.235, with the associative arrays
+([[file:deferred-associative-arrays-leftovers.issue][deferred-associative-arrays-leftovers]]).
+
+REGION was too; it is built since 2.6.194, with UNION, SUBTRACT, INTERSECT and MASSPROP
 ([[file:deferred-region-leftovers.issue][deferred-region-leftovers]]).
 
 HELIX was too; it is built since 2.6.102 (entity-family-3d-solids).

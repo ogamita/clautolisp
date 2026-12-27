@@ -367,6 +367,7 @@ counter-clockwise and the others clockwise; AutoCAD edges, or a POLYLINE where o
 (defun %hatch-copies (host copies)
   "COPIES are (ENTITY . COPY): the copy of a hatch follows the copies of its objects, or nothing."
   (funcall '%center-copies host copies)
+  (funcall '%array-copies host copies)
   (funcall '%followed-copies host copies)
   (dolist (round (%copy-rounds copies))
     (flet ((copy-of (handle)
@@ -394,6 +395,7 @@ counter-clockwise and the others clockwise; AutoCAD edges, or a POLYLINE where o
 (defun %hatch-copied-alone (host entity copy)
   "ActiveX made COPY of ENTITY."
   (funcall '%center-copied host entity copy '())
+  (funcall '%array-copied host entity copy '())
   (funcall '%followed-copy host entity copy)
   (cond ((%associative-hatch-p copy)
          (clautolisp.autolisp-runtime:report-vendor-divergence
@@ -424,4 +426,5 @@ counter-clockwise and the others clockwise; AutoCAD edges, or a POLYLINE where o
         (dolist (hatch (%hatches-of host entity)) (pushnew hatch hatches)))
       (dolist (hatch (nreverse hatches)) (%refit-hatch host hatch changed))))
   (funcall '%settle-associations host)
-  (funcall '%settle-centers host))
+  (funcall '%settle-centers host)
+  (funcall '%settle-grids host))

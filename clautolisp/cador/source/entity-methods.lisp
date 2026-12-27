@@ -571,14 +571,15 @@ scales alike in every direction."
   "The entities of the block of the INSERT ENTITY, where it shows them. What is on the
 layer 0 or has the properties of the block takes those of the insert. AutoCAD's method does nothing with
 one of several scales. The COMMAND EXPLODE does, and leaves what is by block so."
-  (let* ((data (entity-handle-data entity)) (name (%group data 2)))
+  (let* ((data (entity-handle-data entity)) (name (%group data 2)) (array (funcall '%grid-of-insert host entity)))
+    (when (and array command) (return-from %explode-insert (funcall '%array-parts host entity)))
     (multiple-value-bind (motion similar) (%insert-motion host data)
       (let ((parts (loop for handle in (%block-entity-handles host name)
                          for part = (cador-find-entity-by-handle host handle)
                          when part collect part)))
         (unless (or similar command (%bricscad-p)) (return-from %explode-insert '()))
         (let ((new (loop for part in parts
-                         collect (%exploded-part host entity part motion similar command))))
+                         collect (%exploded-part host entity part motion similar (or command array)))))
           (funcall '%hatch-copies host (mapcar #'cons parts new))
           (when command (funcall '%parts-of-center host entity new))
           new)))))

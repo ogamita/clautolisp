@@ -1202,9 +1202,10 @@ entirely silent under --dialect autocad."
     (%with-dialect (:bricscad)
       (is (equal '((0 0 0) (3 0 0) (6 0 0) (0 2 0) (3 2 0) (6 2 0))
                  (%ct-centers (%ct-array args))))))
-  (is (equal '((0 0 0) (0 2 0) (3 0 0) (3 2 0) (6 0 0) (6 2 0))
-             (%ct-centers (%ct-array '("_.ARRAYRECT" "" "_AS" "_N" "_COU" "3" "2"
-                                       "_S" "3" "2" "_X")))))
+  (%with-dialect (:bricscad)
+    (is (equal '((0 0 0) (0 2 0) (3 0 0) (3 2 0) (6 0 0) (6 2 0))
+               (%ct-centers (%ct-array '("_.ARRAYRECT" "" "_AS" "_N" "_COU" "3" "2"
+                                         "_S" "3" "2" "_X"))))))
   ;; 3DARRAY: levels innermost; column by column on AutoCAD (its
   ;; 3darray.lsp, job 16915676646), row by row on BricsCAD.
   (let ((args '("_.3DARRAY" "" "_R" "2" "2" "2" "1" "1" "1")))
@@ -1475,13 +1476,14 @@ entity; returns (values HATCH-DATA MOCK)."
         (is (%ct-near '(0 3 0) (%ct-group d 11))))))
   ;; ARRAYPATH along (0,0)-(9,0), divide 4, non-associative: the source
   ;; replaced by circles at 0 3 6 9, after the path.
-  (let ((mock (%ct-run '("_.CIRCLE" "0,0" "0.5"))))
-    (let ((c (host-entlast mock)))
-      (clautolisp.autolisp-host:host-command mock '("_.LINE" "0,0" "9,0" ""))
-      (clautolisp.autolisp-host:host-command
-       mock (list "_.ARRAYPATH" c "" (host-entlast mock) "_AS" "_N" "_M" "_D" "_I" "4" "_X"))
-      (is (equal '("LINE" "CIRCLE" "CIRCLE" "CIRCLE" "CIRCLE") (%ct-types mock)))
-      (is (equal '((0 0 0) (0 0 0) (3 0 0) (6 0 0) (9 0 0)) (%ct-centers mock))))))
+  (%with-dialect (:bricscad)
+    (let ((mock (%ct-run '("_.CIRCLE" "0,0" "0.5"))))
+      (let ((c (host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock '("_.LINE" "0,0" "9,0" ""))
+        (clautolisp.autolisp-host:host-command
+         mock (list "_.ARRAYPATH" c "" (host-entlast mock) "_AS" "_N" "_M" "_D" "_I" "4" "_X"))
+        (is (equal '("LINE" "CIRCLE" "CIRCLE" "CIRCLE" "CIRCLE") (%ct-types mock)))
+        (is (equal '((0 0 0) (0 0 0) (3 0 0) (6 0 0) (9 0 0)) (%ct-centers mock)))))))
 
 (test command-splinedit-reverse-and-close
   ;; Reverse (BricsCAD): control and fit points reversed, 12 / 13 kept.

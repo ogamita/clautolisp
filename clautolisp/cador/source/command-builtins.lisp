@@ -1,7 +1,7 @@
 (in-package #:clautolisp.cador)
 
 ;;;; alref Phase 4, the built-ins left after S6 (2026-10-04): XPLODE,
-;;;; ROTATE3D / 3DROTATE, ARRAYPATH, SPLINEDIT; ARRAYCLASSIC recognised.
+;;;; ROTATE3D / 3DROTATE, SPLINEDIT; ARRAYCLASSIC recognised.
 ;;;;
 ;;;; Inputs from the vendors' documented command-line prompts (AutoCAD
 ;;;; 2022 help, BricsCAD V17/V18/V26 command reference); results measured
@@ -12,9 +12,6 @@
 ;;;;   ROTATE3D    (1,0)-(3,0) about Z through the origin, 90 -> (0,1)-(0,3)
 ;;;;               (both); 3DROTATE by axis keyword the same (BricsCAD --
 ;;;;               AutoCAD's axis is a gizmo pick)
-;;;;   ARRAYPATH   a circle along (0,0)-(9,0), divide 4, non-associative ->
-;;;;               the source replaced by circles at 0 3 6 9 (BricsCAD;
-;;;;               AutoCAD left the input unanswered)
 ;;;;   SPLINEDIT   Reverse: control and fit points reversed (BricsCAD;
 ;;;;               AutoCAD unanswered). Close: identical on both -- the
 ;;;;               closed cubic through the fit points and back to the
@@ -72,92 +69,6 @@
           (dolist (e entities)
             (%entity-rotate-3d host e origin axis (* (%num angle) (/ pi 180)))))))
     rest))
-
-;;; --- ARRAYPATH ------------------------------------------------------------
-;;; Selection, RETURN, the path, then options until eXit / RETURN:
-;;; ASsociative (Yes / No: modelled non-associative), Method (Divide /
-;;; Measure), Base point, Items (Divide: the count; Measure: the distance,
-;;; then the count), Align items (Yes / No). The copies are laid with the
-;;; selection's base point (its bounding-box centre) on the path points, and
-;;; the source is erased (measured: BricsCAD lists the path, then the 4 new
-;;; circles).
-
-(defun %selection-centre (host entities)
-  (let ((boxes (or (loop for e in entities for box = (%entity-bounding-box host e) when box collect box)
-                   '(((0.0d0 0.0d0) (0.0d0 0.0d0))))))
-    (list (/ (+ (reduce #'min (mapcar #'caar boxes)) (reduce #'max (mapcar #'caadr boxes))) 2)
-          (/ (+ (reduce #'min (mapcar #'cadar boxes)) (reduce #'max (mapcar #'cadadr boxes))) 2))))
-
-(defun %cmd-arraypath (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (multiple-value-bind (path pick more) (%take-pick host rest)
-      (declare (ignore pick))
-      (unless (and entities path)
-        (return-from %cmd-arraypath (%consume-through-return rest)))
-      (setf rest more)
-      (let ((method :measure) (count nil) (distance nil) (base nil) (align t))
-        (loop
-          (let ((token (first rest)))
-            (cond ((or (null rest) (equal token "") (%command-option-p token "x" "exit"))
-                   (when rest (pop rest)) (return))
-                  ((%command-option-p token "as" "associative")
-                   (pop rest)
-                   (when (%command-option-p (first rest) "y" "yes" "n" "no") (pop rest)))
-                  ((%command-option-p token "m" "method")
-                   (pop rest)
-                   (cond ((%command-option-p (first rest) "d" "divide") (pop rest) (setf method :divide))
-                         ((%command-option-p (first rest) "m" "measure") (pop rest) (setf method :measure))))
-                  ((%command-option-p token "b" "base" "basepoint")
-                   (pop rest)
-                   (let ((p (%command-token-point (first rest))))
-                     (when p (pop rest) (setf base (%xy p)))))
-                  ((%command-option-p token "i" "items")
-                   (pop rest)
-                   (let ((n (%command-token-number (first rest))))
-                     (when n
-                       (pop rest)
-                       (if (eq method :divide)
-                           (setf count (round n))
-                           (progn
-                             (setf distance (%num n))
-                             (let ((c (%command-token-number (first rest))))
-                               (when c (pop rest) (setf count (round c)))))))))
-                  ((%command-option-p token "a" "align" "alignitems")
-                   (pop rest)
-                   (cond ((%command-option-p (first rest) "y" "yes") (pop rest) (setf align t))
-                         ((%command-option-p (first rest) "n" "no") (pop rest) (setf align nil))))
-                  (t (return)))))
-        (let* ((segments (%entity-outline host path))
-               (length (%outline-length segments))
-               (n (or count
-                      (if distance (1+ (floor (+ length 1d-9) distance)) 1)))
-               (step (cond ((eq method :divide) (if (> n 1) (/ length (1- n)) 0))
-                           (distance distance)
-                           (t (if (> n 1) (/ length (1- n)) 0))))
-               (origin (or base (%selection-centre host entities)))
-               (start-angle (%path-tangent-angle segments 0)))
-          (dotimes (i n)
-            (let* ((d (min length (* i step)))
-                   (p (%point-at-length segments d))
-                   (turn (if align (- (%path-tangent-angle segments d) start-angle) 0)))
-              (dolist (e entities)
-                (let ((copy (%clone-entity-with-run host e)))
-                  (%entity-translate host copy (- (first p) (first origin)) (- (second p) (second origin)) 0)
-                  (unless (zerop turn)
-                    (%entity-rotate-one host copy (first p) (second p) turn))))))
-          (dolist (e entities) (%erase-entity-and-run host e)))))
-    rest))
-
-(defun %path-tangent-angle (segments d)
-  "The direction (radians) of the outline SEGMENTS at length D."
-  (loop for (a b) in segments
-        for len = (%vlen (%v- b a))
-        do (if (or (<= d len) (zerop len))
-               (return (atan (- (second b) (second a)) (- (first b) (first a))))
-               (decf d len))
-        finally (let ((s (car (last segments))))
-                  (return (atan (- (second (second s)) (second (first s)))
-                                (- (first (second s)) (first (first s))))))))
 
 ;;; --- SPLINEDIT -------------------------------------------------------------
 ;;; The spline, then options until eXit / RETURN: Close / Open, Reverse.
@@ -257,7 +168,6 @@ equal at the join (measured on both vendors)."
 
 (define-cador-command "XPLODE" '%cmd-xplode)
 (define-cador-command '("ROTATE3D" "3DROTATE") '%cmd-rotate3d)
-(define-cador-command "ARRAYPATH" '%cmd-arraypath)
 (define-cador-command "SPLINEDIT" '%cmd-splinedit)
 ;; ARRAYCLASSIC is a dialog on both vendors.
 (define-cador-command "ARRAYCLASSIC" '%cmd-recognised-noop)

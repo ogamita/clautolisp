@@ -135,6 +135,7 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   (previous-ucss '())
   (previous-selection '())
   (layer-states '())
+  (version nil)         ; what INITCOMMANDVERSION said for it
   (wants-more nil)
   (wants-line nil))     ; a text, with its spaces
 
@@ -355,6 +356,22 @@ point on; on BricsCAD the last call makes another one in its place."
   (let ((run (shiftf (cador-open-command host) nil)))
     (when run (%signal-command-event event (run-name run)))
     run))
+
+(defvar *command-version* nil "What INITCOMMANDVERSION said for the running command.")
+
+(defvar *next-command-version* nil "What INITCOMMANDVERSION said for the next command.")
+
+(defmethod host-initcommandversion ((host cador) version)
+  (setf *next-command-version* (cond ((null version) 2) ((< version 2) 1) (t 2)))
+  t)
+
+(defun %version-for (run)
+  "The version that INITCOMMANDVERSION said for the command that starts, or goes on with RUN."
+  (if (and run (run-again-p run))
+      (run-version run)
+      (let ((version (shiftf *next-command-version* nil)))
+        (when run (setf (run-version run) version))
+        version)))
 
 (defun %start-run (host name tokens lisp)
   "Record the undo step of the top-level command NAME (undo.lisp). Its COMMAND-RUN, or NIL when it
@@ -2016,6 +2033,7 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                     (multiple-value-bind (rest ok modified refused-input)
                         (let ((*pending-modified-entities* '())
                               (*command-run* run)
+                              (*command-version* (if (zerop *cador-command-nesting*) (%version-for run) *command-version*))
                               (clautolisp.drawing:*handle-log* (if run (list :log) clautolisp.drawing:*handle-log*))
                               (*command-copies* '())
                               (*command-erased* '())

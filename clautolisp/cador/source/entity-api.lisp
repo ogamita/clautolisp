@@ -1889,6 +1889,11 @@ the stored group, else the layout's default, then the other stored groups."
            when pair collect pair)
      (remove-if (lambda (p) (member p used :test #'eq)) body))))
 
+(defun %header-reactors (data)
+  "The group {ACAD_REACTORS ... } of the groups DATA of a record, with its braces, that is before their first 100."
+  (let ((start (member-if (lambda (pair) (and (eql 102 (car pair)) (equal "{ACAD_REACTORS" (cdr pair)))) (ldiff data (member 100 data :key #'car)))))
+    (loop for pair in start collect pair until (and (eql 102 (car pair)) (equal "}" (cdr pair))))))
+
 (defun %table-record-entget-view (host record ename &optional applist)
   "The entget view of a table RECORD (a BLOCK record shows its BLOCK_RECORD).
 Its XData (a (-3 ...) cell, as read from a DXF / DWG file) is shown, as for
@@ -1935,28 +1940,34 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
     (cons (cons -1 ename)
           (pure-data->al-view
            host
-           (append (let ((zero (cons 0 (if entry (third entry) (%data-type-string data))))
-                         ;; a DIMSTYLE's handle is its 105 (BricsCAD V25 /
-                         ;; V27, AutoCAD 2022: tr2-probe)
-                         (five (cons (if (eq kind :dimstyle) 105 5)
-                                     (symbol-table-record-id record)))
-                         ;; the owner it was read with (a DXF's TABLE
-                         ;; handle), else its TABLE object
-                         (owner (let ((stored (%data-group-value data 330)))
-                                  (cond (stored (list (cons 330 stored)))
-                                        (entry (list (cons 330 (second entry))))))))
-                     ;; the entities' rule (%VENDOR-HEADER-ORDER): AutoCAD
-                     ;; puts the owner before the handle (its BLOCK_RECORD:
-                     ;; -1 0 330 5 100 100 ..., job 17439813490), BricsCAD after
-                     ;; ... unless a 102 group comes first: an extension
-                     ;; dictionary (AutoCAD's layer 0: -1 0 5 102 360 102 330)
-                     (let ((xdict (%extension-dictionary-group
-                                   host (symbol-table-record-id record))))
-                       ;; a DIMSTYLE's 105 handle comes first on both
-                       ;; (AutoCAD -1 0 105 330 100 100, tr2-probe)
-                       (if (or xdict (eq (%current-product) :bricscad) (eq kind :dimstyle))
-                           (list* zero five (append xdict owner))
-                           (list* zero (append owner (list five))))))
+           (append (let* ((zero (cons 0 (if entry (third entry) (%data-type-string data))))
+                          ;; a DIMSTYLE's handle is its 105 (BricsCAD V25 /
+                          ;; V27, AutoCAD 2022: tr2-probe)
+                          (five (cons (if (eq kind :dimstyle) 105 5)
+                                      (symbol-table-record-id record)))
+                          ;; the owner it was read with (a DXF's TABLE
+                          ;; handle), else its TABLE object
+                          (reactors (%header-reactors data))
+                          (owner (let ((stored (%data-group-value (set-difference (ldiff data (member 100 data :key #'car)) reactors
+                                                                                  :test #'eq)
+                                                                  330)))
+                                   (cond (stored (list (cons 330 stored)))
+                                         (entry (list (cons 330 (second entry))))))))
+                      ;; the entities' rule (%VENDOR-HEADER-ORDER): AutoCAD
+                      ;; puts the owner before the handle (its BLOCK_RECORD:
+                      ;; -1 0 330 5 100 100 ..., job 17439813490), BricsCAD after
+                      ;; ... unless a 102 group comes first: an extension
+                      ;; dictionary (AutoCAD's layer 0: -1 0 5 102 360 102 330)
+                      (let ((xdict (%extension-dictionary-group
+                                    host (symbol-table-record-id record))))
+                        ;; the objects that watch it (the array of an
+                        ;; anonymous block) after it, as for an entity
+                        (when reactors (setf xdict (append xdict reactors)))
+                        ;; a DIMSTYLE's 105 handle comes first on both
+                        ;; (AutoCAD -1 0 105 330 100 100, tr2-probe)
+                        (if (or xdict (eq (%current-product) :bricscad) (eq kind :dimstyle))
+                            (list* zero five (append xdict owner))
+                            (list* zero (append owner (list five))))))
                    (list (cons 100 "AcDbSymbolTableRecord"))
                    (and entry (list (cons 100 (fourth entry))))
                    laid-out

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.234 / alfe 2.6.234 /
-read-autolisp 2.6.234). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.235 / alfe 2.6.235 /
+read-autolisp 2.6.235). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1768,6 +1768,14 @@ one goes from the one to the other, and points of commands and TRANS go by them.
 UCS Previous goes back on a sheet in the UCSs of that sheet, and in a viewport in those of the model. Files are written and read
 with all of them: a drawing saved in a layout used to open there with the UCS of the model. UCS World sets the elevation to 0, and
 so does, in the AutoCAD dialects, a UCS that is made the ActiveUCS.
+
+*2.6.235*: *Associative arrays.* ARRAYRECT, ARRAYPOLAR, ARRAYPATH and ARRAY make arrays as AutoCAD and BricsCAD do: one object, of
+which ARRAYEDIT (new) changes the rows, columns, levels, items, angles and base point, and replaces or resets single items. A copy
+of an array is an array of its own, EXPLODE gives its objects, and an array on a path follows the path that is moved or changed. DXF
+files keep all of it: AutoCAD 2022 opens and edits the arrays, and arrays that AutoCAD made can be edited here; in DWG files they
+become plain blocks, with a warning. ARRAYASSOCIATIVITY and ARRAYTYPE count. INITCOMMANDVERSION is there: the AutoCAD dialects ask
+for the options of these commands in AutoCAD's two ways. ENTGET of a block record that something watches shows its owner again, not
+the watcher.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -2210,6 +2210,33 @@ one solid on AutoCAD and one of each side on BricsCAD, which also asks for the h
 - probe-solids.lsp: probes/sunset/probe-solids.lsp
 - probe-solids-along-paths-3.lsp: probes/sunset/probe-solids-along-paths-3.lsp
 
+** =[command-version]= --- A version of the next command that is no integer
+
+*** Message
+
+: [command-version] in C:DEMO: INITCOMMANDVERSION given a version that is no integer: T on AutoCAD, an error on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+INITCOMMANDVERSION takes any argument on AutoCAD; BricsCAD refuses what is no integer. The commands of BricsCAD have one version,
+whatever it was told.
+
+*** References
+
+- probe: probes/sunset/probe-array-commands-4.lsp
+
 ** =[edit-option]= --- The options of the editing and the dimension commands that the products take otherwise
 
 *** Message
@@ -2256,11 +2283,15 @@ In -MTEXT a number for the line spacing is the distance of the lines on AutoCAD,
 A point for the Rotation is refused on BricsCAD, and after Columns None the text comes without the other corner. The sides of the
 area of a turned text are turned on AutoCAD only.
 -HYPERLINK has the choice of an area or of objects on AutoCAD only, where Insert replaces the link that an object has; BricsCAD asks
-first whether to overwrite it.
+first whether to overwrite it. -ARRAY makes its copies row after row on
+BricsCAD, column after column on AutoCAD; an array that is not associative keeps the original as its first item on AutoCAD, and has only
+new objects on BricsCAD. AutoCAD asks for the options of ARRAYRECT, ARRAYPOLAR, ARRAYPATH and ARRAY in two ways, by
+INITCOMMANDVERSION; BricsCAD has the second one.
 
 *** References
 
 - probe: probes/sunset/probe-edit-options.lsp
+- probe: probes/sunset/probe-array-commands-2.lsp
 - probe: probes/sunset/probe-trim-extend.lsp
 - probe: probes/sunset/probe-dimension-commands-6.lsp
 - probe: probes/sunset/probe-more-commands.lsp

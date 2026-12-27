@@ -1,0 +1,1109 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+variables (("ARRAYASSOCIATIVITY" . 1) ("ARRAYTYPE" . 0) ("DELOBJ" . 3) ("HIGHLIGHT" . 1))
+= rect
+#0 "INSERT"
+  102 "{ACAD_REACTORS"
+  330 #1
+  102 "}"
+  330 <"BLOCK_RECORD">
+  100 "AcDbEntity"
+  67 0
+  410 "Model"
+  8 "0"
+  100 "AcDbBlockReference"
+  2 "*U2"
+  10 (2.0 1.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#1 "ACDBASSOCDEPENDENCY"
+  330 #2
+  100 "AcDbAssocDependency"
+  90 2
+  90 0
+  290 1
+  290 1
+  290 1
+  290 1
+  90 -2147483648
+  330 #0
+  290 0
+  330 <nil>
+  330 <nil>
+  360 <nil>
+  90 3
+#2 "ACDBASSOCACTION"
+  330 #3
+  100 "AcDbAssocAction"
+  90 2
+  90 0
+  330 #3
+  360 #4
+  90 1
+  90 3
+  90 3
+  360 #5
+  360 #6
+  360 #1
+  90 0
+  90 3
+  360 #7
+  360 #8
+  360 #9
+  90 0
+  90 9
+  90 0
+  1 "AlignItems"
+  90 0
+  90 1
+  90 0
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "AxesAngle"
+  90 2
+  90 1
+  40 1.5708
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "ItemSpacing"
+  90 1
+  90 1
+  40 7.0
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Items"
+  90 0
+  90 1
+  90 2
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "LevelSpacing"
+  90 1
+  90 1
+  40 1.0
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Levels"
+  90 0
+  90 1
+  90 1
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "RowElevation"
+  90 1
+  90 1
+  40 0.0
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "RowSpacing"
+  90 1
+  90 1
+  40 6.0
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Rows"
+  90 0
+  90 1
+  90 3
+  330 <nil>
+  330 <nil>
+#3 "ACDBASSOCNETWORK"
+  102 "{ACAD_REACTORS"
+  330 #10
+  102 "}"
+  330 #10
+  100 "AcDbAssocAction"
+  90 2
+  90 0
+  330 #11
+  360 <nil>
+  90 1
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  100 "AcDbAssocNetwork"
+  90 0
+  90 1
+  90 1
+  360 #2
+  90 0
+#4 "ACDBASSOCARRAYACTIONBODY"
+  330 #2
+  100 "AcDbAssocActionBody"
+  90 2
+  100 "AcDbAssocArrayActionBody"
+  90 1
+  1 "AcDbAssocArrayRectangularParameters"
+  90 0
+  90 6
+  1 "AcDbAssocArrayItem"
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 0
+  90 0
+  90 0
+  90 8
+  11 (0.0 0.0 0.0)
+  330 #12
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 0
+  90 1
+  90 0
+  90 8
+  11 (0.0 6.0 0.0)
+  330 #13
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 0
+  90 2
+  90 0
+  90 8
+  11 (0.0 12.0 0.0)
+  330 #14
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 1
+  90 0
+  90 0
+  90 8
+  11 (7.0 0.0 0.0)
+  330 #15
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 1
+  90 1
+  90 0
+  90 8
+  11 (7.0 6.0 0.0)
+  330 #16
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 1
+  90 2
+  90 0
+  90 8
+  11 (7.0 12.0 0.0)
+  330 #17
+  40 1.0
+  40 0.0
+  40 0.0
+  40 2.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 1.0
+#5 "ACDBASSOCDEPENDENCY"
+  330 #2
+  100 "AcDbAssocDependency"
+  90 2
+  90 0
+  290 0
+  290 1
+  290 1
+  290 1
+  90 0
+  330 #18
+  290 0
+  330 <nil>
+  330 <nil>
+  360 <nil>
+  90 1
+#6 "ACDBASSOCDEPENDENCY"
+  330 #2
+  100 "AcDbAssocDependency"
+  90 2
+  90 0
+  290 1
+  290 0
+  290 1
+  290 1
+  90 0
+  330 #19
+  290 0
+  330 <nil>
+  330 <nil>
+  360 <nil>
+  90 2
+#7 "ACDBASSOCVERTEXACTIONPARAM"
+  330 #2
+  100 "AcDbAssocActionParam"
+  90 1
+  90 0
+  1 "BaseNormal"
+  100 "AcDbAssocSingleDependencyActionParam"
+  90 0
+  330 <nil>
+  100 "AcDbAssocVertexActionParam"
+  90 0
+  10 (0.0 0.0 1.0)
+#8 "ACDBASSOCVERTEXACTIONPARAM"
+  330 #2
+  100 "AcDbAssocActionParam"
+  90 1
+  90 0
+  1 "Origin"
+  100 "AcDbAssocSingleDependencyActionParam"
+  90 0
+  330 <nil>
+  100 "AcDbAssocVertexActionParam"
+  90 0
+  10 (0.0 0.0 0.0)
+#9 "ACDBASSOCVERTEXACTIONPARAM"
+  330 #2
+  100 "AcDbAssocActionParam"
+  90 1
+  90 0
+  1 "basePoint"
+  100 "AcDbAssocSingleDependencyActionParam"
+  90 0
+  330 <nil>
+  100 "AcDbAssocVertexActionParam"
+  90 0
+  10 (0.0 0.0 0.0)
+#10 "DICTIONARY"
+  102 "{ACAD_REACTORS"
+  330 #20
+  102 "}"
+  330 #20
+  100 "AcDbDictionary"
+  280 0
+  281 1
+  3 "ACAD_ASSOCNETWORK"
+  350 #3
+#11 "ACDBASSOCNETWORK"
+  102 "{ACAD_REACTORS"
+  330 #21
+  102 "}"
+  330 #21
+  100 "AcDbAssocAction"
+  90 2
+  90 0
+  330 <nil>
+  360 <nil>
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  100 "AcDbAssocNetwork"
+  90 0
+  90 1
+  90 1
+  330 #3
+  90 0
+#12 "INSERT"
+  330 #18
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U1"
+  10 (0.0 0.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#13 "INSERT"
+  330 #18
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U1"
+  10 (0.0 6.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#14 "INSERT"
+  330 #18
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U1"
+  10 (0.0 12.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#15 "INSERT"
+  330 #18
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U1"
+  10 (7.0 0.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#16 "INSERT"
+  330 #18
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U1"
+  10 (7.0 6.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#17 "INSERT"
+  330 #18
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U1"
+  10 (7.0 12.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#18 "BLOCK_RECORD"
+  102 "{ACAD_REACTORS"
+  330 #5
+  102 "}"
+  330 <"TABLE">
+  100 "AcDbSymbolTableRecord"
+  100 "AcDbBlockTableRecord"
+  2 "*U2"
+  360 #22
+  340 <nil>
+  102 "{BLKREFS"
+  331 #0
+  102 "}"
+  70 0
+  280 1
+  281 1
+#19 "BLOCK_RECORD"
+  102 "{ACAD_REACTORS"
+  330 #6
+  102 "}"
+  330 <"TABLE">
+  100 "AcDbSymbolTableRecord"
+  100 "AcDbBlockTableRecord"
+  2 "*U1"
+  360 #23
+  340 <nil>
+  102 "{BLKREFS"
+  331 #12
+  331 #13
+  331 #14
+  331 #15
+  331 #16
+  331 #17
+  102 "}"
+  70 0
+  280 1
+  281 0
+#20 "DICTIONARY"
+  330 <"BLOCK_RECORD">
+  100 "AcDbDictionary"
+  280 1
+  281 1
+  3 "ACAD_ASSOCNETWORK"
+  360 #10
+#21 "DICTIONARY"
+  102 "{ACAD_REACTORS"
+  330 <"DICTIONARY">
+  102 "}"
+  330 <"DICTIONARY">
+  100 "AcDbDictionary"
+  280 0
+  281 1
+  3 "ACAD_ASSOCNETWORK"
+  350 #11
+#22 "BLOCK"
+  330 #18
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  100 "AcDbBlockBegin"
+  70 1
+  10 (0.0 0.0 0.0)
+  -2 #12
+  2 "*U2"
+  1 ""
+#23 "BLOCK"
+  330 #19
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  100 "AcDbBlockBegin"
+  70 1
+  10 (0.0 0.0 0.0)
+  -2 #24
+  2 "*U1"
+  1 ""
+#24 "CIRCLE"
+  330 #19
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 1
+  100 "AcDbCircle"
+  10 (0.0 0.0 0.0)
+  40 0.5
+  210 (0.0 0.0 1.0)
+= polar
+#0 "INSERT"
+  102 "{ACAD_REACTORS"
+  330 #1
+  102 "}"
+  330 <"BLOCK_RECORD">
+  100 "AcDbEntity"
+  67 0
+  410 "Model"
+  8 "0"
+  100 "AcDbBlockReference"
+  2 "*U4"
+  10 (0.0 0.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#1 "ACDBASSOCDEPENDENCY"
+  330 #2
+  100 "AcDbAssocDependency"
+  90 2
+  90 0
+  290 1
+  290 1
+  290 1
+  290 1
+  90 -2147483648
+  330 #0
+  290 0
+  330 <nil>
+  330 <nil>
+  360 <nil>
+  90 3
+#2 "ACDBASSOCACTION"
+  330 #3
+  100 "AcDbAssocAction"
+  90 2
+  90 0
+  330 #3
+  360 #4
+  90 1
+  90 3
+  90 3
+  360 #5
+  360 #6
+  360 #1
+  90 0
+  90 3
+  360 #7
+  360 #8
+  360 #9
+  90 0
+  90 11
+  90 0
+  1 "FillAngle"
+  90 2
+  90 1
+  40 3.1416
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "ItemSpacing"
+  90 2
+  90 1
+  40 1.0472
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Items"
+  90 0
+  90 1
+  90 4
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "LevelSpacing"
+  90 1
+  90 1
+  40 1.0
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Levels"
+  90 0
+  90 1
+  90 1
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "RowElevation"
+  90 1
+  90 1
+  40 0.0
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "RowSpacing"
+  90 1
+  90 1
+  40 1.5
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Rows"
+  90 0
+  90 1
+  90 1
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Radius"
+  90 1
+  90 1
+  40 2.2361
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "StartAngle"
+  90 2
+  90 1
+  40 0.4636
+  330 <nil>
+  330 <nil>
+  90 0
+  1 "Direction"
+  90 0
+  90 1
+  90 1
+  330 <nil>
+  330 <nil>
+#3 "ACDBASSOCNETWORK"
+  102 "{ACAD_REACTORS"
+  330 #10
+  102 "}"
+  330 #10
+  100 "AcDbAssocAction"
+  90 2
+  90 0
+  330 #11
+  360 <nil>
+  90 1
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  100 "AcDbAssocNetwork"
+  90 0
+  90 1
+  90 1
+  360 #2
+  90 0
+#4 "ACDBASSOCARRAYACTIONBODY"
+  330 #2
+  100 "AcDbAssocActionBody"
+  90 2
+  100 "AcDbAssocArrayActionBody"
+  90 1
+  1 "AcDbAssocArrayPolarParameters"
+  90 0
+  90 4
+  1 "AcDbAssocArrayItem"
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 0
+  90 0
+  90 0
+  90 8
+  11 (2.0 1.0 0.0)
+  330 #12
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 1
+  90 0
+  90 0
+  90 12
+  40 0.5
+  40 -0.866
+  40 0.0
+  40 0.134
+  40 0.866
+  40 0.5
+  40 0.0
+  40 2.2321
+  40 0.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 1.0
+  330 #13
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 2
+  90 0
+  90 0
+  90 12
+  40 -0.5
+  40 -0.866
+  40 0.0
+  40 -1.866
+  40 0.866
+  40 -0.5
+  40 0.0
+  40 1.2321
+  40 0.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 1.0
+  330 #14
+  100 "AcDbAssocArrayItem"
+  90 0
+  90 3
+  90 0
+  90 0
+  90 12
+  40 -1.0
+  40 0.0
+  40 0.0
+  40 -2.0
+  40 0.0
+  40 -1.0
+  40 0.0
+  40 -1.0
+  40 0.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 1.0
+  330 #15
+  40 1.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 1.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 0.0
+  40 1.0
+#5 "ACDBASSOCDEPENDENCY"
+  330 #2
+  100 "AcDbAssocDependency"
+  90 2
+  90 0
+  290 0
+  290 1
+  290 1
+  290 1
+  90 0
+  330 #16
+  290 0
+  330 <nil>
+  330 <nil>
+  360 <nil>
+  90 1
+#6 "ACDBASSOCDEPENDENCY"
+  330 #2
+  100 "AcDbAssocDependency"
+  90 2
+  90 0
+  290 1
+  290 0
+  290 1
+  290 1
+  90 0
+  330 #17
+  290 0
+  330 <nil>
+  330 <nil>
+  360 <nil>
+  90 2
+#7 "ACDBASSOCVERTEXACTIONPARAM"
+  330 #2
+  100 "AcDbAssocActionParam"
+  90 1
+  90 0
+  1 "BaseNormal"
+  100 "AcDbAssocSingleDependencyActionParam"
+  90 0
+  330 <nil>
+  100 "AcDbAssocVertexActionParam"
+  90 0
+  10 (0.0 0.0 1.0)
+#8 "ACDBASSOCVERTEXACTIONPARAM"
+  330 #2
+  100 "AcDbAssocActionParam"
+  90 1
+  90 0
+  1 "Origin"
+  100 "AcDbAssocSingleDependencyActionParam"
+  90 0
+  330 <nil>
+  100 "AcDbAssocVertexActionParam"
+  90 0
+  10 (0.0 0.0 0.0)
+#9 "ACDBASSOCVERTEXACTIONPARAM"
+  330 #2
+  100 "AcDbAssocActionParam"
+  90 1
+  90 0
+  1 "basePoint"
+  100 "AcDbAssocSingleDependencyActionParam"
+  90 0
+  330 <nil>
+  100 "AcDbAssocVertexActionParam"
+  90 0
+  10 (0.0 0.0 0.0)
+#10 "DICTIONARY"
+  102 "{ACAD_REACTORS"
+  330 #18
+  102 "}"
+  330 #18
+  100 "AcDbDictionary"
+  280 0
+  281 1
+  3 "ACAD_ASSOCNETWORK"
+  350 #3
+#11 "ACDBASSOCNETWORK"
+  102 "{ACAD_REACTORS"
+  330 #19
+  102 "}"
+  330 #19
+  100 "AcDbAssocAction"
+  90 2
+  90 0
+  330 <nil>
+  360 <nil>
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  90 0
+  100 "AcDbAssocNetwork"
+  90 0
+  90 1
+  90 1
+  330 #3
+  90 0
+#12 "INSERT"
+  330 #16
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U3"
+  10 (2.0 1.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 0.0
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#13 "INSERT"
+  330 #16
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U3"
+  10 (0.134 2.2321 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 1.0472
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#14 "INSERT"
+  330 #16
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U3"
+  10 (-1.866 1.2321 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 2.0944
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#15 "INSERT"
+  330 #16
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 0
+  6 "ByBlock"
+  347 <"MATERIAL">
+  440 16777216
+  370 -2
+  380 1
+  100 "AcDbBlockReference"
+  2 "*U3"
+  10 (-2.0 -1.0 0.0)
+  41 1.0
+  42 1.0
+  43 1.0
+  50 3.1416
+  70 0
+  71 0
+  44 0.0
+  45 0.0
+  210 (0.0 0.0 1.0)
+#16 "BLOCK_RECORD"
+  102 "{ACAD_REACTORS"
+  330 #5
+  102 "}"
+  330 <"TABLE">
+  100 "AcDbSymbolTableRecord"
+  100 "AcDbBlockTableRecord"
+  2 "*U4"
+  360 #20
+  340 <nil>
+  102 "{BLKREFS"
+  331 #0
+  102 "}"
+  70 0
+  280 1
+  281 1
+#17 "BLOCK_RECORD"
+  102 "{ACAD_REACTORS"
+  330 #6
+  102 "}"
+  330 <"TABLE">
+  100 "AcDbSymbolTableRecord"
+  100 "AcDbBlockTableRecord"
+  2 "*U3"
+  360 #21
+  340 <nil>
+  102 "{BLKREFS"
+  331 #12
+  331 #13
+  331 #14
+  331 #15
+  102 "}"
+  70 0
+  280 1
+  281 0
+#18 "DICTIONARY"
+  330 <"BLOCK_RECORD">
+  100 "AcDbDictionary"
+  280 1
+  281 1
+  3 "ACAD_ASSOCNETWORK"
+  360 #10
+#19 "DICTIONARY"
+  102 "{ACAD_REACTORS"
+  330 <"DICTIONARY">
+  102 "}"
+  330 <"DICTIONARY">
+  100 "AcDbDictionary"
+  280 0
+  281 1
+  3 "ACAD_ASSOCNETWORK"
+  350 #11
+#20 "BLOCK"
+  330 #16
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  100 "AcDbBlockBegin"
+  70 1
+  10 (0.0 0.0 0.0)
+  -2 #12
+  2 "*U4"
+  1 ""
+#21 "BLOCK"
+  330 #17
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  100 "AcDbBlockBegin"
+  70 1
+  10 (0.0 0.0 0.0)
+  -2 #22
+  2 "*U3"
+  1 ""
+#22 "CIRCLE"
+  330 #17
+  100 "AcDbEntity"
+  67 0
+  8 "0"
+  62 1
+  100 "AcDbCircle"
+  10 (0.0 0.0 0.0)
+  40 0.5
+  210 (0.0 0.0 1.0)
+= path
+#0 "LINE"
+  330 <"BLOCK_RECORD">
+  100 "AcDbEntity"
+  67 0
+  410 "Model"
+  8 "0"
+  100 "AcDbLine"
+  10 (0.0 0.0 0.0)
+  11 (10.0 0.0 0.0)
+  210 (0.0 0.0 1.0)
+? ObjectName
+ObjectName => "AcDbBlockReference"
+? Name
+Name => "*U6"
+? EffectiveName
+EffectiveName => "*U6"
+? IsDynamicBlock
+IsDynamicBlock => 0
+? HasAttributes
+HasAttributes => 0
+? EntityName
+EntityName => "AcDbBlockReference"
+? Explode
+Explode => 4
+END

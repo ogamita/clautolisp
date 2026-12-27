@@ -1,0 +1,29 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the associative arrays
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.235 ARRAYRECT, ARRAYPOLAR, ARRAYPATH and ARRAY make associative arrays (=cador/source/associative-arrays.lisp=):
+an INSERT of an anonymous block with one INSERT per item, and the objects ACDBASSOCNETWORK, ACDBASSOCACTION,
+ACDBASSOCARRAYACTIONBODY and the parameters of rows, columns, levels, items and path behind it. Measured on 2026-12-27
+on AutoCAD 2022, BricsCAD V25.2 and V27.1 (=probes/sunset/probe-array-commands.lsp= and =-2= to =-7=, =probe-array-objects.lsp=).
+AutoCAD's AUDIT finds no error in the DXF files, and its ARRAYEDIT edits our arrays.
+
+Left:
+
+- *ARRAYEDIT Source and ARRAYCLOSE*: the editing of the objects of an item (ARRAYEDITSTATE).
+- *A replaced item* is written as an item with another block. The products also write a second action for it
+  (ACDBASSOCARRAYMODIFYACTIONBODY).
+- *DWG files*: the objects behind an array are not written (a warning says so); it is a plain block there.
+- *Expressions* as numbers of rows or items, and the option that takes the distances from a unit cell.
+- *INITCOMMANDVERSION* counts for the array commands only, not for FILLET, COLOR and others.
+- Not followed, AutoCAD: ARRAY in its old syntax stays open after a word that it refuses; ARRAYEDIT Items of an array on a path with the
+  method Measure, in the first version of the prompts.
+- Not followed, BricsCAD V25: the elevation of the rows is that of the command before; ARRAYTYPE stays 0; the beginning of the path is
+  computed again when the array was moved.
+- Not followed, BricsCAD V27: ARRAYPATH with a number of items at the first prompt, then Divide, makes nothing.
+- BricsCAD divides an ellipse by its parameter, not by its length.
+- BricsCAD V25 and V27 ended after ARRAYEDIT Base of a polar array followed by a new array (probe-array-commands-4 on them asks less).
