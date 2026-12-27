@@ -645,7 +645,10 @@ format of 2007 on, and not before; BricsCAD writes it too though its ENTGET does
                                               (or (ignore-errors (parse-integer (cdr (assoc 5 data)) :radix 16)) 0)))))
                     (cons (or (assoc 70 own) (cons 70 1))
                           (acis-groups (mapcar (lambda (line) (%with-carets (acis-turned-line line)))
-                                               (acis-lines-for-format (acis-lines data) (%dxf-acadver-string *dxf-output-version*))))))
+                                               (acis-lines-for-format
+                                                (acis-lines data)
+                                                ;; the text in a DWG file of any format is of ACIS 4
+                                                (if *dxf-defaults-written* "AC1014" (%dxf-acadver-string *dxf-output-version*)))))))
                 end))))
 
 (defun %acis-bodies-of (drawing)

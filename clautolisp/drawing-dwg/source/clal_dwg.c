@@ -106,6 +106,9 @@ complete_dwg (Dwg_Data *dwg)
               solid->wireframe_data_present = 1;
               solid->point_present = 1;
               solid->isolines = 4;
+              /* with no wires and no silhouettes; without it AutoCAD refuses
+               * the file */
+              solid->isoline_present = 1;
               solid->acis_empty_bit = 1;
             }
           continue;

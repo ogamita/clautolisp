@@ -350,6 +350,18 @@ file has them as they are (2026-12-26)."
     (is (equal '("350" "0") (pointers :ac1024 (cons 350 "0"))))
     (is (not (equal '("350" "0") (pointers :ac1018))))))
 
+;; LibreDWG says 400 in the first line of any text that it writes as a DWG file, so the text must be of ACIS 4: AutoCAD 2022
+;; refuses the file of another one.
+(test solids-on-their-way-to-a-dwg-file-are-of-acis-4
+  (let ((data (append (list (cons 0 "3DSOLID") (cons 100 "AcDbEntity") (cons 8 "0") (cons 100 "AcDbModelerGeometry") (cons 70 1))
+                      (acis-groups (acis-lines-of-bytes (acis-bytes *a-disc*))) (list (cons 100 "AcDb3dSolid")))))
+    (flet ((first-line (for-dwg version)
+             (let* ((clautolisp.drawing::*dxf-defaults-written* for-dwg) (clautolisp.drawing::*dxf-output-version* version)
+                    (line (cdr (assoc 1 (clautolisp.drawing::%acis-for-file data)))))
+               (subseq (clautolisp.drawing::acis-turned-line line) 0 4))))
+      (is (equal '("400 " "400 " "400 ") (mapcar (lambda (version) (first-line t version)) '(:ac1015 :ac1018 :ac1024))))
+      (is (equal '("400 " "2080" "2150") (mapcar (lambda (version) (first-line nil version)) '(:ac1015 :ac1018 :ac1024)))))))
+
 (test acis-text-of-older-formats
   ;; Measured: DXFOUT of AutoCAD 2022 as 2010, 2007, 2004 and 2000.
   (let ((lines (acis-lines-of-bytes (acis-bytes (apply #'acis-with-transform *a-disc* *turned-and-moved*)))))

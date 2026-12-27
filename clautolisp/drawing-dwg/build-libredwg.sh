@@ -288,6 +288,34 @@ if [ -f "$lr/src/bits.h" ]; then
   fi
 fi
 
+# Before the format 2007 an empty string with a 16-bit length (summary
+# information, dependent files) is a length of 1 and a NUL, as AutoCAD writes
+# it; bit_write_T16 writes a length of 0, and AutoCAD 2022 crashes on opening
+# such a drawing of the format 2004 (2026-12-27), even one of its own files
+# that LibreDWG has written again. The first "length == 0" after the start of
+# the function is the one. Idempotent, as the line is then another. A release
+# that says it in another way is reported, not refused.
+if [ -f "$lr/src/bits.c" ]; then
+  awk '/^bit_write_T16 / { inside = 1 }
+       /^}/ { inside = 0 }
+       inside && /^  else if \(length == 0\)$/ {
+         print "  else if (length == 0 && dat->version < R_2007)"
+         print "    {"
+         print "      bit_write_RS (dat, 1);"
+         print "      bit_write_RC (dat, 0);"
+         print "    }"
+         print "  else if (!length)"
+         next }
+       { print }' "$lr/src/bits.c" > "$lr/src/bits.c.tmp.$$"
+  if cmp -s "$lr/src/bits.c" "$lr/src/bits.c.tmp.$$"; then
+    rm -f "$lr/src/bits.c.tmp.$$"
+  else
+    mv "$lr/src/bits.c.tmp.$$" "$lr/src/bits.c"
+  fi
+  grep -q 'length == 0 && dat->version < R_2007' "$lr/src/bits.c" ||
+    echo "warning: bit_write_T16 of LibreDWG has changed: does AutoCAD open a DWG of the format 2004 still?" >&2
+fi
+
 # The value handed to cmake. On MSYS2/MinGW pass the BASENAME, not the absolute
 # POSIX path: MSYS2 converts a path-shaped argument to Windows form
 # (/mingw64/bin/gcc -> C:/msys64/mingw64/bin/gcc) at the process boundary, and
