@@ -17,6 +17,7 @@
                (:file "source/policy")
                (:file "source/reporting")
                (:file "source/review")
+               (:file "source/exceptions")
                (:file "source/structured")
                (:file "source/sarif")
                (:file "source/cli"))

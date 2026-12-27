@@ -27,7 +27,10 @@
   (list :schema 1 :scope "phase-2" :registry (registry-revision) :profile profile
         :target (string-downcase (clautolisp.autolisp-reader:autolisp-dialect-name
                                   (analysis-dialect analysis)))
-        :sources (analysis-units analysis)
+        :sources (analysis-units analysis) :audit (analysis-audit analysis)
+        :raw-count (length (analysis-diagnostics analysis))
+        :waived-count (count-if #'finding-waivers (analysis-diagnostics analysis))
+        :active-count (count-if-not #'finding-waivers (analysis-diagnostics analysis))
         :rules (selected-rules analysis profile) :gaps (coverage-reasons analysis)
         :exit (exit-status analysis :profile profile)
         :findings (mapcar #'finding-data (ordered-report-findings analysis))))
@@ -51,7 +54,7 @@
         do (unless first (write-char #\, stream))
            (json-string (json-key key) stream)
            (write-char #\: stream)
-           (cond ((member key '(:sources :findings :gaps :rules :waivers :runs :results :locations :suppressions))
+           (cond ((member key '(:audit :sources :findings :gaps :rules :waivers :runs :results :locations :suppressions))
                   (write-char #\[ stream)
                   (loop for element in value for i from 0
                         do (when (plusp i) (write-char #\, stream))

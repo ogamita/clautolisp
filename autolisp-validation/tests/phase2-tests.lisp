@@ -59,4 +59,30 @@
   (let ((a (analyze-string "(setq x 1)")))
     (check-exports a '(:exports ("missing")))
     (assert (equal "ALV-PROJ-004" (finding-id (first (analysis-diagnostics a))))))
+  (flet ((review (text)
+           (let ((a (analyze-string text)))
+             (apply-exceptions a '(:inline-rules ("ALV-CALL-002")) nil (uiop:getcwd)))))
+    (let ((a (review ";; alv-push/exception ALV-CALL-002 -- outer
+(car)
+;; alv-push
+;; alv-exception ALV-CALL-002 -- inner
+(car)
+;; alv-pop
+;; alv-pop
+(car)")))
+      (assert (equal '(1 2 0) (mapcar (lambda (f) (length (finding-waivers f)))
+                                       (analysis-diagnostics a))))
+      (assert (= 1 (exit-status a))))
+    (assert (zerop (exit-status (review "; alv-disable-next ALV-CALL-002 -- reviewed
+(progn (car)
+       (car))"))))
+    (assert (zerop (exit-status (review "(car) ; alv-disable-line ALV-CALL-002 -- reviewed"))))
+    (assert (null (analysis-audit (review "'(x ; alv-pop
+y) ;| alv-pop |;"))))
+    (dolist (text '("; alv-pop" "; alv-push" "; alv-disable-next ALV-READ-001 -- no
+(car)" "(progn
+; alv-push
+(car))
+; alv-pop"))
+      (assert (handler-case (progn (review text) nil) (error () t)))))
   :done)

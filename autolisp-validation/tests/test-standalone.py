@@ -100,6 +100,16 @@ def test_program(source, *, installed=False):
         assert (root / "a&b.lsp").read_bytes() == b"(car) (car)"
         check([*calls, "--format", "junit", "--output", xml.name, "missing.lsp"], 2)
         assert ET.parse(xml).getroot().find(".//error") is not None
+        (root / "ex.sexp").write_text('(alv-exceptions :schema 1 :entries '
+            '((:id "R" :rules ("ALV-CALL-002") :match (:file "a&b.lsp" :line 1 :column 1) '
+            ':reason "reviewed")))')
+        check(["--exceptions", "ex.sexp", "--format", "json", "--output", report.name, "a&b.lsp"], 1)
+        audited = json.loads(report.read_text())
+        assert audited["waivedCount"] == audited["activeCount"] == audited["audit"][0]["matches"] == 1
+        (root / "inline.lsp").write_text("(car) ; alv-disable-line ALV-CALL-002 -- reviewed")
+        check(["inline.lsp"], 2, "Unauthorized")
+        policy.write_text('(alv-policy :schema 1 :inline-rules ("ALV-CALL-002"))')
+        check(["--config", policy.name, "inline.lsp"], 0, "waived")
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")

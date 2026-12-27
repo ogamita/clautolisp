@@ -69,6 +69,8 @@ For strict and clautolisp inputs the analyzer interprets known EVAL operands, li
 The analysis-summaries table maps each definition to its arity, observed argument and result classes, free reads, possible writes and unresolved targets. The solver propagates effects to a fixed point in each strongly connected component. Signatures come from the selected dialect and source definitions. Unobserved returns remain unknown.
 .PP
 Use --format sarif for SARIF 2.1.0. Project analysis checks cycles, missing sources, descriptor errors and missing exports. A policy may specify :extends "parent.sexp". Child keys override inherited keys and rules merge by ID. Copy exact JSON fingerprint strings into :baseline ("...") to mark unchanged findings, or :waivers (("ID" "fingerprint" "reason")) for explicit acceptance of eligible diagnostics. Fingerprints include target, revision, path, position and diagnostic text. Baselines never silence findings.
+.PP
+Repeat --exceptions FILE for schema 1 alv-exceptions data. Use a project-relative file plus function, fingerprint or one-based line and column. Expiration uses inclusive UTC dates. Inline grants require :inline-rules ("ALV-CALL-002") or another explicitly eligible ID in the policy. Only arity, optional declaration and dialect warnings are eligible. Use alv-disable-next, alv-disable-line or nested alv-push, alv-exception and alv-pop with a double hyphen and reason on each grant. JSON audit entries count matches including zero. Invalid scopes and unauthorized directives fail the run.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

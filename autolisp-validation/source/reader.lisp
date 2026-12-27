@@ -67,11 +67,15 @@
 
 (defun parse-source (analysis path text)
   (let ((dialect (analysis-dialect analysis)))
-    (clautolisp.autolisp-reader:read-forms-from-string
+    (let ((result (clautolisp.autolisp-reader:read-forms-from-string
      text :source-name path :options (reader-options analysis path)
      :token-mode (clautolisp.autolisp-reader:autolisp-dialect-token-mode dialect)
      :warn-on-integer-overflow-p (clautolisp.autolisp-reader:autolisp-dialect-warn-on-integer-overflow-p dialect)
      :extended-string-escapes-p (clautolisp.autolisp-reader:autolisp-dialect-extended-string-escapes-p dialect))))
+      (when (search "alv-" text :test #'char-equal)
+        (push (list path text (clautolisp.autolisp-reader:read-result-objects result))
+              (analysis-comments analysis)))
+      result)))
 
 (defun parse-file (analysis path requested)
   (when (uiop:directory-exists-p path) (error 'file-error :pathname path))

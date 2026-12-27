@@ -1,13 +1,13 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
+  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--format unix|json|sexp|junit|sarif] [--output FILE] [--junit FILE] [--config FILE] [--exceptions FILE] [--global NAME] [--require-declarations] [--] FILE ...~%~
                   Phase 2: 0 clean, 1 errors, 2 operational failure or incomplete required coverage.~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
       (let ((dialect nil) (profile nil) (policy nil) (encoding nil)
-            (format "unix") (output nil) (junit nil) (config nil)
+            (format "unix") (output nil) (junit nil) (config nil) (exceptions nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
@@ -17,6 +17,9 @@
                    ((and options-p (string= argument "--")) (setf options-p nil))
                    ((and options-p (string= argument "--require-declarations"))
                     (setf require-declarations t))
+                   ((and options-p (string= argument "--exceptions"))
+                    (unless arguments (error "Expected --exceptions FILE"))
+                    (push (pop arguments) exceptions))
                    ((and options-p (string= argument "--config"))
                     (unless (and arguments (null config)) (error "Expected one --config FILE"))
                     (setf config (pop arguments)))
@@ -40,7 +43,7 @@
                    ((and options-p (plusp (length argument)) (char= (char argument 0) #\-))
                     (error "Unknown option: ~A" argument))
                    (t (push argument paths)))))
-        (check-destinations (if config (cons config paths) paths) output junit format)
+        (check-destinations (append exceptions (if config (cons config paths) paths)) output junit format)
         (when config
           (handler-case
               (setf policy (load-policy config))
@@ -60,7 +63,8 @@
         (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
                     (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
-        (let ((analysis (analyze-files (nreverse paths) :dialect dialect
+        (setf paths (nreverse paths))
+        (let ((analysis (analyze-files paths :dialect dialect
                                        :globals globals :require-declarations require-declarations
                                        :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
@@ -68,6 +72,10 @@
                                       (getf (analysis-project analysis) :descriptors))
                               output junit format)
           (apply-policy analysis policy)
+          (apply-exceptions analysis policy (reverse exceptions)
+                            (if (descriptor-p (first paths))
+                                (uiop:pathname-directory-pathname (truename (first paths)))
+                                (truename (uiop:getcwd))))
           (emit-report analysis profile format output)
           (when junit (emit-report analysis profile "junit" junit))
           (if (string= profile "correctness")

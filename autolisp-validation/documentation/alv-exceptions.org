@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision: 0.1 (2026-12-27). Proposed contract; not yet implemented.
+Revision: 0.1 (2026-12-27). Phase 2 implements the subset described in [[file:alv-user-manual.org][the manual]]. The remaining options are proposals.
 
 * Purpose and terminology
 

@@ -84,7 +84,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Integrate bounded data-to-code flow (EVAL, callable lists, DEFUN-Q, runtime transformations), dynamic frames and source provenance; report unresolved sinks.
 - [x] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.
 - [x] Project-specific rules, configuration inheritance, waivers, baseline and SARIF.
-- [ ] Implement separate exception files and next-form/line and nested push/exception/pop comments according to documentation/alv-exceptions.org; test authorization, scope isolation and audit.
+- [x] Implement separate exception files and next-form/line and nested push/exception/pop comments according to documentation/alv-exceptions.org; test authorization, scope isolation and audit.
 - [ ] Differential validation with vendor probes wherever semantic assumptions are doubtful.
 
 ## Phase 3 — advanced and integration
