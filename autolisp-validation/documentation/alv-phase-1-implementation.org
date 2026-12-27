@@ -79,7 +79,7 @@ and STRLEN permit zero or more arguments. The six numeric and string
 comparison operators require at least one argument.
 Other dialects use source definitions only. A new global write replaces
 the reaching signature. Unresolved calls, unsupported control flow and
-recursive edges discard namespace facts. The traversal stops expanding
+depth exhaustion discard namespace facts. Repeated recursion contexts use may-write summaries. The traversal stops expanding
 at 64 frames and marks the analysis incomplete after 100000 visits.
 This pass assumes ordinary unmodified core syntax and a fresh namespace.
 

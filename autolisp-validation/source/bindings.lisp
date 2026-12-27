@@ -4,7 +4,7 @@
 ;; not evaluate AutoLISP, call host functions, or choose target call dispatch.
 ;; Frames are ordered innermost first and belong to hypothetical invocations.
 (defstruct abstract-cell declaration value (value-known-p nil))
-(defstruct invocation-frame definition
+(defstruct invocation-frame definition arguments
   (cells (make-hash-table :test 'equal)))
 
 (defun make-frame-for-definition (definition)

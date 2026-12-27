@@ -68,6 +68,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Resolve dynamic reads, writes and direct calls on straight-line invocation chains. Check fixed DEFUN signatures and selected strict builtins with ALV-CALL-002.
 - [x] Follow IF and ordered COND paths, restore dynamic cells between alternatives and join known values and common direct-call arities.
 - [x] Analyze WHILE, REPEAT and FOREACH with bounded iteration, dynamic iteration bindings and joins across possible exits.
+- [x] Summarize direct and mutual recursion.
 - [ ] Extend coverage to recursion summaries, declarative globals, target-specific dispatch, rest parameters and further verified builtin contracts. Verify all enabled rules.
 - [ ] Integrate versioned rule registry, config validation, full Unix and JUnit XML reports, other structured reports, and coverage-aware exit status. Preview exit status is documented; full profile cannot report success.
 

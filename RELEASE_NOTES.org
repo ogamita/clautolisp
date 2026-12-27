@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Summarize direct and mutual recursion. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 =alv --profile calls-preview= checks calls through WHILE, REPEAT and
 FOREACH, including dynamic iteration bindings. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 

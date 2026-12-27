@@ -213,6 +213,14 @@
            "FOREACH binds a temporary cell shared by the body and callees")))
 
 (defun run-tests ()
+  (dolist (text '("(defun f (x) (if x (f nil) (sqrt))) (f t)"
+                  "(defun a (x) (if x (b) (car))) (defun b () (a nil)) (a t)"
+                  "(defun f (x) (if x (f x)) (sqrt)) (f flag)"))
+    (check (equal '("ALV-CALL-002") (mapcar #'finding-id (analysis-diagnostics (analyze-string text))))
+           "recursive calls preserve unrelated signatures and explore base cases"))
+  (check (null (analysis-diagnostics
+                (analyze-string "(defun f (x) (if x (f nil) (setq sqrt nil))) (f t) (sqrt)")))
+         "recursive global write invalidates a signature")
   (test-loop-calls)
   (test-branch-calls)
   (test-direct-calls)

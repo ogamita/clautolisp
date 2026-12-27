@@ -71,6 +71,12 @@ If WHILE, REPEAT or an unknown FOREACH sequence needs more than 64
 iterations without a stable state, the preview reports incomplete coverage
 and exits 2. Known FOREACH lists use the overall form visit budget.
 
+** Summarize direct and mutual recursion
+
+Calls with distinct arguments can reach a recursive base case. Repeated
+contexts conservatively invalidate possible writes through the call chain.
+Unknown callees discard the remaining value assumptions.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

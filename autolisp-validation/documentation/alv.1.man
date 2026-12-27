@@ -21,6 +21,10 @@ It checks possible IF and COND branches and retains a fixed arity
 after a branch when all paths agree.
 WHILE, REPEAT and FOREACH checks include calls in tests, counts, sequences
 and possible loop bodies. FOREACH temporarily binds its iteration variable. Dynamic shadowing can hide a global signature.
+.PP
+Calls with distinct arguments can reach a recursive base case. Repeated
+contexts conservatively invalidate possible writes through the call chain.
+Unknown callees discard the remaining value assumptions.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

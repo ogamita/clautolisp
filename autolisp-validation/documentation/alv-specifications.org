@@ -39,6 +39,12 @@ Restore the outer binding on exit. Join the state of all possible exits,
 including the zero-iteration path when feasible. Exhausting the analysis
 budget requires an incomplete result.
 
+** Summarize direct and mutual recursion
+
+Calls with distinct arguments can reach a recursive base case. Repeated
+contexts conservatively invalidate possible writes through the call chain.
+Unknown callees discard the remaining value assumptions.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
