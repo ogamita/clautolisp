@@ -1,0 +1,16 @@
+.TH ALV 1 "2026-12-27" "Specification draft"
+.SH NAME
+alv \- proposed AutoLISP static validation tool
+.SH SYNOPSIS
+.B alv
+.RI [ options ] " source.lsp ..."
+.br
+.B alv
+.RI [ options ] " project.prj | project.prv | project.alpm"
+.SH DESCRIPTION
+Placeholder manual page for an unimplemented program.
+The planned tool checks syntax, target compatibility, semantic issues
+and project rules without executing the analyzed program.
+Options and exit status are not finalized.
+.SH SEE ALSO
+read-autolisp(1), clautolisp(1), alfe(1)

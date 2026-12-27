@@ -1,0 +1,5 @@
+#+title: ALV command-line executable
+
+Reserved for the thin standalone CLI, SBCL and CCL entry points and
+version/help definitions. No executable, ASDF system or build target
+yet. Follow repository shared CLI, build and release rules when adding.

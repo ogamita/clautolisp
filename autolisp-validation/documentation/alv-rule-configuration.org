@@ -1,0 +1,115 @@
+#+title: ALV — Rule Registry, Policy and Extension Design
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision 0.1. Draft. Syntax, defaults and rule IDs below are illustrative.
+
+* Registry and rule contract
+
+A registry entry exposes ID (stable, namespaced, never reused),
+revision, title, explanation, category/tags, scope, required fact
+sets, applicability predicate, parameter schema/types/defaults,
+default level by profile, evidence requirements, supported targets,
+known limits, references, examples and remediation. A rule returns
+zero or more structured findings plus coverage/applicability status.
+
+Separate engine facts, rule semantics and policy. Changing a rule's
+meaning may require a new revision or a new ID; document compatibility
+and fingerprint migration. Validate parameters, unknown rule IDs,
+duplicate rules and dependency cycles before analysis.
+
+* Profiles and configuration
+
+Profiles may include reader-only, portability, correctness (defects),
+maintainability, architecture, security and restrictive assurance.
+They are composable; decide the default in the study. A target dialect
+does not implicitly enable every stylistic rule. A strict portability
+profile is not synonymous with a strict reader or certified code.
+
+Proposed precedence from low to high: built-in defaults, explicitly
+selected profile(s) in order, project config, path/role-specific rule
+overrides, explicit CLI overrides. Conflicts are deterministic;
+security/assurance profiles may lock required rules and reject
+overrides. No implicit user-home config in reproducible CI mode.
+Print/serialize the effective policy and its provenance.
+
+Candidate data-only S-expression syntax (not evaluated by a Lisp
+reader capable of read-time evaluation; grammar to specify):
+
+#+begin_src lisp
+(alv-policy
+ :schema 1
+ :targets ("autocad-2022" "bricscad-v26")
+ :profiles ("correctness" "portability")
+ :rules (("ALV-BIND-002" :level :warning)
+         ("ALV-EFF-001" :level :error
+          :allowed-roles ("command-entry" "cad-adapter"))
+         ("ALV-MET-001" :level :warning :max-forms 60)
+         ("ALV-MET-002" :level :warning :max-cyclomatic 10))
+ :roles ((:paths ("geometry/*.lsp") :role "pure-geometry")
+         (:functions ("C:*") :role "command-entry"))
+ :externals ((:function "host-api" :arity 2 :effects (:cad-query))
+             (:variable "*project-settings*" :type :list)))
+#+end_src
+
+Thresholds are examples only, not universal recommendations. Validate
+type, scope, unit and range of metric thresholds. Rules can be off,
+info, warning or error; level does not make an uncertain observation
+certain. Failure threshold, required coverage and uncertainty gating
+are separate options.
+
+* Project-specific rules
+
+Three proposed extension layers:
+
+1. Parameterized standard rules: allow/deny symbol names or patterns,
+   function roles, directory/layer constraints, metrics, allowed
+   effects, declared globals and entry points.
+2. Declarative rules over parsed forms and semantic facts: tree
+   patterns with variable bindings, context constraints, fact
+   predicates, call reachability, data/effect queries. Match syntax
+   without confusing quoted data and executable positions. Deterministic
+   bounded evaluation, typed parameters, explicit missing-fact handling.
+3. Trusted Common Lisp plugins for checks requiring new algorithms or
+   fact producers. Explicit opt-in; versioned API; no automatic code
+   loading from analyzed projects; document that in-process plugins
+   are trusted code. Study separate subprocess isolation and timeouts.
+
+Illustrative declarative rule (grammar not finalized):
+
+#+begin_src lisp
+(rule "PROJECT-GEO-001"
+ :scope :function
+ :where (and (role "pure-geometry")
+             (may-effect :interactive-input :transitive t))
+ :level :error
+ :message "Geometry functions must not request interactive input.")
+#+end_src
+
+Rule definitions must not use arbitrary read-time evaluation, shell
+commands, network retrieval or source mutation. Treat all inputs,
+including manifests and configuration, as data. Plugins cannot make
+unsupported facts magically complete; report failure and timeout.
+
+* Deviations, suppression and baselines
+
+Support centrally versioned waivers scoped to rule ID, target, file,
+function and/or finding fingerprint; optionally inline annotations
+with a well-defined grammar. Record reason, author/approval reference,
+scope, expiration and matched occurrences. Unknown, stale, expired
+or overbroad waivers should be visible. Mandatory rules can be
+non-waivable by policy. Suppression never turns analysis failure
+into success or drops audit records.
+
+Legacy adoption: compare against versioned baseline with stable
+fingerprints (rule, semantic identity and contextual evidence, not
+line number alone). Report new, persisting, resolved and waived
+findings separately; never hide existing findings in full audit mode.
+Avoid false matching if duplicate similar code moves. Baseline
+generation should be explicit and record tool/schema/target/config.
+
+* Source Notes
+
+Implementation-defined proposal. Inspired by documented deviation
+management in [[https://misra.org.uk/compliance/][MISRA Compliance]] and declarative rule systems.
+No claim of conformance to MISRA.

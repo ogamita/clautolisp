@@ -1,0 +1,6 @@
+#+title: ALV analysis library
+
+Reserved for the portable Common Lisp library. No implementation yet.
+Proposed components: input adapters, semantic AST, index, bindings and
+scope, CFG and data flow, call graph, effects, rule registry, policy,
+diagnostics and reporting. See ../documentation/alv-specifications.org.

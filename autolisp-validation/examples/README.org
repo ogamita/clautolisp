@@ -1,0 +1,5 @@
+#+title: ALV examples
+
+Reserved for small multi-file projects and candidate configuration
+examples. See ../documentation/alv-rule-configuration.org for the
+illustrative, not-yet-supported policy syntax.

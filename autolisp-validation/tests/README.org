@@ -1,0 +1,7 @@
+#+title: ALV tests
+
+Reserved for deterministic FiveAM tests, fixtures for each rule
+(positive, negative, unknown), source-location and report goldens,
+target and project graph variants, security tests (no source or
+manifest evaluation), SBCL/CCL compatibility and regression corpora.
+Keep legitimate examples separate from intentionally invalid source.

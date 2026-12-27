@@ -1,0 +1,35 @@
+#+title: autolisp-validation (alv)
+#+language: en
+
+* Purpose
+
+=alv= is the proposed standalone static validator for AutoLISP and Visual
+LISP programs. It complements =read-autolisp= (reader), =clautolisp=
+(execution), =alfe= (engine frontend), and =autolisp-test= (conformance).
+It reports source-located errors, warnings and other diagnostics according
+to a selected target dialect and project-specific policy.
+
+Status: specification study, not implemented. Nothing in this directory
+is yet an executable or a promise of certification.
+
+* Documents
+
+- [[file:PLAN.md][Development plan and study backlog]]
+- [[file:documentation/alv-specifications.org][Requirements and architecture]]
+- [[file:documentation/alv-rule-catalogue.org][Candidate rule catalogue]]
+- [[file:documentation/alv-rule-configuration.org][Policy and extension design]]
+- [[file:documentation/alv-research.org][Prior art and study protocol]]
+- [[file:documentation/alv-user-manual.org][Draft user manual]]
+- [[file:documentation/alv.1.man][Draft manual page]]
+
+* Proposed organisation
+
+=source/= — reusable portable Common Lisp analysis library.
+=tools/alv/= — command-line wrapper and standalone build entry point.
+=rules/= — shipped rule descriptions and profiles.
+=tests/= — deterministic analysis fixtures and rule tests.
+=examples/= — illustrative sources and policies.
+
+ASDF, Makefile, CI, packaging and installation integration come after
+agreement on the design. No changes to existing programs are required by
+this initial documentation commit.

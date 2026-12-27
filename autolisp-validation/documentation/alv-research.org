@@ -1,0 +1,69 @@
+#+title: ALV — Research and Prior Art
+#+language: en
+
+Revision 0.1. Research agenda, not a completed survey.
+
+* Questions
+
+- Which tests can be decided on source alone, which require other
+  sources/targets/contracts, and which remain heuristic or undecidable?
+- Which reusable existing facts and APIs need extraction from runtime?
+- How can a restricted analyzable subset of AutoLISP improve confidence
+  without banning normal idioms in the default profile?
+- What are the precision, coverage and cost tradeoffs of context-
+  sensitive dynamic-binding analysis and bounded abstract interpretation?
+- How should project policy record intentional deviations, compare
+  diagnostics across versions, and define acceptance criteria?
+
+* Sources to investigate
+
+- Lisp-analyse (user reference; locate the exact informatimago
+  implementation, review free-variable, capture, funarg and call
+  analysis, establish license and reuse conditions; not yet audited).
+- AutoLISP Spec, clautolisp reader/compiler/runtime and portability
+  registry; product probes and autolisp-test: source of target facts.
+- [[https://gitlab.com/ogamita/alpm/-/blob/master/documentation/alpm-specification.org][ALPM specification]] and [[https://gitlab.com/ogamita/alpm/-/blob/master/documentation/vlisp-project-files.org][VLISP project file formats]]:
+  project semantics and dependency inference complement.
+- [[https://misra.org.uk/compliance/][MISRA Compliance]]: coding guideline selection, explicit justified
+  deviations, enforcement evidence; investigate decidable vs
+  undecidable rules and scope. No verbatim rule import.
+- [[https://wiki.sei.cmu.edu/confluence/display/seccode/SEI+CERT+Coding+Standards][SEI CERT coding standards]]: research risk classification, examples and
+  secure coding practices; verify individual rule references later.
+- [[https://learn.adacore.com/pdf_books/courses/intro-to-spark.pdf][SPARK / GNATprove]]: distinguish flow/data-dependency checking
+  from proof of contracts and absence of runtime errors. Study
+  explicit globals, dependencies, and restricted language subsets.
+- Aviation: investigate DO-178C, DO-330 tool qualification and
+  DO-333 formal methods supplement via authorized sources; these
+  process standards do not directly define AutoLISP lint rules.
+  No assertion that ALV is qualified/certified.
+- Investigate NASA/JPL coding rules, AUTOSAR coding guidance,
+  IEC 61508 and EN 50716 railway software guidance for transferable
+  practice, subject to access and licensing. Do not reproduce protected
+  standards. Identify applicability explicitly.
+- General tools: GCC/Clang warnings, Clang Static Analyzer, clang-tidy,
+  Cppcheck, Coverity, CodeQL, Semgrep, ESLint, Pylint, clj-kondo and
+  Lisp compiler warnings. Study models for rule IDs, custom pattern
+  matching, severity, paths, suppressions, interprocedural summaries
+  and reporting. No dependency selection yet.
+- Classic data-flow analysis, abstract interpretation, control-flow
+  and program dependence graphs, McCabe's cyclomatic complexity,
+  dynamic binding and higher-order escape/points-to analysis.
+- [[https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html][SARIF 2.1.0]]: standard machine-readable analysis results.
+
+* Study method
+
+For every candidate atom: cite evidence (document, named implementation
+and version, tested probe, inference or explicit policy), define a
+minimal violating sample and a compliant near miss, characterize
+scope, required facts, unknown behavior and complexity, record false
+positive/negative examples, then decide default severity per profile.
+Keep documented, tested, inferred, implementation-defined and
+under-specified language facts distinct. Compare rules against real
+project corpora only with authorization and without exposing private
+source in this public repository.
+
+* Source Notes
+
+MISRA compliance, SPARK introductory course and official OASIS SARIF
+sources were consulted during the initial study. Other external items
+are research leads, not verified claims of applicability or compliance.

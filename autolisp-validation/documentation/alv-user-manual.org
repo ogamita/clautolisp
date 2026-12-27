@@ -1,0 +1,27 @@
+#+title: ALV — User Manual (placeholder)
+#+language: en
+
+Status: not implemented. See [[file:alv-specifications.org][draft specifications]]
+and [[file:alv-rule-configuration.org][policy design]].
+
+* Intended workflow
+
+Choose a source collection or project descriptor, target dialect(s)
+and profile. Review source-located diagnostics and incomplete-analysis
+notices, adjust justified local policy, and integrate a reproducible
+failure threshold into CI.
+
+* Illustrative commands (not available yet)
+
+#+begin_example
+alv source.lsp
+alv first.lsp second.lsp
+alv project.prj
+alv project.prv
+alv project.alpm
+alv --dialect autocad-2022 --profile correctness source.lsp
+alv --config alv-policy.sexp --format sarif project.alpm
+#+end_example
+
+Actual option names, precedence, default profile and exit codes are
+pending specification review. No executable currently exists.

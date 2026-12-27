@@ -1,0 +1,5 @@
+#+title: ALV rule and profile data
+
+Reserved for versioned rule descriptors, core profile definitions and
+safe declarative patterns. The catalogue and configuration designs
+are in ../documentation/. No executable or finalized policy files yet.

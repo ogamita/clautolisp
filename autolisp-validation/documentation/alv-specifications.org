@@ -1,0 +1,256 @@
+#+title: AutoLISP Validation (alv) — Preliminary Specifications
+#+language: en
+#+options: toc:t num:t ^:nil
+
+Revision: 0.1 (2026-12-27). Status: study draft; proposed requirements,
+not a normative claim about any vendor's semantics.
+
+* Scope and terminology
+
+A validation run analyzes source text without executing the analyzed
+program, starting CAD, loading compiled libraries, invoking commands,
+expanding arbitrary user macros by evaluation, or modifying source
+files. The tool is useful interactively, in editors and as a CI gate.
+
+A target is a product, version, operating-system/host profile and
+language dialect. An analysis unit is one ordered source collection
+plus dependency graph, namespace model, external contracts and targets.
+A rule is a test of a property of that unit or part of it; a finding is
+an observed violation or potential violation with evidence. A profile
+selects rules, levels and parameters, independently of target selection.
+
+Non-goals for the first release: general program execution, complete
+proof of arbitrary AutoLISP, DWG-dependent predictions, automatic
+repair and claims of automotive or aviation certification.
+
+** Source Notes
+Implementation-defined proposal. Language evidence comes from AutoLISP
+Spec, existing executable probes and named vendor documents, not CL
+semantics.
+
+* Inputs and dependency resolution
+
+Candidate CLI accepts one or several .lsp pathnames in explicit order,
+or one root project descriptor (.prj, .prv, .alpm); support for mixing
+descriptors and loose files needs a specified ordering policy. Preserve
+each file's original bytes/encoding, newline style, source identity,
+and canonical and original symbol spelling. Analyse duplicate input
+identities deliberately; never silently change semantic loading order.
+
+Normalize input adapters to a manifest IR: systems, files, known order
+constraints, source encoding, exports, namespace/build mode, declared
+and inferred dependency edges, search paths, entry points and external
+contracts. Preserve provenance for every edge. Distinguish an edge
+required for load-time evaluation from one required before invocation.
+
+- Loose .lsp: explicit command-line order, no assumed dependency
+  completeness. Literal LOAD/AUTOLOAD and ALPM calls can add candidate
+  edges according to a configured policy. Nonliteral load targets are
+  unresolved unless supplied by a contract.
+- .prj / .prv: parse declaratively; extract source list and order,
+  flags, namespaces and references according to actual documented
+  formats; handle case-insensitive property keys and optional .lsp
+  suffix where established. Report unsupported fields, malformed
+  descriptors, missing files and incomplete visibility; do not invoke
+  VLISP/DEScoder.
+- .alpm: reuse the existing ALPM v1 definition grammar, not a new
+  manifest syntax. Recognize (alpm-define-system 1 '(...)) as data;
+  support system-level and file-level dependencies, exports, per-system
+  and per-file encoding, declared registries and path resolution.
+  Computed definitions or unknown versions must be reported, not
+  evaluated. Resolve graph and produce a deterministic topological
+  plan compatible with ALPM, recording ambiguities and cycles.
+- Compiled-only dependencies: accept explicit signatures/effect
+  contracts, not invented source. Mark unknown internals.
+
+Distinguish closed-world analysis (declared complete program and
+entry points) from open-world analysis (potential host, third-party,
+autoloaded or document-specific definitions). Missing facts do not
+establish an undefined-symbol error in an open world.
+
+** Source Notes
+Proposed scope. Existing [[https://gitlab.com/ogamita/alpm/-/blob/master/documentation/alpm-specification.org][ALPM specification]] and
+[[https://gitlab.com/ogamita/alpm/-/blob/master/documentation/vlisp-project-files.org][VLISP project-file study]] are the primary input-format references.
+See also =issues/closed/autolisp-spec-alpm-verification-findings.issue=.
+
+* Architecture
+
+#+begin_example
+  CLI / library API / project policy
+                 |
+          input adapters
+     (LSP, PRJ, PRV, ALPM)
+                 |
+     source decoding + reader + CST
+                 |
+      annotated semantic AST + index
+                 |
+     namespace / load / binding model
+                 |
+      CFG + call graph + def-use chains
+                 |
+   abstract values + effects + summaries
+                 |
+    rule engine <---- versioned rule registry
+                 |          and project rules
+     findings + coverage + uncertainty
+                 |
+     severity / waivers / baseline / gate
+                 |
+         text / JSON / S-expr / SARIF
+#+end_example
+
+Separate fact production from reporting policy. Rules declare fact
+dependencies and run on file, form, function, call, path, project or
+target. Share facts across rules and targets when semantics agree;
+avoid rerunning whole analysis for each rule. A rule queries an
+immutable analysis snapshot. Keep independent of UI and CAD.
+
+Reuse candidates verified in the repository at inception:
+- =clautolisp/autolisp-reader/source/package.lisp= exports
+  read-forms-from-file, read-concrete-from-file, source-span,
+  read-result-diagnostics and original/canonical symbol names.
+  Reader recovery can preserve healthy forms while recording errors;
+  confirm exact recovery and dialect behavior with fixtures.
+- =clautolisp/autolisp-reader/source/dialect.lisp= is the dialect
+  registry; use find-autolisp-dialect and product/version/platform
+  facets instead of new spelling tables.
+- =clautolisp/autolisp-source-map= for source-position conventions,
+  without requiring the evaluator to execute anything.
+- =clautolisp/autolisp-runtime/source/operator-availability.lisp=
+  (generated from autolisp-spec), =operator-versions.lisp= and
+  =portability.lisp= for target availability and warning taxonomy.
+  Investigate extracting shareable metadata rather than loading an
+  execution environment just to interrogate it.
+- =clautolisp/autolisp-compiler/source/= for semantic lowering
+  knowledge and safe-lexical analysis; study limitations before reuse.
+- =clautolisp/autolisp-cli/source/= for common option conventions.
+- AutoLISP Spec (including argument-shape-specific divergences),
+  autolisp-test and probes for semantic evidence.
+
+Portable Common Lisp, separate ASDF library and standalone CLI,
+SBCL and CCL, no CAD dependency for core tests. Public library should
+expose analysis, facts and rules without parsing argv or printing.
+
+** Source Notes
+Implementation-defined draft based on repository inspection at
+=b8834a349531f0354a3330c27ef764f0bd06258d=. Reuse interfaces still
+require an implementation study.
+
+* Analysis model and soundness
+
+Distinguish reader syntax, function/special-form grammar, semantics,
+portability and optional project policy. Parse quoted data as data:
+'(foo x) is not a call to foo nor a read of x; a quoted symbol used
+as an APPLY target or a literal callback string may instead denote
+code. Preserve source origins through any supported safe expansion.
+
+AutoLISP-specific binding model: model parameters, slash locals,
+top-level definitions, dynamically inherited bindings, global
+variables/functions, constants, and document/module namespaces. Do
+not substitute CL lexical or separate function/value namespace rules.
+Validate exact lookup order and dialect-specific binding constructs
+(including FOREACH and LET) against probes.
+
+Compute per-function free reads, free writes, bound names, callable
+references, possible reaching bindings and captured/capturable names.
+For direct and inferred call edges, propagate dynamic binding effects
+along caller paths; distinguish actual proven capture from a name that
+could be captured by an unknown caller. Record shadowing/rebinding
+of builtins and user functions independently of local variable styles.
+
+Funarg analysis: distinguish downward function arguments invoked
+within the binding's dynamic extent from upward function values
+returned/stored/registered and invoked later. An escaping lambda with
+free references is a candidate for dangling intended bindings or
+unexpected later capture, not proof that all escaping functions are
+wrong. Include function designators through higher-order operators,
+reactors and DCL actions. Separate quoted symbols/string callbacks
+from literal lambdas and opaque generated code.
+
+Construct control-flow graphs (branch, short circuit, loop, normal
+return and exceptional exits). Propagate reaching assignments and
+liveness; note that bound NIL and unbound/implicit NIL need different
+treatment. Compute call graph with unknown edges, summaries of
+argument/result abstract values, global read/write sets, load effects,
+host and resource effects. Use SCC fixed points with termination
+limits/widening. Degrade explicitly when reflection, dynamic code,
+unknown contracts or budget prevent precision.
+
+Use separate evidence status: confirmed, possible, unresolved.
+Confirmed means demonstrated under reported assumptions; a possible
+finding is not a proof of failure. Unknown may preclude a proof of
+safety. A rule result includes applicable/not-applicable/not-run/
+inconclusive/analyzed status and counts; do not label skipped rules
+as passed. Record target and assumptions. No proof-of-absence claim
+outside the declared model.
+
+** Source Notes
+Implementation-defined analysis proposal; exact runtime semantics
+require AutoLISP Spec and targeted probes. See rule catalogue.
+
+* Effects and architecture policies
+
+Maintain a compositional effect domain: pure computation, dynamic
+state reads/writes, CAD query/mutation, command dispatch, interactive
+input/output, file read/write, environment, process/network, COM,
+resource allocation/release, callback registration, dynamic eval/load,
+unknown. Distinguish direct effects and transitive effects; allow
+externally declared summaries with provenance. Pure is a positive
+claim only if all reachable effects are known and permitted (including
+potential exceptional behavior according to the policy).
+
+Support project roles such as command entry point, pure geometry,
+UI/controller, CAD adapter, data access, callback and error handler.
+Examples: COMMAND only in designated adapters or entry points;
+calculation functions must not prompt or mutate drawing; UI layer
+may call calculation layer, not vice versa. A useful policy defines
+what counts as calculation vs orchestration so that a pure helper
+called by a command does not automatically make the caller erroneous.
+
+** Source Notes
+Implementation-defined policy; no universal language ban on COMMAND.
+
+* Diagnostics, reporting and exit contract
+
+Proposed fields: stable namespaced rule ID and rule revision, level
+(error/warning/info), evidence (confirmed/possible/unresolved), message
+and parameters, primary span, related spans/call/data trace, target(s),
+source/project identity, assumptions, suggested action, suppression
+status and stable fingerprint. Lines/columns must have documented
+1-based convention and Unicode/byte handling. Deterministic ordering
+by path, position, rule, target and normalized arguments. Avoid
+cascading diagnostics from invalid syntax, while marking skipped facts.
+Keep raw findings and policy-selected outcomes distinguishable.
+
+Plain text is for humans/editors; versioned JSON or S-expression for
+programmatic use; SARIF 2.1.0 is a candidate interchange format.
+Report per-rule coverage, count by severity and unresolved facts,
+effective configuration/targets and analyzer/catalogue version.
+Diagnostic severity is policy, separate from confidence and impact.
+
+Proposed process exits: 0 completed, no failing findings at configured
+threshold; 1 completed with failing findings; 2 invalid invocation,
+config/input error preventing analysis, internal failure, or required
+analysis incomplete. Reader errors in readable source are ordinary
+findings; incomplete coverage is reported independently and can gate.
+Exact exit taxonomy to review against shared CLI sysexits conventions.
+User code must never run by default; no network or CAD calls by default.
+
+** Source Notes
+Implementation-defined draft. [[https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html][OASIS SARIF 2.1.0]] for interchange.
+
+* Testing and acceptance
+
+Each rule needs examples triggering it, near misses not triggering it,
+unknown cases, evidence and exact expected ID/span. Include quote,
+case folding, dynamic scope, file order, namespace, encoding, malformed
+source recovery, dialect matrix and recursive/higher-order cases.
+Golden text and machine-readable reports test deterministic ordering;
+unit tests test facts independently of rendering. Vendor probe results
+can validate assumptions but are never run on normal alv inputs.
+Run both SBCL and CCL. Record real-project precision and cost before
+promoting speculative rules into default profiles.
+
+** Source Notes
+Implementation-defined proposal.

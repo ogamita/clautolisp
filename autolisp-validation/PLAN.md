@@ -1,0 +1,41 @@
+# autolisp-validation / alv — plan
+
+Status: discovery and specification, revision 0.1. No implementation yet.
+
+## Phase 0 — inventory and decisions
+
+- [ ] Survey lisp-analyse (including the informatimago implementation); map algorithms, dialect assumptions, license and tests. Do not copy Common Lisp semantics blindly.
+- [ ] Inventory existing reader diagnostics, source-map, compiler, portability families, availability/version tables, builtin signatures, system variables and probe evidence; identify reusable APIs and gaps.
+- [ ] Study MISRA, CERT, SPARK/GNATprove, avionics practices, general linters and static analyzers; derive AutoLISP-specific rules, not a claim of compliance.
+- [ ] Expand each candidate to one stable rule identifier, examples and counterexamples, required facts, evidence level, precision limits, defaults and fixtures; review duplicates.
+- [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
+- [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.
+- [ ] Decide default dialect/profile, severity vs confidence, exact CLI/exit codes, config syntax, extension API, namespace/entry-point assumptions and limits.
+- [ ] Define the formal semantic subset including dynamic scope, name resolution, quoted forms, callbacks and dialect-specific constructs.
+
+## Phase 1 — minimal static validator
+
+- [ ] Create portable ASDF library and thin alv CLI; SBCL and CCL.
+- [ ] Source acquisition, reader adaptation, syntax/shape checks, source spans and deterministic diagnostics.
+- [ ] Single and ordered multi-file inputs; all source paths/encoding diagnostics.
+- [ ] Basic symbol index, direct calls, arity, locals/global declarations, dialect availability; tests for all enabled rules.
+- [ ] Versioned rule registry, config validation, text and structured reports, documented exit status.
+
+## Phase 2 — project-aware analysis
+
+- [ ] Declarative PRJ/PRV and ALPM adapters; dependency graph, provenance, ordered top-level forms, exports, namespaces and external assumptions.
+- [ ] Control-flow graphs, reaching definitions, liveness, call graphs, dynamic scope/capture and escaping function values.
+- [ ] Build argument/result/effect summaries from spec and source; fixed point over recursive SCCs; track unknown targets.
+- [ ] Project-specific rules, configuration inheritance, waivers, baseline and SARIF.
+- [ ] Differential validation with vendor probes wherever semantic assumptions are doubtful.
+
+## Phase 3 — advanced and integration
+
+- [ ] Abstract interpretation (types, ranges, nilability), effects, resource lifecycles, CAD command sequences, sysvar restoration and callback restrictions.
+- [ ] Architecture rules, complexity, cost and duplication metrics; optional dependency inference report for ALPM.
+- [ ] Safe declarative rule language, trusted plugin API if needed, performance budgets and incremental cache.
+- [ ] Benchmark full projects and measure false positives/negatives per rule.
+- [ ] Integrate with make/build/install/release conventions, CI (GitLab and common GitHub lanes), documentation rendering, shell/editor integration; versioning and release notes.
+- [ ] Review all four documentation tracks on every user-visible change.
+
+Acceptance: each implemented rule has a precise specification, positive and negative tests (including dialects and unknown cases), stable ID, location and useful message. An incomplete analysis cannot masquerade as a clean one.
