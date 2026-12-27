@@ -40,13 +40,25 @@ ATTDEF-authoring + REFSET working set, and their =command-*= tests) describe the
 epic's superseded code, not master's -- so those "DONE" details are not a
 description of what the merged tree runs.
 
-To reconcile (not yet done): read master's =command-block-editor.lisp= /
-=command-refedit.lisp=, establish which of this issue's acceptance criteria
-master's implementation already meets, and re-point or re-write the cited tests
-against it, before trusting any "DONE" line below. Per the TRIAGE
-=Re-synced 2026-12-27= note, the qt6-gui issue addendum is reconciled at the
-epic's merge-back. See also the merge notes in [[deferred-cadgui-xrefs]] and
-[[deferred-cadgui-dynamic-blocks]].
+Reconciled (clautolisp 2.7.10): read master's =command-block-editor.lisp= (-BEDIT
+/ BSAVE / BCLOSE, the aside-and-copies editing model, BLOCKEDITOR sysvar) and
+=command-refedit.lisp= (-REFEDIT / REFSET / REFCLOSE, the working set, the
+temporary RefEdit layer, REFEDITNAME sysvar), and confirmed master's
+implementation meets this issue's three acceptance criteria. The epic's four
+cited tests did not survive the merge; three NEW headless cador tests were
+written against master's implementation, in cador/tests/block-editor-tests.lisp
+(a new file, registered in the asd): bedit-redefines-a-block-and-references-
+reflect-it (criterion 1: open a new block, draw into it, BCLOSE Save, and an
+existing INSERT reflects the redefinition because an insert renders the block's
+current members by name), bclose-discard-reverts-the-block (BCLOSE Discard throws
+the edits away), and refedit-edits-the-picked-reference-block (criterion 2: pick
+an INSERT by ename, -REFEDIT Ok/All/no-defs, draw into the working set, REFCLOSE
+Save puts it back into the block). So the acceptance criteria below are now true
+of the MERGED tree, not only of the superseded epic. See also the merge notes in
+[[deferred-cadgui-xrefs]] and [[deferred-cadgui-dynamic-blocks]].
+
+This issue stays open only for the GUI in-canvas block-editing mode (the third
+scope bullet), which is cadgui work; the headless command surface is done.
 
 * Acceptance criteria
 

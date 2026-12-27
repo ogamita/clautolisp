@@ -933,6 +933,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "cador/tests/command-log-tests")
    (:file "cador/tests/undo-tests")
    (:file "cador/tests/insert-file-tests")
+   (:file "cador/tests/block-editor-tests")
    (:file "cador/tests/layer-record-tests")
    (:file "cador/tests/run"))
   :perform (asdf:test-op (op system)
