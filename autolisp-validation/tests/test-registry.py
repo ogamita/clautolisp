@@ -17,6 +17,7 @@ def module(name, filename):
 
 doc = module("alv_docs", "generate-rule-docs.py")
 review = module("alv_review", "inventory-spec.py")
+triage = module("alv_triage", "review-spec.py")
 
 
 class RegistryTests(unittest.TestCase):
@@ -85,6 +86,51 @@ class RegistryTests(unittest.TestCase):
             r = next(r for r in rules if r["id"] == ident)
             self.assertIn("code-flow", r["requires"])
             self.assertIn("correctness", r["profiles"])
+
+    def test_spec_review_covers_all_sections_and_links_known_rules(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        source = ("#+VERSION: test\n* 17 Selection Sets and Entity Access\n"
+                  "** Function Entry: ENTDEL\n*** Syntax\n(entdel ename)\n"
+                  "*** Return Values\nEntity name or nil\n*** Availability\n"
+                  "AutoCAD documented; BricsCAD presumed\n"
+                  "** Command Entry: LINE\n*** Options\nClose\n"
+                  "*** Argument Sequence\npoints then Enter\n")
+        records = list(triage.review(source, rules))
+        self.assertEqual(len(records), len(list(review.inventory(source))))
+        entdel = next(r for r in records if r["heading"].endswith("ENTDEL"))
+        self.assertIn("ALV-CAD-118", entdel["specific"])
+        self.assertIn("ALV-TYPE-002", entdel["generic"])
+        self.assertIn("incomplete", entdel["signals"])
+        self.assertTrue(entdel["autocad_mention"] and entdel["bricscad_mention"])
+        line = next(r for r in records if r["heading"].endswith("LINE"))
+        self.assertIn("automaton-unverified", line["signals"])
+        self.assertEqual(len(triage.render_ledger(records).splitlines()), len(records)+1)
+
+    def test_spec_review_sysvar_cases_are_guarded_drafts(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        source = ("#+VERSION: test\n* 16 Host Interaction\n"
+                  "** System Variable Entry: RO\n*** Type\ninteger\n*** Read-Only\nyes\n"
+                  "** System Variable Entry: RW\n*** Type\nshort integer, range 0 to 2\n*** Read-Only\nno\n"
+                  "** System Variable Entry: UNCLEAR\n*** Type\ninteger, range 1 or greater\n*** Read-Only\nno\n")
+        records = list(triage.review(source, rules))
+        cases = list(triage.sysvar_cases(records, source))
+        self.assertEqual(len(cases), 2)
+        self.assertEqual(cases[0][1], "CAD-102")
+        self.assertEqual(cases[1][1], "CAD-103")
+        self.assertIn('(setvar "RW" -1)', cases[1])
+        self.assertIn('(setvar "RW" 0)', cases[1])
+        self.assertTrue(all(c[2].startswith("draft-") for c in cases))
+
+    def test_spec_derived_candidate_rules(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        ids = {r["id"]: r for r in rules}
+        for ident in ("ALV-DIA-107", "ALV-CAD-118", "ALV-DCL-002", "ALV-BIND-112", "ALV-DXF-013"):
+            r = ids[ident]
+            self.assertIn("verified-target-contract", r["applicability"])
+            self.assertEqual(r["status"], "candidate")
+            self.assertEqual(r["implementation"], "none")
+            self.assertTrue(any("AutoLISP Spec" in ref for ref in r["references"]))
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
 
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"

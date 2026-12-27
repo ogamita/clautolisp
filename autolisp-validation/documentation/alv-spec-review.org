@@ -2,8 +2,8 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.1. Study backlog plus initial dictionary review.
-Reference snapshot: clautolisp c0be72cdbbe358a96b9d84bc5f6576bc03c6510b,
+Revision 0.2. Complete structural triage, targeted semantic review and new candidate rules.
+Reference snapshot: clautolisp e9ccf2a62ac43b8b389d159210e9996b7983cdc6,
 AutoLISP Spec header version 0.14.87. The introductory prose still
 mentions an earlier version; use header plus immutable Git revision.
 
@@ -29,17 +29,12 @@ python3 scripts/inventory-spec.py ../autolisp-spec/documentation/autolisp-visual
 make spec-review-summary
 #+end_example
 
-Do not commit generated queue files unnecessarily; keep the versioned
-review ledger in data form under rules/ with reviewed heading identity,
-content digest, immutable source revision, target/profile, review date,
-decision, evidence and linked canonical rule IDs or reason no new rule.
 The queue generates heading path + occurrence, section SHA-256, line
-and kind; a changed digest invalidates the prior reviewed decision.
-A renamed/reordered duplicate heading requires explicit reconciliation.
-The ledger schema is proposed; current initial review is documented
-below, not a completed ledger. Count unreviewed, reviewed-no-rule,
-mapped-existing, new-candidate, unresolved and stale. Coverage
-denominator includes every section; no default ignore for sparse entries.
+and kind; a changed digest invalidates prior review. A renamed or
+reordered duplicate heading requires explicit reconciliation. The generated
+ledger below captures all sections, preliminary rule associations and
+signals; it is not a completed human semantic-review decision ledger.
+No section is excluded because of sparse prose.
 
 * Review method
 
@@ -139,6 +134,144 @@ DICTNEXT and SNVALID in this snapshot. These are initial candidates,
 not a complete review even of the dictionary family. VLE-DICTSEARCH
 also has a different return contract; use existing TYPE and DIA
 rules, subject to version-specific evidence.
+
+* Review pass 2026-12-27
+
+** Complete structural inventory
+
+The source SHA-256 is =b5247c5c25a0a09448efa03405d934366166aff4fd3c573887664a8486c37181=.
+The [[file:alv-spec-review-0.14.87.tsv][review ledger]] has 4,727 rows excluding its header, covering every
+inventory identity exactly once, including nested content through its enclosing
+section digest. It contains actual per-section signals, target mentions,
+generic rule links, exact entry-to-rule references and sysvar domain fields.
+The rule suffixes in TSV omit the common ALV- prefix. Target mentions are
+not proof of availability: a negative or presumed statement also counts.
+Signals are conservative text matches, not precise semantic facts.
+
+| Category | Sections |
+|----------+----------|
+| Functions | 1051 |
+| Special forms | 19 |
+| System variables | 1840 |
+| Commands | 1621 |
+| Other (including preamble, normative rules and indices) | 196 |
+| Total | 4727 |
+
+| Disposition | Sections |
+|-------------+----------|
+| Specific candidate rule associated | 130 |
+| Generic entry-level triage | 4401 |
+| Chapter-level triage | 187 |
+| Context/metadata only | 9 |
+| Total | 4727 |
+
+The 130 specific rows link 105 distinct rule IDs. Across all sections,
+2,310 have incomplete-evidence text signals and 468 have divergence signals;
+these are overlapping heuristic counts, not counts of verified defects.
+The 4,401 generic rows are not semantically signed off: each still needs
+individual contract adjudication, including vendor-qualified exceptions,
+side effects and cases where no rule is appropriate. A chapter association
+is navigation, not a finding. No claim is made that every semantic hazard
+has been found or that absence of a link means absence of a hazard.
+
+** Companion inventories and evidence reconciliation
+
+At the same Git revision, the command name and command detail inventories
+have 1,621 unique entries each, exactly matching the main specification.
+The command detail =:availability= fields count 563 both, 352 AutoCAD-only
+and 706 BricsCAD-only; the older =commands-coverage.md= prose says
+561/352/708. Treat these as inventory labels, not a runtime availability
+matrix, and retain the discrepancy for reconciliation. The measured
+availability file has 1,435 distinct command-name rows (186 catalogue
+names have no row). A missing lookup answer is not evidence that a command
+is absent, and a sysvar collision is not proof of executable command
+availability. GUI, accoreconsole, demand-loaded modules and licensing
+must remain distinct contexts. Four measured rows label sysvar collisions.
+The measured prompt file has 63 records covering 60 unique command names;
+6 further notes describe incomplete or unavailable prompt captures. All
+1,621 command prompt automatons remain unverified; prose and sample runs
+are insufficient to establish a complete transition graph.
+
+The system-variable inventory has 1,836 distinct vendor names: 374
+AutoCAD-only, 737 BricsCAD-only and 725 both (inventory labels). Four
+additional main-spec entries are clautolisp-specific variables. All 1,836
+vendor names appear in the main spec. In the 1,840 aggregate rows, 144
+are marked read-only, 492 have range prose, and 136 have bitmask type
+prose. An explicit divergence appears in 355 sysvar Compatibility fields.
+For example the LISPSYS entry says BricsCAD is absent, whereas measured
+function discussions label BricsCAD probes LISPSYS 0: do not infer a
+BricsCAD variable value or availability until clarified. Defaults are not
+invariants (see OSMODE's differing documented defaults). Read-only and
+range annotations may differ by version, scope and vendor.
+
+=aliases.sexp= and =option-keywords.sexp= define locale/product/version
+lookup data, not prompt automata; user PGP customization and option
+collisions need separate resolution. Their structure and provenance were
+inspected, but their individual locale rows have not been independently
+revalidated in this pass. The vendor inventory, resolution plan,
+reference notes, command capture notes and undocumented BricsCAD
+extension catalogue supply candidate evidence, not proof of general parity.
+In particular the BricsCAD V26 macOS SETF no-assignment probe and parallel
+LET initializers justify ALV-BIND-112/113; LET*, bare &, and &rest use
+existing ALV-DIA-103 with target-specific examples.
+
+** New rule set and examples
+
+Registry revision 0.7 adds 94 atomic predicates (395 total, 1,185 POS/NEG/
+UNKNOWN scenarios) and strengthens several existing predicates instead of
+creating per-operator duplicates. Same-cause ownership records link generic
+fallback checks to the new specific rules, without suppressing independent
+findings. All new predicates are candidates, with target-contract and
+reachability guards; none is declared available or verified.
+
+| Domain | Example IDs | Distinct hazards |
+|--------+-------------+------------------|
+| Language & portability | DIA-107, DIA-108, DIA-109, DIA-110, BIND-112 | EQUAL fuzz boundary, empty FOREACH, function representation, EXPT, SETF sentinel |
+| Parsing & strings | TYPE-119, TYPE-120, TYPE-122, TYPE-124, TYPE-127 | partial READ, trailing junk, first substitution only, positions, print precision |
+| Files | IO-004, IO-005, IO-007, IO-008 | append not overwrite, name not file, explicit NIL, ignored encoding |
+| CAD & entities | CAD-118, CAD-119, CAD-122, CAD-127, CAD-134 | deletion toggle, subentities, iterator state, empty extents, ambiguous GETCNAME |
+| DXF & xdata | DXF-012 through DXF-017 | omitted fields, subclass markers, duplicate singleton groups, APPID, braces, capacity |
+| Geometry | GEO-003 through GEO-008 | Z projection, frame, text local coordinates, matrix shape, snap mode |
+| Inputs & DCL | INPUT-006/007/008, DCL-002 through DCL-008 | whitespace, range, vector shape, failed handles, active list/image and static attributes |
+| Automation | OBJ-004 through OBJ-010 | writability, partial fill, bounds, persistence, Boolean representations |
+| Commands | CMD-016 through CMD-019 | current layer, scale eligibility, space context, MINSERT |
+
+See the generated [[file:alv-rules-language.org][language]] and [[file:alv-rules-cad.org][CAD]] rule volumes for individual
+positive, negative, and inconclusive scenarios and source entry references.
+As in the initial review, target evidence governs applicability; no vendor
+probe was launched in this pass. Review of source text is not vendor testing.
+
+** Parameterized system-variable scenarios
+
+The generated [[file:../tests/spec-sysvar-cases-0.14.87.tsv][sysvar cases]] contain 606 draft triples: 144 read-only
+cases for ALV-CAD-102 and 462 simple closed integral interval cases for
+ALV-CAD-103. Every case includes exact source-section digest and positive,
+negative and unknown inputs. The read-only positive performs SETVAR of the
+current value, negative only reads it; a range positive supplies one
+representable value outside the interval, negative uses the lower bound.
+The negative expectation applies only to the range predicate, not to all
+rules or host acceptance. Bounds can contain enum holes; target coercion and
+bitmask legality must be resolved separately. Non-simple ranges, read-only
+ranges and unsupported/unrepresentable bounds are not auto-expanded.
+These are 1,818 additional draft scenario inputs, not executed tests and not
+additional rule IDs. Do not execute the generated SETVAR snippets against
+production drawings or user preferences.
+
+Run from the subproject root:
+
+#+begin_src sh
+make spec-review
+make check-spec-review
+make rule-docs test-registry
+#+end_src
+
+The checks detect drift against the input spec and registry. For another
+spec version use explicit SPEC, SPEC_LEDGER and SPEC_SYSVAR_CASES arguments
+and a separate ledger; never overwrite a signed-off decision just because a
+new generated triage has the same heading. Keep immutable source revision
+and digest with every semantic decision. Next: adjudicate the remaining
+generic rows, resolve cross-source conflicts and complete per-target
+contract/automaton data and executable acceptance fixtures.
 
 * Source Notes
 

@@ -230,3 +230,10 @@ See [[file:alv-command-migration.org][ALV-CMD-015 migration design]] and the
 [[file:alv-command-alternatives.org][generated candidate inventory]].
 A command-name match is insufficient: use target-specific option traces,
 observational equivalence and policy before recommending a replacement.
+
+* Specification-derived cases
+
+See [[file:alv-spec-review.org][the 0.14.87 review]]. Target-specific facts
+must qualify exact product, version, host mode and state. A command catalogue
+mention or GETCNAME result alone cannot establish executable availability;
+option lists and prompt samples do not establish complete automata.

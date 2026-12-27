@@ -507,30 +507,30 @@
     (:id "ALV-DIA-101-NEG" :kind :negative :status :scenario :fixture "supported property on that class" :expect :no-finding)
     (:id "ALV-DIA-101-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-DIA-102" :revision 1 :category :dia :volume :language
+  (:id "ALV-DIA-102" :revision 2 :category :dia :volume :language
    :title "Argument alternative unavailable in target version"
    :class :c :scope :invocation :requires (:source-spans :ast :target :availability)
    :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "Argument alternative unavailable in target version" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-DIA-102")
+   :references ("catalogue@c0be72cd:ALV-DIA-102" "AutoLISP Spec 0.14.87 / Function Entry: OPEN" "AutoLISP Spec 0.14.87 / Function Entry: MENUCMD")
    :tests (
-    (:id "ALV-DIA-102-POS" :kind :positive :status :scenario :fixture "OPEN encoding argument in verified legacy target lacking alternative" :expect :finding)
-    (:id "ALV-DIA-102-NEG" :kind :negative :status :scenario :fixture "same call on compatible target/version/engine mode" :expect :no-finding)
+    (:id "ALV-DIA-102-POS" :kind :positive :status :scenario :fixture "OPEN third encoding argument on AutoCAD 2022 LISPSYS 0; MENUCMD DIESEL area on target with verified only P0/P1-P16 contract" :expect :finding)
+    (:id "ALV-DIA-102-NEG" :kind :negative :status :scenario :fixture "same call on compatible target/version/engine mode or supported menu area" :expect :no-finding)
     (:id "ALV-DIA-102-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-DIA-103" :revision 1 :category :dia :volume :language
+  (:id "ALV-DIA-103" :revision 2 :category :dia :volume :language
    :title "Syntax extension not supported on target"
    :class :c :scope :invocation :requires (:source-spans :ast :target :availability)
    :applicability (:source-available :verified-target-contract) :status :candidate :implementation :none
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
    :parameters ()
    :message "Syntax extension not supported on target" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-DIA-103")
+   :references ("catalogue@c0be72cd:ALV-DIA-103" "AutoLISP Spec 0.14.87 / Special Form Entry: DEFUN" "AutoLISP Spec 0.14.87 / Special Form Entry: LAMBDA" "AutoLISP Spec / BricsCAD V26 Undocumented Common-Lisp Extensions sections 3.2-3.5")
    :tests (
-    (:id "ALV-DIA-103-POS" :kind :positive :status :scenario :fixture "target rejects known extension form" :expect :finding)
-    (:id "ALV-DIA-103-NEG" :kind :negative :status :scenario :fixture "same form in supporting dialect" :expect :no-finding)
+    (:id "ALV-DIA-103-POS" :kind :positive :status :scenario :fixture "AutoCAD target reaches BricsCAD-only LET or &rest; BricsCAD V26 reaches LET* or uses a bare & as rest separator; no project implementation provides these constructs" :expect :finding)
+    (:id "ALV-DIA-103-NEG" :kind :negative :status :scenario :fixture "BricsCAD V26 measured LET and &rest are admitted by target policy; portable slash-local parameter list works on both; guarded unavailable construct unreachable" :expect :no-finding)
     (:id "ALV-DIA-103-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
   (:id "ALV-DIA-104" :revision 1 :category :dia :volume :language
@@ -884,17 +884,17 @@
     (:id "ALV-CALL-001-NEG" :kind :negative :status :scenario :fixture "declared external callable" :expect :no-finding)
     (:id "ALV-CALL-001-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CALL-002" :revision 1 :category :call :volume :language
+  (:id "ALV-CALL-002" :revision 2 :category :call :volume :language
    :title "Resolved ordinary call argument count incompatible with signature"
    :class :s :scope :invocation :requires (:source-spans :ast :grammar-contracts :bindings :operator-contracts)
    :applicability (:source-available) :status :candidate :implementation :none
    :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Resolved ordinary call argument count incompatible with signature" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-CALL-002")
+   :references ("catalogue@c0be72cd:ALV-CALL-002" "AutoLISP Spec 0.14.87 / Function Entry: TERPRI")
    :tests (
-    (:id "ALV-CALL-002-POS" :kind :positive :status :scenario :fixture "(sqrt 2 3)" :expect :finding)
-    (:id "ALV-CALL-002-NEG" :kind :negative :status :scenario :fixture "(sqrt 2)" :expect :no-finding)
+    (:id "ALV-CALL-002-POS" :kind :positive :status :scenario :fixture "(sqrt 2 3); measured BricsCAD V26 macOS (terpri stream) when builtin resolved and target does not accept extension" :expect :finding)
+    (:id "ALV-CALL-002-NEG" :kind :negative :status :scenario :fixture "(sqrt 2); (terpri) or newline written through PRINC with verified live stream" :expect :no-finding)
     (:id "ALV-CALL-002-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
   (:id "ALV-CALL-003" :revision 1 :category :call :volume :language
@@ -1508,17 +1508,17 @@
     (:id "ALV-TYPE-112-NEG" :kind :negative :status :scenario :fixture "structural comparison or identity intended" :expect :no-finding)
     (:id "ALV-TYPE-112-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-TYPE-113" :revision 1 :category :type :volume :language
+  (:id "ALV-TYPE-113" :revision 2 :category :type :volume :language
    :title "Boolean-only result consumed as domain value"
    :class :f :scope :invocation :requires (:code-flow :source-spans :cfg :abstract-values :operator-contracts)
    :applicability (:source-available :reachable-or-project-obligation) :status :candidate :implementation :none
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Boolean-only result consumed as domain value" :anchor "Offending token, form or invocation"
-   :references ("catalogue@c0be72cd:ALV-TYPE-113")
+   :references ("catalogue@c0be72cd:ALV-TYPE-113" "AutoLISP Spec 0.14.87 / Special Form Entry: AND" "AutoLISP Spec 0.14.87 / Special Form Entry: OR")
    :tests (
-    (:id "ALV-TYPE-113-POS" :kind :positive :status :scenario :fixture "numeric addition consumes OR as fallback number" :expect :finding)
-    (:id "ALV-TYPE-113-NEG" :kind :negative :status :scenario :fixture "IF returns actual numeric fallback" :expect :no-finding)
+    (:id "ALV-TYPE-113-POS" :kind :positive :status :scenario :fixture "numeric addition consumes OR as fallback number; (setq x (or x 5)) required to preserve numeric x, or (setq r (and ok (compute))) required to keep compute value" :expect :finding)
+    (:id "ALV-TYPE-113-NEG" :kind :negative :status :scenario :fixture "(if x x 5) or explicit conditional computing actual value; AND/OR pure Boolean use" :expect :no-finding)
     (:id "ALV-TYPE-113-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
   (:id "ALV-TYPE-114" :revision 1 :category :type :volume :language
@@ -1598,5 +1598,447 @@
     (:id "ALV-CALL-107-POS" :kind :positive :status :scenario :fixture "Known DEFUN-Q list definition is replaced or extended using unknown runtime body before call; report incomplete body analysis" :expect :finding)
     (:id "ALV-CALL-107-NEG" :kind :negative :status :scenario :fixture "Known quoted list function or DEFUN-Q list definition updated by finite statically resolved APPEND; analyze reconstructed body at invocation with actual dynamic bindings" :expect :no-finding)
     (:id "ALV-CALL-107-UNKNOWN" :kind :unknown :status :scenario :fixture "Target callable-list semantics or invocation reachability unavailable; report inconclusive coverage, not a definite invalid callable" :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-107" :revision 1 :category :dia :volume :language
+   :title "Tolerance boundary yields different equality on AutoCAD and BricsCAD"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Tolerance boundary yields different equality on AutoCAD and BricsCAD" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: EQUAL")
+   :tests (
+    (:id "ALV-DIA-107-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25 Windows required; (if (equal 1.0 1.5 0.5) (accept) (reject)); exactly the boundary changes control flow" :expect :finding)
+    (:id "ALV-DIA-107-NEG" :kind :negative :status :scenario :fixture "Same targets, explicitly compare absolute difference with <= 0.5 consistently; or (equal 1.0 1.25 0.5) away from boundary" :expect :no-finding)
+    (:id "ALV-DIA-107-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-108" :revision 1 :category :dia :volume :language
+   :title "Result of bodyless FOREACH differs between required targets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Result of bodyless FOREACH differs between required targets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Special Form Entry: FOREACH")
+   :tests (
+    (:id "ALV-DIA-108-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25/V26; (if (foreach e '(1 2)) (accept) (reject)) observes nil versus list" :expect :finding)
+    (:id "ALV-DIA-108-NEG" :kind :negative :status :scenario :fixture "Use (foreach e '(1 2) e) or discard the result of bodyless iteration" :expect :no-finding)
+    (:id "ALV-DIA-108-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-109" :revision 1 :category :dia :volume :language
+   :title "Callable representation is not accepted by all required evaluation sinks"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :bindings)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Callable representation is not accepted by all required evaluation sinks" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Special Form Entry: FUNCTION" "AutoLISP Spec 0.14.87 / Function Entry: APPLY" "AutoLISP Spec 0.14.87 / Function Entry: EVAL")
+   :tests (
+    (:id "ALV-DIA-109-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 LISPSYS 0 and BricsCAD V25.2; (setq f (lambda (x) (1+ x))) then (apply f '(2)); raw function value differs in APPLY" :expect :finding)
+    (:id "ALV-DIA-109-NEG" :kind :negative :status :scenario :fixture "Use (apply '(lambda (x) (1+ x)) '(2)) with both measured targets; do not treat direct call, APPLY and EVAL as interchangeable" :expect :no-finding)
+    (:id "ALV-DIA-109-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-110" :revision 1 :category :dia :volume :language
+   :title "Integer base and negative integer exponent yield divergent results"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Integer base and negative integer exponent yield divergent results" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: EXPT")
+   :tests (
+    (:id "ALV-DIA-110-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 versus BricsCAD V25.2/V27.1 Windows; (setq ratio (expt 2 -1)) with result used in geometry" :expect :finding)
+    (:id "ALV-DIA-110-NEG" :kind :negative :status :scenario :fixture "Use (/ 1.0 2.0) or (expt 2.0 -1.0) if target real-number contract established" :expect :no-finding)
+    (:id "ALV-DIA-110-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-111" :revision 1 :category :dia :volume :language
+   :title "Zero to negative exponent has divergent exceptional behavior"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Zero to negative exponent has divergent exceptional behavior" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: EXPT")
+   :tests (
+    (:id "ALV-DIA-111-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25/V26 measured; (expt 0 -1) used as a finite result; error versus infinity" :expect :finding)
+    (:id "ALV-DIA-111-NEG" :kind :negative :status :scenario :fixture "Explicitly handle zero base and negative exponent before EXPT; (expt 2 -1.0) under verified real contract" :expect :no-finding)
+    (:id "ALV-DIA-111-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-112" :revision 1 :category :dia :volume :language
+   :title "Legacy character engine loses or changes code point across targets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Legacy character engine loses or changes code point across targets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: CHR" "AutoLISP Spec 0.14.87 / Function Entry: ASCII" "AutoLISP Spec 0.14.87 / Function Entry: VL-STRING->LIST")
+   :tests (
+    (:id "ALV-DIA-112-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 LISPSYS 0 and BricsCAD V25 Windows/V26 macOS; (= (ascii (chr 8364)) 8364) relies on Unicode round trip" :expect :finding)
+    (:id "ALV-DIA-112-NEG" :kind :negative :status :scenario :fixture "Use ASCII code 65 with same engines or require measured Unicode engine and guard supported repertoire" :expect :no-finding)
+    (:id "ALV-DIA-112-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-113" :revision 1 :category :dia :volume :language
+   :title "Duplicate source characters in translation table have different precedence"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Duplicate source characters in translation table have different precedence" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-STRING-TRANSLATE")
+   :tests (
+    (:id "ALV-DIA-113-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25.2/V27.1; result of (vl-string-translate \"aa\" \"xy\" \"abc\") used as identifier" :expect :finding)
+    (:id "ALV-DIA-113-NEG" :kind :negative :status :scenario :fixture "Deduplicate mapping: (vl-string-translate \"a\" \"x\" \"abc\") under same targets" :expect :no-finding)
+    (:id "ALV-DIA-113-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-114" :revision 1 :category :dia :volume :language
+   :title "Directory enumeration treated as a guaranteed order across products"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :def-use :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Directory enumeration treated as a guaranteed order across products" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-DIRECTORY-FILES")
+   :tests (
+    (:id "ALV-DIA-114-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25/V26; (nth 2 (vl-directory-files dir nil)) assumed to select first sorted project file" :expect :finding)
+    (:id "ALV-DIA-114-NEG" :kind :negative :status :scenario :fixture "Filter dot entries and directories, sort using explicit deterministic comparison before selecting" :expect :no-finding)
+    (:id "ALV-DIA-114-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-115" :revision 1 :category :dia :volume :language
+   :title "Layout enumeration order assumed to be tab or creation order"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :def-use :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Layout enumeration order assumed to be tab or creation order" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: LAYOUTLIST")
+   :tests (
+    (:id "ALV-DIA-115-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25/V26; (car (layoutlist)) assumed oldest paper layout in known multi-layout drawing" :expect :finding)
+    (:id "ALV-DIA-115-NEG" :kind :negative :status :scenario :fixture "Select by explicit layout name or separately proven tab-order contract" :expect :no-finding)
+    (:id "ALV-DIA-115-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-116" :revision 1 :category :dia :volume :language
+   :title "Explicit NIL output stream accepted on some targets but rejected on others"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :file-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Explicit NIL output stream accepted on some targets but rejected on others" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: PRINC" "AutoLISP Spec 0.14.87 / Function Entry: PRIN1" "AutoLISP Spec 0.14.87 / Function Entry: PRINT")
+   :tests (
+    (:id "ALV-DIA-116-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 LISPSYS 0 and BricsCAD V26 macOS; (princ \"hello\" nil) as console output" :expect :finding)
+    (:id "ALV-DIA-116-NEG" :kind :negative :status :scenario :fixture "Omit optional file argument: (princ \"hello\"), or use valid live output descriptor" :expect :no-finding)
+    (:id "ALV-DIA-116-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-117" :revision 1 :category :dia :volume :language
+   :title "Command control prefixes passed to GETCNAME without target normalization"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Command control prefixes passed to GETCNAME without target normalization" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: GETCNAME")
+   :tests (
+    (:id "ALV-DIA-117-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25 French Windows; (getcname \"_.LINE\") needed to return non-nil" :expect :finding)
+    (:id "ALV-DIA-117-NEG" :kind :negative :status :scenario :fixture "Use (getcname \"_LINE\") in same locale; preserve hyphen for command-line variant" :expect :no-finding)
+    (:id "ALV-DIA-117-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-119" :revision 1 :category :dia :volume :language
+   :title "Fractional value used for integral system variable with divergent coercion"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :abstract-values :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Fractional value used for integral system variable with divergent coercion" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: SETVAR")
+   :tests (
+    (:id "ALV-DIA-119-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 versus BricsCAD V25/V26; (setvar \"CMDECHO\" 0.7) rejected or stored as 0" :expect :finding)
+    (:id "ALV-DIA-119-NEG" :kind :negative :status :scenario :fixture "Validate and supply (setvar \"CMDECHO\" 0) after establishing intended integer value" :expect :no-finding)
+    (:id "ALV-DIA-119-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-120" :revision 1 :category :dia :volume :language
+   :title "System-variable rejection inferred from product-specific ERRNO"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :abstract-values :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "System-variable rejection inferred from product-specific ERRNO" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: SETVAR")
+   :tests (
+    (:id "ALV-DIA-120-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25/V26; caught invalid CMDECHO assignment classified only by ERRNO 22" :expect :finding)
+    (:id "ALV-DIA-120-NEG" :kind :negative :status :scenario :fixture "Classify caught failure using error object and verify value, not one vendor ERRNO" :expect :no-finding)
+    (:id "ALV-DIA-120-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-121" :revision 1 :category :dia :volume :language
+   :title "Selection assumed to update LASTPOINT identically"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Selection assumed to update LASTPOINT identically" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ENTSEL")
+   :tests (
+    (:id "ALV-DIA-121-POS" :kind :positive :status :scenario :fixture "Both measured GUI products; (entsel) followed by (getvar \"LASTPOINT\") assumed current pick coordinates" :expect :finding)
+    (:id "ALV-DIA-121-NEG" :kind :negative :status :scenario :fixture "Use (cadr hit) after non-nil ENTSEL result; no ambient LASTPOINT dependency" :expect :no-finding)
+    (:id "ALV-DIA-121-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-122" :revision 1 :category :dia :volume :language
+   :title "Selection ordering used to infer newest entity across spaces and products"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :selection-contracts :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Selection ordering used to infer newest entity across spaces and products" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: SSGET")
+   :tests (
+    (:id "ALV-DIA-122-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25.2/V27.1; (ssname (ssget \"_X\") 0) treated as newest across model and paper space" :expect :finding)
+    (:id "ALV-DIA-122-NEG" :kind :negative :status :scenario :fixture "Track entity identity at creation or use explicit verified ordering independent of SSGET sequence" :expect :no-finding)
+    (:id "ALV-DIA-122-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-123" :revision 1 :category :dia :volume :language
+   :title "Input angle wraparound assumed to be same at zero direction"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Input angle wraparound assumed to be same at zero direction" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: GETANGLE" "AutoLISP Spec 0.14.87 / Function Entry: GETORIENT")
+   :tests (
+    (:id "ALV-DIA-123-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD measured; ANGDIR=1, typed 0, branch compares raw GETANGLE result to 0; 2*pi differs" :expect :finding)
+    (:id "ALV-DIA-123-NEG" :kind :negative :status :scenario :fixture "Normalize angles modulo full turn before comparing; handle nil" :expect :no-finding)
+    (:id "ALV-DIA-123-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-124" :revision 1 :category :dia :volume :language
+   :title "Compilation artifact assumed to have same format across products"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :file-contracts :project-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Compilation artifact assumed to have same format across products" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VLISP-COMPILE")
+   :tests (
+    (:id "ALV-DIA-124-POS" :kind :positive :status :scenario :fixture "AutoCAD 2026 and BricsCAD V26 required; VLISP-COMPILE then unconditionally load a .fas filename" :expect :finding)
+    (:id "ALV-DIA-124-NEG" :kind :negative :status :scenario :fixture "Select .fas/.des using verified target build contract, check success before load" :expect :no-finding)
+    (:id "ALV-DIA-124-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-125" :revision 1 :category :dia :volume :language
+   :title "Imperial input assumed accepted under all required host unit settings"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Imperial input assumed accepted under all required host unit settings" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: GETREAL" "AutoLISP Spec 0.14.87 / Function Entry: GETDIST" "AutoLISP Spec 0.14.87 / Function Entry: GETPOINT")
+   :tests (
+    (:id "ALV-DIA-125-POS" :kind :positive :status :scenario :fixture "Both measured families, numeric input contract requires feet/inches while GETREAL used; BricsCAD accepts, AutoCAD refuses" :expect :finding)
+    (:id "ALV-DIA-125-NEG" :kind :negative :status :scenario :fixture "Use explicit validated unit parser, or select documented supported GETDIST/LUNITS combination by target" :expect :no-finding)
+    (:id "ALV-DIA-125-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-127" :revision 1 :category :dia :volume :language
+   :title "Annotation scale enumeration assumed to have stable order"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Annotation scale enumeration assumed to have stable order" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-ANNOTATIVE-GETSCALES")
+   :tests (
+    (:id "ALV-DIA-127-POS" :kind :positive :status :scenario :fixture "BricsCAD V25 and V27, choose scale with car assuming identical enumeration order" :expect :finding)
+    (:id "ALV-DIA-127-NEG" :kind :negative :status :scenario :fixture "Find scale by name rather than by index or normalize order explicitly" :expect :no-finding)
+    (:id "ALV-DIA-127-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-128" :revision 1 :category :dia :volume :language
+   :title "Runtime READ depends on divergent tokenization of a known string"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :reader-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Runtime READ depends on divergent tokenization of a known string" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: READ")
+   :tests (
+    (:id "ALV-DIA-128-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25/V26, (read \"a.b\") consumed as canonical symbol; different parsed symbol" :expect :finding)
+    (:id "ALV-DIA-128-NEG" :kind :negative :status :scenario :fixture "Use an unambiguous portable spelling or approved explicit parser; (read \"ab\") on same targets" :expect :no-finding)
+    (:id "ALV-DIA-128-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-119" :revision 1 :category :type :volume :language
+   :title "READ first form mistaken for validation of entire input"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :reader-contracts :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "READ first form mistaken for validation of entire input" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: READ")
+   :tests (
+    (:id "ALV-TYPE-119-POS" :kind :positive :status :scenario :fixture "Complete-form data schema; (read \"1 2\") result accepted as validation of a single integer token" :expect :finding)
+    (:id "ALV-TYPE-119-NEG" :kind :negative :status :scenario :fixture "Use approved parser or check full lexical consumption; fixed literal \"1\" under verified grammar" :expect :no-finding)
+    (:id "ALV-TYPE-119-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-120" :revision 1 :category :type :volume :language
+   :title "Numeric conversion of valid prefix with trailing junk used as full-field validation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Numeric conversion of valid prefix with trailing junk used as full-field validation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ATOI" "AutoLISP Spec 0.14.87 / Function Entry: ATOF")
+   :tests (
+    (:id "ALV-TYPE-120-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS measured; (atoi \"17x\") treated as validated integer field or (atof \"3,5\") treated as full decimal" :expect :finding)
+    (:id "ALV-TYPE-120-NEG" :kind :negative :status :scenario :fixture "Validate complete numeric field before conversion; (atoi \"17\") after whole-field grammar check" :expect :no-finding)
+    (:id "ALV-TYPE-120-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-121" :revision 1 :category :type :volume :language
+   :title "Numeric conversion zero treated as proof of valid input"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Numeric conversion zero treated as proof of valid input" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: ATOI" "AutoLISP Spec 0.14.87 / Function Entry: ATOF")
+   :tests (
+    (:id "ALV-TYPE-121-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS measured; (atoi \"x\") yields 0 and accepted as valid zero" :expect :finding)
+    (:id "ALV-TYPE-121-NEG" :kind :negative :status :scenario :fixture "Distinguish invalid text with full grammar check before conversion, accept \"0\" explicitly" :expect :no-finding)
+    (:id "ALV-TYPE-121-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-122" :revision 1 :category :type :volume :language
+   :title "Single substring substitution used where all occurrences must be replaced"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Single substring substitution used where all occurrences must be replaced" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-STRING-SUBST")
+   :tests (
+    (:id "ALV-TYPE-122-POS" :kind :positive :status :scenario :fixture "Contract requires removing all occurrences; (vl-string-subst \"_\" \"/\" \"a/b/c\") leaves one slash" :expect :finding)
+    (:id "ALV-TYPE-122-NEG" :kind :negative :status :scenario :fixture "Repeat replacement with advancing index/termination guard or use verified replace-all routine" :expect :no-finding)
+    (:id "ALV-TYPE-122-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-123" :revision 1 :category :type :volume :language
+   :title "Wildcard approximate length limit violates complete validation requirement"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Wildcard approximate length limit violates complete validation requirement" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: WCMATCH")
+   :tests (
+    (:id "ALV-TYPE-123-POS" :kind :positive :status :scenario :fixture "Under target documented approximate 500-character comparison, validate long external filename using WCMATCH as whole-string proof" :expect :finding)
+    (:id "ALV-TYPE-123-NEG" :kind :negative :status :scenario :fixture "Reject inputs beyond a verified safe bound or use exact full-input parser" :expect :no-finding)
+    (:id "ALV-TYPE-123-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-124" :revision 1 :category :type :volume :language
+   :title "Zero-based search position passed directly to one-based SUBSTR"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Zero-based search position passed directly to one-based SUBSTR" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-STRING-SEARCH" "AutoLISP Spec 0.14.87 / Function Entry: SUBSTR")
+   :tests (
+    (:id "ALV-TYPE-124-POS" :kind :positive :status :scenario :fixture "After successful match at index 0, (substr s (vl-string-search \"X\" s) 1) treats result as 1-based" :expect :finding)
+    (:id "ALV-TYPE-124-NEG" :kind :negative :status :scenario :fixture "Guard nil and add 1 to matched index before SUBSTR" :expect :no-finding)
+    (:id "ALV-TYPE-124-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-125" :revision 1 :category :type :volume :language
+   :title "Lockstep list traversal silently omits excess elements under completeness contract"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Lockstep list traversal silently omits excess elements under completeness contract" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-EVERY" "AutoLISP Spec 0.14.87 / Function Entry: VL-SOME")
+   :tests (
+    (:id "ALV-TYPE-125-POS" :kind :positive :status :scenario :fixture "Pairwise full-coverage contract; (vl-every '= '(1 2) '(1)) accepted as list equality" :expect :finding)
+    (:id "ALV-TYPE-125-NEG" :kind :negative :status :scenario :fixture "Check equal lengths or use verified complete structural comparison before lockstep" :expect :no-finding)
+    (:id "ALV-TYPE-125-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-126" :revision 1 :category :type :volume :language
+   :title "GRREAD proper event list mistaken for dotted pair"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "GRREAD proper event list mistaken for dotted pair" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: GRREAD")
+   :tests (
+    (:id "ALV-TYPE-126-POS" :kind :positive :status :scenario :fixture "Keyboard event (2 102); (= (cdr ev) 102) or numeric consumer of CDR" :expect :finding)
+    (:id "ALV-TYPE-126-NEG" :kind :negative :status :scenario :fixture "Check event type and use (cadr ev)" :expect :no-finding)
+    (:id "ALV-TYPE-126-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-127" :revision 1 :category :type :volume :language
+   :title "Default real printing loses precision required for serialization"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Default real printing loses precision required for serialization" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: PRIN1" "AutoLISP Spec 0.14.87 / Function Entry: VL-PRIN1-TO-STRING")
+   :tests (
+    (:id "ALV-TYPE-127-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 measured six significant digits; (read (vl-prin1-to-string 12345678.0)) required to round trip exactly" :expect :finding)
+    (:id "ALV-TYPE-127-NEG" :kind :negative :status :scenario :fixture "Use verified lossless serialization or restrict input to exactly representable round-trip values" :expect :no-finding)
+    (:id "ALV-TYPE-127-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-128" :revision 1 :category :type :volume :language
+   :title "Character-set trimming used as exact prefix or suffix removal"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Character-set trimming used as exact prefix or suffix removal" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-STRING-TRIM" "AutoLISP Spec 0.14.87 / Function Entry: VL-STRING-LEFT-TRIM" "AutoLISP Spec 0.14.87 / Function Entry: VL-STRING-RIGHT-TRIM")
+   :tests (
+    (:id "ALV-TYPE-128-POS" :kind :positive :status :scenario :fixture "Required remove exact prefix \"ab\"; (vl-string-left-trim \"ab\" \"baaX\") removes nonprefix characters" :expect :finding)
+    (:id "ALV-TYPE-128-NEG" :kind :negative :status :scenario :fixture "Test exact prefix then slice by its length" :expect :no-finding)
+    (:id "ALV-TYPE-128-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-TYPE-129" :revision 1 :category :type :volume :language
+   :title "Incomplete translation map leaves characters required to be translated"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Incomplete translation map leaves characters required to be translated" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: VL-STRING-TRANSLATE")
+   :tests (
+    (:id "ALV-TYPE-129-POS" :kind :positive :status :scenario :fixture "Measured both targets; (vl-string-translate \"ab\" \"x\" \"aabb\") leaves b when contract requires mapping both" :expect :finding)
+    (:id "ALV-TYPE-129-NEG" :kind :negative :status :scenario :fixture "Supply equal-length source/destination mapping and verify requested character mapping" :expect :no-finding)
+    (:id "ALV-TYPE-129-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-129" :revision 1 :category :dia :volume :language
+   :title "Zero to zero exponent has divergent exceptional behavior"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Zero to zero exponent has divergent exceptional behavior" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Function Entry: EXPT")
+   :tests (
+    (:id "ALV-DIA-129-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 and BricsCAD V25.2/V27.1 measured; (expt 0 0) used as a finite normal value; error versus 1" :expect :finding)
+    (:id "ALV-DIA-129-NEG" :kind :negative :status :scenario :fixture "Explicitly handle zero base and zero exponent before EXPT" :expect :no-finding)
+    (:id "ALV-DIA-129-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-BIND-112" :revision 1 :category :bind :volume :language
+   :title "BricsCAD undocumented SETF used as an actual assignment"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :bindings :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "BricsCAD undocumented SETF used as an actual assignment" :anchor "Offending form and reaching value"
+   :references ("AutoLISP Spec / BricsCAD V26 Undocumented Common-Lisp Extensions section 3.1")
+   :tests (
+    (:id "ALV-BIND-112-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS measured vendor builtin SETF, no user redefinition; (setq x nil) (setf x 42) then read x expecting 42; the operation did not assign" :expect :finding)
+    (:id "ALV-BIND-112-NEG" :kind :negative :status :scenario :fixture "Same target: (setq x 42) then read x, or use proven project function with a different contract" :expect :no-finding)
+    (:id "ALV-BIND-112-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove builtin identity, measured target or explicit intended reaching-value fact; no confirmed diagnostic." :expect :inconclusive)
+   ))
+  (:id "ALV-BIND-113" :revision 1 :category :bind :volume :language
+   :title "BricsCAD parallel LET initializer reads outer binding despite explicit sequential intent"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :bindings :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "BricsCAD parallel LET initializer reads outer binding despite explicit sequential intent" :anchor "Offending form and reaching value"
+   :references ("AutoLISP Spec / BricsCAD V26 Undocumented Common-Lisp Extensions section 3.2")
+   :tests (
+    (:id "ALV-BIND-113-POS" :kind :positive :status :scenario :fixture "BricsCAD V26 macOS measured vendor LET; (setq x 10) (let ((x 1) (y x)) y), explicit contract y must be 1; initializer reads outer x=10" :expect :finding)
+    (:id "ALV-BIND-113-NEG" :kind :negative :status :scenario :fixture "Nested LETs with outer binding x=1 enclosing initializer of y, or parallel LET with independent initializers" :expect :no-finding)
+    (:id "ALV-BIND-113-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove builtin identity, measured target or explicit intended reaching-value fact; no confirmed diagnostic." :expect :inconclusive)
    ))
 ))

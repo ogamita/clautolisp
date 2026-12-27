@@ -35,3 +35,7 @@ Proposed options: --exceptions FILE, --ignore-exceptions,
 --list-exceptions, and --show-waived. These are not available yet.
 .SH SEE ALSO
 read-autolisp(1), clautolisp(1), alfe(1)
+
+.SH SPECIFICATION STATUS
+The candidate rule catalogue includes target-dependent CAD contracts.
+Unverified contracts are not confirmed diagnostics. The analyzer is not yet implemented.

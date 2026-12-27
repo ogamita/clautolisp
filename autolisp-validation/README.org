@@ -49,3 +49,10 @@ this initial documentation commit.
 
 - [[file:documentation/alv-command-migration.org][Command-to-API diagnostic design]]
 - [[file:documentation/alv-command-alternatives.org][Generated candidate alternatives]]
+
+* AutoLISP Spec review
+
+Registry revision 0.7 contains 395 candidate rules and 1,185 acceptance
+scenarios. =make spec-review= builds the complete section triage ledger and
+606 draft sysvar triples; =make check-spec-review= checks for drift.
+See [[file:documentation/alv-spec-review.org][review findings and remaining semantic work]].

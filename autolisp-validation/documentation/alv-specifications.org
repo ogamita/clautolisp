@@ -2,7 +2,7 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision: 0.5 (2026-12-27). Status: study draft; proposed requirements,
+Revision: 0.7 (2026-12-27). Status: study draft; proposed requirements,
 not a normative claim about any vendor's semantics.
 
 * Scope and terminology
@@ -277,7 +277,7 @@ verified sources and probes.
 
 * Testing and acceptance
 
-The [[file:alv-rule-catalogue.org][atomic catalogue]] defines 301 candidate
+The [[file:alv-rule-catalogue.org][atomic catalogue]] defines 395 candidate
 rule IDs and positive/negative fixture descriptions, with diagnostic
 ownership and a coverage crosswalk. Each implemented rule needs examples
 triggering it, near misses not triggering it,
@@ -292,3 +292,11 @@ promoting speculative rules into default profiles.
 
 ** Source Notes
 Implementation-defined proposal.
+
+* Specification-derived contracts
+
+The revision 0.7 registry adds independent checks for vendor-specific
+surprises and common CAD misuse. A complete structural review of 4,727
+sections is recorded in [[file:alv-spec-review.org][review design and findings]].
+Generic triage is not verified coverage: each target/version contract and
+actual diagnostic predicate must be established before implementation.

@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.6. The registry and documentation tooling exist; the ALV
+Revision 0.7. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.6).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.7).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -160,3 +160,10 @@ See [[file:alv-command-migration.org][migration semantics]] and
 [[file:alv-command-alternatives.org][generated entries]]. Candidate entries
 are study data, not verified or executable contracts. The documentation
 generator checks entry IDs, fields, driver/API families and consistency.
+
+* Spec review provenance and parameterized scenarios
+
+Revision 0.7 adds source-entry references, 94 candidate predicates, and
+same-cause ownership edges. The generated scope/digest ledger and
+parameterized system-variable scenario triples are review/test artifacts,
+not extra registry IDs. See [[file:alv-spec-review.org][review method]].

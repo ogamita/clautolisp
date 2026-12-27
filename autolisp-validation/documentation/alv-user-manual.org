@@ -65,3 +65,11 @@ Select the optional =refactoring= profile for =ALV-CMD-015= suggestions.
 It is not enabled by the default correctness profile. Prefer direct
 AutoLISP APIs where verified and portable, or select ActiveX where
 supported. Review suggestions before changing code; no automatic edits.
+
+* Specification-derived rules (planned)
+
+The candidate catalogue includes 395 rules, including target-qualified
+language and CAD pitfalls. Choose correctness or portability as appropriate.
+A rule requires verified target applicability and relevant analysis facts;
+an unresolved target contract must not produce a confirmed diagnostic.
+See [[file:alv-spec-review.org][review report]] for coverage limitations.
