@@ -213,6 +213,27 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(any("AutoLISP Spec" in ref for ref in r["references"]))
             self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
 
+    def test_extension_contracts_and_measurement_limits(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("GEO-016", "geometry-contracts", "island"),
+            ("CAD-168", "host-state", "third element"),
+            ("TYPE-147", "def-use", "7 No"),
+            ("IO-043", "file-contracts", "macOS"),
+            ("DIA-161", "abstract-values", "AutoCAD 2022"),
+            ("SEL-019", "object-contracts", "already erased"),
+            ("CAD-182", "command-traces", "autoEnd NIL")):
+            rule = by_id["ALV-"+suffix]
+            self.assertIn(fact, rule["requires"])
+            self.assertIn(sample.lower(), rule["test-map"]["positive"]["fixture"].lower())
+            self.assertEqual(set(rule["test-map"]), {"positive", "negative", "unknown"})
+        import csv
+        with (ROOT / "rules" / "spec-review-decisions.tsv").open() as stream:
+            decisions = {r["id"]: r for r in csv.DictReader(stream, delimiter="\t")}
+        for name in ("VL-NANP", "VLE-SUNID", "ACET-UCS-GET"):
+            self.assertEqual(decisions["24 BricsCAD Extensions / Function Entry: "+name+"#1"]["status"], "unresolved")
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

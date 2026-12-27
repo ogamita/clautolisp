@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.10. Registry tooling implemented; no analyzer yet.
+Status: discovery and specification, revision 0.11. Registry tooling implemented; no analyzer yet.
 
 ## Phase 0 — inventory and decisions
 
@@ -10,7 +10,7 @@ Status: discovery and specification, revision 0.10. Registry tooling implemented
 - [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
 - [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
 - [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
-- [x] Formalize registry in data-only S-expressions (535 candidates; 1605 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
+- [x] Formalize registry in data-only S-expressions (578 candidates; 1734 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
 - [x] Specify default Unix diagnostics and additive/primary JUnit XML reporting.
 - [x] Inventory and structurally triage all 4,727 AutoLISP Spec 0.14.87 sections, reconcile companion name inventories, add 94 specific candidates and 606 draft sysvar scenario triples; review ledger and reproducible checks.
 - [ ] Complete semantic adjudication of all remaining generic/section triage rows, resolve conflicts and exact target/version evidence, including dictionary key grammar; validate full command automata and alias/option contexts.
@@ -18,7 +18,8 @@ Status: discovery and specification, revision 0.10. Registry tooling implemented
 - [x] Adjudicate core language entries in chapters 3–15 and four targeted sysvars (147 decisions); add 37 candidates and correct ERRNO draft count to 605. Preserve explicit pending/unresolved coverage.
 - [x] Adjudicate 271 vendor-facing function entries in chapters 16–21; add 43 candidate predicates for CAD, DCL, automation and reactor contracts.
 - [x] Review all 43 chapter 16 implementation extensions, 16 packaging functions, 63 Express Tools entries and 161 BricsCAD extensions; add 60 rules and 84 generated binary test triples.
-- [ ] Continue individual review of 373 remaining BricsCAD extensions, environment profiles, sysvars and command automata; formalize event-family callback contracts.
+- [x] Review another 156 BricsCAD extension entries (43 new atomic rules and 129 acceptance scenarios), including VLE, ACET and DOS contracts; record unresolved evidence separately.
+- [ ] Continue individual review of 217 remaining BricsCAD extensions, environment profiles, sysvars and command automata; formalize event-family callback contracts.
 - [ ] Materialize runnable fixtures for each atomic ID, exact spans, rule-level contracts and parameters, uncertainty/target cases, precision limits and profile defaults; review independent semantic evidence and remaining overlap.
 - [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
 - [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.

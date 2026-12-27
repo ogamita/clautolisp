@@ -1,5 +1,5 @@
 ;; ALV registry root; data only. Rule volumes and profiles are canonical.
-(:alv-registry :schema 1 :revision "0.10"
+(:alv-registry :schema 1 :revision "0.11"
  :default-profiles ("correctness")
  :command-alternatives "command-alternatives.sexp"
  :volumes ("language.sexp" "cad.sexp" "project.sexp")
@@ -124,4 +124,5 @@
   (:generic "ALV-IO-016" :specific ("ALV-IO-038") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
   (:generic "ALV-TYPE-113" :specific ("ALV-IO-041") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
   (:generic "ALV-FLOW-004" :specific ("ALV-CAD-166") :relation :more-specific :when :same-cause :description "Spec-derived specialized predicate owns only the identical evidenced cause; keep independent findings and policy requirements.")
+  (:generic "ALV-TYPE-001" :specific ("ALV-TYPE-149" "ALV-SEL-018") :relation :more-specific :when :same-cause :description "Return representation predicate owns an identical evidenced type mismatch; retain independent findings.")
  ))

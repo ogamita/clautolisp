@@ -556,6 +556,80 @@ dialect coverage. The 17 newly unresolved entries in Express Tools
 retain explicit return/protocol evidence gaps. No vendor runtime or
 ALV analyzer was executed.
 
+* Semantic review pass 5 (registry revision 0.11)
+
+Reviewed 156 more chapter 24 function entries individually against the
+same immutable Spec 0.14.87. Added 43 atomic rules with 129 POS/NEG/UNKNOWN
+acceptance scenarios, and extended existing predicates where the failure
+cause is identical. No new vendor runtime probes were executed; measured
+observations are qualified to the versions/platforms in the source.
+
+| Review ledger disposition | Total |
+|---------------------------+-------|
+| Candidate | 255 |
+| Mapped | 567 |
+| Unresolved | 35 |
+| Pending | 3870 |
+| Total | 4727 |
+
+Of the 534 BricsCAD extension function entries, 317 have a semantic
+decision (including 12 unresolved); 217 are pending. The 43 new rules
+bring the registry to 578 candidates and 1,734 scenarios. The 605 draft
+sysvar and 84 binary-field triples are unchanged.
+
+** Representative findings
+
+- BPOLY produces the outer boundary only in the documented BricsCAD
+  V25.2/V27.1 probes; do not assume island completeness. Projection
+  along a line is bidirectional, unlike a directed ray.
+- VL-VPLAYER-GET-* returns a tuple including the override flag, not
+  simply an optional override; color code 62 denotes ACI and 420 truecolor.
+  DOS_ACITORGB with 256 returns black on measured V26 macOS, not the
+  effective ByLayer color.
+- VLE-ALERT returns numeric button codes, including No; both Yes and No
+  are Lisp truthy. VLE-APPEND accepts a single item without extra LIST,
+  VLE-SEARCH selects index or suffix via flag, VLE-SUBLIST truncates
+  instead of padding. VLE-TABLE-LIST excludes anonymous entries.
+- VLE-DISPLAYPAUSE is nested and automatically balanced at outermost
+  completion; screen update before that point requires balance.
+  VLE-SHOWPROMPTMENU is modeless; VLE-OPTIMIZER applies to file loads,
+  not command-line input. Non-BricsCAD RGB-to-ACI emulation accepts
+  three scalar channels, not a single list.
+- ACET-AUTOLOAD2 loads eagerly in measured V26 macOS. Anonymous block
+  creation leaves original entities intact, while an explicit name
+  was rejected. ACET-SS-REMOVE-DUPS changes membership, not the drawing;
+  reversed coincident line endpoints were not considered equal.
+  ACET-SS-ENTDEL toggles already erased entities rather than being
+  idempotent. ACET-TJUST can partially mutate before error on mixed
+  selections. ACET-SAFE-COMMAND can leave a command open.
+- ACET::PATHONLY and ACET-FILENAME-DIRECTORY return root for a bare
+  filename on measured BricsCAD V26 macOS; AutoCAD 2022 returns an
+  empty string for the latter. ACET::EXPANDFN does not prove canonical
+  containment. DOS_DIRTREE includes the supplied root itself.
+- ACET-LIST-ASSOC-PUT appends an absent key on measured BricsCAD but
+  prepends on AutoCAD 2022. DOS_STRTOKENS with NoEmptyParts still left
+  a trailing empty token on V26 macOS. Index padding and failed list
+  modification are mapped to existing rule IDs.
+- Unit-vector predicates and non-normalized cross-products require
+  geometric facts. The ACET normal helpers return default Z for
+  nonplanar objects; a normal is not evidence of planarity.
+  ACET::PL-POINT-LIST does not repeat the first point on a closed
+  polyline in the measured target. ACET-GEOM-SS-EXTENTS ignores scale.
+
+** Remaining work and uncertainty
+
+VL-NANP, BCAD$DISABLE-EXTENDED-ERROR, VLE-SUNID, entity UCS and
+viewport lock/freeze observations, optimizer/prompt aliases and
+degenerate vector operations have explicitly unresolved evidence.
+Do not promote short descriptions or conflicting observations to
+confirmed rules without a target contract. Continue with 217 remaining
+chapter 24 entries, then environment profiles, system-variable
+semantic decisions and verified command automata.
+
+The registry and generated documentation checks, source-digest
+ledger check, and 18 unit tests pass. Tests are scenario definitions
+and registry tooling, not executable ALV analyzer or CAD runtime tests.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

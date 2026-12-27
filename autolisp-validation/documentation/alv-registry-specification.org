@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.10. The registry and documentation tooling exist; the ALV
+Revision 0.11. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.10).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.11).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -185,3 +185,12 @@ triples. Width, signedness, byte order and precision are facts from the
 verified operator and external schema, not unconstrained configuration
 knobs. Cases include exact source digests and explicit unknown evidence.
 The 701 decisions and 535 rules do not certify every extension.
+
+Revision 0.11 adds 43 atomic predicates and 156 source-digest decisions.
+The 578 candidates and 1,734 scenarios distinguish host-state effects,
+return representations, geometric completeness and target-specific
+observations. Existing same-cause predicates are reused for rounding,
+32-bit conversion, list edits and zero-direction angle normalization.
+Do not infer a live runtime contract from a catalogue entry or an
+unresolved decision. The 217 remaining BricsCAD function entries and
+other unreviewed sections remain pending.
