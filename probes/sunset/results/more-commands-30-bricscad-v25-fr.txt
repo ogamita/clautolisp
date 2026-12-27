@@ -1,0 +1,86 @@
+product "BricsCAD" "25.0 BricsCAD"
+NAME DELEDATA "SUPPRDONNEES" c: nil
+NAME COPYEDATA "COPIERDENTITE" c: nil
+NAME MOVEEDATA "DEPLACERDENTITE" c: nil
+NAME EDITEDATA "EDITDENTITE" c: nil
+NAME -PSETUPIN "-IMPMISENPAGE" c: nil
+NAME SKETCH "MAINLEV" c: nil
+NAME LAYOUTMERGE nil c: SUBR
+NAME -LAYOUTMERGE nil c: SUBR
+NAME -PARAMETERS "-PARAMETRES" c: nil
+== "_.DELEDATA" ("APA" E E E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"APA" 1 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :E 1 "Entités dans le jeu : 3"
+ :"" 0 "Entités dans le jeu : 3"
+   (("APB" (1040 . 2.5)))
+   nil
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("apa" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"apa" 1 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : apa"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   (("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("*" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"*" 1 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : *"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   nil
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"" 1 "APC"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 0 "Impossible de reconnaître la saisie. Veuillez réessayer."
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("NOTHERE" "APB" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"NOTHERE" 1 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : NOTHERE"
+ :"APB" 1 "Un point est nécessaire. Veuillez réessayer."
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("?" "APB" E E "" "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"?" 1 "APC"
+ :"APB" 1 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APB"
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" (E E "" "APA" "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "APC"
+ :"APA" 1 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :"" 0 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez l'entité depuis laquelle copier les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"

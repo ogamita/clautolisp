@@ -4275,9 +4275,11 @@ systems do not tell us: 0 there too."
      (concatenate 'string "." extension))))
 
 (defun unique-temp-pathname (directory pattern extension)
+  "A name that no file has. A new random state each time: the clock gives the same name to two processes, and to two calls before the
+first file is made."
   (loop
-    for attempt from 0
-    for suffix = (format nil "~36R-~36R" (get-universal-time) attempt)
+    with state = (make-random-state t)
+    for suffix = (format nil "~36R" (random (expt 36 8) state))
     for leaf = (format nil "~A~A~A" pattern suffix extension)
     for candidate = (merge-pathnames leaf directory)
     unless (present-file candidate)

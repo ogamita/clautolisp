@@ -1,0 +1,86 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+NAME DELEDATA nil c: nil
+NAME COPYEDATA nil c: nil
+NAME MOVEEDATA nil c: nil
+NAME EDITEDATA nil c: nil
+NAME -PSETUPIN "-IMPMISENPAGE" c: nil
+NAME SKETCH "MAINLEV" c: nil
+NAME LAYOUTMERGE nil c: SUBR
+NAME -LAYOUTMERGE nil c: SUBR
+NAME -PARAMETERS nil c: nil
+before 
+   setups nil
+   setups (("PSA" :vlax-true "PDF24" 1 0) ("PSB" :vlax-false "PDF24" 2 0) ("PSC" :vlax-false "PDF24" 0 0))
+file T
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "PSA")
+ :"_.-PSETUPIN" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap361/driver.lsp\")"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap361/driver.lsp\")"
+ :"PSA" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "PSB")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"PSB" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "*")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"*" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "PSA,PSB")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"PSA,PSB" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "psc")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"psc" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "NOTHERE" "PSB")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"NOTHERE" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+ :"PSB" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "?" "*" "PSA")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"?" 1 "Mises en page utilisateur dans le dessin:"
+ :"*" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+ :"PSA" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"" 0 "Commande: _.-PSETUPIN Entrez le nom du fichier: C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg Entrez vos mises en page à importer ou [?]:"
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwgx" "C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "PSA")
+ :"_.-PSETUPIN" 1 "Commande: _.-PSETUPIN Entrez le nom du fichier: C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwgx" 0 "\"psi001.dwgx.dwg\": Impossible de trouver le fichier."
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001" "PSA")
+ :"_.-PSETUPIN" 1 "\"psi001.dwgx.dwg\": Impossible de trouver le fichier."
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001" 1 "\"psi001.dwgx.dwg\": Impossible de trouver le fichier."
+ :"PSA" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups nil
+   setups (("PSA" :vlax-true "PDF24" 3 0))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "PSA" "_Y")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"PSA" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+ :"_Y" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups (("PSA" :vlax-true "PDF24" 3 0))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" "PSA" "_N")
+ :"_.-PSETUPIN" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"PSA" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+ :"_N" 1 "Les mises en page spécifiées n'ont pas été trouvées dans C:\\Users\\USER\\AppData\\Local\\Temp\\psi001.dwg."
+   setups (("PSA" :vlax-true "PDF24" 3 0))
+SKETCH
+SKPOLY 0
+SKETCHINC 1.0
+SKTOLERANCE 0.5
+== "_.SKETCH" ("1.0" (0.0 0.0 0.0) (3.0 0.0 0.0) (3.0 3.0 0.0) "")
+ :"_.SKETCH" 1 "Entrez vos mises en page à importer ou [?]:"
+ :"1.0" 1 "Commande: _.SKETCH Incrément d'enregistrement <1.0000>: 1.0"
