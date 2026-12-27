@@ -464,3 +464,87 @@
           (is (< (abs (- (second p1) 0.0d0)) 1d-6))
           (is (< (abs (- (first p2) 6.0d0)) 1d-6))
           (is (< (abs (- (second p2) 0.0d0)) 1d-6)))))))
+
+(test a-rotation-parameter-grip-re-instantiates-the-reference-on-drag
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (parameter grips, rotation parameters):
+  ;; a rotation parameter's grip is a handle at :grip-radius and the current angle about
+  ;; :location; dragging it sets the value to the angle from :location to the destination,
+  ;; re-instantiating the reference so the member rotates by (value-base) degrees.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "RT"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "1,0" "2,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "RT"
+     :parameters (list (list :name "R" :type :rotation :base 0.0d0 :value 0.0d0
+                             :location '(0.0d0 0.0d0) :grip-radius 1.0d0))
+     :actions (list (list :type :rotate :parameter "R" :selection '(0))))
+    ;; instantiate at R=0 (no rotation) and insert at (10,10)
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "RT" "((\"R\" . 0.0))" "10" "10"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep0 (clautolisp.cador::%entity-group-value entity 2)))
+      ;; grip at base(10,10) + location(0,0) + grip-radius 1 at angle 0 = (11,10)
+      (let ((grips (clautolisp.cador::cador-dynamic-parameter-grips mock entity)))
+        (is (= 1 (length grips)))
+        (is (equal "R" (first (first grips))))
+        (is (< (abs (- (second (first grips)) 11.0d0)) 1d-6))
+        (is (< (abs (- (third (first grips)) 10.0d0)) 1d-6)))
+      ;; drag straight up to (10,11): the angle from location (10,10) is 90 degrees, so the
+      ;; member rotates 90 degrees about (0,0): line (1,0)->(2,0) becomes (0,1)->(0,2)
+      (let ((newrep (clautolisp.cador::%drag-dynamic-grip
+                     mock entity '(11.0d0 10.0d0) '(10.0d0 11.0d0))))
+        (is (stringp newrep))
+        (is (not (equal rep0 newrep)))
+        (let* ((line (%dynblock-rep-line mock newrep))
+               (p1 (and line (clautolisp.cador::%entity-group-value line 10)))
+               (p2 (and line (clautolisp.cador::%entity-group-value line 11))))
+          (is (not (null line)))
+          (is (< (abs (- (first p1) 0.0d0)) 1d-6))
+          (is (< (abs (- (second p1) 1.0d0)) 1d-6))
+          (is (< (abs (- (first p2) 0.0d0)) 1d-6))
+          (is (< (abs (- (second p2) 2.0d0)) 1d-6)))))))
+
+(test a-polar-parameter-grip-re-instantiates-the-reference-on-drag
+  ;; deferred-cadgui-dynamic-blocks-residual-cases (parameter grips, polar parameters):
+  ;; a polar parameter's grip is :grip-base plus the current (distance angle) resolved to a
+  ;; vector; dragging it sets the value to the destination's distance and angle,
+  ;; re-instantiating the reference so the member moves by resolve(value) - resolve(base).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "PL"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "PL"
+     :parameters (list (list :name "P" :type :polar :base-distance 0.0d0 :base-angle 0.0d0
+                             :value '(2.0d0 0.0d0) :grip-base '(0.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "P" :selection '(0))))
+    ;; instantiate at (distance 2, angle 0) and insert at (10,10)
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "PL" "((\"P\" 2.0 0.0))" "10" "10"))
+    (let* ((ins (host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep0 (clautolisp.cador::%entity-group-value entity 2)))
+      ;; grip at base(10,10) + grip-base(0,0) + resolve(2 @ 0deg)=(2,0) = (12,10)
+      (let ((grips (clautolisp.cador::cador-dynamic-parameter-grips mock entity)))
+        (is (= 1 (length grips)))
+        (is (equal "P" (first (first grips))))
+        (is (< (abs (- (second (first grips)) 12.0d0)) 1d-6))
+        (is (< (abs (- (third (first grips)) 10.0d0)) 1d-6)))
+      ;; drag to (10,13): distance 3 at 90 degrees, so the member moves by (0,3):
+      ;; line (0,0)->(1,0) becomes (0,3)->(1,3)
+      (let ((newrep (clautolisp.cador::%drag-dynamic-grip
+                     mock entity '(12.0d0 10.0d0) '(10.0d0 13.0d0))))
+        (is (stringp newrep))
+        (is (not (equal rep0 newrep)))
+        (let* ((line (%dynblock-rep-line mock newrep))
+               (p1 (and line (clautolisp.cador::%entity-group-value line 10)))
+               (p2 (and line (clautolisp.cador::%entity-group-value line 11))))
+          (is (not (null line)))
+          (is (< (abs (- (first p1) 0.0d0)) 1d-6))
+          (is (< (abs (- (second p1) 3.0d0)) 1d-6))
+          (is (< (abs (- (first p2) 1.0d0)) 1d-6))
+          (is (< (abs (- (second p2) 3.0d0)) 1d-6)))))))

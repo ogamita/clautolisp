@@ -673,15 +673,18 @@ extension dictionaries (called at open with DRAWING active)."
         (when descriptor (setf (gethash name table) descriptor))))))
 
 ;;;; Parameter grips (deferred-cadgui-dynamic-blocks-residual-cases). A dynamic-block
-;;;; reference exposes one grip per POINT or LINEAR parameter; dragging a grip sets that
-;;;; parameter's value and re-instantiates the reference -- a new *U representation, with the
-;;;; insert's block swapped to it. A POINT parameter's grip IS its value point (no grip-anchor
-;;;; data needed); a LINEAR parameter's grip is :grip-base + :direction * :value (the moving
-;;;; end of the distance), and its value is the drag projected onto :direction. Rotation /
-;;;; polar / flip / visibility / lookup grips need grip-anchor coordinates and a per-type
-;;;; drag-to-value inverse the descriptor does not carry yet and stay deferred. Headless: the
-;;;; grip geometry is cador-dynamic-parameter-grips and the drag is the CLAL-DYNGRIP command,
-;;;; both driven by scripted points in tests; the GUI read side is cadgui-dynamic-grip-points.
+;;;; reference exposes one grip per continuous-drag parameter -- POINT, LINEAR, ROTATION or
+;;;; POLAR; dragging a grip sets that parameter's value and re-instantiates the reference -- a
+;;;; new *U representation, with the insert's block swapped to it. The grip geometry (where the
+;;;; handle sits) is %parameter-grip-offset and the drag-to-value inverse is
+;;;; %dynamic-grip-new-value, each dispatched on the parameter :type: a POINT grip is its value
+;;;; point; a LINEAR grip is :grip-base + :direction * :value (value = the drag projected onto
+;;;; :direction); a ROTATION grip is a handle at :grip-radius and the :value angle about
+;;;; :location (value = the angle to the destination); a POLAR grip is :grip-base + :value
+;;;; resolved (value = the destination's distance and angle). The DISCRETE-state grips (flip,
+;;;; visibility, lookup) are a click-to-cycle interaction, not a drag to a point, and stay
+;;;; deferred. Headless: the grip geometry and the drag are driven by scripted points in tests
+;;;; (CLAL-DYNGRIP); the GUI read side is cadgui-dynamic-grip-points.
 
 (defun %dynamic-reference-descriptor (host entity)
   "For an INSERT ENTITY whose block is a dynamic block or its *U representation,
@@ -720,20 +723,57 @@ PARAMETER is not a linear parameter."
       (list (+ (%num (first gb)) (* (%num value) (%num (first dir))))
             (+ (%num (second gb)) (* (%num value) (%num (second dir))))))))
 
+(defun %rotation-parameter-grip-offset (parameter)
+  "The block-coordinate grip offset (DX DY) of a :rotation PARAMETER from the insert base: its
+:location (the rotation centre, default (0 0)) plus a handle at radius :grip-radius (default
+1) and the current :value angle (degrees, default :base). NIL when PARAMETER is not a rotation
+parameter."
+  (when (eq (getf parameter :type) :rotation)
+    (let* ((loc (or (getf parameter :location) '(0.0d0 0.0d0)))
+           (r (%num (or (getf parameter :grip-radius) 1.0d0)))
+           (base (or (getf parameter :base) 0.0d0))
+           (value (%num (or (getf parameter :value) base)))
+           (rad (* value (/ pi 180.0d0))))
+      (list (+ (%num (first loc)) (* r (cos rad)))
+            (+ (%num (second loc)) (* r (sin rad)))))))
+
+(defun %polar-parameter-grip-offset (parameter)
+  "The block-coordinate grip offset (DX DY) of a :polar PARAMETER from the insert base: its
+:grip-base (default (0 0)) plus the current :value (distance angle-degrees, default
+(:base-distance :base-angle)) resolved to a vector. NIL when PARAMETER is not a polar
+parameter."
+  (when (eq (getf parameter :type) :polar)
+    (let* ((gb (or (getf parameter :grip-base) '(0.0d0 0.0d0)))
+           (value (or (getf parameter :value)
+                      (list (or (getf parameter :base-distance) 0.0d0)
+                            (or (getf parameter :base-angle) 0.0d0))))
+           (d (%num (first value))) (a (%num (second value)))
+           (rad (* a (/ pi 180.0d0))))
+      (list (+ (%num (first gb)) (* d (cos rad)))
+            (+ (%num (second gb)) (* d (sin rad)))))))
+
 (defun %parameter-grip-offset (parameter)
   "The block-coordinate grip offset (DX DY) of PARAMETER from the insert base, or NIL when
 PARAMETER carries no draggable grip. A :point parameter's grip is its value point; a :linear
-parameter's grip is :grip-base + :direction * :value."
+parameter's grip is :grip-base + :direction * :value; a :rotation parameter's grip is a handle
+at :grip-radius and the :value angle about :location; a :polar parameter's grip is :grip-base
+plus the :value (distance, angle) resolved to a vector."
   (case (getf parameter :type)
     (:point (%point-parameter-value parameter))
     (:linear (%linear-parameter-grip-offset parameter))
+    (:rotation (%rotation-parameter-grip-offset parameter))
+    (:polar (%polar-parameter-grip-offset parameter))
     (t nil)))
 
 (defun %dynamic-grip-new-value (parameter base dx dy)
   "The new :value PARAMETER takes when its grip is dragged to the world point (DX DY), given
-the insert BASE (X Y). A :point parameter's value is the destination in insert coordinates
-(a 2D point); a :linear parameter's value is the signed distance of that destination from
-:grip-base along :direction (a scalar, the drag projected onto the direction)."
+the insert BASE (X Y):
+  :point    -- the destination in insert coordinates (a 2D point).
+  :linear   -- the signed distance of the destination from :grip-base along :direction
+               (a scalar, the drag projected onto the direction).
+  :rotation -- the angle (degrees, 0..360) from :location to the destination: the grip
+               points its handle at the destination.
+  :polar    -- the (distance angle-degrees) of the destination relative to :grip-base."
   (case (getf parameter :type)
     (:point (list (- dx (first base)) (- dy (second base))))
     (:linear
@@ -744,13 +784,28 @@ the insert BASE (X Y). A :point parameter's value is the destination in insert c
             (rx (- dx (first base) (%num (first gb))))
             (ry (- dy (second base) (%num (second gb)))))
        (if (zerop len2) 0.0d0 (/ (+ (* rx dxx) (* ry dyy)) len2))))
+    (:rotation
+     (let* ((loc (or (getf parameter :location) '(0.0d0 0.0d0)))
+            (rx (- dx (first base) (%num (first loc))))
+            (ry (- dy (second base) (%num (second loc)))))
+       (if (and (zerop rx) (zerop ry))
+           (%num (or (getf parameter :value) (getf parameter :base) 0.0d0))
+           (mod (* (atan ry rx) (/ 180.0d0 pi)) 360.0d0))))
+    (:polar
+     (let* ((gb (or (getf parameter :grip-base) '(0.0d0 0.0d0)))
+            (rx (- dx (first base) (%num (first gb))))
+            (ry (- dy (second base) (%num (second gb))))
+            (d (sqrt (+ (* rx rx) (* ry ry))))
+            (a (if (and (zerop rx) (zerop ry)) 0.0d0
+                   (mod (* (atan ry rx) (/ 180.0d0 pi)) 360.0d0))))
+       (list d a)))
     (t (or (getf parameter :value) (getf parameter :base)))))
 
 (defun cador-dynamic-parameter-grips (host entity)
   "The parameter grips of the dynamic-block reference ENTITY as (PARAM-NAME X Y) in world
-coordinates: one per POINT or LINEAR parameter, at the insert base plus the parameter's grip
-offset (a point parameter's value point; a linear parameter's grip-base + direction*value).
-NIL when ENTITY is not a dynamic-block reference."
+coordinates: one per POINT, LINEAR, ROTATION or POLAR parameter, at the insert base plus the
+parameter's grip offset (see %parameter-grip-offset). NIL when ENTITY is not a dynamic-block
+reference."
   (multiple-value-bind (parent parameters block base)
       (%dynamic-reference-descriptor host entity)
     (declare (ignore parent block))
@@ -800,11 +855,11 @@ representation name, or NIL when there is no grip to drag."
 
 (defun %cmd-dyngrip (host tokens)
   "CLAL-DYNGRIP <reference> <destination>: drag the dynamic-block parameter grip nearest
-the pick on <reference> to <destination>, setting that parameter's value (a point parameter
-takes the destination; a linear parameter takes the drag projected onto its direction) and
-re-instantiating the reference. A clautolisp extension -- the parameter-grip edit the GUI
-drives as (command \"CLAL-DYNGRIP\" (entsel) (getpoint)). A non-dynamic reference, or one
-with no draggable parameter grip, is a no-op. Returns the unconsumed tokens."
+the pick on <reference> to <destination>, setting that parameter's value from the destination
+(point, linear, rotation or polar -- see %dynamic-grip-new-value) and re-instantiating the
+reference. A clautolisp extension -- the parameter-grip edit the GUI drives as
+(command \"CLAL-DYNGRIP\" (entsel) (getpoint)). A non-dynamic reference, or one with no
+draggable parameter grip, is a no-op. Returns the unconsumed tokens."
   (multiple-value-bind (entity pick)
       (if (%entsel-token-p (first tokens))
           (%entsel-entity host (first tokens))

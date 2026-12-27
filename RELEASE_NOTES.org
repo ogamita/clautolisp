@@ -1839,6 +1839,14 @@ direction to set the new scalar distance, re-instantiating the reference. A new 
 visibility and lookup grips stay deferred. See the clautolisp user manual, /The CLAL-
 namespace/.
 
+*2.7.24*: *Dynamic-block parameter grips -- rotation and polar parameters.* CLAL-DYNGRIP
+now also drags a rotation grip (a handle at =:grip-radius= about the parameter's
+=:location=; the drag sets the angle, rotating the members) and a polar grip (=:grip-base=
+plus the =(distance angle)= resolved to a vector; the drag sets both distance and angle).
+That completes every continuous-drag grip -- point, linear, rotation, polar. The
+discrete-state grips (flip, visibility, lookup) are a click-to-cycle interaction and stay
+deferred. See the clautolisp user manual, /The CLAL- namespace/.
+
 *2.7.19*: *External references -- the "Orphaned" status.* =-XREF ?= now reports a
 nested reference whose parent reference is itself Not Found (or Orphaned) with the
 vendors' "Orphaned" status, instead of dropping it. A nested reference's parent is
