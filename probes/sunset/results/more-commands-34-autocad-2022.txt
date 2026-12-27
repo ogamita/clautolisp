@@ -1,0 +1,168 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+  3DOSMODE 0
+  APERTURE 10
+  BLIPMODE 0
+  CPLOTSTYLE "ParCouleur"
+  PSTYLEMODE 1
+  LTSCALE 1.0
+== "_.-3DOSNAP" ("_VERT")
+ :"_.-3DOSNAP" 1 "Commande: (load \"C:/msys64/home/USER/clal-geo-ap381/driver.lsp\")"
+ :"_VERT" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZVER")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_ZVER" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZVER"
+  3DOSMODE 2
+== "_.-3DOSNAP" ("_MID")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZVER"
+ :"_MID" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZMID")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_ZMID" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZMID"
+  3DOSMODE 4
+== "_.-3DOSNAP" ("_CEN")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZMID"
+ :"_CEN" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZCEN")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_ZCEN" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZCEN"
+  3DOSMODE 8
+== "_.-3DOSNAP" ("_KNOT")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZCEN"
+ :"_KNOT" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZKNO")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_ZKNO" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZKNO"
+  3DOSMODE 16
+== "_.-3DOSNAP" ("_PER")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZKNO"
+ :"_PER" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZPER")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_ZPER" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZPER"
+  3DOSMODE 32
+== "_.-3DOSNAP" ("_NEA")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZPER"
+ :"_NEA" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZNEA")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_ZNEA" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZNEA"
+  3DOSMODE 64
+== "_.-3DOSNAP" ("_NON")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZNEA"
+ :"_NON" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _NON"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ZNON")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _NON"
+ :"_ZNON" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZNON"
+  3DOSMODE 1
+== "_.-3DOSNAP" ("_ZVER,_ZMID")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZNON"
+ :"_ZVER,_ZMID" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZVER,_ZMID"
+  3DOSMODE 6
+== "_.-3DOSNAP" ("_ZVER,_ZCEN,_ZNEA")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZVER,_ZMID"
+ :"_ZVER,_ZCEN,_ZNEA" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZVER,_ZCEN,_ZNEA"
+  3DOSMODE 74
+== "_.-3DOSNAP" ("_OFF")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _ZVER,_ZCEN,_ZNEA"
+ :"_OFF" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _OFF"
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_ON")
+ :"_.-3DOSNAP" 1 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets: _OFF"
+ :"_ON" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_BAD")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_BAD" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("_END")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"_END" 1 "Modes incorrects d'accrochage aux objets."
+  3DOSMODE 0
+== "_.-3DOSNAP" ("")
+ :"_.-3DOSNAP" 1 "Entrez la liste des modes d'accrochage aux objets:"
+ :"" 0 "Commande: _.-3DOSNAP Entrez la liste des modes d'accrochage aux objets:"
+  3DOSMODE 0
+ put 1 1
+  3DOSMODE 1
+ put 2 2
+  3DOSMODE 2
+ put 3 3
+  3DOSMODE 3
+ put 64 64
+  3DOSMODE 64
+ put 65 65
+  3DOSMODE 65
+ put 127 127
+  3DOSMODE 127
+ put 128 128
+  3DOSMODE 128
+ put 255 255
+  3DOSMODE 255
+== "_.APERTURE" (5)
+ :"_.APERTURE" 1 "Commande: _.APERTURE"
+ :5 0 "Dimension de la cible d'accrochage (1-50) <10>: 5"
+  APERTURE 5
+== "_.APERTURE" (0)
+ :"_.APERTURE" 1 "Commande: _.APERTURE"
+ :0 1 "Nécessite un entier entre 1 et 50."
+  APERTURE 5
+== "_.APERTURE" (51)
+ :"_.APERTURE" 1 "Commande: _.APERTURE"
+ :51 1 "Nécessite un entier entre 1 et 50."
+  APERTURE 5
+== "_.APERTURE" (50)
+ :"_.APERTURE" 1 "Commande: _.APERTURE"
+ :50 0 "Dimension de la cible d'accrochage (1-50) <5>: 50"
+  APERTURE 50
+== "_.APERTURE" ("")
+ :"_.APERTURE" 1 "Commande: _.APERTURE"
+ :"" 0 "Dimension de la cible d'accrochage (1-50) <50>:"
+  APERTURE 50
+== "_.APERTURE" ("x")
+ :"_.APERTURE" 1 "Commande: _.APERTURE"
+ :"x" 1 "Nécessite un entier entre 1 et 50."
+  APERTURE 50
+== "_.APERTURE" (0 7)
+ :"_.APERTURE" 1 "Commande: _.APERTURE"
+ :0 1 "Nécessite un entier entre 1 et 50."
+ :7 0 "Dimension de la cible d'accrochage (1-50) <50>: 7"
+  APERTURE 7
+== "_.BLIPMODE" ("_ON")
+ :"_.BLIPMODE" 1 "Dimension de la cible d'accrochage (1-50) <50>: 7"
+ :"_ON" 0 "Commande: _.BLIPMODE Entrez le mode [ACtif/INactif] <INactif>: _ON"
+  BLIPMODE 1
+== "_.BLIPMODE" ("_OFF")
+ :"_.BLIPMODE" 1 "Commande: _.BLIPMODE Entrez le mode [ACtif/INactif] <INactif>: _ON"
+ :"_OFF" 0 "Commande: _.BLIPMODE Entrez le mode [ACtif/INactif] <ACtif>: _OFF"
+  BLIPMODE 0
+== "_.BLIPMODE" ("")
+ :"_.BLIPMODE" 1 "Commande: _.BLIPMODE Entrez le mode [ACtif/INactif] <ACtif>: _OFF"
+ :"" 0 "Commande: _.BLIPMODE Entrez le mode [ACtif/INactif] <INactif>:"
+  BLIPMODE 0
+== "_.LTSCALE" (2.0)
+ :"_.LTSCALE" 1 "Commande: _.BLIPMODE Entrez le mode [ACtif/INactif] <INactif>:"
+ :2.0 0 "Commande: _.LTSCALE Entrez le nouveau facteur d'échelle du type de ligne <1.0000>: 2 Régénération du modèle."
+  LTSCALE 2.0
+== "_.LTSCALE" (0.0 3.0)
+ :"_.LTSCALE" 1 "Commande: _.LTSCALE Entrez le nouveau facteur d'échelle du type de ligne <1.0000>: 2 Régénération du modèle."
+ :0.0 1 "La valeur doit être positive et non nulle."
+ :3.0 0 "Entrez le nouveau facteur d'échelle du type de ligne <2.0000>: 3 Régénération du modèle."
+  LTSCALE 3.0
+== "_.LTSCALE" ("")
+ :"_.LTSCALE" 1 "Entrez le nouveau facteur d'échelle du type de ligne <2.0000>: 3 Régénération du modèle."
+ :"" 0 "Commande: _.LTSCALE Entrez le nouveau facteur d'échelle du type de ligne <3.0000>:"
+  LTSCALE 3.0
+== "_.-PLOTSTYLE" ("?" "")
+ :"_.-PLOTSTYLE" 0 "au dessin."
+== "_.-PLOTSTYLE" ("_C" "Normal")
+ :"_.-PLOTSTYLE" 0 "au dessin."
+== "_.-PLOTSTYLE" ("")
+ :"_.-PLOTSTYLE" 0 "au dessin."
+END

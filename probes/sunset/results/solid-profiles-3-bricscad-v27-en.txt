@@ -1,0 +1,388 @@
+product "BricsCAD" "27.0 BricsCAD"
+== "_.-FLATSHOT" ("_A" "_T" "_Y" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_T" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _T"
+ :"_Y" 1 "Display tangential edges? [Yes/No] <No>: _Y"
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "AE") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_97") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_97") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 0.4082 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 2.3562) (42 . 3.1416))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 0.4082 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 3.1416) (42 . 3.927))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 0.4082 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 0.7854) (42 . 2.3562))
+   . ((0 . "LINE") (8 . "0") (10 4.2426 -0.8165 0.0) (11 1.4142 0.8165 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 -1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 5.4978) (42 . 6.2832))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 -1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 0.0) (42 . 0.7854))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 -1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 3.927) (42 . 5.4978))
+   . ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 2.8577 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 2.3562) (42 . 3.1416))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 2.8577 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 3.1416) (42 . 3.927))
+   . ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 0.0 2.4495 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 0.7854) (42 . 2.3562))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 -1.633 0.0) (11 2.8284 0.8165 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 1.4142 3.266 0.0) (11 4.2426 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 5.4978) (42 . 6.2832))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 0.0) (42 . 0.7854))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.8165 0.0) (11 0.0 2.4495 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 2.8577 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 3.927) (42 . 5.4978))
+   . ((0 . "LINE") (8 . "0") (10 -0.2929 2.8577 0.0) (11 -0.2929 0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.5355 1.2247 0.0) (11 4.5355 -1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 1.4142 0.8165 0.0) (11 1.4142 3.266 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.2426 -0.8165 0.0) (11 4.2426 1.633 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_T" "" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_T" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _T"
+ :"" 1 "Display tangential edges? [Yes/No] <Yes>: "
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "CA") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_B3") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_B3") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 0.4082 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 2.3562) (42 . 3.1416))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 0.4082 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 3.1416) (42 . 3.927))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 0.4082 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 0.7854) (42 . 2.3562))
+   . ((0 . "LINE") (8 . "0") (10 4.2426 -0.8165 0.0) (11 1.4142 0.8165 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 -1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 5.4978) (42 . 6.2832))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 -1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 0.0) (42 . 0.7854))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 -1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5774) (41 . 3.927) (42 . 5.4978))
+   . ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 2.8577 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 2.3562) (42 . 3.1416))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 2.8577 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 3.1416) (42 . 3.927))
+   . ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 0.0 2.4495 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 0.7854) (42 . 2.3562))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 -1.633 0.0) (11 2.8284 0.8165 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 1.4142 3.266 0.0) (11 4.2426 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 5.4978) (42 . 6.2832))
+   . ((0 . "ELLIPSE") (8 . "0") (10 3.5355 1.2247 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 0.0) (42 . 0.7854))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.8165 0.0) (11 0.0 2.4495 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "ELLIPSE") (8 . "0") (10 0.7071 2.8577 0.0) (11 1.0 0.0 0.0) (210 0.0 0.0 -1.0) (40 . 0.5774) (41 . 3.927) (42 . 5.4978))
+   . ((0 . "LINE") (8 . "0") (10 -0.2929 2.8577 0.0) (11 -0.2929 0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.5355 1.2247 0.0) (11 4.5355 -1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 1.4142 0.8165 0.0) (11 1.4142 3.266 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.2426 -0.8165 0.0) (11 4.2426 1.633 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_T" "_N" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_T" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _T"
+ :"_N" 1 "Display tangential edges? [Yes/No] <Yes>: _N"
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "DF") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_D2") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_D2") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 2.1213 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 2.1213 1.2247 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_?" "" "" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_H" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _H"
+ :"_?" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Display hidden lines? [Yes/No] <Yes>: "
+ :"" 1 "Specify linetype for hidden lines [? to list existing linetypes/BYLayer/BYBlock] <ByLayer>: "
+ :"" 1 "Specify color for hidden lines [BYLayer/BYBlock/Red/Yellow/Green/Cyan/Blue/Magenta/White/Truecolor/COlorbook] <ByLayer>: "
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+ :"" 1 "Unable to recognize entry. Please try again."
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_C" 1 "" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_H" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _H"
+ :"_C" 1 "Unable to recognize entry. Please try again."
+ :1 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Display hidden lines? [Yes/No] <Yes>: "
+ :"" 1 "Specify linetype for hidden lines [? to list existing linetypes/BYLayer/BYBlock] <ByLayer>: "
+ :"" 1 "Specify color for hidden lines [BYLayer/BYBlock/Red/Yellow/Green/Cyan/Blue/Magenta/White/Truecolor/COlorbook] <ByLayer>: "
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "119") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_10C") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_10C") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 2.1213 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 2.1213 1.2247 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_L" "HIDDEN" "" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_H" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _H"
+ :"_L" 1 "Unable to recognize entry. Please try again."
+ :"HIDDEN" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Display hidden lines? [Yes/No] <Yes>: "
+ :"" 1 "Specify linetype for hidden lines [? to list existing linetypes/BYLayer/BYBlock] <ByLayer>: "
+ :"" 1 "Specify color for hidden lines [BYLayer/BYBlock/Red/Yellow/Green/Cyan/Blue/Magenta/White/Truecolor/COlorbook] <ByLayer>: "
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "140") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_133") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_133") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 2.1213 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 2.1213 1.2247 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_D" "_N" "" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_H" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _H"
+ :"_D" 1 "Unable to recognize entry. Please try again."
+ :"_N" 1 "Display hidden lines? [Yes/No] <Yes>: _N"
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+ :"" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Unable to recognize entry. Please try again."
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "161") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_157") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_157") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_S" "_N" "" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_H" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _H"
+ :"_S" 1 "Unable to recognize entry. Please try again."
+ :"_N" 1 "Display hidden lines? [Yes/No] <No>: _N"
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+ :"" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Unable to recognize entry. Please try again."
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_V" "_C" 3 "" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_V" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _V"
+ :"_C" 1 "Linetype _C not found. You can use LINETYPE to load it."
+ :3 1 "Linetype 3 not found. You can use LINETYPE to load it."
+ :"" 1 "Specify linetype for visible lines [? to list existing linetypes/BYLayer/BYBlock] <ByLayer>: "
+ :"" 1 "Specify color for visible lines [BYLayer/BYBlock/Red/Yellow/Green/Cyan/Blue/Magenta/White/Truecolor/COlorbook] <ByLayer>: "
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+ :"" 1 "Unable to recognize entry. Please try again."
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "192") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_188") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_188") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_V" "_L" "HIDDEN" "" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_V" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _V"
+ :"_L" 1 "Linetype _L not found. You can use LINETYPE to load it."
+ :"HIDDEN" 1 "Specify linetype for visible lines [? to list existing linetypes/BYLayer/BYBlock] <ByLayer>: HIDDEN"
+ :"" 1 "Specify color for visible lines [BYLayer/BYBlock/Red/Yellow/Green/Cyan/Blue/Magenta/White/Truecolor/COlorbook] <ByLayer>: "
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+ :"" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "Unable to recognize entry. Please try again."
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_R" "" "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_R" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _R"
+ :"" 1 "Specify resolution for hidden lines <-1>: "
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+ :"" 1 "Unable to recognize entry. Please try again."
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_R" -1.0 "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_R" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _R"
+ :-1.0 1 "Specify resolution for hidden lines <-1>: -1"
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: "
+ :"" 1 "Unable to recognize entry. Please try again."
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_L" "_Y" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_L" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _L"
+ :"_Y" 1 "Preserve entity layer? [Yes/No] <No>: _Y"
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "1D5") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_1CB") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_1CB") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "1E6") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_1DC") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_1DC") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "S1") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_L" "_N" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_A" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _A"
+ :"_L" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: _L"
+ :"_N" 1 "Preserve entity layer? [Yes/No] <Yes>: _N"
+ :"" 1 "Enter an option [Visible line properties/Hidden line properties/hidden line Resolution/Tangential edges/entity Layer]: "
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "1F7") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_1ED") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_1ED") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "208") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_1FE") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_1FE") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 4.9497 1.2247 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.8284 0.0 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 4.9497 -0.4082 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 4.9497 -0.4082 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 2.8284 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 4.9497 1.2247 0.0) (11 2.1213 2.8577 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.1213 2.8577 0.0) (11 0.0 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.8284 -1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 0.0 1.633 0.0) (11 0.0 0.0 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 1 ": _.-FLATSHOT"
+ :"_I" 1 "Specify output type [Insert new block/Replace existing block/Export to file/Advanced options] <Insert>: _I"
+ :(0.0 0.0 0.0) 1 "Insertion point for block or [Scale/X scale/Y scale/Z scale/Rotate]: "
+ :"" 1 "X scale factor or [Corner/scale X Y Z] <1.000000>: "
+ :"" 1 "Y scale factor: <Equal to X scale (1.000000)>: "
+ :"" 0 "Y scale factor: <Equal to X scale (1.000000)>: "
+  ((-1 . E) (0 . "INSERT") (5 . "219") (330 . E) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (100 . "AcDbBlockReference") (2 . "A$CFLATSHOT_20F") (10 0.0 0.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 -1.0 0.0))
+  block ((0 . "BLOCK") (2 . "A$CFLATSHOT_20F") (70 . 0) (10 0.0 0.0 0.0))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 1.4142 -2.4495 0.0) (11 1.4142 0.0 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 1.4142 -2.4495 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 2.8284 0.8165 0.0) (11 2.8284 -1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 1.4142 0.0 0.0) (11 2.8284 0.8165 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 -1.4142 -0.8165 0.0) (11 1.4142 -2.4495 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 1.4142 0.0 0.0) (11 -1.4142 1.633 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 -1.4142 1.633 0.0) (11 -1.4142 -0.8165 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 0.0 2.4495 0.0) (11 2.8284 0.8165 0.0) (210 0.0 0.8165 0.5774))
+   . ((0 . "LINE") (8 . "0") (6 . "HIDDEN") (10 -1.4142 1.633 0.0) (11 0.0 2.4495 0.0) (210 0.0 0.8165 0.5774))
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+resolution -1.0
+END

@@ -1846,7 +1846,7 @@ tokens it did not consume.")
 
 (defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT" "BSAVE" "MEASUREGEOM" "DIMJOGLINE" "-DIMINSPECT" "SECTIONPLANEJOG"
     "HATCHSETBOUNDARY" "HATCHSETORIGIN" "BREAKATPOINT" "PLANESURF" "THICKEN" "FILLETEDGE"
-    "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP" "3DMOVE" "3DSCALE" "MREDO" "GROUPEDIT")
+    "CHAMFEREDGE" "OFFSETEDGE" "NCOPY" "VIEWGO" "BREP" "3DMOVE" "3DSCALE" "MREDO" "GROUPEDIT" "BLIPMODE")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "CONVTOMESH" "-GRADIENT" "-BLOCKREPLACE"
@@ -1855,7 +1855,8 @@ tokens it did not consume.")
     "FITLINE" "FITARC" "XFACES" "MAPTRIM" "DIMLEADER" "DIMSTYLESET"
     "DMEXTRUDE" "DMMOVE" "DMROTATE" "DMDELETE" "DMTHICKEN" "DMPUSHPULL" "DMFILLET" "DMCHAMFER" "DRAG"
     "ENDPOINT" "MIDPOINT" "CENTER" "NODE" "QUADRANT" "INTERSECTION" "3DINTERSECTION" "INSERTION" "PERPENDICULAR" "TANGENT"
-    "NEAREST" "GCENTER" "APPARENT" "2DINTERSECTION" "EXTENSION" "PARALLEL" "NONE")
+    "NEAREST" "GCENTER" "APPARENT" "2DINTERSECTION" "EXTENSION" "PARALLEL" "NONE"
+    "-FLATSHOT" "UNDOENT" "ZVERTEX" "ZMIDPOINT" "ZCENTER" "ZKNOT" "ZPERPENDICULAR" "ZNEAREST" "ZNONE")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)
@@ -1866,12 +1867,13 @@ tokens it did not consume.")
     (cond ((among *autocad-commands*)
            (report "it runs" "an unknown command")
            (not (eq :bricscad (%current-product))))
+          ;; BricsCAD V25 has neither (probe-fit-commands.lsp, probe-solid-profiles-3.lsp)
+          ((and (member name '("MODEL" "-FLATSHOT") :test #'string-equal)
+                (eq :bricscad (%current-product)) (< (or (%current-dialect-version) 27) 26))
+           nil)
           ((among *bricscad-commands*)
            (report "an unknown command" "it runs")
            (not (eq :autocad (%current-product))))
-          ;; BricsCAD V25 does not have it (probe-fit-commands.lsp)
-          ((string-equal name "MODEL")
-           (not (and (eq :bricscad (%current-product)) (< (or (%current-dialect-version) 27) 26))))
           (t t))))
 
 (defun %command-handler (host name)

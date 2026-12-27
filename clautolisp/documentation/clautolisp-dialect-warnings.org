@@ -2206,12 +2206,15 @@ AutoCAD, and the two turn it otherwise: the option Base point and an outline tha
 one solid on AutoCAD and one of each side on BricsCAD, which also asks for the height at the end. EXTRUDE, REVOLVE and SWEEP make
 surfaces of open curves: AutoCAD keeps the curves, BricsCAD erases them unless DELOBJ is 0, and makes nothing after MOde SOlid; the
 MOde is kept for the next commands on AutoCAD only. RETURN for a size takes that of the last solid of any command on AutoCAD, and that
-of the last like command on BricsCAD, which refuses it for a sphere, a torus and a pyramid.
+of the last like command on BricsCAD, which refuses it for a sphere, a torus and a pyramid. SOLPROF puts its blocks on two layers
+that AutoCAD freezes in new viewports, and always makes the block of the hidden lines; BricsCAD makes none that is empty and gives
+that layer the linetype HIDDEN. Asked for no separate layer, AutoCAD leaves the hidden lines out and BricsCAD draws them with the others.
 
 *** References
 
 - probe-solids.lsp: probes/sunset/probe-solids.lsp
 - probe-swept-surfaces.lsp: probes/sunset/probe-swept-surfaces.lsp
+- probe-solid-profiles.lsp: probes/sunset/probe-solid-profiles.lsp
 - probe-solids-along-paths-3.lsp: probes/sunset/probe-solids-along-paths-3.lsp
 
 ** =[command-version]= --- A version of the next command that is no integer

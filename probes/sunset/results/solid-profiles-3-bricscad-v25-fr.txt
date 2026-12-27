@@ -1,0 +1,66 @@
+product "BricsCAD" "25.0 BricsCAD"
+== "_.-FLATSHOT" ("_A" "_T" "_Y" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_T" "" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_T" "_N" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_?" "" "" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_C" 1 "" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_L" "HIDDEN" "" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_D" "_N" "" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_H" "_S" "_N" "" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_V" "_C" 3 "" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_V" "_L" "HIDDEN" "" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_R" "" "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_R" -1.0 "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_L" "_Y" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_A" "_L" "_N" "" "_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+== "_.-FLATSHOT" ("_I" (0.0 0.0 0.0) "" "" "")
+ :"_.-FLATSHOT" 0 ""
+  layers (("0" 0 7 "Continuous") ("S1" 0 5 "Continuous"))
+resolution -1.0
+END
