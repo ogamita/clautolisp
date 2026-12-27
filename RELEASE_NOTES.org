@@ -4849,6 +4849,8 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+Compute control flow and dynamic call edges. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 Preserve VLISP project metadata. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 
 Read ordered project descriptors. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

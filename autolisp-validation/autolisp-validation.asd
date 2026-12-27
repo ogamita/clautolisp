@@ -7,6 +7,7 @@
                (:file "source/model")
                (:file "source/bindings")
                (:file "source/index")
+               (:file "source/flow")
                (:file "source/calls")
                (:file "source/input")
                (:file "source/reader")

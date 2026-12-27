@@ -478,6 +478,7 @@
            (dolist (definition (analysis-definitions analysis))
              (unless (gethash definition reached)
                (coverage-gap analysis "Function body without an invocation context"))))))
+  (when check-calls (build-flow analysis))
   (setf (analysis-gaps analysis) (nreverse (analysis-gaps analysis)))
   (setf (analysis-resolutions analysis) (nreverse (analysis-resolutions analysis))
         (analysis-unit-forms analysis) nil

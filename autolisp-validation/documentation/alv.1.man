@@ -61,6 +61,8 @@ The default correctness run covers the phase 1 subset for ordered loose files. I
 Pass one PRJ, PRV or ALPM v1 file as the sole input. Resolution stays under its directory. ALPM systems in the descriptor and file dependencies use stable dependency order. Explicit encoding overrides descriptor defaults. The analysis-project property list retains graph edges, descriptors, exports and external assumptions. Opaque providers and separate namespaces cause incomplete coverage. No project code runs.
 .PP
 The PRJ reader follows the ordered path and name conventions of outils-autolisp/autolisp-test/vlisp-project.lsp. It preserves original name spelling and descriptor fields. Unknown keys retain their source location and flag uncertainty. Paths must stay inside the project directory.
+.PP
+Use analysis-flow for per-body control nodes, incoming definitions and live names. Static branches include both alternatives and loops include a back edge. Calls and captures retain invocation resolutions. Function reads and designators are possible escapes. Name sets are intraprocedural and conservative across unresolved calls.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

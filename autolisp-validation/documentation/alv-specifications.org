@@ -99,6 +99,10 @@ Pass one PRJ, PRV or ALPM v1 file as the sole input. Resolution stays under its 
 
 The PRJ reader follows the ordered path and name conventions of outils-autolisp/autolisp-test/vlisp-project.lsp. It preserves original name spelling and descriptor fields. Unknown keys retain their source location and flag uncertainty. Paths must stay inside the project directory.
 
+** Compute control flow and dynamic call edges
+
+Use analysis-flow for per-body control nodes, incoming definitions and live names. Static branches include both alternatives and loops include a back edge. Calls and captures retain invocation resolutions. Function reads and designators are possible escapes. Name sets are intraprocedural and conservative across unresolved calls.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
