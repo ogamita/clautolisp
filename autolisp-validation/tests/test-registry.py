@@ -121,6 +121,34 @@ class RegistryTests(unittest.TestCase):
         self.assertIn('(setvar "RW" 0)', cases[1])
         self.assertTrue(all(c[2].startswith("draft-") for c in cases))
 
+    def test_semantic_decisions_reject_stale_digest_and_unknown_rule(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        source = "#+VERSION: test\n* 7 Symbols\n** Function Entry: BOUNDP\n*** Description\nNIL ambiguity.\n"
+        records = list(review.inventory(source))
+        record = records[-1]
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "decisions.tsv"
+            header = "id\tsha256\tstatus\trule-suffixes\tnote\n"
+            line = f'{record["id"]}\t{record["sha256"]}\tcandidate\tBIND-114\tNIL ambiguity.\n'
+            p.write_text(header + line)
+            decisions = triage.load_decisions(p, records, rules)
+            ledger = list(triage.review(source, rules, decisions))
+            self.assertEqual(ledger[-1]["semantic"]["rules"], ["ALV-BIND-114"])
+            for bad in (line.replace(record["sha256"], "0"*64),
+                        line.replace("BIND-114", "BAD-999"), line + line):
+                p.write_text(header + bad)
+                with self.assertRaises(ValueError):
+                    triage.load_decisions(p, records, rules)
+
+    def test_errno_documented_readonly_conflict_not_generated_as_rejected_write(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        source = "#+VERSION: test\n* 16 Host\n** System Variable Entry: ERRNO\n*** Type\ninteger\n*** Read-Only\nyes\n"
+        records = list(triage.review(source, rules))
+        self.assertIn("documented-measured-conflict", records[-1]["signals"])
+        self.assertNotIn("ALV-CAD-102", records[-1]["generic"])
+        self.assertIn("ALV-CAD-136", records[-1]["specific"])
+        self.assertEqual(list(triage.sysvar_cases(records, source)), [])
+
     def test_spec_derived_candidate_rules(self):
         _, rules = doc.load_registry(ROOT / "rules")
         ids = {r["id"]: r for r in rules}

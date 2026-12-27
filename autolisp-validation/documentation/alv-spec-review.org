@@ -273,6 +273,90 @@ and digest with every semantic decision. Next: adjudicate the remaining
 generic rows, resolve cross-source conflicts and complete per-target
 contract/automaton data and executable acceptance fixtures.
 
+* Semantic review pass 2 (registry revision 0.8)
+
+The preceding section records revision 0.7 results. This pass retains the
+same source snapshot and adds 37 atomic candidates (432 total, 1,296
+positive/negative/unknown scenario definitions). The new
+[[file:../rules/spec-review-decisions.tsv][semantic decision register]] is curated, not generated from keyword counts.
+Each row binds an exact section identity and SHA-256 to a disposition,
+rule suffixes and a specific adjudication note. The generator joins these
+decisions to the complete ledger and rejects duplicates, unknown rule
+IDs and stale section digests. A missing decision is explicitly pending.
+
+| Semantic disposition | Sections |
+|----------------------+----------|
+| Candidate (new predicates or refined mapping) | 38 |
+| Mapped (existing predicates) | 104 |
+| Unresolved (specific evidence gap) | 5 |
+| Pending (no curated decision yet) | 4580 |
+| Total | 4727 |
+
+The 147 curated decisions include all 19 special forms and all 124
+function entries of chapters 3–15, plus four system-variable entries.
+These are review decisions on the cited text, not independently verified
+runtime semantics or an assertion that all hazards in those entries are
+exhausted. In particular retain the unresolved decisions rather than
+treating them as accepted contracts. The remaining chapters, including
+CAD functions, automation, sysvars and command automatons, need continued
+individual review.
+
+** Examples and evidence reconciliation
+
+- BOUNDP: the spec itself documents both absent and bound-to-NIL yielding
+  NIL, contradicting its compatibility sentence. It also documents
+  creation of an unknown symbol. Separate initialization intent from
+  symbol-table mutation (BIND-114/115). ATOMS-FAMILY filtered results
+  preserve NIL slots; the whole list is not a presence test (BIND-116).
+- FUNCTION: resolve name at creation vs at use under the respective
+  tested contracts (DIA-130). DEFUN-Q-LIST-REF is not a general DEFUN
+  reflector (CALL-108); keep executable-list mutation in CALL-107.
+- Adjacent inequality, NIL ordering, empty-list type classification,
+  LAST final-element return, shallow SUBST, MEMBER suffix, removal
+  multiplicity and signed shifts each receive an intent-qualified check.
+  NTH NIL is a measured error; a dotted tail beyond the requested index
+  is not by itself an error (TYPE-139). Real NTH index and dotted LAST
+  differ across measured targets (DIA-131/132).
+- ANGTOS normalizes negative angles; surveyor boundary rounding and
+  fractional mode/precision differ. RTOS and ANGTOS require ambient
+  formatting contracts even for explicit arguments.
+- Directory recursion must exclude dot entries; bare names require
+  proper path resolution. Zero size does not establish a regular file.
+  File timestamp arity is seven in documentation and eight in probes.
+  Sunday is 0 in AutoCAD 2022 and 7 in BricsCAD V25/V26. The spec
+  recommends MOD, but its own MOD entry says BricsCAD-only; use REM
+  for a proven nonnegative weekday in 0..7 instead (DIA-136).
+- READ-CHAR byte semantics and WRITE-CHAR encoded semantics are not
+  symmetric. Output operators can replace or escape unrepresentable
+  characters silently. Discriminate display from reader serialization.
+- ERRNO is documented read-only but reset to zero was accepted by
+  AutoCAD 2022 accoreconsole, BricsCAD V25 Windows and V26 macOS.
+  A reset subject to documented-only policy is CAD-136, not a confirmed
+  refused write. Remove ERRNO from generated read-only scenarios:
+  revised draft totals 143 read-only + 462 range = 605 triples.
+  Independently, ERRNO can remain nonzero after successful operations
+  (ERR-004). No assertion about arbitrary writes or unmeasured versions.
+- ERROR message classification: repeated BricsCAD script probes show
+  loss of the supplied message, although one earlier REPL reading
+  disagrees. Restrict assertions to evidenced context.
+- LOCALE French code and LOGFILEMODE batch creation / output-channel
+  differences have separate target-qualified checks.
+
+The original AutoLISP Spec is unchanged. Proposed corrections to its
+BOUNDP and VL-FILE-SYSTIME entries remain for the specification owner.
+No vendor host or ALV analyzer was executed. Registry and generator
+validation (14 unit tests), deterministic docs and ledger checks pass.
+
+** Continuing the review
+
+Use the same immutable evidence snapshot for new decisions. Never mark
+a row mapped unless the note explains the actual semantic contract;
+unresolved rows must name the missing fact. Next priorities: chapters
+16–21 (CAD state, geometry, DCL, ActiveX and reactors), followed by
+extension/operator catalogues, sysvar domain and side effects, and
+command automata. Confirm positive, negative and unknown expectations
+independently when runnable ALV fixtures and vendor probes exist.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

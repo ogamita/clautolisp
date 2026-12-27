@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.7. The registry and documentation tooling exist; the ALV
+Revision 0.8. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.7).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.8).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -167,3 +167,9 @@ Revision 0.7 adds source-entry references, 94 candidate predicates, and
 same-cause ownership edges. The generated scope/digest ledger and
 parameterized system-variable scenario triples are review/test artifacts,
 not extra registry IDs. See [[file:alv-spec-review.org][review method]].
+
+Revision 0.8 adds a curated =rules/spec-review-decisions.tsv= supplement:
+exact section ID, SHA-256, disposition, rule suffixes and adjudication note.
+The review generator rejects stale source digests and invalid links. It
+keeps unresolved and pending separate from mapped/candidate decisions.
+This supplement is provenance only, not additional executable rules.

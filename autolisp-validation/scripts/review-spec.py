@@ -8,6 +8,7 @@ are prospective associations, not claims that a contract has been verified.
 """
 import argparse
 import collections
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -107,7 +108,7 @@ def sysvar_cases(records, text):
         name = r["heading"].split(": ", 1)[1]
         typ = f.get("Type", "")
         readonly = f.get("Read-Only", "").lower()
-        if readonly == "yes":
+        if readonly == "yes" and name != "ERRNO":
             yield (name, "CAD-102", "draft-target-contract-required",
                    '(setvar "' + name + '" (getvar "' + name + '"))',
                    '(getvar "' + name + '")', "Same source but read-only status unknown", r["sha256"])
@@ -132,7 +133,29 @@ def render_sysvar_cases(records, text):
     return "\n".join([header] + ["\t".join(x) for x in sysvar_cases(records, text)]) + "\n"
 
 
-def review(text, rules):
+def load_decisions(path, records, rules):
+    """Fail closed on stale evidence, duplicate identities or invalid links."""
+    if path is None or not path.exists():
+        return {}
+    known = {r["id"] for r in rules}
+    digests = {r["id"]: r["sha256"] for r in records}
+    decisions = {}
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        if reader.fieldnames != ["id", "sha256", "status", "rule-suffixes", "note"]:
+            raise ValueError("Invalid semantic-decision header")
+        for r in reader:
+            ident = r["id"]
+            links = ["ALV-"+x for x in r["rule-suffixes"].split(",")]
+            if (ident in decisions or digests.get(ident) != r["sha256"]
+                    or r["status"] not in {"mapped", "candidate", "unresolved", "no-new-rule"}
+                    or not r["note"].strip() or not set(links) <= known):
+                raise ValueError("Invalid or stale semantic decision: " + ident)
+            decisions[ident] = dict(status=r["status"], rules=links, note=r["note"])
+    return decisions
+
+
+def review(text, rules, decisions=None):
     source_lines = text.splitlines(keepends=True)
     records = list(inventory(text))
     exact = explicit_map(rules)
@@ -152,7 +175,10 @@ def review(text, rules):
         if kind == "system-variable-entry":
             refs.update(("CAD-002", "CAD-103"))
             if f.get("Read-Only", "").lower() == "yes":
-                refs.add("CAD-102")
+                if h == "System Variable Entry: ERRNO":
+                    flags.add("documented-measured-conflict")
+                else:
+                    refs.add("CAD-102")
                 flags.add("read-only")
             elif f.get("Read-Only", "").lower() == "no":
                 refs.add("CAD-001")
@@ -205,6 +231,7 @@ def review(text, rules):
         domain = {k: f.get(k, "") for k in ("Type", "Read-Only", "Scope", "Default")} if kind == "system-variable-entry" else {}
         yield dict(entry, disposition=disposition, signals=sorted(flags), domain=domain,
                    generic=generic, specific=specifics,
+                   semantic=(decisions or {}).get(entry["id"], {}),
                    autocad_mention=target_mentions(f, "AutoCAD"),
                    bricscad_mention=target_mentions(f, "BricsCAD"))
 
@@ -212,12 +239,14 @@ def review(text, rules):
 def render_ledger(records):
     # Compact TSV to make the large coverage ledger diffable. Identity and
     # digest match inventory-spec; rule IDs share the ALV- prefix.
-    rows = ["line\tkind\tid\tsha256\tdisposition\tautocad-mentioned\tbricscad-mentioned\tsignals\tgeneric-rule-suffixes\tspecific-rule-suffixes\tsysvar-type\tsysvar-read-only\tsysvar-scope\tsysvar-default"]
+    rows = ["line\tkind\tid\tsha256\tdisposition\tautocad-mentioned\tbricscad-mentioned\tsignals\tgeneric-rule-suffixes\tspecific-rule-suffixes\tsysvar-type\tsysvar-read-only\tsysvar-scope\tsysvar-default\tsemantic-status\tsemantic-rule-suffixes\tsemantic-note"]
     for r in records:
         vals = [str(r["line"]), r["kind"], r["id"], r["sha256"], r["disposition"],
                 str(int(r["autocad_mention"])), str(int(r["bricscad_mention"])),
                 ",".join(r["signals"]), ",".join(x[4:] for x in r["generic"]),
                 ",".join(x[4:] for x in r["specific"])] + [re.sub(r"\s+", " ", r["domain"].get(k, "")).strip() for k in ("Type", "Read-Only", "Scope", "Default")]
+        decision = r["semantic"]
+        vals += [decision.get("status", "pending"), ",".join(x[4:] for x in decision.get("rules", [])), decision.get("note", "")]
         assert all("\t" not in v and "\n" not in v for v in vals)
         rows.append("\t".join(vals))
     return "\n".join(rows) + "\n"
@@ -233,6 +262,7 @@ def summary(records, text, rules):
         "spec_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
         "sections": len(records), "entry_sections": len(core),
         "rule_count": len(rules),
+        "semantic_decisions": dict(sorted(collections.Counter(r["semantic"].get("status", "pending") for r in records).items())),
         "by_kind": dict(sorted(by_kind.items())),
         "by_disposition": dict(sorted(by_disposition.items())),
         "signals": dict(sorted(by_signal.items())),
@@ -248,13 +278,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path)
     parser.add_argument("--root", type=Path, default=HERE.parent)
+    parser.add_argument("--decisions", type=Path)
     parser.add_argument("--ledger", type=Path)
     parser.add_argument("--sysvar-cases", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     text = args.spec.read_text(encoding="utf-8")
     _, rules = registry.load_registry(args.root / "rules")
-    records = list(review(text, rules))
+    decisions = load_decisions(args.decisions or args.root / "rules" / "spec-review-decisions.tsv", list(inventory(text)), rules)
+    records = list(review(text, rules, decisions))
     if args.ledger:
         rendered = render_ledger(records).encode("utf-8")
         if args.check:
