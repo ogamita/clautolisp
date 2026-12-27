@@ -1,0 +1,73 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CAD-424-POSITIVE-EXAMPLE	CAD-424	positive	scenario	"(command ""_POINT"" '(3.0 4.0))"	Verified 2D coordinate inherits current UCS elevation 7; intended Z is zero.	finding
+CAD-424-NEGATIVE-EXAMPLE	CAD-424	negative	scenario	"(command ""_POINT"" '(3.0 4.0 0.0))"	Verified explicit UCS Z coordinate and no unintended snap adjustment.	no-finding
+CAD-424-UNKNOWN-EXAMPLE	CAD-424	unknown	scenario	"(command ""_POINT"" p)"	Point dimension or effective elevation unknown.	inconclusive
+CAD-426-POSITIVE-EXAMPLE	CAD-426	positive	scenario	"(progn (command ""_ELLIPSE"" p1 p2 d) (ellipse-specific-query (entlast)))"	Verified target PELLIPSE mode returns polyline, ellipse API requires native ellipse.	finding
+CAD-426-NEGATIVE-EXAMPLE	CAD-426	negative	scenario	"(progn (ensure-native-ellipse-mode) (command ""_ELLIPSE"" p1 p2 d) (ellipse-specific-query (entlast)))"	Verified native ellipse created.	no-finding
+CAD-426-UNKNOWN-EXAMPLE	CAD-426	unknown	scenario	"(progn (command ""_ELLIPSE"" p1 p2 d) (ellipse-specific-query (entlast)))"	Effective PELLIPSE mode unknown.	inconclusive
+CAD-430-POSITIVE-EXAMPLE	CAD-430	positive	scenario	"(progn (setvar ""REBUILD2DCV"" 3) (setvar ""REBUILD2DDEGREE"" 3) (rebuild-spline e))"	Verified target setter accepts requested defaults but rebuild control count 3 incompatible with degree 3.	finding
+CAD-430-NEGATIVE-EXAMPLE	CAD-430	negative	scenario	"(progn (setvar ""REBUILD2DCV"" 6) (setvar ""REBUILD2DDEGREE"" 3) (rebuild-spline e))"	Verified legal count and degree.	no-finding
+CAD-430-UNKNOWN-EXAMPLE	CAD-430	unknown	scenario	(rebuild-spline e)	Effective degree or count unknown.	inconclusive
+CAD-436-POSITIVE-EXAMPLE	CAD-436	positive	scenario	"(progn (setvar ""SPACHECKLEVEL"" 10) (check-acis-solid e) (declare-comprehensive-check))"	Verified BricsCAD level 10 is fast, policy requires comprehensive check.	finding
+CAD-436-NEGATIVE-EXAMPLE	CAD-436	negative	scenario	"(progn (setvar ""SPACHECKLEVEL"" 70) (check-acis-solid-and-result e))"	Verified comprehensive target check and result validated.	no-finding
+CAD-436-UNKNOWN-EXAMPLE	CAD-436	unknown	scenario	(check-acis-solid e)	Effective level or policy unknown.	inconclusive
+CAD-438-POSITIVE-EXAMPLE	CAD-438	positive	scenario	"(progn (setvar ""SPAMAXFACETEDGELENGTH"" 0.1) (export-with-edge-limit e))"	Verified FACETRES override effective in selected operation; helper asserts bound without measuring.	finding
+CAD-438-NEGATIVE-EXAMPLE	CAD-438	negative	scenario	"(progn (establish-custom-facet-controls) (setvar ""SPAMAXFACETEDGELENGTH"" 0.1) (export-and-verify-edge-limit e))"	Verified custom controls effective, actual edges checked.	no-finding
+CAD-438-UNKNOWN-EXAMPLE	CAD-438	unknown	scenario	(export-with-edge-limit e)	Override and actual edge scope unknown.	inconclusive
+CAD-444-POSITIVE-EXAMPLE	CAD-444	positive	scenario	"(setvar ""SPANORMALTOL"" (/ pi 6))"	Verified desired max normal angle pi/6 radians and target setting expects degrees.	finding
+CAD-444-NEGATIVE-EXAMPLE	CAD-444	negative	scenario	"(setvar ""SPANORMALTOL"" 30.0)"	Verified intended 30 degrees.	no-finding
+CAD-444-UNKNOWN-EXAMPLE	CAD-444	unknown	scenario	"(setvar ""SPANORMALTOL"" angle)"	Unit of angle unknown.	inconclusive
+CAD-446-POSITIVE-EXAMPLE	CAD-446	positive	scenario	(create-spline-from-fit-points pts)	Verified helper depends on SPLMETHOD default but control vertex mode effective.	finding
+CAD-446-NEGATIVE-EXAMPLE	CAD-446	negative	scenario	(create-spline-with-explicit-fit-method pts)	Verified target method set explicitly.	no-finding
+CAD-446-UNKNOWN-EXAMPLE	CAD-446	unknown	scenario	(create-spline-from-fit-points pts)	Effective method unknown.	inconclusive
+CAD-461-POSITIVE-EXAMPLE	CAD-461	positive	scenario	"(distance (getvar ""EXTMIN"") (getvar ""EXTMAX""))"	Verified measured empty drawing returns plus/minus sentinel and consumer interprets finite size.	finding
+CAD-461-NEGATIVE-EXAMPLE	CAD-461	negative	scenario	"(if (drawing-has-finite-bounds-p) (distance (getvar ""EXTMIN"") (getvar ""EXTMAX"")))"	Verified predicate rejects empty sentinel and invalid bounds.	no-finding
+CAD-461-UNKNOWN-EXAMPLE	CAD-461	unknown	scenario	"(distance (getvar ""EXTMIN"") (getvar ""EXTMAX""))"	Drawing content and sentinel state unknown.	inconclusive
+CMD-411-POSITIVE-EXAMPLE	CMD-411	positive	scenario	"(command ""_ARC"" '(0 0) '(1 1) '(2 2))"	Verified three-point branch and collinear input.	finding
+CMD-411-NEGATIVE-EXAMPLE	CMD-411	negative	scenario	"(command ""_ARC"" '(0 0) '(1 1) '(2 0))"	Verified distinct noncollinear points.	no-finding
+CMD-411-UNKNOWN-EXAMPLE	CMD-411	unknown	scenario	"(command ""_ARC"" p1 p2 p3)"	Point relationships unknown.	inconclusive
+CMD-413-POSITIVE-EXAMPLE	CMD-413	positive	scenario	"(command ""_CIRCLE"" p ""_D"" radius)"	Verified variable equals intended radius and Diameter branch active.	finding
+CMD-413-NEGATIVE-EXAMPLE	CMD-413	negative	scenario	"(command ""_CIRCLE"" p ""_D"" (* 2 radius))"	Verified diameter computed from intended positive radius.	no-finding
+CMD-413-UNKNOWN-EXAMPLE	CMD-413	unknown	scenario	"(command ""_CIRCLE"" p ""_D"" d)"	Numeric role unknown.	inconclusive
+CMD-417-POSITIVE-EXAMPLE	CMD-417	positive	scenario	"(command ""_POLYGON"" 2 p ""_I"" r)"	Verified side count 2 outside documented range.	finding
+CMD-417-NEGATIVE-EXAMPLE	CMD-417	negative	scenario	"(command ""_POLYGON"" 6 p ""_I"" r)"	Verified six sides and valid radius.	no-finding
+CMD-417-UNKNOWN-EXAMPLE	CMD-417	unknown	scenario	"(command ""_POLYGON"" n p ""_I"" r)"	n unknown.	inconclusive
+CMD-419-POSITIVE-EXAMPLE	CMD-419	positive	scenario	"(progn (command ""_BOX"" p q h) (solid-volume (entlast)))"	Verified BricsCAD Lite fallback creates nonACIS mesh and consumer needs ACIS.	finding
+CMD-419-NEGATIVE-EXAMPLE	CMD-419	negative	scenario	"(progn (command ""_BOX"" p q h) (solid-volume (entlast)))"	Verified licensed solid-capable target produces compatible solid.	no-finding
+CMD-419-UNKNOWN-EXAMPLE	CMD-419	unknown	scenario	"(progn (command ""_BOX"" p q h) (solid-volume (entlast)))"	License/representation unknown.	inconclusive
+CMD-425-POSITIVE-EXAMPLE	CMD-425	positive	scenario	"(command ""_DONUT"" 0.0 10.0 p """")"	Verified intent ring with through hole, zero inside diameter makes filled circle.	finding
+CMD-425-NEGATIVE-EXAMPLE	CMD-425	negative	scenario	"(command ""_DONUT"" 5.0 10.0 p """")"	Verified nonzero required inner diameter.	no-finding
+CMD-425-UNKNOWN-EXAMPLE	CMD-425	unknown	scenario	"(command ""_DONUT"" id od p """")"	Intent or dimensions unknown.	inconclusive
+CMD-428-POSITIVE-EXAMPLE	CMD-428	positive	scenario	(create-polyface vertices '((1 2 5)))	Verified helper PFACE uses four vertices; index 5 exceeds count.	finding
+CMD-428-NEGATIVE-EXAMPLE	CMD-428	negative	scenario	(create-polyface vertices '((1 2 4)))	Verified four vertices and valid indices.	no-finding
+CMD-428-UNKNOWN-EXAMPLE	CMD-428	unknown	scenario	(create-polyface vertices faces)	Counts/indices unknown.	inconclusive
+CMD-438-POSITIVE-EXAMPLE	CMD-438	positive	scenario	"(progn (command ""_MESHREFINE"" mesh """") (expect-old-smoothness-baseline mesh))"	Verified whole mesh refinement resets smoothing baseline.	finding
+CMD-438-NEGATIVE-EXAMPLE	CMD-438	negative	scenario	(progn (refine-mesh-subface face) (check-smoothness-baseline mesh))	Verified subobject refinement preserves smoothing level.	no-finding
+CMD-438-UNKNOWN-EXAMPLE	CMD-438	unknown	scenario	"(command ""_MESHREFINE"" ss """")"	Selected scope and baseline intent unknown.	inconclusive
+CMD-442-POSITIVE-EXAMPLE	CMD-442	positive	scenario	(spin-mesh-edge face1 face2)	Verified faces are rectangular rather than required triangles.	finding
+CMD-442-NEGATIVE-EXAMPLE	CMD-442	negative	scenario	(spin-mesh-edge triangle1 triangle2)	Verified adjacent triangular faces.	no-finding
+CMD-442-UNKNOWN-EXAMPLE	CMD-442	unknown	scenario	(spin-mesh-edge f1 f2)	Face topology unknown.	inconclusive
+CMD-448-POSITIVE-EXAMPLE	CMD-448	positive	scenario	"(command ""_EDGESURF"" e1 e2 e3 e4)"	Verified selected curves do not touch in closed loop.	finding
+CMD-448-NEGATIVE-EXAMPLE	CMD-448	negative	scenario	"(command ""_EDGESURF"" a b c d)"	Verified four connected compatible curves.	no-finding
+CMD-448-UNKNOWN-EXAMPLE	CMD-448	unknown	scenario	"(command ""_EDGESURF"" e1 e2 e3 e4)"	Endpoint topology unknown.	inconclusive
+CMD-450-POSITIVE-EXAMPLE	CMD-450	positive	scenario	"(command ""_REVSURF"" curve axis 30 90)"	Verified target angle input degrees, intended start 30 end 90; 90 incorrectly supplied as included sweep.	finding
+CMD-450-NEGATIVE-EXAMPLE	CMD-450	negative	scenario	"(command ""_REVSURF"" curve axis 30 60)"	Verified included angle 60.	no-finding
+CMD-450-UNKNOWN-EXAMPLE	CMD-450	unknown	scenario	"(command ""_REVSURF"" curve axis start extent)"	Numeric roles or intended extent unknown.	inconclusive
+CMD-460-POSITIVE-EXAMPLE	CMD-460	positive	scenario	"(progn (command ""_SECTION"" ss """" ""_XY"" p) (enable-live-section (entlast)))"	Verified SECTION creates region, consumer requires section object.	finding
+CMD-460-NEGATIVE-EXAMPLE	CMD-460	negative	scenario	(progn (create-section-plane p) (enable-live-section (entlast)))	Verified helper creates section object.	no-finding
+CMD-460-UNKNOWN-EXAMPLE	CMD-460	unknown	scenario	(enable-live-section e)	Entity kind unknown.	inconclusive
+CMD-472-POSITIVE-EXAMPLE	CMD-472	positive	scenario	"(command ""_ELEV"" 10.0 0.0)"	Verified BricsCAD selection-edit branch and intent change only defaults without existing geometry modification.	finding
+CMD-472-NEGATIVE-EXAMPLE	CMD-472	negative	scenario	"(progn (setvar ""ELEVATION"" 10.0) (setvar ""THICKNESS"" 0.0))"	Verified target default setting effects without editing selection.	no-finding
+CMD-472-UNKNOWN-EXAMPLE	CMD-472	unknown	scenario	"(command ""_ELEV"" z tval)"	Dialect trace and intent unknown.	inconclusive
+CMD-474-POSITIVE-EXAMPLE	CMD-474	positive	scenario	"(progn (command ""_DIVIDE"" e 5) (expect-five-segments e))"	Verified DIVIDE places points and does not split source.	finding
+CMD-474-NEGATIVE-EXAMPLE	CMD-474	negative	scenario	(split-curve-into-five-verified-segments e)	Verified helper creates required actual segments.	no-finding
+CMD-474-UNKNOWN-EXAMPLE	CMD-474	unknown	scenario	"(command ""_DIVIDE"" e n)"	No proven downstream splitting assumption.	inconclusive
+CMD-478-POSITIVE-EXAMPLE	CMD-478	positive	scenario	"(progn (command ""_BREP"" solid """") (edit-original-history-part solid))"	Verified history removed and later required component edit cannot work.	finding
+CMD-478-NEGATIVE-EXAMPLE	CMD-478	negative	scenario	(edit-original-history-part solid)	Verified solid history retained and supported edit.	no-finding
+CMD-478-UNKNOWN-EXAMPLE	CMD-478	unknown	scenario	"(command ""_BREP"" solid """")"	History requirement or actual effect unknown.	inconclusive
+CMD-485-POSITIVE-EXAMPLE	CMD-485	positive	scenario	(progn (transfer-via-chspace e vp) (use-original-numeric-length e))	Verified different viewport scale causes scaling and consumer assumes unchanged numeric length.	finding
+CMD-485-NEGATIVE-EXAMPLE	CMD-485	negative	scenario	(progn (transfer-via-chspace e vp) (query-current-length e))	Verified current dimension remeasured in target space.	no-finding
+CMD-485-UNKNOWN-EXAMPLE	CMD-485	unknown	scenario	(transfer-via-chspace e vp)	Viewport scale and intent unknown.	inconclusive
+CMD-493-POSITIVE-EXAMPLE	CMD-493	positive	scenario	"(progn (command ""_INTERSECTION"") (consume-common-solid))"	Verified BricsCAD command toggles snap, not Boolean solid operation.	finding
+CMD-493-NEGATIVE-EXAMPLE	CMD-493	negative	scenario	(progn (intersect-authorized-solids ss) (verify-common-solid))	Verified helper invokes correct Boolean operator and checks output.	no-finding
+CMD-493-UNKNOWN-EXAMPLE	CMD-493	unknown	scenario	"(command ""_INTERSECTION"")"	Target and intent unknown.	inconclusive

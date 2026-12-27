@@ -5669,14 +5669,14 @@
     (:id "ALV-CMD-065-NEG" :kind :negative :status :scenario :fixture "At least two valid ordered cross sections" :expect :no-finding)
     (:id "ALV-CMD-065-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-066" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-066" :revision 2 :category :cmd :volume :cad
    :title "Open profile result consumed as solid despite surface contract"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :def-use)
    :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Open profile result consumed as solid despite surface contract" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: SWEEP" "AutoLISP Spec 0.14.87 / Command Entry: REVOLVE" "AutoLISP Spec 0.14.87 / Command Entry: EXTRUDE")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SWEEP" "AutoLISP Spec 0.14.87 / Command Entry: REVOLVE" "AutoLISP Spec 0.14.87 / Command Entry: EXTRUDE" "AutoLISP Spec 0.14.87 / Command Entry: PRESSPULL")
    :tests (
     (:id "ALV-CMD-066-POS" :kind :positive :status :scenario :fixture "Verified open profile yields surface, consumer requires 3DSOLID" :expect :finding)
     (:id "ALV-CMD-066-NEG" :kind :negative :status :scenario :fixture "Use closed eligible profile with verified solid mode or surface consumer" :expect :no-finding)
@@ -7944,14 +7944,14 @@
     (:id "ALV-CMD-183-NEG" :kind :negative :status :scenario :fixture "Convert using verified parameterization or select parameter directly" :expect :no-finding)
     (:id "ALV-CMD-183-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
-  (:id "ALV-CMD-184" :revision 1 :category :cmd :volume :cad
+  (:id "ALV-CMD-184" :revision 2 :category :cmd :volume :cad
    :title "Torus tube radius confused with rotation radius"
    :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :command-traces)
    :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
    :parameters ()
    :message "Torus tube radius confused with rotation radius" :anchor "Offending invocation or token; relate source of value and target contract"
-   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMRADIUS3D")
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DMRADIUS3D" "AutoLISP Spec 0.14.87 / Command Entry: TORUS")
    :tests (
     (:id "ALV-CMD-184-POS" :kind :positive :status :scenario :fixture "Verified torus radius branch selects rotation radius while downstream requires tube radius" :expect :finding)
     (:id "ALV-CMD-184-NEG" :kind :negative :status :scenario :fixture "Use verified Tube radius branch for corresponding dimension" :expect :no-finding)
@@ -12649,5 +12649,1734 @@
     (:id "ALV-CMD-410-POS" :kind :positive :status :scenario :fixture "Verified CVHIDE hides frames of all NURBS curves and surfaces when only one authorized" :expect :finding)
     (:id "ALV-CMD-410-NEG" :kind :negative :status :scenario :fixture "Use supported scoped display operation or preserve unrelated visibility" :expect :no-finding)
     (:id "ALV-CMD-410-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-422" :revision 1 :category :cad :volume :cad
+   :title "Circle default radius relied on despite different reaching value"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Circle default radius relied on despite different reaching value" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: CIRCLERAD" "AutoLISP Spec 0.14.87 / Command Entry: CIRCLE")
+   :tests (
+    (:id "ALV-CAD-422-POS" :kind :positive :status :scenario :fixture "Verified command accepts default and CIRCLERAD differs from required radius" :expect :finding)
+    (:id "ALV-CAD-422-NEG" :kind :negative :status :scenario :fixture "Supply explicit verified radius" :expect :no-finding)
+    (:id "ALV-CAD-422-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-423" :revision 1 :category :cad :volume :cad
+   :title "Default donut diameters contradict required ring dimensions"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Default donut diameters contradict required ring dimensions" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DONUTID" "AutoLISP Spec 0.14.87 / System Variable Entry: DONUTOD" "AutoLISP Spec 0.14.87 / Command Entry: DONUT")
+   :tests (
+    (:id "ALV-CAD-423-POS" :kind :positive :status :scenario :fixture "Verified defaults selected and differ from required inner or outer diameter" :expect :finding)
+    (:id "ALV-CAD-423-NEG" :kind :negative :status :scenario :fixture "Supply both verified diameters" :expect :no-finding)
+    (:id "ALV-CAD-423-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-424" :revision 1 :category :cad :volume :cad
+   :title "Omitted point Z inherits unintended UCS elevation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Omitted point Z inherits unintended UCS elevation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: ELEVATION" "AutoLISP Spec 0.14.87 / Command Entry: POINT")
+   :tests (
+    (:id "ALV-CAD-424-POS" :kind :positive :status :scenario :fixture "Verified 2D coordinate supplied and current elevation differs from intended Z" :expect :finding)
+    (:id "ALV-CAD-424-NEG" :kind :negative :status :scenario :fixture "Establish correct elevation or supply explicit 3D coordinate in required frame" :expect :no-finding)
+    (:id "ALV-CAD-424-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-425" :revision 1 :category :cad :volume :cad
+   :title "Default thickness produces nonplanar extent contrary to intended planar drawing"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Default thickness produces nonplanar extent contrary to intended planar drawing" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: THICKNESS")
+   :tests (
+    (:id "ALV-CAD-425-POS" :kind :positive :status :scenario :fixture "Verified new 2D object inherits nonzero thickness and consumer requires zero thickness" :expect :finding)
+    (:id "ALV-CAD-425-NEG" :kind :negative :status :scenario :fixture "Set verified zero thickness or explicitly preserve intended property" :expect :no-finding)
+    (:id "ALV-CAD-425-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-426" :revision 1 :category :cad :volume :cad
+   :title "Ellipse creation assumed to return native ellipse despite alternate representation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Ellipse creation assumed to return native ellipse despite alternate representation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PELLIPSE" "AutoLISP Spec 0.14.87 / Command Entry: ELLIPSE")
+   :tests (
+    (:id "ALV-CAD-426-POS" :kind :positive :status :scenario :fixture "Verified effective PELLIPSE mode creates polyline and downstream requires ellipse-specific API" :expect :finding)
+    (:id "ALV-CAD-426-NEG" :kind :negative :status :scenario :fixture "Use verified native ellipse mode or discriminate resulting entity kind" :expect :no-finding)
+    (:id "ALV-CAD-426-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-427" :revision 1 :category :cad :volume :cad
+   :title "Polyface face vertex count exceeds effective host maximum"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :command-traces)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Polyface face vertex count exceeds effective host maximum" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PFACEVMAX" "AutoLISP Spec 0.14.87 / Command Entry: PFACE")
+   :tests (
+    (:id "ALV-CAD-427-POS" :kind :positive :status :scenario :fixture "Verified face definition has more vertex references than PFACEVMAX" :expect :finding)
+    (:id "ALV-CAD-427-NEG" :kind :negative :status :scenario :fixture "Split valid faces or use compatible mesh representation" :expect :no-finding)
+    (:id "ALV-CAD-427-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-428" :revision 1 :category :cad :volume :cad
+   :title "Legacy surface command mesh representation assumed independent of MESHTYPE"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Legacy surface command mesh representation assumed independent of MESHTYPE" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: MESHTYPE" "AutoLISP Spec 0.14.87 / Command Entry: REVSURF" "AutoLISP Spec 0.14.87 / Command Entry: EDGESURF" "AutoLISP Spec 0.14.87 / Command Entry: RULESURF" "AutoLISP Spec 0.14.87 / Command Entry: TABSURF")
+   :tests (
+    (:id "ALV-CAD-428-POS" :kind :positive :status :scenario :fixture "Verified effective mesh type differs from representation expected by consumer" :expect :finding)
+    (:id "ALV-CAD-428-NEG" :kind :negative :status :scenario :fixture "Check effective type or use compatible query" :expect :no-finding)
+    (:id "ALV-CAD-428-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-429" :revision 1 :category :cad :volume :cad
+   :title "Polygon side-count default differs from required count"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Polygon side-count default differs from required count" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: POLYSIDES" "AutoLISP Spec 0.14.87 / Command Entry: POLYGON")
+   :tests (
+    (:id "ALV-CAD-429-POS" :kind :positive :status :scenario :fixture "Verified default accepted and last-used polygon sides differ from design requirement" :expect :finding)
+    (:id "ALV-CAD-429-NEG" :kind :negative :status :scenario :fixture "Supply explicit side count in documented interval" :expect :no-finding)
+    (:id "ALV-CAD-429-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-430" :revision 1 :category :cad :volume :cad
+   :title "Spline rebuild control vertex count incompatible with required degree"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Spline rebuild control vertex count incompatible with required degree" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: REBUILD2DCV" "AutoLISP Spec 0.14.87 / System Variable Entry: REBUILD2DDEGREE")
+   :tests (
+    (:id "ALV-CAD-430-POS" :kind :positive :status :scenario :fixture "Verified target uses N control vertices and degree p with N less than p plus one" :expect :finding)
+    (:id "ALV-CAD-430-NEG" :kind :negative :status :scenario :fixture "Choose compatible vertex count and degree" :expect :no-finding)
+    (:id "ALV-CAD-430-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-431" :revision 1 :category :cad :volume :cad
+   :title "Rebuilt NURBS U grid insufficient for specified degree"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Rebuilt NURBS U grid insufficient for specified degree" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: REBUILDU" "AutoLISP Spec 0.14.87 / System Variable Entry: REBUILDDEGREEU")
+   :tests (
+    (:id "ALV-CAD-431-POS" :kind :positive :status :scenario :fixture "Verified effective U count denotes control grid and is smaller than degree plus one" :expect :finding)
+    (:id "ALV-CAD-431-NEG" :kind :negative :status :scenario :fixture "Choose legal U count and degree" :expect :no-finding)
+    (:id "ALV-CAD-431-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-432" :revision 1 :category :cad :volume :cad
+   :title "Rebuilt NURBS V grid insufficient for specified degree"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Rebuilt NURBS V grid insufficient for specified degree" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: REBUILDV" "AutoLISP Spec 0.14.87 / System Variable Entry: REBUILDDEGREEV")
+   :tests (
+    (:id "ALV-CAD-432-POS" :kind :positive :status :scenario :fixture "Verified effective V count denotes control grid and is smaller than degree plus one" :expect :finding)
+    (:id "ALV-CAD-432-NEG" :kind :negative :status :scenario :fixture "Choose legal V count and degree" :expect :no-finding)
+    (:id "ALV-CAD-432-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-433" :revision 1 :category :cad :volume :cad
+   :title "Spline rebuild deletes required original curve"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :lifetimes :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Spline rebuild deletes required original curve" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: REBUILD2DOPTION")
+   :tests (
+    (:id "ALV-CAD-433-POS" :kind :positive :status :scenario :fixture "Verified effective delete-original mode and downstream still uses original" :expect :finding)
+    (:id "ALV-CAD-433-NEG" :kind :negative :status :scenario :fixture "Keep original or migrate required references" :expect :no-finding)
+    (:id "ALV-CAD-433-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-434" :revision 1 :category :cad :volume :cad
+   :title "NURBS rebuild deletes required original surface"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :lifetimes :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "NURBS rebuild deletes required original surface" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: REBUILDOPTIONS")
+   :tests (
+    (:id "ALV-CAD-434-POS" :kind :positive :status :scenario :fixture "Verified effective delete-original option violates preserve requirement" :expect :finding)
+    (:id "ALV-CAD-434-NEG" :kind :negative :status :scenario :fixture "Keep original or authorize and migrate references" :expect :no-finding)
+    (:id "ALV-CAD-434-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-435" :revision 1 :category :cad :volume :cad
+   :title "Rebuilt trimmed surface assumed to preserve trim boundary despite mode"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Rebuilt trimmed surface assumed to preserve trim boundary despite mode" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: REBUILDOPTIONS")
+   :tests (
+    (:id "ALV-CAD-435-POS" :kind :positive :status :scenario :fixture "Verified trimming option drops required trim and consumer assumes it retained" :expect :finding)
+    (:id "ALV-CAD-435-NEG" :kind :negative :status :scenario :fixture "Preserve or reconstruct verified trim boundary" :expect :no-finding)
+    (:id "ALV-CAD-435-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-436" :revision 1 :category :cad :volume :cad
+   :title "Fast ACIS check relied on for required comprehensive check"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fast ACIS check relied on for required comprehensive check" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPACHECKLEVEL")
+   :tests (
+    (:id "ALV-CAD-436-POS" :kind :positive :status :scenario :fixture "Verified level 10 fast check and project requires comprehensive level 70" :expect :finding)
+    (:id "ALV-CAD-436-NEG" :kind :negative :status :scenario :fixture "Use verified comprehensive check and evaluate result" :expect :no-finding)
+    (:id "ALV-CAD-436-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-437" :revision 1 :category :cad :volume :cad
+   :title "ACIS grid controls relied on while FACETRES override effective"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "ACIS grid controls relied on while FACETRES override effective" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPAUSEFACETRES" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAGRIDMODE" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAGRIDASPECTRATIO")
+   :tests (
+    (:id "ALV-CAD-437-POS" :kind :positive :status :scenario :fixture "Verified target uses FACETRES in place of grid settings and consumer relies on grid mode or ratio" :expect :finding)
+    (:id "ALV-CAD-437-NEG" :kind :negative :status :scenario :fixture "Use applicable grid settings and verify effective tessellation" :expect :no-finding)
+    (:id "ALV-CAD-437-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-438" :revision 1 :category :cad :volume :cad
+   :title "ACIS facet edge or grid limit relied on while FACETRES override effective"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "ACIS facet edge or grid limit relied on while FACETRES override effective" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPAUSEFACETRES" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAMAXFACETEDGELENGTH" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAMAXNUMGRIDLINES" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAMINUGRIDLINES" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAMINVGRIDLINES")
+   :tests (
+    (:id "ALV-CAD-438-POS" :kind :positive :status :scenario :fixture "Verified geometry generation ignores stated facet/grid setting under effective override" :expect :finding)
+    (:id "ALV-CAD-438-NEG" :kind :negative :status :scenario :fixture "Select supported normal settings or verify generated mesh" :expect :no-finding)
+    (:id "ALV-CAD-438-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-439" :revision 1 :category :cad :volume :cad
+   :title "ACIS tolerance or triangulation control relied on during verified FACETRES override"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "ACIS tolerance or triangulation control relied on during verified FACETRES override" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPAUSEFACETRES" "AutoLISP Spec 0.14.87 / System Variable Entry: SPANORMALTOL" "AutoLISP Spec 0.14.87 / System Variable Entry: SPASURFACETOL" "AutoLISP Spec 0.14.87 / System Variable Entry: SPATRIANGMODE")
+   :tests (
+    (:id "ALV-CAD-439-POS" :kind :positive :status :scenario :fixture "Verified operation in documented override scope and requested tolerance or triangulation control ignored" :expect :finding)
+    (:id "ALV-CAD-439-NEG" :kind :negative :status :scenario :fixture "Establish correct effective controls and verify generated geometry" :expect :no-finding)
+    (:id "ALV-CAD-439-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-440" :revision 1 :category :cad :volume :cad
+   :title "Square grid cell setting interpreted as guaranteed square mesh facets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Square grid cell setting interpreted as guaranteed square mesh facets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPAGRIDASPECTRATIO")
+   :tests (
+    (:id "ALV-CAD-440-POS" :kind :positive :status :scenario :fixture "Verified ratio 1 and facets may occupy partial cell; consumer assumes square facets" :expect :finding)
+    (:id "ALV-CAD-440-NEG" :kind :negative :status :scenario :fixture "Measure actual facet aspect ratios" :expect :no-finding)
+    (:id "ALV-CAD-440-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-441" :revision 1 :category :cad :volume :cad
+   :title "Zero maximum facet edge length mistaken for literal zero tolerance"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Zero maximum facet edge length mistaken for literal zero tolerance" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPAMAXFACETEDGELENGTH")
+   :tests (
+    (:id "ALV-CAD-441-POS" :kind :positive :status :scenario :fixture "Verified zero selects defaults and consumer considers zero length bound met" :expect :finding)
+    (:id "ALV-CAD-441-NEG" :kind :negative :status :scenario :fixture "Resolve actual default or set verified positive bound and measure" :expect :no-finding)
+    (:id "ALV-CAD-441-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-442" :revision 1 :category :cad :volume :cad
+   :title "Facet edge length below configured resource budget threshold"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Facet edge length below configured resource budget threshold" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPAMAXFACETEDGELENGTH")
+   :tests (
+    (:id "ALV-CAD-442-POS" :kind :positive :status :scenario :fixture "Verified explicit positive edge bound finer than project resource limit for model extent" :expect :finding)
+    (:id "ALV-CAD-442-NEG" :kind :negative :status :scenario :fixture "Choose permitted nonzero bound and validate memory budget" :expect :no-finding)
+    (:id "ALV-CAD-442-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-443" :revision 1 :category :cad :volume :cad
+   :title "Requested minimum grid resolution exceeds effective maximum"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Requested minimum grid resolution exceeds effective maximum" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPAMAXNUMGRIDLINES" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAMINUGRIDLINES" "AutoLISP Spec 0.14.87 / System Variable Entry: SPAMINVGRIDLINES")
+   :tests (
+    (:id "ALV-CAD-443-POS" :kind :positive :status :scenario :fixture "Verified minimum U or V subdivision exceeds applicable maximum under same units and active grid mode" :expect :finding)
+    (:id "ALV-CAD-443-NEG" :kind :negative :status :scenario :fixture "Choose compatible bounds and verify resulting mesh" :expect :no-finding)
+    (:id "ALV-CAD-443-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-444" :revision 1 :category :cad :volume :cad
+   :title "Normal tolerance supplied in radians despite degree contract"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Normal tolerance supplied in radians despite degree contract" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPANORMALTOL")
+   :tests (
+    (:id "ALV-CAD-444-POS" :kind :positive :status :scenario :fixture "Verified intended max angle in radians passed unchanged as decimal degree setting with different effective threshold" :expect :finding)
+    (:id "ALV-CAD-444-NEG" :kind :negative :status :scenario :fixture "Convert to degrees explicitly" :expect :no-finding)
+    (:id "ALV-CAD-444-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-445" :revision 1 :category :cad :volume :cad
+   :title "Model-size-dependent surface tolerance treated as model-independent absolute precision"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Model-size-dependent surface tolerance treated as model-independent absolute precision" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPASURFACETOL")
+   :tests (
+    (:id "ALV-CAD-445-POS" :kind :positive :status :scenario :fixture "Verified effective target interpretation depends on model size and consumer assumes equal absolute bound across models" :expect :finding)
+    (:id "ALV-CAD-445-NEG" :kind :negative :status :scenario :fixture "Validate actual geometric deviation against physical tolerance" :expect :no-finding)
+    (:id "ALV-CAD-445-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-446" :revision 1 :category :cad :volume :cad
+   :title "Fit point spline trace interpreted as control vertices under effective method"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fit point spline trace interpreted as control vertices under effective method" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPLMETHOD")
+   :tests (
+    (:id "ALV-CAD-446-POS" :kind :positive :status :scenario :fixture "Verified default method selects control vertices but points intended as fit points" :expect :finding)
+    (:id "ALV-CAD-446-NEG" :kind :negative :status :scenario :fixture "Select explicit verified fit method" :expect :no-finding)
+    (:id "ALV-CAD-446-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-447" :revision 1 :category :cad :volume :cad
+   :title "Control-vertex degree default assumed to govern fit-point spline branch"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Control-vertex degree default assumed to govern fit-point spline branch" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPLDEGREE" "AutoLISP Spec 0.14.87 / System Variable Entry: SPLMETHOD")
+   :tests (
+    (:id "ALV-CAD-447-POS" :kind :positive :status :scenario :fixture "Verified fit point method and consumer relies on control vertex degree setting" :expect :finding)
+    (:id "ALV-CAD-447-NEG" :kind :negative :status :scenario :fixture "Use correct method and verify resulting degree" :expect :no-finding)
+    (:id "ALV-CAD-447-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-448" :revision 1 :category :cad :volume :cad
+   :title "Fit-point knot option assumed effective for control-vertex spline branch"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fit-point knot option assumed effective for control-vertex spline branch" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPLKNOTS" "AutoLISP Spec 0.14.87 / System Variable Entry: SPLMETHOD")
+   :tests (
+    (:id "ALV-CAD-448-POS" :kind :positive :status :scenario :fixture "Verified control-vertex method and consumer expects fit-point knot option to establish shape" :expect :finding)
+    (:id "ALV-CAD-448-NEG" :kind :negative :status :scenario :fixture "Use applicable knot construction method or validate actual knot vector" :expect :no-finding)
+    (:id "ALV-CAD-448-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-449" :revision 1 :category :cad :volume :cad
+   :title "Closed spline assumed periodic despite effective nonperiodic mode"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Closed spline assumed periodic despite effective nonperiodic mode" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPLPERIODIC")
+   :tests (
+    (:id "ALV-CAD-449-POS" :kind :positive :status :scenario :fixture "Verified closed result lacks required seam continuity due to mode" :expect :finding)
+    (:id "ALV-CAD-449-NEG" :kind :negative :status :scenario :fixture "Choose verified periodic construction and validate continuity" :expect :no-finding)
+    (:id "ALV-CAD-449-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-450" :revision 1 :category :cad :volume :cad
+   :title "Visible spline control polygon mistaken for curve geometry"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Visible spline control polygon mistaken for curve geometry" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SPLFRAME")
+   :tests (
+    (:id "ALV-CAD-450-POS" :kind :positive :status :scenario :fixture "Verified control polygon displayed and consumer treats it as exact curve" :expect :finding)
+    (:id "ALV-CAD-450-NEG" :kind :negative :status :scenario :fixture "Query underlying spline and evaluate actual curve" :expect :no-finding)
+    (:id "ALV-CAD-450-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-451" :revision 1 :category :cad :volume :cad
+   :title "Intersection result relied on with curve complexity over effective limit"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Intersection result relied on with curve complexity over effective limit" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: MAXINTERSECTIONCURVEPOINTS")
+   :tests (
+    (:id "ALV-CAD-451-POS" :kind :positive :status :scenario :fixture "Verified selected curve vertex/control point count exceeds documented target limit" :expect :finding)
+    (:id "ALV-CAD-451-NEG" :kind :negative :status :scenario :fixture "Use supported exact decomposition or appropriate verified limit and check result" :expect :no-finding)
+    (:id "ALV-CAD-451-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-452" :revision 1 :category :cad :volume :cad
+   :title "Display arc smoothness setting treated as geometric conversion"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Display arc smoothness setting treated as geometric conversion" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: WHIPARC")
+   :tests (
+    (:id "ALV-CAD-452-POS" :kind :positive :status :scenario :fixture "Verified setting only changes appearance and consumer assumes exact arc changed" :expect :finding)
+    (:id "ALV-CAD-452-NEG" :kind :negative :status :scenario :fixture "Query actual geometry or perform verified conversion" :expect :no-finding)
+    (:id "ALV-CAD-452-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-453" :revision 1 :category :cad :volume :cad
+   :title "Touching generated surfaces united despite required separate identities"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Touching generated surfaces united despite required separate identities" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: UNITESURFACES")
+   :tests (
+    (:id "ALV-CAD-453-POS" :kind :positive :status :scenario :fixture "Verified effective unite mode and generated touching extruded/revolved surfaces become one" :expect :finding)
+    (:id "ALV-CAD-453-NEG" :kind :negative :status :scenario :fixture "Disable verified unite mode or preserve distinct surfaces" :expect :no-finding)
+    (:id "ALV-CAD-453-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-454" :revision 1 :category :cad :volume :cad
+   :title "Profile offset affects protected axis or solid despite intended fixed reference"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Profile offset affects protected axis or solid despite intended fixed reference" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PROFILEOFFSETBEHAVIOR")
+   :tests (
+    (:id "ALV-CAD-454-POS" :kind :positive :status :scenario :fixture "Verified effective offset behavior moves protected geometric reference" :expect :finding)
+    (:id "ALV-CAD-454-NEG" :kind :negative :status :scenario :fixture "Select appropriate verified behavior and check position" :expect :no-finding)
+    (:id "ALV-CAD-454-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-455" :revision 1 :category :cad :volume :cad
+   :title "R12 curve subdivision too coarse for required export fidelity"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "R12 curve subdivision too coarse for required export fidelity" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: R12SAVEACCURACY")
+   :tests (
+    (:id "ALV-CAD-455-POS" :kind :positive :status :scenario :fixture "Verified segment density produces deviation above project tolerance" :expect :finding)
+    (:id "ALV-CAD-455-NEG" :kind :negative :status :scenario :fixture "Increase verified density or choose native curve format and validate" :expect :no-finding)
+    (:id "ALV-CAD-455-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-456" :revision 1 :category :cad :volume :cad
+   :title "R12 ellipse or spline approximation exceeds required export deviation"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "R12 ellipse or spline approximation exceeds required export deviation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: R12SAVEDEVIATION")
+   :tests (
+    (:id "ALV-CAD-456-POS" :kind :positive :status :scenario :fixture "Verified effective deviation bound exceeds allowed export tolerance" :expect :finding)
+    (:id "ALV-CAD-456-NEG" :kind :negative :status :scenario :fixture "Choose compatible bound or validate actual exported geometry" :expect :no-finding)
+    (:id "ALV-CAD-456-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-457" :revision 1 :category :cad :volume :cad
+   :title "Snap relies on entity class suppressed by effective OSOPTIONS"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :selection-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Snap relies on entity class suppressed by effective OSOPTIONS" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: OSOPTIONS")
+   :tests (
+    (:id "ALV-CAD-457-POS" :kind :positive :status :scenario :fixture "Verified target suppresses hatch negative-Z or extension line required by snap" :expect :finding)
+    (:id "ALV-CAD-457-NEG" :kind :negative :status :scenario :fixture "Enable verified appropriate snap class or compute point independently" :expect :no-finding)
+    (:id "ALV-CAD-457-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-458" :revision 1 :category :cad :volume :cad
+   :title "AutoSnap indicator assumed to prove object snap mode enabled"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "AutoSnap indicator assumed to prove object snap mode enabled" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: AUTOSNAP")
+   :tests (
+    (:id "ALV-CAD-458-POS" :kind :positive :status :scenario :fixture "Verified marker/tooltip setting and OSMODE does not enable intended snap" :expect :finding)
+    (:id "ALV-CAD-458-NEG" :kind :negative :status :scenario :fixture "Query effective snap mode and geometry" :expect :no-finding)
+    (:id "ALV-CAD-458-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-459" :revision 1 :category :cad :volume :cad
+   :title "Drawing extents assumed to include frozen or invisible objects"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Drawing extents assumed to include frozen or invisible objects" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: EXTMIN" "AutoLISP Spec 0.14.87 / System Variable Entry: EXTMAX")
+   :tests (
+    (:id "ALV-CAD-459-POS" :kind :positive :status :scenario :fixture "Verified source includes excluded geometry and downstream needs total bounds" :expect :finding)
+    (:id "ALV-CAD-459-NEG" :kind :negative :status :scenario :fixture "Enumerate required object set and calculate bounds independently" :expect :no-finding)
+    (:id "ALV-CAD-459-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-460" :revision 1 :category :cad :volume :cad
+   :title "AutoCAD extents assumed shrunk immediately after deletion"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "AutoCAD extents assumed shrunk immediately after deletion" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: EXTMIN" "AutoLISP Spec 0.14.87 / System Variable Entry: EXTMAX")
+   :tests (
+    (:id "ALV-CAD-460-POS" :kind :positive :status :scenario :fixture "Verified measured AutoCAD 2022 stale growing extents and no ZOOM Extents refresh" :expect :finding)
+    (:id "ALV-CAD-460-NEG" :kind :negative :status :scenario :fixture "Refresh verified extent state or compute actual bounds" :expect :no-finding)
+    (:id "ALV-CAD-460-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-461" :revision 1 :category :cad :volume :cad
+   :title "Empty drawing extents sentinels interpreted as finite geometric bounds"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Empty drawing extents sentinels interpreted as finite geometric bounds" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: EXTMIN" "AutoLISP Spec 0.14.87 / System Variable Entry: EXTMAX")
+   :tests (
+    (:id "ALV-CAD-461-POS" :kind :positive :status :scenario :fixture "Verified measured empty drawing returns plus/minus 1e20 sentinel pair" :expect :finding)
+    (:id "ALV-CAD-461-NEG" :kind :negative :status :scenario :fixture "Recognize empty state and avoid geometric calculations on sentinel" :expect :no-finding)
+    (:id "ALV-CAD-461-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-462" :revision 1 :category :cad :volume :cad
+   :title "Last DIST measurement consumed without successful intended measurement"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Last DIST measurement consumed without successful intended measurement" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DISTANCE" "AutoLISP Spec 0.14.87 / Command Entry: DIST")
+   :tests (
+    (:id "ALV-CAD-462-POS" :kind :positive :status :scenario :fixture "Verified register retains prior unrelated distance after missing or failed measurement" :expect :finding)
+    (:id "ALV-CAD-462-NEG" :kind :negative :status :scenario :fixture "Verify successful intended operation or compute distance from points" :expect :no-finding)
+    (:id "ALV-CAD-462-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-463" :revision 1 :category :cad :volume :cad
+   :title "Last ending tangent angle consumed as line bearing in WCS"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Last ending tangent angle consumed as line bearing in WCS" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: LASTANGLE")
+   :tests (
+    (:id "ALV-CAD-463-POS" :kind :positive :status :scenario :fixture "Verified rotated UCS or curved prior entity and consumer expects world bearing" :expect :finding)
+    (:id "ALV-CAD-463-NEG" :kind :negative :status :scenario :fixture "Resolve actual entity tangent and transform to intended coordinate frame" :expect :no-finding)
+    (:id "ALV-CAD-463-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-464" :revision 1 :category :cad :volume :cad
+   :title "Polysolid dimensions assumed independent of defaults and drawing units"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Polysolid dimensions assumed independent of defaults and drawing units" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: PSOLHEIGHT" "AutoLISP Spec 0.14.87 / System Variable Entry: PSOLWIDTH" "AutoLISP Spec 0.14.87 / Command Entry: POLYSOLID")
+   :tests (
+    (:id "ALV-CAD-464-POS" :kind :positive :status :scenario :fixture "Verified effective default width or height diverges from required physical dimensions" :expect :finding)
+    (:id "ALV-CAD-464-NEG" :kind :negative :status :scenario :fixture "Supply explicit height and width in verified drawing units" :expect :no-finding)
+    (:id "ALV-CAD-464-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-411" :revision 1 :category :cmd :volume :cad
+   :title "Three-point arc supplied collinear or repeated points"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Three-point arc supplied collinear or repeated points" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ARC")
+   :tests (
+    (:id "ALV-CMD-411-POS" :kind :positive :status :scenario :fixture "Verified three-point branch and points cannot define unique circular arc" :expect :finding)
+    (:id "ALV-CMD-411-NEG" :kind :negative :status :scenario :fixture "Use three distinct noncollinear points or alternate valid construction" :expect :no-finding)
+    (:id "ALV-CMD-411-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-412" :revision 1 :category :cmd :volume :cad
+   :title "Three-point circle supplied collinear or repeated points"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Three-point circle supplied collinear or repeated points" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CIRCLE")
+   :tests (
+    (:id "ALV-CMD-412-POS" :kind :positive :status :scenario :fixture "Verified three-point branch and points cannot define unique circle" :expect :finding)
+    (:id "ALV-CMD-412-NEG" :kind :negative :status :scenario :fixture "Provide distinct noncollinear points" :expect :no-finding)
+    (:id "ALV-CMD-412-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-413" :revision 1 :category :cmd :volume :cad
+   :title "Explicit diameter option followed by intended radius value"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Explicit diameter option followed by intended radius value" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CIRCLE" "AutoLISP Spec 0.14.87 / Command Entry: SPHERE" "AutoLISP Spec 0.14.87 / Command Entry: CONE" "AutoLISP Spec 0.14.87 / Command Entry: CYLINDER" "AutoLISP Spec 0.14.87 / Command Entry: TORUS")
+   :tests (
+    (:id "ALV-CMD-413-POS" :kind :positive :status :scenario :fixture "Verified selected Diameter branch but supplied numeric value represents radius" :expect :finding)
+    (:id "ALV-CMD-413-NEG" :kind :negative :status :scenario :fixture "Use radius branch or double intended radius" :expect :no-finding)
+    (:id "ALV-CMD-413-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-414" :revision 1 :category :cmd :volume :cad
+   :title "Ellipse second semiaxis distance mistaken for full axis length"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Ellipse second semiaxis distance mistaken for full axis length" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ELLIPSE")
+   :tests (
+    (:id "ALV-CMD-414-POS" :kind :positive :status :scenario :fixture "Verified distance prompt and supplied full intended axis length" :expect :finding)
+    (:id "ALV-CMD-414-NEG" :kind :negative :status :scenario :fixture "Use half intended full axis length" :expect :no-finding)
+    (:id "ALV-CMD-414-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-415" :revision 1 :category :cmd :volume :cad
+   :title "Elliptical arc parameter mistaken for geometric angle"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Elliptical arc parameter mistaken for geometric angle" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ELLIPSE")
+   :tests (
+    (:id "ALV-CMD-415-POS" :kind :positive :status :scenario :fixture "Verified noncircular ellipse and parameter option supplied geometric angle as parameter without conversion" :expect :finding)
+    (:id "ALV-CMD-415-NEG" :kind :negative :status :scenario :fixture "Convert through verified ellipse parameterization or select actual angle option" :expect :no-finding)
+    (:id "ALV-CMD-415-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-416" :revision 1 :category :cmd :volume :cad
+   :title "Rectangle creation inherits nonzero corner shaping contrary to sharp-corner intent"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Rectangle creation inherits nonzero corner shaping contrary to sharp-corner intent" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RECTANG")
+   :tests (
+    (:id "ALV-CMD-416-POS" :kind :positive :status :scenario :fixture "Verified nonzero chamfer or fillet effective and required four sharp corners" :expect :finding)
+    (:id "ALV-CMD-416-NEG" :kind :negative :status :scenario :fixture "Explicitly establish zero corner shaping or verify result" :expect :no-finding)
+    (:id "ALV-CMD-416-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-417" :revision 1 :category :cmd :volume :cad
+   :title "Polygon side count outside documented 3 to 1024 range"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Polygon side count outside documented 3 to 1024 range" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POLYGON")
+   :tests (
+    (:id "ALV-CMD-417-POS" :kind :positive :status :scenario :fixture "Verified supplied integer outside documented interval" :expect :finding)
+    (:id "ALV-CMD-417-NEG" :kind :negative :status :scenario :fixture "Choose permitted number of sides" :expect :no-finding)
+    (:id "ALV-CMD-417-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-418" :revision 1 :category :cmd :volume :cad
+   :title "Inscribed versus circumscribed radius used with incompatible design meaning"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Inscribed versus circumscribed radius used with incompatible design meaning" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: POLYGON" "AutoLISP Spec 0.14.87 / Command Entry: PYRAMID")
+   :tests (
+    (:id "ALV-CMD-418-POS" :kind :positive :status :scenario :fixture "Verified radius derived as apothem but inscribed option selected or converse" :expect :finding)
+    (:id "ALV-CMD-418-NEG" :kind :negative :status :scenario :fixture "Select corresponding option or convert radius using side count" :expect :no-finding)
+    (:id "ALV-CMD-418-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-419" :revision 1 :category :cmd :volume :cad
+   :title "BricsCAD Lite primitive fallback assumed to produce ACIS solid"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :availability)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "BricsCAD Lite primitive fallback assumed to produce ACIS solid" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BOX" "AutoLISP Spec 0.14.87 / Command Entry: CYLINDER" "AutoLISP Spec 0.14.87 / Command Entry: TORUS")
+   :tests (
+    (:id "ALV-CMD-419-POS" :kind :positive :status :scenario :fixture "Verified Lite fallback uses legacy mesh primitive and downstream requires ACIS solid" :expect :finding)
+    (:id "ALV-CMD-419-NEG" :kind :negative :status :scenario :fixture "Use licensed solid-capable target or adapt consumer to verified mesh type" :expect :no-finding)
+    (:id "ALV-CMD-419-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-420" :revision 1 :category :cmd :volume :cad
+   :title "Primitive base or height assumed aligned to WCS despite rotated workplane"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Primitive base or height assumed aligned to WCS despite rotated workplane" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BOX" "AutoLISP Spec 0.14.87 / Command Entry: CYLINDER" "AutoLISP Spec 0.14.87 / Command Entry: WEDGE")
+   :tests (
+    (:id "ALV-CMD-420-POS" :kind :positive :status :scenario :fixture "Verified active workplane differs and desired frame WCS" :expect :finding)
+    (:id "ALV-CMD-420-NEG" :kind :negative :status :scenario :fixture "Establish intended workplane or transform geometry" :expect :no-finding)
+    (:id "ALV-CMD-420-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-421" :revision 1 :category :cmd :volume :cad
+   :title "Frustum creation assumed despite omitted required top radius"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Frustum creation assumed despite omitted required top radius" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONE" "AutoLISP Spec 0.14.87 / Command Entry: PYRAMID")
+   :tests (
+    (:id "ALV-CMD-421-POS" :kind :positive :status :scenario :fixture "Verified top radius choice omitted or zero and intended nonzero planar top face" :expect :finding)
+    (:id "ALV-CMD-421-NEG" :kind :negative :status :scenario :fixture "Supply verified positive required top radius" :expect :no-finding)
+    (:id "ALV-CMD-421-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-422" :revision 1 :category :cmd :volume :cad
+   :title "Wedge slope oriented along wrong axis"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Wedge slope oriented along wrong axis" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: WEDGE")
+   :tests (
+    (:id "ALV-CMD-422-POS" :kind :positive :status :scenario :fixture "Verified wedge tapers along current X axis and intended slope along different axis" :expect :finding)
+    (:id "ALV-CMD-422-NEG" :kind :negative :status :scenario :fixture "Orient workplane or transform resulting solid" :expect :no-finding)
+    (:id "ALV-CMD-422-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-423" :revision 1 :category :cmd :volume :cad
+   :title "Helix turn height and number of turns inconsistent with required total height"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Helix turn height and number of turns inconsistent with required total height" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: HELIX")
+   :tests (
+    (:id "ALV-CMD-423-POS" :kind :positive :status :scenario :fixture "Verified required helix parameters cannot satisfy declared height equals turns times turn height" :expect :finding)
+    (:id "ALV-CMD-423-NEG" :kind :negative :status :scenario :fixture "Reconcile dimensions and verify created helix" :expect :no-finding)
+    (:id "ALV-CMD-423-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-424" :revision 1 :category :cmd :volume :cad
+   :title "Donut inner diameter exceeds outer diameter"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Donut inner diameter exceeds outer diameter" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DONUT")
+   :tests (
+    (:id "ALV-CMD-424-POS" :kind :positive :status :scenario :fixture "Verified inner diameter greater than outer and intended nondegenerate ring" :expect :finding)
+    (:id "ALV-CMD-424-NEG" :kind :negative :status :scenario :fixture "Use ordered valid diameters" :expect :no-finding)
+    (:id "ALV-CMD-424-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-425" :revision 1 :category :cmd :volume :cad
+   :title "Zero donut inside diameter selected while hole required"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Zero donut inside diameter selected while hole required" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DONUT")
+   :tests (
+    (:id "ALV-CMD-425-POS" :kind :positive :status :scenario :fixture "Verified zero inner diameter creates filled circle and project requires hole" :expect :finding)
+    (:id "ALV-CMD-425-NEG" :kind :negative :status :scenario :fixture "Supply positive inner diameter smaller than outer" :expect :no-finding)
+    (:id "ALV-CMD-425-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-426" :revision 1 :category :cmd :volume :cad
+   :title "Construction line direction defined by coincident points"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Construction line direction defined by coincident points" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XLINE" "AutoLISP Spec 0.14.87 / Command Entry: RAY")
+   :tests (
+    (:id "ALV-CMD-426-POS" :kind :positive :status :scenario :fixture "Verified point/through-point branch and equal points" :expect :finding)
+    (:id "ALV-CMD-426-NEG" :kind :negative :status :scenario :fixture "Use distinct points or valid directional option" :expect :no-finding)
+    (:id "ALV-CMD-426-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-427" :revision 1 :category :cmd :volume :cad
+   :title "Infinite construction line consumed as finite segment"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Infinite construction line consumed as finite segment" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XLINE" "AutoLISP Spec 0.14.87 / Command Entry: RAY")
+   :tests (
+    (:id "ALV-CMD-427-POS" :kind :positive :status :scenario :fixture "Verified xline or ray has unbounded extent and downstream treats it as bounded line segment" :expect :finding)
+    (:id "ALV-CMD-427-NEG" :kind :negative :status :scenario :fixture "Use explicit bounded segment or appropriate unbounded geometry algorithm" :expect :no-finding)
+    (:id "ALV-CMD-427-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-428" :revision 1 :category :cmd :volume :cad
+   :title "Polyface face references a vertex outside supplied vertex table"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Polyface face references a vertex outside supplied vertex table" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PFACE")
+   :tests (
+    (:id "ALV-CMD-428-POS" :kind :positive :status :scenario :fixture "Verified nonzero absolute index exceeds count of preceding vertices" :expect :finding)
+    (:id "ALV-CMD-428-NEG" :kind :negative :status :scenario :fixture "Use valid absolute indices and preserve intended visibility sign" :expect :no-finding)
+    (:id "ALV-CMD-428-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-429" :revision 1 :category :cmd :volume :cad
+   :title "Negative polyface vertex reference treated as negative index rather than visibility flag"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Negative polyface vertex reference treated as negative index rather than visibility flag" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PFACE")
+   :tests (
+    (:id "ALV-CMD-429-POS" :kind :positive :status :scenario :fixture "Verified face consumer uses signed number directly as index" :expect :finding)
+    (:id "ALV-CMD-429-NEG" :kind :negative :status :scenario :fixture "Use absolute index and decode edge visibility separately" :expect :no-finding)
+    (:id "ALV-CMD-429-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-430" :revision 1 :category :cmd :volume :cad
+   :title "Mesh primitive assumed to be analytic 3D solid"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mesh primitive assumed to be analytic 3D solid" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESH")
+   :tests (
+    (:id "ALV-CMD-430-POS" :kind :positive :status :scenario :fixture "Verified MESH primitive created and downstream requires ACIS solid" :expect :finding)
+    (:id "ALV-CMD-430-NEG" :kind :negative :status :scenario :fixture "Construct solid or verify supported conversion" :expect :no-finding)
+    (:id "ALV-CMD-430-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-431" :revision 1 :category :cmd :volume :cad
+   :title "Mesh cap attempted on edges not forming required closed gap"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mesh cap attempted on edges not forming required closed gap" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHCAP")
+   :tests (
+    (:id "ALV-CMD-431-POS" :kind :positive :status :scenario :fixture "Verified selected edges do not bound intended closed loop" :expect :finding)
+    (:id "ALV-CMD-431-NEG" :kind :negative :status :scenario :fixture "Resolve valid closed boundary and verify cap" :expect :no-finding)
+    (:id "ALV-CMD-431-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-432" :revision 1 :category :cmd :volume :cad
+   :title "Mesh collapse eliminates required protected vertex or changes adjacent faces"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mesh collapse eliminates required protected vertex or changes adjacent faces" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHCOLLAPSE")
+   :tests (
+    (:id "ALV-CMD-432-POS" :kind :positive :status :scenario :fixture "Verified collapse removes required vertex or alters preserved adjacent geometry" :expect :finding)
+    (:id "ALV-CMD-432-NEG" :kind :negative :status :scenario :fixture "Avoid collapse or authorize topology change" :expect :no-finding)
+    (:id "ALV-CMD-432-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-433" :revision 1 :category :cmd :volume :cad
+   :title "Crease judged absent solely from unsmoothed mesh appearance"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Crease judged absent solely from unsmoothed mesh appearance" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHCREASE")
+   :tests (
+    (:id "ALV-CMD-433-POS" :kind :positive :status :scenario :fixture "Verified crease stored but current smoothness zero hides effect" :expect :finding)
+    (:id "ALV-CMD-433-NEG" :kind :negative :status :scenario :fixture "Query crease property or inspect verified smoothed representation" :expect :no-finding)
+    (:id "ALV-CMD-433-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-434" :revision 1 :category :cmd :volume :cad
+   :title "Zero crease value used despite required crease preservation"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Zero crease value used despite required crease preservation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHCREASE")
+   :tests (
+    (:id "ALV-CMD-434-POS" :kind :positive :status :scenario :fixture "Verified zero removes existing crease and required sharp edge lost" :expect :finding)
+    (:id "ALV-CMD-434-NEG" :kind :negative :status :scenario :fixture "Use appropriate positive crease or Always per target contract" :expect :no-finding)
+    (:id "ALV-CMD-434-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-435" :revision 1 :category :cmd :volume :cad
+   :title "Adjacent mesh faces expected joined despite separate extrusion setting"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Adjacent mesh faces expected joined despite separate extrusion setting" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHEXTRUDE")
+   :tests (
+    (:id "ALV-CMD-435-POS" :kind :positive :status :scenario :fixture "Verified setting creates separate results and project requires joined faces" :expect :finding)
+    (:id "ALV-CMD-435-NEG" :kind :negative :status :scenario :fixture "Select verified join behavior and validate topology" :expect :no-finding)
+    (:id "ALV-CMD-435-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-436" :revision 1 :category :cmd :volume :cad
+   :title "Nonadjacent mesh faces supplied to adjacency-only merge"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Nonadjacent mesh faces supplied to adjacency-only merge" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHMERGE")
+   :tests (
+    (:id "ALV-CMD-436-POS" :kind :positive :status :scenario :fixture "Verified selected faces do not meet required adjacency" :expect :finding)
+    (:id "ALV-CMD-436-NEG" :kind :negative :status :scenario :fixture "Select adjacent face group" :expect :no-finding)
+    (:id "ALV-CMD-436-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-437" :revision 1 :category :cmd :volume :cad
+   :title "Merging noncoplanar corner faces assumed to preserve watertightness"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Merging noncoplanar corner faces assumed to preserve watertightness" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHMERGE")
+   :tests (
+    (:id "ALV-CMD-437-POS" :kind :positive :status :scenario :fixture "Verified corner wrapping merge and result violates required watertight condition or proof obligation" :expect :finding)
+    (:id "ALV-CMD-437-NEG" :kind :negative :status :scenario :fixture "Restrict to coplanar faces or validate resulting watertight mesh" :expect :no-finding)
+    (:id "ALV-CMD-437-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-438" :revision 1 :category :cmd :volume :cad
+   :title "Whole mesh refine assumed to preserve prior smoothing baseline"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Whole mesh refine assumed to preserve prior smoothing baseline" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHREFINE")
+   :tests (
+    (:id "ALV-CMD-438-POS" :kind :positive :status :scenario :fixture "Verified entire object refinement resets smoothing level to zero" :expect :finding)
+    (:id "ALV-CMD-438-NEG" :kind :negative :status :scenario :fixture "Refine appropriate subobjects or preserve original and recompute baseline" :expect :no-finding)
+    (:id "ALV-CMD-438-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-439" :revision 1 :category :cmd :volume :cad
+   :title "Whole mesh refinement exceeds declared face or memory budget"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Whole mesh refinement exceeds declared face or memory budget" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHREFINE")
+   :tests (
+    (:id "ALV-CMD-439-POS" :kind :positive :status :scenario :fixture "Verified predicted/observed refined count exceeds configured limit" :expect :finding)
+    (:id "ALV-CMD-439-NEG" :kind :negative :status :scenario :fixture "Refine only required faces or adapt resolution" :expect :no-finding)
+    (:id "ALV-CMD-439-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-440" :revision 1 :category :cmd :volume :cad
+   :title "Mesh smoothing conversion assumed to preserve original exact solid representation"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mesh smoothing conversion assumed to preserve original exact solid representation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHSMOOTH" "AutoLISP Spec 0.14.87 / Command Entry: CONVTOMESH")
+   :tests (
+    (:id "ALV-CMD-440-POS" :kind :positive :status :scenario :fixture "Verified eligible solid converted to tessellated mesh and downstream expects original analytic geometry" :expect :finding)
+    (:id "ALV-CMD-440-NEG" :kind :negative :status :scenario :fixture "Preserve original or validate conversion accuracy and resulting type" :expect :no-finding)
+    (:id "ALV-CMD-440-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-441" :revision 1 :category :cmd :volume :cad
+   :title "Decrease smoothness attempted below mesh refinement baseline"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Decrease smoothness attempted below mesh refinement baseline" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHSMOOTHLESS")
+   :tests (
+    (:id "ALV-CMD-441-POS" :kind :positive :status :scenario :fixture "Verified mesh already at level zero or refined baseline and attempted further decrease" :expect :finding)
+    (:id "ALV-CMD-441-NEG" :kind :negative :status :scenario :fixture "Check effective smoothing level before decreasing" :expect :no-finding)
+    (:id "ALV-CMD-441-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-442" :revision 1 :category :cmd :volume :cad
+   :title "Mesh spin supplied nontriangular or nonadjacent faces"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mesh spin supplied nontriangular or nonadjacent faces" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHSPIN")
+   :tests (
+    (:id "ALV-CMD-442-POS" :kind :positive :status :scenario :fixture "Verified selected pair fails adjacent triangular face prerequisite" :expect :finding)
+    (:id "ALV-CMD-442-NEG" :kind :negative :status :scenario :fixture "Triangulate suitable faces and select adjacent pair" :expect :no-finding)
+    (:id "ALV-CMD-442-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-443" :revision 1 :category :cmd :volume :cad
+   :title "Mesh split endpoints not on selected face edges"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mesh split endpoints not on selected face edges" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHSPLIT")
+   :tests (
+    (:id "ALV-CMD-443-POS" :kind :positive :status :scenario :fixture "Verified specified endpoints outside required edges" :expect :finding)
+    (:id "ALV-CMD-443-NEG" :kind :negative :status :scenario :fixture "Choose verified edge points or valid Vertex option" :expect :no-finding)
+    (:id "ALV-CMD-443-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-444" :revision 1 :category :cmd :volume :cad
+   :title "Uncrease removes feature needed for required sharp edge"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Uncrease removes feature needed for required sharp edge" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MESHUNCREASE")
+   :tests (
+    (:id "ALV-CMD-444-POS" :kind :positive :status :scenario :fixture "Verified selected crease required by design" :expect :finding)
+    (:id "ALV-CMD-444-NEG" :kind :negative :status :scenario :fixture "Exclude protected crease or authorize and validate change" :expect :no-finding)
+    (:id "ALV-CMD-444-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-445" :revision 1 :category :cmd :volume :cad
+   :title "BricsCAD mesh conversion assumed to discard source BIM identity"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "BricsCAD mesh conversion assumed to discard source BIM identity" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVTOMESH")
+   :tests (
+    (:id "ALV-CMD-445-POS" :kind :positive :status :scenario :fixture "Verified converted object mesh approximates original surface and consumer requires analytic representation" :expect :finding)
+    (:id "ALV-CMD-445-NEG" :kind :negative :status :scenario :fixture "Preserve analytic source and validate tessellation for consumer" :expect :no-finding)
+    (:id "ALV-CMD-445-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-446" :revision 1 :category :cmd :volume :cad
+   :title "Planar surface Object branch supplied open or nonplanar boundary"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Planar surface Object branch supplied open or nonplanar boundary" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PLANESURF")
+   :tests (
+    (:id "ALV-CMD-446-POS" :kind :positive :status :scenario :fixture "Verified selection not closed planar boundary under target contract" :expect :finding)
+    (:id "ALV-CMD-446-NEG" :kind :negative :status :scenario :fixture "Construct valid closed coplanar boundary" :expect :no-finding)
+    (:id "ALV-CMD-446-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-447" :revision 1 :category :cmd :volume :cad
+   :title "Original boundary or surface removed by effective DELOBJ setting"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :sysvar-contracts :lifetimes :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Original boundary or surface removed by effective DELOBJ setting" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PLANESURF" "AutoLISP Spec 0.14.87 / Command Entry: THICKEN")
+   :tests (
+    (:id "ALV-CMD-447-POS" :kind :positive :status :scenario :fixture "Verified selected source deleted and downstream needs original reference" :expect :finding)
+    (:id "ALV-CMD-447-NEG" :kind :negative :status :scenario :fixture "Preserve source via applicable setting or migrate reference" :expect :no-finding)
+    (:id "ALV-CMD-447-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-448" :revision 1 :category :cmd :volume :cad
+   :title "Edge surface supplied four curves not forming closed contiguous loop"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Edge surface supplied four curves not forming closed contiguous loop" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: EDGESURF")
+   :tests (
+    (:id "ALV-CMD-448-POS" :kind :positive :status :scenario :fixture "Verified endpoints do not form required contiguous loop" :expect :finding)
+    (:id "ALV-CMD-448-NEG" :kind :negative :status :scenario :fixture "Select four compatible curves with verified endpoint connectivity" :expect :no-finding)
+    (:id "ALV-CMD-448-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-449" :revision 1 :category :cmd :volume :cad
+   :title "Edge selection order reverses required M and N mesh directions"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Edge selection order reverses required M and N mesh directions" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: EDGESURF")
+   :tests (
+    (:id "ALV-CMD-449-POS" :kind :positive :status :scenario :fixture "Verified first edge selects M direction and intended density axes changed by order" :expect :finding)
+    (:id "ALV-CMD-449-NEG" :kind :negative :status :scenario :fixture "Select correct first edge and adjacent edges" :expect :no-finding)
+    (:id "ALV-CMD-449-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-450" :revision 1 :category :cmd :volume :cad
+   :title "Revolved mesh included angle confused with absolute ending angle"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Revolved mesh included angle confused with absolute ending angle" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REVSURF")
+   :tests (
+    (:id "ALV-CMD-450-POS" :kind :positive :status :scenario :fixture "Verified specified start nonzero and supplied final angle rather than intended sweep" :expect :finding)
+    (:id "ALV-CMD-450-NEG" :kind :negative :status :scenario :fixture "Compute included sweep from required bounds" :expect :no-finding)
+    (:id "ALV-CMD-450-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-451" :revision 1 :category :cmd :volume :cad
+   :title "Ruled surface given incompatible closed or 3D boundary"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Ruled surface given incompatible closed or 3D boundary" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: RULESURF")
+   :tests (
+    (:id "ALV-CMD-451-POS" :kind :positive :status :scenario :fixture "Verified target rejects selected boundary type according to contract" :expect :finding)
+    (:id "ALV-CMD-451-NEG" :kind :negative :status :scenario :fixture "Choose supported open entities and verify resulting surface" :expect :no-finding)
+    (:id "ALV-CMD-451-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-452" :revision 1 :category :cmd :volume :cad
+   :title "Tabulated surface direction supplied curved or closed path"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Tabulated surface direction supplied curved or closed path" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TABSURF")
+   :tests (
+    (:id "ALV-CMD-452-POS" :kind :positive :status :scenario :fixture "Verified direction vector entity not supported straight direction source" :expect :finding)
+    (:id "ALV-CMD-452-NEG" :kind :negative :status :scenario :fixture "Choose supported straight open direction entity and verify vector" :expect :no-finding)
+    (:id "ALV-CMD-452-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-453" :revision 1 :category :cmd :volume :cad
+   :title "Tangency-only blend used where smooth continuity required"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Tangency-only blend used where smooth continuity required" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BLEND")
+   :tests (
+    (:id "ALV-CMD-453-POS" :kind :positive :status :scenario :fixture "Verified Tangent rather than Smooth selected and project requires higher continuity" :expect :finding)
+    (:id "ALV-CMD-453-NEG" :kind :negative :status :scenario :fixture "Select verified Smooth and check resulting continuity" :expect :no-finding)
+    (:id "ALV-CMD-453-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-454" :revision 1 :category :cmd :volume :cad
+   :title "Blend assumed to trim or extend source curves"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Blend assumed to trim or extend source curves" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BLEND")
+   :tests (
+    (:id "ALV-CMD-454-POS" :kind :positive :status :scenario :fixture "Verified blend creates spline between endpoints while source lengths unchanged" :expect :finding)
+    (:id "ALV-CMD-454-NEG" :kind :negative :status :scenario :fixture "Perform authorized explicit source edit if necessary" :expect :no-finding)
+    (:id "ALV-CMD-454-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-455" :revision 1 :category :cmd :volume :cad
+   :title "Presspull Multiple expands beyond intended modification scope"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :selection-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Presspull Multiple expands beyond intended modification scope" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PRESSPULL")
+   :tests (
+    (:id "ALV-CMD-455-POS" :kind :positive :status :scenario :fixture "Verified open 2D object extrusion creates surface" :expect :finding)
+    (:id "ALV-CMD-455-NEG" :kind :negative :status :scenario :fixture "Use closed/bounded profile or verify resulting solid" :expect :no-finding)
+    (:id "ALV-CMD-455-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-456" :revision 1 :category :cmd :volume :cad
+   :title "Presspull on existing solid face treated as creation of independent extruded object"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Presspull on existing solid face treated as creation of independent extruded object" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PRESSPULL")
+   :tests (
+    (:id "ALV-CMD-456-POS" :kind :positive :status :scenario :fixture "Verified face branch offsets existing solid and consumer expects new independent solid" :expect :finding)
+    (:id "ALV-CMD-456-NEG" :kind :negative :status :scenario :fixture "Construct separate extrusion or validate intended offset effect" :expect :no-finding)
+    (:id "ALV-CMD-456-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-457" :revision 1 :category :cmd :volume :cad
+   :title "Imprint target lacks suitable planar face"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Imprint target lacks suitable planar face" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: IMPRINT")
+   :tests (
+    (:id "ALV-CMD-457-POS" :kind :positive :status :scenario :fixture "Verified target entirely curved and required planar face absent" :expect :finding)
+    (:id "ALV-CMD-457-NEG" :kind :negative :status :scenario :fixture "Select suitable planar face or supported alternative projection" :expect :no-finding)
+    (:id "ALV-CMD-457-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-458" :revision 1 :category :cmd :volume :cad
+   :title "Imprint deletes required source entity"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :lifetimes :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Imprint deletes required source entity" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: IMPRINT")
+   :tests (
+    (:id "ALV-CMD-458-POS" :kind :positive :status :scenario :fixture "Verified delete source chosen and later use needs original" :expect :finding)
+    (:id "ALV-CMD-458-NEG" :kind :negative :status :scenario :fixture "Retain source or migrate references" :expect :no-finding)
+    (:id "ALV-CMD-458-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-459" :revision 1 :category :cmd :volume :cad
+   :title "Projection direction follows view instead of required UCS Z or explicit vector"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Projection direction follows view instead of required UCS Z or explicit vector" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: PROJECTGEOMETRY")
+   :tests (
+    (:id "ALV-CMD-459-POS" :kind :positive :status :scenario :fixture "Verified view direction differs from intended projection vector" :expect :finding)
+    (:id "ALV-CMD-459-NEG" :kind :negative :status :scenario :fixture "Select applicable UCS/Points option and verify direction" :expect :no-finding)
+    (:id "ALV-CMD-459-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-460" :revision 1 :category :cmd :volume :cad
+   :title "Static section region treated as live section object"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Static section region treated as live section object" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECTION" "AutoLISP Spec 0.14.87 / Command Entry: SECTIONPLANE")
+   :tests (
+    (:id "ALV-CMD-460-POS" :kind :positive :status :scenario :fixture "Verified SECTION produces 2D region and consumer uses live-section operation" :expect :finding)
+    (:id "ALV-CMD-460-NEG" :kind :negative :status :scenario :fixture "Create verified SECTIONPLANE object or regenerate static section" :expect :no-finding)
+    (:id "ALV-CMD-460-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-461" :revision 1 :category :cmd :volume :cad
+   :title "Section jog insertion point not on current section line"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Section jog insertion point not on current section line" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECTIONPLANEJOG")
+   :tests (
+    (:id "ALV-CMD-461-POS" :kind :positive :status :scenario :fixture "Verified point outside resolved section line" :expect :finding)
+    (:id "ALV-CMD-461-NEG" :kind :negative :status :scenario :fixture "Select valid point on section" :expect :no-finding)
+    (:id "ALV-CMD-461-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-462" :revision 1 :category :cmd :volume :cad
+   :title "Section block Include all entities exceeds declared source selection"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :selection-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Section block Include all entities exceeds declared source selection" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECTIONPLANETOBLOCK")
+   :tests (
+    (:id "ALV-CMD-462-POS" :kind :positive :status :scenario :fixture "Verified source option includes unrelated geometry" :expect :finding)
+    (:id "ALV-CMD-462-NEG" :kind :negative :status :scenario :fixture "Select authorized source set" :expect :no-finding)
+    (:id "ALV-CMD-462-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-463" :revision 1 :category :cmd :volume :cad
+   :title "Section export or replacement targets protected existing artifact"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Section export or replacement targets protected existing artifact" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SECTIONPLANETOBLOCK")
+   :tests (
+    (:id "ALV-CMD-463-POS" :kind :positive :status :scenario :fixture "Verified destination replaces required block or file without authorization" :expect :finding)
+    (:id "ALV-CMD-463-NEG" :kind :negative :status :scenario :fixture "Use authorized destination and verify output" :expect :no-finding)
+    (:id "ALV-CMD-463-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-464" :revision 1 :category :cmd :volume :cad
+   :title "Tangent chain fillet extends beyond intended edges"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :selection-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Tangent chain fillet extends beyond intended edges" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FILLETEDGE")
+   :tests (
+    (:id "ALV-CMD-464-POS" :kind :positive :status :scenario :fixture "Verified Chain selects additional protected tangent edges" :expect :finding)
+    (:id "ALV-CMD-464-NEG" :kind :negative :status :scenario :fixture "Select allowed edges explicitly or verify complete chain" :expect :no-finding)
+    (:id "ALV-CMD-464-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-465" :revision 1 :category :cmd :volume :cad
+   :title "Multiple chamfer edges supplied across incompatible faces"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Multiple chamfer edges supplied across incompatible faces" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CHAMFEREDGE")
+   :tests (
+    (:id "ALV-CMD-465-POS" :kind :positive :status :scenario :fixture "Verified selection violates documented same-face prerequisite" :expect :finding)
+    (:id "ALV-CMD-465-NEG" :kind :negative :status :scenario :fixture "Split selections by valid face" :expect :no-finding)
+    (:id "ALV-CMD-465-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-465" :revision 1 :category :cad :volume :cad
+   :title "Fit entire drawing mode exceeds authorized fitting selection"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :selection-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fit entire drawing mode exceeds authorized fitting selection" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: FITLINEFITARCMODE" "AutoLISP Spec 0.14.87 / Command Entry: FITLINE" "AutoLISP Spec 0.14.87 / Command Entry: FITARC")
+   :tests (
+    (:id "ALV-CAD-465-POS" :kind :positive :status :scenario :fixture "Verified effective whole drawing selection includes prohibited source geometry" :expect :finding)
+    (:id "ALV-CAD-465-NEG" :kind :negative :status :scenario :fixture "Establish verified scoped selection" :expect :no-finding)
+    (:id "ALV-CAD-465-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-466" :revision 1 :category :cad :volume :cad
+   :title "Planar fit selected when spatial fitting required"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Planar fit selected when spatial fitting required" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: FITLINEFITARCMODE" "AutoLISP Spec 0.14.87 / Command Entry: FITLINE" "AutoLISP Spec 0.14.87 / Command Entry: FITARC")
+   :tests (
+    (:id "ALV-CAD-466-POS" :kind :positive :status :scenario :fixture "Verified effective planar fitting mode and noncoplanar intended samples" :expect :finding)
+    (:id "ALV-CAD-466-NEG" :kind :negative :status :scenario :fixture "Select verified 3D fitting or appropriately project and validate" :expect :no-finding)
+    (:id "ALV-CAD-466-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-467" :revision 1 :category :cad :volume :cad
+   :title "Fit deletes source entities required for later use"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :lifetimes :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fit deletes source entities required for later use" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: FITLINEFITARCMODE" "AutoLISP Spec 0.14.87 / Command Entry: FITLINE" "AutoLISP Spec 0.14.87 / Command Entry: FITARC")
+   :tests (
+    (:id "ALV-CAD-467-POS" :kind :positive :status :scenario :fixture "Verified effective delete-original flag and protected source consumed later" :expect :finding)
+    (:id "ALV-CAD-467-NEG" :kind :negative :status :scenario :fixture "Preserve originals or migrate references" :expect :no-finding)
+    (:id "ALV-CAD-467-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-468" :revision 1 :category :cad :volume :cad
+   :title "Sketch output entity representation assumed independent of effective setting"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :object-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Sketch output entity representation assumed independent of effective setting" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SKPOLY" "AutoLISP Spec 0.14.87 / Command Entry: SKETCH")
+   :tests (
+    (:id "ALV-CAD-468-POS" :kind :positive :status :scenario :fixture "Verified sketch output type differs from consumer required type" :expect :finding)
+    (:id "ALV-CAD-468-NEG" :kind :negative :status :scenario :fixture "Set or verify supported output representation" :expect :no-finding)
+    (:id "ALV-CAD-468-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-469" :revision 1 :category :cad :volume :cad
+   :title "Sketch increment exceeds required sampling spacing"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Sketch increment exceeds required sampling spacing" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SKETCHINC" "AutoLISP Spec 0.14.87 / Command Entry: SKETCH")
+   :tests (
+    (:id "ALV-CAD-469-POS" :kind :positive :status :scenario :fixture "Verified increment in drawing units exceeds project spacing bound" :expect :finding)
+    (:id "ALV-CAD-469-NEG" :kind :negative :status :scenario :fixture "Use compatible increment and verify geometry" :expect :no-finding)
+    (:id "ALV-CAD-469-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-466" :revision 1 :category :cmd :volume :cad
+   :title "Apparent intersection snap used as proof of actual 3D intersection"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Apparent intersection snap used as proof of actual 3D intersection" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: 2DINTERSECTION")
+   :tests (
+    (:id "ALV-CMD-466-POS" :kind :positive :status :scenario :fixture "Verified projected entities appear to intersect but are separated in 3D" :expect :finding)
+    (:id "ALV-CMD-466-NEG" :kind :negative :status :scenario :fixture "Compute and validate actual spatial intersection" :expect :no-finding)
+    (:id "ALV-CMD-466-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-467" :revision 1 :category :cmd :volume :cad
+   :title "Least-squares-style fitting assumed to pass through every source point"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Least-squares-style fitting assumed to pass through every source point" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FITARC" "AutoLISP Spec 0.14.87 / Command Entry: FITLINE" "AutoLISP Spec 0.14.87 / Command Entry: FITPOLYLINE")
+   :tests (
+    (:id "ALV-CMD-467-POS" :kind :positive :status :scenario :fixture "Verified fitted approximation has residual outside required exact-point tolerance" :expect :finding)
+    (:id "ALV-CMD-467-NEG" :kind :negative :status :scenario :fixture "Validate actual residual or use interpolating construction" :expect :no-finding)
+    (:id "ALV-CMD-467-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-468" :revision 1 :category :cmd :volume :cad
+   :title "Polyline fit assumed to generate exactly one entity"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Polyline fit assumed to generate exactly one entity" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FITPOLYLINE")
+   :tests (
+    (:id "ALV-CMD-468-POS" :kind :positive :status :scenario :fixture "Verified operation produces multiple polylines and consumer uses only one" :expect :finding)
+    (:id "ALV-CMD-468-NEG" :kind :negative :status :scenario :fixture "Collect and verify all resulting entities" :expect :no-finding)
+    (:id "ALV-CMD-468-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-469" :revision 1 :category :cmd :volume :cad
+   :title "Flatten uses view XY rather than intended WCS XY"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Flatten uses view XY rather than intended WCS XY" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FLATTEN")
+   :tests (
+    (:id "ALV-CMD-469-POS" :kind :positive :status :scenario :fixture "Verified rotated view and required projection plane differs" :expect :finding)
+    (:id "ALV-CMD-469-NEG" :kind :negative :status :scenario :fixture "Establish intended view or explicitly project to required plane" :expect :no-finding)
+    (:id "ALV-CMD-469-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-470" :revision 1 :category :cmd :volume :cad
+   :title "Flatten invoked with perspective active"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Flatten invoked with perspective active" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: FLATTEN")
+   :tests (
+    (:id "ALV-CMD-470-POS" :kind :positive :status :scenario :fixture "Verified effective perspective mode and target requires PERSPECTIVE=0" :expect :finding)
+    (:id "ALV-CMD-470-NEG" :kind :negative :status :scenario :fixture "Set verified orthographic view or supported alternative" :expect :no-finding)
+    (:id "ALV-CMD-470-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-471" :revision 1 :category :cmd :volume :cad
+   :title "Simplification removes vertices required for exact geometry or provenance"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Simplification removes vertices required for exact geometry or provenance" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SIMPLIFY")
+   :tests (
+    (:id "ALV-CMD-471-POS" :kind :positive :status :scenario :fixture "Verified required vertices removed while general shape retained" :expect :finding)
+    (:id "ALV-CMD-471-NEG" :kind :negative :status :scenario :fixture "Protect required vertices or validate permitted approximation" :expect :no-finding)
+    (:id "ALV-CMD-471-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-472" :revision 1 :category :cmd :volume :cad
+   :title "ELEV treated as default-only operation on BricsCAD selection-edit branch"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "ELEV treated as default-only operation on BricsCAD selection-edit branch" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ELEV" "AutoLISP Spec 0.14.87 / System Variable Entry: ELEVATION" "AutoLISP Spec 0.14.87 / System Variable Entry: THICKNESS")
+   :tests (
+    (:id "ALV-CMD-472-POS" :kind :positive :status :scenario :fixture "Verified dialect changes selected existing objects when consumer intends only defaults" :expect :finding)
+    (:id "ALV-CMD-472-NEG" :kind :negative :status :scenario :fixture "Use verified sysvar/default workflow and preserve existing geometry" :expect :no-finding)
+    (:id "ALV-CMD-472-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-473" :revision 1 :category :cmd :volume :cad
+   :title "Divide count outside documented 2 to 32767 interval"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Divide count outside documented 2 to 32767 interval" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIVIDE")
+   :tests (
+    (:id "ALV-CMD-473-POS" :kind :positive :status :scenario :fixture "Verified segment count out of range" :expect :finding)
+    (:id "ALV-CMD-473-NEG" :kind :negative :status :scenario :fixture "Use valid integer segment count" :expect :no-finding)
+    (:id "ALV-CMD-473-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-474" :revision 1 :category :cmd :volume :cad
+   :title "Divide or measure assumed to split original curve into segments"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Divide or measure assumed to split original curve into segments" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIVIDE" "AutoLISP Spec 0.14.87 / Command Entry: MEASURE")
+   :tests (
+    (:id "ALV-CMD-474-POS" :kind :positive :status :scenario :fixture "Verified command places points/blocks and source curve remains intact" :expect :finding)
+    (:id "ALV-CMD-474-NEG" :kind :negative :status :scenario :fixture "Use explicit split operation if required or consume marker objects" :expect :no-finding)
+    (:id "ALV-CMD-474-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-475" :revision 1 :category :cmd :volume :cad
+   :title "Block placement assumed aligned to source curve despite nonalignment mode"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Block placement assumed aligned to source curve despite nonalignment mode" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIVIDE" "AutoLISP Spec 0.14.87 / Command Entry: MEASURE")
+   :tests (
+    (:id "ALV-CMD-475-POS" :kind :positive :status :scenario :fixture "Verified explicit nonalignment option and UCS orientation differs from curve tangent" :expect :finding)
+    (:id "ALV-CMD-475-NEG" :kind :negative :status :scenario :fixture "Select required alignment and verify block transform" :expect :no-finding)
+    (:id "ALV-CMD-475-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-476" :revision 1 :category :cmd :volume :cad
+   :title "Mass properties assumed to include ignored unsupported object types"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mass properties assumed to include ignored unsupported object types" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MASSPROP")
+   :tests (
+    (:id "ALV-CMD-476-POS" :kind :positive :status :scenario :fixture "Verified selection includes meshes or curves not accepted as regions/3D solids and project totals require them" :expect :finding)
+    (:id "ALV-CMD-476-NEG" :kind :negative :status :scenario :fixture "Use valid representations or measure excluded geometry separately" :expect :no-finding)
+    (:id "ALV-CMD-476-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-477" :revision 1 :category :cmd :volume :cad
+   :title "Mass-property report file assumed created despite negative file option"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :file-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Mass-property report file assumed created despite negative file option" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MASSPROP")
+   :tests (
+    (:id "ALV-CMD-477-POS" :kind :positive :status :scenario :fixture "Verified No selected and consumer reads expected MPR output" :expect :finding)
+    (:id "ALV-CMD-477-NEG" :kind :negative :status :scenario :fixture "Select authorized file output and verify file" :expect :no-finding)
+    (:id "ALV-CMD-477-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-478" :revision 1 :category :cmd :volume :cad
+   :title "Removing solid history invalidates required editable original components"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Removing solid history invalidates required editable original components" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BREP")
+   :tests (
+    (:id "ALV-CMD-478-POS" :kind :positive :status :scenario :fixture "Verified BREP discards solid construction history needed later" :expect :finding)
+    (:id "ALV-CMD-478-NEG" :kind :negative :status :scenario :fixture "Preserve history or explicitly migrate workflow" :expect :no-finding)
+    (:id "ALV-CMD-478-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-479" :revision 1 :category :cmd :volume :cad
+   :title "Surface BREP removes required associativity and expressions"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Surface BREP removes required associativity and expressions" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: BREP")
+   :tests (
+    (:id "ALV-CMD-479-POS" :kind :positive :status :scenario :fixture "Verified surface associativity removed and subsequent update depends on expression" :expect :finding)
+    (:id "ALV-CMD-479-NEG" :kind :negative :status :scenario :fixture "Preserve source surface definition or regenerate verified association" :expect :no-finding)
+    (:id "ALV-CMD-479-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-480" :revision 1 :category :cmd :volume :cad
+   :title "Polyline conversion assumed successful for unsupported fitted or vertex-XData source"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Polyline conversion assumed successful for unsupported fitted or vertex-XData source" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CONVERTPOLY")
+   :tests (
+    (:id "ALV-CMD-480-POS" :kind :positive :status :scenario :fixture "Verified source is curve-fit/splined or has vertex extended data excluded by contract" :expect :finding)
+    (:id "ALV-CMD-480-NEG" :kind :negative :status :scenario :fixture "Use suitable conversion workflow and validate output" :expect :no-finding)
+    (:id "ALV-CMD-480-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-481" :revision 1 :category :cmd :volume :cad
+   :title "Legacy AI polygon primitive consumed as ACIS solid"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Legacy AI polygon primitive consumed as ACIS solid" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: AI_CONE" "AutoLISP Spec 0.14.87 / Command Entry: AI_WEDGE")
+   :tests (
+    (:id "ALV-CMD-481-POS" :kind :positive :status :scenario :fixture "Verified AI command creates polygon/polyface mesh and consumer needs ACIS" :expect :finding)
+    (:id "ALV-CMD-481-NEG" :kind :negative :status :scenario :fixture "Use verified solid construction or validate conversion" :expect :no-finding)
+    (:id "ALV-CMD-481-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-482" :revision 1 :category :cmd :volume :cad
+   :title "Visibility toggle affects other collinear 3DFACE edges outside intended set"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Visibility toggle affects other collinear 3DFACE edges outside intended set" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: EDGE")
+   :tests (
+    (:id "ALV-CMD-482-POS" :kind :positive :status :scenario :fixture "Verified collinear edges toggle together and protected edge included" :expect :finding)
+    (:id "ALV-CMD-482-NEG" :kind :negative :status :scenario :fixture "Use scoped visibility edit or account for all affected edges" :expect :no-finding)
+    (:id "ALV-CMD-482-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-483" :revision 1 :category :cmd :volume :cad
+   :title "Extracted edges assumed to remain on source object layers"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Extracted edges assumed to remain on source object layers" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XEDGES")
+   :tests (
+    (:id "ALV-CMD-483-POS" :kind :positive :status :scenario :fixture "Verified command creates extracted edges on current layer different from required source layer" :expect :finding)
+    (:id "ALV-CMD-483-NEG" :kind :negative :status :scenario :fixture "Set correct current layer or remap result and verify" :expect :no-finding)
+    (:id "ALV-CMD-483-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-484" :revision 1 :category :cmd :volume :cad
+   :title "Extracted face assumed to be live face of original solid"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Extracted face assumed to be live face of original solid" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: XFACES")
+   :tests (
+    (:id "ALV-CMD-484-POS" :kind :positive :status :scenario :fixture "Verified command creates copy and consumer attempts mutation of original through copy" :expect :finding)
+    (:id "ALV-CMD-484-NEG" :kind :negative :status :scenario :fixture "Resolve actual source face or use intended copied geometry" :expect :no-finding)
+    (:id "ALV-CMD-484-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-485" :revision 1 :category :cmd :volume :cad
+   :title "Space transfer assumed to preserve raw numeric entity dimensions"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Space transfer assumed to preserve raw numeric entity dimensions" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: CHSPACE")
+   :tests (
+    (:id "ALV-CMD-485-POS" :kind :positive :status :scenario :fixture "Verified source/target viewport scale differs, command scales entities to visual size" :expect :finding)
+    (:id "ALV-CMD-485-NEG" :kind :negative :status :scenario :fixture "Use verified scale transform and distinguish physical vs visual dimensions" :expect :no-finding)
+    (:id "ALV-CMD-485-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-486" :revision 1 :category :cmd :volume :cad
+   :title "Paper/model distance conversion interpreted in wrong direction"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Paper/model distance conversion interpreted in wrong direction" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SPACETRANS")
+   :tests (
+    (:id "ALV-CMD-486-POS" :kind :positive :status :scenario :fixture "Verified active model space within viewport prompts paper distance while consumer supplies model distance" :expect :finding)
+    (:id "ALV-CMD-486-NEG" :kind :negative :status :scenario :fixture "Choose verified conversion direction and viewport" :expect :no-finding)
+    (:id "ALV-CMD-486-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-487" :revision 1 :category :cmd :volume :cad
+   :title "Cookie-cutter trim affects every crossing object outside authorized set"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :selection-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Cookie-cutter trim affects every crossing object outside authorized set" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: EXTRIM")
+   :tests (
+    (:id "ALV-CMD-487-POS" :kind :positive :status :scenario :fixture "Verified selected side includes unrelated crossing geometry" :expect :finding)
+    (:id "ALV-CMD-487-NEG" :kind :negative :status :scenario :fixture "Use authorized scoped trim or verify all affected objects" :expect :no-finding)
+    (:id "ALV-CMD-487-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-488" :revision 1 :category :cmd :volume :cad
+   :title "Multiple polyline edit converts or modifies prohibited selection members"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Multiple polyline edit converts or modifies prohibited selection members" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MPEDIT")
+   :tests (
+    (:id "ALV-CMD-488-POS" :kind :positive :status :scenario :fixture "Verified conversion or edit option affects protected selected lines/arcs/polylines" :expect :finding)
+    (:id "ALV-CMD-488-NEG" :kind :negative :status :scenario :fixture "Filter explicit authorized scope" :expect :no-finding)
+    (:id "ALV-CMD-488-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-489" :revision 1 :category :cmd :volume :cad
+   :title "Multiline shape assumed independent of current style justification or scale"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Multiline shape assumed independent of current style justification or scale" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: MLINE")
+   :tests (
+    (:id "ALV-CMD-489-POS" :kind :positive :status :scenario :fixture "Verified implicit effective style differs from intended parallel offsets" :expect :finding)
+    (:id "ALV-CMD-489-NEG" :kind :negative :status :scenario :fixture "Specify verified style, justification and scale" :expect :no-finding)
+    (:id "ALV-CMD-489-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-490" :revision 1 :category :cmd :volume :cad
+   :title "One-point alignment assumed to adjust viewport zoom"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "One-point alignment assumed to adjust viewport zoom" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNSPACE")
+   :tests (
+    (:id "ALV-CMD-490-POS" :kind :positive :status :scenario :fixture "Verified one point pair adjusts position only and project requires scale change" :expect :finding)
+    (:id "ALV-CMD-490-NEG" :kind :negative :status :scenario :fixture "Use two verified point pairs or explicitly set viewport scale" :expect :no-finding)
+    (:id "ALV-CMD-490-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-491" :revision 1 :category :cmd :volume :cad
+   :title "Layout alignment invoked outside paper space or unsupported perspective viewport"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Layout alignment invoked outside paper space or unsupported perspective viewport" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ALIGNSPACE")
+   :tests (
+    (:id "ALV-CMD-491-POS" :kind :positive :status :scenario :fixture "Verified invocation violates target space or BricsCAD perspective restriction" :expect :finding)
+    (:id "ALV-CMD-491-NEG" :kind :negative :status :scenario :fixture "Establish appropriate paper space and nonperspective viewport" :expect :no-finding)
+    (:id "ALV-CMD-491-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-492" :revision 1 :category :cmd :volume :cad
+   :title "Drawing limits assumed to restrict point entry despite disabled checking"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Drawing limits assumed to restrict point entry despite disabled checking" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: LIMITS")
+   :tests (
+    (:id "ALV-CMD-492-POS" :kind :positive :status :scenario :fixture "Verified LIMCHECK off and code relies on bounds enforcement" :expect :finding)
+    (:id "ALV-CMD-492-NEG" :kind :negative :status :scenario :fixture "Enable appropriate check or validate coordinates explicitly" :expect :no-finding)
+    (:id "ALV-CMD-492-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-470" :revision 1 :category :cad :volume :cad
+   :title "Drawing limits interpreted relative to rotated UCS instead of WCS"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Drawing limits interpreted relative to rotated UCS instead of WCS" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: LIMMIN" "AutoLISP Spec 0.14.87 / System Variable Entry: LIMMAX")
+   :tests (
+    (:id "ALV-CAD-470-POS" :kind :positive :status :scenario :fixture "Verified limits expressed in world coordinates of current space and consumer compares UCS coordinates directly" :expect :finding)
+    (:id "ALV-CAD-470-NEG" :kind :negative :status :scenario :fixture "Transform points to WCS and use correct space limits" :expect :no-finding)
+    (:id "ALV-CAD-470-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-471" :revision 1 :category :cad :volume :cad
+   :title "Drawing limits lower and upper coordinates inverted"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Drawing limits lower and upper coordinates inverted" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: LIMMIN" "AutoLISP Spec 0.14.87 / System Variable Entry: LIMMAX")
+   :tests (
+    (:id "ALV-CAD-471-POS" :kind :positive :status :scenario :fixture "Verified supplied lower coordinate exceeds matching upper coordinate contrary to intended rectangular bounds" :expect :finding)
+    (:id "ALV-CAD-471-NEG" :kind :negative :status :scenario :fixture "Use correctly ordered lower and upper corners" :expect :no-finding)
+    (:id "ALV-CAD-471-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-493" :revision 1 :category :cmd :volume :cad
+   :title "Intersection snap toggle mistaken for Boolean intersection command"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Intersection snap toggle mistaken for Boolean intersection command" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: INTERSECTION")
+   :tests (
+    (:id "ALV-CMD-493-POS" :kind :positive :status :scenario :fixture "Verified INTERSECTION toggles snap in target and consumer expects constructed common solid" :expect :finding)
+    (:id "ALV-CMD-493-NEG" :kind :negative :status :scenario :fixture "Use verified INTERSECT operation for solid intersection" :expect :no-finding)
+    (:id "ALV-CMD-493-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
 ))

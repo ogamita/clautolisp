@@ -54,9 +54,9 @@ this initial documentation commit.
 
 * AutoLISP Spec review
 
-Registry revision 0.22 contains 1,274 candidate rules and 3,822 acceptance
+Registry revision 0.23 contains 1,407 candidate rules and 4,221 acceptance
 scenarios. =make spec-review= builds the complete section triage ledger and
-595 aggregate draft sysvar triples, 2,662 additional target-qualified draft sysvar triples, 84 draft binary field triples and 1,314 draft command-effect triples; it joins 3,291 semantic decisions; =make check-spec-review= checks for drift.
+595 aggregate draft sysvar triples, 2,662 additional target-qualified draft sysvar triples, 84 draft binary field triples and 1,314 draft command-effect triples; it joins 3,440 semantic decisions; =make check-spec-review= checks for drift.
 All 1,051 function entries have a recorded semantic decision; unresolved evidence is not counted as verified coverage.
 See [[file:documentation/alv-spec-review.org][review findings and remaining semantic work]].
 
@@ -73,3 +73,5 @@ See also [[file:tests/reactor-render-fixtures.tsv][45 supplemental source-level 
 See also [[file:tests/document-ui-fixtures.tsv][45 supplemental source-level drawing, collaboration and customization scenarios]].
 
 See also [[file:tests/civil-terrain-cloud-fixtures.tsv][78 supplemental source-level civil, geographic, terrain and point-cloud scenarios]].
+
+See also [[file:tests/primitive-mesh-fixtures.tsv][72 supplemental source-level primitive, curve, mesh and surface scenarios]].

@@ -1106,6 +1106,41 @@ specialize same-cause ownership where relevant.
 31 tooling tests and deterministic regeneration checks pass. No vendor
 runtime or analyzer executed.
 
+* Semantic review pass 17 (registry revision 0.23)
+
+Review 57 previously pending system variables and 92 command entries
+from pinned 0.14.87. Add 133 candidates / 399 scenarios
+(CAD-422–471, CMD-411–493), for 1,407 rules and 4,221 scenarios.
+Expand existing CMD-066 and CMD-184 to additional source commands;
+reuse existing Boolean and surface result predicates. Add 72 conditional
+source examples for 24 predicates.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 1211 | 364 | 499 |
+| Mapped | 2006 | 827 | 511 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 209 | 130 | 23 |
+| Pending | 1287 | 519 | 588 |
+
+1,321 of 1,840 system variables and 1,033 of 1,621 commands have
+individual decisions. Generated sysvar, binary and command-effect
+triples remain unchanged. Review concerns geometry construction,
+spline/NURBS rebuild and closure, legacy polyface and mesh topology,
+ACIS verification and tessellation, display versus actual geometry and
+workplane/space transformations. Where possible require compatible
+geometric representation and policy-dependent intent, not arbitrary
+default numerical tolerances.
+
+Thirty new unresolved decisions: SPACHECKLEVEL range versus prose,
+FACETRES override ambiguity across SPA settings, missing mode/bit
+encodings, FITLINEFITARCMODE availability and flags, extent-refresh
+conditions, eight legacy AI entries with no synopsis/effect, ELEV
+dialect-specific prompts, RULESURF target-specific boundary constraints.
+The review does not infer a command's execution contract solely from
+name presence. 32 tooling tests and deterministic regeneration checks
+pass. No vendor runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

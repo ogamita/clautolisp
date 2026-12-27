@@ -1,5 +1,5 @@
 ;; ALV registry root; data only. Rule volumes and profiles are canonical.
-(:alv-registry :schema 1 :revision "0.22"
+(:alv-registry :schema 1 :revision "0.23"
  :default-profiles ("correctness")
  :command-alternatives "command-alternatives.sexp"
  :volumes ("language.sexp" "cad.sexp" "project.sexp")
@@ -183,4 +183,7 @@
   (:generic "ALV-CMD-007" :specific ("ALV-CMD-301" "ALV-CMD-333" "ALV-CMD-382" "ALV-CMD-406") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
   (:generic "ALV-CMD-008" :specific ("ALV-CMD-311" "ALV-CMD-365" "ALV-CMD-409") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
   (:generic "ALV-CAD-407" :specific ("ALV-CMD-401") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
+  (:generic "ALV-CAD-232" :specific ("ALV-CAD-436") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
+  (:generic "ALV-CMD-007" :specific ("ALV-CMD-477" "ALV-CMD-480") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
+  (:generic "ALV-CMD-008" :specific ("ALV-CMD-413" "ALV-CMD-428" "ALV-CMD-442") :relation :more-specific :when :same-cause :description "Specific predicate owns identical evidenced cause only; preserve independent geometry, lifetime, or policy findings.")
  ))

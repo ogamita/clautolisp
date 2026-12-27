@@ -444,3 +444,17 @@ raster/section/vector output independently. A generated model or visual
 fit is not proof of survey accuracy. Require known effective state and
 explicit project precision/scope for related findings, leave ambiguous
 contracts inconclusive. No exact prompt automata are inferred from prose.
+
+* Geometry primitives, NURBS and meshes (revision 0.23)
+
+Track explicit and inherited dimensions, UCS/Z/default elevation,
+representation kind, unbounded geometry, curve construction conditions,
+control vertex/knot/degree and seam continuity, mesh subobject and edge
+identity, face adjacency, source deletion, ACIS checking and faceting
+controls, and actual quantitative error and resource bounds independently
+of display. Distinguish entity creation from parameterised or history
+retaining representation and model/paper visual scaling. Require verified
+prompt/target/edition and state facts before diagnosing defects. Reuse
+existing Boolean predicates and open-profile result rule rather than
+registering identical causes for additional commands. Branch-specific
+errors remain inconclusive without verified behavior.

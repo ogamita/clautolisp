@@ -730,6 +730,57 @@ class RegistryTests(unittest.TestCase):
         unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
         self.assertTrue({"CVASSOCIATIVITY", "CVGRADEUNITPREC", "GEOCSMAPPRIORITY", "GEOMAPKEY", "POINTCLOUDEXPORT", "-POINTCLOUDATTACH", "POINTCLOUDPOINTSIZE_PLUS"} <= unresolved)
 
+    def test_primitive_mesh_review_and_source_fixtures(self):
+        import csv
+        from collections import Counter
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for prefix, start, end in (("CAD", 422, 471), ("CMD", 411, 493)):
+            for n in range(start, end + 1):
+                r = by_id[f"ALV-{prefix}-{n}"]
+                self.assertIn("target", r["requires"])
+                self.assertIn("code-flow", r["requires"])
+                self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        for suffix, fact, sample in (
+            ("CAD-424", "geometry-contracts", "elevation"),
+            ("CAD-430", "geometry-contracts", "degree"),
+            ("CAD-436", "project-contracts", "comprehensive"),
+            ("CAD-438", "sysvar-contracts", "override"),
+            ("CAD-444", "abstract-values", "degrees"),
+            ("CAD-461", "abstract-values", "1e20"),
+            ("CMD-411", "geometry-contracts", "noncollinear"),
+            ("CMD-417", "abstract-values", "interval"),
+            ("CMD-419", "availability", "Lite"),
+            ("CMD-428", "abstract-values", "absolute"),
+            ("CMD-438", "host-state", "baseline"),
+            ("CMD-442", "selection-contracts", "triangular"),
+            ("CMD-448", "geometry-contracts", "contiguous"),
+            ("CMD-450", "abstract-values", "sweep"),
+            ("CMD-474", "object-contracts", "split"),
+            ("CMD-478", "project-contracts", "history"),
+            ("CMD-485", "geometry-contracts", "scale")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            self.assertIn(sample.lower(), " ".join(x["fixture"] for x in r["test-map"].values()).lower())
+        with (ROOT / "tests" / "primitive-mesh-fixtures.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(cases), 72)
+        self.assertEqual(len({r["case-id"] for r in cases}), len(cases))
+        for r in cases:
+            self.assertIn("ALV-"+r["rule-suffix"], by_id)
+            self.assertEqual(r["status"], "scenario")
+            self.assertEqual(r["expect"], {"positive": "finding", "negative": "no-finding", "unknown": "inconclusive"}[r["kind"]])
+            self.assertTrue(r["source"].startswith("(") and r["context"])
+        for suffix in {r["rule-suffix"] for r in cases}:
+            self.assertEqual(Counter(r["kind"] for r in cases if r["rule-suffix"] == suffix),
+                             {"positive": 1, "negative": 1, "unknown": 1})
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = list(csv.DictReader(stream, delimiter="\t"))
+        for kind, count in (("command-entry", 1033), ("system-variable-entry", 1321)):
+            self.assertGreaterEqual(sum(r["kind"] == kind and r["semantic-status"] != "pending" for r in entries), count)
+        unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries if r["semantic-status"] == "unresolved"}
+        self.assertTrue({"SPACHECKLEVEL", "SPAUSEFACETRES", "FITLINEFITARCMODE", "AI_BOX", "ELEV", "RULESURF"} <= unresolved)
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

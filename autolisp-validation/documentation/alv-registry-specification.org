@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.22. The registry and documentation tooling exist; the ALV
+Revision 0.23. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.22).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.23).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -312,3 +312,15 @@ project tolerances and scope for policy-dependent predicates; no default
 survey accuracy or inferred legal masks. The 78 conditional source-level
 examples in =tests/civil-terrain-cloud-fixtures.tsv= assume explicitly
 verified target traces and context. They are not vendor runtime tests.
+
+* Revision 0.23 — primitives, curves, NURBS, meshes and surfaces
+
+133 new candidates (CAD-422–471, CMD-411–493; 1,407 total, 4,221
+scenarios). CMD-066 and CMD-184 gain additional source scope without
+new duplicate IDs; CMD-413 and CMD-440 also cover additional commands.
+Separate actual geometric representation, workplane and inherited
+settings, control point and degree relationships, source lifespan and
+mesh topology, performance constraints and displayed versus geometric
+precision. Exact mode and prompt evidence is target qualified; where not
+verified do not infer numeric encodings or exact error conditions.
+=tests/primitive-mesh-fixtures.tsv= has 72 conditional source examples.

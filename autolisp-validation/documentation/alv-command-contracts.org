@@ -225,3 +225,17 @@ than civil features. Distinguish report/preview, acceptance, produced
 artifact and resulting persistent state. Conditional evidence only;
 never treat GETCNAME name presence as proof of effect. CMD-262 is reused
 for visual deviation analysis mistaken for quantitative compliance.
+
+* Primitive, curve, mesh, surface and transform commands (revision 0.23)
+
+CMD-411–493 covers construction with nondegenerate points, dimension
+roles, inherited settings, edition-dependent result type, unbounded
+construction objects and polyface index/visibility interpretation; mesh
+adjacency, refinement baseline, crease, conversion and topology;
+planar/edge/ruled/tabulated/revolved surface constraints; PRESSPULL,
+IMPRINT, PROJECTGEOMETRY, section output, trim scope, fitting, sketch,
+flatten, curve division, BREP, space conversion and limits. Extend
+CMD-066 to PRESSPULL open-profile result and CMD-184 to TORUS radius
+roles. For the 3D Boolean operations, keep the already specified
+CMD-058–061. Rule-specific geometry facts or explicit project policies
+are required; no native error or trace is inferred merely from names.
