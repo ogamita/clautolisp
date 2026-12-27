@@ -37,9 +37,13 @@
             (reader-finding analysis diagnostic path)
             (add-finding analysis "ALV-READER" "Malformed source" :path path)))
       (clautolisp.autolisp-reader:syntax-error-objects-before condition))
-    (clautolisp.autolisp-reader:source-decoding-error ()
+    (clautolisp.autolisp-reader:source-decoding-error (condition)
       (setf (analysis-incomplete-p analysis) t)
-      (add-finding analysis "ALV-READ-001" "Cannot decode source with selected encoding" :path path)
+      (add-finding analysis "ALV-READ-001"
+                   (format nil "Cannot decode source as ~A~@[ at byte offset ~D~]"
+                           (clautolisp.autolisp-reader:source-decoding-error-encoding condition)
+                           (clautolisp.autolisp-reader:source-decoding-error-offset condition))
+                   :path path)
       nil)
     (clautolisp.autolisp-reader:protected-lisp-source ()
       (setf (analysis-incomplete-p analysis) t)
@@ -75,5 +79,7 @@
                                   (clautolisp.autolisp-reader:read-forms-from-file
                                    path :source-name path
                                    :options (reader-options analysis path)
-                                   :external-format external-format)))))
+                                   :external-format external-format
+                                   :source-policy (when (member external-format '(:utf-8 :utf8))
+                                                    :strict-utf-8))))))
     (finish-analysis analysis)))

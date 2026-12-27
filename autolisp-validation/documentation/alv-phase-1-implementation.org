@@ -82,7 +82,8 @@ is incomplete. The explicitly selected =syntax-preview= reports
 only this narrow subset: 0 no detected error, 1 detected syntax
 error, 2 operational/input failure. A preview pass is not equivalent
 to a clean full-profile result. Reader spans are line/column spans,
-not byte offsets. No project execution, JUnit, JSON, config, waiver,
+not byte offsets. UTF-8 decoding failures report the zero-based file byte
+offset of the malformed sequence, including any leading BOM in the count. No project execution, JUnit, JSON, config, waiver,
 standalone build, installation or shipping claim is made.
 
 From the ALV directory, after provisioning the existing reader
@@ -93,6 +94,8 @@ make test-alv-sbcl
 make test-alv-ccl
 sbcl --noinform --no-userinit --script scripts/run-alv.lisp --profile syntax-preview tests/phase1-a.lsp tests/phase1-b.lsp
 #+end_src
+
+The phase 1 tests run on thalassa with SBCL 2.6.9 and CCL 1.12.1.
 
 The development entry scripts explicitly load the named checkout ASDF
 systems and, if already available, the user's Quicklisp setup. They do

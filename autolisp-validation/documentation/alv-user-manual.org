@@ -83,3 +83,7 @@ production options above are not yet all available. The preview has
 preview profile, correctness coverage is incomplete and exit status is 2.
 The preview reports only reader and selected grammar checks; no clean full
 analysis is claimed.
+
+The Unix preview sorts findings by file spelling, line, column and rule ID.
+Repeated identical findings appear once. With UTF-8 input, a decoding error
+identifies the first malformed sequence by its zero-based byte offset.

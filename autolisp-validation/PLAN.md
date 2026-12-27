@@ -54,11 +54,14 @@ See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, p
 See [initial implementation](documentation/alv-phase-1-implementation.org).
 
 - [x] Add initial portable ASDF library, reader adapter and development alv CLI.
-- [ ] Verify runtime tests under SBCL and CCL; CI parity steps added, no native Lisp executable available in the editing workspace; standalone build/delivery pending.
+- [x] Run phase 1 runtime tests on thalassa under SBCL 2.6.9 and CCL 1.12.1.
+- [ ] Build and verify standalone delivery.
 - [x] Initial reader acquisition, source spans, structural checks for a restricted syntax preview and Unix diagnostics.
-- [ ] Complete rule-level reader/shape coverage (including exact target grammar), operational error cases, byte offsets and deterministic report sorting/deduplication.
+- [ ] Complete rule-level reader/shape coverage (including exact target grammar), operational error cases and byte spans.
+- [x] Sort Unix diagnostics by source location and rule and collapse duplicate findings while preserving ordered input and raw results.
 - [x] Implement ordered loose-file inputs and reader encoding selection for the preview.
-- [ ] Complete and verify source paths/encoding diagnostics on both hosts.
+- [x] Verify missing-file paths and strict UTF-8 error offsets on SBCL and CCL.
+- [ ] Complete coverage for other source encodings and target-specific BOM policies.
 - [x] Implement single Lisp-1 logical name index, parameter/slash-local declarations, read/write/definition/call/designator occurrences, unresolved dynamic/global references, and a separate abstract invocation-frame lookup primitive.
 - [x] Separate NIL value semantics from internal binding provenance; preserve NIL shadowing, model BOUNDP result without assuming symbol existence, and require explicit policy for undeclared-read findings.
 - [ ] Integrate dynamic caller resolution, verified direct-call arity, declarative globals, target-dependent call dispatch and availability; expand executable fixtures and verify all enabled rules.

@@ -381,6 +381,11 @@ Use ~read-forms-from-*~.
                       :token-mode :strict)
 #+end_src
 
+For validation, =read-forms-from-file= accepts =:source-policy :strict-utf-8=.
+A UTF-16 BOM still selects the BOM encoding. Otherwise the reader validates
+the complete UTF-8 byte stream and signals =source-decoding-error= with the
+zero-based byte offset where the first malformed sequence starts.
+
 ** Tooling / Formatter Use
 Use ~read-concrete-from-*~.
 

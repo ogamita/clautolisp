@@ -4846,3 +4846,8 @@ Give parallel Windows unit jobs separate temporary directories through a
 shared initializer and clean only their own files. CAD orphan/trust journals
 retain their durable location. This prevents cross-job fixture overwrites,
 locked-file cleanup errors and missing SECURELOAD fixtures.
+
+* ALV development preview
+
+The Unix preview sorts and deduplicates diagnostics. Invalid UTF-8 reports
+the byte offset on SBCL and CCL. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].

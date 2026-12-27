@@ -302,12 +302,13 @@ added by clautolisp 2.2.224)."))
 (defun decode-and-normalize-file (path &key external-format source-policy
                                             input-replacement)
   "The text of the source file PATH, line endings normalised. A UTF-16
-byte-order mark decides the encoding; else SOURCE-POLICY (:ANSI / :UNICODE)
-decodes it as AutoCAD does; else EXTERNAL-FORMAT, or the host's default.
+byte-order mark decides the encoding. Otherwise :STRICT-UTF-8 validates every
+byte, a CAD source policy uses the product's decoding rules, and a NIL policy
+uses EXTERNAL-FORMAT or the host default.
 INPUT-REPLACEMENT (a character, or :LOW-BYTE; NIL to signal) reads the bytes
 the encoding cannot decode as that instead of signalling (-Ereplacement-in),
 and signals INPUT-BYTES-REPLACED when it did; it yields to SOURCE-POLICY,
-which never signals."
+when supplied."
   (when (ignore-errors (uiop:directory-exists-p path))
     (error 'clautolisp.autolisp-reader:source-is-a-directory :pathname path))
   (let ((kind (protected-lisp-file-kind path)))
@@ -330,6 +331,17 @@ which never signals."
                (%signal-input-bytes-replaced path count utf-16 input-replacement)
                text)
              (babel:octets-to-string (%read-file-octets path) :start 2 :encoding utf-16))))))
+  ;; Validators need strict decoding even on hosts that silently consume
+  ;; malformed UTF-8. Validate and decode the same snapshot of the file.
+  (when (eq source-policy :strict-utf-8)
+    (let* ((octets (%read-file-octets path))
+           (end (utf-8-valid-prefix-length octets)))
+      (when (< end (length octets))
+        (error 'clautolisp.autolisp-reader:source-decoding-error
+               :pathname path :encoding :utf-8 :offset end))
+      (return-from decode-and-normalize-file
+        (normalize-line-endings
+         (%strip-leading-bom-character (babel:octets-to-string octets :encoding :utf-8))))))
   (when source-policy
     (return-from decode-and-normalize-file
       (normalize-line-endings

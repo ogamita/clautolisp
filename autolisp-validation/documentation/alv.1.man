@@ -42,3 +42,4 @@ Unverified contracts are not confirmed diagnostics. The analyzer is not yet impl
 
 .SH DEVELOPMENT PREVIEW
 The experimental source-only implementation supports a narrow Unix diagnostic preview; see alv-phase-1-implementation.org. The full correctness profile reports incomplete coverage (exit 2). No standalone executable is yet built or installed.
+The Unix preview orders diagnostics by file, line, column and rule ID and prints identical findings once. UTF-8 decoding errors include a zero-based byte offset.

@@ -8,11 +8,42 @@
                  (format out "\\u~4,'0X" (char-code ch))
                  (write-char ch out)))))
 
+(defun diagnostic-path (finding)
+  (or (and (finding-span finding)
+           (clautolisp.autolisp-reader:source-span-source-name (finding-span finding)))
+      (finding-path finding) "alv"))
+
+(defun diagnostic-key (finding)
+  (let ((span (finding-span finding)))
+    (list (diagnostic-path finding)
+          (if span (clautolisp.autolisp-reader:source-span-start-line span) 0)
+          (if span (clautolisp.autolisp-reader:source-span-start-column span) 0)
+          (finding-id finding)
+          (if span (clautolisp.autolisp-reader:source-span-end-line span) 0)
+          (if span (clautolisp.autolisp-reader:source-span-end-column span) 0)
+          (symbol-name (finding-severity finding))
+          (finding-message finding)
+          (if (finding-reader-code finding) (symbol-name (finding-reader-code finding)) ""))))
+
+(defun diagnostic-key< (left right)
+  ;; Corresponding fields have the same type. Compare coordinates numerically.
+  (loop for a in left for b in right
+        unless (equal a b) return (if (numberp a) (< a b) (string< a b))))
+
+(defun ordered-report-findings (analysis)
+  (let ((seen (make-hash-table :test 'equal))
+        (entries '()))
+    (dolist (finding (analysis-diagnostics analysis))
+      (let ((key (diagnostic-key finding)))
+        (unless (gethash key seen)
+          (setf (gethash key seen) t)
+          (push (cons key finding) entries))))
+    (mapcar #'cdr (sort entries #'diagnostic-key< :key #'car))))
+
 (defun write-unix-report (analysis &optional (stream *error-output*))
-  (dolist (finding (analysis-diagnostics analysis))
-    (let* ((span (finding-span finding))
-           (path (or (and span (clautolisp.autolisp-reader:source-span-source-name span))
-                     (finding-path finding) "alv")))
+  (dolist (finding (ordered-report-findings analysis))
+    (let ((span (finding-span finding))
+          (path (diagnostic-path finding)))
       (format stream "~A:" (printable path))
       (when span
         (format stream "~D:~D:"
