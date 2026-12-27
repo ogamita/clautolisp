@@ -355,8 +355,10 @@ Findings:
   Apollonius / numerical-ellipse geometry, [[deferred-cadgui-circle-tangent-curved]]
   -- note the whole command-tangent.lisp was never ported; master has only Ttr via
   %nearest-touch); parametric constraints entirely (greenfield solver,
-  [[deferred-cadgui-parametric-constraints]]); the palette framework (GUI;
-  PROPERTIES / TOOLPALETTES are recognised no-ops); the plot dialogs with no
+  [[deferred-cadgui-parametric-constraints]]); the palette framework (GUI,
+  but buildable and testable headless via offscreen Qt / Xvfb, see
+  [[deferred-cadgui-app-shell-palettes]]; PROPERTIES / TOOLPALETTES are
+  recognised no-ops); the plot dialogs with no
   command-line analog (PAGESETUP / PUBLISH / PREVIEW / PLOTTERMANAGER); bare FIELD
   (field evaluation already present; the interactive command is low value).
 

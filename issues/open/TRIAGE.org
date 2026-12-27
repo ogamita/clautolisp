@@ -1254,13 +1254,13 @@ Deferred cadgui sub-features (filed off the phase work):
 - DONE  [[file:../closed/deferred-cadgui-dynamic-blocks.issue][deferred-cadgui-dynamic-blocks]] (P2) -- re-ported to master 2.7.18; residuals in deferred-cadgui-dynamic-blocks-residual-cases
 - TODO  [[file:deferred-cadgui-dynamic-blocks-residual-cases.issue][deferred-cadgui-dynamic-blocks-residual-cases]] (P3) -- alignment param, grips, DWG persistence, graphical authoring
 - TODO  [[file:deferred-cadgui-xrefs.issue][deferred-cadgui-xrefs]] (P2)
-- TODO  [[file:deferred-cadgui-app-shell-palettes.issue][deferred-cadgui-app-shell-palettes]] (P3)
+- TODO  [[file:deferred-cadgui-app-shell-palettes.issue][deferred-cadgui-app-shell-palettes]] (P3) -- workable on poseidon: the Qt palette framework (item 7, deferred) builds and tests there, offscreen + Xvfb.
 - DONE  [[file:../closed/deferred-cadgui-circle-tangent-curved.issue][deferred-cadgui-circle-tangent-curved]] (P3) -- re-ported to master 2.7.17; residuals in deferred-cadgui-circle-tangent-residual-cases
 - TODO  [[file:deferred-cadgui-circle-tangent-residual-cases.issue][deferred-cadgui-circle-tangent-residual-cases]] (P3) -- two-ellipse Ttt, true 3D polyline, pick-side refinement
 - TODO  [[file:deferred-cadgui-layouts-plotting.issue][deferred-cadgui-layouts-plotting]] (P3)
 - TODO  [[file:deferred-cadgui-selftest-ci.issue][deferred-cadgui-selftest-ci]] (P3)
 - TODO  [[file:deferred-cadgui-selection-submodes.issue][deferred-cadgui-selection-submodes]] (P3) -- depends on cadgui-3-2d-parity.
-- DEFERRED [[file:deferred-cadgui-parametric-constraints.issue][deferred-cadgui-parametric-constraints]] (P3)
+- DEFERRED [[file:deferred-cadgui-parametric-constraints.issue][deferred-cadgui-parametric-constraints]] (P3) -- workable on poseidon (headless engine work; its Qt part via offscreen + Xvfb); deferred for size only.
 - DEFERRED [[file:deferred-cadgui-ux-pass1-crossplatform-live-reruns.issue][deferred-cadgui-ux-pass1-crossplatform-live-reruns]] (P3)
 
 CAVEAT (noted 2026-12-27, clautolisp 2.7.8): the per-increment "DONE (clautolisp
