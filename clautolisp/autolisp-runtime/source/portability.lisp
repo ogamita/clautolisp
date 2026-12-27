@@ -669,7 +669,7 @@ and names the vendor's own variable where there is one."
  :title "vendor-only operator called out of its dialect"
  :kind :portability
  :message "~A is ~A-only operator, not portable to ~(~A~)"
- :arguments "the operator's name, the vendor that owns it (an AutoCAD or a BricsCAD), the dialect name"
+ :arguments "the operator's name, the product that owns it (an AutoCAD, a BricsCAD or a clautolisp), the dialect name"
  :example ": [vendor-operator] in PARSE-CSV: VLE-STRING-SPLIT is a BricsCAD-only operator, not portable to strict"
  :dialects
  "clautolisp implements operators of BOTH vendors -- BricsCAD's VLE-*
@@ -703,6 +703,13 @@ as well (*CLAUTOLISP-ADOPTED-OPERATORS*, today only ERROR, which BricsCAD has
 and AutoCAD lacks): they keep their vendor owner, and are silent under
 --clautolisp too, so they warn only where they are missing -- the other
 vendor's dialects -- and are absent under strict.
+
+A few operators that neither product has are clautolisp's own though their
+names lack the prefix CLAL- (*CLAUTOLISP-ONLY-OPERATORS*): LCM, LOGXOR,
+VL-CATCH-ALL-ERROR-STACK and VLR-DOCUMENT-REACTOR, and two slips of the
+vendors' documentation, VLR-REACTION-NAME (for VLR-REACTION-NAMES) and
+DOC_CLIPBOARD (for DOS_CLIPBOARD). They warn under the dialects of both
+vendors, and are absent under strict.
 
 Reported at the CALL (interpreted or compiled), never at read time."
  :rationale

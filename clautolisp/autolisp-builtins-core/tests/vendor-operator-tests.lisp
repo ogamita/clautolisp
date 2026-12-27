@@ -7964,3 +7964,22 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (destructuring-bind (source expected) case
       (let ((got (%activex-print :bricscad-v27 source)))
         (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test operators-that-no-product-has
+  "LCM, LOGXOR and a few others are clautolisp's own: neither AutoCAD 2022 nor
+BricsCAD V25 and V27 have them (probe-documented-variables.lsp). They work,
+with a notice, under the dialects of the vendors, and are absent under strict."
+  (is (eq :clautolisp (clautolisp.autolisp-runtime:vendor-only-operator-owner "lcm")))
+  (is (eq :bricscad (clautolisp.autolisp-runtime:vendor-only-operator-owner "DOS_CLIPBOARD")))
+  (dolist (dialect '(:autocad-2022 :bricscad-v27 :clautolisp))
+    (multiple-value-bind (value notices) (%dialect-print dialect "(list (lcm 4 6) (logxor 12 10))")
+      (is (equal "(12 6)" value))
+      (if (eq dialect :clautolisp)
+          (is (not (search "vendor-operator" notices)))
+          (progn (is (search "LCM is a clautolisp-only operator" notices))
+                 (is (search "LOGXOR is a clautolisp-only operator" notices))))))
+  (is (equal '(nil nil) (%rules-run :strict "(list (type lcm) (type vlr-reaction-name))")))
+  ;; Two variables and a pattern that the reference lists among the functions.
+  (is (equal "(NIL NIL REAL)"
+             (%dialect-print :bricscad-v27 "(progn (vl-load-com) (mapcar (function (lambda (n) (type (eval n)))) '(vle-nth<x> bcad$disable-extended-error vle_g_vectol)))")))
+  (is (equal "ERR" (%dialect-print :bricscad-v27 "(vle_g_vectol)"))))

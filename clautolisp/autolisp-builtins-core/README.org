@@ -58,6 +58,9 @@ user-supplied message.
 Convenience numerics complementing the in-spec ~GCD~, ~LOGAND~ and
 ~LOGIOR~. Reflect the same conventions Autodesk's documentation
 mentions in passing without giving them a dictionary entry.
+Neither AutoCAD nor BricsCAD has them: a call under their dialects
+prints the notice ~[vendor-operator]~, and under ~strict~ they are
+absent.
 
 ** VL-CATCH-ALL-ERROR-STACK (introspection extension)
 

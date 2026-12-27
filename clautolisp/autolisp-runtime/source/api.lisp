@@ -2047,11 +2047,23 @@ frame, where they can see them exactly as they would in the dynamic fork."
   "*VENDOR-ONLY-OPERATORS* (operator-availability.lisp, generated from the
 spec) as a case-insensitive table: operator name -> :AUTOCAD / :BRICSCAD.")
 
+;;; Operators without the prefix CLAL- that neither product has, as the lists
+;;; of all functions of AutoCAD 2022, BricsCAD V25 and V27 show (probes/sunset/
+;;; probe-all-functions.lsp, probe-documented-variables.lsp). LCM, LOGXOR,
+;;; VL-CATCH-ALL-ERROR-STACK and VLR-DOCUMENT-REACTOR (the events of one
+;;; document) are ours; the others are slips of the vendors' documentation:
+;;; VLR-REACTION-NAME for VLR-REACTION-NAMES, DOC_CLIPBOARD for DOS_CLIPBOARD.
+(defparameter *clautolisp-only-operators*
+  '("LCM" "LOGXOR" "VL-CATCH-ALL-ERROR-STACK" "VLR-REACTION-NAME" "VLR-DOCUMENT-REACTOR" "DOC_CLIPBOARD")
+  "Operators that clautolisp has, and neither AutoCAD nor BricsCAD.")
+
 (defun vendor-only-operator-owner (name)
-  "The vendor that alone provides the operator NAME, per the spec's
-Availability: :AUTOCAD, :BRICSCAD, or NIL for a portable operator (or one
-the spec does not describe)."
-  (values (gethash name *vendor-only-operator-table*)))
+  "The product that alone provides the operator NAME: :AUTOCAD or :BRICSCAD,
+per the spec's Availability, :CLAUTOLISP for *CLAUTOLISP-ONLY-OPERATORS*, or
+NIL for a portable operator (or one the spec does not describe)."
+  (if (member name *clautolisp-only-operators* :test #'string-equal)
+      :clautolisp
+      (values (gethash name *vendor-only-operator-table*))))
 
 ;;; Vendor-only operators clautolisp ADOPTS as its own extension as well: they
 ;;; keep their vendor owner (from the spec, operator-availability.lisp) and
@@ -4020,7 +4032,7 @@ vendor uses instead (\"BricsCAD's own is BASEFILE\")."
    "vendor-operator"
    (lambda ()
      (list name
-           (ecase owner (:autocad "an AutoCAD") (:bricscad "a BricsCAD"))
+           (ecase owner (:autocad "an AutoCAD") (:bricscad "a BricsCAD") (:clautolisp "a clautolisp"))
            (current-evaluation-dialect-name)))
    :operator name :owners owners))
 

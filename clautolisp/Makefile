@@ -526,6 +526,12 @@ operator-availability: spec-symbols  ## Regenerate the vendor-only operator tabl
 check-operator-availability: spec-symbols  ## Fail if the vendor-only operator table is stale w.r.t. the spec.
 	python3 tools/generate-operator-availability.py --check "$(SPEC_SYMBOLS)" "$(OPERATOR_AVAILABILITY)"
 
+PROBE_RESULTS := ../probes/sunset/results
+.PHONY: activex-constants
+activex-constants:  ## Regenerate the constants of the type libraries (acRed, vlax-vbString ...) from the probe results.
+	python3 tools/generate-activex-constants.py $(PROBE_RESULTS)/constants-autocad-2022.txt \
+	    $(PROBE_RESULTS)/constants-bricscad-v27-en.txt autolisp-builtins-core/source/activex-constants-table.lisp
+
 TEXT_METRICS_BRICSCAD ?= ../probe-results/bricscad/macos/20261003T130100Z/results.sexp
 TEXT_METRICS_AUTOCAD  ?= ../probe-results/autocad/ms-windows/20261003T130228Z/results.sexp
 autocad-symbol-names:  ## Regenerate the names AutoCAD shows for its predefined symbols (vla-get-Name, acTopLeft ...) from tools/data.

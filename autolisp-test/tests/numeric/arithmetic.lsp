@@ -80,6 +80,3 @@
 
 (deftest "gcd-three"
   '((operator . "GCD") (area . "numeric") (profile . strict)) '(gcd 24 36 60) 12)
-
-(deftest "lcm-two"
-  '((operator . "LCM") (area . "numeric") (profile . strict)) '(lcm 4 6) 12)

@@ -33,9 +33,9 @@
     ;; --- M2 (missing-functions.issue) ---
     "GETENV" "SETENV" "GETPID" "SLEEP" "GC" "STARTAPP"
     "VL-GETCURRENTDIR" "VL-SETCURRENTDIR" "VL-GETSTARTUPDIR"
-    "VL-RMDIR" "FNSPLITL" "DOC_CLIPBOARD"
+    "VL-RMDIR" "FNSPLITL" "DOS_CLIPBOARD" "DOC_CLIPBOARD"
     "VER" "LISP$VERSION" "MEM" "ALLOC" "HELP"
-    "TRANS" "TEXTBOX" "VLE_G_VECTOL"
+    "TRANS" "TEXTBOX"
     "GRAPHSCR" "TEXTSCR" "TEXTPAGE" "REDRAW" "SETVIEW"
     "TABLET" "MENUCMD" "MENUGROUP" "SHOWHTMLMODALWINDOW"
     "*PUSH-ERROR-USING-COMMAND*" "*PUSH-ERROR-USING-STACK*" "*POP-ERROR-MODE*"
@@ -85,7 +85,7 @@
     "VLE-GETGEOMEXTENTS"
     "VLE-HIDEPROMPTMENU" "VLE-SHOWPROMPTMENU"
     "VLE-IS-CURVE" "VLE-LICENSELEVEL"
-    "VLE-LISPINSTALL" "VLE-LISPVERSION" "VLE-NTH<X>"
+    "VLE-LISPINSTALL" "VLE-LISPVERSION"
     "VLE-SAFEARRAY->LIST" "VLE-SELECTIONSET->LIST"
     "VLE-SUNID" "VLE-FILENAME" "VLE-TABLE-LIST" "VLE-TABLE-LIST-ALL" "VLE-TBLSEARCH"
     ;; --- M4 VLISP-* IDE stubs ---
@@ -99,7 +99,7 @@
     "GETCFG" "SETCFG"
     "ADS" "INITDIA" "INSPECTOR" "DLG-SYSVARS" "EXPAND"
     "LISP$INSTALL" "LISP$ENABLEFASTCOM" "BPOLY"
-    "BCAD$DISABLE-EXTENDED-ERROR" "BCAD$LICENSELEVELS"
+    "BCAD$LICENSELEVELS"
     "VMON" "_VLAX-SAFEARRAY-MODE"
     "LISTALLPROPERTIES" "DUMPALLPROPERTIES"
     "ISPROPERTYREADONLY" "ISPROPERTYVALID"
@@ -12496,8 +12496,10 @@ so round-trip set→get returns the user's exact text."
     (subseq string 0 end)))
 
 (defun builtin-doc-clipboard (&optional value)
-  ;; (doc_clipboard)            -> reads clipboard text, returns string or nil
-  ;; (doc_clipboard "new text") -> writes, returns "new text"
+  ;; (dos_clipboard)            -> reads clipboard text, returns string or nil
+  ;; (dos_clipboard "new text") -> writes, returns "new text"
+  ;; BricsCAD's DOSLib has DOS_CLIPBOARD; its reference names the page
+  ;; doc_clipboard, a function that no product has (2026-12-27).
   ;; macOS uses pbpaste / pbcopy. Linux uses xclip (X11 selections —
   ;; not installed on stripped-down headless boxes; falls through to
   ;; nil there). Windows uses PowerShell's Get-Clipboard /
@@ -12521,7 +12523,7 @@ so round-trip set→get returns the user's exact text."
     (t
      ;; Write mode.
      (let ((text (autolisp-string-value
-                  (require-string value "DOC_CLIPBOARD")))
+                  (require-string value "DOS_CLIPBOARD")))
            (argv (doc-clipboard-write-argv)))
        (cond
          ((null argv) nil)
@@ -12915,15 +12917,9 @@ that names no space."
 
 (defparameter *vle-vector-tolerance* 1.0d-10
   "Tolerance used by VLE-VECTOR-* equality / parallelism /
-codirectionality predicates. Land alongside VLE_G_VECTOL so
-later M3 (vector math) functions can pick it up from one place.")
-
-(defun builtin-vle-g-vectol ()
-  ;; (vle_g_vectol) -> tolerance value used by VLE-VECTOR-* operators.
-  ;; Documented as "geometric tolerance, double-float", default 1e-10.
-  ;; Configurable via the same Visual LISP path Autodesk exposes — we
-  ;; ship a session-scoped binding via a defparameter.
-  *vle-vector-tolerance*)
+codirectionality predicates, read and set by VLE-VECTOR-GETTOLERANCE and
+VLE-VECTOR-SETTOLERANCE. The variable vle_g_vecTol of BricsCAD holds the
+preset and has no effect on them (V25 and V27, probe-documented-variables.lsp).")
 
 ;;; ---- CLI no-ops (no graphics surface in a headless engine) ----
 ;;;
@@ -13428,7 +13424,7 @@ contract: AutoCAD's 32-bit integer wrap."
 ;;; input; outputs are always 3D unless the spec explicitly says
 ;;; otherwise (VLE-VECTOR-TO2D). Tolerance for equality /
 ;;; parallelism / codirectionality predicates is read from
-;;; *vle-vector-tolerance* (installed in M2 via VLE_G_VECTOL).
+;;; *vle-vector-tolerance*.
 
 (defun coerce-vec3 (v operator-name)
   "Coerce a 2D or 3D point/vector list to three double-float
@@ -13700,10 +13696,9 @@ when the input is zero-length under TOL."
   *vle-vector-tolerance*)
 
 (defun builtin-vle-vector-settolerance (tol)
-  (let ((new-tol (coerce (require-number tol "VLE-VECTOR-SETTOLERANCE")
-                          'double-float)))
-    (setf *vle-vector-tolerance* new-tol)
-    new-tol))
+  "Sets the tolerance; T (BricsCAD V25 and V27, probe-documented-variables.lsp)."
+  (setf *vle-vector-tolerance* (coerce (require-number tol "VLE-VECTOR-SETTOLERANCE") 'double-float))
+  (autolisp-true))
 
 ;;; --- end M3b ------------------------------------------------------
 
@@ -13981,9 +13976,6 @@ V27, probe-activex-step1.lsp)."
     (make-autolisp-string (if (integerp version)
                               (format nil "~D.0 (x64)" version)
                               "0.0"))))
-;;; STUB: VLE-NTH<X> — spec entry is the template that VLE-NTH0..NTH9 instantiate; no callable function under that exact name. Registered as a no-op so boundp probes succeed.
-(defun builtin-vle-nth<x> (&rest _) (declare (ignore _)) nil)
-
 (defun builtin-vle-safearray->list (safearray)
   "(vle-safearray->list safearray): its elements, in nested lists when it has
 several dimensions; nil when it is empty, which VLAX-SAFEARRAY->LIST refuses. A
@@ -14186,20 +14178,19 @@ misspelling would hide a typo in a build script forever."
 ;;;
 ;;; AutoCAD and BricsCAD bind the enumerations of their ActiveX type library
 ;;; as AutoLISP global variables (acAlignmentMiddleLeft = 9, acByLayer = 256,
-;;; acLnWt025 = 25 ...). MEASURED, every one: probes/sources/probe-activex-
-;;; constants.lsp on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS)
-;;; recorded (boundp value) for each of the 934 names of BricsCAD's list of
-;;; AC constants. The table, *ACTIVEX-MEASURED-CONSTANTS* in
-;;; activex-constants-table.lisp, is GENERATED from those runs: 932 integer
-;;; constants (the other two names of the list are functions), 832 bound on
-;;; AutoCAD, all 932 on BricsCAD; both BricsCAD builds agree, and 30 names
-;;; differ between the products (the AcViewportScale family is off by one,
-;;; acNative 64 vs 60).
+;;; acLnWt025 = 25 ...), with others: the constants of the message boxes
+;;; (vlax-vbOK), of the Express Tools (acet:idYes), of ObjectARX
+;;; (ACRX_CMD_MODAL), and on BricsCAD those of its BIM, sheet sets, civil and
+;;; mechanical libraries. MEASURED, every one: probes/sunset/probe-constants.lsp
+;;; on AutoCAD 2022, BricsCAD V25 and V27 wrote every variable that has a value.
+;;; The table, *ACTIVEX-MEASURED-CONSTANTS* in activex-constants-table.lisp, is
+;;; GENERATED from those results. Some names differ between the products (the
+;;; AcViewportScale family is off by one, acNative 64 vs 60).
 ;;;
-;;; The table also carries the vlax-vb* VarType constants (vlax-vb-constants-
-;;; unbound.issue), measured by the same probe on 2026-10-23: the documented
-;;; VarType values on both products, except vlax-vbDecimal (14) which only
-;;; BricsCAD binds, and vlax-vbByte (documented 17) which neither binds.
+;;; With them the vlax-vb* VarType constants (vlax-vb-constants-unbound.issue):
+;;; the documented VarType values on both products, except vlax-vbDecimal (14)
+;;; which only BricsCAD binds, and vlax-vbByte (documented 17) which neither
+;;; binds.
 ;;;
 ;;; WHICH: the dialect's product's -- AutoCAD's names and values under the
 ;;; AutoCAD dialects, BricsCAD's under the BricsCAD ones; under strict only
@@ -14243,7 +14234,7 @@ AUTOCAD-VALUE BRICSCAD-VALUE), that PRODUCT binds."
         for value = (ecase product
                       (:autocad autocad)
                       (:bricscad bricscad)
-                      (:strict (and autocad bricscad (= autocad bricscad) autocad))
+                      (:strict (and autocad (equal autocad bricscad) autocad))
                       (:clautolisp (or autocad bricscad)))
         when value collect (list name value)))
 
@@ -14267,7 +14258,8 @@ of names bound (0 on a later call)."
       (loop for (name value) in (activex-enumeration-constants)
             for symbol = (intern-autolisp-symbol (string-upcase name))
             when (null (clautolisp.autolisp-runtime:lookup-variable symbol context))
-              do (clautolisp.autolisp-runtime:set-variable symbol value context)
+              do (clautolisp.autolisp-runtime:set-variable
+                  symbol (if (stringp value) (make-autolisp-string value) value) context)
                  (incf count)))
     count))
 (defun builtin-vl-load-reactors () (autolisp-true)) ; no reactors yet; success.
@@ -14696,7 +14688,6 @@ survive the session as they do in the product's .cfg file."
   (clautolisp.autolisp-host:host-boundary-polyline (current-evaluation-host) (%curve-point-arg point "BPOLY")))
 
 ;;; STUB: BricsCAD-specific status helpers.
-(defun builtin-bcad$disable-extended-error (&optional flag) (declare (ignore flag)) nil)
 (defun builtin-bcad$licenselevels () nil)
 
 ;;; STUB: VMON — Visual LISP memory monitor toggle.
@@ -15920,6 +15911,7 @@ current. Returns T."
    (make-core-builtin-subr "VL-GETSTARTUPDIR"   #'builtin-vl-getstartupdir)
    (make-core-builtin-subr "VL-RMDIR"           #'builtin-vl-rmdir)
    (make-core-builtin-subr "FNSPLITL"           #'builtin-fnsplitl)
+   (make-core-builtin-subr "DOS_CLIPBOARD"      #'builtin-doc-clipboard)
    (make-core-builtin-subr "DOC_CLIPBOARD"      #'builtin-doc-clipboard)
    ;; --- M2 version / inspection ---
    (make-core-builtin-subr "VER"                #'builtin-ver)
@@ -15930,7 +15922,6 @@ current. Returns T."
    ;; --- M2 geometry / math ---
    (make-core-builtin-subr "TRANS"              #'builtin-trans)
    (make-core-builtin-subr "TEXTBOX"            #'builtin-textbox)
-   (make-core-builtin-subr "VLE_G_VECTOL"       #'builtin-vle-g-vectol)
    ;; --- M2 CLI no-ops ---
    (make-core-builtin-subr "GRAPHSCR"           #'builtin-graphscr)
    (make-core-builtin-subr "TEXTSCR"            #'builtin-textscr)
@@ -16089,7 +16080,6 @@ current. Returns T."
    (make-core-builtin-subr "VLE-LICENSELEVEL"        #'builtin-vle-licenselevel)
    (make-core-builtin-subr "VLE-LISPINSTALL"         #'builtin-vle-lispinstall)
    (make-core-builtin-subr "VLE-LISPVERSION"         #'builtin-vle-lispversion)
-   (make-core-builtin-subr "VLE-NTH<X>"              #'builtin-vle-nth<x>)
    (make-core-builtin-subr "VLE-SAFEARRAY->LIST"     #'builtin-vle-safearray->list)
    (make-core-builtin-subr "VLE-SELECTIONSET->LIST"  #'builtin-vle-selectionset->list)
    (make-core-builtin-subr "VLE-START-TRANSACTION"   #'builtin-vle-start-transaction)
@@ -16133,7 +16123,6 @@ current. Returns T."
    (make-core-builtin-subr "LISP$INSTALL"            #'builtin-lisp$install)
    (make-core-builtin-subr "LISP$ENABLEFASTCOM"      #'builtin-lisp$enablefastcom)
    (make-core-builtin-subr "BPOLY"                   #'builtin-bpoly)
-   (make-core-builtin-subr "BCAD$DISABLE-EXTENDED-ERROR" #'builtin-bcad$disable-extended-error)
    (make-core-builtin-subr "BCAD$LICENSELEVELS"      #'builtin-bcad$licenselevels)
    (make-core-builtin-subr "VMON"                    #'builtin-vmon)
    (make-core-builtin-subr "_VLAX-SAFEARRAY-MODE"    #'builtin-_vlax-safearray-mode)
