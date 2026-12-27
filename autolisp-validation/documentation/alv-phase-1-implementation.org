@@ -98,12 +98,31 @@ Joins retain common values or known non-NIL truth. Different definitions
 with equal fixed arity yield a signature without a unique body. Entering
 such a call discards uncertain effects. Unsupported operators and
 recursive edges also invalidate mutable frame values. This analysis
-does not solve arbitrary predicate correlations or loop fixed points.
+does not solve arbitrary predicate correlations.
+
+** WHILE, REPEAT and FOREACH
+
+Each failed WHILE test contributes an exit with its side effects.
+Unknown counts or sequences admit an exit before the first iteration
+and after each body. Known REPEAT counts up to 64 and explicit FOREACH
+lists are traversed in order. Other loops compare namespace values,
+dynamic cell contents and the body result at consecutive loop entries.
+An identical state permits stopping early. If 64 iterations fail to
+stabilize, ALV marks coverage incomplete. Known FOREACH lists instead
+use the shared 100000-visit limit.
+
+The index records an iteration declaration separately from a SETQ
+write. A FOREACH frame holds one temporary cell, rebound for each
+element and shared by callees. Quoted proper lists and strict LIST
+results provide element values. For a bodyless FOREACH, the BricsCAD
+and lax profiles return the sequence, and the other profiles use NIL,
+following the runtime's result policy. The preview does not diagnose
+vendor-specific invalid list tails or count restrictions.
 
 * Preview scope
 
 The initial tests and implementation cover reader diagnostics, supported
-structural checks (IF/QUOTE operand count, SETQ pairing/target shape,
+structural checks (IF/QUOTE and loop operand counts, SETQ pairing/target shape,
 DEFUN/DEFUN-Q/LAMBDA parameter-list subset), source spans and an
 ordered multi-file syntactic index. For reader diagnostics with no safe
 one-to-one mapping, ALV-READER is an operational identifier retaining

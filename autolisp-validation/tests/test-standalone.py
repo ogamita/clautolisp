@@ -48,6 +48,12 @@ def test_program(source, *, installed=False):
         check([*calls, "provider.lsp", "branches.lsp"], 1,
               "branches.lsp:1:22: error: HELPER expects 1 argument, got 0 [ALV-CALL-002]")
         check([*preview, "provider.lsp", "branches.lsp"], 0, "syntax-preview")
+        (root / "loops.lsp").write_bytes(
+            b"(defun h () (if x (helper)))\n"
+            b"(foreach x '(nil 1) (repeat 2 (while x (h) (setq x nil))))")
+        check([*calls, "provider.lsp", "loops.lsp"], 1,
+              "loops.lsp:1:19: error: HELPER expects 1 argument, got 0 [ALV-CALL-002]")
+        check([*preview, "provider.lsp", "loops.lsp"], 0, "syntax-preview")
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")

@@ -51,6 +51,26 @@ and rest signatures receive no arity verdict. The strict dialect also
 checks selected builtins such as SQRT and CONS. A clean preview means
 no error was detected in the covered subset. Arity errors return 1.
 
+** Loops
+
+=calls-preview= checks calls in loop controls and bodies. It skips a body
+when the WHILE test is known NIL, the REPEAT count is zero or the FOREACH
+list is empty. A callee sees the current FOREACH element through dynamic
+binding. The previous binding becomes visible again when the loop exits.
+
+#+begin_src lisp
+(defun helper (arg) arg)
+(defun check-item () (if item (helper)))
+(foreach item '(nil 1) (check-item))
+#+end_src
+
+The second iteration reports =ALV-CALL-002= at =(helper)=. Repeated
+visits with the same expected arity produce one diagnostic at that site.
+Unknown iteration counts include the possibility of zero iterations.
+If WHILE, REPEAT or an unknown FOREACH sequence needs more than 64
+iterations without a stable state, the preview reports incomplete coverage
+and exits 2. Known FOREACH lists use the overall form visit budget.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

@@ -1,6 +1,6 @@
 (in-package #:clautolisp.alv)
 
-(defun index-forms (analysis forms)
+(defun index-forms (analysis forms &aux iteration-bindings)
   ;; This is a syntactic index, NOT a proof of reachability or liveness.
   ;; Function bodies receive a fresh invocation declaration set. No lexical
   ;; outer environment is captured. Free names may resolve in a caller.
@@ -10,9 +10,10 @@
            (add-finding analysis id message :span (object-span object))))
        (reference (object kind owner certain)
          (let* ((name (name-of object))
-                (binding (and owner name
-                              (find name (definition-bindings owner)
-                                    :key #'binding-name :test #'string=))))
+                (binding (or (find name iteration-bindings :key #'binding-name :test #'equal)
+                             (and owner name
+                                  (find name (definition-bindings owner)
+                                        :key #'binding-name :test #'string=)))))
            (when name
              (when (member kind '(:write :definition-write))
                (setf (gethash name (analysis-possible-writes analysis)) t))
@@ -33,7 +34,8 @@
          ;; of those facts is not proof of unmodified runtime state.
          (and (named-p object expected)
               (let ((name (name-of object)))
-                (not (or (gethash name (analysis-possible-writes analysis))
+                (not (or (find name iteration-bindings :key #'binding-name :test #'equal)
+                         (gethash name (analysis-possible-writes analysis))
                          (and owner
                               (find name (definition-bindings owner)
                                     :key #'binding-name :test #'string=)))))))
@@ -99,8 +101,20 @@
                                (notany (lambda (item) (named-p item "&REST")) items))
                       (setf (definition-arity definition) (or slash (length items))))))
                 (push definition (analysis-definitions analysis))
-                (dolist (expression body)
-                  (walk expression definition certain)))))))
+                (let ((outer iteration-bindings))
+                  (setf iteration-bindings nil)
+                  (walk-many body definition certain)
+                  (setf iteration-bindings outer)))))))
+       (foreach-form (args owner certain)
+         (let* ((symbol (first args)) (name (name-of symbol)))
+           (when (second args) (walk (second args) owner certain))
+           (when name
+             (push (make-binding :name name :kind :iteration :span (object-span symbol)
+                                 :owner owner :symbol-record (symbol-identity analysis name))
+                   iteration-bindings)
+             (reference symbol :iteration-binding owner certain)
+             (walk-many (cddr args) owner certain)
+             (pop iteration-bindings))))
        (walk-many (forms owner certain)
          (dolist (form forms) (walk form owner certain)))
        (walk (form owner certain)
@@ -134,15 +148,23 @@
                  (unless (<= 2 (length args) 3)
                    (issue "ALV-SYN-003" "IF requires two or three operands" form certain))
                  (walk-many args owner certain))
+                ((or (core-head-p head "WHILE" owner) (core-head-p head "REPEAT" owner))
+                 (unless args
+                   (issue "ALV-SYN-003" (format nil "~A requires at least one operand"
+                                                (name-of head)) form certain))
+                 (walk-many args owner certain))
                 ((some (lambda (name) (core-head-p head name owner))
-                       '("PROGN" "AND" "OR" "WHILE" "REPEAT"))
+                       '("PROGN" "AND" "OR"))
                  (walk-many args owner certain))
                 ((core-head-p head "COND" owner)
                  (dolist (clause args)
                    (when (proper-form-p clause)
                      (walk-many (form-items clause) owner certain))))
-                ((some (lambda (name) (core-head-p head name owner))
-                       '("FOREACH" "VLAX-FOR"))
+                ((core-head-p head "FOREACH" owner)
+                 (unless (second args)
+                   (issue "ALV-SYN-003" "FOREACH requires a name and a list" form certain))
+                 (foreach-form args owner certain))
+                ((core-head-p head "VLAX-FOR" owner)
                  (when (name-of (first args)) (reference (first args) :write owner certain))
                  (walk-many (rest args) owner certain))
                 ((some (lambda (name) (core-head-p head name owner))

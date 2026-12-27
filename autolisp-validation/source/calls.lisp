@@ -42,13 +42,17 @@
         ((or (eq left :unknown) (eq right :unknown) (null left) (null right)) :unknown)
         (t :non-nil)))
 
+(defstruct known-list elements)
+
 (defun builtin-result (name arguments)
-  (if (member name '("NULL" "NOT") :test #'string=)
-      (case (first arguments)
-        (:unknown :unknown)
-        ((nil) :non-nil)
-        (otherwise nil))
-      :unknown))
+  (cond
+    ((string= name "LIST") (when arguments (make-known-list :elements arguments)))
+    ((member name '("NULL" "NOT") :test #'string=)
+     (case (first arguments)
+       (:unknown :unknown)
+       ((nil) :non-nil)
+       (otherwise nil)))
+    (t :unknown)))
 
 ;; Namespace writes replace cells. Frame writes mutate shared cells, so
 ;; restore their contents in place to preserve caller/callee aliases.
@@ -97,11 +101,22 @@
   (setf (branch-state-result state) (join-result (branch-state-result state) result))
   state)
 
+(defun same-loop-state-p (snapshot namespace result)
+  (let ((previous (branch-state-namespace snapshot)))
+    (and (eq result (branch-state-result snapshot))
+         (= (hash-table-count previous) (hash-table-count namespace))
+         (loop for name being the hash-keys of previous using (hash-value old)
+               for new = (gethash name namespace)
+               always (and new (eq (cell-result old) (cell-result new))))
+         (loop for (cell . value) in (branch-state-locals snapshot)
+               always (eq value (cell-result cell))))))
+
 (defun resolve-calls (analysis)
   ;; Follow invocations rooted in the supplied files.
   ;; A declaration can correspond to many cells, one per invocation.
   (let ((namespace (make-hash-table :test 'equal))
         (objects (analysis-indexed-objects analysis))
+        (reported (make-hash-table :test 'eq))
         (remaining 100000))
     (when (eq :strict (clautolisp.autolisp-reader:autolisp-dialect-name
                        (analysis-dialect analysis)))
@@ -142,12 +157,14 @@
                ((null arity) (invalidate frames))
                ((or (and (integerp arity) (/= arity (length args)))
                     (and (eq arity :one-or-more) (null args)))
-                (add-finding analysis "ALV-CALL-002"
-                             (if (eq arity :one-or-more)
-                                 (format nil "~A expects at least 1 argument, got 0" (name-of head))
-                                 (format nil "~A expects ~D argument~:P, got ~D"
-                                         (name-of head) arity (length args)))
-                             :span (object-span form))
+                (unless (member arity (gethash form reported))
+                  (push arity (gethash form reported))
+                  (add-finding analysis "ALV-CALL-002"
+                               (if (eq arity :one-or-more)
+                                   (format nil "~A expects at least 1 argument, got 0" (name-of head))
+                                   (format nil "~A expects ~D argument~:P, got ~D"
+                                           (name-of head) arity (length args)))
+                               :span (object-span form)))
                 (when (some #'proper-form-p args) (invalidate frames))
                 :unknown)
                (t
@@ -215,6 +232,103 @@
                (merge-branch exits namespace frames result)
                (setf namespace (restore-branch exits))
                (branch-state-result exits))))
+         (refine-test (name frames value)
+           (when name
+             (let ((cell (resolve-dynamic-cell name frames namespace)))
+               (if cell
+                   (store-result cell value)
+                   (setf (gethash name namespace)
+                         (make-abstract-cell :value value :value-known-p t))))))
+         (loop-paths (form frames body-step &key count test test-name varying-elements)
+           ;; A missing count admits zero or more iterations. Each failed
+           ;; WHILE test contributes its post-test state to the exits.
+           (let ((exits nil) (result nil))
+             (loop for index from 0
+                   do (when (and count (= index count))
+                        (return-from loop-paths result))
+                      (let* ((snapshot (unless (or varying-elements (and count (<= count 64)))
+                                         (save-branch namespace frames result)))
+                             (condition (cond (test (funcall test))
+                                              (count t)
+                                              (t :unknown))))
+                        (when (or (null condition) (eq condition :unknown))
+                          (when (eq condition :unknown) (refine-test test-name frames nil))
+                          (setf exits (merge-branch exits namespace frames result))
+                          (unless condition (return))
+                          (refine-test test-name frames :non-nil))
+                        (when (and (not varying-elements) (>= index 64))
+                          (setf (analysis-incomplete-p analysis) t)
+                          (add-finding analysis "ALV-INPUT" "Loop analysis limit reached"
+                                       :span (object-span form))
+                          (return-from loop-paths (invalidate frames)))
+                        (setf result (funcall body-step))
+                        ;; The true refinement applies to this iteration.
+                        ;; Reconsider an unknown guard on the back edge,
+                        ;; retaining concrete body writes such as NIL.
+                        (when (and test-name (eq condition :unknown))
+                          (let ((cell (resolve-dynamic-cell test-name frames namespace
+                                                            :complete-chain-p t)))
+                            (when (eq (cell-result cell) :non-nil)
+                              (store-result cell :unknown))))
+                        (when (and snapshot (same-loop-state-p snapshot namespace result))
+                          ;; Another visit would have the same test and body.
+                          (cond (count (return-from loop-paths result))
+                                (exits (return))
+                                (t (return-from loop-paths (invalidate frames)))))))
+             (setf namespace (restore-branch exits))
+             (branch-state-result exits)))
+         (while-loop (form args frames caller)
+           (unless args (return-from while-loop (invalidate frames)))
+           (let* ((test (first args))
+                  (name (name-of test)))
+             (loop-paths form frames
+                         (lambda () (sequence-of (rest args) frames caller))
+                         :test (lambda () (visit test frames caller))
+                         :test-name name)))
+         (repeat-loop (form args frames caller)
+           (unless args (return-from repeat-loop (invalidate frames)))
+           (let* ((value (visit (first args) frames caller))
+                  (count (when (typep value 'clautolisp.autolisp-reader:integer-object)
+                           (clautolisp.autolisp-reader:integer-object-value value))))
+             (cond
+               ((and count (<= count 0)) nil)
+               ((or count (member value '(:unknown :non-nil)))
+                (loop-paths form frames (lambda () (sequence-of (rest args) frames caller))
+                            :count count))
+               (t (invalidate frames)))))
+         (foreach-loop (form args frames caller)
+           (let* ((symbol (first args)) (name (name-of symbol))
+                  (body (cddr args)))
+             (unless (and name (second args))
+               (return-from foreach-loop (invalidate frames)))
+             ;; The sequence expression sees the outer binding. The new
+             ;; frame is visible only to the loop body and its callees.
+             (let* ((value (visit (second args) frames caller))
+                    (elements (cond ((null value) nil)
+                                    ((proper-form-p value) (mapcar #'literal-result (form-items value)))
+                                    ((known-list-p value) (known-list-elements value))
+                                    ((member value '(:unknown :non-nil)) :unknown)
+                                    (t (return-from foreach-loop (invalidate frames)))))
+                    (known (not (eq elements :unknown)))
+                    (frame (make-invocation-frame))
+                    (inner (cons frame frames))
+                    (declaration (occurrence-binding (gethash symbol objects)))
+                    (cell (make-abstract-cell :declaration declaration)))
+               (when (null elements) (return-from foreach-loop nil))
+               (unless body
+                 (return-from foreach-loop
+                   (case (clautolisp.autolisp-reader:autolisp-dialect-template-name
+                          (analysis-dialect analysis))
+                     ((:lax :bricscad-v26) value)
+                     (otherwise nil))))
+               (setf (gethash name (invocation-frame-cells frame)) cell)
+               (loop-paths form inner
+                           (lambda ()
+                             (store-result cell (if known (pop elements) :unknown))
+                             (lookup symbol inner caller)
+                             (sequence-of body inner caller))
+                           :count (and known (length elements))
+                           :varying-elements known))))
          (visit (form frames caller)
            (when (minusp (decf remaining))
              (setf (analysis-incomplete-p analysis) t)
@@ -247,6 +361,9 @@
                    (conditional (loop for clause in args
                                       collect (and (proper-form-p clause) (form-items clause)))
                                 nil frames caller))
+                  ((named-p head "WHILE") (while-loop form args frames caller))
+                  ((named-p head "REPEAT") (repeat-loop form args frames caller))
+                  ((named-p head "FOREACH") (foreach-loop form args frames caller))
                   ((named-p head "PROGN") (sequence-of args frames caller))
                   ((named-p head "SETQ")
                    (loop for (symbol value) on args by #'cddr

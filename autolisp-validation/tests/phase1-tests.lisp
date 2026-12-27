@@ -146,7 +146,74 @@
                 (every (lambda (cell) (eq cell (first cells))) cells))
            "both branch paths and the caller retain the same dynamic cell")))
 
+(defun test-loop-calls ()
+  (flet ((ids (text)
+           (mapcar #'finding-id (analysis-diagnostics (analyze-string text)))))
+    (dolist (text '("(repeat)" "(while)" "(foreach x)" "(foreach)"))
+      (check (equal (ids text) '("ALV-SYN-003")) text))
+    (dolist (text '("(while flag (sqrt))"
+                    "(while (cons 1) nil)"
+                    "(setq x t) (while x (setq x nil)) (if x nil (car))"
+                    "(while flag (setq other 1)) (sqrt)"
+                    "(repeat 2 (car))"
+                    "(repeat n (cons))"
+                    "(repeat (sqrt) nil)"
+                    "(defun f (x) x) (repeat 1 (defun f () nil)) (f 1)"
+                    "(defun g (/ x) (repeat 2 (if x (car)) (setq x t))) (g)"
+                    "(foreach x '(nil 1) (if x (sqrt)))"
+                    "(foreach x (list nil 1) (if x (sqrt)))"
+                    "(foreach x items (car))"
+                    "(foreach x (cons) nil)"
+                    "(defun h () (if x (car))) (defun g (/ x) (foreach x '(1) (h)) (h)) (g)"
+                    "(defun f (x) x) (foreach f '(1) (setq f nil)) (f)"
+                    "(defun h () (setq x t)) (defun g (/ x) (repeat 1 (h)) (if x (car))) (g)"
+                    "(repeat 1000000000 (setq x 1)) (sqrt)"))
+      (check (equal (ids text) '("ALV-CALL-002")) text))
+    (dolist (text '("(while nil (car)) (repeat 0 (car)) (foreach x nil (car))"
+                    "(while flag (setq flag nil)) (if flag (car))"
+                    "(while (setq flag nil) (car)) (if flag (sqrt))"
+                    "(defun g (x) (while x (setq x nil)) (if x (car))) (g flag)"
+                    "(defun f (x) x) (while flag (setq f nil)) (f)"
+                    "(defun f (x) x) (repeat n (setq f nil)) (f)"
+                    "(defun f (x) x) (foreach x items (setq f nil)) (f)"
+                    "(defun f (x) x) (foreach f '(nil) (f))"
+                    "(defun h () (setq x t)) (defun g (/ x) (foreach x '(nil) (h)) (if x (car))) (g)"
+                    "(setq x nil) (foreach x (list x) (if x (sqrt)))"
+                    "(if (repeat 1 nil) (car)) (if (foreach i '(1 nil) i) (sqrt))"
+                    "(foreach x (list) (car))"
+                    "(foreach x '(nil) (foreach x '(1) (if x nil (car))) (if x (sqrt)))"
+                    "(foreach i '((car) (sqrt)) i)"))
+      (check (null (ids text)) text)))
+  (let ((index (analyze-string "(setq x nil) (repeat 1000000 (setq x (not x)))")))
+    (check (and (analysis-incomplete-p index)
+                (= 2 (exit-status index :profile "calls-preview")))
+           "a non-stabilizing loop cannot report a clean preview"))
+  (let* ((index (analyze-string "(foreach x (list x) (foreach x (list x) x) x)"))
+         (bindings (mapcar #'occurrence-binding (refs index "X" :read))))
+    (check (and (= 4 (length bindings)) (null (first bindings))
+                (eq :iteration (binding-kind (second bindings)))
+                (not (eq (second bindings) (third bindings)))
+                (eq (second bindings) (fourth bindings)))
+           "nested FOREACH sequence precedes its binding and restores the outer one"))
+  (let ((text "(defun f (x) x) (if (foreach i '(1)) (f))"))
+    (check (null (analysis-diagnostics (analyze-string text :dialect "autocad-2022")))
+           "bodyless FOREACH is NIL on AutoCAD")
+    (check (equal '("ALV-CALL-002")
+                  (mapcar #'finding-id
+                          (analysis-diagnostics (analyze-string text :dialect "bricscad-v26"))))
+           "bodyless FOREACH returns its nonempty list on BricsCAD"))
+  (let* ((index (analyze-string
+                 "(defun h () x) (defun g (/ x) x (foreach x '(1) (h) (setq x nil)) x) (g)"))
+         (cells (loop for use in (analysis-resolutions index)
+                      when (string= "X" (occurrence-name (resolution-occurrence use)))
+                        collect (resolution-cell use))))
+    (check (and (= 5 (length cells)) (first cells) (second cells)
+                (eq (first cells) (fifth cells)) (not (eq (first cells) (second cells)))
+                (eq (second cells) (third cells)) (eq (second cells) (fourth cells)))
+           "FOREACH binds a temporary cell shared by the body and callees")))
+
 (defun run-tests ()
+  (test-loop-calls)
   (test-branch-calls)
   (test-direct-calls)
   (test-report-order)

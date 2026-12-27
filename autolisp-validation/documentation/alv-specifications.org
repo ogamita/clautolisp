@@ -32,6 +32,13 @@ the implicit NIL path when no arm need succeed. Only a fixed arity
 shared by every incoming path justifies an arity error after the join.
 A shared arity alone does not identify a unique body to follow.
 
+WHILE tests run before every possible body execution. Evaluate REPEAT
+counts and FOREACH sequences once. Resolve the sequence in the surrounding
+environment, then bind the iteration name dynamically for the body.
+Restore the outer binding on exit. Join the state of all possible exits,
+including the zero-iteration path when feasible. Exhausting the analysis
+budget requires an incomplete result.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed
