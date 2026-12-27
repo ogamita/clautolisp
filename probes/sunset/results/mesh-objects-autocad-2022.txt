@@ -1,0 +1,23 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+NAME 3D nil c: nil
+NAME AI_BOX nil c: nil
+NAME AI_CONE nil c: nil
+NAME AI_CYLINDER nil c: nil
+NAME AI_DISH nil c: nil
+NAME AI_DOME nil c: nil
+NAME AI_PYRAMID nil c: nil
+NAME AI_SPHERE nil c: nil
+NAME AI_TORUS nil c: nil
+NAME AI_WEDGE nil c: nil
+NAME AI_EDGESURF nil c: nil
+NAME AI_REVSURF nil c: nil
+NAME AI_RULESURF nil c: nil
+NAME AI_TABSURF nil c: nil
+NAME DISH nil c: nil
+NAME DOME nil c: nil
+NAME AI_MESH nil c: nil
+NAME MESH nil c: nil
+NAME SKETCH "MAINLEV" c: nil
+NAME -PSETUPIN "-IMPMISENPAGE" c: nil
+NAME -BLOCKREPLACE nil c: SUBR
+END

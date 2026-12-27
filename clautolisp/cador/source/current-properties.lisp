@@ -25,7 +25,13 @@
     "DIMLINEAR" "DIMALIGNED" "DIMRADIUS" "DIMDIAMETER" "DIMJOGGED" "DIMARC" "DIMCENTER"
     "DIMANGULAR" "DIMORDINATE" "DIMCONTINUE" "DIMBASELINE" "LEADER" "MLEADER" "-TABLE" "REGION"
     "BOX" "WEDGE" "CYLINDER" "CONE" "SPHERE" "TORUS" "PYRAMID" "EXTRUDE" "REVOLVE"
-    "POLYSOLID" "SWEEP" "ARRAYRECT" "ARRAYPOLAR" "ARRAYPATH" "ARRAY" "SECTIONPLANE" "XEDGES" "DIMROTATED" "BHATCH" "-BHATCH" "-GRADIENT" "PLANESURF"))
+    "POLYSOLID" "SWEEP" "ARRAYRECT" "ARRAYPOLAR" "ARRAYPATH" "ARRAY" "SECTIONPLANE" "XEDGES" "DIMROTATED" "BHATCH" "-BHATCH" "-GRADIENT" "PLANESURF"
+    "3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME"
+    "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF"))
+
+(defparameter *mesh-object-commands*
+  '("3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME")
+  "The 3D objects of BricsCAD, which take the current properties but the thickness.")
 
 (defparameter *autocad-types-with-thickness* '("TEXT" "POINT" "ATTRIB" "ATTDEF")
   "Those that take the thickness in ENTMAKE on AutoCAD alone.")
@@ -33,6 +39,7 @@
 (defun %command-takes-current-properties (name)
   "What the entities of the command NAME take: T, :NO-THICKNESS or NIL."
   (cond ((string-equal name (if (%command-bricscad-p) "DONUT" "RECTANG")) :no-thickness)
+        ((member name *mesh-object-commands* :test #'string-equal) :no-thickness)
         ((member name *commands-that-take-the-current-properties* :test #'string-equal) t)))
 
 (defun %entmake-takes-current-properties (host type)

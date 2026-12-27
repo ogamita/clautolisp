@@ -1,0 +1,285 @@
+product "BricsCAD" "25.0 BricsCAD"
+== _.AI_CYLINDER ("_E" "_C" (1.0 2.0 3.0) (5.0 2.0 3.0) (1.0 4.0 3.0) "_C" (3.0 3.0 9.0) "4")
+ :_.AI_CYLINDER 1 ": _.AI_CYLINDER"
+ :"_E" 1 "Centre de la base du cylindre ou [Elliptique] : _E"
+ :"_C" 1 "Définissez la première extrémité de l'ellipse ou [Centre] : _C"
+ :(1.0 2.0 3.0) 1 "Centre de l'ellipse : "
+ :(5.0 2.0 3.0) 1 "Extrémité de l'axe : "
+ :(1.0 4.0 3.0) 1 "Autre axe : "
+ :"_C" 1 "Hauteur du cylindre [Centre de la seconde extrémité] : _C"
+ :(3.0 3.0 9.0) 1 "Centre de la seconde extrémité : "
+ :"4" 0 "Centre de la seconde extrémité : "
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 48) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (5.0 2.0 3.0) (1.0 4.0 3.0) (-3.0 2.0 3.0) (1.0 0.0 3.0) (7.0 3.0 9.0) (3.0 5.0 9.0) (-1.0 3.0 9.0) (3.0 1.0 9.0)
+== _.AI_CYLINDER ((1.0 2.0 3.0) "" "4" "5" "4")
+ :_.AI_CYLINDER 1 ": _.AI_CYLINDER"
+ :(1.0 2.0 3.0) 1 "Centre de la base du cylindre ou [Elliptique] : "
+ :"" 1 "Rayon de la base du cylindre ou [Diamètre] : "
+ :"4" 1 "Hauteur du cylindre : 4"
+ :"5" 0 "Hauteur du cylindre : 4"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 48) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 5) (73 . 0) (74 . 0) (75 . 0))
+    (1.0 2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 7.0) (1.0 2.0 7.0) (1.0 2.0 7.0)
+    (1.0 2.0 7.0) (1.0 2.0 7.0)
+== _.AI_CONE ((1.0 2.0 3.0) "" "4" "2" "5" "4" "4")
+ :_.AI_CONE 1 ": _.AI_CONE"
+ :(1.0 2.0 3.0) 1 "Centre de la base du cône ou [Elliptique] : "
+ :"" 1 "Rayon de la base du cône ou [Diamètre] : "
+ :"4" 1 "Rayon du sommet du cône ou diamètre <0> : 4"
+ :"2" 1 "Hauteur du cône : 2"
+ :"5" 0 "Hauteur du cône : 2"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 48) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 5) (73 . 0) (74 . 0) (75 . 0))
+    (1.0 2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 3.0) (1.0 2.0 3.0) (5.0 2.0 5.0) (2.2361 5.8042 5.0) (-2.2361 4.3511 5.0)
+    (-2.2361 -0.3511 5.0) (2.2361 -1.8042 5.0)
+== _.AI_CONE ((1.0 2.0 3.0) "4" "-1" "2" "5" "4" "4")
+ :_.AI_CONE 1 ": _.AI_CONE"
+ :(1.0 2.0 3.0) 1 "Centre de la base du cône ou [Elliptique] : "
+ :"4" 1 "Rayon de la base du cône ou [Diamètre] : 4"
+ :"-1" 1 "Une valeur positive ou de zéro est nécessaire. Veuillez réessayer."
+ :"2" 1 "Rayon du sommet du cône ou diamètre <0> : 2"
+ :"5" 1 "Hauteur du cône : 5"
+ :"4" 0 "Hauteur du cône : 5"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 48) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (5.0 2.0 3.0) (1.0 6.0 3.0) (-3.0 2.0 3.0) (1.0 -2.0 3.0) (3.0 2.0 8.0) (1.0 4.0 8.0) (-1.0 2.0 8.0) (1.0 0.0 8.0)
+== _.AI_SPHERE ((1.0 2.0 3.0) "" "4" "3" "3" "3")
+ :_.AI_SPHERE 1 ": _.AI_SPHERE"
+ :(1.0 2.0 3.0) 1 "Centre de la sphère : "
+ :"" 1 "Veuillez entrer une distance, choisir un deuxième point ou sélectionner une option."
+ :"4" 1 "Définissez le rayon de la sphère ou [Diamètre] : 4"
+ :"3" 1 "Nombre de segments de longitude <16> : 3"
+ :"3" 0 "Nombre de segments de longitude <16> : 3"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 17) (40 . 0.0) (41 . 0.0) (71 . 3) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (1.0 2.0 7.0) (-2.4641 2.0 5.0) (-2.4641 2.0 1.0) (1.0 2.0 -1.0) (1.0 2.0 7.0) (2.7321 -1.0 5.0) (2.7321 -1.0 1.0) (1.0 2.0 -1.0)
+    (1.0 2.0 7.0) (2.7321 5.0 5.0) (2.7321 5.0 1.0) (1.0 2.0 -1.0)
+== _.AI_DISH ((1.0 2.0 3.0) "" "4" "3" "3" "3")
+ :_.AI_DISH 1 ": _.AI_DISH"
+ :(1.0 2.0 3.0) 1 "Centre de la cuvette : "
+ :"" 1 "Définissez le rayon de la cuvette ou [Diamètre] : "
+ :"4" 1 "Définissez le rayon de la cuvette ou [Diamètre] : 4"
+ :"3" 1 "Nombre de segments autour de la cuvette <16> : 3"
+ :"3" 0 "Nombre de segments autour de la cuvette <16> : 3"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 17) (40 . 0.0) (41 . 0.0) (71 . 3) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (1.0 2.0 -1.0) (-1.0 2.0 -0.4641) (-2.4641 2.0 1.0) (-3.0 2.0 3.0) (1.0 2.0 -1.0) (2.0 0.2679 -0.4641) (2.7321 -1.0 1.0) (3.0 -1.4641 3.0)
+    (1.0 2.0 -1.0) (2.0 3.7321 -0.4641) (2.7321 5.0 1.0) (3.0 5.4641 3.0)
+== _.AI_TORUS ((1.0 2.0 3.0) "" "4" "1" "3" "3" "3")
+ :_.AI_TORUS 1 ": _.AI_TORUS"
+ :(1.0 2.0 3.0) 1 "Centre du tore entier <0,0,0> : "
+ :"" 1 "Veuillez entrer une distance, choisir un deuxième point ou sélectionner une option."
+ :"4" 1 "Définissez le rayon du tore entier ou [Diamètre] : 4"
+ :"1" 1 "Définissez le rayon du corps du tore [Diamètre] : 1"
+ :"3" 1 "Segments autour du corps du tore <16> : 3"
+ :"3" 0 "Segments autour du corps du tore <16> : 3"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 49) (40 . 0.0) (41 . 0.0) (71 . 3) (72 . 3) (73 . 0) (74 . 0) (75 . 0))
+    (5.0 2.0 3.0) (3.5 2.0 3.866) (3.5 2.0 2.134) (-1.0 -1.4641 3.0) (-0.25 -0.1651 3.866) (-0.25 -0.1651 2.134) (-1.0 5.4641 3.0) (-0.25 4.1651 3.866)
+    (-0.25 4.1651 2.134)
+== _.AI_TORUS ((1.0 2.0 3.0) "4" "" "1" "3" "3" "3")
+ :_.AI_TORUS 1 ": _.AI_TORUS"
+ :(1.0 2.0 3.0) 1 "Centre du tore entier <0,0,0> : "
+ :"4" 1 "Définissez le rayon du tore entier ou [Diamètre] : 4"
+ :"" 1 "Veuillez entrer une distance, choisir un deuxième point ou sélectionner une option."
+ :"1" 1 "Définissez le rayon du corps du tore [Diamètre] : 1"
+ :"3" 1 "Segments autour du corps du tore <16> : 3"
+ :"3" 0 "Segments autour du corps du tore <16> : 3"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 49) (40 . 0.0) (41 . 0.0) (71 . 3) (72 . 3) (73 . 0) (74 . 0) (75 . 0))
+    (5.0 2.0 3.0) (3.5 2.0 3.866) (3.5 2.0 2.134) (-1.0 -1.4641 3.0) (-0.25 -0.1651 3.866) (-0.25 -0.1651 2.134) (-1.0 5.4641 3.0) (-0.25 4.1651 3.866)
+    (-0.25 4.1651 2.134)
+== _.AI_TORUS ("" "4" "1" "3" "3" "3")
+ :_.AI_TORUS 1 ": _.AI_TORUS"
+ :"" 1 "Centre du tore entier <0,0,0> : "
+ :"4" 1 "Définissez le rayon du tore entier ou [Diamètre] : 4"
+ :"1" 1 "Définissez le rayon du corps du tore [Diamètre] : 1"
+ :"3" 1 "Segments autour du corps du tore <16> : 3"
+ :"3" 0 "Segments autour du corps du tore <16> : 3"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 49) (40 . 0.0) (41 . 0.0) (71 . 3) (72 . 3) (73 . 0) (74 . 0) (75 . 0))
+    (4.0 0.0 0.0) (2.5 0.0 0.866) (2.5 0.0 -0.866) (-2.0 -3.4641 0.0) (-1.25 -2.1651 0.866) (-1.25 -2.1651 -0.866) (-2.0 3.4641 0.0) (-1.25 2.1651 0.866)
+    (-1.25 2.1651 -0.866)
+== _.AI_BOX ((1.0 2.0 3.0) "" "4" "5" "6" "0" "0")
+ :_.AI_BOX 1 ": _.AI_BOX"
+ :(1.0 2.0 3.0) 1 "Coin de la boîte <0,0,0> : "
+ :"" 1 "Veuillez entrer une distance ou choisir un deuxième point."
+ :"4" 1 "Longueur du côté de la boîte : 4"
+ :"5" 1 "Définissez la largeur de la boîte ou [Cube] : 5"
+ :"6" 1 "Hauteur de la boîte : 6"
+ :"0" 0 "Hauteur de la boîte : 6"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 64) (40 . 0.0) (41 . 0.0) (71 . 8) (72 . 6) (73 . 0) (74 . 0) (75 . 0))
+    (1.0 2.0 3.0)/192(0 0 0 0) (5.0 2.0 3.0)/192(0 0 0 0) (5.0 7.0 3.0)/192(0 0 0 0) (1.0 7.0 3.0)/192(0 0 0 0) (1.0 2.0 9.0)/192(0 0 0 0) (5.0 2.0 9.0)/192(0 0 0 0) (5.0 7.0 9.0)/192(0 0 0 0) (1.0 7.0 9.0)/192(0 0 0 0)
+    (0.0 0.0 0.0)/128(1 4 3 2) (0.0 0.0 0.0)/128(5 6 7 8) (0.0 0.0 0.0)/128(1 2 6 5) (0.0 0.0 0.0)/128(4 8 7 3) (0.0 0.0 0.0)/128(1 5 8 4) (0.0 0.0 0.0)/128(2 3 7 6)
+== _.AI_BOX ((1.0 2.0 3.0) "4" "" "5" "6" "0" "0")
+ :_.AI_BOX 1 ": _.AI_BOX"
+ :(1.0 2.0 3.0) 1 "Coin de la boîte <1,2,3> : "
+ :"4" 1 "Longueur du côté de la boîte : 4"
+ :"" 1 "Veuillez entrer une distance, choisir un deuxième point ou sélectionner une option."
+ :"5" 1 "Définissez la largeur de la boîte ou [Cube] : 5"
+ :"6" 1 "Hauteur de la boîte : 6"
+ :"0" 0 "Hauteur de la boîte : 6"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 64) (40 . 0.0) (41 . 0.0) (71 . 8) (72 . 6) (73 . 0) (74 . 0) (75 . 0))
+    (1.0 2.0 3.0)/192(0 0 0 0) (5.0 2.0 3.0)/192(0 0 0 0) (5.0 7.0 3.0)/192(0 0 0 0) (1.0 7.0 3.0)/192(0 0 0 0) (1.0 2.0 9.0)/192(0 0 0 0) (5.0 2.0 9.0)/192(0 0 0 0) (5.0 7.0 9.0)/192(0 0 0 0) (1.0 7.0 9.0)/192(0 0 0 0)
+    (0.0 0.0 0.0)/128(1 4 3 2) (0.0 0.0 0.0)/128(5 6 7 8) (0.0 0.0 0.0)/128(1 2 6 5) (0.0 0.0 0.0)/128(4 8 7 3) (0.0 0.0 0.0)/128(1 5 8 4) (0.0 0.0 0.0)/128(2 3 7 6)
+== _.AI_CYLINDER ("_E" (0.0 0.0 0.0) (0.0 0.0 0.0) (8.0 0.0 0.0) "0" "2" "5" "4" "4")
+ :_.AI_CYLINDER 1 ": _.AI_CYLINDER"
+ :"_E" 1 "Centre de la base du cylindre ou [Elliptique] : _E"
+ :(0.0 0.0 0.0) 1 "Définissez la première extrémité de l'ellipse ou [Centre] : "
+ :(0.0 0.0 0.0) 1 "L'entrée d'un axe de longueur nulle n'est pas autorisée."
+ :(8.0 0.0 0.0) 1 "Seconde extrémité de l'axe de l'ellipse : "
+ :"0" 1 "Une valeur positive est nécessaire. Veuillez réessayer."
+ :"2" 1 "Autre axe : 2"
+ :"5" 1 "Hauteur du cylindre [Centre de la seconde extrémité] : 5"
+ :"4" 0 "Hauteur du cylindre [Centre de la seconde extrémité] : 5"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 48) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (0.0 0.0 0.0) (4.0 -2.0 0.0) (8.0 0.0 0.0) (4.0 2.0 0.0) (0.0 0.0 5.0) (4.0 -2.0 5.0) (8.0 0.0 5.0) (4.0 2.0 5.0)
+== _.AI_CYLINDER ((1.0 2.0 3.0) "4" "5" "4.5" "_X" "4")
+ :_.AI_CYLINDER 1 ": _.AI_CYLINDER"
+ :(1.0 2.0 3.0) 1 "Centre de la base du cylindre ou [Elliptique] : "
+ :"4" 1 "Rayon de la base du cylindre ou [Diamètre] : 4"
+ :"5" 1 "Hauteur du cylindre : 5"
+ :"4.5" 1 "Un entier (nombre entier) est nécessaire. Veuillez réessayer."
+ :"_X" 1 "Un entier (nombre entier) est nécessaire. Veuillez réessayer."
+ :"4" 0 "Un entier (nombre entier) est nécessaire. Veuillez réessayer."
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 48) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (5.0 2.0 3.0) (1.0 6.0 3.0) (-3.0 2.0 3.0) (1.0 -2.0 3.0) (5.0 2.0 8.0) (1.0 6.0 8.0) (-3.0 2.0 8.0) (1.0 -2.0 8.0)
+== _.AI_CONE ((1.0 2.0 3.0) "2" "3" "5" "4")
+ :_.AI_CONE 1 ": _.AI_CONE"
+ :(1.0 2.0 3.0) 1 "Centre de la base du cône ou [Elliptique] : "
+ :"2" 1 "Rayon de la base du cône ou [Diamètre] : 2"
+ :"3" 1 "Rayon du sommet du cône ou diamètre <0> : 3"
+ :"5" 1 "Hauteur du cône : 5"
+ :"4" 0 "Hauteur du cône : 5"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 48) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (3.0 2.0 3.0) (1.0 4.0 3.0) (-1.0 2.0 3.0) (1.0 0.0 3.0) (4.0 2.0 8.0) (1.0 5.0 8.0) (-2.0 2.0 8.0) (1.0 -1.0 8.0)
+== _.AI_BOX ((1.0 2.0 3.0) "4" "5" "6" "30")
+ :_.AI_BOX 1 ": _.AI_BOX"
+ :(1.0 2.0 3.0) 1 "Coin de la boîte <1,2,3> : "
+ :"4" 1 "Longueur du côté de la boîte : 4"
+ :"5" 1 "Définissez la largeur de la boîte ou [Cube] : 5"
+ :"6" 1 "Hauteur de la boîte : 6"
+ :"30" 0 "Hauteur de la boîte : 6"
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 64) (40 . 0.0) (41 . 0.0) (71 . 8) (72 . 6) (73 . 0) (74 . 0) (75 . 0))
+    (1.0 2.0 3.0)/192(0 0 0 0) (4.4641 0.0 3.0)/192(0 0 0 0) (6.9641 4.3301 3.0)/192(0 0 0 0) (3.5 6.3301 3.0)/192(0 0 0 0) (1.0 2.0 9.0)/192(0 0 0 0) (4.4641 0.0 9.0)/192(0 0 0 0) (6.9641 4.3301 9.0)/192(0 0 0 0) (3.5 6.3301 9.0)/192(0 0 0 0)
+    (0.0 0.0 0.0)/128(1 4 3 2) (0.0 0.0 0.0)/128(5 6 7 8) (0.0 0.0 0.0)/128(1 2 6 5) (0.0 0.0 0.0)/128(4 8 7 3) (0.0 0.0 0.0)/128(1 5 8 4) (0.0 0.0 0.0)/128(2 3 7 6)
+== _.AI_RULESURF
+ : 1 "Sélectionnez l'entité pour définir la première extrémité de la surface réglée  : "
+ : 0 "Sélectionnez l'entité pour définir la première extrémité de la surface réglée  : "
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0))
+  ((0 . "LINE") (8 . "0") (10 0.0 3.0 0.0) (11 4.0 3.0 2.0))
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 16) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (0.0 0.0 0.0) (1.3333 0.0 0.0) (2.6667 0.0 0.0) (4.0 0.0 0.0) (0.0 3.0 0.0) (1.3333 3.0 0.6667) (2.6667 3.0 1.3333) (4.0 3.0 2.0)
+== _.AI_TABSURF
+ : 1 "Sélectionnez une entité à extruder : "
+ : 0 "Sélectionnez une entité à extruder : "
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0))
+  ((0 . "LINE") (8 . "0") (10 0.0 3.0 0.0) (11 0.0 3.0 2.0))
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 16) (40 . 0.0) (41 . 0.0) (71 . 2) (72 . 4) (73 . 0) (74 . 0) (75 . 0))
+    (0.0 0.0 0.0) (1.3333 0.0 0.0) (2.6667 0.0 0.0) (4.0 0.0 0.0) (0.0 0.0 2.0) (1.3333 0.0 2.0) (2.6667 0.0 2.0) (4.0 0.0 2.0)
+== _.AI_REVSURF
+ : 1 "Sélectionnez l'entité à faire pivoter : "
+ : 1 "Sélectionnez l'axe de révolution : "
+ : 1 "Angle pour démarrer la surface de révolution <0> : 0"
+ : 0 "Angle pour démarrer la surface de révolution <0> : 0"
+  ((0 . "LINE") (8 . "0") (10 2.0 0.0 0.0) (11 4.0 0.0 0.0))
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 0.0 0.0 2.0))
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 16) (40 . 0.0) (41 . 0.0) (71 . 4) (72 . 3) (73 . 0) (74 . 0) (75 . 0))
+    (2.0 0.0 0.0) (3.0 0.0 0.0) (4.0 0.0 0.0) (1.0 1.7321 0.0) (1.5 2.5981 0.0) (2.0 3.4641 0.0) (-1.0 1.7321 0.0) (-1.5 2.5981 0.0)
+    (-2.0 3.4641 0.0) (-2.0 0.0 0.0) (-3.0 0.0 0.0) (-4.0 0.0 0.0)
+== _.AI_EDGESURF
+ : 1 "Sélectionnez la première des quatre entités connectées pour délimiter la surface : "
+ : 1 "Sélectionnez la deuxième arête : "
+ : 1 "Sélectionnez le troisième bord : "
+ : 0 "Sélectionnez le troisième bord : "
+  ((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0))
+  ((0 . "LINE") (8 . "0") (10 4.0 0.0 0.0) (11 4.0 3.0 1.0))
+  ((0 . "LINE") (8 . "0") (10 4.0 3.0 1.0) (11 0.0 3.0 0.0))
+  ((0 . "LINE") (8 . "0") (10 0.0 3.0 0.0) (11 0.0 0.0 0.0))
+  ((0 . "POLYLINE") (8 . "0") (66 . 1) (10 0.0 0.0 0.0) (70 . 16) (40 . 0.0) (41 . 0.0) (71 . 4) (72 . 3) (73 . 0) (74 . 0) (75 . 0))
+    (0.0 0.0 0.0) (0.0 1.5 0.0) (0.0 3.0 0.0) (1.3333 0.0 0.0) (1.3333 1.5 0.1667) (1.3333 3.0 0.3333) (2.6667 0.0 0.0) (2.6667 1.5 0.3333)
+    (2.6667 3.0 0.6667) (4.0 0.0 0.0) (4.0 1.5 0.5) (4.0 3.0 1.0)
+== -BLOCKREPLACE ("*" "_S" (12.0 0.0 0.0) "" "BRB" "_Y")
+ : 1 ": _.-BLOCKREPLACE"
+ :"*" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_S" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/Conserver les expressions] <par NOm de bloc> : _S"
+ :(12.0 0.0 0.0) 1 "Sélectionnez les instances de bloc à remplacer [sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+ :"BRB" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"_Y" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+   ((0 . "INSERT") (2 . "BRA") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRA") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRA" BRA T
+== -BLOCKREPLACE ("BRA" "BRC" "_Y")
+ : 1 ": _.-BLOCKREPLACE"
+ :"BRA" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : BRA"
+ :"BRC" 1 "Entrez le nom du bloc à remplacer 'BRA' [?/sélectionnez l'entité (=)/options (*)] : BRC"
+ :"_Y" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : _Y"
+   ((0 . "INSERT") (2 . "BRC") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRC") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRC" BRA nil
+== -BLOCKREPLACE ("BRA" "" "_Y")
+ : 1 ": _.-BLOCKREPLACE"
+ :"BRA" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : BRA"
+ :"" 1 "Entrez le nom du bloc pour remplacer 'BRA' [?/sélectionnez l'entité (=)/options (*)] <BRC> : "
+ :"_Y" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : _Y"
+   ((0 . "INSERT") (2 . "BRC") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRC") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRC" BRA nil
+== -BLOCKREPLACE ("*" "_N" "=" (12.0 0.0 0.0) "=" (32.0 0.0 0.0) "_N")
+ : 1 ": _.-BLOCKREPLACE"
+ :"*" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : *"
+ :"_N" 1 "Remplacez [par NOm de bloc/instances de bloc Sélectionnées/insertions SIMilaires/Conserver les expressions] <par NOm de bloc> : _N"
+ :"=" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : ="
+ :(12.0 0.0 0.0) 1 "Sélectionnez une référence de bloc avec le nom de bloc souhaité  : "
+ :"=" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(32.0 0.0 0.0) 1 "Sélectionnez une référence de bloc avec le nom de bloc souhaité  : "
+ :"_N" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+   ((0 . "INSERT") (2 . "BRA") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRA") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRA" BRA T
+== -BLOCKREPLACE ("bra" "brb" "_Y")
+ : 1 ": _.-BLOCKREPLACE"
+ :"bra" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : bra"
+ :"brb" 1 "Entrez le nom du bloc pour remplacer 'bra' [?/sélectionnez l'entité (=)/options (*)] <BRC> : brb"
+ :"_Y" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : _Y"
+   ((0 . "INSERT") (2 . "BRB") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRB" BRA nil
+== -BLOCKREPLACE ("BRC" "BRB" "_Y")
+ : 1 ": _.-BLOCKREPLACE"
+ :"BRC" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : BRC"
+ :"BRB" 1 "Entrez le nom du bloc pour remplacer 'BRC' [?/sélectionnez l'entité (=)/options (*)] <brb> : BRB"
+ :"_Y" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : _Y"
+   ((0 . "INSERT") (2 . "BRA") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRA") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRA" BRA T
+== -BLOCKREPLACE ("BRD" "BRA" "_Y")
+ : 1 ": _.-BLOCKREPLACE"
+ :"BRD" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : BRD"
+ :"BRA" 1 "Entrez le nom du bloc pour remplacer 'BRD' [?/sélectionnez l'entité (=)/options (*)] <BRB> : BRA"
+ :"_Y" 0 "Purger le bloc non référencé à la fin ?[Oui/Non] <Oui> : _Y"
+   ((0 . "INSERT") (2 . "BRA") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRA") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRA" BRA T
+== -BLOCKREPLACE ("BRA" "BRD" "_Y")
+ : 1 ": _.-BLOCKREPLACE"
+ :"BRA" 1 "Entrez le nom du bloc à remplacer [?/sélectionnez l'entité (=)/options (*)] : BRA"
+ :"BRD" 1 "Entrez le nom du bloc à remplacer 'BRA' [?/sélectionnez l'entité (=)/options (*)] : BRDRéférence circulaire. 'BRD' fait référence à 'BRA'."
+ :"_Y" 1 "Entrez le nom du bloc à remplacer 'BRA' [?/sélectionnez l'entité (=)/options (*)] : _YLe bloc '_Y' n'a pas été trouvé."
+   ((0 . "INSERT") (2 . "BRA") (10 10.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRA") (10 20.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   ((0 . "INSERT") (2 . "BRB") (10 30.0 0.0 0.0) (41 . 2.0) (50 . 0.5))
+   in BRD "BRA" BRA T
+== attributes ("BRT" "BRU")
+   ((0 . "INSERT") (2 . "BRU") (66 . 1) NIL (10 5.0 5.0 0.0))
+   ((0 . "ATTRIB") (2 . "TA") NIL (1 . "VTA") (10 5.0 5.0 0.0))
+   ((0 . "ATTRIB") (2 . "TB") NIL (1 . "VTB") (10 5.0 5.0 0.0))
+   ((0 . "SEQEND") NIL NIL NIL NIL)
+== attributes ("BRT" "BRB")
+   ((0 . "INSERT") (2 . "BRB") (66 . 1) NIL (10 5.0 5.0 0.0))
+   ((0 . "ATTRIB") (2 . "TA") NIL (1 . "VTA") (10 5.0 5.0 0.0))
+   ((0 . "ATTRIB") (2 . "TB") NIL (1 . "VTB") (10 5.0 5.0 0.0))
+   ((0 . "SEQEND") NIL NIL NIL NIL)
+== attributes ("BRB" "BRT")
+   ((0 . "INSERT") (2 . "BRT") NIL NIL (10 5.0 5.0 0.0))
+END

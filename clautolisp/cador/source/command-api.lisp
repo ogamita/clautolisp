@@ -1834,7 +1834,9 @@ tokens it did not consume.")
     "CHAMFEREDGE" "OFFSETEDGE")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
-(defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT")
+(defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT" "-BLOCKREPLACE"
+    "3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME"
+    "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)

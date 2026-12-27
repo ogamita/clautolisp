@@ -258,3 +258,8 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   hatch, which is a part of an ellipse there, is not hatched. Not measured: Origin of AutoCAD, and gradients, in a UCS; HATCHSETORIGIN
   when the UCS is not the one that the hatch was made in. BricsCAD makes an empty hatch of an object that is seen from its edge with
   sides of no length, not followed.
+- 3D, AI_BOX, AI_WEDGE, AI_PYRAMID, AI_CONE, AI_CYLINDER, AI_SPHERE, AI_DISH, DISH, AI_DOME, DOME, AI_TORUS, AI_RULESURF,
+  AI_TABSURF, AI_REVSURF, AI_EDGESURF and -BLOCKREPLACE are done in 2.6.243 (=probes/sunset/probe-mesh-objects.lsp=, =-2=, =-3=:
+  BricsCAD V25 and V27; AutoCAD 2022 has none of them, its -BLOCKREPLACE is a function of the Express Tools). Not followed: a number
+  given for a center, which is a distance towards the cursor in BricsCAD. Not done: the options SIMilar and Keep expressions of
+  -BLOCKREPLACE, which are for blocks with parameters (the answer is read, nothing comes of it); the messages of refused answers.
