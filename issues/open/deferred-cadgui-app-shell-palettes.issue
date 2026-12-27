@@ -133,6 +133,24 @@ parts are already in master (LAYER options, RENAME, the MENULOAD menu-model
 consumer, CLAL-DEFINE-COMMAND-ALIAS); there is no prior implementation of the
 heaviest item -- the dockable QDockWidget panel framework (item 7) and the
 palettes on top of it (PROPERTIES / QuickProperties / Layer Properties Manager /
-Tool Palettes). That is Qt C++ in cadgui-shell.cpp and cannot be built or tested
-in a headless environment. Decision (pjb, 2026-12-27): the Qt palette framework
-stays deferred, to be taken up when a Qt-capable environment is driving the work.
+Tool Palettes). That is Qt C++ in cadgui-shell.cpp. Decision (pjb, 2026-12-27):
+the Qt palette framework stays deferred. (This note first said it could not be
+built or tested in a headless environment; that was wrong, see the next note.)
+
+* Note -- workable on poseidon (2026-12-27)
+
+Deferred by scheduling, NOT blocked by the environment: every item left here,
+the QDockWidget framework (item 7) included, can be implemented, built and
+tested on poseidon (headless Linux). No physical screen is needed.
+
+- Build: Qt 6.8.2 dev packages, ECL 24.5.10 and g++ are installed.
+  Checked 2026-12-27: cadgui-shell.cpp compiles and links there
+  (CADGUI_USE_LIB=1 build.sh, against a previously built engine library), and a
+  minimal QMainWindow + QDockWidget program runs and grabs its window under both
+  QT_QPA_PLATFORM=offscreen and Xvfb (xcb).
+- Offscreen tests: clautolisp/cadgui/shell/run-cadgui-selftest-suite.sh
+  (23/23 on 2026-12-25). Add a palette self-test and its golden row.
+- On-screen tests: Xvfb + xdotool + ImageMagick, following
+  clautolisp/cadgui/shell/run-cadgui-live-screenshot.sh.
+- Not covered there: native look and feel (real window manager / compositor,
+  macOS and Windows). That is a final check, not a prerequisite for the work.

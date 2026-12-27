@@ -115,3 +115,18 @@ tangent solver (deferred-cadgui-circle-tangent-curved, re-ported at clautolisp
 assessment recorded above, with no code behind it. There is nothing to recover;
 a future effort is a from-scratch build. Decision (pjb, 2026-12-27): stays
 deferred.
+
+* Note -- workable on poseidon (2026-12-27)
+
+Deferred because of its size, NOT blocked by the environment: it can be
+implemented and tested on poseidon (headless Linux).
+
+- Items 1-5 (parameter store + expression evaluator, constraint entities + DXF
+  persistence, the solver, the recompute engine, the command surface) are engine
+  work with no Qt dependency, testable in the ordinary headless suites.
+- Item 6 (constraint bars, grips, the Parameters Manager palette) is Qt work,
+  buildable and testable there too, offscreen and under Xvfb: see the same note
+  in deferred-cadgui-app-shell-palettes.issue. The palette needs that issue's
+  item 7 first.
+- Comparing results with BricsCAD / AutoCAD needs a vendor host, as for any
+  other parity work.
