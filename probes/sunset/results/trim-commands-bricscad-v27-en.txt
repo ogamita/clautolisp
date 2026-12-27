@@ -1,0 +1,184 @@
+product "BricsCAD" "27.0 BricsCAD"
+NAME MAPTRIM "MAPTRIM" c: nil
+NAME SIMPLIFY "SIMPLIFY" c: nil
+NAME DIMLEADER "DIMLEADER" c: nil
+NAME DIMSTYLESET "DIMSTYLESET" c: nil
+NAME GENERATEBOUNDARY "GENERATEBOUNDARY" c: nil
+NAME NCOPY nil c: SUBR
+NAME VIEWGO nil c: nil
+NAME BREP nil c: nil
+NAME LAYERPMODE nil c: nil
+== "_.MAPTRIM" (E "_ALL" "" "" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_ALL" 1 "Entities in set: 8"
+ :"" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: "
+ :"" 1 "Enter trim method: [Inside/Outside] <Outside>: "
+ :"" 0 "Enter trim method: [Inside/Outside] <Outside>: "
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.0 9.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.MAPTRIM" (E "_ALL" "" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_ALL" 1 "Entities in set: 8"
+ :"" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: "
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 0.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 20.0 0.0 0.0) (11 20.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.0 9.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_ALL" "" "_O" "_D" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_ALL" 1 "Entities in set: 8"
+ :"" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: "
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_D" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.MAPTRIM" (E "_A" "_I" "_D" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_D" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 0.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 4.7124) (51 . 1.5708))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 20.0 0.0 0.0) (11 20.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 -5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.0 9.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.MAPTRIM" ("_D" (0.0 0.0 0.0) (10.0 0.0 0.0) (10.0 10.0 0.0) (0.0 10.0 0.0) "" "_A" "_O" "_D" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :"_D" 1 "Select a trim boundary or [Define/selection options (?)]: _D"
+ :(0.0 0.0 0.0) 1 "First polygon point: "
+ :(10.0 0.0 0.0) 1 "Specify endpoint of line or [Undo]: "
+ :(10.0 10.0 0.0) 1 "Specify endpoint of line or [Undo]: "
+ :(0.0 10.0 0.0) 1 "Specify endpoint of line or [Undo]: "
+ :"" 1 "Specify endpoint of line or [Undo]: "
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_D" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 4.7124))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 2.0 0.0) (11 4.0 4.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 5.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 3.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.SIMPLIFY" (E "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"" 0 "1 polyline simplified"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.4 -0.8) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_A" "_F" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"_A" 1 "Unable to recognize entry. Please try again."
+ :"_F" 1 "Unable to recognize entry. Please try again."
+ :"" 0 "Unable to recognize entry. Please try again."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.4 -0.8) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.SIMPLIFY" (E "" "_S" "" "" "" "" "" "")
+ :"_.SIMPLIFY" 1 ": _.SIMPLIFY"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "1 polyline simplified"
+ :"_S" 1 "Unable to recognize entry. Please try again."
+ :"" 0 "Unable to recognize entry. Please try again."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 2) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.4 -0.8) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.DIMLEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) "" "abc" "")
+ :"_.DIMLEADER" 1 ": _.DIMLEADER"
+ :(0.0 0.0 0.0) 1 "Start of leader: "
+ :(3.0 4.0 0.0) 1 "Next point: "
+ :"" 1 "To point [Format/Undo/Annotation] <Annotation>: "
+ :"abc" 1 "First line of annotation text <options>: abc"
+ :"" 0 "First line of annotation text <options>: abc"
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 0) (73 . 0) (74 . 0) (75 . 1) (40 . 2.5409) (41 . 5.4724) (76 . 3) (10 0.0 0.0 0.0) (10 0.5 4.0 0.0) (10 3.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+  ((0 . "MTEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbMText") (10 3.625 4.625 0.0) (40 . 2.5) (41 . 0.0) (46 . 0.0) (71 . 7) (72 . 1) (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 5.4724) (43 . 2.5409) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+== "_.DIMLEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) (8.0 4.0 0.0) "_A" "" "_N")
+ :"_.DIMLEADER" 1 ": _.DIMLEADER"
+ :(0.0 0.0 0.0) 1 "Start of leader: "
+ :(3.0 4.0 0.0) 1 "Next point: "
+ :(8.0 4.0 0.0) 1 "To point [Format/Undo/Annotation] <Annotation>: "
+ :"_A" 1 "To point [Format/Undo/Annotation] <Annotation>: _A"
+ :"" 1 "First line of annotation text <options>: "
+ :"_N" 0 "First line of annotation text <options>: "
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 0) (73 . 3) (74 . 1) (75 . 0) (40 . 0.0) (41 . 0.0) (76 . 3) (10 0.0 0.0 0.0) (10 3.0 4.0 0.0) (10 8.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+== "_.DIMLEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) "_F" "_SP" (8.0 4.0 0.0) "" "abc" "")
+ :"_.DIMLEADER" 1 ": _.DIMLEADER"
+ :(0.0 0.0 0.0) 1 "Start of leader: "
+ :(3.0 4.0 0.0) 1 "Next point: "
+ :"_F" 1 "To point [Format/Undo/Annotation] <Annotation>: _F"
+ :"_SP" 1 "[Arrow/None/SPline/STraight/Exit] <Exit>: _SP"
+ :(8.0 4.0 0.0) 1 "Unable to recognize entry. Please try again."
+ :"" 1 "[Arrow/None/SPline/STraight/Exit] <Exit>: "
+ :"abc" 1 "Unable to recognize entry. Please try again."
+ :"" 1 "To point [Format/Undo/Annotation] <Annotation>: "
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 1) (73 . 3) (74 . 1) (75 . 0) (40 . 0.0) (41 . 0.0) (76 . 2) (10 0.0 0.0 0.0) (10 3.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+== "_.LEADER" ((0.0 0.0 0.0) (3.0 4.0 0.0) "" "abc" "")
+ :"_.LEADER" 1 ": _.LEADER"
+ :(0.0 0.0 0.0) 1 "Start of leader: "
+ :(3.0 4.0 0.0) 1 "Next point: "
+ :"" 1 "To point [Format/Undo/Annotation] <Annotation>: "
+ :"abc" 1 "First line of annotation text <options>: abc"
+ :"" 0 "First line of annotation text <options>: abc"
+  ((0 . "LEADER") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLeader") (71 . 1) (72 . 0) (73 . 0) (74 . 0) (75 . 1) (40 . 2.5409) (41 . 5.4724) (76 . 3) (10 0.0 0.0 0.0) (10 0.5 4.0 0.0) (10 3.0 4.0 0.0) (211 1.0 0.0 0.0) (210 0.0 0.0 1.0) (212 0.0 0.0 0.0) (213 0.0 0.0 0.0))
+  ((0 . "MTEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbMText") (10 3.625 4.625 0.0) (40 . 2.5) (41 . 0.0) (46 . 0.0) (71 . 7) (72 . 1) (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 5.4724) (43 . 2.5409) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0))
+== "_.DIMSTYLESET" nil
+ :"_.DIMSTYLESET" 0 ": _.DIMSTYLESET"
+== "_.DIMSTYLESET" ("?")
+ :"_.DIMSTYLESET" 0 ": _.DIMSTYLESET"
+== "_.DIMSTYLESET" ("Standard")
+ :"_.DIMSTYLESET" 0 ": _.DIMSTYLESET"
+== "_.GENERATEBOUNDARY" ((1.0 1.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(1.0 1.0 0.0) 1 "Select a planar enclosed point, a planar face, or a hatch to generate a boundary [selection options (?)]: "
+ :"" 1 "Invalid window specified."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0))
+== "_.GENERATEBOUNDARY" ((5.0 5.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(5.0 5.0 0.0) 1 "Select a planar enclosed point, a planar face, or a hatch to generate a boundary [selection options (?)]: "
+ :"" 1 "Invalid window specified."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0))
+== "_.GENERATEBOUNDARY" ((5.0 1.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(5.0 1.0 0.0) 1 "Select a planar enclosed point, a planar face, or a hatch to generate a boundary [selection options (?)]: "
+ :"" 1 "Invalid window specified."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 0.0) (11 5.0 8.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 5.0 8.0 0.0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0))
+== "_.GENERATEBOUNDARY" ((5.0 1.0 0.0) "")
+ :"_.GENERATEBOUNDARY" 1 ": _.GENERATEBOUNDARY"
+ :(5.0 1.0 0.0) 1 "Select a planar enclosed point, a planar face, or a hatch to generate a boundary [selection options (?)]: "
+ :"" 1 "Invalid window specified."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+END

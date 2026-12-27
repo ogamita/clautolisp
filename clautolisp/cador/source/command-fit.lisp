@@ -163,7 +163,9 @@ when they are fewer than three or in a line."
   "The entities of the space that is current."
   (let ((found '()))
     (clautolisp.drawing:do-entities (entity (cador-active-drawing host))
-      (when (and (clautolisp.drawing:graphical-entity-p entity) (not (entity-handle-deleted-p entity)) (%in-active-space-p host entity))
+      (when (and (clautolisp.drawing:graphical-entity-p entity) (not (entity-handle-deleted-p entity))
+                 ;; not in a block
+                 (main-space-entity-p entity) (%in-active-space-p host entity))
         (push entity found)))
     (nreverse found)))
 

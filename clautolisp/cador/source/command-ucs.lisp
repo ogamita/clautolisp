@@ -35,7 +35,7 @@
     "DIMANGULAR" "DIMORDINATE" "DIMCONTINUE" "DIMBASELINE" "LEADER" "MLEADER"
     "CENTERMARK" "CENTERLINE" "CENTERREASSOCIATE" "UCS" "BOX" "WEDGE" "CYLINDER" "CONE" "SPHERE" "TORUS" "PYRAMID"
     "POLYSOLID" "3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME"
-    "FITLINE" "FITARC")
+    "FITLINE" "FITARC" "DIMLEADER")
   "The commands that read points in the UCS and make entities from them alone.")
 
 (defun %call-in-ucs (host name function)

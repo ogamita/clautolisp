@@ -1,0 +1,211 @@
+product "BricsCAD" "27.0 BricsCAD"
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 2.0 2.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.5 5.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+== "_.MAPTRIM" (E "_A" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 20.0 2.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 9.5 5.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+== "_.MAPTRIM" (E "_A" "_I" "_D" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_D" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 20.0 2.0 0.0) (40 . 1.0) (50 . 0.0) (41 . 1.0) (51 . 0.0) (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 2.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 8.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_I" "_D" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_D" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "INSERT") (100 . "AcDbEntity") (8 . "INSL") (62 . 3) (100 . "AcDbBlockReference") (2 . "NCB") (10 20.0 2.0 0.0) (41 . 1.0) (42 . 1.0) (43 . 1.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 10.0 5.0 0.0) (11 3.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5) (41 . 1.5708) (42 . 4.7124))
+== "_.MAPTRIM" (E "_A" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ELLIPSE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbEllipse") (10 10.0 5.0 0.0) (11 3.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5) (41 . 4.7124) (42 . 7.854))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 8.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 5) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 10.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 12.0 8.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 12.0 12.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 12.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 6.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 6.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 2.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 2.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 4.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 4.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 5.0 0.0) (11 9.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 1.0 10.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 9.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.8235) (51 . 4.4597))
+== "_.MAPTRIM" (E "_A" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 5.0 5.0 0.0) (40 . 4.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 1.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 0.0) (11 1.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 9.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 4.4597) (51 . 1.8235))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 9.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 5.0 0.0) (11 1.0 10.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 2.0 0.0) (11 0.0 8.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 10.0 0.0) (11 15.0 10.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 5.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_I" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_I" 1 "Enter trim method: [Inside/Outside] <Outside>: _I"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _I"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 2.0 0.0) (11 0.0 8.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 10.0 0.0) (11 15.0 10.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 7.0 0.0) (11 12.0 7.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "ARC") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 10.0 5.0 0.0) (40 . 2.0) (210 0.0 0.0 1.0) (100 . "AcDbArc") (50 . 1.5708) (51 . 3.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 5.0 6.0 0.0) (11 10.0 6.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "SOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbTrace") (10 9.0 1.0 0.0) (11 12.0 1.0 0.0) (12 9.0 3.0 0.0) (13 12.0 3.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFace") (10 9.0 1.0 0.0) (11 12.0 1.0 0.0) (12 9.0 3.0 0.0) (13 12.0 3.0 0.0) (70 . 0))
+  ((0 . "POINT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPoint") (10 10.0 3.0 0.0) (210 0.0 0.0 1.0) (50 . 0.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 2.0 5.0 0.0) (11 10.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 5.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 8.0 5.0) (40 . 0.0) (41 . 0.0) (42 . 0.4142) (91 . 0) (10 10.0 7.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "SPLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbSpline") (210 0.0 0.0 1.0) (70 . 8) (71 . 3) (72 . 9) (73 . 5) (74 . 0) (42 . 0.0) (43 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 4.1231) (40 . 5.1521) (40 . 5.1521) (40 . 5.1521) (40 . 5.1521) (10 5.0 1.0 0.0) (10 6.331 1.6456 0.0) (10 7.9941 2.4523 0.0) (10 9.6683 1.7963 0.0) (10 10.0 1.6525 0.0))
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 10.0 7.0) (40 . 0.0) (41 . 0.0) (42 . 0.4142) (91 . 0) (10 8.0 9.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 9.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 0 "1 found."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 0 "1 found."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 10.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" ("" E "" "_O" "_I" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :"" 0 ": _.MAPTRIM"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E E "" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: "
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 35.0 5.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E E "" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :E 1 "Entities in set: 1"
+ :"" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: "
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 6.0 0.0) (11 10.0 6.0 0.0) (210 0.0 0.0 1.0))
+== "_.MAPTRIM" (E "_A" "_O" "_I" "" "")
+ :"_.MAPTRIM" 1 ": _.MAPTRIM"
+ :E 1 "1 found."
+ :"_A" 1 "Select entities to trim or [Automatic/selection options (?)] <Automatic>: _A"
+ :"_O" 1 "Enter trim method: [Inside/Outside] <Outside>: _O"
+ :"_I" 0 "Enter trim method: [Inside/Outside] <Outside>: _O"
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "LK") (100 . "AcDbLine") (10 -5.0 5.0 0.0) (11 15.0 5.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 6.0 0.0) (11 10.0 6.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "LK") (100 . "AcDbLine") (10 -5.0 7.0 0.0) (11 15.0 7.0 0.0) (210 0.0 0.0 1.0))
+END
