@@ -58,12 +58,19 @@ ObjectName."
        (push (%dimension-class (entity-handle-data entity)) classes)))
     classes))
 
-(defparameter *autocad-only-properties* '("SplineFrame" "SplineMethod" "KnotParameterization")
+(defparameter *autocad-only-properties*
+  '("SplineFrame" "SplineMethod" "KnotParameterization" "SubUnitsFactor" "SubUnitsSuffix" "AltSubUnitsFactor" "AltSubUnitsSuffix"
+    "DimConstrDesc" "DimConstrExpression" "DimConstrName" "DimConstrValue" "DimConstrForm" "DimConstrReference")
   "The properties the entities do not have on BricsCAD.")
+
+(defparameter *autocad-only-style-properties* '("TextAttachmentDirection" "TextTopAttachmentType" "TextBottomAttachmentType")
+  "Those that a multileader style does not have there, but a multileader has.")
 
 (defun %entity-property (entity name)
   "The (CLASSES GETTER PUTTER) of the property NAME of ENTITY, or NIL."
-  (let ((entries (and (not (and (member name *autocad-only-properties* :test #'string-equal)
+  (let ((entries (and (not (and (or (member name *autocad-only-properties* :test #'string-equal)
+                                    (and (eq :mleaderstyle (entity-handle-kind entity))
+                                         (member name *autocad-only-style-properties* :test #'string-equal)))
                                 (%bricscad-p)))
                       (gethash name *entity-properties*))))
     (and entries

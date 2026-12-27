@@ -1,0 +1,127 @@
+txt GetFont nil "" :vlax-false :vlax-false 1 0 FontFile "txt" BigFontFile ""
+SetFont ("Arial" :vlax-false :vlax-false 0 34) -> nil | (3 . "arial.ttf") (-3 ("ACAD" (1000 . "Arial") (1071 . 34)))
+  then GetFont nil "Arial" :vlax-false :vlax-false 0 34 FontFile "arial.ttf" BigFontFile ""
+SetFont ("Arial" :vlax-true :vlax-false 0 34) -> nil | (3 . "arialbd.ttf") (-3 ("ACAD" (1000 . "Arial") (1071 . 33554466)))
+  then GetFont nil "Arial" :vlax-true :vlax-false 0 34 FontFile "arialbd.ttf" BigFontFile ""
+SetFont ("Arial" :vlax-false :vlax-true 0 34) -> nil | (3 . "ariali.ttf") (-3 ("ACAD" (1000 . "Arial") (1071 . 16777250)))
+  then GetFont nil "Arial" :vlax-false :vlax-true 0 34 FontFile "ariali.ttf" BigFontFile ""
+SetFont ("Times New Roman" :vlax-true :vlax-true 0 18) -> nil | (3 . "timesbi.ttf") (-3 ("ACAD" (1000 . "Times New Roman") (1071 . 50331666)))
+  then GetFont nil "Times New Roman" :vlax-true :vlax-true 0 18 FontFile "timesbi.ttf" BigFontFile ""
+SetFont ("Courier New" :vlax-false :vlax-false 1 0) -> nil | (3 . "cour.ttf") (-3 ("ACAD" (1000 . "Courier New") (1071 . 256)))
+  then GetFont nil "Courier New" :vlax-false :vlax-false 1 0 FontFile "cour.ttf" BigFontFile ""
+SetFont ("nothere" :vlax-false :vlax-false 0 0) -> error: Erreur Automation Entrée incorrecte |
+  then GetFont nil "Courier New" :vlax-false :vlax-false 1 0 FontFile "cour.ttf" BigFontFile ""
+SetFont ("" :vlax-false :vlax-false 0 0) -> nil | -(-3 ("ACAD" (1000 . "Courier New") (1071 . 256)))
+  then GetFont nil "" :vlax-false :vlax-false 0 0 FontFile "cour.ttf" BigFontFile ""
+SetFont ("arial.ttf" :vlax-false :vlax-false 0 34) -> error: Erreur Automation Entrée incorrecte |
+  then GetFont nil "" :vlax-false :vlax-false 0 0 FontFile "cour.ttf" BigFontFile ""
+SetFont ("Arial" :vlax-false :vlax-false 300 -1) -> nil | (3 . "arial.ttf") (-3 ("ACAD" (1000 . "Arial") (1071 . 77055)))
+  then GetFont nil "Arial" :vlax-false :vlax-false 300 255 FontFile "arial.ttf" BigFontFile ""
+TextStyle FontFile "txt.shx" -> nil now "txt.shx" | (3 . "txt.shx") -(-3 ("ACAD" (1000 . "Arial") (1071 . 77055)))
+txt again GetFont nil "" :vlax-false :vlax-false 1 0 FontFile "txt.shx" BigFontFile ""
+DimStyle new (105 . "2AE") (2 . "DVD") (70 . 0) (340 . ename of "STYLE")
+CopyFrom document -> nil | (41 . 7.5) (42 . 0.625) (43 . 3.75) (44 . 1.25) (73 . 0) (74 . 0) (77 . 1) (78 . 8) (140 . 2.5) (141 . 2.5) (143 . 0.0393701) (147 . 0.625) (171 . 3) (172 . 1) (271 . 2) (272 . 2) (274 . 3) (278 . 44) (283 . 0) (284 . 8)
+CopyFrom dimension -> nil | (41 . 3.25) (178 . 1)
+CopyFrom style -> nil | -(41 . 3.25) -(42 . 0.625) -(43 . 3.75) -(44 . 1.25) -(73 . 0) -(74 . 0) -(77 . 1) -(78 . 8) -(140 . 2.5) -(141 . 2.5) -(143 . 0.0393701) -(147 . 0.625) -(171 . 3) -(172 . 1) -(178 . 1) -(271 . 2) -(272 . 2) -(274 . 3) -(278 . 44) -(283 . 0) -(284 . 8)
+CopyFrom document again -> nil | (41 . 7.5) (42 . 0.625) (43 . 3.75) (44 . 1.25) (73 . 0) (74 . 0) (77 . 1) (78 . 8) (140 . 2.5) (141 . 2.5) (143 . 0.0393701) (147 . 0.625) (171 . 3) (172 . 1) (271 . 2) (272 . 2) (274 . 3) (278 . 44) (283 . 0) (284 . 8)
+CopyFrom line -> nil |
+CopyFrom leader -> nil |
+CopyFrom nil -> error: Le serveur ActiveX a renvoyé une erreur: Paramètre non facultatif |
+DimStyle name DVD current ISO-25 DIMASZ 7.5
+Dictionary 2 A is x1 T A is x2 nil
+Replace A by x2 nil 2 A is x1 nil A is x2 T
+Item B object "AcDbXrecord" GetName x2 "A" x1 error: Erreur Automation Objet effacé
+Replace of no key nil 3
+Replace by a line error: Erreur Automation Entrée incorrecte 3
+View CategoryName ""
+View HasVpAssociation :vlax-false
+View LayerState ""
+View LayoutId 0
+View Center (2343.26 1000.58)
+View Direction (0.0 0.0 1.0)
+View Height 9.0
+View Width 21.0772
+View Target (0.0 0.0 0.0)
+View CategoryName "sheets" -> nil now "sheets" | (102 . "{ACAD_XDICTIONARY") (360 . ename of "DICTIONARY") (102 . "}")
+View CategoryName "" -> nil now "" |
+View HasVpAssociation :vlax-true -> nil now :vlax-true |
+View HasVpAssociation :vlax-false -> nil now :vlax-false |
+View LayerState "nothere" -> nil now "nothere" |
+View LayerState "" -> nil now "" |
+LayoutId of the layout Présentation1 put nil same T
+Viewport ArcSmoothness 100
+Viewport SnapBasePoint (0.0 0.0)
+Viewport UCSIconAtOrigin :vlax-false
+Viewport Width 21.0772
+Viewport Height 9.0
+Viewport Center (2343.26 1000.58)
+Viewport Direction (0.0 0.0 1.0)
+Viewport Target (0.0 0.0 0.0)
+Viewport GridOn :vlax-false
+Viewport SnapOn :vlax-false
+Viewport SnapRotationAngle 0.0
+Viewport UCSIconOn :vlax-true
+Viewport LowerLeftCorner (0.0 0.0)
+Viewport UpperRightCorner (1.0 1.0)
+Viewport ArcSmoothness 500 -> nil now 500 | (72 . 500)
+Viewport ArcSmoothness 0 -> error: Erreur Automation Argument value incorrect dans setting ArcSmoothness now 500 |
+Viewport ArcSmoothness 20001 -> error: Erreur Automation Argument value incorrect dans setting ArcSmoothness now 500 |
+Viewport SnapBasePoint (1.0 2.0) -> nil now (1.0 2.0) | (13 1.0 2.0 0.0)
+Viewport SnapBasePoint (3.0 4.0 0.0) -> error: Erreur Automation Le nombre d'éléments dans SafeArray est incorrect now (1.0 2.0) |
+Viewport UCSIconAtOrigin :vlax-false -> nil now :vlax-false |
+Viewport UCSIconAtOrigin :vlax-true -> nil now :vlax-true | (74 . 3)
+Viewport Width 30.0 -> nil now 30.0 | (41 . 3.33333)
+Viewport Height 5.0 -> nil now 5.0 | (40 . 5.0) (41 . 6.0)
+Viewport Width 0.0 -> error: Erreur Automation Argument width incorrect dans setting Width property now 30.0 |
+Viewport Width -1.0 -> error: Erreur Automation Argument width incorrect dans setting Width property now 30.0 |
+GridSpacing nil 0.0 0.0
+SetGridSpacing (2.0 3.0) -> nil now nil 2.0 3.0 | (15 2.0 3.0 0.0)
+SetGridSpacing (0.0 0.0) -> nil now nil 0.0 0.0 | (15 0.0 0.0 0.0)
+SetGridSpacing (-1.0 1.0) -> nil now nil -1.0 1.0 | (15 -1.0 1.0 0.0)
+SetGridSpacing (4 5) -> nil now nil 4.0 5.0 | (15 4.0 5.0 0.0)
+SnapSpacing nil 1.0 1.0
+SetSnapSpacing (2.0 3.0) -> nil now nil 2.0 3.0 | (14 2.0 3.0 0.0)
+SetSnapSpacing (0.0 0.0) -> nil now nil 0.0 0.0 | (14 0.0 0.0 0.0)
+SetSnapSpacing (-1.0 1.0) -> nil now nil -1.0 1.0 | (14 -1.0 1.0 0.0)
+SetSnapSpacing (4 5) -> nil now nil 4.0 5.0 | (14 4.0 5.0 0.0)
+SetView nil | (12 50.0 60.0 0.0) (40 . 77.0) (41 . 1.28571)
+Split 0 -> nil
+  (0.0 0.5) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (1.0 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 1 -> nil
+  (0.5 0.0) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (0.5 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 2 -> nil
+  (0.5 0.0) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.5) (0.5 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (0.5 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 3 -> nil
+  (0.5 0.5) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (0.5 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.5 0.0) (1.0 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 4 -> nil
+  (0.0 0.666667) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (1.0 0.333333) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.333333) (1.0 0.666667) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 5 -> nil
+  (0.666667 0.0) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (0.333333 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.333333 0.0) (0.666667 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 6 -> nil
+  (0.0 0.5) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.5 0.0) (1.0 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (0.5 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 7 -> nil
+  (0.5 0.5) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (1.0 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.5) (0.5 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 8 -> nil
+  (0.5 0.5) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.5 0.0) (1.0 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.5) (0.5 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+  (0.0 0.0) (0.5 0.5) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split 9 -> error: Erreur Automation Argument numWins incorrect dans IAcadViewport::Split
+  (0.0 0.0) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+Split -1 -> error: Erreur Automation Argument numWins incorrect dans IAcadViewport::Split
+  (0.0 0.0) (1.0 1.0) height 9.0 width 21.0772 center (2343.26 1000.58)
+end

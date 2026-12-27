@@ -84,3 +84,83 @@
     (%members-give dialect "ERR" "(vla-put-textfontsize (vla-get-display (vla-get-preferences (vlax-get-acad-object))) \"ten\")"))
   (%members-give :autocad-2022 "\"Consolas\"" "(vla-get-textfont (vla-get-display (vla-get-preferences (vlax-get-acad-object))))")
   (%members-give :bricscad-v27 "ERR" "(vla-get-textfont (vla-get-display (vla-get-preferences (vlax-get-acad-object))))"))
+
+;;; probe-mleaderstyle, probe-dimension-members, probe-record-members (2026-12-27)
+
+(defparameter *mleader-style-source*
+  "(setq s (vla-item (vla-item (vla-get-dictionaries doc) \"ACAD_MLEADERSTYLE\") \"Standard\") e (vlax-vla-object->ename s)) (defun g (c) (cdr (assoc c (entget e)))) (defun try (n v) (if (vl-catch-all-error-p (vl-catch-all-apply 'vlax-put-property (list s n v))) 'ERR (vlax-get-property s n))) ")
+
+(defun %style-gives (dialect expected source)
+  (%members-give dialect expected (concatenate 'string *mleader-style-source* source)))
+
+(test members-of-a-multileader-style
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%style-gives dialect "(\"AcDbMLeaderStyle\" \"Standard\" 2 1 \"\" \"ByBlock\" \"Standard\")"
+                  "(list (vla-get-objectname s) (vla-get-name s) (vla-get-contenttype s) (vla-get-leaderlinetype s) (vla-get-arrowsymbol s) (vla-get-leaderlinetypeid s) (vla-get-textstyle s))")
+    (%style-gives dialect "(3.0 3.0 6 2 2.0 2.0 2.0)"
+                  "(list (try \"ArrowSize\" 3.0) (g 44) (progn (try \"TextLeftAttachmentType\" 3) (g 174)) (progn (try \"TextRightAttachmentType\" 4) (g 178)) (progn (try \"BlockScale\" 2.0) (g 47)) (g 49) (g 140))")
+    (%style-gives dialect "(ERR \"Standard\" 6 T)"
+                  "(list (try \"TextStyle\" \"nothere\") (vla-get-textstyle s) (try \"FirstSegmentAngleConstraint\" 6) (equal (g 40) (/ pi 2) 1e-6))"))
+  ;; the products differ
+  (%style-gives :autocad-2022 "(ERR ERR ERR 0 1 0 \"words\")"
+                "(list (try \"FirstSegmentAngleConstraint\" 13) (try \"TextLeftAttachmentType\" 9) (try \"MaxLeaderSegmentsPoints\" 1) (try \"TextAttachmentDirection\" 0) (progn (try \"ArrowSize\" 2.0) (g 295)) (progn (try \"DrawLeaderOrderType\" 1) (g 295)) (try \"TextString\" \"words\"))")
+  (%style-gives :bricscad-v27 "(0 0 1 ERR 0 ERR)"
+                "(list (try \"FirstSegmentAngleConstraint\" 13) (try \"TextLeftAttachmentType\" 9) (try \"MaxLeaderSegmentsPoints\" 1) (try \"TextAttachmentDirection\" 0) (progn (try \"ArrowSize\" 2.0) (g 295)) (try \"TextString\" \"words\"))"))
+
+(test colours-and-name-of-a-multileader-style
+  (%style-gives :autocad-2022 "(0 -1023410175 1 193)"
+                "(setq c (vla-get-textcolor s) i (vla-get-colorindex c) m (vla-get-colormethod c)) (vla-put-colorindex c 1) (vla-put-textcolor s c) (list i (g 93) (vla-get-colorindex (vla-get-textcolor s)) m)")
+  (%style-gives :bricscad-v27 "(0 3 -1023410173)" "(setq i (vla-get-textcolor s)) (vla-put-textcolor s 3) (list i (vla-get-textcolor s) (g 93))")
+  (%members-give :autocad-2022 "(\"AcDbMLeaderStyle\" 0.18 7 \"N\" \"M\")"
+                 "(setq d (vla-item (vla-get-dictionaries doc) \"ACAD_MLEADERSTYLE\") n (vla-addobject d \"N\" \"AcDbMLeaderStyle\")) (list (vla-get-objectname n) (vla-get-arrowsize n) (cdr (assoc 174 (entget (vlax-vla-object->ename n)))) (vla-get-name n) (progn (vla-put-name n \"M\") (vla-getname d n)))"))
+
+(test properties-of-angles-and-lengths
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (string-equal "(nil nil nil T T T nil T)"
+                      (%activex-print dialect "(defun p (x y) (vlax-3d-point (list x y 0.0))) (setq a (vla-adddimangular ms (p 0. 0.) (p 4. 0.) (p 0. 3.) (p 2. 2.)) o (vla-adddimordinate ms (p 1. 1.) (p 3. 2.) 1)) (append (mapcar '(lambda (n) (vlax-property-available-p a n)) '(AltUnits UnitsFormat LinearScaleFactor TextPrefix AngleFormat DimLineInside)) (list (vlax-property-available-p o 'Fit) (vlax-property-available-p o 'ExtLineFixedLen)))"))
+        "~A" dialect)
+    (%members-give dialect "((4.0 0.0 0.0) (0.0 1.0 0.0) 175 1)"
+                   "(defun p (x y) (vlax-3d-point (list x y 0.0))) (setq a (vla-adddimangular ms (p 0. 0.) (p 4. 0.) (p 0. 3.) (p 2. 2.))) (vla-put-extline2startpoint a (p 0. 1.)) (vla-put-dimlineinside a :vlax-true) (setq x (cdr (assoc \"ACAD\" (cdr (assoc -3 (entget (vlax-vla-object->ename a) '(\"ACAD\")))))) x (member '(1070 . 175) x)) (list (vlax-safearray->list (vlax-variant-value (vla-get-extline1endpoint a))) (cdr (assoc 15 (entget (vlax-vla-object->ename a)))) (cdar x) (cdadr x))"))
+  (is (string-equal "(T 100.0 T)" (%activex-print :autocad-2022 "(defun p (x y) (vlax-3d-point (list x y 0.0))) (setq a (vla-adddimaligned ms (p 0. 0.) (p 4. 0.) (p 2. 1.))) (list (vlax-property-available-p a 'SubUnitsFactor) (vla-get-subunitsfactor a) (vl-catch-all-error-p (vl-catch-all-apply 'vla-get-dimconstrname (list a))))")))
+  (is (string-equal "nil" (%activex-print :bricscad-v27 "(defun p (x y) (vlax-3d-point (list x y 0.0))) (vlax-property-available-p (vla-adddimaligned ms (p 0. 0.) (p 4. 0.) (p 2. 1.)) 'SubUnitsFactor)"))))
+
+(test points-of-the-length-of-an-arc
+  ;; the arc of the dimension keeps its radius and passes at a third of the angle, or at two
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%members-give dialect "(\"3.5355 6.1237\" \"0.50\" T 2)"
+                   "(mapcar 'setvar '(\"DIMZIN\" \"DIMTXT\" \"DIMASZ\" \"DIMGAP\" \"DIMTAD\" \"DIMTIH\" \"DIMTOH\" \"DIMTOFL\" \"DIMDEC\") '(0 0.18 0.18 0.09 0 1 1 0 4)) (command \"_.-DIMSTYLE\" \"_S\" (getvar \"DIMSTYLE\") \"_Y\") (defun p (x y) (vlax-3d-point (list x y 0.0))) (setq a (vla-adddimarc ms (p 0. 0.) (p 4. 0.) (p 0. 4.) (p 4. 4.))) (vla-put-symbolposition a 0) (vla-put-arcpoint a (p 5. 5.)) (setq q (vlax-safearray->list (vlax-variant-value (vla-get-arcpoint a)))) (vla-put-arcstartparam a 0.5) (vla-put-hasleader a :vlax-true) (list (strcat (rtos (car q) 2 4) \" \" (rtos (cadr q) 2 4)) (rtos (vla-get-arcstartparam a) 2 2) (= :vlax-true (vla-get-hasleader a)) (progn (vla-put-symbolposition a 2) (vla-get-symbolposition a)))"))
+  (%members-give :autocad-2022 "\"2.2897 1.6280\""
+                 "(mapcar 'setvar '(\"DIMZIN\" \"DIMTXT\" \"DIMASZ\" \"DIMGAP\" \"DIMTAD\" \"DIMTIH\" \"DIMTOH\" \"DIMTOFL\" \"DIMDEC\") '(0 0.18 0.18 0.09 0 1 1 0 4)) (command \"_.-DIMSTYLE\" \"_S\" (getvar \"DIMSTYLE\") \"_Y\") (defun p (x y) (vlax-3d-point (list x y 0.0))) (setq a (vla-adddimangular ms (p 0. 0.) (p 4. 0.) (p 0. 3.) (p 2. 2.))) (vla-put-extline1startpoint a (p 1. 0.)) (vla-put-extline1endpoint a (p 5. 1.)) (setq q (cdr (assoc 16 (entget (vlax-vla-object->ename a))))) (strcat (rtos (car q) 2 4) \" \" (rtos (cadr q) 2 4))"))
+
+(defparameter *font-source*
+  "(setq s (vla-add (vla-get-textstyles doc) \"DVT\")) (vla-put-fontfile s \"txt.shx\") (defun font () (vla-getfont s 'a 'b 'c 'd 'e) (list a (= b :vlax-true) (= c :vlax-true) d e)) ")
+
+(test font-of-a-text-style
+  (flet ((gives (dialect expected source) (is (string-equal expected (%activex-print dialect (concatenate 'string *font-source* source))) "~A ~A" dialect source)))
+    (gives :autocad-2022 "((\"\" nil nil 1 0) (\"Arial\" T nil 0 34) \"arialbd.ttf\")"
+           "(list (font) (progn (vla-setfont s \"Arial\" :vlax-true :vlax-false 0 34) (font)) (vla-get-fontfile s))")
+    (gives :bricscad-v27 "((\"\" nil nil 0 0) (\"Arial\" T nil 0 34) \"arial.ttf\")"
+           "(list (font) (progn (vla-setfont s \"Arial\" :vlax-true :vlax-false 0 34) (font)) (vla-get-fontfile s))")
+    (gives :autocad-2022 "T" "(vl-catch-all-error-p (vl-catch-all-apply 'vla-setfont (list s \"nothere\" :vlax-false :vlax-false 0 0)))")
+    (gives :bricscad-v27 "(\"nothere\" \"\")" "(vla-setfont s \"nothere\" :vlax-false :vlax-false 0 0) (list (car (font)) (vla-get-fontfile s))")
+    ;; another file ends it
+    (gives :autocad-2022 "\"\"" "(vla-setfont s \"Arial\" :vlax-true :vlax-false 0 34) (vla-put-fontfile s \"txt.shx\") (car (font))")))
+
+(test copy-from-of-a-dimension-style
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%members-give dialect "(7.5 3.25 1 ERR)"
+                   "(defun p (x y) (vlax-3d-point (list x y 0.0))) (defun g (c) (cdr (assoc c (entget (tblobjname \"DIMSTYLE\" \"DVD\"))))) (setvar \"DIMASZ\" 7.5) (setq s (vla-add (vla-get-dimstyles doc) \"DVD\") a (vla-adddimaligned ms (p 0. 0.) (p 4. 0.) (p 2. 1.))) (vla-put-arrowheadsize a 3.25) (vla-put-textcolor a 1) (vla-copyfrom s doc) (list (g 41) (progn (vla-copyfrom s a) (g 41)) (g 178) (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-copyfrom (list s nil))) 'ERR))"))
+  ;; another style ends BricsCAD (dialect-warning-rules-tests)
+  (%members-give :autocad-2022 "nil" "(setvar \"DIMCLRT\" 3) (setq s (vla-add (vla-get-dimstyles doc) \"DVD\")) (vla-copyfrom s doc) (vla-copyfrom s (vla-item (vla-get-dimstyles doc) \"Standard\")) (if (member '(178 . 3) (entget (tblobjname \"DIMSTYLE\" \"DVD\"))) T)"))
+
+(test replace-in-a-dictionary
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%members-give dialect "(T T 3)"
+                   "(setq d (vla-add (vla-get-dictionaries doc) \"DVX\") x (vla-addxrecord d \"A\") h (vla-get-handle x) y (vla-addxrecord d \"B\")) (vla-replace d \"A\" y) (list (equal (vla-get-handle (vla-item d \"A\")) (vla-get-handle y)) (vl-catch-all-error-p (vl-catch-all-apply 'vla-handletoobject (list doc h))) (progn (vla-replace d \"C\" y) (vla-get-count d)))")))
+
+(test members-of-a-viewport-of-the-model
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%members-give dialect "(500 (1.0 2.0) 30.0 5.0 30.0 2.0 3.0 77.0 99.0)"
+                   "(setq v (vla-add (vla-get-viewports doc) \"DVP\")) (defun q (x y / r) (setq r (vlax-make-safearray vlax-vbDouble '(0 . 1))) (vlax-safearray-fill r (list x y)) (vlax-make-variant r)) (vla-put-arcsmoothness v 500) (vla-put-snapbasepoint v (q 1. 2.)) (vla-put-width v 30.0) (setq w (vla-get-width v)) (vla-put-height v 5.0) (vla-setgridspacing v 2.0 3.0) (vla-getgridspacing v 'gx 'gy) (setq r (list (vla-get-arcsmoothness v) (vlax-safearray->list (vlax-variant-value (vla-get-snapbasepoint v))) w (vla-get-height v) (vla-get-width v) gx gy) s (vla-add (vla-get-views doc) \"DVV\")) (vla-put-height s 77.0) (vla-put-width s 99.0) (vla-setview v s) (append r (list (vla-get-height v) (vla-get-width v)))")
+    (%members-give dialect "(\"sheets\" 0)" "(setq s (vla-add (vla-get-views doc) \"DVV\")) (vla-put-categoryname s \"sheets\") (list (vla-get-categoryname s) (vla-get-layoutid s))"))
+  (%members-give :autocad-2022 "ERR" "(vla-put-arcsmoothness (vla-add (vla-get-viewports doc) \"DVP\") 0)"))

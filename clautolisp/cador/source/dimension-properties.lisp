@@ -26,7 +26,8 @@
     ("DIMAUNIT" 275 1070) ("DIMFRAC" 276 1070) ("DIMLUNIT" 277 1070) ("DIMDSEP" 278 1070)
     ("DIMTMOVE" 279 1070) ("DIMJUST" 280 1070) ("DIMSD1" 281 1070) ("DIMSD2" 282 1070)
     ("DIMTOLJ" 283 1070) ("DIMTZIN" 284 1070) ("DIMALTZ" 285 1070) ("DIMALTTZ" 286 1070)
-    ("DIMUPT" 288 1070) ("DIMATFIT" 289 1070) ("DIMFXLON" 290 1070) ("DIMTXSTY" 340 1005)
+    ("DIMUPT" 288 1070) ("DIMATFIT" 289 1070) ("DIMFXLON" 290 1070) ("DIMTXTDIRECTION" 294 1070) ("DIMALTMZF" 295 1040)
+    ("DIMALTMZS" 296 1000) ("DIMMZF" 297 1040) ("DIMMZS" 298 1000) ("DIMTXSTY" 340 1005)
     ("DIMLDRBLK" 341 1005) ("DIMBLK" 342 1005) ("DIMBLK1" 343 1005) ("DIMBLK2" 344 1005)
     ("DIMLTYPE" 345 1005) ("DIMLTEX1" 346 1005) ("DIMLTEX2" 347 1005) ("DIMLWD" 371 1070)
     ("DIMLWE" 372 1070))
@@ -66,7 +67,8 @@ extended data of an entity.")
 
 (defun %style-default (style name code)
   "The variable NAME of a STYLE that does not say: the metric one, or a new one."
-  (cdr (or (and (string-equal style "ISO-25")
+  (cdr (or (assoc name '(("DIMMZF" . 100.0d0) ("DIMALTMZF" . 100.0d0) ("DIMMZS" . "") ("DIMALTMZS" . "")) :test #'equal)
+           (and (string-equal style "ISO-25")
                 (assoc name *metric-template-defaults* :test #'equal))
            (assoc name *imperial-template-defaults* :test #'equal)
            (assoc code (cdr (assoc :dimstyle *entmake-table-record-defaults*)))
@@ -199,6 +201,11 @@ the filled one; NIL when there is no such block."
              when (equalp handle (symbol-table-record-id record))
                return (symbol-table-record-name record))))
 
+(defun %linetype-of-handle (host handle)
+  "The name of the linetype HANDLE, or NIL; ByBlock and ByLayer in the products' letters, whatever the drawing has."
+  (let ((name (%record-name-of-handle host :ltype handle)))
+    (or (find name '("ByBlock" "ByLayer") :test #'equalp) name)))
+
 (defun %arrowhead-of (host data variable)
   "The block of the arrowhead VARIABLE (DIMBLK1, DIMBLK2 or DIMLDRBLK) of DATA; \"\" for the
 filled one."
@@ -289,6 +296,9 @@ filled one."
   (defparameter *round* '("AcDbRadialDimension" "AcDbDiametricDimension"))
   (defparameter *two-arrows* (append *linear* *angular* '("AcDbDiametricDimension")))
   (defparameter *jogged* '("AcDbRadialDimensionLarge"))
+  ;; those that measure a length, and not an angle
+  (defparameter *lengths* (append *linear* *round* *jogged* '("AcDbOrdinateDimension" "AcDbArcDimension")))
+  (defparameter *with-a-line* (append *linear* *angular* *round* *jogged*))
   (defparameter *with-leaders* '(:dimension :arc_dimension :large_radial_dimension :leader)))
 
 ;;; One variable, as it is: (PROPERTY VARIABLE CLASSES KIND . MORE). KIND, and what is refused:
@@ -305,6 +315,7 @@ filled one."
                        ((%bricscad-p) (%refuse-value name value)))))
       (:flag (put (if value 1 0)))
       (:fill (put (if value 2 0)))
+      (:string (put (%string-value value name)))
       (:color (let ((color (%integer-value value name)))
                 (cond ((<= 0 color 256) (put color))
                       ((%bricscad-p) (%refuse-value name value))
@@ -317,6 +328,7 @@ filled one."
     (case kind
       (:real (%num (or value 0)))
       ((:flag :fill) (not (member value '(0 nil))))
+      (:string (%al-string (or (%com-string value) "")))
       (t (or value 0)))))
 
 (macrolet
@@ -327,55 +339,70 @@ filled one."
                                ,(ecase classes
                                   ((nil) '()) (:linear *linear*) (:angular *angular*)
                                   (:two *two-arrows*) (:extended (append *linear* *angular*))
-                                  (:measuring (append *linear* *angular* *round* *jogged*)))
+                                  (:measuring *with-a-line*)
+                                  (:lengths *lengths*)
+                                  (:angles (remove "AcDbArcDimension" *angular* :test #'equal))
+                                  (:line-end (append *linear* '("AcDbArcDimension")))
+                                  (:inside (append *linear* *angular*))
+                                  (:fixed (append *linear* *angular* '("AcDbOrdinateDimension")))
+                                  (:extending (append *linear* *angular* *jogged*))
+                                  (:offset (append *linear* *angular* *jogged* '("AcDbOrdinateDimension")))
+                                  (:every-one (append *lengths* *angular*))
+                                  (:sub-units (append *linear* '("AcDbOrdinateDimension" "AcDbArcDimension"))))
                              :again t
                              :get (%get-variable host data ,variable ,kind)
                              :put (%put-variable host data value name ,variable ,kind
                                                  ',more))))))
   (variables
-   ("AltRoundDistance" "DIMALTRND" nil :real :from 0)
-   ("AltTolerancePrecision" "DIMALTTD" nil :integer 0 8)
-   ("AltUnits" "DIMALT" nil :flag)
-   ("AltUnitsFormat" "DIMALTU" nil :integer 1 8)
-   ("AltUnitsPrecision" "DIMALTD" nil :integer 0 8)
-   ("AltUnitsScale" "DIMALTF" nil :real)
-   ("AngleFormat" "DIMAUNIT" :angular :integer 0 4)
+   ("AltRoundDistance" "DIMALTRND" :lengths :real :from 0)
+   ("AltTolerancePrecision" "DIMALTTD" :lengths :integer 0 8)
+   ("AltUnits" "DIMALT" :lengths :flag)
+   ("AltUnitsFormat" "DIMALTU" :lengths :integer 1 8)
+   ("AltUnitsPrecision" "DIMALTD" :lengths :integer 0 8)
+   ("AltUnitsScale" "DIMALTF" :lengths :real)
+   ("AngleFormat" "DIMAUNIT" :angles :integer 0 4)
    ("ArrowheadSize" "DIMASZ" nil :real :from 0)
-   ("DimensionLineColor" "DIMCLRD" nil :color)
-   ("DimensionLineExtend" "DIMDLE" :linear :real :from 0)
-   ("DimensionLineWeight" "DIMLWD" nil :weight)
+   ("DimensionLineColor" "DIMCLRD" :measuring :color)
+   ("DimensionLineExtend" "DIMDLE" :line-end :real :from 0)
+   ("DimensionLineWeight" "DIMLWD" :measuring :weight)
    ("DimLine1Suppress" "DIMSD1" :two :flag)
    ("DimLine2Suppress" "DIMSD2" :two :flag)
-   ("ExtensionLineColor" "DIMCLRE" nil :color)
-   ("ExtensionLineExtend" "DIMEXE" nil :real :from 0)
-   ("ExtensionLineOffset" "DIMEXO" nil :real :from 0)
-   ("ExtensionLineWeight" "DIMLWE" nil :weight)
+   ("ExtensionLineColor" "DIMCLRE" :offset :color)
+   ("ExtensionLineExtend" "DIMEXE" :extending :real :from 0)
+   ("ExtensionLineOffset" "DIMEXO" :offset :real :from 0)
+   ("ExtensionLineWeight" "DIMLWE" :offset :weight)
    ("ExtLine1Suppress" "DIMSE1" :extended :flag)
    ("ExtLine2Suppress" "DIMSE2" :extended :flag)
+   ("DimLineInside" "DIMSOXD" :inside :flag)
+   ("DimTxtDirection" "DIMTXTDIRECTION" :every-one :flag)
+   ("SubUnitsFactor" "DIMMZF" :sub-units :real :from 0)
+   ("AltSubUnitsFactor" "DIMALTMZF" :sub-units :real :from 0)
+   ("SubUnitsSuffix" "DIMMZS" :sub-units :string)
+   ("AltSubUnitsSuffix" "DIMALTMZS" :sub-units :string)
    ("ExtLineFixedLen" "DIMFXL" :extended :real :from 0)
-   ("ExtLineFixedLenSuppress" "DIMFXLON" :extended :flag)
-   ("Fit" "DIMATFIT" nil :choice 0 3)
+   ("ExtLineFixedLenSuppress" "DIMFXLON" :fixed :flag)
+   ("Fit" "DIMATFIT" :measuring :choice 0 3)
    ("ForceLineInside" "DIMTOFL" :measuring :flag)
-   ("FractionFormat" "DIMFRAC" nil :integer 0 2)
+   ("FractionFormat" "DIMFRAC" :lengths :integer 0 2)
    ("HorizontalTextPosition" "DIMJUST" :extended :integer 0 4)
-   ("PrimaryUnitsPrecision" "DIMDEC" nil :integer 0 8)
-   ("RoundDistance" "DIMRND" nil :real :from 0)
+   ("PrimaryUnitsPrecision" "DIMDEC" :lengths :integer 0 8)
+   ("RoundDistance" "DIMRND" :lengths :real :from 0)
    ("TextColor" "DIMCLRT" nil :color)
    ("TextFill" "DIMTFILL" nil :fill)
    ("TextFillColor" "DIMTFILLCLR" nil :color)
    ("TextGap" "DIMGAP" nil :real)
    ("TextHeight" "DIMTXT" nil :real :above 0)
-   ("TextInside" "DIMTIX" nil :flag)
+   ("TextInside" "DIMTIX" :measuring :flag)
    ("TextInsideAlign" "DIMTIH" :measuring :flag)
    ("TextMovement" "DIMTMOVE" nil :choice 0 2)
    ("TextOutsideAlign" "DIMTOH" :measuring :flag)
-   ("TextPrecision" "DIMADEC" :angular :integer -1 8)
+   ("TextPrecision" "DIMADEC" :angles :integer -1 8)
    ("ToleranceHeightScale" "DIMTFAC" nil :real :above 0)
    ("ToleranceJustification" "DIMTOLJ" nil :integer 0 2)
    ("ToleranceLowerLimit" "DIMTM" nil :real)
    ("TolerancePrecision" "DIMTDEC" nil :integer 0 8)
    ("ToleranceUpperLimit" "DIMTP" nil :real)
-   ("UnitsFormat" "DIMLUNIT" nil :integer 1 6)
+   ("UnitsFormat" "DIMLUNIT" :lengths :integer 1 6)
    ("VerticalTextPosition" "DIMTAD" nil :integer 0 4)))
 
 (define-dimension-property "ScaleFactor" () :again t
@@ -384,7 +411,7 @@ filled one."
          (cond ((plusp scale) (%put-dimension-variables host data "DIMSCALE" scale))
                ((%bricscad-p) (%put-dimension-variables host data "DIMSCALE" 1.0d0)))))
 
-(define-dimension-property "LinearScaleFactor" () :again t
+(define-dimension-property "LinearScaleFactor" #.*lengths* :again t
   :get (%num (%dimension-value host data "DIMLFAC"))
   :put (let ((scale (%real-value value name)))
          (if (and (zerop scale) (not (%bricscad-p)))
@@ -433,7 +460,9 @@ filled one."
                                                       ("SuppressZeroInches" :inches))
                                for primary = (string= prefix "")
                                collect `(define-dimension-property
-                                            ,(concatenate 'string prefix suffix) ()
+                                            ,(concatenate 'string prefix suffix)
+                                            ;; an angle has no feet, and no alternate units
+                                            ,(if (or (eql 0 (search "Alt" prefix)) (member what '(:feet :inches))) *lengths* '())
                                           :again t
                                           :get (%zero-suppressed-p host data ,variable ,what
                                                                    ,primary)
@@ -465,7 +494,7 @@ filled one."
     ((texts (&rest rows)
        `(progn
           ,@(loop for (name variable mark place) in rows
-                  collect `(define-dimension-property ,name () :again t
+                  collect `(define-dimension-property ,name ,(if (eql 0 (search "Alt" name)) *lengths* '()) :again t
                              :get (%al-string (nth-value ,(if (eq place :before) 0 1)
                                                          (%text-around host data ,variable ,mark)))
                              :put (%put-text-around host data ,variable ,mark value name
@@ -577,15 +606,23 @@ filled one."
           ,@(loop for (name code) in rows
                   collect `(define-dimension-property ,name ,*jogged* :again t
                              :get (%point-variant (%group data ,code))
-                             :put (%put-group data ,code (%point-value value name)))))))
+                             :put (%put-jogged-point data ,code (%point-value value name)))))))
   (points ("Center" 10) ("OverrideCenter" 13) ("JogLocation" 14) ("ChordPoint" 15)))
+
+(defun %put-jogged-point (data code point)
+  "DATA with the POINT of the group CODE. When the centre that is shown moves, AutoCAD puts the jog in the middle
+between it and the circle (where a jog that is put goes, %JOG-PLACE says)."
+  (if (and (eql code 13) (not (%bricscad-p)))
+      (%put-groups data 13 point 14 (%v* 0.5d0 (%v+ point (%3d (%group data 15)))))
+      (%put-group data code point)))
 
 (define-dimension-property "JogAngle" ("AcDbRadialDimensionLarge") :again t
   :get (%num (or (%dimension-value host data "DIMJOGANG") (/ pi 4)))
   :put (let ((angle (%real-value value name)))
          (if (<= +smallest-jog-angle+ angle +largest-jog-angle+)
              (%put-dimension-variables host data "DIMJOGANG" angle)
-             (%refuse-value name value))))
+             ;; AutoCAD says nothing
+             (when (%bricscad-p) (%refuse-value name value)))))
 
 ;;; Text style and linetypes: the handle of a record.
 
@@ -609,10 +646,9 @@ filled one."
     ((linetypes (&rest rows)
        `(progn
           ,@(loop for (name variable) in rows
-                  collect `(define-dimension-property ,name ,(append *linear* *angular*)
+                  collect `(define-dimension-property ,name ,(append *linear* *angular* (and (string= name "DimensionLinetype") (append *round* *jogged*)))
                              :get (%al-string
-                                   (or (%record-name-of-handle
-                                        host :ltype (%dimension-value host data ,variable))
+                                   (or (%linetype-of-handle host (%dimension-value host data ,variable))
                                        (if (%bricscad-p) "" "ByBlock")))
                              :put (let ((record (cador-find-table-record
                                                  host :ltype (%string-value value name))))
@@ -622,6 +658,26 @@ filled one."
                                         (%refuse-value name value))))))))
   (linetypes ("DimensionLinetype" "DIMLTYPE") ("ExtLine1Linetype" "DIMLTEX1")
              ("ExtLine2Linetype" "DIMLTEX2")))
+
+;;; The whole line of a radius: AutoCAD does without its two halves.
+
+(define-dimension-property "DimLineSuppress" ("AcDbRadialDimension" "AcDbRadialDimensionLarge") :again t
+  :get (%get-variable host data "DIMSD2" :flag)
+  :put (let ((new (if value 1 0)))
+         (if (%bricscad-p)
+             (%put-dimension-variables host data "DIMSD2" new)
+             (%put-dimension-variables host data "DIMSD1" new "DIMSD2" new))))
+
+;;; The parameters of a constraint, that a dimension has in AutoCAD only when it is one; here none is.
+
+(macrolet
+    ((constraint (&rest rows)
+       `(progn
+          ,@(loop for (name flag) in rows
+                  collect `(define-dimension-property ,name ,(append *linear* *round* (remove "AcDbArcDimension" *angular* :test #'equal))
+                             :get ,(if flag nil '(%automation-error "Automation Error. ~A: the dimension is no constraint" name))
+                             :put (progn value nil))))))
+  (constraint ("DimConstrDesc") ("DimConstrExpression") ("DimConstrName") ("DimConstrValue") ("DimConstrForm" t) ("DimConstrReference" t)))
 
 ;;; --- The groups of a dimension -----------------------------------------------------------------
 
@@ -681,6 +737,85 @@ filled one."
                        (%put-groups data 14 at
                                     10 (%3d (%v+ (%flat at)
                                                  (%v* height (funcall across from at))))))))
+
+;;; The points of an angle and of the length of an arc. The arc of the dimension keeps its radius, and passes at a third of
+;;; the angle or at two.
+
+(defun %lines-meet (p q r s)
+  "Where the line from P to Q meets the one from R to S, or NIL."
+  (let* ((u (%flat (%v- q p))) (v (%flat (%v- s r))) (cross (%plane-cross u v)))
+    (and (> (abs cross) (* 1d-10 (%vlen (%3d u)) (%vlen (%3d v))))
+         (%v+ (%3d p) (%v* (/ (%plane-cross (%flat (%v- r p)) v) cross) (%v- (%3d q) (%3d p)))))))
+
+(defun %with-arc-point (host data &optional (at (%dimension-arc-point data)))
+  "The angular dimension DATA with its arc through the place AutoCAD or BricsCAD gives it, as far from the centre as AT."
+  (let* ((class (%dimension-class data)) (lines (equal class "AcDb2LineAngularDimension"))
+         (code (if lines 16 10))
+         (point (lambda (code) (%3d (%group data code '(0 0 0)))))
+         (centre (if lines (%lines-meet (funcall point 13) (funcall point 14) (funcall point 15) (funcall point 10)) (funcall point 15))))
+    (if (null centre)
+        data
+        (flet ((angle-of (point) (let ((way (%v- point centre))) (atan (second way) (first way)))))
+          (let* ((from (angle-of (funcall point (if lines 14 13)))) (to (angle-of (funcall point (if lines 10 14))))
+                 (now (angle-of at)) (sweep (mod (- to from) (* 2 pi))))
+            ;; the other way round, when the arc is there
+            (when (if lines (> sweep pi) (and (not (equal class "AcDbArcDimension")) (> (mod (- now from) (* 2 pi)) sweep)))
+              (setf from to sweep (- (* 2 pi) sweep)))
+            (let* ((part (cond ((equal class "AcDbArcDimension") (if (eql 0 (or (%dimension-value host data "DIMARCSYM") 0)) 2/3 1/3))
+                               ((and lines (%bricscad-p)) 2/3)
+                               (t 1/3)))
+                   (angle (+ from (* part sweep))) (radius (%vlen (%flat (%v- at centre)))))
+              (%put-group data code (%v+ centre (list (* radius (cos angle)) (* radius (sin angle)) 0.0d0)))))))))
+
+(defun %dimension-arc-point (data)
+  (%3d (%group data (if (equal (%dimension-class data) "AcDb2LineAngularDimension") 16 10) '(0 0 0))))
+
+(macrolet
+    ((points (class &rest rows)
+       `(progn
+          ,@(loop for (name code start) in rows
+                  for new = `(%put-group data ,code (%point-value value name))
+                  collect `(define-dimension-property ,name (,class) :again t
+                             :get (%point-variant (%group data ,code))
+                             :put ,(if start new `(%with-arc-point host ,new)))))))
+  (points "AcDb2LineAngularDimension"
+          ("ExtLine1StartPoint" 13 t) ("ExtLine1EndPoint" 14) ("ExtLine2StartPoint" 15 t) ("ExtLine2EndPoint" 10))
+  (points "AcDb3PointAngularDimension" ("AngleVertex" 15) ("ExtLine1EndPoint" 13) ("ExtLine2EndPoint" 14))
+  (points "AcDbArcDimension" ("CenterPoint" 15) ("ExtLine1Point" 13) ("ExtLine2Point" 14)))
+
+(define-dimension-property "ArcPoint" ("AcDbArcDimension") :again t
+  :get (%point-variant (%group data 10))
+  :put (%with-arc-point host data (%point-value value name)))
+
+(define-dimension-property "SymbolPosition" ("AcDbArcDimension") :again t
+  :get (%get-variable host data "DIMARCSYM" :integer)
+  :put (%with-arc-point host (%put-dimension-variables host data "DIMARCSYM" (%integer-value value name 0 2))))
+
+;;; What only the length of an arc has comes after its own marker; some codes are those of every dimension.
+
+(defun %arc-part (data) (member '(100 . "AcDbArcDimension") data :test #'equal))
+(defun %put-arc-group (data code value)
+  (let ((part (%arc-part data))) (append (ldiff data part) (%put-group part code value))))
+
+(macrolet
+    ((arc-properties (&rest rows)
+       `(progn
+          ,@(loop for (name code kind) in rows
+                  collect
+                  `(define-dimension-property ,name ("AcDbArcDimension") :again t
+                     :get ,(ecase kind
+                             (:real `(%num (%group (%arc-part data) ,code 0)))
+                             (:flag `(eql 1 (%group (%arc-part data) ,code)))
+                             (:point `(%point-variant (%group (%arc-part data) ,code))))
+                     :put (%put-arc-group data ,code ,(ecase kind
+                                                        (:real '(%real-value value name)) (:flag '(if value 1 0))
+                                                        (:point '(%point-value value name)))))))))
+  (arc-properties ("ArcStartParam" 40 :real) ("ArcEndParam" 41 :real) ("IsPartial" 70 :flag) ("HasLeader" 71 :flag)
+                  ("Leader1Point" 16 :point) ("Leader2Point" 17 :point)))
+
+(define-dimension-property "ExtLineFixedLen" ("AcDbOrdinateDimension") :again t
+  :get (%get-variable host data "DIMFXL" :real)
+  :put (%put-variable host data value name "DIMFXL" :real nil))
 
 ;;; --- Leaders --------------------------------------------------------------------------------------
 

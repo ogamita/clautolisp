@@ -1818,7 +1818,7 @@ the values of properties.")
     (flet ((is-put (expected source)
              (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
       (is-put "(\"TAG\" :vlax-true :vlax-false :vlax-false \"val\")"
-              "(setq b (vla-add (vla-get-blocks doc) (p 0 0 0) \"S7C\")) (vla-addattribute b 2.0 acAttributeModeConstant \"Prompt\" (p 0 0 0) \"TAG\" \"val\") (setq o (vla-insertblock ms (p 0 0 0) \"S7C\" 1.0 1.0 1.0 0.0) a (car (val (vla-getconstantattributes o)))) (list (vla-get-tagstring a) (vla-get-constant a) (vla-get-invisible a) (vla-get-lockposition a) (vla-fieldcode a))"))))
+              "(setq b (vla-add (vla-get-blocks doc) (p 0 0 0) \"S7C\")) (vla-addattribute b 2.0 acAttributeModeConstant \"Prompt\" (p 0 0 0) \"TAG\" \"val\") (setq o (vla-insertblock ms (p 0 0 0) \"S7C\" 1.0 1.0 1.0 0.0) a (car (val (vla-getconstantattributes o)))) (list (vla-get-tagstring a) (vla-get-constant a) (vla-get-invisible a) (vla-get-lockposition a) (vla-get-textstring a))"))))
 
 (test new-entities-have-the-active-material
   (%with-activex-checks (dialect)
@@ -2152,8 +2152,8 @@ each thing, rounded.")
       (is-in "(0 (\"DPL\" \"DPL\" \"DPL\" \"DPL\" \"DPL\" \"DPL\" \"Defpoints\" \"Defpoints\" \"Defpoints\"))"
              "(vla-add (vla-get-layers doc) \"DPL\") (setq o (vla-adddimaligned ms (p 0 0 0) (p 60 0 0) (p 0 10 0))) (vla-put-layer o \"DPL\") (list (cdr (assoc 70 (tblsearch \"LAYER\" \"DEFPOINTS\"))) (progn (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" (cdr (assoc 2 (en o)))))) r nil) (while e (setq r (cons (cdr (assoc 8 (entget e))) r) e (entnext e))) (reverse r)))")
       ;; tolerances in their own height, and what an ordinate has not
-      (is-in '("((\"MTEXT\" (30.0 12.131 0.0) \"60{\\\\H1.25;\\\\S+0.1^-0.2;}\" 6.783 3.012) (nil nil nil W))"
-                 "((\"MTEXT\" (30.0 12.131 0.0) \"60{\\\\H1.250000;\\\\S+0.1^-0.2;}\" 6.783 3.012) (NIL NIL NIL W))")
+      (is-in '("((\"MTEXT\" (30.0 12.131 0.0) \"60{\\\\H1.25;\\\\S+0.1^-0.2;}\" 6.783 3.012) (nil nil nil nil))"
+                 "((\"MTEXT\" (30.0 12.131 0.0) \"60{\\\\H1.250000;\\\\S+0.1^-0.2;}\" 6.783 3.012) (NIL NIL NIL NIL))")
              "(setq o (vla-adddimaligned ms (p 0 0 0) (p 60 0 0) (p 0 10 0))) (vla-put-toleranceprecision o 1) (vla-put-toleranceheightscale o 0.5) (vla-put-toleranceupperlimit o 0.1) (vla-put-tolerancelowerlimit o 0.2) (vla-put-tolerancedisplay o 2) (list (assoc \"MTEXT\" (bk o)) (ro (vla-adddimordinate ms (p 5 6 0) (p 5 20 0) :vlax-true) '(\"TextInsideAlign\" \"TextOutsideAlign\" \"ForceLineInside\" \"TextInside\")))"))))
 
 (test the-extents-of-an-mtext-are-measured

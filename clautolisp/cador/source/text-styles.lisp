@@ -122,7 +122,12 @@ when handled."
                              (t t)))
                  (refuse))
                (coerce value 'double-float))
-              (:integer (if (integerp value) value (refuse))))))
+              (:integer (if (integerp value) value (refuse)))))
+           ;; another file is no more the font SetFont gave
+           (when (eql group 3)
+             (let ((record (cador-find-table-record host :style style)))
+               (when (%application-xdata (symbol-table-record-data record) "ACAD")
+                 (setf (symbol-table-record-data record) (%put-xdata host (symbol-table-record-data record) "ACAD" nil))))))
          (values value t))))))
 
 (defun %textstyle-used-p (host name)

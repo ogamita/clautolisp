@@ -839,7 +839,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 ;;; pass as plain lists.
 
 (defparameter *entity-com-object-names*
-  '((:line . "AcDbLine") (:sortentstable . "AcDbSortentsTable") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
+  '((:line . "AcDbLine") (:sortentstable . "AcDbSortentsTable") (:mleaderstyle . "AcDbMLeaderStyle") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
     (:arc . "AcDbArc") (:ellipse . "AcDbEllipse") (:ray . "AcDbRay")
     (:xline . "AcDbXline") (:lwpolyline . "AcDbPolyline")
     (:polyline . "AcDb2dPolyline") (:vertex . "AcDb2dVertex")
@@ -868,7 +868,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     ("PromptString"       :group 3   :type :string  :default ""
                           :kinds (:attdef))
     ("Mode"               :group 70  :type :integer :default 0
-                          :kinds (:attrib :attdef))
+                          :kinds (:attdef))
     ("NumberOfLoops"      :group 91  :type :integer :read-only t
                           :kinds (:hatch))
     ("Elevation"          :group 38  :type :real    :default 0.0d0
@@ -1292,7 +1292,10 @@ and ActiveX read back the same value. Returns VALUE."
     "ShowPlotStyles" "UseStandardScale" "Constant" "Invisible" "Verify" "Preset"
     "LockPosition" "MTextAttribute" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency"
     "TitleSuppressed" "HeaderSuppressed" "RegenerateTableSuppressed" "HasSubSelection" "AllowManualHeights"
-    "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels")
+    "AllowManualPositions" "BreaksEnabled" "RepeatTopLabels" "RepeatBottomLabels"
+    "Annotative" "EnableBlockRotation" "EnableBlockScale" "EnableDogleg" "EnableFrameText" "EnableLanding" "OverwritePropChanged"
+    "DimLineInside" "DimLineSuppress" "DimTxtDirection" "DimConstrForm" "DimConstrReference" "IsPartial" "HasLeader"
+    "UCSIconAtOrigin" "HasVpAssociation")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")

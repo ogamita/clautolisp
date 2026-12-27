@@ -184,6 +184,7 @@ there is one of the same type."
      (cond ((equalp class "AcDbDictionary") (%dictionary-dxf))
            ((equalp class "AcDbXrecord") (%xrecord-dxf))
            ((equalp class "AcDbTableStyle") (funcall '%table-style-dxf (%string-argument (first args))))
+           ((equalp class "AcDbMLeaderStyle") (funcall '%mleader-style-dxf host))
            ((equalp class "AcDbSortentsTable")
             (funcall '%sort-table-dxf host (%object-handle-of-kind object)))
            (t (%automation-error "Automation Error. AddObject cannot make a ~A here." class))))))
@@ -534,6 +535,11 @@ that are not perpendicular."
                     (host-set-derived-sysvar host variable new))
                    (t (host-setvar host variable new))))
             (code
+             ;; the height of a viewport changes and its width stays
+             (when (and (eq table :vport) (eql code 40) (plusp new))
+               (let ((data (symbol-table-record-data (cador-find-table-record host table record-name))))
+                 (%set-table-record-group host table record-name 41
+                                          (/ (* (%num (or (cdr (assoc 41 data)) 1)) (%num (or (cdr (assoc 40 data)) 1))) new))))
              (%set-table-record-group host table record-name code new)
              ;; the current UCS follows its record on AutoCAD
              (when (and (eq table :ucs) (not (%bricscad-p))
@@ -952,6 +958,7 @@ SummaryInfo is that variable on AutoCAD 2022, and beside it on BricsCAD V27 and 
                            (vla (%handle->vla host handle)))
                       (%erase-dictionary-object host handle)
                       vla)))
+     ("Replace" . %dictionary-replace)
      ("Rename" . ,(lambda (host object args)
                     (%rename-dictionary-entry host (%object-handle-of-kind object)
                                               (%require-com-string-argument args "Rename")
@@ -1019,6 +1026,7 @@ SummaryInfo of this file, or NIL."
             ((and table (string-equal name "Delete"))
              (lambda (host object args) (declare (ignore args)) (%delete-record host object)))
             ((and (eq table :ucs) (string-equal name "GetUCSMatrix")) '%ucs-matrix)
+            ((funcall '%record-method object name))
             (t (in (cdr (assoc type *collection-methods*))))))))
 
 (defun %live-members (host object)

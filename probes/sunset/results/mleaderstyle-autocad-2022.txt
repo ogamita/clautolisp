@@ -1,0 +1,266 @@
+Standard AlignSpace 4.0
+Standard Annotative :vlax-false
+Standard ArrowSize 4.0
+Standard ArrowSymbol ""
+Standard BitFlags 0
+Standard Block ""
+Standard BlockColor colour 0 method 193 entity -1056964608
+Standard BlockConnectionType 0
+Standard BlockRotation 0.0
+Standard BlockScale 1.0
+Standard BreakSize 3.75
+Standard ContentType 2
+Standard Description "Standard"
+Standard DoglegLength 8.0
+Standard DrawLeaderOrderType 0
+Standard DrawMLeaderOrderType 1
+Standard EnableBlockRotation :vlax-true
+Standard EnableBlockScale :vlax-true
+Standard EnableDogleg :vlax-true
+Standard EnableFrameText :vlax-false
+Standard EnableLanding :vlax-true
+Standard FirstSegmentAngleConstraint 0
+Standard LandingGap 2.0
+Standard LeaderLineColor colour 0 method 193 entity -1056964608
+Standard LeaderLineType 1
+Standard LeaderLineTypeId "ByBlock"
+Standard LeaderLineWeight -2
+Standard MaxLeaderSegmentsPoints 2
+Standard Name "Standard"
+Standard OverwritePropChanged :vlax-false
+Standard ScaleFactor 1.0
+Standard SecondSegmentAngleConstraint 0
+Standard TextAlignmentType 0
+Standard TextAngleType 1
+Standard TextAttachmentDirection 0
+Standard TextBottomAttachmentType 0
+Standard TextColor colour 0 method 193 entity -1056964608
+Standard TextHeight 4.0
+Standard TextLeftAttachmentType 1
+Standard TextRightAttachmentType 1
+Standard TextString ""
+Standard TextStyle "Standard"
+Standard TextTopAttachmentType 0
+Standard groups (0 . "MLEADERSTYLE") (100 . "AcDbMLeaderStyle") (179 . 2) (170 . 2) (171 . 1) (172 . 0) (90 . 2) (40 . 0.0) (41 . 0.0) (173 . 1) (91 . -1056964608) (340 . ename of "LTYPE") (92 . -2) (290 . 1) (42 . 2.0) (291 . 1) (43 . 8.0) (3 . "Standard") (341 . ename of nothing) (44 . 4.0) (300 . "") (342 . ename of "STYLE") (174 . 1) (178 . 1) (175 . 1) (176 . 0) (93 . -1056964608) (45 . 4.0) (292 . 0) (297 . 0) (46 . 4.0) (343 . ename of nothing) (94 . -1056964608) (47 . 1.0) (49 . 1.0) (140 . 1.0) (293 . 1) (141 . 0.0) (294 . 1) (177 . 0) (142 . 1.0) (295 . 0) (296 . 0) (143 . 3.75) (271 . 0) (272 . 9) (273 . 9) (298 . 0)
+AddObject object "AcDbMLeaderStyle"
+New AlignSpace 5.0
+New Annotative :vlax-false
+New ArrowSize 0.18
+New ArrowSymbol ""
+New BitFlags 0
+New Block ""
+New BlockColor colour 256 method 192 entity -1073741824
+New BlockConnectionType 0
+New BlockRotation 0.0
+New BlockScale 1.0
+New BreakSize 0.125
+New ContentType 2
+New Description ""
+New DoglegLength 2.0
+New DrawLeaderOrderType 0
+New DrawMLeaderOrderType 1
+New EnableBlockRotation :vlax-true
+New EnableBlockScale :vlax-true
+New EnableDogleg :vlax-true
+New EnableFrameText :vlax-false
+New EnableLanding :vlax-true
+New FirstSegmentAngleConstraint 0
+New LandingGap 0.4
+New LeaderLineColor colour 256 method 192 entity -1073741824
+New LeaderLineType 1
+New LeaderLineTypeId error: Erreur Automation Identificateur d’objet nul
+New LeaderLineWeight -2
+New MaxLeaderSegmentsPoints 2
+New Name "DVS"
+New OverwritePropChanged :vlax-false
+New ScaleFactor 1.0
+New SecondSegmentAngleConstraint 0
+New TextAlignmentType 0
+New TextAngleType 0
+New TextAttachmentDirection 0
+New TextBottomAttachmentType 0
+New TextColor colour 256 method 192 entity -1073741824
+New TextHeight 0.2
+New TextLeftAttachmentType 2
+New TextRightAttachmentType 3
+New TextString ""
+New TextStyle error: Erreur Automation Identificateur d’objet nul
+New TextTopAttachmentType 0
+New groups (0 . "MLEADERSTYLE") (100 . "AcDbMLeaderStyle") (179 . 2) (170 . 2) (171 . 1) (172 . 0) (90 . 2) (40 . 0.0) (41 . 0.0) (173 . 1) (91 . -1073741824) (340 . ename of nothing) (92 . -2) (290 . 1) (42 . 0.4) (291 . 1) (43 . 2.0) (3 . "") (341 . ename of nothing) (44 . 0.18) (300 . "") (342 . ename of nothing) (174 . 7) (178 . 6) (175 . 0) (176 . 0) (93 . -1073741824) (45 . 0.2) (292 . 0) (297 . 0) (46 . 5.0) (343 . ename of nothing) (94 . -1073741824) (47 . 1.0) (49 . 1.0) (140 . 1.0) (293 . 1) (141 . 0.0) (294 . 1) (177 . 0) (142 . 1.0) (295 . 0) (296 . 0) (143 . 0.125) (271 . 0) (272 . 9) (273 . 9) (298 . 1) (-3 ("ACAD_MLEADERVER" (1070 . 2)))
+Put AlignSpace 2.5 -> nil now 2.5 | (46 . 2.5)
+Put AlignSpace 0.0 -> nil now 0.0 | (46 . 0.0)
+Put AlignSpace -1.0 -> nil now -1.0 | (46 . -1.0)
+Put ArrowSize 3.0 -> nil now 3.0 | (44 . 3.0) (295 . 1)
+Put ArrowSize 0.0 -> nil now 0.0 | (44 . 0.0)
+Put ArrowSize -1.0 -> nil now -1.0 | (44 . -1.0)
+Put ArrowSymbol "_DOT" -> error: Erreur Automation Clé introuvable now "" | (295 . 0)
+Put ArrowSymbol "_Oblique" -> error: Erreur Automation Clé introuvable now "" |
+Put ArrowSymbol "DVB" -> nil now "DVB" | (341 . ename of "BLOCK_RECORD") (295 . 1)
+Put ArrowSymbol "nothere" -> error: Erreur Automation Clé introuvable now "DVB" | (295 . 0)
+Put ArrowSymbol "" -> error: Erreur Automation Clé introuvable now "DVB" |
+Put BitFlags 1 -> nil now 1 |
+Put BitFlags 0 -> nil now 0 |
+Put Block "DVB" -> nil now "DVB" | (343 . ename of "BLOCK_RECORD") (295 . 1)
+Put Block "_TagCircle" -> error: Erreur Automation Clé introuvable now "DVB" | (295 . 0)
+Put Block "_CIRCLE" -> error: Erreur Automation Clé introuvable now "DVB" |
+Put Block "nothere" -> error: Erreur Automation Clé introuvable now "DVB" |
+Put Block "" -> error: Erreur Automation Clé introuvable now "DVB" |
+Put BlockConnectionType 1 -> nil now 1 | (177 . 1) (295 . 1)
+Put BlockConnectionType 0 -> nil now 0 | (177 . 0)
+Put BlockConnectionType 2 -> nil now 2 | (177 . 2)
+Put BlockConnectionType -1 -> nil now -1 | (177 . -1)
+Put BlockRotation 0.5 -> nil now 0.5 | (141 . 0.5)
+Put BlockRotation 7.0 -> nil now 7.0 | (141 . 7.0)
+Put BlockRotation 0.0 -> nil now 0.0 | (141 . 0.0)
+Put BlockScale 2.0 -> nil now 2.0 | (47 . 2.0) (49 . 2.0) (140 . 2.0)
+Put BlockScale 0.0 -> nil now 0.0 | (47 . 0.0) (49 . 0.0) (140 . 0.0)
+Put BlockScale -1.0 -> nil now -1.0 | (47 . -1.0) (49 . -1.0) (140 . -1.0)
+Put BlockScale 1.0 -> nil now 1.0 | (47 . 1.0) (49 . 1.0) (140 . 1.0)
+Put BreakSize 1.5 -> nil now 1.5 | (143 . 1.5)
+Put BreakSize 0.0 -> nil now 0.0 | (143 . 0.0)
+Put BreakSize -1.0 -> nil now -1.0 | (143 . -1.0)
+Put ContentType 0 -> nil now 0 | (170 . 0)
+Put ContentType 1 -> nil now 1 | (170 . 1)
+Put ContentType 2 -> nil now 2 | (170 . 2)
+Put ContentType 3 -> nil now 3 | (170 . 3)
+Put ContentType 4 -> nil now 4 | (170 . 4)
+Put ContentType -1 -> nil now -1 | (170 . -1)
+Put Description "some words" -> nil now "some words" | (3 . "some words")
+Put Description "" -> nil now "" | (3 . "")
+Put DoglegLength 4.0 -> nil now 4.0 | (43 . 4.0)
+Put DoglegLength 0.0 -> nil now 0.0 | (43 . 0.0)
+Put DoglegLength -1.0 -> nil now -1.0 | (43 . -1.0)
+Put DrawLeaderOrderType 1 -> nil now 1 | (172 . 1) (295 . 0)
+Put DrawLeaderOrderType 0 -> nil now 0 | (172 . 0)
+Put DrawLeaderOrderType 2 -> nil now 2 | (172 . 2)
+Put DrawMLeaderOrderType 0 -> nil now 0 | (171 . 0)
+Put DrawMLeaderOrderType 1 -> nil now 1 | (171 . 1)
+Put DrawMLeaderOrderType 2 -> nil now 2 | (171 . 2)
+Put LandingGap 0.5 -> nil now 0.5 | (42 . 0.5) (295 . 1)
+Put LandingGap 0.0 -> nil now 0.0 | (42 . 0.0)
+Put LandingGap -1.0 -> nil now -1.0 | (42 . -1.0)
+Put LeaderLineType 0 -> nil now 0 | (173 . 0)
+Put LeaderLineType 2 -> nil now 2 | (173 . 2)
+Put LeaderLineType 1 -> nil now 1 | (173 . 1)
+Put LeaderLineType 3 -> nil now 3 | (173 . 3)
+Put LeaderLineType -1 -> nil now -1 | (173 . -1)
+Put LeaderLineTypeId "Continuous" -> nil now "Continuous" | (340 . ename of "LTYPE")
+Put LeaderLineTypeId "ByBlock" -> nil now "ByBlock" | (340 . ename of "LTYPE")
+Put LeaderLineTypeId "ByLayer" -> nil now "ByLayer" | (340 . ename of "LTYPE")
+Put LeaderLineTypeId "nothere" -> error: Erreur Automation Clé introuvable now "ByLayer" |
+Put LeaderLineWeight 50 -> nil now 50 | (92 . 50)
+Put LeaderLineWeight -1 -> nil now -1 | (92 . -1)
+Put LeaderLineWeight -2 -> nil now -2 | (92 . -2)
+Put LeaderLineWeight -3 -> nil now -3 | (92 . -3)
+Put LeaderLineWeight 17 -> nil now 17 | (92 . 17)
+Put MaxLeaderSegmentsPoints 3 -> nil now 3 | (90 . 3) (295 . 0)
+Put MaxLeaderSegmentsPoints 0 -> nil now 0 | (90 . 0)
+Put MaxLeaderSegmentsPoints 1 -> error: Erreur Automation Entrée incorrecte now 0 |
+Put MaxLeaderSegmentsPoints -1 -> error: Erreur Automation Entrée incorrecte now 0 |
+Put MaxLeaderSegmentsPoints 2 -> nil now 2 | (90 . 2)
+Put ScaleFactor 2.0 -> nil now 2.0 | (142 . 2.0) (295 . 1)
+Put ScaleFactor -1.0 -> nil now -1.0 | (142 . -1.0)
+Put ScaleFactor 0.0 -> nil now 0.0 | (142 . 0.0)
+Put ScaleFactor 1.0 -> nil now 1.0 | (142 . 1.0)
+Put FirstSegmentAngleConstraint 1 -> nil now 1 | (40 . 0.261799) (295 . 0)
+Put FirstSegmentAngleConstraint 2 -> nil now 2 | (40 . 0.523599)
+Put FirstSegmentAngleConstraint 6 -> nil now 6 | (40 . 1.5708)
+Put FirstSegmentAngleConstraint 12 -> nil now 12 | (40 . 3.14159)
+Put FirstSegmentAngleConstraint 13 -> error: Erreur Automation Entrée incorrecte now 12 |
+Put FirstSegmentAngleConstraint 45 -> error: Erreur Automation Entrée incorrecte now 12 |
+Put FirstSegmentAngleConstraint 0 -> nil now 0 | (40 . 0.0)
+Put SecondSegmentAngleConstraint 1 -> nil now 1 | (41 . 0.261799)
+Put SecondSegmentAngleConstraint 2 -> nil now 2 | (41 . 0.523599)
+Put SecondSegmentAngleConstraint 6 -> nil now 6 | (41 . 1.5708)
+Put SecondSegmentAngleConstraint 12 -> nil now 12 | (41 . 3.14159)
+Put SecondSegmentAngleConstraint 13 -> error: Erreur Automation Entrée incorrecte now 12 |
+Put SecondSegmentAngleConstraint 0 -> nil now 0 | (41 . 0.0)
+Put TextAlignmentType 1 -> nil now 1 | (176 . 1) (295 . 1)
+Put TextAlignmentType 2 -> nil now 2 | (176 . 2)
+Put TextAlignmentType 0 -> nil now 0 | (176 . 0)
+Put TextAlignmentType 3 -> nil now 3 | (176 . 3)
+Put TextAngleType 0 -> nil now 0 |
+Put TextAngleType 2 -> nil now 2 | (175 . 2)
+Put TextAngleType 1 -> nil now 1 | (175 . 1)
+Put TextAngleType 3 -> nil now 3 | (175 . 3)
+Put TextAttachmentDirection 1 -> nil now 1 | (271 . 1)
+Put TextAttachmentDirection 2 -> nil now 2 | (271 . 2)
+Put TextAttachmentDirection 0 -> nil now 0 | (271 . 0)
+Put TextBottomAttachmentType 10 -> error: Erreur Automation. Aucune description n'a été entrée. now 0 | (295 . 0)
+Put TextBottomAttachmentType 9 -> error: Erreur Automation. Aucune description n'a été entrée. now 0 |
+Put TextBottomAttachmentType 8 -> error: Erreur Automation. Aucune description n'a été entrée. now 0 |
+Put TextBottomAttachmentType 0 -> nil now 0 | (295 . 1)
+Put TextTopAttachmentType 10 -> error: Erreur Automation. Aucune description n'a été entrée. now 0 | (295 . 0)
+Put TextTopAttachmentType 9 -> error: Erreur Automation. Aucune description n'a été entrée. now 0 |
+Put TextTopAttachmentType 8 -> error: Erreur Automation. Aucune description n'a été entrée. now 0 |
+Put TextTopAttachmentType 0 -> nil now 0 | (295 . 1)
+Put TextHeight 5.0 -> nil now 5.0 | (45 . 5.0)
+Put TextHeight 0.0 -> nil now 0.0 | (45 . 0.0)
+Put TextHeight -1.0 -> nil now -1.0 | (45 . -1.0)
+Put TextLeftAttachmentType 0 -> nil now 0 | (174 . 0)
+Put TextLeftAttachmentType 3 -> nil now 3 | (174 . 6)
+Put TextLeftAttachmentType 8 -> nil now 8 | (174 . 8)
+Put TextLeftAttachmentType 9 -> error: Erreur Automation. Aucune description n'a été entrée. now 8 | (295 . 0)
+Put TextLeftAttachmentType 11 -> error: Erreur Automation. Aucune description n'a été entrée. now 8 |
+Put TextLeftAttachmentType -1 -> error: Erreur Automation. Aucune description n'a été entrée. now 8 |
+Put TextLeftAttachmentType 1 -> nil now 1 | (174 . 1) (295 . 1)
+Put TextRightAttachmentType 0 -> nil now 0 | (178 . 0)
+Put TextRightAttachmentType 4 -> nil now 4 | (178 . 2)
+Put TextRightAttachmentType 8 -> nil now 8 | (178 . 8)
+Put TextRightAttachmentType 9 -> error: Erreur Automation. Aucune description n'a été entrée. now 8 | (295 . 0)
+Put TextRightAttachmentType 11 -> error: Erreur Automation. Aucune description n'a été entrée. now 8 |
+Put TextRightAttachmentType 1 -> nil now 1 | (178 . 1) (295 . 1)
+Put TextString "default words" -> nil now "default words" | (300 . "default words") (295 . 0)
+Put TextString "" -> nil now "" | (300 . "")
+Put TextStyle "DVT" -> nil now "DVT" | (342 . ename of "STYLE") (295 . 1)
+Put TextStyle "nothere" -> error: Erreur Automation Clé introuvable now "DVT" | (295 . 0)
+Put TextStyle "Standard" -> nil now "Standard" | (342 . ename of "STYLE") (295 . 1)
+Put Name "DVS2" -> nil now "DVS2" | (295 . 0)
+Put Name "Standard" -> nil now "DVS2" |
+Put Name "" -> error: Erreur Automation Entrée incorrecte now "DVS2" |
+Put Name "DVS" -> nil now "DVS" |
+Put EnableBlockRotation :vlax-true -> nil now :vlax-true | (295 . 1)
+Put EnableBlockRotation :vlax-false -> nil now :vlax-false | (294 . 0)
+Put EnableBlockRotation :vlax-true -> nil now :vlax-true | (294 . 1)
+Put EnableBlockScale :vlax-true -> nil now :vlax-true |
+Put EnableBlockScale :vlax-false -> nil now :vlax-false | (293 . 0)
+Put EnableBlockScale :vlax-true -> nil now :vlax-true | (293 . 1)
+Put EnableDogleg :vlax-true -> nil now :vlax-true |
+Put EnableDogleg :vlax-false -> nil now :vlax-false | (291 . 0)
+Put EnableDogleg :vlax-true -> nil now :vlax-true | (291 . 1)
+Put EnableFrameText :vlax-true -> nil now :vlax-true | (292 . 1)
+Put EnableFrameText :vlax-false -> nil now :vlax-false | (292 . 0)
+Put EnableFrameText :vlax-true -> nil now :vlax-true | (292 . 1)
+Put EnableLanding :vlax-true -> nil now :vlax-true |
+Put EnableLanding :vlax-false -> nil now :vlax-false | (290 . 0)
+Put EnableLanding :vlax-true -> nil now :vlax-true | (290 . 1)
+Put Annotative :vlax-true -> nil now :vlax-true | (296 . 1)
+Put Annotative :vlax-false -> nil now :vlax-false | (296 . 0)
+Put Annotative :vlax-true -> nil now :vlax-true | (296 . 1)
+Put annotative ScaleFactor 3.0 -> nil now 3.0 | (142 . 3.0)
+Put Annotative :vlax-false -> nil now :vlax-false | (296 . 0)
+Put 1 BlockColor colour 1 method 195 entity -1023410175 -> nil now colour 1 method 195 entity -1023410175 | (94 . -1023410175)
+Put 0 BlockColor colour 0 method 193 entity -1056964608 -> nil now colour 0 method 193 entity -1056964608 | (94 . -1056964608)
+Put 256 BlockColor colour 256 method 192 entity -1073741824 -> nil now colour 256 method 192 entity -1073741824 | (94 . -1073741824)
+Put 7 BlockColor colour 7 method 195 entity -1023410169 -> nil now colour 7 method 195 entity -1023410169 | (94 . -1023410169)
+Put rgb BlockColor colour 168 method 194 entity -1039526882 -> nil now colour 168 method 194 entity -1039526882 | (94 . -1039526882)
+Put BlockColor 3 -> error: valeur Lisp sans contrainte avec VARIANT de ce type:  3 now colour 168 method 194 entity -1039526882 |
+Put 1 LeaderLineColor colour 1 method 195 entity -1023410175 -> nil now colour 1 method 195 entity -1023410175 | (91 . -1023410175)
+Put 0 LeaderLineColor colour 0 method 193 entity -1056964608 -> nil now colour 0 method 193 entity -1056964608 | (91 . -1056964608)
+Put 256 LeaderLineColor colour 256 method 192 entity -1073741824 -> nil now colour 256 method 192 entity -1073741824 | (91 . -1073741824)
+Put 7 LeaderLineColor colour 7 method 195 entity -1023410169 -> nil now colour 7 method 195 entity -1023410169 | (91 . -1023410169)
+Put rgb LeaderLineColor colour 168 method 194 entity -1039526882 -> nil now colour 168 method 194 entity -1039526882 | (91 . -1039526882)
+Put LeaderLineColor 3 -> error: valeur Lisp sans contrainte avec VARIANT de ce type:  3 now colour 168 method 194 entity -1039526882 |
+Put 1 TextColor colour 1 method 195 entity -1023410175 -> nil now colour 1 method 195 entity -1023410175 | (93 . -1023410175)
+Put 0 TextColor colour 0 method 193 entity -1056964608 -> nil now colour 0 method 193 entity -1056964608 | (93 . -1056964608)
+Put 256 TextColor colour 256 method 192 entity -1073741824 -> nil now colour 256 method 192 entity -1073741824 | (93 . -1073741824)
+Put 7 TextColor colour 7 method 195 entity -1023410169 -> nil now colour 7 method 195 entity -1023410169 | (93 . -1023410169)
+Put rgb TextColor colour 168 method 194 entity -1039526882 -> nil now colour 168 method 194 entity -1039526882 | (93 . -1039526882)
+Put TextColor 3 -> error: valeur Lisp sans contrainte avec VARIANT de ce type:  3 now colour 168 method 194 entity -1039526882 |
+Put OverwritePropChanged :vlax-true -> error: Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas now :vlax-true |
+dictionary Count 3 GetName "DVS"
+Rename nil "DVR"
+all (0 . "MLEADERSTYLE") (100 . "AcDbMLeaderStyle") (179 . 2) (170 . -1) (171 . 2) (172 . 2) (90 . 2) (40 . 0.0) (41 . 0.0) (173 . -1) (91 . -1039526882) (340 . ename of "LTYPE") (92 . 17) (290 . 1) (42 . -1.0) (291 . 1) (43 . -1.0) (3 . "") (341 . ename of "BLOCK_RECORD") (44 . -1.0) (300 . "") (342 . ename of "STYLE") (174 . 1) (178 . 1) (175 . 3) (176 . 3) (93 . -1039526882) (45 . -1.0) (292 . 1) (297 . 0) (46 . -1.0) (343 . ename of "BLOCK_RECORD") (94 . -1039526882) (47 . 1.0) (49 . 1.0) (140 . 1.0) (293 . 1) (141 . 0.0) (294 . 1) (177 . -1) (142 . 3.0) (295 . 1) (296 . 0) (143 . -1.0) (271 . 0) (272 . 9) (273 . 9) (298 . 1) (-3 ("ACAD_MLEADERVER" (1070 . 2)))
+Delete nil 2
+Item gone error: Erreur Automation Clé introuvable
+end

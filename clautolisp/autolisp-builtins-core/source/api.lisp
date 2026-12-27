@@ -10453,7 +10453,8 @@ AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
     ("GetEntity" . -2) ("CreateTypedArray" . -1) ("GetXData" . 2) ("GetWidth" . 2)
     ("IsMergedCell" . 4) ("HitTest" . 2) ("GetCellDataType" . 2)
     ("GetPaperSize" . 2) ("GetPaperMargins" . 2) ("GetCustomScale" . 2) ("GetWindowToPlot" . 2)
-    ("CheckInterference" . 1) ("GetFullDrawOrder" . -1) ("GetRelativeDrawOrder" . -1))
+    ("CheckInterference" . 1) ("GetFullDrawOrder" . -1) ("GetRelativeDrawOrder" . -1)
+    ("GetFont" . 5) ("GetGridSpacing" . 2) ("GetSnapSpacing" . 2))
   "Method -> how many of its last arguments are outputs, or of its first ones when the
 number is negative: quoted symbols it sets. The host is called without them and returns the
 list of their values; the method returns nil.")

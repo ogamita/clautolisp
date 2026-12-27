@@ -339,7 +339,7 @@
     ("RemoveLeaderLine" 1 %remove-leader-line :multileader)
     ("GetBlockAttributeValue" 1 %leader-attribute-value :multileader)
     ("SetBlockAttributeValue" 2 %set-leader-attribute-value :multileader)
-    ("FieldCode" 0 %entity-field-code :text :mtext :attdef))
+    ("FieldCode" 0 %entity-field-code :text :mtext))
   "(METHOD ARGUMENTS FUNCTION . CLASSES), CLASSES as in DEFINE-ENTITY-PROPERTY.")
 
 (defun %entity-part-method (entity name)
@@ -528,11 +528,14 @@ before an edge that does not show."
 
 (macrolet
     ((flags (&rest rows)
-       `(progn ,@(loop for (name bit) in rows
-                       collect `(define-entity-property ,name (:attdef :attrib)
+       `(progn ,@(loop for (name bit . classes) in rows
+                       collect `(define-entity-property ,name ,classes
                                   :get (%flag-value data 70 ,bit)
                                   :put (%put-flag data 70 ,bit value))))))
-  (flags ("Invisible" 1) ("Constant" 2) ("Verify" 4) ("Preset" 8)))
+  (flags ("Invisible" 1 :attdef :attrib) ("Constant" 2 :attdef) ("Verify" 4 :attdef) ("Preset" 8 :attdef)))
+
+;; an attribute of an insert only says that it is constant
+(define-entity-property "Constant" (:attrib) :get (%flag-value data 70 2))
 
 (define-entity-property "FieldLength" (:attdef :attrib)
   :get (%group data 73 0) :put (%put-group data 73 (%integer-value value name 0)))

@@ -1,0 +1,257 @@
+Aligned groups (2 . "*D1") (10 4.0 1.0 0.0) (11 2.0 2.875 0.0) (12 0.0 0.0 0.0) (70 . 33) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 4.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Aligned Measurement 4.0
+Aligned DimLineInside :vlax-false
+Aligned SubUnitsFactor 100.0
+Aligned SubUnitsSuffix ""
+Aligned AltSubUnitsFactor 100.0
+Aligned AltSubUnitsSuffix ""
+Aligned DimTxtDirection :vlax-false
+Aligned DimConstrDesc error: Erreur Automation. Aucune description n'a été entrée.
+Aligned DimConstrExpression error: Erreur Automation. Aucune description n'a été entrée.
+Aligned DimConstrForm :vlax-false
+Aligned DimConstrName error: Erreur Automation. Aucune description n'a été entrée.
+Aligned DimConstrReference :vlax-false
+Aligned DimConstrValue error: Erreur Automation. Aucune description n'a été entrée.
+Aligned DimLineInside :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+Aligned DimLineInside :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned SubUnitsFactor 12.0 -> nil now 12.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 12.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned SubUnitsFactor 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned SubUnitsFactor -1.0 -> error: Erreur Automation La valeur doit être non négative now 0.0 |
+Aligned SubUnitsSuffix "cm" -> nil now "cm" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "cm") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned SubUnitsSuffix "" -> nil now "" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned AltSubUnitsFactor 12.0 -> nil now 12.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 12.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned AltSubUnitsFactor 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned AltSubUnitsSuffix "mm" -> nil now "mm" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "mm") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned AltSubUnitsSuffix "" -> nil now "" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Aligned DimConstrDesc "d" -> nil now error: Erreur Automation. Aucune description n'a été entrée. |
+Aligned DimConstrExpression "2" -> nil now error: Erreur Automation. Aucune description n'a été entrée. |
+Aligned DimConstrForm :vlax-true -> nil now :vlax-false |
+Aligned DimConstrName "n" -> nil now error: Erreur Automation. Aucune description n'a été entrée. |
+Aligned DimConstrReference :vlax-true -> nil now :vlax-false |
+Aligned DimConstrValue "3" -> nil now error: Erreur Automation. Aucune description n'a été entrée. |
+Aligned Measurement after 4.0
+Rotated groups (2 . "*D2") (10 4.0 1.0 0.0) (11 2.0 2.875 0.0) (12 0.0 0.0 0.0) (70 . 32) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 4.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Rotated Measurement 4.0
+Rotated DimLineInside :vlax-false
+Rotated SubUnitsFactor 100.0
+Rotated SubUnitsSuffix ""
+Rotated AltSubUnitsFactor 100.0
+Rotated AltSubUnitsSuffix ""
+Rotated DimTxtDirection :vlax-false
+Rotated DimLineInside :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+Rotated DimLineInside :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated SubUnitsFactor 12.0 -> nil now 12.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 12.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated SubUnitsFactor 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated SubUnitsFactor -1.0 -> error: Erreur Automation La valeur doit être non négative now 0.0 |
+Rotated SubUnitsSuffix "cm" -> nil now "cm" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "cm") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated SubUnitsSuffix "" -> nil now "" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated AltSubUnitsFactor 12.0 -> nil now 12.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 12.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated AltSubUnitsFactor 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated AltSubUnitsSuffix "mm" -> nil now "mm" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "mm") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated AltSubUnitsSuffix "" -> nil now "" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Rotated Measurement after 4.0
+Radial groups (2 . "*D3") (10 0.0 0.0 0.0) (11 8.39939 1.88012 0.0) (12 0.0 0.0 0.0) (70 . 36) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (15 1.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Radial Measurement 1.0
+Radial DimensionLinetype "DuBloc"
+Radial DimLineSuppress :vlax-false
+Radial DimTxtDirection :vlax-false
+Radial DimensionLinetype "Continuous" -> nil now "Continuous" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "16") (1002 . "}")))
+Radial DimensionLinetype "ByLayer" -> nil now "ByLayer" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "15") (1002 . "}")))
+Radial DimensionLinetype "ByBlock" -> nil now "ByBlock" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimensionLinetype "nothere" -> error: Erreur Automation Clé introuvable now "ByBlock" |
+Radial DimensionLinetype "" -> error: Erreur Automation Clé introuvable now "ByBlock" |
+Radial DimLineSuppress :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 1) (1070 . 281) (1070 . 1) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimLineSuppress :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 0) (1070 . 281) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 282) (1070 . 0) (1070 . 281) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 282) (1070 . 0) (1070 . 281) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Radial Measurement after 1.0
+Diametric groups (2 . "*D4") (10 1.0 0.0 0.0) (11 -7.5631 0.0 0.0) (12 0.0 0.0 0.0) (70 . 163) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 0.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Diametric Measurement 1.0
+Diametric DimensionLinetype "DuBloc"
+Diametric DimLineSuppress error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: DimLineSuppress
+Diametric DimTxtDirection :vlax-false
+Diametric DimensionLinetype "Continuous" -> nil now "Continuous" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "16") (1002 . "}")))
+Diametric DimensionLinetype "ByLayer" -> nil now "ByLayer" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "15") (1002 . "}")))
+Diametric DimensionLinetype "ByBlock" -> nil now "ByBlock" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "14") (1002 . "}")))
+Diametric DimensionLinetype "nothere" -> error: Erreur Automation Clé introuvable now "ByBlock" |
+Diametric DimensionLinetype "" -> error: Erreur Automation Clé introuvable now "ByBlock" |
+Diametric DimLineSuppress :vlax-true -> error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: DimLineSuppress now error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: DimLineSuppress |
+Diametric DimLineSuppress :vlax-false -> error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: DimLineSuppress now error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: DimLineSuppress |
+Diametric DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 345) (1005 . "14") (1002 . "}")))
+Diametric DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 345) (1005 . "14") (1002 . "}")))
+Diametric Measurement after 1.0
+RadialLarge groups (2 . "*D5") (10 0.0 0.0 0.0) (11 14.1432 1.90143 0.0) (12 0.0 0.0 0.0) (70 . 41) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 9.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 4.0 0.0 0.0) (14 5.0 0.0 0.0) (15 9.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 50) (1040 . 0.7) (1002 . "}")))
+RadialLarge Measurement 9.0
+RadialLarge Center (0.0 0.0 0.0)
+RadialLarge ChordPoint (9.0 0.0 0.0)
+RadialLarge JogAngle 0.7
+RadialLarge JogLocation (5.0 0.0 0.0)
+RadialLarge OverrideCenter (4.0 0.0 0.0)
+RadialLarge DimensionLinetype "DuBloc"
+RadialLarge DimLineSuppress :vlax-false
+RadialLarge DimTxtDirection :vlax-false
+RadialLarge Center (1.0 0.0 0.0) -> nil now (1.0 0.0 0.0) | (10 1.0 0.0 0.0) (42 . 8.0)
+RadialLarge ChordPoint (8.0 0.0 0.0) -> nil now (8.0 0.0 0.0) | (11 13.1407 1.875 0.0) (42 . 7.0) (15 8.0 0.0 0.0)
+RadialLarge JogAngle 0.9 -> nil now 0.9 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge JogAngle 0.01 -> nil now 0.9 |
+RadialLarge JogAngle 3.0 -> nil now 0.9 |
+RadialLarge JogLocation (6.0 1.0 0.0) -> nil now (6.23607 0.0 0.0) | (14 6.23607 0.0 0.0)
+RadialLarge OverrideCenter (4.0 1.0 0.0) -> nil now (4.0 1.0 0.0) | (13 4.0 1.0 0.0) (14 6.0 0.5 0.0)
+RadialLarge DimensionLinetype "Continuous" -> nil now "Continuous" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "16") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimensionLinetype "ByLayer" -> nil now "ByLayer" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "15") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimensionLinetype "ByBlock" -> nil now "ByBlock" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimensionLinetype "nothere" -> error: Erreur Automation Clé introuvable now "ByBlock" |
+RadialLarge DimensionLinetype "" -> error: Erreur Automation Clé introuvable now "ByBlock" |
+RadialLarge DimLineSuppress :vlax-true -> nil now :vlax-true | (11 0.462535 1.875 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 1) (1070 . 281) (1070 . 1) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimLineSuppress :vlax-false -> nil now :vlax-false | (11 13.1407 1.875 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 282) (1070 . 0) (1070 . 281) (1070 . 0) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 282) (1070 . 0) (1070 . 281) (1070 . 0) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 282) (1070 . 0) (1070 . 281) (1070 . 0) (1070 . 345) (1005 . "14") (1070 . 50) (1040 . 0.9) (1002 . "}")))
+RadialLarge Measurement after 7.0
+Angular groups (2 . "*D6") (10 0.0 3.0 0.0) (11 -5.20481 -2.17968 0.0) (12 0.0 0.0 0.0) (70 . 34) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.5708) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 0.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (16 2.44949 1.41421 0.0) (40 . 0.0) (50 . 0.0)
+Angular Measurement 1.5708
+Angular ExtLine1StartPoint (0.0 0.0 0.0)
+Angular ExtLine1EndPoint (4.0 0.0 0.0)
+Angular ExtLine2StartPoint (0.0 0.0 0.0)
+Angular ExtLine2EndPoint (0.0 3.0 0.0)
+Angular DimLineInside :vlax-false
+Angular DimTxtDirection :vlax-false
+Angular ExtLine1StartPoint (1.0 0.0 0.0) -> nil now (1.0 0.0 0.0) | (13 1.0 0.0 0.0)
+Angular ExtLine1EndPoint (5.0 1.0 0.0) -> nil now (5.0 1.0 0.0) | (11 -3.94863 -4.42871 0.0) (42 . 1.32582) (14 5.0 1.0 0.0) (16 2.28973 1.62796 0.0)
+Angular ExtLine2StartPoint (0.0 1.0 0.0) -> nil now (0.0 1.0 0.0) | (15 0.0 1.0 0.0)
+Angular ExtLine2EndPoint (1.0 5.0 0.0) -> nil now (1.0 5.0 0.0) | (10 1.0 5.0 0.0) (11 -2.99953 -5.7371 0.0) (42 . 1.08084) (16 1.53019 2.36007 0.0)
+Angular DimLineInside :vlax-true -> nil now :vlax-true | (16 1.53019 2.36007 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+Angular DimLineInside :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+Angular DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 175) (1070 . 0) (1002 . "}")))
+Angular DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 175) (1070 . 0) (1002 . "}")))
+Angular Measurement after 1.08084
+AngularCrossed groups (2 . "*D7") (10 0.5 3.0 0.0) (11 -1.62516 5.42251 0.0) (12 0.0 0.0 0.0) (70 . 34) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.98092) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 1.0 1.0 0.0) (14 4.0 0.5 0.0) (15 1.0 1.0 0.0) (16 2.24436 1.67199 0.0) (40 . 0.0) (50 . 0.0)
+AngularCrossed Measurement 1.98092
+AngularCrossed ExtLine1StartPoint (1.0 1.0 0.0)
+AngularCrossed ExtLine1EndPoint (4.0 0.5 0.0)
+AngularCrossed ExtLine2StartPoint (1.0 1.0 0.0)
+AngularCrossed ExtLine2EndPoint (0.5 3.0 0.0)
+AngularCrossed Measurement after 1.98092
+ThreePoint groups (2 . "*D8") (10 2.44949 1.41421 0.0) (11 -5.20481 -2.17968 0.0) (12 0.0 0.0 0.0) (70 . 37) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.5708) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 4.0 0.0 0.0) (14 0.0 3.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+ThreePoint Measurement 1.5708
+ThreePoint AngleVertex (0.0 0.0 0.0)
+ThreePoint ExtLine1EndPoint (4.0 0.0 0.0)
+ThreePoint ExtLine2EndPoint (0.0 3.0 0.0)
+ThreePoint DimLineInside :vlax-false
+ThreePoint DimTxtDirection :vlax-false
+ThreePoint AngleVertex (0.5 0.5 0.0) -> nil now (0.5 0.5 0.0) | (10 2.39496 1.52246 0.0) (11 -2.95799 4.96467 0.0) (42 . 1.91009) (15 0.5 0.5 0.0)
+ThreePoint ExtLine1EndPoint (5.0 1.0 0.0) -> nil now (5.0 1.0 0.0) | (10 2.19682 1.82555 0.0) (11 -3.86966 3.11067 0.0) (42 . 1.65753) (13 5.0 1.0 0.0)
+ThreePoint ExtLine2EndPoint (1.0 5.0 0.0) -> nil now (1.0 5.0 0.0) | (10 2.32376 1.64464 0.0) (11 -3.84226 3.10342 0.0) (42 . 1.34948) (14 1.0 5.0 0.0)
+ThreePoint DimLineInside :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1002 . "}")))
+ThreePoint DimLineInside :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1002 . "}")))
+ThreePoint DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 175) (1070 . 0) (1002 . "}")))
+ThreePoint DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 175) (1070 . 0) (1002 . "}")))
+ThreePoint Measurement after 1.34948
+Ordinate groups (2 . "*D9") (10 0.0 0.0 0.0) (11 1.11988 3.08544 0.0) (12 0.0 0.0 0.0) (70 . 102) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 1.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0)
+Ordinate Measurement 1.0
+Ordinate ExtLineFixedLen 1.0
+Ordinate ExtLineFixedLenSuppress :vlax-false
+Ordinate SubUnitsFactor 100.0
+Ordinate SubUnitsSuffix ""
+Ordinate AltSubUnitsFactor 100.0
+Ordinate AltSubUnitsSuffix ""
+Ordinate DimTxtDirection :vlax-false
+Ordinate ExtLineFixedLen 2.0 -> nil now 2.0 | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 49) (1040 . 2.0) (1002 . "}")))
+Ordinate ExtLineFixedLen 0.0 -> nil now 0.0 | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 49) (1040 . 0.0) (1002 . "}")))
+Ordinate ExtLineFixedLen -1.0 -> nil now -1.0 | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate ExtLineFixedLenSuppress :vlax-true -> nil now :vlax-true | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 290) (1070 . 1) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate ExtLineFixedLenSuppress :vlax-false -> nil now :vlax-false | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate SubUnitsFactor 12.0 -> nil now 12.0 | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 12.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate SubUnitsFactor 0.0 -> nil now 0.0 | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate SubUnitsFactor -1.0 -> error: Erreur Automation La valeur doit être non négative now 0.0 |
+Ordinate SubUnitsSuffix "cm" -> nil now "cm" | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "cm") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate SubUnitsSuffix "" -> nil now "" | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate AltSubUnitsFactor 12.0 -> nil now 12.0 | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 12.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate AltSubUnitsFactor 0.0 -> nil now 0.0 | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate AltSubUnitsSuffix "mm" -> nil now "mm" | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "mm") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate AltSubUnitsSuffix "" -> nil now "" | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate DimTxtDirection :vlax-true -> nil now :vlax-true | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate DimTxtDirection :vlax-false -> nil now :vlax-false | (11 1.11988 3.08544 0.0) (42 . 1.0) (13 1.0 1.0 0.0) (14 3.0 2.0 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 290) (1070 . 0) (1070 . 49) (1040 . -1.0) (1002 . "}")))
+Ordinate Measurement after 1.0
+Arc groups (2 . "*D10") (10 2.82843 4.89898 0.0) (11 5.35115 -6.85742 0.0) (12 0.0 0.0 0.0) (70 . 37) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 6.28319) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 4.0 0.0 0.0) (14 0.0 4.0 0.0) (15 0.0 0.0 0.0) (70 . 0) (40 . 0.0) (41 . 0.0) (71 . 0) (16 0.0 0.0 0.0) (17 0.0 0.0 0.0) (18 0.0 0.0 0.0) (42 . 0.0) (50 . 0.0)
+Arc Measurement 6.28319
+Arc ArcStartParam 0.0
+Arc ArcEndParam 0.0
+Arc IsPartial :vlax-false
+Arc HasLeader :vlax-false
+Arc Leader1Point (0.0 0.0 0.0)
+Arc Leader2Point (0.0 0.0 0.0)
+Arc HasLeader :vlax-false
+Arc SymbolPosition 0
+Arc ArcPoint (2.82843 4.89898 0.0)
+Arc CenterPoint (0.0 0.0 0.0)
+Arc ExtLine1Point (4.0 0.0 0.0)
+Arc ExtLine2Point (0.0 4.0 0.0)
+Arc DimensionLineExtend 0.0
+Arc DimLineInside :vlax-false
+Arc SubUnitsFactor 100.0
+Arc SubUnitsSuffix ""
+Arc AltSubUnitsFactor 100.0
+Arc AltSubUnitsSuffix ""
+Arc DimTxtDirection :vlax-false
+Arc ArcStartParam 0.5 -> nil now 0.5 | (40 . 0.5)
+Arc ArcStartParam 0.0 -> nil now 0.0 | (40 . 0.0)
+Arc ArcEndParam 1.0 -> nil now 1.0 |
+Arc ArcEndParam 0.0 -> nil now 0.0 | (41 . 0.0)
+Arc IsPartial :vlax-true -> nil now :vlax-true | (70 . 1)
+Arc IsPartial :vlax-false -> nil now :vlax-false | (70 . 0)
+Arc HasLeader :vlax-true -> nil now :vlax-true | (71 . 1)
+Arc HasLeader :vlax-false -> nil now :vlax-false | (71 . 0)
+Arc Leader1Point (1.0 1.0 0.0) -> nil now (1.0 1.0 0.0) | (16 1.0 1.0 0.0)
+Arc Leader2Point (2.0 2.0 0.0) -> nil now (2.0 2.0 0.0) | (17 2.0 2.0 0.0)
+Arc HasLeader :vlax-true -> nil now :vlax-true | (71 . 1)
+Arc SymbolPosition 1 -> nil now 1 | (10 4.89898 2.82843 0.0) (11 5.50429 5.50429 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 90) (1070 . 1) (1002 . "}")))
+Arc SymbolPosition 2 -> nil now 2 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 90) (1070 . 2) (1002 . "}")))
+Arc SymbolPosition 0 -> nil now 0 | (10 2.82843 4.89898 0.0) (11 5.35115 -6.85742 0.0) (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc SymbolPosition 3 -> error: Erreur Automation Entrée incorrecte now 0 |
+Arc SymbolPosition -1 -> error: Erreur Automation Entrée incorrecte now 0 |
+Arc ArcPoint (5.0 5.0 0.0) -> nil now (3.53553 6.12372 0.0) | (10 3.53553 6.12372 0.0) (11 7.27291 -6.83965 0.0)
+Arc CenterPoint (1.0 1.0 0.0) -> nil now (1.0 1.0 0.0) | (10 6.2284 3.312 0.0) (11 6.36819 6.36819 0.0) (42 . 7.00222) (15 1.0 1.0 0.0)
+Arc ExtLine1Point (5.0 1.0 0.0) -> nil now (5.0 1.0 0.0) | (10 2.73904 6.44584 0.0) (11 6.44158 -5.83758 0.0) (42 . 7.57019) (13 5.0 1.0 0.0)
+Arc ExtLine2Point (1.0 5.0 0.0) -> nil now (1.0 5.0 0.0) | (10 3.85839 5.95087 0.0) (11 6.43784 -5.8575 0.0) (42 . 6.28319) (14 1.0 5.0 0.0)
+Arc DimensionLineExtend 0.5 -> nil now 0.5 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 46) (1040 . 0.5) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimensionLineExtend 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimensionLineExtend -1.0 -> error: Erreur Automation La valeur doit être non négative now 0.0 |
+Arc DimLineInside :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 1) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimLineInside :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc SubUnitsFactor 12.0 -> nil now 12.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 12.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc SubUnitsFactor 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc SubUnitsFactor -1.0 -> error: Erreur Automation La valeur doit être non négative now 0.0 |
+Arc SubUnitsSuffix "cm" -> nil now "cm" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "cm") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc SubUnitsSuffix "" -> nil now "" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc AltSubUnitsFactor 12.0 -> nil now 12.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 12.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc AltSubUnitsFactor 0.0 -> nil now 0.0 | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc AltSubUnitsSuffix "mm" -> nil now "mm" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "mm") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc AltSubUnitsSuffix "" -> nil now "" | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimTxtDirection :vlax-true -> nil now :vlax-true | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 1) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc DimTxtDirection :vlax-false -> nil now :vlax-false | (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 294) (1070 . 0) (1070 . 296) (1000 . "") (1070 . 295) (1040 . 0.0) (1070 . 298) (1000 . "") (1070 . 297) (1040 . 0.0) (1070 . 175) (1070 . 0) (1070 . 46) (1040 . 0.0) (1070 . 90) (1070 . 0) (1002 . "}")))
+Arc Measurement after 6.28319
+ArcCw groups (2 . "*D11") (10 -5.65685 1.33227e-15 0.0) (11 -2.49571 -2.49571 0.0) (12 0.0 0.0 0.0) (70 . 37) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 18.8496) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (13 0.0 4.0 0.0) (14 4.0 0.0 0.0) (15 0.0 0.0 0.0) (70 . 0) (40 . 0.0) (41 . 0.0) (71 . 0) (16 0.0 0.0 0.0) (17 0.0 0.0 0.0) (18 0.0 0.0 0.0) (42 . 0.0) (50 . 0.0)
+ArcCw Measurement 18.8496
+ArcCw ArcStartParam 0.0
+ArcCw ArcEndParam 0.0
+ArcCw IsPartial :vlax-false
+ArcCw HasLeader :vlax-false
+ArcCw SymbolPosition 0
+ArcCw ArcPoint (-5.65685 1.33227e-15 0.0)
+ArcCw CenterPoint (0.0 0.0 0.0)
+ArcCw ExtLine1Point (0.0 4.0 0.0)
+ArcCw ExtLine2Point (4.0 0.0 0.0)
+ArcCw Leader1Point (0.0 0.0 0.0)
+ArcCw Leader2Point (0.0 0.0 0.0)
+ArcCw Measurement after 18.8496
+Angular lacks AltUnits error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: AltUnits put error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: AltUnits
+Angular lacks LinearScaleFactor error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: LinearScaleFactor put error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: LinearScaleFactor
+Angular lacks RoundDistance error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: RoundDistance put error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: RoundDistance
+Angular lacks UnitsFormat error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: UnitsFormat put error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: UnitsFormat
+Angular lacks FractionFormat error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: FractionFormat put error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: FractionFormat
+vla-get-altunits error: Le serveur ActiveX a renvoyé l'erreur: nom inconnu: AltUnits
+end
