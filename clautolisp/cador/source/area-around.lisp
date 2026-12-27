@@ -23,6 +23,22 @@ where it is: :INSIDE the area, :ACROSS its outer side or in an :ISLAND."
 
 (defvar *area-entities* nil "The entities that %AREA-LOOPS looks at, or NIL for all.")
 
+(defvar *seen-in-frame* nil
+  "What a hatch is made in when that is not the plane of the world: (MOTION . TABLE), the motion from the world and the
+copies of the entities after it.")
+
+(defun %seen-entity (host entity)
+  "ENTITY where the hatch is made: itself, or a copy in that frame."
+  (if (null *seen-in-frame*)
+      entity
+      (destructuring-bind (motion . table) *seen-in-frame*
+        (or (gethash entity table)
+            (setf (gethash entity table)
+                  ;; an old polyline has its vertices elsewhere
+                  (let ((twin (or (and (eq :polyline (entity-handle-kind entity)) (first (%edge-curves host entity))) entity)))
+                    (make-entity-handle :id (entity-handle-id entity) :kind (entity-handle-kind twin)
+                                        :data (%moved-groups host (copy-tree (entity-handle-data twin)) motion))))))))
+
 ;;; --- the curves ---------------------------------------------------------------------------------------------------
 
 (defun %boundary-curves (host)
@@ -30,7 +46,7 @@ where it is: :INSIDE the area, :ACROSS its outer side or in an :ISLAND."
   (coerce (loop with *insert-parts* = :curves
                 for entity in (or *area-entities* (reverse (%selectable-entities host)))
                 unless (member (entity-handle-kind entity) '(:text :mtext :attdef :solid :trace))
-                  append (loop for curve in (%edge-curves host entity) collect (cons curve entity)))
+                  append (loop for curve in (%edge-curves host (%seen-entity host entity)) collect (cons curve entity)))
           'vector))
 
 (defun %boundary-spans (curves)
@@ -527,7 +543,7 @@ first one stays in both."
                         :inside)
                        (t :island)))))
         (loop for entity in (if (%command-bricscad-p) (reverse entities) entities)
-              append (loop for text in (%texts-of host entity)
+              append (loop for text in (%texts-of host (%seen-entity host entity))
                            for loop = (%text-loop text entity) for place = (and loop (place text))
                            when place do (setf (area-loop-text loop) place) and collect loop))))))
 

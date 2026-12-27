@@ -58,7 +58,8 @@ where it is associative, else edges."
           (let ((origin (%xy (%out-of-ucs (or (%answer '(:point)) (throw 'no-more-answers t))))))
             (dolist (hatch hatches)
               (let* ((data (entity-handle-data hatch))
-                     (own (or (cdr (assoc 1010 (%application-xdata data "ACAD"))) (list 0.0d0 0.0d0))))
+                     ;; it is in the UCS that the hatch was made in, taken for the current one
+                     (own (%out-of-ucs (or (cdr (assoc 1010 (%application-xdata data "ACAD"))) (list 0.0d0 0.0d0 0.0d0)))))
                 (when (find 53 data :key #'%code)
                   (%change-entity hatch (%put-xdata host (%moved-pattern data own origin) "ACAD" (list (cons 1010 (%xyz origin))))))))))))
     *answers*))

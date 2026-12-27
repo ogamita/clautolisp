@@ -257,7 +257,7 @@ TRANSPARENCY tell whether they were given."
   (when (%command-bricscad-p)
     ;; a point and nothing else, which stays; it is asked until it is given
     (loop
-      (let* ((token (pop tokens)) (point (and token (%command-token-point token))))
+      (let* ((token (pop tokens)) (point (and token (%into-ucs (%command-token-point token)))))
         (cond (point
                (%report-edit-option "the origin of -HATCH" "Set new origin comes before the point"
                                     "the point follows Origin at once and is kept")
@@ -277,7 +277,7 @@ TRANSPARENCY tell whether they were given."
                              "the point follows Origin at once and is kept"))
       (case way
         (:current (%set-hatch-variable host "HPORIGINMODE" 0))
-        (:new (let ((point (%command-token-point (first tokens))))
+        (:new (let ((point (%into-ucs (%command-token-point (first tokens)))))
                 (when point
                   (pop tokens)
                   (%set-hatch-variable host "HPORIGINMODE" 0)
@@ -485,10 +485,23 @@ the name of an object says nothing to it, as measured on AutoCAD."
       (%set-hatch-variable host "HPORIGIN" origin) (%set-hatch-variable host "HPORIGINMODE" 0))
     (setf (hg-origin hatching) origin)))
 
+(defun %hatch-out-of-ucs (host data)
+  "DATA of a hatch in the UCS, in the world. The angle that was given stays; those of the lines are in the first turn on
+AutoCAD, a turn less than nothing on BricsCAD when they have changed (probe-hatches-in-a-ucs.lsp)."
+  (loop for pair in (%moved-groups host data (%frame-motion *command-ucs*))
+        for old in data
+        collect (case (%code pair)
+                  (52 (cons 52 (cdr old)))
+                  (53 (let ((angle (%num (cdr pair))))
+                        (cond ((= angle (%num (cdr old))) old)
+                              (t (let ((angle (mod angle (* 2 pi))))
+                                   (cons 53 (if (%command-bricscad-p) (- angle (* 2 pi)) angle)))))))
+                  (t pair))))
+
 (defun %make-hatch (host loops points hatching name scale angle)
   "Hatch the area of LOOPS, in which POINTS were given; the hatch."
   (let* ((associative (and (null (hg-temporary hatching)) (eql 1 (%sysvar-value host "HPASSOC" 1))))
-         (kept (and (eql 1 (%sysvar-value host "HPBOUNDRETAIN" 0)) (%boundary-kept host loops)))
+         (kept (and (eql 1 (%sysvar-value host "HPBOUNDRETAIN" 0)) (let ((*command-draws* t)) (%boundary-kept host loops))))
          (gradient (eq :gradient name)) (origin (hg-origin hatching)))
     ;; it belongs to the polylines that are kept
     (when associative
@@ -520,7 +533,7 @@ the name of an object says nothing to it, as measured on AutoCAD."
       (unless (%command-bricscad-p)
         (setf data (%put-gradient-indexes host data)
               data (%put-xdata host data "ACAD" (list (cons 1010 (%xyz origin))))))
-      (multiple-value-bind (hatch ename) (%command-entity host data)
+      (multiple-value-bind (hatch ename) (%command-entity host (if *command-ucs* (%hatch-out-of-ucs host data) data))
         (when hatch
           (%associate host hatch)
           (when (eql 1 (%sysvar-value host "HPANNOTATIVE" 0))
@@ -551,14 +564,15 @@ the name of an object says nothing to it, as measured on AutoCAD."
   "HATCH / -HATCH: internal points and options until a RETURN. With GRADIENT it begins with that of the variables GF..."
   (multiple-value-bind (name scale angle) (%hatch-settings host)
     (when gradient (setf name :gradient))
-    (let ((hatching (make-hatching)) (*hatch-style* nil) (retained (%sysvar-value host "HPBOUNDRETAIN" 0)))
+    (let ((hatching (make-hatching)) (*hatch-style* nil)
+          (*seen-in-frame* (and *command-ucs* (cons (%frame-inverse *command-ucs*) (make-hash-table :test #'eq)))) (retained (%sysvar-value host "HPBOUNDRETAIN" 0)))
       (loop
         (let ((token (first tokens)))
           (cond ((null tokens) (return))
                 ((equal token "") (pop tokens) (return))
                 ((%command-token-point token)
                  (pop tokens)
-                 (let* ((point (%xy (%command-token-point token))) (loops (%hatch-area host point hatching)))
+                 (let* ((point (%xy (%into-ucs (%command-token-point token)))) (loops (%hatch-area host point hatching)))
                    (when loops
                      (push loops (hg-areas hatching))
                      ;; one point for each loop, but for those around texts

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.237 / alfe 2.6.237 /
-read-autolisp 2.6.237). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.238 / alfe 2.6.238 /
+read-autolisp 2.6.238). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1786,6 +1786,10 @@ BricsCAD dialects each do as their product. A point on a face of a solid is a po
 BREAKATPOINT, DIMROTATED, HATCHSETORIGIN and HATCHSETBOUNDARY of AutoCAD, -GRADIENT of BricsCAD, and in both XEDGES, which draws the
 edges of solids and regions (on AutoCAD also of meshes) as curves. BHATCH and -BHATCH are -HATCH by their old names; BHATCH is a
 dialog on BricsCAD.
+
+*2.6.238*: *Hatches in a user coordinate system.* -HATCH lies in the plane of the current UCS, at its elevation: its pattern begins
+at the origin of the UCS and turns with it, and what is hatched is seen from above that plane. Objects whose own plane is seen from
+below are hatched in their place in the world coordinate system too.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

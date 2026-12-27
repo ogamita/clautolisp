@@ -53,12 +53,34 @@ SOURCES are the entities; DEPTH says how many others are around it, and IN-CIRCL
                  (and twin (%object-edges host twin))))
     (t nil)))
 
+(defun %edges-on-the-plane (entity edges)
+  "EDGES, those of ENTITY in its own plane, on the plane of the hatch: turned over where it is seen from below, else as the
+products see it from above (probe-hatches-in-a-ucs.lsp). NIL for an arc that would be a part of an ellipse."
+  (let ((normal (%3d (or (%entity-group-value entity 210) '(0 0 1)))))
+    (flet ((near-p (other) (< (%vlen (%v- normal other)) 1d-9)))
+      (cond ((or (not (member (entity-handle-kind entity) '(:arc :circle :lwpolyline))) (near-p '(0 0 1))) edges)
+            ((near-p '(0 0 -1))
+             (loop for ((x1 y1) (x2 y2) bulge) in edges collect (list (list (- x1) y1) (list (- x2) y2) (- bulge))))
+            ((every (lambda (edge) (zerop (third edge))) edges)
+             (let ((axes (%plane-axes normal)) (height (%num (or (%entity-group-value entity 38) 0))))
+               (flet ((seen (point) (%xy (%plane->world axes (list (first point) (second point) height)))))
+                 (loop for (from to) in edges for a = (seen from) for b = (seen to)
+                       unless (%near-ends-p a b) collect (list a b 0.0d0)))))))))
+
+(defun %circle-from-above (circle)
+  (if (%mirrored-p circle)
+      (let* ((data (entity-handle-data circle)) (centre (%3d (%entity-group-value circle 10))))
+        (make-entity-handle :id (entity-handle-id circle) :kind :circle
+                            :data (%put-group data 10 (cons (- (first centre)) (rest centre)))))
+      circle))
+
 (defun %edges-closed-p (edges) (%near-ends-p (first (first edges)) (second (first (last edges)))))
 
 (defun %object-loops (host entities)
   "The loops that ENTITIES make, those that are open joined at their ends; in the order of the first one of each."
   (let ((left (loop for entity in entities
-                    for edges = (%object-edges host entity) when edges collect (cons entity edges)))
+                    for seen = (%seen-entity host entity)
+                    for edges = (%edges-on-the-plane seen (%object-edges host seen)) when edges collect (cons entity edges)))
         (loops '()))
     (loop while left
           do (let* ((first (pop left)) (sources (list (car first))) (edges (cdr first))
@@ -79,7 +101,7 @@ SOURCES are the entities; DEPTH says how many others are around it, and IN-CIRCL
                                                     (cdr next)
                                                     (reverse (mapcar #'%turned-edge (cdr next)))))))))
                (push (make-object-loop :edges edges :closed (%edges-closed-p edges) :sources sources
-                                       :circle (and single (eq :circle (entity-handle-kind (car first))) (car first)))
+                                       :circle (and single (eq :circle (entity-handle-kind (car first))) (%circle-from-above (%seen-entity host (car first)))))
                      loops)))
     (nreverse loops)))
 
