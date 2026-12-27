@@ -27,6 +27,27 @@ change to every reference. Interacts with [[deferred-cadgui-dynamic-blocks]] --
 the editor is where parameters and actions are authored -- so best scheduled
 together with it.
 
+* MERGE NOTE (2.7.8): master ships its OWN block-editor/refedit; the "DONE (2.5.x)" progress below is EPIC-era
+
+Verified against the merged tree (2.7.8): the 2.7.0 forward merge was done as
+"master base + port cadgui" (pjb), so cador is MASTER's. Unlike dynamic blocks,
+the SUBJECT of this issue IS implemented on the merged tree, by master's own
+files: =command-block-editor.lisp= registers =-BEDIT= / =BSAVE= / =BCLOSE=, and
+=command-refedit.lisp= registers =-REFEDIT= / =REFSET= / =REFCLOSE=. That is a
+DIFFERENT implementation from the epic's; the epic functions and tests the
+Progress sections below cite (the 2.5.204 redefine-and-propagate core, the 2.5.317
+ATTDEF-authoring + REFSET working set, and their =command-*= tests) describe the
+epic's superseded code, not master's -- so those "DONE" details are not a
+description of what the merged tree runs.
+
+To reconcile (not yet done): read master's =command-block-editor.lisp= /
+=command-refedit.lisp=, establish which of this issue's acceptance criteria
+master's implementation already meets, and re-point or re-write the cited tests
+against it, before trusting any "DONE" line below. Per the TRIAGE
+=Re-synced 2026-12-27= note, the qt6-gui issue addendum is reconciled at the
+epic's merge-back. See also the merge notes in [[deferred-cadgui-xrefs]] and
+[[deferred-cadgui-dynamic-blocks]].
+
 * Acceptance criteria
 
 - [X] BEDIT opens a block's contents in an editing context; BSAVE/BCLOSE commit

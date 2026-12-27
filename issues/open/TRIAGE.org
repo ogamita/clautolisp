@@ -1261,6 +1261,23 @@ Deferred cadgui sub-features (filed off the phase work):
 - DEFERRED [[file:deferred-cadgui-parametric-constraints.issue][deferred-cadgui-parametric-constraints]] (P3)
 - DEFERRED [[file:deferred-cadgui-ux-pass1-crossplatform-live-reruns.issue][deferred-cadgui-ux-pass1-crossplatform-live-reruns]] (P3)
 
+CAVEAT (noted 2026-12-27, clautolisp 2.7.8): the per-increment "DONE (clautolisp
+2.5.x)" progress notes inside the cadgui sub-feature issues above describe work
+done on the release-3.0 EPIC branch, BEFORE the 2.7.0 forward merge, which was
+done as "master base + port cadgui" (pjb). The merge therefore took MASTER's
+cador, not the epic's -- so an epic-era "DONE" is not proof the behaviour is in
+the merged tree: some epic features are present in master in a different shape
+(e.g. xrefs, -BEDIT/BSAVE/BCLOSE, -REFEDIT/REFSET/REFCLOSE, the LINE command
+loop, DXFOUT), some are absent (dynamic blocks are back at the greenfield
+baseline -- IsDynamicBlock hardcoded NIL; REINIT, the epic %xref-* family, and
+several epic tests do not exist on the merged tree). Each issue's "DONE" claims
+must be RE-VERIFIED against master's cador before being trusted or built on; this
+is the merge-back reconciliation this addendum is slated for. The three block-
+family issues (block-editor, dynamic-blocks, xrefs) already carry detailed,
+grep-verified MERGE NOTES; the breadth issues (app-shell-palettes, circle-
+tangent-curved, layouts-plotting, cadgui-3-2d-parity) still need the per-item
+pass.
+
 ** Master-side issues filed since the last master sweep (fold into the tiers at the next master rebuild)
 
 - TODO     [[file:deferred-acad-table-and-field.issue][deferred-acad-table-and-field]] (P2 -- language/builtins) -- ACAD_TABLE entities and FIELD text.

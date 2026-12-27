@@ -35,6 +35,28 @@ solver (cadgui-3 slice 3j). Best scheduled together with
 [[deferred-cadgui-block-editor]] (the editor is where parameters/actions are
 authored).
 
+* MERGE NOTE (2.7.8): the "DONE (2.5.x)" progress below is EPIC-era and was dropped by the 2.7.0 merge
+
+Verified against the merged tree (2.7.8): the 2.7.0 forward merge was done as
+"master base + port cadgui" (pjb), so cador is MASTER's -- which has NO dynamic-
+block implementation. Every artifact the Progress sections below claim (the
+=%define-dynamic-block= / =%instantiate-dynamic-block= model, the =CLAL-DYNBLOCK=
+/ =CLAL-DYNINSERT= commands, visibility/rotate/flip/scale/array/lookup/stretch
+increments, and the =command-clal-dynblock-*= test) is ABSENT from the merged
+tree (grep-verified). vlax still hardcodes =IsDynamicBlock= to NIL
+(=vlax-api.lisp=:125), exactly the greenfield baseline the Context above
+describes -- i.e. the merge reverted dynamic blocks to square one.
+
+So the Progress sections below do NOT describe the merged code; they are the
+epic's superseded work, retained for history. Treat this issue as GREENFIELD on
+the merged tree: a fresh dynamic-block effort would re-decide the model against
+master's cador (block records, INSERT expansion in scene-view, the vlax surface).
+Per the TRIAGE =Re-synced 2026-12-27= note, the qt6-gui issue addendum is
+reconciled at the epic's merge-back. The same supersession affects
+[[deferred-cadgui-xrefs]] (master has its own xref code) and, in part,
+[[deferred-cadgui-block-editor]] (master DOES ship -BEDIT/BSAVE/BCLOSE and
+-REFEDIT/REFSET/REFCLOSE -- see that issue's merge note).
+
 * Acceptance criteria
 
 - [X] A dynamic block definition with at least one parameter+action round-trips
