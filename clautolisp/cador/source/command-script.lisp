@@ -9,7 +9,7 @@
 
 (defparameter *commands-that-ask-for-a-text*
   '("TEXT" "-TEXT" "DTEXT" "MTEXT" "-MTEXT" "ATTDEF" "-ATTDEF" "INSERT" "-INSERT" "LEADER" "QLEADER" "MLEADER"
-    "DIMLINEAR" "DIMALIGNED" "DIMANGULAR" "DIMARC" "DIMRADIUS" "DIMDIAMETER" "DIMJOGGED" "DIMORDINATE")
+    "DIMLINEAR" "DIMROTATED" "DIMALIGNED" "DIMANGULAR" "DIMARC" "DIMRADIUS" "DIMDIAMETER" "DIMJOGGED" "DIMORDINATE")
   "The commands with a prompt that takes a line with its spaces.")
 
 (defmethod clautolisp.autolisp-host:host-open-prompt ((host cador))

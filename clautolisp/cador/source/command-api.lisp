@@ -1829,10 +1829,11 @@ tokens it did not consume.")
     (setf (gethash (string-upcase name) *cador-commands*) handler))
   names)
 
-(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT" "BSAVE" "MEASUREGEOM" "DIMJOGLINE" "-DIMINSPECT" "SECTIONPLANEJOG")
+(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL" "-IMAGE" "-IMAGEADJUST" "-LWEIGHT" "-ATTEDIT" "BLEND" "3DALIGN" "-MLEDIT" "BSAVE" "MEASUREGEOM" "DIMJOGLINE" "-DIMINSPECT" "SECTIONPLANEJOG"
+    "HATCHSETBOUNDARY" "HATCHSETORIGIN" "BREAKATPOINT")
   "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp, probe-image-and-clip.lsp).")
 
-(defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE")
+(defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)

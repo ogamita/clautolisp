@@ -547,9 +547,10 @@ the name of an object says nothing to it, as measured on AutoCAD."
             (t (when (equal (first tokens) "") (pop tokens)) (return))))
     tokens))
 
-(defun %cmd-hatch (host tokens)
-  "HATCH / -HATCH: internal points and options until a RETURN."
+(defun %cmd-hatch (host tokens &optional gradient)
+  "HATCH / -HATCH: internal points and options until a RETURN. With GRADIENT it begins with that of the variables GF..."
   (multiple-value-bind (name scale angle) (%hatch-settings host)
+    (when gradient (setf name :gradient))
     (let ((hatching (make-hatching)) (*hatch-style* nil) (retained (%sysvar-value host "HPBOUNDRETAIN" 0)))
       (loop
         (let ((token (first tokens)))
@@ -629,4 +630,7 @@ the name of an object says nothing to it, as measured on AutoCAD."
         (when (hg-transparency hatching) (%set-hatch-variable host "HPTRANSPARENCY" ".")))))
   tokens)
 
-(define-cador-command '("HATCH" "-HATCH") '%cmd-hatch)
+(define-cador-command '("HATCH" "-HATCH" "BHATCH" "-BHATCH") '%cmd-hatch)
+
+(defun %cmd-gradient (host tokens) (%cmd-hatch host tokens t))
+(define-cador-command "-GRADIENT" '%cmd-gradient)

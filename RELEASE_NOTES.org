@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.236 / alfe 2.6.236 /
-read-autolisp 2.6.236). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.237 / alfe 2.6.237 /
+read-autolisp 2.6.237). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1781,6 +1781,11 @@ the watcher.
 the solids by Orthographic, and as a plane, a slice, a boundary or a volume by Type; its heights come from the solids of the
 drawing. LIVESECTION turns a live section on and off, and SECTIONPLANEJOG (AutoCAD) puts a jog into its line. The AutoCAD and the
 BricsCAD dialects each do as their product. A point on a face of a solid is a point of the line, where AutoCAD takes the face.
+
+*2.6.237*: *Breaking at a point, turned dimensions, the origin and the boundary of hatches, curves on edges.* New commands:
+BREAKATPOINT, DIMROTATED, HATCHSETORIGIN and HATCHSETBOUNDARY of AutoCAD, -GRADIENT of BricsCAD, and in both XEDGES, which draws the
+edges of solids and regions (on AutoCAD also of meshes) as curves. BHATCH and -BHATCH are -HATCH by their old names; BHATCH is a
+dialog on BricsCAD.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

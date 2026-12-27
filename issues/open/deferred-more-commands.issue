@@ -246,3 +246,11 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   Quick and Mode; Arc and Length among the points; Add and Subtract of volumes; the arcs of a polyline for Radius. AutoCAD refuses a
   number given by COMMAND for the height of a volume, here it is taken. LOGFILEON and LOGFILEOFF are from the documentation. HIDE
   draws nothing without its hidden lines, and the commands of the ribbon, the palettes and the command line do nothing.
+- BREAKATPOINT, DIMROTATED, HATCHSETORIGIN, HATCHSETBOUNDARY, BHATCH, -BHATCH, -GRADIENT and XEDGES are done in 2.6.237
+  (=probes/sunset/probe-more-commands-28.lsp= and =-29.lsp=: AutoCAD 2022, BricsCAD V25 and V27). Not followed: DIMROTATED on
+  BricsCAD, where V27 takes the angle for a distance from the last point and V25 does nothing (here DIMLINEAR). XEDGES
+  gives the curves in the order of the text of the body, and some from their other end; the products begin a box with its
+  top. The two ellipses of an elliptic cylinder begin at the end of the major axis, not of the minor one. HATCHSETBOUNDARY of
+  AutoCAD writes the size of a pixel (group 47), which is not here. Not done: XEDGES of surfaces and of bodies (not measured).
+- -HATCH in a UCS that is turned: AutoCAD turns the lines of the pattern (group 53) with it and gives the origin of the UCS as the
+  seed; here the pattern stays as in the world (=probe-more-commands-29.lsp=, "HATCHSETORIGIN in a UCS"; BricsCAD is not measured).
