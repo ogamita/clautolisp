@@ -54,6 +54,15 @@ def test_program(source, *, installed=False):
         check([*calls, "provider.lsp", "loops.lsp"], 1,
               "loops.lsp:1:19: error: HELPER expects 1 argument, got 0 [ALV-CALL-002]")
         check([*preview, "provider.lsp", "loops.lsp"], 0, "syntax-preview")
+        for codec, bom in [("utf-16be", b"\xfe\xff"), ("utf-16le", b"\xff\xfe")]:
+            (root / "wide.lsp").write_bytes(bom + "(car)".encode(codec))
+            check([*calls, "wide.lsp"], 1, "ALV-CALL-002")
+            check([*preview, "--encoding", "utf-8", "wide.lsp"], 1, "ALV-READ-101")
+            check([*preview, "--encoding", codec, "wide.lsp"], 0, "syntax-preview")
+        (root / "wide.lsp").write_bytes(b"\xfe\xff\x00")
+        check([*preview, "wide.lsp"], 2, "ALV-READ-001")
+        (root / "legacy.lsp").write_bytes(b";\xe9\r\n(cond 7)")
+        check([*preview, "--encoding", "cp1252", "legacy.lsp"], 1, "legacy.lsp:2:7:")
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")

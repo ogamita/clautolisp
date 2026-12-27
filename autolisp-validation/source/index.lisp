@@ -49,7 +49,7 @@
                 (cond
                   ((named-p param "/")
                    (when (or slash-seen rest-p)
-                     (issue "ALV-SYN-002" "Misplaced slash in parameter list" param certain))
+                     (issue "ALV-SYN-102" "Misplaced slash in parameter list" param certain))
                    (setf kind :local slash-seen t rest-p nil))
                   ((named-p param "&REST")
                    (when (and certain (not rest-seen))
@@ -66,8 +66,11 @@
                   ((name-of param)
                    (when (and rest-seen (not rest-p) (not slash-seen))
                      (issue "ALV-SYN-002" "Only one name may follow &REST" param certain))
-                   (unless (find (name-of param) (definition-bindings definition)
-                                 :key #'binding-name :test #'string=)
+                   (if (find (name-of param) (definition-bindings definition)
+                             :key #'binding-name :test #'string=)
+                       (when certain
+                         (add-finding analysis "ALV-SYN-103" "Duplicate parameter or local"
+                                      :span (object-span param) :severity :warning))
                      (push (make-binding :name (name-of param)
                                          :kind (if rest-p :rest kind)
                                          :span (object-span param)
@@ -75,7 +78,7 @@
                                          :symbol-record (symbol-identity analysis (name-of param)))
                            (definition-bindings definition)))
                    (setf rest-p nil))
-                  (t (issue "ALV-SYN-002" "Non-symbol parameter" param certain))))
+                  (t (issue "ALV-SYN-104" "Non-symbol parameter" param certain))))
               (when rest-p
                 (issue "ALV-SYN-002" "Missing rest parameter" params certain))
               (setf (definition-bindings definition)
@@ -118,6 +121,8 @@
                   (setf iteration-bindings outer)))))))
        (foreach-form (args owner certain)
          (let* ((symbol (first args)) (name (name-of symbol)))
+           (when (and symbol (null name))
+             (issue "ALV-SYN-104" "FOREACH binding must be a symbol" symbol certain))
            (when (second args) (walk (second args) owner certain))
            (when name
              (push (make-binding :name name :kind :iteration :span (object-span symbol)
@@ -134,10 +139,16 @@
            ((name-of form)
             (unless (or (named-p form "NIL") (named-p form "T"))
               (reference form :read owner certain)))
+           ((and (typep form 'clautolisp.autolisp-reader:cons-object)
+                 (not (proper-form-p form)))
+            (issue "ALV-SYN-101" "Improper application argument list" form certain))
            ((proper-form-p form)
             (let* ((items (form-items form)) (head (first items)) (args (rest items)))
               (cond
                 ((null items) nil)
+                ((typep head '(or clautolisp.autolisp-reader:integer-object
+                                  clautolisp.autolisp-reader:real-object))
+                 (issue "ALV-SYN-001" "Numeric literal in operator position" head certain))
                 ((core-head-p head "QUOTE" owner)
                  (unless (= 1 (length args))
                    (issue "ALV-SYN-003" "QUOTE requires one operand" form certain)))
@@ -149,7 +160,7 @@
                  (function-form form args owner certain :lambda nil))
                 ((core-head-p head "SETQ" owner)
                  (unless (and args (evenp (length args)))
-                   (issue "ALV-SYN-003" "SETQ requires symbol/value pairs" form certain))
+                   (issue (if args "ALV-SYN-106" "ALV-SYN-003") "SETQ requires symbol/value pairs" form certain))
                  (loop for (target value) on args by #'cddr
                        do (when value (walk value owner certain))
                           (if (name-of target)
@@ -169,8 +180,9 @@
                  (walk-many args owner certain))
                 ((core-head-p head "COND" owner)
                  (dolist (clause args)
-                   (when (proper-form-p clause)
-                     (walk-many (form-items clause) owner certain))))
+                   (if (and (proper-form-p clause) (form-items clause))
+                       (walk-many (form-items clause) owner certain)
+                       (issue "ALV-SYN-107" "Expected nonempty COND clause" clause certain))))
                 ((core-head-p head "FOREACH" owner)
                  (unless (second args)
                    (issue "ALV-SYN-003" "FOREACH requires a name and a list" form certain))

@@ -97,6 +97,14 @@ Use --global NAME repeatedly to declare global variables. Select
 and undeclared namespace writes (ALV-BIND-002). Dynamic caller
 bindings take precedence. Declarations do not supply a concrete value.
 
+** Check reader grammar, source encodings and byte spans
+
+UTF-8 and UTF-16 byte order marks select the decoder. An explicit conflicting
+encoding triggers ALV-READ-101. CP1252 is supported. Byte ranges use a
+zero-based start and exclusive end including the original BOM and CRLF.
+The reader distinguishes unclosed lists, missing quote operands, malformed
+applications, declarations, assignments and COND clauses.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

@@ -8,7 +8,7 @@
    #:analysis-dialect #:analysis-units #:analysis-symbols
    #:symbol-record #:symbol-record-name
    #:finding #:finding-id #:finding-severity #:finding-message #:finding-span
-   #:finding-path #:finding-reader-code
+   #:finding-byte-start #:finding-byte-end #:finding-path #:finding-reader-code
    #:definition #:definition-name #:definition-span #:definition-bindings
    #:definition-kind #:definition-id #:definition-certainty
    #:binding #:binding-name #:binding-kind #:binding-span #:binding-owner #:binding-symbol-record

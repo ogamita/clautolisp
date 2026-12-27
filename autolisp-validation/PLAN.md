@@ -58,11 +58,11 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Build standalone alv with SBCL and CCL and test relocated executables on thalassa.
 - [x] Integrate ALV into stage-programs and install-programs and verify both installed Lisp images on thalassa.
 - [x] Initial reader acquisition, source spans, structural checks for a restricted syntax preview and Unix diagnostics.
-- [ ] Complete rule-level reader/shape coverage (including exact target grammar), operational error cases and byte spans.
+- [x] Map reader and structural diagnostics, operational errors and byte spans for the phase 1 input surface.
 - [x] Sort Unix diagnostics by source location and rule and collapse duplicate findings while preserving ordered input and raw results.
 - [x] Implement ordered loose-file inputs and reader encoding selection for the preview.
 - [x] Verify missing-file paths and strict UTF-8 error offsets on SBCL and CCL.
-- [ ] Complete coverage for other source encodings and target-specific BOM policies.
+- [x] Verify UTF-16LE/BE, BOM conflicts and legacy single-byte input alongside strict UTF-8.
 - [x] Implement single Lisp-1 logical name index, parameter/slash-local declarations, read/write/definition/call/designator occurrences, unresolved dynamic/global references, and a separate abstract invocation-frame lookup primitive.
 - [x] Separate NIL value semantics from internal binding provenance; preserve NIL shadowing, model BOUNDP result without assuming symbol existence, and require explicit policy for undeclared-read findings.
 - [x] Resolve dynamic reads, writes and direct calls on straight-line invocation chains. Check fixed DEFUN signatures and selected strict builtins with ALV-CALL-002.
@@ -72,6 +72,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Check variadic DEFUN signatures.
 - [x] Select builtin signatures by dialect.
 - [x] Declare global suppliers and check namespace writes.
+- [x] Check reader grammar, source encodings and byte spans.
 - [ ] Extend coverage to recursion summaries, declarative globals, target-specific dispatch, rest parameters and further verified builtin contracts. Verify all enabled rules.
 - [ ] Integrate versioned rule registry, config validation, full Unix and JUnit XML reports, other structured reports, and coverage-aware exit status. Preview exit status is documented; full profile cannot report success.
 

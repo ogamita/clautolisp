@@ -70,7 +70,6 @@
                     "(defun f (x) x) (unknown (f)) (f)"
                     "(defun f (x) x) (if flag (setq f nil)) (f)"
                     "(defun f (x) x) '(f) (quote (f))"
-                    "(defun f (x x) x) (f)"
                     "(defun f () (f)) (f)"
                     "(defun g (/ sqrt) (h)) (defun h () (sqrt)) (g)"
                     "(list (car nil) (cdr nil) (cons 1 nil) (strlen) (sqrt 4))"
@@ -251,6 +250,32 @@
     (check (null (analysis-diagnostics (analyze-string text :require-declarations t
                                                       :globals '("result" "Missing"))))
            "declared globals and caller locals are accepted"))
+  (dolist (case '(("(" "ALV-READ-003") ("'" "ALV-READ-107") (";| open" "ALV-READ-108")
+                  ("(1 x)" "ALV-SYN-001") ("(f . 1)" "ALV-SYN-101")
+                  ("(defun f (x / X) x)" "ALV-SYN-103") ("(defun f (x / / y) x)" "ALV-SYN-102")
+                  ("(foreach 3 nil)" "ALV-SYN-104") ("(setq a)" "ALV-SYN-106")
+                  ("(cond 3)" "ALV-SYN-107") ("(cond ())" "ALV-SYN-107")))
+    (check (equal (list (second case))
+                  (mapcar #'finding-id (analysis-diagnostics (analyze-string (first case)))))
+           (first case)))
+  (uiop:with-temporary-file (:pathname path :stream stream :direction :output
+                             :element-type '(unsigned-byte 8))
+    (write-sequence #(239 187 191 59 195 169 13 10 40 99 97 114 41) stream)
+    (finish-output stream)
+    (let ((finding (first (analysis-diagnostics (analyze-files (list path))))))
+      (check (and (= 8 (finding-byte-start finding)) (= 13 (finding-byte-end finding)))
+             "byte span counts BOM, CRLF and multibyte characters")))
+  (uiop:with-temporary-file (:pathname path :stream stream :direction :output
+                             :element-type '(unsigned-byte 8))
+    (write-sequence #(255 254 40 0 99 0 97 0 114 0 41 0) stream)
+    (finish-output stream)
+    (let ((finding (first (analysis-diagnostics (analyze-files (list path))))))
+      (check (and (= 2 (finding-byte-start finding)) (= 12 (finding-byte-end finding)))
+             "UTF-16LE BOM selects the encoding"))
+    (check (equal "ALV-READ-101"
+                  (finding-id (first (analysis-diagnostics
+                                      (analyze-files (list path) :external-format :utf-8)))))
+           "explicit encoding conflict"))
   (test-loop-calls)
   (test-branch-calls)
   (test-direct-calls)

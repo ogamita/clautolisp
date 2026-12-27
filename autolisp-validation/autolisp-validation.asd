@@ -1,13 +1,14 @@
 (asdf:defsystem "autolisp-validation"
   :description "Inert source validation for AutoLISP (ALV)"
   :license "AGPL-3.0"
-  :depends-on ("clautolisp/autolisp-reader" "uiop")
+  :depends-on ("clautolisp/autolisp-reader" "uiop" "babel")
   :serial t
   :components ((:file "source/package")
                (:file "source/model")
                (:file "source/bindings")
                (:file "source/index")
                (:file "source/calls")
+               (:file "source/input")
                (:file "source/reader")
                (:file "source/reporting")
                (:file "source/cli"))

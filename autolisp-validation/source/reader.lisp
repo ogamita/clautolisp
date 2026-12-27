@@ -9,10 +9,16 @@
    (analysis-dialect analysis) :source-name path))
 
 (defun reader-finding (analysis diagnostic path)
-  ;; Do not map ambiguous EOF to an unclosed-list rule; quote without
-  ;; operand also produces that code. Keep the original reader code.
   (let* ((code (clautolisp.autolisp-reader:diagnostic-code diagnostic))
          (id (case code
+               (:unexpected-eof
+                (if (search "inside list" (clautolisp.autolisp-reader:diagnostic-message diagnostic))
+                    "ALV-READ-003" "ALV-READ-107"))
+               (:unexpected-token "ALV-READ-002")
+               (:integer-overflow-read-as-real "ALV-READ-004")
+               ((:invalid-unicode-escape :invalid-unicode-codepoint :dangling-string-escape)
+                "ALV-READ-103")
+               (:unterminated-block-comment "ALV-READ-108")
                (:unterminated-string "ALV-READ-104")
                (:unexpected-right-paren "ALV-READ-105")
                ((:misplaced-dot :dotted-tail-extra) "ALV-READ-106")
@@ -45,6 +51,10 @@
                            (clautolisp.autolisp-reader:source-decoding-error-offset condition))
                    :path path)
       nil)
+    (stream-error ()
+      (setf (analysis-incomplete-p analysis) t)
+      (add-finding analysis "ALV-INPUT" "Cannot read input source" :path path)
+      nil)
     (clautolisp.autolisp-reader:protected-lisp-source ()
       (setf (analysis-incomplete-p analysis) t)
       (add-finding analysis "ALV-READ-005" "Protected or binary source is not analyzable"
@@ -55,19 +65,45 @@
       (add-finding analysis "ALV-INPUT" "Cannot open input source" :path path)
       nil)))
 
+(defun parse-source (analysis path text)
+  (let ((dialect (analysis-dialect analysis)))
+    (clautolisp.autolisp-reader:read-forms-from-string
+     text :source-name path :options (reader-options analysis path)
+     :token-mode (clautolisp.autolisp-reader:autolisp-dialect-token-mode dialect)
+     :warn-on-integer-overflow-p (clautolisp.autolisp-reader:autolisp-dialect-warn-on-integer-overflow-p dialect)
+     :extended-string-escapes-p (clautolisp.autolisp-reader:autolisp-dialect-extended-string-escapes-p dialect))))
+
+(defun parse-file (analysis path requested)
+  (when (uiop:directory-exists-p path) (error 'file-error :pathname path))
+  (let ((kind (clautolisp.autolisp-reader.internal::protected-lisp-file-kind path)))
+    (when kind
+      (error 'clautolisp.autolisp-reader:protected-lisp-source :pathname path :kind kind)))
+  (let ((bytes (clautolisp.autolisp-reader.internal::%read-file-octets path)))
+    (multiple-value-bind (bom start) (source-bom bytes)
+      (let* ((explicit (canonical-encoding requested))
+             (encoding (or bom explicit :utf-8)))
+        (when (and bom explicit (not (eq explicit bom))
+                   (not (and (eq explicit :utf-16) (member bom '(:utf-16le :utf-16be)))))
+          (add-finding analysis "ALV-READ-101"
+                       (format nil "~A BOM conflicts with declared ~A" bom explicit) :path path))
+        (let ((text (decode-source bytes encoding start path)))
+          (unless text
+            ;; Retain host-only codecs for which no portable byte map exists.
+            (return-from parse-file
+              (clautolisp.autolisp-reader:read-forms-from-file
+               path :external-format encoding :options (reader-options analysis path))))
+          (setf (gethash path (analysis-byte-maps analysis)) (byte-map text encoding start))
+          (parse-source analysis path text))))))
+
 (defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t) globals require-declarations)
   (let ((analysis (make-analysis :globals (mapcar #'string-upcase globals)
                                  :require-declarations require-declarations
                                  :dialect (resolve-reader-dialect dialect)
                                  :units (list path))))
-    (index-forms analysis
-                 (read-source analysis path
-                              (lambda ()
-                                (clautolisp.autolisp-reader:read-forms-from-string
-                                 text :source-name path :options (reader-options analysis path)))))
+    (index-forms analysis (read-source analysis path (lambda () (parse-source analysis path text))))
     (complete-index analysis check-calls)))
 
-(defun analyze-files (paths &key (dialect "strict") (external-format :utf-8) (check-calls t) globals require-declarations)
+(defun analyze-files (paths &key (dialect "strict") external-format (check-calls t) globals require-declarations)
   (let* ((paths (mapcar (lambda (path) (etypecase path
                                          (string path)
                                          (pathname (namestring path)))) paths))
@@ -77,13 +113,5 @@
                                   :units (copy-list paths))))
     (unless paths (setf (analysis-incomplete-p analysis) t))
     (dolist (path paths)
-      (index-forms analysis
-                   (read-source analysis path
-                                (lambda ()
-                                  (clautolisp.autolisp-reader:read-forms-from-file
-                                   path :source-name path
-                                   :options (reader-options analysis path)
-                                   :external-format external-format
-                                   :source-policy (when (member external-format '(:utf-8 :utf8))
-                                                    :strict-utf-8))))))
-    (complete-index analysis check-calls)))
+      (index-forms analysis (read-source analysis path (lambda () (parse-file analysis path external-format)))))
+    (attach-byte-spans (complete-index analysis check-calls))))

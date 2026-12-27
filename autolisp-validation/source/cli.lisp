@@ -6,7 +6,7 @@
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
   (handler-case
-      (let ((dialect "strict") (profile "correctness") (encoding :utf-8)
+      (let ((dialect "strict") (profile "correctness") (encoding nil)
             (globals nil) (require-declarations nil) (paths nil) (options-p t))
         (loop while arguments
               do (let ((argument (pop arguments)))
@@ -32,7 +32,8 @@
         (unless paths (error "No input files supplied"))
         (unless (member profile '("correctness" "syntax-preview" "calls-preview") :test #'string=)
           (error "Unsupported profile: ~A" profile))
-        (unless (clautolisp.autolisp-reader:external-format-available-p encoding)
+        (unless (or (null encoding) (member (canonical-encoding encoding) '(:utf-16le :utf-16be :cp1252))
+                    (clautolisp.autolisp-reader:external-format-available-p encoding))
           (error "Unsupported encoding: ~A" encoding))
         (let ((analysis (analyze-files (nreverse paths) :dialect dialect
                                        :globals globals :require-declarations require-declarations

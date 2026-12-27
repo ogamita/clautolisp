@@ -139,8 +139,7 @@ correctness profile always exits 2 because its required coverage
 is incomplete. The explicit profiles =syntax-preview= and =calls-preview= return
 0 for no detected error, 1 for a finding at error level and 2 for
 operational or input failure. A preview pass is not equivalent
-to a clean full-profile result. Reader spans are line/column spans,
-not byte offsets. UTF-8 decoding failures report the zero-based file byte
+to a clean full-profile result. File findings include byte ranges for mapped codecs alongside line and column spans. UTF-8 decoding failures report the zero-based file byte
 offset of the malformed sequence, including any leading BOM in the count. Project execution, JUnit, JSON, configuration and waivers
 remain outside the preview.
 
