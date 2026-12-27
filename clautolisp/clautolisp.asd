@@ -1073,6 +1073,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/associative-arrays-tests")
    (:file "autolisp-builtins-core/tests/section-commands-tests")
    (:file "autolisp-builtins-core/tests/hatch-edges-commands-tests")
+   (:file "autolisp-builtins-core/tests/hatches-in-a-ucs-tests")
    (:file "autolisp-builtins-core/tests/sheet-commands-tests")
    (:file "autolisp-builtins-core/tests/common-members-tests")
    (:file "autolisp-builtins-core/tests/express-tools-tests")

@@ -252,5 +252,8 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
   gives the curves in the order of the text of the body, and some from their other end; the products begin a box with its
   top. The two ellipses of an elliptic cylinder begin at the end of the major axis, not of the minor one. HATCHSETBOUNDARY of
   AutoCAD writes the size of a pixel (group 47), which is not here. Not done: XEDGES of surfaces and of bodies (not measured).
-- -HATCH in a UCS that is turned: AutoCAD turns the lines of the pattern (group 53) with it and gives the origin of the UCS as the
-  seed; here the pattern stays as in the world (=probe-more-commands-29.lsp=, "HATCHSETORIGIN in a UCS"; BricsCAD is not measured).
+- -HATCH in a UCS is done in 2.6.238 (=probes/sunset/probe-hatches-in-a-ucs.lsp=: AutoCAD 2022, BricsCAD V25 and V27). Not done: an
+  associative hatch in a plane that is tilted or upside down does not follow its objects; a circle or an arc in another plane than the
+  hatch, which is a part of an ellipse there, is not hatched. Not measured: Origin of AutoCAD, and gradients, in a UCS; HATCHSETORIGIN
+  when the UCS is not the one that the hatch was made in. BricsCAD makes an empty hatch of an object that is seen from its edge with
+  sides of no length, not followed.
