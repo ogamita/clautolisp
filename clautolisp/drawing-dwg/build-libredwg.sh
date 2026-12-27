@@ -360,6 +360,17 @@ if [ -f "$lr/src/common_entity_data.spec" ]; then
   fi
 fi
 
+# A library of Windows exports only what is marked so; the shim needs these two.
+if [ -f "$lr/src/encode.h" ]; then
+  sed 's/^void \(downconvert_TABLESTYLE\) /EXPORT void \1 /; s/^void \(upconvert_TABLESTYLE\) /EXPORT void \1 /' \
+    "$lr/src/encode.h" > "$lr/src/encode.h.tmp.$$"
+  if cmp -s "$lr/src/encode.h" "$lr/src/encode.h.tmp.$$"; then
+    rm -f "$lr/src/encode.h.tmp.$$"
+  else
+    mv "$lr/src/encode.h.tmp.$$" "$lr/src/encode.h"
+  fi
+fi
+
 # The value handed to cmake. On MSYS2/MinGW pass the BASENAME, not the absolute
 # POSIX path: MSYS2 converts a path-shaped argument to Windows form
 # (/mingw64/bin/gcc -> C:/msys64/mingw64/bin/gcc) at the process boundary, and
@@ -454,6 +465,19 @@ if [ -z "${runtime_library:-}" ] || [ ! -f "$runtime_library" ]; then
   echo "error: could not locate the LibreDWG runtime imported by the shim" >&2
   exit 1
 fi
+# Elsewhere a library exports all that is not static, so that a function that
+# the shim cannot have on Windows would be missed there only.
+if [ "$ext" != dll ] && command -v nm >/dev/null 2>&1; then
+  exported="$(cat "$lr"/include/*.h "$lr"/src/*.h "$lr"/src/*.c | tr '\n' ' ' |
+    grep -oE 'EXPORT [^;{}(]*\(' | sed -nE 's/.*[^A-Za-z0-9_]([A-Za-z0-9_]+) *\($/\1/p' | sort -u)"
+  for name in $(nm -u "$here/source/clal_dwg.$ext" | sed -nE 's/.*[^A-Za-z0-9_]_?((dwg|bit|dxf|dynapi|downconvert|upconvert)_[A-Za-z0-9_]+).*/\1/p' | sort -u); do
+    if ! printf '%s\n' "$exported" | grep -qx "$name"; then
+      echo "error: clal_dwg.c uses $name, which LibreDWG does not export on Windows" >&2
+      exit 1
+    fi
+  done
+fi
+
 printf '%s\n' "$runtime_library" > "$runtime_manifest"
 
 echo "built: $here/source/clal_dwg.$ext"
