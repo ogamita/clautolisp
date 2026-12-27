@@ -5032,4 +5032,394 @@
     (:id "ALV-CMD-031-NEG" :kind :negative :status :scenario :fixture "PDF output accepted by policy or verified physical-device-capable target" :expect :no-finding)
     (:id "ALV-CMD-031-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
+  (:id "ALV-CAD-217" :revision 1 :category :cad :volume :cad
+   :title "Obsolete DIMASO assignment relied on to establish dimension associativity"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Obsolete DIMASO assignment relied on to establish dimension associativity" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMASO" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMASSOC")
+   :tests (
+    (:id "ALV-CAD-217-POS" :kind :positive :status :scenario :fixture "Verified target where DIMASO is compatibility-only; (setvar \"DIMASO\" 1) then create dimension requiring associative link" :expect :finding)
+    (:id "ALV-CAD-217-NEG" :kind :negative :status :scenario :fixture "Set verified DIMASSOC mode instead and establish required associativity" :expect :no-finding)
+    (:id "ALV-CAD-217-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-218" :revision 1 :category :cad :volume :cad
+   :title "Individual arrowhead block relied on with separate-arrowhead mode disabled"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Individual arrowhead block relied on with separate-arrowhead mode disabled" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMBLK1" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMBLK2" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMSAH")
+   :tests (
+    (:id "ALV-CAD-218-POS" :kind :positive :status :scenario :fixture "DIMSAH proven off; (setvar \"DIMBLK1\" \"arrow-a\") then dimension required to use first arrow independently" :expect :finding)
+    (:id "ALV-CAD-218-NEG" :kind :negative :status :scenario :fixture "Verified DIMSAH enabled and valid arrowhead block, or no independent-arrow requirement" :expect :no-finding)
+    (:id "ALV-CAD-218-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-219" :revision 1 :category :cad :volume :cad
+   :title "Fraction-display setting relied on with incompatible dimension unit format"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fraction-display setting relied on with incompatible dimension unit format" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMFRAC" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMLUNIT")
+   :tests (
+    (:id "ALV-CAD-219-POS" :kind :positive :status :scenario :fixture "DIMLUNIT proven decimal; (setvar \"DIMFRAC\" 1) then rely on fractional format" :expect :finding)
+    (:id "ALV-CAD-219-NEG" :kind :negative :status :scenario :fixture "Verified architectural or fractional DIMLUNIT with matching display contract" :expect :no-finding)
+    (:id "ALV-CAD-219-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-220" :revision 1 :category :cad :volume :cad
+   :title "Fixed extension-line length relied on with fixed-length mode disabled"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Fixed extension-line length relied on with fixed-length mode disabled" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMFXL" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMFXLON")
+   :tests (
+    (:id "ALV-CAD-220-POS" :kind :positive :status :scenario :fixture "DIMFXLON proven off; (setvar \"DIMFXL\" 5.0) then expect exact fixed length" :expect :finding)
+    (:id "ALV-CAD-220-NEG" :kind :negative :status :scenario :fixture "Verified DIMFXLON enabled before dimension creation" :expect :no-finding)
+    (:id "ALV-CAD-220-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-221" :revision 1 :category :cad :volume :cad
+   :title "Dimension text height assumed to override fixed-height text style"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Dimension text height assumed to override fixed-height text style" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMTXT" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMTXSTY")
+   :tests (
+    (:id "ALV-CAD-221-POS" :kind :positive :status :scenario :fixture "Proof selected dimension text style fixed at 2.5; (setvar \"DIMTXT\" 5.0) and rely on height 5.0" :expect :finding)
+    (:id "ALV-CAD-221-NEG" :kind :negative :status :scenario :fixture "Variable-height style or adjust fixed-height style explicitly and verify result" :expect :no-finding)
+    (:id "ALV-CAD-221-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-222" :revision 1 :category :cad :volume :cad
+   :title "Tolerance values relied on while tolerance and limit display are disabled"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Tolerance values relied on while tolerance and limit display are disabled" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMTP" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMTM" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMTOL" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMLIM")
+   :tests (
+    (:id "ALV-CAD-222-POS" :kind :positive :status :scenario :fixture "Both DIMTOL and DIMLIM proven inactive; set DIMTP and DIMTM then require visible limit/tolerance text" :expect :finding)
+    (:id "ALV-CAD-222-NEG" :kind :negative :status :scenario :fixture "Verified active appropriate tolerance or limit mode before creating dimension" :expect :no-finding)
+    (:id "ALV-CAD-222-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-223" :revision 1 :category :cad :volume :cad
+   :title "Multi-character dimension decimal separator violates single-character contract"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :error :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Multi-character dimension decimal separator violates single-character contract" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMDSEP")
+   :tests (
+    (:id "ALV-CAD-223-POS" :kind :positive :status :scenario :fixture "Verified decimal separator contract; (setvar \"DIMDSEP\" \"::\")" :expect :finding)
+    (:id "ALV-CAD-223-NEG" :kind :negative :status :scenario :fixture "Same target (setvar \"DIMDSEP\" \".\") satisfies character count" :expect :no-finding)
+    (:id "ALV-CAD-223-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-GEO-043" :revision 1 :category :geo :volume :cad
+   :title "Dimension annotation value consumed as exact geometric distance despite active formatting transform"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Dimension annotation value consumed as exact geometric distance despite active formatting transform" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: DIMLFAC" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMSCALE" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMRND")
+   :tests (
+    (:id "ALV-GEO-043-POS" :kind :positive :status :scenario :fixture "Active DIMLFAC or DIMRND proven to change a specific displayed measurement from geometric distance; program reuses formatted numeric dimension as actual geometric distance" :expect :finding)
+    (:id "ALV-GEO-043-NEG" :kind :negative :status :scenario :fixture "Measure geometry directly or prove displayed numeric transform preserves required value; DIMSCALE concerns annotation size" :expect :no-finding)
+    (:id "ALV-GEO-043-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-032" :revision 1 :category :cmd :volume :cad
+   :title "Continued dimension assumes current style and layer despite inherited start dimension"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Continued dimension assumes current style and layer despite inherited start dimension" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMCONTINUE" "AutoLISP Spec 0.14.87 / Command Entry: DIMBASELINE" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMCONTINUEMODE")
+   :tests (
+    (:id "ALV-CMD-032-POS" :kind :positive :status :scenario :fixture "Verified DIMCONTINUEMODE selects inherited style/layer, prior dimension differs; continue command then rely on current style/layer" :expect :finding)
+    (:id "ALV-CMD-032-NEG" :kind :negative :status :scenario :fixture "Explicit verified style/layer mode or start dimension shares required settings" :expect :no-finding)
+    (:id "ALV-CMD-032-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-033" :revision 1 :category :cmd :volume :cad
+   :title "Non-associative center mark assumed to follow source geometry"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Non-associative center mark assumed to follow source geometry" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMCENTER" "AutoLISP Spec 0.14.87 / Command Entry: CENTERMARK")
+   :tests (
+    (:id "ALV-CMD-033-POS" :kind :positive :status :scenario :fixture "Verified DIMCENTER creates non-associative mark; modify source circle then rely on automatic mark update" :expect :finding)
+    (:id "ALV-CMD-033-NEG" :kind :negative :status :scenario :fixture "Use verified associative CENTERMARK or explicitly regenerate mark" :expect :no-finding)
+    (:id "ALV-CMD-033-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-034" :revision 1 :category :cmd :volume :cad
+   :title "Disassociation assumed applied to filtered-out dimensions"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :host-state :object-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Disassociation assumed applied to filtered-out dimensions" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMDISASSOCIATE")
+   :tests (
+    (:id "ALV-CMD-034-POS" :kind :positive :status :scenario :fixture "Selection contains locked-layer associative dimension; command contract excludes it, later logic assumes all selection disassociated" :expect :finding)
+    (:id "ALV-CMD-034-NEG" :kind :negative :status :scenario :fixture "Filter and prove dimensions eligible or verify each resulting association state" :expect :no-finding)
+    (:id "ALV-CMD-034-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-035" :revision 1 :category :cmd :volume :cad
+   :title "Text override reset mistaken for geometry reassociation"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :command-traces :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Text override reset mistaken for geometry reassociation" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMREASSOC" "AutoLISP Spec 0.14.87 / Command Entry: DIMREASSOCIATE")
+   :tests (
+    (:id "ALV-CMD-035-POS" :kind :positive :status :scenario :fixture "Verified DIMREASSOC restores original text value; program relies on geometric association to source entity" :expect :finding)
+    (:id "ALV-CMD-035-NEG" :kind :negative :status :scenario :fixture "Use verified DIMREASSOCIATE and provide association points then verify link" :expect :no-finding)
+    (:id "ALV-CMD-035-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-GEO-044" :revision 1 :category :geo :volume :cad
+   :title "Ordinate dimension interpreted as coordinate relative to world origin"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :geometry-contracts :host-state :command-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Ordinate dimension interpreted as coordinate relative to world origin" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMORDINATE")
+   :tests (
+    (:id "ALV-GEO-044-POS" :kind :positive :status :scenario :fixture "Known translated UCS; DIMORDINATE X datum value reused as WCS X coordinate" :expect :finding)
+    (:id "ALV-GEO-044-NEG" :kind :negative :status :scenario :fixture "Convert from verified UCS datum to WCS or prove frames coincide" :expect :no-finding)
+    (:id "ALV-GEO-044-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-224" :revision 1 :category :cad :volume :cad
+   :title "Successful gap-tolerant hatch treated as proof of exactly closed boundary"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Successful gap-tolerant hatch treated as proof of exactly closed boundary" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: HPGAPTOL" "AutoLISP Spec 0.14.87 / Command Entry: HATCH" "AutoLISP Spec 0.14.87 / Command Entry: -HATCH")
+   :tests (
+    (:id "ALV-CAD-224-POS" :kind :positive :status :scenario :fixture "Verified HPGAPTOL positive accommodates known gap; successful HATCH used as topological closure proof" :expect :finding)
+    (:id "ALV-CAD-224-NEG" :kind :negative :status :scenario :fixture "Independently verify exact closure or accept tolerance-based closure by explicit contract" :expect :no-finding)
+    (:id "ALV-CAD-224-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-225" :revision 1 :category :cad :volume :cad
+   :title "Hatch boundary entity assumed created despite retention setting"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Hatch boundary entity assumed created despite retention setting" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: HPBOUNDRETAIN" "AutoLISP Spec 0.14.87 / System Variable Entry: HPBOUND" "AutoLISP Spec 0.14.87 / Command Entry: HATCH")
+   :tests (
+    (:id "ALV-CAD-225-POS" :kind :positive :status :scenario :fixture "Host trace establishes no boundary retention; code uses ENTLAST as separate newly created boundary" :expect :finding)
+    (:id "ALV-CAD-225-NEG" :kind :negative :status :scenario :fixture "Explicit verified boundary creation or verify retained boundary identity and type" :expect :no-finding)
+    (:id "ALV-CAD-225-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-226" :revision 1 :category :cad :volume :cad
+   :title "Multiple hatch boundaries assumed to produce one hatch despite separate-object setting"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Multiple hatch boundaries assumed to produce one hatch despite separate-object setting" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: HPSEPARATE" "AutoLISP Spec 0.14.87 / Command Entry: HATCH" "AutoLISP Spec 0.14.87 / Command Entry: -HATCH")
+   :tests (
+    (:id "ALV-CAD-226-POS" :kind :positive :status :scenario :fixture "Verified HPSEPARATE creates separate hatches for disjoint boundaries; code processes only last entity as entire hatch result" :expect :finding)
+    (:id "ALV-CAD-226-NEG" :kind :negative :status :scenario :fixture "Prove combined-hatch mode or enumerate created objects" :expect :no-finding)
+    (:id "ALV-CAD-226-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-227" :revision 1 :category :cad :volume :cad
+   :title "BricsCAD hatch renderability assumed despite contour point limit"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :geometry-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "BricsCAD hatch renderability assumed despite contour point limit" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: HPMAXCONTOURPOINTS" "AutoLISP Spec 0.14.87 / Command Entry: HATCH")
+   :tests (
+    (:id "ALV-CAD-227-POS" :kind :positive :status :scenario :fixture "Verified native BricsCAD limit 1000 and proven contour 1001 points; visible hatch required" :expect :finding)
+    (:id "ALV-CAD-227-NEG" :kind :negative :status :scenario :fixture "Contour within verified limit or limit zero disables check" :expect :no-finding)
+    (:id "ALV-CAD-227-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-036" :revision 1 :category :cmd :volume :cad
+   :title "REGENAUTO relied on for automatic regeneration on obsolete no-effect target"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :availability :sysvar-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "REGENAUTO relied on for automatic regeneration on obsolete no-effect target" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REGENAUTO" "AutoLISP Spec 0.14.87 / System Variable Entry: REGENMODE")
+   :tests (
+    (:id "ALV-CMD-036-POS" :kind :positive :status :scenario :fixture "Verified AutoCAD target where REGENAUTO obsolete and no longer functional; code requires toggled automatic regeneration" :expect :finding)
+    (:id "ALV-CMD-036-NEG" :kind :negative :status :scenario :fixture "Verified BricsCAD target supporting toggle or explicit supported regeneration strategy" :expect :no-finding)
+    (:id "ALV-CMD-036-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-037" :revision 1 :category :cmd :volume :cad
+   :title "Current-viewport regeneration mistaken for all-viewport regeneration"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Current-viewport regeneration mistaken for all-viewport regeneration" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: REGEN" "AutoLISP Spec 0.14.87 / Command Entry: REGENALL")
+   :tests (
+    (:id "ALV-CMD-037-POS" :kind :positive :status :scenario :fixture "Multiple viewports and required regeneration of all; (command \"_REGEN\") only regenerates active viewport" :expect :finding)
+    (:id "ALV-CMD-037-NEG" :kind :negative :status :scenario :fixture "Verified (command \"_REGENALL\") or required scope is current viewport" :expect :no-finding)
+    (:id "ALV-CMD-037-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-038" :revision 1 :category :cmd :volume :cad
+   :title "Filled SOLID display required despite disabled FILLMODE"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :object-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Filled SOLID display required despite disabled FILLMODE" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SOLID" "AutoLISP Spec 0.14.87 / System Variable Entry: FILLMODE")
+   :tests (
+    (:id "ALV-CMD-038-POS" :kind :positive :status :scenario :fixture "FILLMODE proven off and SOLID geometry created, subsequent presentation contract requires visible fill" :expect :finding)
+    (:id "ALV-CMD-038-NEG" :kind :negative :status :scenario :fixture "Enable verified FILLMODE and orthogonal view or only require geometry" :expect :no-finding)
+    (:id "ALV-CMD-038-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-039" :revision 1 :category :cmd :volume :cad
+   :title "TEXTFIT applied to multiline text despite single-line contract"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "TEXTFIT applied to multiline text despite single-line contract" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TEXTFIT")
+   :tests (
+    (:id "ALV-CMD-039-POS" :kind :positive :status :scenario :fixture "Verified MTEXT selected for TEXTFIT with required fit result" :expect :finding)
+    (:id "ALV-CMD-039-NEG" :kind :negative :status :scenario :fixture "Use supported single-line TEXT or verified multiline fitting API" :expect :no-finding)
+    (:id "ALV-CMD-039-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-040" :revision 1 :category :cmd :volume :cad
+   :title "Nested annotation assumed independently reorderable by TEXTTOFRONT"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Nested annotation assumed independently reorderable by TEXTTOFRONT" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: TEXTTOFRONT")
+   :tests (
+    (:id "ALV-CMD-040-POS" :kind :positive :status :scenario :fixture "Required front ordering of text inside block versus external entities; command cannot reorder nested text independently of container" :expect :finding)
+    (:id "ALV-CMD-040-NEG" :kind :negative :status :scenario :fixture "Reorder appropriate container or use supported block-edit strategy" :expect :no-finding)
+    (:id "ALV-CMD-040-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-228" :revision 1 :category :cad :volume :cad
+   :title "Literal text case assumed preserved despite TEXTALLCAPS"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Literal text case assumed preserved despite TEXTALLCAPS" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: TEXTALLCAPS" "AutoLISP Spec 0.14.87 / Command Entry: TEXT" "AutoLISP Spec 0.14.87 / Command Entry: MTEXT")
+   :tests (
+    (:id "ALV-CAD-228-POS" :kind :positive :status :scenario :fixture "Verified AutoCAD TEXTALLCAPS on; command creates mixed-case text required to preserve case" :expect :finding)
+    (:id "ALV-CAD-228-NEG" :kind :negative :status :scenario :fixture "Prove case-preserving setting or use verified API preserving content" :expect :no-finding)
+    (:id "ALV-CAD-228-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-229" :revision 1 :category :cad :volume :cad
+   :title "Expression-shaped literal text unintentionally evaluated by command text mode"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :command-traces :code-values :abstract-values)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Expression-shaped literal text unintentionally evaluated by command text mode" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: TEXTEVAL" "AutoLISP Spec 0.14.87 / Command Entry: TEXT")
+   :tests (
+    (:id "ALV-CAD-229-POS" :kind :positive :status :scenario :fixture "Verified target text interpretation with TEXTEVAL 1; pass string \"(* pi 2)\" intending literal annotation" :expect :finding)
+    (:id "ALV-CAD-229-NEG" :kind :negative :status :scenario :fixture "Prove TEXTEVAL 0 for actual text prompt or use verified literal text API; restore temporary setting" :expect :no-finding)
+    (:id "ALV-CAD-229-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-041" :revision 1 :category :cmd :volume :cad
+   :title "Generated hatch boundary assumed associative"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Generated hatch boundary assumed associative" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: HATCHGENERATEBOUNDARY")
+   :tests (
+    (:id "ALV-CMD-041-POS" :kind :positive :status :scenario :fixture "Verified HATCHGENERATEBOUNDARY produces non-associative polyline; later edit hatch and rely on boundary updating" :expect :finding)
+    (:id "ALV-CMD-041-NEG" :kind :negative :status :scenario :fixture "Recompute boundary explicitly or use verified associative operation" :expect :no-finding)
+    (:id "ALV-CMD-041-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-042" :revision 1 :category :cmd :volume :cad
+   :title "Drawing-wide hatch reorder exceeds authorized subset"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :host-state :project-contracts :selection-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Drawing-wide hatch reorder exceeds authorized subset" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: HATCHTOBACK")
+   :tests (
+    (:id "ALV-CMD-042-POS" :kind :positive :status :scenario :fixture "HATCHTOBACK implicitly selects drawing-wide hatches; project authorizes only selected hatch subset and others proven present" :expect :finding)
+    (:id "ALV-CMD-042-NEG" :kind :negative :status :scenario :fixture "Use verified subset draw-order operation or explicit drawing-wide authorization" :expect :no-finding)
+    (:id "ALV-CMD-042-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-043" :revision 1 :category :cmd :volume :cad
+   :title "Reset of annotation representations loses required independent positions"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Reset of annotation representations loses required independent positions" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ANNORESET")
+   :tests (
+    (:id "ALV-CMD-043-POS" :kind :positive :status :scenario :fixture "Known separately positioned scale representations required to preserve offsets; ANNORESET synchronizes to current representation" :expect :finding)
+    (:id "ALV-CMD-043-NEG" :kind :negative :status :scenario :fixture "Explicit intent to synchronize or preserve independent positions without reset" :expect :no-finding)
+    (:id "ALV-CMD-043-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-044" :revision 1 :category :cmd :volume :cad
+   :title "Annotation style conversion discards required alternate scale representations"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Annotation style conversion discards required alternate scale representations" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: ANNOUPDATE")
+   :tests (
+    (:id "ALV-CMD-044-POS" :kind :positive :status :scenario :fixture "Verified ANNOUPDATE converts annotative entity to non-annotative style; required alternate representations exist" :expect :finding)
+    (:id "ALV-CMD-044-NEG" :kind :negative :status :scenario :fixture "Preserve annotative style or explicitly authorize representation removal" :expect :no-finding)
+    (:id "ALV-CMD-044-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-045" :revision 1 :category :cmd :volume :cad
+   :title "Jogged dimension annotation mistaken for measured drawing distance"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :geometry-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Jogged dimension annotation mistaken for measured drawing distance" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: DIMJOGLINE")
+   :tests (
+    (:id "ALV-CMD-045-POS" :kind :positive :status :scenario :fixture "Verified dimension jog depicts a break and annotation denotes actual object distance, proven different from drawn geometry; code treats displayed value as measured length" :expect :finding)
+    (:id "ALV-CMD-045-NEG" :kind :negative :status :scenario :fixture "Determine drawing distance from geometry or use annotation for its actual-size intent" :expect :no-finding)
+    (:id "ALV-CMD-045-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CMD-046" :revision 1 :category :cmd :volume :cad
+   :title "Two-dimensional SOLID result consumed as 3D solid"
+   :class :f :scope :command-token :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :command-contracts :object-contracts :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Two-dimensional SOLID result consumed as 3D solid" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / Command Entry: SOLID")
+   :tests (
+    (:id "ALV-CMD-046-POS" :kind :positive :status :scenario :fixture "Verified SOLID command creates planar filled polygon; subsequent consumer requires 3DSOLID" :expect :finding)
+    (:id "ALV-CMD-046-NEG" :kind :negative :status :scenario :fixture "Use verified 3D creation operation or consumer accepting 2D SOLID" :expect :no-finding)
+    (:id "ALV-CMD-046-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
 ))

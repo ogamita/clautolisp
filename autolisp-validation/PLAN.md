@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.14. Registry tooling implemented; no analyzer yet.
+Status: discovery and specification, revision 0.15. Registry tooling implemented; no analyzer yet.
 
 ## Phase 0 — inventory and decisions
 
@@ -10,7 +10,7 @@ Status: discovery and specification, revision 0.14. Registry tooling implemented
 - [ ] Inventory operator families and command-specific prompt contracts separately; see documentation/alv-cad-rule-families.org.
 - [ ] Elaborate fixtures from documentation/alv-test-inventory.org; use original public test sources only.
 - [x] Consolidate 93 ALV families and 69 comparison entries into 297 atomic candidate IDs with positive/negative scenarios and a coverage crosswalk; separate engine tests and define diagnostic ownership.
-- [x] Formalize registry in data-only S-expressions (688 candidates; 2064 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
+- [x] Formalize registry in data-only S-expressions (718 candidates; 2154 scenarios), profiles, fact dependencies, parameters, ownership and generated Org; validate build-time tooling.
 - [x] Specify default Unix diagnostics and additive/primary JUnit XML reporting.
 - [x] Inventory and structurally triage all 4,727 AutoLISP Spec 0.14.87 sections, reconcile companion name inventories, add 94 specific candidates and 606 draft sysvar scenario triples; review ledger and reproducible checks.
 - [ ] Complete semantic adjudication of all remaining generic/section triage rows, resolve conflicts and exact target/version evidence, including dictionary key grammar; validate full command automata and alias/option contexts.
@@ -22,7 +22,8 @@ Status: discovery and specification, revision 0.14. Registry tooling implemented
 - [x] Adjudicate the final 217 BricsCAD extension entries; add 74 rules and 222 scenarios. All 534 chapter 24 entries (and all 1,051 function entries across the spec) now have a recorded decision; 30 chapter 24 decisions remain unresolved.
 - [x] Review environment profiles and delivery chapters 25–27; specify distinct native/emulated targets, runtime modes and static policy. Generate draft contracts for all 1,840 system variables and 2,662 additional scenario triples; review 107 prioritized variables and add 17 rules.
 - [x] Generate source-linked command evidence catalogue (1,621 entries, 1,314 cador-effect scenario triples); review 112 further sysvars and 50 commands and add 19 atomic predicates.
-- [ ] Resolve outstanding evidence gaps; review 1,617 pending individual sysvars and 1,571 pending command entries; validate actual command automata and event-family callback contracts.
+- [x] Review 146 further sysvars and 75 command entries for dimensions, hatches, annotation, text and regeneration; add 30 predicates and extend existing code-flow and trust predicates for TEXTEVAL.
+- [ ] Resolve outstanding evidence gaps; review 1,471 pending individual sysvars and 1,496 pending command entries; validate actual command automata and event-family callback contracts.
 - [ ] Materialize runnable fixtures for each atomic ID, exact spans, rule-level contracts and parameters, uncertainty/target cases, precision limits and profile defaults; review independent semantic evidence and remaining overlap.
 - [ ] Study real legacy projects, especially multi-file CAD code; collect anonymized examples and false-positive baselines with permission.
 - [ ] Study ALPM definition format v1 and VLISP PRJ/PRV formats from ogamita/alpm; decide supported subsets and uncertainty reporting.

@@ -705,17 +705,17 @@
     (:id "ALV-STYLE-110-NEG" :kind :negative :status :scenario :fixture "ordinary prose comment" :expect :no-finding)
     (:id "ALV-STYLE-110-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-SEC-001" :revision 1 :category :sec :volume :project
+  (:id "ALV-SEC-001" :revision 2 :category :sec :volume :project
    :title "Untrusted data reaches executable evaluation sink without trust refinement"
    :class :f :scope :invocation :requires (:code-flow :source-spans :cfg :abstract-values :policy :taint :effects :project-contracts)
    :applicability (:source-available :reachable-or-project-obligation :required-parameters-resolved) :status :candidate :implementation :none
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
    :parameters ((:trust-policy :type :contract-ref :default :required :unit :none :description "Named project or externally supplied contract for this obligation"))
    :message "Untrusted data reaches executable evaluation sink without trust refinement" :anchor "Offending token, form or invocation"
-   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SS-SORT" "catalogue@c0be72cd:ALV-SEC-001")
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: TEXTEVAL" "AutoLISP Spec 0.14.87 / Function Entry: ACET-SS-SORT" "catalogue@c0be72cd:ALV-SEC-001")
    :tests (
-    (:id "ALV-SEC-001-POS" :kind :positive :status :scenario :fixture "external text parsed then EVAL receives result" :expect :finding)
-    (:id "ALV-SEC-001-NEG" :kind :negative :status :scenario :fixture "parse and validate as data without execution" :expect :no-finding)
+    (:id "ALV-SEC-001-POS" :kind :positive :status :scenario :fixture "external text parsed then EVAL receives result; also an untrusted expression string reaches a verified TEXTEVAL-enabled command text prompt" :expect :finding)
+    (:id "ALV-SEC-001-NEG" :kind :negative :status :scenario :fixture "parse and validate as data without execution; verified literal text prompt with TEXTEVAL off" :expect :no-finding)
     (:id "ALV-SEC-001-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
   (:id "ALV-SEC-002" :revision 1 :category :sec :volume :project

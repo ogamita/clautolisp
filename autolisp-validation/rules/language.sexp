@@ -949,18 +949,18 @@
     (:id "ALV-CALL-006-NEG" :kind :negative :status :scenario :fixture "call resolves to intended definition" :expect :no-finding)
     (:id "ALV-CALL-006-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-CALL-007" :revision 2 :category :call :volume :language
+  (:id "ALV-CALL-007" :revision 3 :category :call :volume :language
    :title "Executable value at EVAL or equivalent sink cannot be resolved statically"
    :class :f :scope :invocation :requires (:code-flow :source-spans :cfg :abstract-values :bindings :operator-contracts :call-graph)
    :applicability (:source-available :reachable-or-project-obligation) :status :candidate :implementation :none
    :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness" "assurance") :waiver :policy
    :parameters ()
    :message "Executable value at EVAL or equivalent sink cannot be resolved statically" :anchor "Offending token, form or invocation"
-   :references ("AutoLISP Spec 0.14.87 / Function Entry: ACET-SS-SORT" "catalogue@c0be72cd:ALV-CALL-007" "AutoLISP Spec / Function Entry: EVAL")
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: TEXTEVAL" "AutoLISP Spec 0.14.87 / Function Entry: ACET-SS-SORT" "catalogue@c0be72cd:ALV-CALL-007" "AutoLISP Spec / Function Entry: EVAL")
    :tests (
-    (:id "ALV-CALL-007-POS" :kind :positive :status :scenario :fixture "EVAL receives list assembled using runtime-dependent unknown operators or forms; warn about incomplete code coverage" :expect :finding)
-    (:id "ALV-CALL-007-NEG" :kind :negative :status :scenario :fixture "EVAL receives a finite set of forms reconstructed through QUOTE, LIST, CONS, APPEND or SUBST; analyze all as code with provenance" :expect :no-finding)
-    (:id "ALV-CALL-007-UNKNOWN" :kind :unknown :status :scenario :fixture "Unknown target semantics or unresolved executable sink itself; report coverage uncertainty without claiming an EVAL-body violation." :expect :inconclusive)
+    (:id "ALV-CALL-007-POS" :kind :positive :status :scenario :fixture "EVAL receives list assembled using runtime-dependent unknown operators or forms; warn about incomplete code coverage; also a verified TEXTEVAL-enabled text prompt receives a runtime-assembled expression string whose executable forms cannot be bounded" :expect :finding)
+    (:id "ALV-CALL-007-NEG" :kind :negative :status :scenario :fixture "EVAL receives a finite set of forms reconstructed through QUOTE, LIST, CONS, APPEND or SUBST; analyze all as code with provenance; for a verified TEXTEVAL prompt parse finite known strings using the target reader without evaluating them" :expect :no-finding)
+    (:id "ALV-CALL-007-UNKNOWN" :kind :unknown :status :scenario :fixture "Unknown TEXTEVAL mode or target text interpretation, unknown target semantics or unresolved executable sink itself; report coverage uncertainty without claiming an EVAL-body violation." :expect :inconclusive)
    ))
   (:id "ALV-CALL-008" :revision 1 :category :call :volume :language
    :title "Private callable unreachable from complete declared entry set"

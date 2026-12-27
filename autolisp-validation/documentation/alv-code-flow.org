@@ -131,6 +131,39 @@ non-callable value, DCL literal/dynamic callback string, multiple
 target contexts. Verify diagnostic provenance and that original inert
 quotation does not trigger a duplicate finding.
 
+* Conditional text-to-code sink (TEXTEVAL)
+
+AutoLISP Spec 0.14.87 describes TEXTEVAL=1 interpreting Lisp expressions
+at a command-line text prompt (example: "(* pi 2)" produces numeric text).
+Do not apply this semantics to every string, every TEXT/MTEXT argument,
+or every product merely because the merged availability field lists it.
+Require target/version-specific prompt interpretation and reaching
+TEXTEVAL mode, including command trace, intervening writes/calls,
+owner, and path guards. The field is session-scoped in the reviewed spec.
+
+For an actual executable text sink, parse bounded constant strings or
+finite reaching alternatives using the verified target reader, without
+evaluating user code or starting CAD. Preserve source-string and derived
+form spans and feed the recovered forms back into binding/call/effect
+analysis. A runtime transformation may widen the string to unknown.
+When the evaluation sink is established but reconstructed forms are
+unbounded, CALL-007 reports incomplete executable-code coverage.
+If target, prompt or mode is unknown, record conditional coverage rather
+than claim that the string is definitely executed or definitely literal.
+
+| Scenario | Expected |
+|----------+----------|
+| Known expression string, verified TEXTEVAL on, literal annotation required | CAD-229; analyze recovered expression |
+| Known trusted expression string, verified TEXTEVAL on, evaluation intended | No CAD-229; analyze recovered expression |
+| Same expression string at verified literal prompt, TEXTEVAL off | No CAD-229; do not analyze inert string as code |
+| Runtime-dependent expression at verified evaluation prompt | CALL-007 warning; do not claim complete binding/effect analysis |
+| Untrusted expression at verified evaluation prompt and explicit trust policy | SEC-001; independent of CALL-007 |
+| Unknown reaching TEXTEVAL mode or command prompt | Inconclusive; possible code flow retained |
+
+These are scenario specifications, not executable CAD probes. Restoring
+TEXTEVAL after a temporary change is governed by CAD-001, independently
+of the conditional sink diagnostics.
+
 * Source Notes
 
 AutoLISP Spec entries EVAL, DEFUN-Q, DEFUN-Q-LIST-REF,

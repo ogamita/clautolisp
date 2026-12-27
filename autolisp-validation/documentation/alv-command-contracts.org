@@ -64,6 +64,30 @@ of BMINSERT/-BMINSERT and DMEXTRUDE in favor of EXTRUDE), require equivalence
 of the intended effect and target-specific token trace, not just recommended
 replacement names. No automatic rewrite is proposed on catalogue evidence.
 
+* Dimensions, hatches and annotations (revision 0.15)
+
+- DIMCONTINUEMODE determines inherited style/layer; DIMASO is obsolete,
+  DIMASSOC controls live associativity. DIMCENTER is non-associative;
+  DIMREASSOC restores text, unlike geometry reassociation. Locked-layer
+  and wrong-space dimensions may be filtered by DIMDISASSOCIATE.
+- DIMTXT is ineffective for fixed-height text styles; DIMFRAC depends on
+  unit format; DIMFXL, DIMBLK1/2, DIMTP/TM require enabling modes.
+- DIMSCALE concerns annotation size, DIMLFAC linear measurement scaling,
+  DIMRND rounding. A displayed measurement is not proof of exact geometry.
+- HPBOUNDRETAIN, HPBOUND and HPSEPARATE alter newly created objects;
+  HPGAPTOL permits nearly closed contours. HPMAXCONTOURPOINTS in BricsCAD
+  is a rendering cutoff (zero disables it), not a creation limit.
+- HATCHGENERATEBOUNDARY creates non-associative boundaries; HATCHTOBACK
+  is drawing-wide; ANNORESET synchronizes scale positions, ANNOUPDATE can
+  discard alternate representations. Verify target and selection intent.
+- REGENAUTO is documented obsolete/no-effect on AutoCAD versus a working
+  switch in BricsCAD; REGEN and REGENALL differ by viewport scope. SOLID
+  creates 2D filled polygons; FILLMODE and view affect filled display.
+- TEXTFIT requires single-line text; TEXTTOFRONT cannot move nested text
+  independently of containers. TEXTALLCAPS changes new text case on
+  listed AutoCAD targets. TEXTEVAL requires conditional data-to-code
+  analysis, not universal execution of text arguments.
+
 * Generation
 
 =make spec-review= creates the ledger, both sysvar suites and the command

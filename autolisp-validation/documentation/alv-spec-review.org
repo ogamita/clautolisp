@@ -841,6 +841,32 @@ Nine newly unresolved sysvar entries need target-specific mask semantics;
 no mask inferred from mere labels. 23 tooling tests and deterministic
 regeneration checks pass. No vendor runtime or ALV analyzer executed.
 
+* Semantic review pass 9 (registry revision 0.15)
+
+Review 146 further system variables and 75 commands, revisiting nine
+previous decisions. Add 30 atomic candidates / 90 scenario definitions;
+extend CALL-007 and SEC-001 for conditional TEXTEVAL text evaluation.
+The 718 rules / 2,154 acceptance scenarios now cover dimension effects,
+annotation modes, hatch topology/renderability, command scope and text
+interpretation. Distinguish exact geometry from annotation measurements.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 435 | 63 | 41 |
+| Mapped | 1046 | 276 | 84 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 83 | 30 | 0 |
+| Pending | 3149 | 1471 | 1496 |
+
+369 of 1,840 system variables and 125 of 1,621 command entries have
+individual decisions. Newly unresolved cases include DIMLWD/DIMLWE
+(merged lineweight range does not specify an enum), bit-coded dimension
+format/position fields, ANNOAUTOSCALE, HPDRAWORDER and contradictory
+DIMSHO obsolete/live dragging description. Do not invent mask values.
+The 3,257 sysvar, 1,314 command-effect and 84 binary draft triples are
+unchanged. 24 tooling tests and deterministic regeneration checks pass.
+No vendor runtime probes or ALV analyzer execution performed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

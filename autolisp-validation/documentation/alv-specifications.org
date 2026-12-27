@@ -318,3 +318,15 @@ actual effect are independent. Distinguish model no-op from unimplemented
 cador commands and require explicit effect obligations for CMD-020/021.
 Prompt traces and sysvar-dependent branches are target-qualified; the
 [[file:alv-command-contracts.org][command evidence catalogue]] is not a validated automaton.
+
+* Dimensions, hatch and annotation contracts (revision 0.15)
+
+Settings for annotation presentation are not geometric measurements.
+Master mode flags gate subsidiary settings (dimension arrowheads,
+fraction and fixed-extension modes, tolerance and fixed-height style).
+Hatching success with gap tolerance is not proof of exact topology;
+renderability is distinct from model creation. Distinguish association,
+annotation representations, display/viewport scope and nested object scope.
+A TEXTEVAL-enabled verified command text prompt is a conditional data-to-code
+sink; see [[file:alv-code-flow.org][code flow]] and
+[[file:alv-command-contracts.org][command contracts]].

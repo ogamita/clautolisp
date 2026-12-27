@@ -360,6 +360,40 @@ class RegistryTests(unittest.TestCase):
                       if r["semantic-status"] == "unresolved"}
         self.assertTrue({"UNDOCTL", "DYNMODE", "PLINETYPE", "PDFIMPORTMODE"} <= unresolved)
 
+    def test_annotation_and_hatch_review(self):
+        import csv
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("CAD-217", "sysvar-contracts", "DIMASO"),
+            ("CAD-219", "host-state", "DIMLUNIT"),
+            ("CAD-221", "object-contracts", "fixed"),
+            ("CAD-223", "abstract-values", "::"),
+            ("CAD-224", "geometry-contracts", "gap"),
+            ("CAD-227", "host-state", "1001"),
+            ("CMD-032", "command-traces", "inherited"),
+            ("CMD-036", "availability", "obsolete"),
+            ("CMD-042", "project-contracts", "subset"),
+            ("CMD-044", "object-contracts", "alternate"),
+            ("CMD-046", "def-use", "3DSOLID"),
+            ("CAD-229", "code-values", "(* pi 2)"),
+            ("CALL-007", "code-flow", "TEXTEVAL"),
+            ("SEC-001", "taint", "TEXTEVAL")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            fixtures = " ".join(x["fixture"] for x in r["test-map"].values())
+            self.assertIn(sample.lower(), fixtures.lower())
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = list(csv.DictReader(stream, delimiter="\t"))
+        for kind, count in (("command-entry", 125), ("system-variable-entry", 369)):
+            self.assertGreaterEqual(sum(r["kind"] == kind and r["semantic-status"] != "pending" for r in entries), count)
+        v = next(r for r in entries if r["id"].endswith("System Variable Entry: TEXTEVAL#1"))
+        self.assertTrue({"CAD-229", "CALL-007", "SEC-001"} <= set(v["semantic-rule-suffixes"].split(",")))
+        for n in ("DIMLWD", "DIMLWE", "DIMUNIT", "DIMSHO", "ANNOAUTOSCALE"):
+            v = next(r for r in entries if r["id"].endswith("System Variable Entry: "+n+"#1"))
+            self.assertEqual(v["semantic-status"], "unresolved")
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))
