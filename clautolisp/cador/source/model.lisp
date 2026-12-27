@@ -297,6 +297,8 @@ that is not part of a drawing."))
   (pickfirst nil)
   ;; the members of the last selection SSGET made, for its "_P"
   (previous-selection '())
+  ;; the viewport of the sheet that MVIEW made last, while none was current since: BricsCAD's TRANS goes through it
+  (newest-viewport nil)
   ;; how that selection took them, as PICKSET-PICKED
   (previous-picked '())
   ;; the handles of what the last ERASE, -BLOCK or -WBLOCK took away, for OOPS

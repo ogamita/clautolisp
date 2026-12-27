@@ -2431,6 +2431,8 @@ The part after the location is built from the template
 (trans p 0 99) is the point on AutoCAD 2022, nil on BricsCAD V25 / V27. For an erased
 entity AutoCAD answers nil and BricsCAD the point; for the vector (0 0 0), (0.0 0.0 0.0)
 and the point. (trans p 2 3) in the Model tab is nil on AutoCAD, the point on BricsCAD.
+On AutoCAD the sheet, 3, can be reached only from 2 and back, through the viewport: 3 is nil
+to come from, and like 2 to go to. On BricsCAD it is reached from everywhere.
 Each product's dialects do as it does; clautolisp and lax give the point.
 
 *** Why it matters

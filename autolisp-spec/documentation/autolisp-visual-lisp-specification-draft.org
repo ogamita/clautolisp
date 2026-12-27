@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.89
+#+VERSION: 0.14.90
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11367,7 +11367,7 @@ Function
   - `0`: WCS — World Coordinate System
   - `1`: UCS — current User Coordinate System
   - `2`: DCS — viewport Display Coordinate System
-  - `3`: PSDCS — paper-space DCS (only valid as the *to* designator and only from `2`)
+  - `3`: PSDCS — paper-space DCS, the display of a viewport on its sheet (on AutoCAD only from `2` and to `2`, see Compatibility)
   - an ename: the Object Coordinate System of that entity
   - a list (extrusion vector): the OCS implied by that extrusion
 - `to`: same designator vocabulary as `from`.
@@ -11390,7 +11390,10 @@ None.
 *** Compatibility
 Measured on BricsCAD V25.2 fr_FR and V27.1.07 en_US Windows (tt-probe, 2026-12-15; both identical), on a fresh drawing in its plan view:
 - Under a UCS moved to (10 0 0) and turned 90 degrees about Z, `(trans '(11.0 2.0 3.0) 0 1)` is `(2.0 -1.0 3.0)`, `(trans '(1.0 2.0 3.0) 1 0)` is `(8.0 1.0 3.0)`, and with `disp` true the origin is dropped: `(trans '(1.0 2.0 3.0) 0 1 T)` is `(2.0 -1.0 3.0)`.
-- The DCS (2) of the plan view is the WCS whatever the UCS: `(trans '(1.0 2.0 3.0) 1 2)` is `(8.0 1.0 3.0)` there. The PSDCS (3) from model space is the identity; on AutoCAD 2022 there is none in the Model tab, `(trans p 2 3)` and `(trans p 3 2)` are `nil` there (~probes/sunset/probe-marked-questions.lsp~, 2026-12-25). Off the plan view the DCS has its origin at TARGET and its axes from VIEWDIR and VIEWTWIST, read in the WCS, on both products (~probes/sunset/probe-marked-questions-2.lsp~).
+- The DCS (2) of the plan view is the WCS whatever the UCS: `(trans '(1.0 2.0 3.0) 1 2)` is `(8.0 1.0 3.0)` there. Off the plan view the DCS has its origin at TARGET and its axes from VIEWDIR and VIEWTWIST, read in the WCS, on both products (~probes/sunset/probe-marked-questions-2.lsp~).
+- The PSDCS (3) is the DCS of a viewport of the sheet as it lies on the sheet: scaled by its group 41 over its group 45, with the place 12 of the display at the centre 10; the Z coordinate is scaled too, and a displacement is only scaled. Measured on AutoCAD 2022, BricsCAD V25 and V27 (~probes/sunset/probe-trans-and-views.lsp~ and ~-2.lsp~, 2026-12-27).
+  - AutoCAD: `(trans p 2 3)` and `(trans p 3 2)` go through the viewport that is current, or was the last to be when the sheet is; they are `nil` in the Model tab and on a sheet without viewports. From any other system 3 is the same as 2, and from 3 to any other the answer is `nil` with `ERRNO` 16.
+  - BricsCAD: 3 can be combined with every other system. In the Model tab and on a sheet without viewports it is the WCS. On a sheet whose viewports were not current since the last `MVIEW`, it is that of the new one.
 - An extrusion vector or an entity name designates the ECS of the arbitrary axis algorithm: `(trans '(1.0 2.0 3.0) 0 '(1.0 0.0 0.0))` is `(2.0 3.0 1.0)` (the same with `disp`), and for a CIRCLE whose 210 is (1 0 0), `(trans '(1.0 2.0 3.0) 0 circle)` is `(2.0 3.0 1.0)` and `(trans '(1.0 2.0 3.0) circle 0)` is `(3.0 1.0 2.0)`. `'(0.0 0.0 1.0)` is the WCS.
 - An integer that names no space (4) answers `nil`; a non-integer designator (a string) is a bad argument, `nil` as the point too. A 2D point gets Z 0, integer coordinates become reals.
 

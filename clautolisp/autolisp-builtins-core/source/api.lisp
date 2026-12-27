@@ -8663,20 +8663,7 @@ none."
         (return-from builtin-getvar nil))
       (%dispatch-lispsys-foreign-dialect-diagnostic "GETVAR"))
     (let ((host (%sysvar-host (current-evaluation-host))))
-      (%in-current-ucs host string (host-getvar host string)))))
-
-(defun %in-current-ucs (host name value)
-  "VALUE of the variable NAME as GETVAR gives it: the view is in the coordinates of the current
-UCS (AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-ucs-command.lsp)."
-  (if (and (consp value)
-           (member name '("VIEWDIR" "TARGET" "VIEWCTR") :test #'string-equal)
-           (eql 0 (host-getvar host "WORLDUCS")))
-      (destructuring-bind (origin x y z) (%trans-ucs-frame host)
-        (let ((from (if (string-equal name "VIEWDIR") '(0d0 0d0 0d0) origin))
-              (point (%trans-doubles value)))
-          (loop for axis in (list x y z)
-                collect (reduce #'+ (mapcar (lambda (p o a) (* (- p o) a)) point from axis)))))
-      value))
+      (view-variable-in-ucs host string (host-getvar host string)))))
 
 (defun lispsys-registry-key (&optional (dialect (ignore-errors (current-evaluation-dialect))))
   "Where LISPSYS is persisted for DIALECT's product, the way the vendor keeps
@@ -12717,7 +12704,7 @@ an integer on BricsCAD only (probe-catalogue-gaps-7.lsp)."
 ;;; The DCS off the plan view has its origin at TARGET, Z along VIEWDIR, X and Y
 ;;; the arbitrary axes of VIEWDIR turned by -VIEWTWIST: measured on AutoCAD 2022
 ;;; and BricsCAD V27 (probe-marked-questions-2.lsp, 2026-12-25), also with a UCS.
-;;; SPEC-UNCERTAIN: the PSDCS from a paper-space viewport.
+;;; The PSDCS is that display on the sheet, scaled as the viewport is: probe-trans-and-views.lsp and -2.lsp (2026-12-27).
 
 (defun %trans-doubles (v)
   (let ((v (mapcar (lambda (c) (coerce c 'double-float)) v)))
@@ -12747,20 +12734,34 @@ WCS for a zero NORMAL."
     (list (%trans-host-vector host "UCSORG" '(0d0 0d0 0d0))
           x y (%cross x y))))
 
-(defun %trans-dcs-frame (host)
-  (let* ((normal (%trans-host-vector host "VIEWDIR" '(0d0 0d0 1d0)))
-         (frame (%trans-normal-frame normal))
-         (twist (- (let ((value (and host (ignore-errors (host-getvar host "VIEWTWIST")))))
-                     (if (realp value) (coerce value 'double-float) 0d0))))
-         (c (cos twist))
-         (s (sin twist)))
-    (destructuring-bind (origin x y z) frame
-      (declare (ignore origin))
+(defun %trans-view-frame (target direction twist)
+  "The frame of a display that looks at TARGET from DIRECTION with TWIST."
+  (destructuring-bind (x y z) (rest (%trans-normal-frame direction))
+    (let ((target (%trans-doubles target)) (c (cos twist)) (s (- (sin twist))))
       (if (zerop twist)
-          (list (%trans-host-vector host "TARGET" '(0d0 0d0 0d0)) x y z)
-          (let ((tx (mapcar (lambda (a b) (+ (* c a) (* s b))) x y))
-                (ty (mapcar (lambda (a b) (- (* c b) (* s a))) x y)))
-            (list (%trans-host-vector host "TARGET" '(0d0 0d0 0d0)) tx ty z))))))
+          (list target x y z)
+          (list target
+                (mapcar (lambda (a b) (+ (* c a) (* s b))) x y)
+                (mapcar (lambda (a b) (- (* c b) (* s a))) x y)
+                z)))))
+
+(defun %trans-dcs-frame (host)
+  (%trans-view-frame (%trans-host-vector host "TARGET" '(0d0 0d0 0d0))
+                     (%trans-host-vector host "VIEWDIR" '(0d0 0d0 1d0))
+                     (let ((twist (and host (ignore-errors (host-getvar host "VIEWTWIST")))))
+                       (if (realp twist) (coerce twist 'double-float) 0d0))))
+
+(defun %trans-sheet-frames (host)
+  "The frame of the display of the viewport of the sheet, and that of the sheet seen through it, with its scale at the
+end; NIL without a viewport."
+  (let ((view (and host (host-sheet-view host))))
+    (when view
+      (destructuring-bind (target direction twist place centre scale) view
+        (destructuring-bind (origin x y z) (%trans-view-frame target direction twist)
+          (values (list origin x y z)
+                  ;; the point of the model that is seen at 0,0 of the sheet
+                  (let ((across (- (first place) (/ (first centre) scale))) (up (- (second place) (/ (second centre) scale))))
+                    (list (mapcar (lambda (o a b) (+ o (* across a) (* up b))) origin x y) x y z scale))))))))
 
 (defun %trans-frame (designator host operator-name role)
   "The frame of the TRANS space DESIGNATOR, or :UNKNOWN for an integer code
@@ -12774,7 +12775,11 @@ that names no space."
                                  (and (not (%autocad-dialect-p))
                                       (= designator (ftruncate designator)))))
      (case (truncate designator)
-       ((0 3) +trans-world-frame+)
+       (0 +trans-world-frame+)
+       ;; AutoCAD: the display, see BUILTIN-TRANS for the rest; BricsCAD: the sheet through its viewport
+       (3 (cond ((%autocad-dialect-p) (%trans-dcs-frame host))
+                ((nth-value 1 (%trans-sheet-frames host)))
+                (t +trans-world-frame+)))
        (1 (%trans-ucs-frame host))
        (2 (%trans-dcs-frame host))
        (t :unknown)))
@@ -12820,12 +12825,22 @@ that names no space."
     (when (and (or (eq from-frame :unknown) (eq to-frame :unknown))
                (not (and (eq from-frame :unknown) (not (eql from 4)))))
       (%divergence "trans-space" "TRANS" "the number of no coordinate system" "the point" "nil"))
-    ;; between the view and the paper there is no way in the Model tab for
-    ;; AutoCAD 2022 (probe-marked-questions-2.lsp, 2026-12-25)
-    (when (and (member from '(2 3)) (member to '(2 3)) (/= from to)
-               (eql 1 (ignore-errors (host-getvar host "TILEMODE"))))
-      (%divergence "trans-space" "TRANS" "2 and 3 in the Model tab" "nil" "the point")
-      (when (%autocad-dialect-p) (return-from builtin-trans nil)))
+    ;; The sheet, 3. AutoCAD goes there only from the display and back, through the viewport; for all else 3 is the display
+    ;; to go to, and no place to come from; ERRNO is 16 even when it goes through the viewport. BricsCAD goes to it and back from everywhere.
+    (when (and (or (eql 3 from) (eql 3 to)) (not (eql from to)))
+      (multiple-value-bind (display sheet) (%trans-sheet-frames host)
+        (cond ((and (or (eql 2 from) (eql 2 to)) (or (null display) (eql 1 (ignore-errors (host-getvar host "CVPORT")))))
+               (%divergence "trans-space" "TRANS" "2 and 3 outside of a viewport of the sheet"
+                            "nil in the Model tab, through the viewport on the sheet" "2 is the world on the sheet, 3 in the Model tab"))
+              ((or (eql 2 from) (eql 2 to)))
+              ((eql 3 from)
+               (%divergence "trans-space" "TRANS" "3 to come from, but to 2" "nil" "the point"))
+              ((or display (not (equalp +trans-world-frame+ (%trans-dcs-frame host))))
+               (%divergence "trans-space" "TRANS" "3 to go to, but from 2" "the point on the display" "the point on the sheet")))
+        (when (%autocad-dialect-p)
+          (cond ((and display (eql 2 from)) (errno-and-return 16 nil) (setf from-frame display to-frame sheet))
+                ((and display (eql 2 to)) (errno-and-return 16 nil) (setf from-frame sheet to-frame display))
+                ((or (eql 3 from) (eql 2 from)) (return-from builtin-trans (errno-and-return 16 nil)))))))
     (if (or (keywordp from-frame) (keywordp to-frame))
         ;; An integer that names no space: nil on BricsCAD, the point itself on
         ;; AutoCAD 2022 (catalogue case 276).
@@ -12836,15 +12851,15 @@ that names no space."
               ;; from 4, one past the known, AutoCAD gives the point too
               ((and (eq from-frame :unknown) (not (eql from 4))) (errno-and-return 16 nil))
               (t p))
-        (destructuring-bind (fo fx fy fz) from-frame
-          (destructuring-bind (to* tx ty tz) to-frame
+        (destructuring-bind (fo fx fy fz &optional (from-scale 1)) from-frame
+          (destructuring-bind (to* tx ty tz &optional (to-scale 1)) to-frame
             (let* ((world (loop for o in fo for x in fx for y in fy for z in fz
                                 collect (+ (if displacement-p 0d0 o)
-                                           (* (first p) x) (* (second p) y) (* (third p) z))))
+                                           (/ (+ (* (first p) x) (* (second p) y) (* (third p) z)) from-scale))))
                    (relative (if displacement-p
                                  world
                                  (mapcar #'- world to*))))
-              (flet ((dot (axis) (reduce #'+ (mapcar #'* relative axis))))
+              (flet ((dot (axis) (+ 0d0 (* to-scale (reduce #'+ (mapcar #'* relative axis))))))
                 (list (dot tx) (dot ty) (dot tz)))))))))
 
 (defun builtin-textbox (entity-list)

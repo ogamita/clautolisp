@@ -64,6 +64,7 @@
         do (unless (eql place (%viewport-place entity)) (%entity-set-group entity 68 place))))
 
 (defun %make-viewport-current (host entity)
+  (unless (%sheet-p entity) (setf (doc-session-newest-viewport (cador-document-session host)) nil))
   (%place-viewports (cons entity (remove entity (%shown-viewports host)))))
 
 (defun %go-to-sheet (host)
@@ -120,7 +121,7 @@ Without a page, that which the products give it: A4 or Letter, lying."
 ;;; --- Making them ------------------------------------------------------------------------------------
 
 (defun %model-box (host)
-  "The low and the high corner of what is in the model, or of its limits when nothing is."
+  "The low and the high corner (X Y Z) of what is in the model, or those (X Y) of its limits when nothing is."
   (let ((boxes (with-block-boxes ()
                  (loop for entity in (%selectable-entities host)
                        for box = (and (not (%ss-paper-space-entity-p entity))
@@ -128,9 +129,9 @@ Without a page, that which the products give it: A4 or Letter, lying."
                        when box collect box))))
     (flet ((corner (least part i) (%num (reduce least boxes :key (lambda (box) (nth i (funcall part box))))))
            (limit (name) (mapcar #'%num (subseq (sysvar-cell-value (cador-sysvar host name)) 0 2))))
-      (let ((low (and boxes (list (corner #'min #'first 0) (corner #'min #'first 1))))
-            (high (and boxes (list (corner #'max #'second 0) (corner #'max #'second 1)))))
-        (if (and boxes (not (equal low high)))
+      (let ((low (and boxes (list (corner #'min #'first 0) (corner #'min #'first 1) (corner #'min #'first 2))))
+            (high (and boxes (list (corner #'max #'second 0) (corner #'max #'second 1) (corner #'max #'second 2)))))
+        (if (and boxes (not (and (eql (first low) (first high)) (eql (second low) (second high)))))
             (values low high)
             (values (limit "LIMMIN") (limit "LIMMAX")))))))
 
@@ -145,24 +146,35 @@ Without a page, that which the products give it: A4 or Letter, lying."
   (let ((pixels (max 16 (%pixels host width))))
     (/ pixels (- pixels 6))))
 
-(defun %fitted-view (host width height)
-  "The centre and the height of the view of a viewport WIDTH by HEIGHT that shows the whole model: with 2 % more
-on BricsCAD, with 6 pixels of its window on AutoCAD."
+(defun %fitted-view (host width height &optional look)
+  "The centre on the screen and the height of the view of a viewport WIDTH by HEIGHT that shows the whole model: with 2 %
+more on BricsCAD, with 6 pixels of its window on AutoCAD. Then its LOOK, (TARGET DIRECTION TWIST), or that of the model."
   (multiple-value-bind (low high) (%model-box host)
-    (let* ((w (- (first high) (first low))) (h (- (second high) (second low)))
-           (margin (if (%bricscad-p) (constantly 1.02d0) (lambda (size) (%viewport-margin host size)))))
-      (values (list (/ (+ (first low) (first high)) 2) (/ (+ (second low) (second high)) 2) 0.0d0)
-              (max (* h (funcall margin height)) (* w (funcall margin width) (/ height width)))))))
+    (destructuring-bind (target direction twist)
+        (or look
+            (funcall '%look-of-new-viewport host
+                     (list (/ (+ (first low) (first high)) 2) (/ (+ (second low) (second high)) 2) 0.0d0)))
+      (let* ((places (loop for x in (list (first low) (first high))
+                           append (loop for y in (list (second low) (second high))
+                                        append (loop for z in (remove-duplicates (list (%num (or (third low) 0)) (%num (or (third high) 0))))
+                                                     collect (funcall '%on-screen (list x y z) target direction twist)))))
+             (left (reduce #'min places :key #'first)) (right (reduce #'max places :key #'first))
+             (bottom (reduce #'min places :key #'second)) (top (reduce #'max places :key #'second))
+             (margin (if (%bricscad-p) (constantly 1.02d0) (lambda (size) (%viewport-margin host size)))))
+        (values (list (/ (+ left right) 2) (/ (+ bottom top) 2) 0.0d0)
+                (max (* (- top bottom) (funcall margin height)) (* (- right left) (funcall margin width) (/ height width)))
+                (list target direction twist))))))
 
-(defun %viewport-data (layer centre width height number place view-centre view-height kind)
-  "The groups of a viewport. KIND is :SHEET for that of a sheet, :MADE for one that ActiveX made, :VIEW for another."
-  (let ((bricscad (%bricscad-p)) (zero (list 0.0d0 0.0d0 0.0d0)))
+(defun %viewport-data (layer centre width height number place view-centre view-height kind &optional look)
+  "The groups of a viewport. KIND is :SHEET for that of a sheet, :MADE for one that ActiveX made, :VIEW for another.
+LOOK is its (TARGET DIRECTION TWIST), if it is no plan view from the origin."
+  (let ((bricscad (%bricscad-p)) (zero (list 0.0d0 0.0d0 0.0d0)) (look (or look '((0 0 0) (0 0 1) 0))))
     (append
      (list (cons 0 "VIEWPORT") (cons 100 "AcDbEntity") (cons 8 layer) (cons 100 "AcDbViewport")
            (cons 10 (%3d centre)) (cons 40 (%num width)) (cons 41 (%num height)) (cons 68 place) (cons 69 number)
            (cons 12 (%3d view-centre)) (cons 13 zero) (list 14 10.0d0 10.0d0 0.0d0) (list 15 10.0d0 10.0d0 0.0d0)
-           (list 16 0.0d0 0.0d0 1.0d0) (cons 17 (copy-list zero)) (cons 42 50.0d0) (cons 43 0.0d0) (cons 44 0.0d0)
-           (cons 45 (%num view-height)) (cons 50 0.0d0) (cons 51 0.0d0) (cons 72 (if bricscad 100 1000))
+           (cons 16 (%3d (second look))) (cons 17 (%3d (first look))) (cons 42 50.0d0) (cons 43 0.0d0) (cons 44 0.0d0)
+           (cons 45 (%num view-height)) (cons 50 0.0d0) (cons 51 (%num (third look))) (cons 72 (if bricscad 100 1000))
            (cons 90 (cond ((eq kind :view) (if bricscad 819296 819808)) (bricscad 557152) (t 819232)))
            (cons 1 "") (cons 281 0) (cons 71 1) (cons 74 (if (and (eq kind :made) (not bricscad)) 1 0))
            (cons 110 (copy-list zero)) (list 111 1.0d0 0.0d0 0.0d0) (list 112 0.0d0 1.0d0 0.0d0) (cons 79 0)
@@ -214,11 +226,11 @@ the model on 80 % of what can be printed. AutoCAD makes only the first when some
                (w (* 0.8d0 (- width left right))) (h (* 0.8d0 (- height bottom top)))
                (at (list (/ (- width left right) 2) (/ (- height bottom top) 2) 0.0d0)))
           (flet ((add (data) (clautolisp.drawing:add-entity (cador-active-drawing host) data :block "*Paper_Space")))
-            (multiple-value-bind (view-centre view-height) (%fitted-view host w h)
+            (multiple-value-bind (view-centre view-height look) (%fitted-view host w h)
               (let ((sheet (add (%viewport-data "0" centre sheet-width shown 1 1 centre shown :sheet)))
                     (entity (layout-entity layout)))
                 (when (or (%bricscad-p) (not filled))
-                  (add (%new-viewport-layers host (%viewport-data "0" at w h 2 2 view-centre view-height :view))))
+                  (add (%new-viewport-layers host (%viewport-data "0" at w h 2 2 view-centre view-height :view look))))
                 (when entity
                   (flet ((put (code x y) (%put-layout-group entity code (list (%num x) (%num y) 0.0d0))))
                     (put 10 (- left) (- bottom))
@@ -270,13 +282,15 @@ last one on BricsCAD."
                (%place-viewports (%shown-viewports host))))
       (%note-entity-modified entity))))
 
-(defun %add-sheet-viewport (host centre width height view-centre view-height)
+(defun %add-sheet-viewport (host centre width height view-centre view-height look)
   "A new viewport on the current sheet, on the current layer."
   (let ((entity (%host-add-entity host (%new-viewport-layers
                                         host (%viewport-data (%current-layer-name host) centre width height 0 0
-                                                             view-centre view-height :view))
+                                                             view-centre view-height :view look))
                                   'command "*Paper_Space")))
-    (when entity (%place-new-viewport host entity))))
+    (when entity
+      (setf (doc-session-newest-viewport (cador-document-session host)) entity)
+      (%place-new-viewport host entity))))
 
 ;;; --- The commands --------------------------------------------------------------------------------------
 
@@ -325,14 +339,15 @@ that have a name."
                           (last (and (not fitted) (not (%bricscad-p)) (%too-small-to-show-p host (min w h))
                                      (find-if-not #'%sheet-p (%shown-viewports host)))))
                      (when (and (plusp w) (plusp h))
-                       (multiple-value-bind (centre view)
-                           ;; two corners alone: one that is too small to be shown has the view of the last one
+                       (multiple-value-bind (centre view look)
+                           ;; two corners alone: one that is too small to be shown has the view of the last one, but its twist
                            (if last
-                               (values (%entity-group-value last 12) (%entity-group-value last 45))
+                               (values (%entity-group-value last 12) (%entity-group-value last 45)
+                                       (append (butlast (multiple-value-list (funcall '%viewport-look last))) '(0)))
                                (%fitted-view host w h))
                          (%add-sheet-viewport host (list (+ left (* width (/ (+ x0 x1) 2)))
                                                          (+ bottom (* height (/ (+ y0 y1) 2))) 0.0d0)
-                                              w h centre view)))))))
+                                              w h centre view look)))))))
              (several (count)
                (let* ((turn (and (< count 4) (not (%command-token-point (first tokens)))
                                  (not (%command-option-p (first tokens) "f" "fit"))
@@ -590,7 +605,9 @@ current, or back, and looks the same on the sheet."
   (let* ((number (%integer-value value name 0 33)) (scale (cdr (assoc number *standard-scales*))))
     (cond (scale (%put-group data 45 (%num (/ (%num (%group data 41)) scale))))
           ((eql 0 number)
-           (multiple-value-bind (centre height) (%fitted-view host (%group data 40) (%group data 41))
+           (multiple-value-bind (centre height) (%fitted-view host (%group data 40) (%group data 41)
+                                                            (list (%3d (%group data 17 '(0 0 0))) (%3d (%group data 16 '(0 0 1)))
+                                                                  (%num (%group data 51 0))))
              (%put-groups data 12 centre 45 height)))
           (t nil))))
 

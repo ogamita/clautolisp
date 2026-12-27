@@ -61,3 +61,37 @@
       (is (equal "T" (%dialect-print dialect (format nil "(progn ~A (setq b (dv '(\"_CA\" 30.0 60.0 \"_TW\" 20.0 \"\"))) (command \"_.DXFOUT\" ~S \"_V\" \"2018\" \"16\") (setq docs (vla-get-documents (vlax-get-acad-object)) d (vla-open docs ~:*~S)) (equal b (mapcar '(lambda (n / v) (setq v (vla-getvariable d n)) (if (= 'variant (type v)) (setq v (vlax-variant-value v))) (rd (if (= 'safearray (type v)) (vlax-safearray->list v) v))) '(\"VIEWDIR\" \"VIEWTWIST\" \"TARGET\" \"VIEWCTR\")) 0.002))"
                                                      +dview+ (%lisp-path file))))
           "~A" dialect))))
+
+;;; probe-trans-and-views.lsp and -2.lsp, AutoCAD 2022, BricsCAD V25 and V27, 2026-12-27.
+
+(defparameter +in-viewport+
+  "(progn (setvar \"TILEMODE\" 0) (command \"_.PSPACE\") (command \"_.MVIEW\" '(1.0 1.0) '(9.0 5.0)) (setq v (entlast)) (command \"_.MSPACE\") (setvar \"CVPORT\" (cdr (assoc 69 (entget v)))) (start) "
+  "The start of a program in a viewport 8 by 4 of the sheet that shows 20 by 10 at 10,5.")
+
+(test trans-through-a-viewport-of-the-sheet
+  (flet ((in (source) (concatenate 'string +in-viewport+ source)))
+    (%dview-gives
+     `((,(in "(list (rd (trans '(1.0 2.0 3.0) 2 3)) (rd (trans '(1.0 2.0 3.0) 3 2)) (rd (trans '(1.0 2.0 3.0) 2 3 T))))")
+         "((1.4 1.8 1.2) (0.0 2.5 7.5) (0.4 0.8 1.2))")
+       (,(in "(list (rd (trans '(1.0 2.0 3.0) 0 3)) (rd (trans '(1.0 2.0 3.0) 3 0)) (trans '(1.0 2.0 3.0) 3 3)))")
+         "((1.0 2.0 3.0) NIL (1.0 2.0 3.0))" "((1.4 1.8 1.2) (0.0 2.5 7.5) (1.0 2.0 3.0))")
+       ;; turned
+       (,(in "(dv '(\"_TW\" 30.0 \"\")) (list (rd (trans '(1.0 2.0 3.0) 2 3)) (rd (trans '(1.0 2.0 3.0) 3 2)) (rd (trans '(1.0 2.0 3.0) 0 3))))")
+         "((5.4 3.8 1.2) (-10.0 -2.5 7.5) (-6.294 -7.098 1.5))" "((2.936 0.068 1.2) (-3.84 6.83 7.5) (2.482 0.161 1.2))")
+       ;; on the sheet: BricsCAD takes 2 for the world there
+       (,(in "(dv '(\"_TW\" 30.0 \"\")) (command \"_.PSPACE\") (list (rd (trans '(1.0 2.0 3.0) 2 3)) (rd (trans '(1.0 2.0 3.0) 0 3))))")
+         "((5.4 3.8 1.2) (1.0 2.0 3.0))" "((2.482 0.161 1.2) (2.482 0.161 1.2))")
+       ;; the Model tab, in a view that is turned
+       ("(progn (dv '(\"_PO\" (5.0 5.0 0.0) (10.0 5.0 10.0) \"\")) (list (rd (trans '(1.0 2.0 3.0) 0 3)) (rd (trans '(1.0 2.0 3.0) 3 0)) (rd (trans '(1.0 2.0 3.0) 2 3))))"
+        "((-3.0 4.919 0.894) NIL NIL)" "((1.0 2.0 3.0) (1.0 2.0 3.0) (9.025 -4.0 1.342))")))))
+
+(test a-new-viewport-has-the-view-of-the-model
+  (%dview-gives
+   '(("(progn (entdel (entlast)) (entmake '((0 . \"LINE\") (10 2.0 2.0 0.0) (11 8.0 6.0 0.0))) (dv '(\"_PO\" (5.0 5.0 0.0) (10.0 5.0 10.0) \"_TW\" 20.0 \"\")) (setvar \"TILEMODE\" 0) (command \"_.PSPACE\") (command \"_.MVIEW\" '(1.0 1.0) '(9.0 5.0)) (setq v (entlast)) (list (g v 12) (g v 16) (g v 17) (g v 51)))"
+      "((-0.94 -0.342 0.0) (5.0 0.0 10.0) (5.0 5.0 0.0) 0.349)" "((5.288 -2.834 0.0) (5.0 0.0 10.0) (1.0 0.0 2.0) 0.349)"))))
+
+(test the-view-in-a-ucs
+  ;; through GETVAR and through ActiveX
+  (%dview-gives
+   '(("(progn (dv '(\"_PO\" (5.0 5.0 0.0) (10.0 5.0 10.0) \"\")) (command \"_.UCS\" \"_O\" '(3.0 2.0 1.0)) (command \"_.UCS\" \"_Z\" 20.0) (list (rd (getvar \"VIEWDIR\")) (rd (getvar \"VIEWCTR\")) (rd (vlax-safearray->list (vlax-variant-value (vla-getvariable (vla-get-activedocument (vlax-get-acad-object)) \"VIEWCTR\"))))))"
+      "((4.698 -1.71 10.0) (3.375 1.964 0.0) (3.375 1.964 0.0))" "((4.698 -1.71 10.0) (2.905 2.135 -1.0) (2.905 2.135 -1.0))"))))
