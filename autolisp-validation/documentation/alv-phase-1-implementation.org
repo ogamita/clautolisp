@@ -77,7 +77,7 @@ CDR, CONS, LENGTH, NULL, REVERSE, SQRT, NOT, EQ, ZEROP, MINUSP, NUMBERP
 and LISTP from the corresponding AutoLISP Spec 0.14.87 entries. LIST
 and STRLEN permit zero or more arguments. The six numeric and string
 comparison operators require at least one argument.
-Other dialects use source definitions only. A new global write replaces
+See =dialect-signatures= for the extended core, optional ranges and native TERPRI dispatch. A new global write replaces
 the reaching signature. Unresolved calls, unsupported control flow and
 depth exhaustion discard namespace facts. Repeated recursion contexts use may-write summaries. The traversal stops expanding
 at 64 frames and marks the analysis incomplete after 100000 visits.

@@ -83,6 +83,13 @@ Place one &REST name after required parameters and before slash locals.
 Extra arguments form a list, empty for an exact call. Strict mode rejects
 the extension and AutoCAD profiles issue a portability warning.
 
+** Select builtin signatures by dialect
+
+Strict, clautolisp, lax and AutoCAD 2026 profiles check core signatures,
+including optional argument ranges. Native AutoCAD 2026 and BricsCAD V26
+TERPRI accept zero arguments. The local extension accepts one file handle.
+Unverified combinations receive no builtin arity verdict.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and

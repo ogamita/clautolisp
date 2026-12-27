@@ -29,6 +29,11 @@ Unknown callees discard the remaining value assumptions.
 Place one &REST name after required parameters and before slash locals.
 Extra arguments form a list, empty for an exact call. Strict mode rejects
 the extension and AutoCAD profiles issue a portability warning.
+.PP
+Strict, clautolisp, lax and AutoCAD 2026 profiles check core signatures,
+including optional argument ranges. Native AutoCAD 2026 and BricsCAD V26
+TERPRI accept zero arguments. The local extension accepts one file handle.
+Unverified combinations receive no builtin arity verdict.
 .SH ENVIRONMENT
 The installed launcher selects the Lisp image using ALV_LISP (sbcl or ccl),
 then CLAUTOLISP_LISP. With neither set, it prefers SBCL and falls back to CCL.

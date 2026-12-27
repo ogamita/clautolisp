@@ -1,8 +1,9 @@
 (in-package #:clautolisp.alv)
 
-;; Ordinary, side-effect-free signatures from the corresponding Function
-;; Entries in AutoLISP Spec 0.14.87. Only the strict preview seeds these.
-(defparameter *strict-call-signatures*
+;; Arity contracts from AutoLISP Spec 0.14.87 Function Entries.
+;; Seed the local surface and documented AutoCAD 2026 core. Other
+;; vendor versions only receive individually established contracts.
+(defparameter *core-call-signatures*
   '(("1+" . 1) ("1-" . 1) ("ABS" . 1) ("ATOM" . 1)
     ("CAR" . 1) ("CDR" . 1) ("CONS" . 2) ("LENGTH" . 1)
     ("NULL" . 1) ("REVERSE" . 1) ("SQRT" . 1)
@@ -10,15 +11,46 @@
     ("NUMBERP" . 1) ("LISTP" . 1)
     ("=" . :one-or-more) ("/=" . :one-or-more) ("<" . :one-or-more)
     ("<=" . :one-or-more) (">" . :one-or-more) (">=" . :one-or-more)
+    ("TYPE" . 1) ("FIX" . 1) ("FLOAT" . 1) ("SIN" . 1) ("COS" . 1)
+    ("EXP" . 1) ("EXPT" . 2) ("LOG" . 1) ("ASCII" . 1) ("CHR" . 1)
+    ("ATOI" . 1) ("ATOF" . 1) ("ITOA" . 1) ("CADR" . 1) ("LAST" . 1)
+    ("ASSOC" . 2) ("MEMBER" . 2) ("NTH" . 2) ("DISTANCE" . 2)
+    ("ANGLE" . 2) ("POLAR" . 3) ("STRCAT" . :variadic)
+    ("SUBSTR" :range 2 3) ("STRCASE" :range 1 2) ("RTOS" :range 1 3)
+    ("EQUAL" :range 2 3) ("TRANS" :range 3 4)
     ("LIST" . :variadic) ("STRLEN" . :variadic)))
 
 (defstruct common-signature arity)
+(defstruct primitive name arity)
+
+(defun dialect-signatures (dialect)
+  (case (clautolisp.autolisp-reader:autolisp-dialect-name dialect)
+    ((:strict :clautolisp :lax)
+     (cons '("TERPRI" :range 0 1) *core-call-signatures*))
+    (:autocad-2026 (cons '("TERPRI" . 0) *core-call-signatures*))
+    (:bricscad-v26 '(("TERPRI" . 0)))
+    (otherwise nil)))
+
+(defun accepts-count-p (arity count)
+  (cond ((integerp arity) (= count arity))
+        ((eq arity :variadic) t)
+        ((eq arity :one-or-more) (plusp count))
+        ((eq (first arity) :range) (<= (second arity) count (third arity)))
+        (t (>= count (second arity)))))
+
+(defun arity-message (name arity count)
+  (cond ((integerp arity)
+         (format nil "~A expects ~D argument~:P, got ~D" name arity count))
+        ((and (consp arity) (eq :range (first arity)))
+         (format nil "~A expects ~D to ~D arguments, got ~D" name (second arity) (third arity) count))
+        (t (format nil "~A expects at least ~D argument~:P, got ~D"
+                   name (if (consp arity) (second arity) 1) count))))
 
 (defun call-arity (target)
   (typecase target
     (definition (definition-arity target))
     (common-signature (common-signature-arity target))
-    (string (cdr (assoc target *strict-call-signatures* :test #'string=)))))
+    (primitive (primitive-arity target))))
 
 ;; :UNKNOWN is distinct from the known AutoLISP NIL. Other values are
 ;; inert reader objects, callable descriptions, or :NON-NIL for truth only.
@@ -118,11 +150,10 @@
         (objects (analysis-indexed-objects analysis))
         (reported (make-hash-table :test 'eq))
         (remaining 100000))
-    (when (eq :strict (clautolisp.autolisp-reader:autolisp-dialect-name
-                       (analysis-dialect analysis)))
-      (loop for (name) in *strict-call-signatures*
-            do (setf (gethash name namespace)
-                     (make-abstract-cell :value name :value-known-p t))))
+    (loop for (name . arity) in (dialect-signatures (analysis-dialect analysis))
+          do (setf (gethash name namespace)
+                   (make-abstract-cell :value (make-primitive :name name :arity arity)
+                                       :value-known-p t)))
     (labels
         ((invalidate (frames)
            (clrhash namespace)
@@ -167,7 +198,7 @@
                                              (resolve-dynamic-cell name frames namespace))
                                      (return-from recursive-effects (invalidate frames)))
                                    (cond ((definition-p callee) (push callee pending))
-                                         ((not (stringp callee))
+                                         ((not (primitive-p callee))
                                           (return-from recursive-effects (invalidate frames)))))))))))
              (dolist (name writes)
                (let ((cell (resolve-dynamic-cell name frames namespace)))
@@ -184,24 +215,18 @@
                ;; Unknown operators may consume unevaluated operands and
                ;; change any global, including previously known functions.
                ((null arity) (invalidate frames))
-               ((or (and (integerp arity) (/= arity (length args)))
-                    (and (consp arity) (< (length args) (second arity)))
-                    (and (eq arity :one-or-more) (null args)))
+               ((not (accepts-count-p arity (length args)))
                 (unless (member arity (gethash form reported) :test #'equal)
                   (push arity (gethash form reported))
                   (add-finding analysis "ALV-CALL-002"
-                               (if (or (consp arity) (eq arity :one-or-more))
-                                   (format nil "~A expects at least ~D argument~:P, got ~D"
-                                           (name-of head) (if (consp arity) (second arity) 1) (length args))
-                                   (format nil "~A expects ~D argument~:P, got ~D"
-                                           (name-of head) arity (length args)))
+                               (arity-message (name-of head) arity (length args))
                                :span (object-span form)))
                 (when (some #'proper-form-p args) (invalidate frames))
                 :unknown)
                (t
                 (let ((values (loop for arg in args collect (visit arg frames caller))))
                   (cond
-                    ((stringp target) (builtin-result target values))
+                    ((primitive-p target) (builtin-result (primitive-name target) values))
                     ((or (typep target 'common-signature)
                          (not (eq cell (gethash (name-of head) namespace)))
                          (>= (length frames) 64))
