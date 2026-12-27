@@ -221,6 +221,10 @@ COM-object ids.")
 singleton AutoCAD.Application returned by (vlax-get-acad-object),
 or NIL before the first call. Lazily created together with its
 ActiveDocument so the vla-get-activedocument chain resolves.")
+   (kept-preferences         :initform (make-hash-table :test #'equalp)
+                             :reader   cador-kept-preferences
+                             :documentation "OBJECT.PROPERTY -> the value that a program gave
+a property of the Preferences objects that no system variable holds (preferences.lisp).")
    (pending-input            :initform '()
                              :accessor cador-pending-input
                              :documentation "The COMMAND tokens a LISP

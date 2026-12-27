@@ -1,0 +1,269 @@
+Display AUTOTRACKINGVECCOLOR variant 19 171
+Display CURSORSIZE 5
+Display DISPLAYLAYOUTTABS :VLAX-TRUE
+Display DISPLAYSCREENMENU error: Automation Error E_NOTIMPL; [IAcadPreferencesDisplay] function [DISPLAYSCREENMENU] not implemented yet
+
+Display DISPLAYSCROLLBARS :VLAX-FALSE
+Display DOCKEDVISIBLELINES 1
+Display GRAPHICSWINLAYOUTBACKGRNDCOLOR variant 19 16448250
+Display GRAPHICSWINMODELBACKGRNDCOLOR variant 19 1841432
+Display HISTORYLINES 256
+Display IMAGEFRAMEHIGHLIGHT :VLAX-FALSE
+Display LAYOUTCREATEVIEWPORT :VLAX-TRUE
+Display LAYOUTCROSSHAIRCOLOR -1
+Display LAYOUTDISPLAYMARGINS :VLAX-TRUE
+Display LAYOUTDISPLAYPAPER :VLAX-TRUE
+Display LAYOUTDISPLAYPAPERSHADOW :VLAX-FALSE
+Display LAYOUTSHOWPLOTSETUP :VLAX-FALSE
+Display MAXAUTOCADWINDOW :VLAX-TRUE
+Display MODELCROSSHAIRCOLOR -1
+Display SHOWRASTERIMAGE :VLAX-FALSE
+Display TEXTFONT error: Automation Error E_NOTIMPL; [IAcadPreferencesDisplay] function [TEXTFONT] not implemented yet
+
+Display TEXTFONTSIZE error: Automation Error E_NOTIMPL; [IAcadPreferencesDisplay] function [TEXTFONTSIZE] not implemented yet
+
+Display TEXTFONTSTYLE error: Automation Error E_NOTIMPL; [IAcadPreferencesDisplay] function [TEXTFONTSTYLE] not implemented yet
+
+Display TEXTWINBACKGRNDCOLOR 8553090
+Display TEXTWINTEXTCOLOR 16777215
+Display TRUECOLORIMAGES :VLAX-TRUE
+Display XREFFADEINTENSITY 50
+Drafting ALIGNMENTPOINTACQUISITION error: Automation Error E_NOTIMPL; [IAcadPreferencesDrafting] function [ALIGNMENTPOINTACQUISITION] not implemented yet
+
+Drafting AUTOSNAPAPERTURE :VLAX-FALSE
+Drafting AUTOSNAPAPERTURESIZE 10
+Drafting AUTOSNAPMAGNET :VLAX-TRUE
+Drafting AUTOSNAPMARKER :VLAX-TRUE
+Drafting AUTOSNAPMARKERCOLOR 122
+Drafting AUTOSNAPMARKERSIZE 8
+Drafting AUTOSNAPTOOLTIP :VLAX-TRUE
+Drafting AUTOTRACKTOOLTIP :VLAX-TRUE
+Drafting FULLSCREENTRACKINGVECTOR :VLAX-TRUE
+Drafting POLARTRACKINGVECTOR :VLAX-FALSE
+Files ACTIVEINVPROJECT error: Automation Error. Property [ACTIVEINVPROJECT] not available
+Files ALTFONTFILE "simplex.shx"
+Files ALTTABLETMENUFILE error: Automation Error E_NOTIMPL; [IAcadPreferencesFiles] function [ALTTABLETMENUFILE] not implemented yet
+
+Files AUTOSAVEPATH a string of 49
+Files COLORBOOKPATH a string of 73
+Files CONFIGFILE error: Automation Error E_NOTIMPL; [IAcadPreferencesFiles] function [CONFIGFILE] not implemented yet
+
+Files CUSTOMDICTIONARY a string of 83
+Files CUSTOMICONPATH error: Automation Error. Property [CUSTOMICONPATH] not available
+Files DEFAULTINTERNETURL a string of 27
+Files DRIVERSPATH ""
+Files ENTERPRISEMENUFILE error: Automation Error. Property [ENTERPRISEMENUFILE] not available
+Files FONTFILEMAP "default.fmp"
+Files HELPFILEPATH error: Automation Error E_NOTIMPL; [IAcadPreferencesFiles] function [HELPFILEPATH] not implemented yet
+
+Files LOGFILEPATH a string of 63
+Files MAINDICTIONARY "en_US.dic"
+Files MENUFILE a string of 84
+Files PAGESETUPOVERRIDESTEMPLATEFILE error: Automation Error. Property [PAGESETUPOVERRIDESTEMPLATEFILE] not available
+Files PLOTLOGFILEPATH a string of 63
+Files POSTSCRIPTPROLOGFILE ""
+Files PRINTERCONFIGPATH a string of 76
+Files PRINTERDESCPATH error: Automation Error E_NOTIMPL; [IAcadPreferencesFiles] function [PRINTERDESCPATH] not implemented yet
+
+Files PRINTERSTYLESHEETPATH a string of 76
+Files PRINTFILE "."
+Files PRINTSPOOLERPATH a string of 45
+Files PRINTSPOOLEXECUTABLE error: Automation Error E_NOTIMPL; [IAcadPreferencesFiles] function [PRINTSPOOLEXECUTABLE] not implemented yet
+
+Files QNEWTEMPLATEFILE "Default-m.dwt"
+Files SUPPORTPATH a string of 230
+Files TEMPFILEPATH a string of 49
+Files TEMPLATEDWGPATH a string of 73
+Files TEMPXREFPATH a string of 45
+Files TEXTEDITOR ""
+Files TEXTUREMAPPATH a string of 55
+Files TOOLPALETTEPATH a string of 86
+Files WORKSPACEPATH a string of 45
+OpenSave AUTOAUDIT :VLAX-FALSE
+OpenSave AUTOSAVEINTERVAL 20
+OpenSave CREATEBACKUP :VLAX-TRUE
+OpenSave DEMANDLOADARXAPP 3
+OpenSave FULLCRCVALIDATION :VLAX-FALSE
+OpenSave INCREMENTALSAVEPERCENT 50
+OpenSave LOGFILEON :VLAX-TRUE
+OpenSave MRUNUMBER error: Automation Error E_NOTIMPL; [IAcadPreferencesOpenSave] function [MRUNUMBER] not implemented yet
+
+OpenSave PROXYIMAGE 1
+OpenSave SAVEASTYPE 64
+OpenSave SAVEPREVIEWTHUMBNAIL :VLAX-TRUE
+OpenSave SHOWPROXYDIALOGBOX :VLAX-TRUE
+OpenSave TEMPFILEEXTENSION "ac$"
+OpenSave XREFDEMANDLOAD 1
+Output AUTOMATICPLOTLOG error: Automation Error. Property [AUTOMATICPLOTLOG] not available
+Output CONTINUOUSPLOTLOG error: Automation Error. Property [CONTINUOUSPLOTLOG] not available
+Output DEFAULTOUTPUTDEVICE error: Automation Error E_NOTIMPL; [IAcadPreferencesOutput] function [DEFAULTOUTPUTDEVICE] not implemented yet
+
+Output DEFAULTPLOTSTYLEFORLAYER "NORMAL"
+Output DEFAULTPLOTSTYLEFOROBJECTS "BYLAYER"
+Output DEFAULTPLOTSTYLETABLE ""
+Output DEFAULTPLOTTOFILEPATH error: Automation Error. Property [DEFAULTPLOTTOFILEPATH] not available
+Output OLEQUALITY 3
+Output PLOTLEGACY error: Automation Error E_NOTIMPL; [IAcadPreferencesOutput] function [PLOTLEGACY] not implemented yet
+
+Output PLOTPOLICY 1
+Output PRINTERPAPERSIZEALERT error: Automation Error E_NOTIMPL; [IAcadPreferencesOutput] function [PRINTERPAPERSIZEALERT] not implemented yet
+
+Output PRINTERSPOOLALERT error: Automation Error E_NOTIMPL; [IAcadPreferencesOutput] function [PRINTERSPOOLALERT] not implemented yet
+
+Output USELASTPLOTSETTINGS error: Automation Error E_NOTIMPL; [IAcadPreferencesOutput] function [USELASTPLOTSETTINGS] not implemented yet
+
+Profiles ACTIVEPROFILE "<<Profil sans nom>>"
+Selection DISPLAYGRIPS 2
+Selection DISPLAYGRIPSWITHINBLOCKS :VLAX-FALSE
+Selection GRIPCOLORSELECTED 240
+Selection GRIPCOLORUNSELECTED 72
+Selection GRIPSIZE 4
+Selection PICKADD :VLAX-TRUE
+Selection PICKAUTO :VLAX-TRUE
+Selection PICKBOXSIZE 4
+Selection PICKDRAG :VLAX-FALSE
+Selection PICKFIRST :VLAX-TRUE
+Selection PICKGROUP :VLAX-TRUE
+System BEEPONERROR error: Automation Error E_NOTIMPL; [IAcadPreferencesSystem] function [BEEPONERROR] not implemented yet
+
+System DISPLAYOLESCALE error: Automation Error E_NOTIMPL; [IAcadPreferencesSystem] function [DISPLAYOLESCALE] not implemented yet
+
+System ENABLESTARTUPDIALOG :VLAX-FALSE
+System LOADACADLSPINALLDOCUMENTS :VLAX-FALSE
+System SHOWWARNINGMESSAGES error: Automation Error E_NOTIMPL; [IAcadPreferencesSystem] function [SHOWWARNINGMESSAGES] not implemented yet
+
+System SINGLEDOCUMENTMODE :VLAX-FALSE
+System STORESQLINDEX error: Automation Error E_NOTIMPL; [IAcadPreferencesSystem] function [STORESQLINDEX] not implemented yet
+
+System TABLESREADONLY error: Automation Error E_NOTIMPL; [IAcadPreferencesSystem] function [TABLESREADONLY] not implemented yet
+
+User ADCINSERTUNITSDEFAULTSOURCE 0
+User ADCINSERTUNITSDEFAULTTARGET 0
+User HYPERLINKDISPLAYCURSOR error: Automation Error E_NOTIMPL; [IAcadPreferencesUser] function [HYPERLINKDISPLAYCURSOR] not implemented yet
+
+User KEYBOARDACCELERATOR error: Automation Error E_NOTIMPL; [IAcadPreferencesUser] function [KEYBOARDACCELERATOR] not implemented yet
+
+User KEYBOARDPRIORITY 2
+User SCMCOMMANDMODE 2
+User SCMDEFAULTMODE 1
+User SCMEDITMODE 1
+User SCMTIMEMODE error: Automation Error E_NOTIMPL; [IAcadPreferencesUser] function [SCMTIMEMODE] not implemented yet
+
+User SCMTIMEVALUE error: Automation Error E_NOTIMPL; [IAcadPreferencesUser] function [SCMTIMEVALUE] not implemented yet
+
+User SHORTCUTMENUDISPLAY error: Automation Error E_NOTIMPL; [IAcadPreferencesUser] function [SHORTCUTMENUDISPLAY] not implemented yet
+
+drawing EXTNAMES 1
+drawing ISOLINES 4
+drawing DISPSILH 0
+drawing CELWEIGHT -1
+drawing LWDISPLAY 0
+drawing MAXACTVP 64
+drawing SORTENTS 127
+drawing OLESTARTUP 0
+drawing FACETRES 0.5
+drawing SPLINESEGS 8
+drawing FILLMODE 1
+drawing QTEXTMODE 0
+drawing XEDIT 1
+drawing VISRETAIN 1
+drawing LWDEFAULT 25
+Database ALLOWLONGSYMBOLNAMES :VLAX-TRUE, set to :VLAX-FALSE gives :VLAX-FALSE EXTNAMES 1 -> 0
+Database CONTOURLINESPERSURFACE 4, set to 2 gives 2 ISOLINES 4 -> 2
+Database DISPLAYSILHOUETTE :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-TRUE DISPSILH 0 -> 1
+Database LINEWEIGHT -1, set to 50 gives 50 CELWEIGHT -1 -> 50
+Database LINEWEIGHTDISPLAY :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-TRUE LWDISPLAY 0 -> 1
+Database MAXACTIVEVIEWPORTS 64, set to 2 gives 2 MAXACTVP 64 -> 2
+Database OBJECTSORTBYPLOTTING :VLAX-TRUE, set to :VLAX-FALSE gives :VLAX-FALSE SORTENTS 127 -> 95
+Database OBJECTSORTBYPSOUTPUT :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-FALSE
+Database OBJECTSORTBYREDRAWS :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-FALSE
+Database OBJECTSORTBYREGENS :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-FALSE
+Database OBJECTSORTBYSELECTION :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-FALSE
+Database OBJECTSORTBYSNAP :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-FALSE
+Database OLELAUNCH :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-TRUE OLESTARTUP 0 -> 1
+Database RENDERSMOOTHNESS 0.5, set to 2.0 gives 2.0 FACETRES 0.5 -> 2.0
+Database SEGMENTPERPOLYLINE 8, set to 2 gives 2 SPLINESEGS 8 -> 2
+Database SOLIDFILL :VLAX-TRUE, set to :VLAX-FALSE gives :VLAX-FALSE FILLMODE 1 -> 0
+Database TEXTFRAMEDISPLAY :VLAX-FALSE, set to :VLAX-TRUE gives :VLAX-TRUE QTEXTMODE 0 -> 1
+Database XREFEDIT :VLAX-TRUE, set to :VLAX-FALSE gives :VLAX-FALSE XEDIT 1 -> 0
+Database XREFLAYERVISIBILITY :VLAX-TRUE, set to :VLAX-FALSE gives :VLAX-FALSE VISRETAIN 1 -> 0
+sysvar CURSORSIZE 5
+sysvar SCREENMENU nil
+sysvar WINDOWSTATE nil
+sysvar TRACKPATH 0
+sysvar APBOX 0
+sysvar APERTURE 10
+sysvar AUTOSNAP 127
+sysvar SAVETIME 20
+sysvar ISAVEBAK 1
+sysvar ISAVEPERCENT 50
+sysvar DEMANDLOAD 3
+sysvar FULLCRC nil
+sysvar LOGFILEMODE 1
+sysvar PROXYSHOW 1
+sysvar PROXYNOTICE 1
+sysvar RASTERPREVIEW 1
+sysvar THUMBSAVE nil
+sysvar XLOADCTL 1
+sysvar XFADECTL 50
+sysvar OLEQUALITY 3
+sysvar PSTYLEPOLICY 1
+sysvar PLOTLEGACY nil
+sysvar PAPERUPDATE 0
+sysvar GRIPS 2
+sysvar GRIPBLOCK 0
+sysvar GRIPCOLOR 72
+sysvar GRIPHOT 240
+sysvar GRIPSIZE 4
+sysvar PICKADD 1
+sysvar PICKAUTO 5
+sysvar PICKBOX 4
+sysvar PICKDRAG 0
+sysvar PICKFIRST 1
+sysvar PICKSTYLE 1
+sysvar STARTUP 3
+sysvar ACADLSPASDOC 0
+sysvar SDI 0
+sysvar STARTUPTODAY nil
+sysvar INSUNITSDEFSOURCE 0
+sysvar INSUNITSDEFTARGET 0
+sysvar SHORTCUTMENU 11
+sysvar SHORTCUTMENUDURATION 250
+sysvar LAYOUTTAB 1
+sysvar IMAGEHLT 0
+sysvar LAYOUTCREATEVIEWPORT nil
+sysvar SAVEFILEPATH a string of 49
+sysvar TEXTED 2
+sysvar MTEXTED ""
+sysvar FONTALT "simplex.shx"
+sysvar FONTMAP "default.fmp"
+sysvar DCTMAIN "en_US.dic"
+sysvar DCTCUST a string of 83
+sysvar INETLOCATION a string of 27
+sysvar TEMPPREFIX a string of 58
+sysvar XLOADPATH a string of 45
+sysvar CPROFILE "<<Profil sans nom>>"
+sysvar HPQUICKPREVIEW 0
+sysvar IMAGEFRAME 1
+sysvar DISPLAYSCREENMENU nil
+sysvar TRACKINGVECTOR nil
+sysvar PLOTROTMODE 2
+sysvar OLEHIDE 0
+sysvar BEEPONERROR nil
+sysvar DBLCLKEDIT 1
+sysvar HYPERLINKOPTIONS nil
+sysvar SAVEFIDELITY 1
+sysvar LAYOUTREGENCTL 2
+sysvar WSCURRENT "2D Drafting"
+sysvar PEDITACCEPT 0
+sysvar PUBLISHALLSHEETS 1
+sysvar MAXSORT 200
+sysvar MENUNAME a string of 84
+sysvar PLOTTRANSPARENCYOVERRIDE 1
+sysvar RTDISPLAY 0
+sysvar BKGCOLOR a string of 12
+sysvar BKGCOLORPS a string of 15
+sysvar SCROLLBARS nil
+sysvar CROSSHAIRCOLOR nil
+sysvar TXTFONT nil
+end
