@@ -149,8 +149,8 @@ AutoCAD writes it; a group 3 after a full group 1, as the DXF reference has it, 
     ("ellipse-curve" :point :vector :vector :double :range :range)
     ("point" :point))
   "What is in a record after its first fields, a reference, an integer and, but for a header or a transform, a reference. A
-:NEW-INTEGER is not in the lines of version 7, nor that of a coedge in those of 215; a :RANGE is I, or F and a number; :SIDES
-is single, or double and another word.")
+:NEW-INTEGER is not in the lines of version 7, nor that of a coedge in those of 215, but in those of 218; a :RANGE is I, or F and
+a number; :SIDES is single, or double and another word.")
 
 (defparameter *acis-words*
   '(("forward" . nil) ("reversed" . t) ("forward_v" . nil) ("reverse_v" . t) ("double" . t) ("single" . nil) ("out" . nil)
@@ -180,7 +180,8 @@ is single, or double and another word.")
   (and (stringp token) (plusp (length token)) (char= #\$ (char token 0)) (parse-integer token :start 1 :junk-allowed t)))
 
 (defun %typed-record (tokens version)
-  "The record of TOKENS, the name first, as (NAME (TYPE . VALUE) ...), or NIL when it is not known."
+  "The record of TOKENS, the name first, as (NAME (TYPE . VALUE) ...), or NIL when it is not known. Before version 7 a record
+began with its attribute only, and an edge had no parameters, which are NIL here."
   (let* ((name (first tokens)) (layout (rest (assoc name *acis-records* :test #'equal))) (rest (rest tokens)) (fields '()))
     (labels ((next () (if rest (pop rest) (return-from %typed-record nil)))
              (ref () (cons :ref (or (%acis-reference (next)) (return-from %typed-record nil))))
@@ -190,18 +191,18 @@ is single, or double and another word.")
                                                                 (return-from %typed-record nil)))))
              (triple () (list (cdr (double)) (cdr (double)) (cdr (double)))))
       (unless layout (return-from %typed-record nil))
-      (push (ref) fields) (push (int) fields)
-      (unless (member name '("asmheader" "transform") :test #'equal) (push (ref) fields))
+      (push (ref) fields) (push (if (< version 700) (cons :integer -1) (int)) fields)
+      (unless (member name '("asmheader" "transform") :test #'equal) (push (if (< version 700) (cons :ref -1) (ref)) fields))
       (dolist (type layout (cons name (nreverse fields)))
         (ecase type
           (:ref (push (ref) fields))
-          (:double (push (double) fields))
+          (:double (push (if (and (< version 700) (equal name "edge")) (cons :double nil) (double)) fields))
           ;; what a file has there when the lines do not say it
           (:new-integer (push (cond ((equal name "vertex") (if (< version 21200) (cons :integer 2) (int)))
-                                     ((< version 22300) (cons :integer 0))
+                                     ((%acis-reference (first rest)) (cons :integer 0))
                                      (t (int)))
                                fields))
-          (:string (let ((token (next))) (push (cons :string (if (consp token) (second token) "")) fields)))
+          (:string (let ((token (if (< version 700) '(:string "unknown") (next)))) (push (cons :string (if (consp token) (second token) "")) fields)))
           (:word (push (cons :word (next)) fields))
           (:sides (let ((word (next)))
                     (push (cons :word word) fields)
@@ -238,10 +239,49 @@ is single, or double and another word.")
             (progn (when record (push (nreverse record) records)) (setf record '()))
             (push token record))))))
 
+;;; The parameters of the ends of an edge: along a line from its point, or the angle on an ellipse from its major axis; of an edge
+;;; that goes against its curve, the opposite numbers.
+
+(defun %curve-parameter (curve point)
+  "Where POINT is on the typed record CURVE, a line or an ellipse; NIL on another curve."
+  (flet ((dot (u v) (reduce #'+ (mapcar #'* u v))))
+    (let* ((values (mapcar #'cdr (nthcdr 4 curve))) (from (mapcar #'- point (first values))))
+      (cond ((equal "straight-curve" (first curve)) (/ (dot from (second values)) (dot (second values) (second values))))
+            ((equal "ellipse-curve" (first curve))
+             (destructuring-bind ((nx ny nz) (mx my mz) ratio &rest range) (rest values)
+               (declare (ignore range))
+               (let ((minor (list (- (* ny mz) (* nz my)) (- (* nz mx) (* nx mz)) (- (* nx my) (* ny mx)))))
+                 (atan (/ (dot from minor) ratio) (dot from (list mx my mz))))))))))
+
+(defun %with-edge-parameters (records)
+  "The typed RECORDS of a version before 7, whose edges have the parameters of their ends now; NIL when one cannot be known."
+  (let ((all (coerce records 'vector)) (turn (* 2 pi)))
+    (labels ((record (field name)
+               (let ((number (cdr field)))
+                 (when (< -1 number (length all)) (let ((found (aref all number))) (and (equal name (first found)) found)))))
+             (place (vertex)
+               (let ((point (and vertex (record (nth 6 vertex) "point")))) (and point (cdr (nth 4 point))))))
+      (loop for edge in records
+            collect (if (not (equal "edge" (first edge)))
+                        edge
+                        (destructuring-bind (name attribute number other start at-start end at-end coedge curve sense string) edge
+                          (declare (ignore at-start at-end))
+                          (let* ((against (equal "reversed" (cdr sense)))
+                                 (known (and (<= 0 (cdr curve)) (< (cdr curve) (length all)) (aref all (cdr curve))))
+                                 (first (place (record start "vertex"))) (last (place (record end "vertex")))
+                                 (from (and known first (%curve-parameter known first))) (to (and known last (%curve-parameter known last))))
+                            (cond ((minusp (cdr curve)) (setf from 0.0d0 to 1.0d0)) ; a point, like that of a cone
+                                  ((not (and from to)) (return nil))
+                                  (t (when against (setf from (- from) to (- to)))
+                                     (when (and (equal "ellipse-curve" (first known)) (<= to (+ from 1d-10))) (incf to turn))))
+                            (list name attribute number other start (cons :double (float from 1d0)) end (cons :double (float to 1d0))
+                                  coedge curve sense string))))))))
+
 (defun acis-typed-records (lines)
   "The typed records of LINES as a file has them, with a header; NIL when one is not known."
   (let* ((lines (acis-plain-lines lines)) (version (%acis-version lines)) (records (%without-attributes (acis-body-records lines)))
          (typed (mapcar (lambda (record) (%typed-record record version)) records)))
+    (when (and (< version 700) (notany #'null typed)) (setf typed (%with-edge-parameters typed)))
     (cond ((or (null typed) (member nil typed)) nil)
           ((equal "asmheader" (first (first typed))) typed)
           (t (cons '("asmheader" (:ref . -1) (:integer . -1) (:string . "208.0.4.7009"))
@@ -251,7 +291,18 @@ is single, or double and another word.")
 
 ;;; --- bytes --------------------------------------------------------------------------------------------------------
 
+(defparameter *acis-of-formats*
+  '(("AC1024" 21500 "2 4") ("AC1021" 21200 "2 26") ("AC1018" 20800 "2 0") ("AC1014" 400 "1 0"))
+  "The version of the text, and the end of its first line, in the DXF files of each format of AutoCAD, the newest first.")
+
 (defparameter +acis-bytes-mark+ "ASM BinaryFile4")
+(defparameter +old-acis-bytes-mark+ "ACIS BinaryFile" "Before 2013.")
+
+(defun %acis-bytes-mark (bytes)
+  "The mark at the beginning of BYTES, or NIL."
+  (find-if (lambda (mark)
+             (and (< (length mark) (length bytes)) (every (lambda (char byte) (= (char-code char) byte)) mark bytes)))
+           (list +acis-bytes-mark+ +old-acis-bytes-mark+)))
 
 (defun %header-of-lines (lines)
   "The strings and the three numbers of the second and third line of LINES."
@@ -313,13 +364,13 @@ is single, or double and another word.")
 
 (defun acis-lines-of-bytes (bytes)
   "The lines, as AutoCAD writes them, of the BYTES of a file, or NIL when they are none."
-  (let ((at (length +acis-bytes-mark+)) (records '()) (fields '()) (name '()) (header '()))
+  (let ((at (length (%acis-bytes-mark bytes))) (records '()) (fields '()) (name '()) (header '()))
     (labels ((next () (if (< at (length bytes)) (prog1 (aref bytes at) (incf at)) (return-from acis-lines-of-bytes nil)))
              (uint (count) (loop for i below count sum (ash (next) (* 8 i))))
              (int () (let ((value (uint 4))) (if (logbitp 31 value) (- value (ash 1 32)) value)))
              (double () (acis-number-text (bits->double (uint 8)) 19))
              (text (length) (let ((string (make-string length))) (dotimes (i length string) (setf (char string i) (code-char (next)))))))
-      (unless (and (< at (length bytes)) (every (lambda (char byte) (= (char-code char) byte)) +acis-bytes-mark+ bytes))
+      (unless (plusp at)
         (return-from acis-lines-of-bytes nil))
       (let ((version (uint 4)))
         (uint 12)
@@ -356,7 +407,8 @@ is single, or double and another word.")
                        (#x15 (push (format nil "~D" (int)) fields))
                        (#x16 (push (format nil "~A ~A" (double) (double)) fields))
                        (t (return-from acis-lines-of-bytes nil)))))
-          (append (list (format nil "~D ~D 2 4          " version (length records))
+          (append (list (format nil "~D ~D ~A          " version (length records)
+                                (or (third (find version *acis-of-formats* :key #'second)) "2 4"))
                         (format nil "~{~D ~A ~}" (loop for string in header collect (length string) collect string))
                         (format nil "~{~A ~}" numbers))
                   (nreverse records)))))))
@@ -383,16 +435,20 @@ is single, or double and another word.")
                                                                           field))))))
     (values (subseq lines 0 (min 3 (length lines))) records end)))
 
+(defun %movable-acis-lines (lines)
+  "LINES, in the newest version when they are of one before 7, whose records are shorter."
+  (if (< 0 (%acis-version (acis-plain-lines lines)) 700) (acis-lines-as-now lines) lines))
+
 (defun acis-transform (lines)
   "(values ROWS PLACE SCALE) of the first body of LINES: the point P goes to SCALE times P of the axes ROWS, plus PLACE; and
 the numbers of the record of the body and of its transform, or NIL. No value when there is no body."
-  (let* ((records (nth-value 1 (%acis-record-lines lines)))
+  (let* ((records (nth-value 1 (%acis-record-lines (%movable-acis-lines lines))))
          (body (position-if (lambda (line) (eql 0 (search "body " line))) records))
          (number (and body (%acis-reference (nth 6 (acis-tokens (nth body records))))))
          (tokens (and number (<= 0 number) (nth number records) (acis-tokens (nth number records))))
          (numbers (and (equal "transform" (first tokens)) (<= 16 (length tokens))
                        (mapcar (lambda (token) (and (stringp token) (acis-text-number token))) (subseq tokens 3 16)))))
-    ;; in old text the record is shorter
+    ;; in old text that could not be made new the record is shorter
     (cond ((or (null body) (/= 8 (length (acis-tokens (nth body records))))) (values))
           ((and numbers (notany #'null numbers))
            (values (list (subseq numbers 0 3) (subseq numbers 3 6) (subseq numbers 6 9)) (subseq numbers 9 12) (nth 12 numbers)
@@ -439,7 +495,7 @@ the numbers of the record of the body and of its transform, or NIL. No value whe
 
 (defun acis-with-transform (lines rows place scale)
   "LINES, whose first body has another transform, or NIL when it cannot be."
-  (multiple-value-bind (known old-place old-scale body number) (acis-transform lines)
+  (multiple-value-bind (known old-place old-scale body number) (acis-transform (setf lines (%movable-acis-lines lines)))
     (declare (ignore old-place old-scale))
     (when known
       (multiple-value-bind (head records tail) (%acis-record-lines lines)
@@ -465,10 +521,6 @@ the numbers of the record of the body and of its transform, or NIL. No value whe
             new))))))
 
 ;;; --- the lines in an older file -----------------------------------------------------------------------------------
-
-(defparameter *acis-of-formats*
-  '(("AC1024" 21500 "2 4") ("AC1021" 21200 "2 26") ("AC1018" 20800 "2 0") ("AC1014" 400 "1 0"))
-  "The version of the text, and the end of its first line, in the DXF files of each format of AutoCAD, the newest first.")
 
 (defun acis-lines-for-format (lines format)
   "LINES as AutoCAD writes them in a file of FORMAT, a string like AC1018, that has them as text; LINES themselves when a record is
@@ -506,7 +558,7 @@ record: HEADLESS leaves it out; before version 7 a record began with its attribu
   (let* ((layout (rest (assoc name *acis-records* :test #'equal)))
          ;; the three first are the attribute, an integer and a reference; a header and a transform have no reference
          (head (if (member name '("asmheader" "transform") :test #'equal) 2 3))
-         (new (let ((at (position :new-integer layout))) (and at (< version (if (equal name "coedge") 22300 21200)) (+ head at)))))
+         (new (let ((at (position :new-integer layout))) (and at (< version (if (equal name "coedge") 21800 21200)) (+ head at)))))
     (loop for field in fields for at from 0
           unless (or (eql at new)
                      (and (< version 700)
@@ -605,7 +657,9 @@ record: HEADLESS leaves it out; before version 7 a record began with its attribu
                         (let* ((bytes (gethash (entity-handle-id entity) bodies))
                                (lines (if bytes (acis-lines-of-bytes bytes) (%acis-lines-of-file data))))
                           (when lines
-                            (when bytes (setf (gethash (%acis-key lines) *acis-bytes*) bytes))
+                            ;; the bytes of an older file are made anew, unless a record is not known
+                            (when (and bytes (or (equal +acis-bytes-mark+ (%acis-bytes-mark bytes)) (null (acis-typed-records lines))))
+                              (setf (gethash (%acis-key lines) *acis-bytes*) bytes))
                             (setf (entity-handle-data entity)
                                   (with-acis-lines (if (or (null bytes) (assoc 70 data))
                                                        data

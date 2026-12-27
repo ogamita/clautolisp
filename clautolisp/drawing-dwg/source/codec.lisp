@@ -26,16 +26,30 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
 ;;; LibreDWG 0.15 takes a section plane of a DXF file without its name and its settings and puts its back points over its
 ;;; line, and has no writer of its settings: AutoCAD would get something else. They stay out, which is said. The content of a
 ;;; table, which it does not read either, is in the table already, and AutoCAD makes such an object again when it saves.
+;;;
+;;; It knows some kinds of the objects by which AutoCAD keeps things associated (parametric constraints, associative arrays,
+;;; dimensions of a surface): of a network that has lost some, AutoCAD refuses the whole file (2026-12-27). So all stay out;
+;;; the entities themselves are there. The DIMASSOC of an ordinary dimension is no part of it.
 
-(defparameter *types-without-dwg* '("SECTIONOBJECT" "SECTION_MANAGER" "SECTION_SETTINGS" "TABLECONTENT" "TABLEGEOMETRY")
-  "The types that LibreDWG does not bring from a DXF file to a DWG file.")
+(defparameter *types-without-dwg*
+  '("SECTIONOBJECT" "SECTION_MANAGER" "SECTION_SETTINGS" "TABLECONTENT" "TABLEGEOMETRY" "ACDBASSOC*" "ACDBPERSSUBENTMANAGER")
+  "The types that LibreDWG does not bring from a DXF file to a DWG file; a * at the end stands for all that begin so.")
 
 (defun %say-what-is-lost (drawing)
-  (let ((count 0))
-    (map-entities (lambda (entity) (when (equalp "SECTIONOBJECT" (cdr (assoc 0 (entity-handle-data entity)))) (incf count))) drawing)
-    (when (plusp count)
+  (let ((planes 0) (actions 0))
+    (map-entities (lambda (entity)
+                    (let ((type (cdr (assoc 0 (entity-handle-data entity)))))
+                      (cond ((equalp "SECTIONOBJECT" type) (incf planes))
+                            ;; not the networks and the dependencies that serve them
+                            ((and (stringp type) (type-listed-p type '("ACDBASSOC*")) (search "ACTIONBODY" (string-upcase type)))
+                             (incf actions)))))
+                  drawing)
+    (when (plusp planes)
       (format *error-output* "~&; warning: the DWG file is written without ~D section plane~:P: LibreDWG cannot write ~:*~[~;it~:;them~]; a DXF file has ~:*~[~;it~:;them~].~%"
-              count))))
+              planes))
+    (when (plusp actions)
+      (format *error-output* "~&; warning: the DWG file is written without ~D associative action~:P (constraints, associative arrays, dimensions of surfaces): LibreDWG cannot write ~:*~[~;it~:;them~]; the entities are there, and a DXF file has ~:*~[~;it~:;them~].~%"
+              actions))))
 
 (defun dwg-write-drawing (drawing destination &key version)
   "Write DRAWING to the DWG file DESTINATION: the DXF codec emits a temp DXF

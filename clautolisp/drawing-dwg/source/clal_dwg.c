@@ -20,6 +20,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
+#include <math.h>
 #include "dwg.h"
 #include "dwg_api.h"
 #include "../../third-party/libredwg/src/bits.h"   /* Bit_Chain */
@@ -67,12 +69,221 @@ numbered_name (const unsigned char *name, size_t step)
  * whole file: by its fit points (splineflags 9) or by its control points
  * (knotparam 15). Likewise a solid, region or body says that nothing follows
  * its data, as those of dwg_add_BOX do, and a HATCH names its boundary by an
- * absolute handle. */
+ * absolute handle. An INSERT and a POLYLINE have their attributes, vertices
+ * and SEQEND by absolute handles of the kind of an owner, without which the
+ * audit of AutoCAD finds no end of the sequence; a DIMENSION says that its
+ * block is as large as it is, and that its lines have the usual spacing; the
+ * lineweight 0x1c, that the reader leaves in what says none, does not exist;
+ * and a layout has its viewports. */
+static void
+name_handle (BITCODE_H ref, int code)
+{
+  unsigned long long v = ref ? (unsigned long long)ref->absolute_ref : 0;
+
+  if (!v)
+    return;
+  ref->handleref.code = code;
+  ref->handleref.value = ref->absolute_ref;
+  for (ref->handleref.size = 0; v; v >>= 8)
+    ref->handleref.size++;
+}
+
+static void
+name_handles (BITCODE_H *refs, BITCODE_BL n, int code)
+{
+  BITCODE_BL i;
+
+  for (i = 0; refs && i < n; i++)
+    name_handle (refs[i], code);
+}
+
+static void
+complete_dimension (Dwg_DIMENSION_common *dim)
+{
+  /* that the text is at its own place (bit 0, the inverse of 128 in DXF) and
+   * the block is the one of the dimension (bit 1); AutoCAD sets bit 3 */
+  dim->flag1 = (dim->flag & 0x80 ? 0 : 1) | 2 | 8;
+  if (dim->ins_scale.x == 0.0 && dim->ins_scale.y == 0.0
+      && dim->ins_scale.z == 0.0)
+    dim->ins_scale.x = dim->ins_scale.y = dim->ins_scale.z = 1.0;
+  if (!dim->lspace_style)
+    dim->lspace_style = 1;
+  if (dim->lspace_factor == 0.0)
+    dim->lspace_factor = 1.0;
+}
+
+/* A DXF file has the control points of SPLINE and the fit points it goes
+ * through; a DWG has only the ones or the others. As AutoCAD does, keep the
+ * fit points, provided that the knots are what one of the three ways to space
+ * them gives, so that the curve remains the same. */
+static void
+take_fit_points (Dwg_Entity_SPLINE *spline)
+{
+  const BITCODE_BL n = spline->num_fit_pts;
+  BITCODE_BL way, i;
+
+  if (spline->scenario == 2 || n < 2 || !spline->fit_pts || !spline->knots
+      || spline->degree != 3 || spline->rational || spline->weighted
+      || spline->periodic || spline->num_knots != n + 6)
+    return;
+  for (way = 0; way < 3; way++)
+    {
+      const double *knots = spline->knots + 3;
+      const double scale = knots[n - 1] - knots[0];
+      double sum = 0.0, at = 0.0;
+      int same = scale > 0.0, turn;
+      for (turn = 0; same && turn < 2; turn++)
+        for (i = 1; i < n; i++)
+          {
+            const BITCODE_3DPOINT *a = &spline->fit_pts[i - 1], *b = a + 1;
+            double step = sqrt ((b->x - a->x) * (b->x - a->x)
+                                + (b->y - a->y) * (b->y - a->y)
+                                + (b->z - a->z) * (b->z - a->z));
+            step = way == 0 ? step : way == 1 ? sqrt (step) : 1.0;
+            if (turn == 0)
+              sum += step;
+            else
+              {
+                at += step;
+                if (fabs (at / sum - (knots[i] - knots[0]) / scale) > 1e-6)
+                  same = 0;
+              }
+          }
+      if (same)
+        {
+          spline->scenario = 2;
+          spline->knotparam = way;
+          return;
+        }
+    }
+}
+
+/* The viewports of the layouts of DWG, that a DXF file does not list. */
+static void
+complete_layouts (Dwg_Data *dwg)
+{
+  BITCODE_BL i, k;
+
+  for (i = 0; i < dwg->num_objects; i++)
+    {
+      Dwg_Object_LAYOUT *layout;
+      BITCODE_BL n = 0;
+      if (dwg->object[i].fixedtype != DWG_TYPE_LAYOUT
+          || !dwg->object[i].tio.object
+          || !(layout = dwg->object[i].tio.object->tio.LAYOUT)
+          || layout->num_viewports || layout->viewports
+          || !layout->block_header)
+        continue;
+      for (k = 0; k < dwg->num_objects; k++)
+        {
+          const Dwg_Object *obj = &dwg->object[k];
+          BITCODE_H *more;
+          if (obj->fixedtype != DWG_TYPE_VIEWPORT || !obj->tio.entity
+              || !obj->tio.entity->ownerhandle
+              || obj->tio.entity->ownerhandle->absolute_ref
+                     != layout->block_header->absolute_ref)
+            continue;
+          more = realloc (layout->viewports, (n + 1) * sizeof (*more));
+          if (!more)
+            break;
+          layout->viewports = more;
+          more[n++] = dwg_add_handleref (dwg, 4, obj->handle.value, NULL);
+        }
+      layout->num_viewports = n;
+    }
+}
+
+/* The reader leaves the empty strings of extended data out of a drawing of the
+ * formats since 2007, so that what follows takes their place. */
+static void
+complete_extended_data (Dwg_Object *obj)
+{
+  Dwg_Eed *eed = obj->tio.object->eed;
+  BITCODE_BL i, first = 0;
+
+  for (i = 0; eed && i < obj->tio.object->num_eed; i++)
+    {
+      if (eed[i].handle.code)
+        first = i;
+      if (eed[i].data || eed[i].raw)
+        continue;
+      eed[i].data = calloc (1, sizeof (Dwg_Eed_Data) + 2);
+      if (!eed[i].data)
+        return;
+      eed[i].data->u.eed_0.is_tu = 1;
+      eed[first].size += 3;
+    }
+}
+
+/* Whether NAME, in 8 or 16 bits, is "ACAD". */
+static int
+is_acad (const char *name)
+{
+  const char *acad = "ACAD";
+  size_t step, i;
+
+  if (!name || !name[0])
+    return 0;
+  step = name[1] ? 1 : 2;
+  for (i = 0; i < 5; i++)
+    if (name[step * i] != acad[i] || (step == 2 && name[step * i + 1]))
+      return 0;
+  return 1;
+}
+
+/* The extended data of what a DXF file has before its table of applications,
+ * the text styles above all: LibreDWG takes it for granted that ACAD has the
+ * handle 12. When it has another, AutoCAD refuses the file. */
+static void
+complete_applications (Dwg_Data *dwg)
+{
+  BITCODE_BL i, k;
+  unsigned long acad = 0;
+
+  for (i = 0; i < dwg->num_objects; i++)
+    {
+      Dwg_Object *obj = &dwg->object[i];
+      if (obj->fixedtype != DWG_TYPE_APPID || !obj->tio.object)
+        continue;
+      if (obj->handle.value == 0x12)
+        return;
+      if (is_acad (obj->tio.object->tio.APPID->name))
+        acad = obj->handle.value;
+    }
+  if (!acad)
+    return;
+  for (i = 0; i < dwg->num_objects; i++)
+    {
+      Dwg_Object *obj = &dwg->object[i];
+      Dwg_Eed *eed;
+      if (!obj->tio.object)
+        continue;
+      /* an entity has its own in the same place */
+      eed = obj->supertype == DWG_SUPERTYPE_ENTITY ? obj->tio.entity->eed
+                                                   : obj->tio.object->eed;
+      for (k = 0; eed
+                  && k < (obj->supertype == DWG_SUPERTYPE_ENTITY
+                              ? obj->tio.entity->num_eed
+                              : obj->tio.object->num_eed);
+           k++)
+        if (eed[k].handle.code && eed[k].handle.value == 0x12)
+          {
+            BITCODE_H ref = dwg_add_handleref (dwg, 5, acad, NULL);
+            if (ref)
+              {
+                eed[k].handle = ref->handleref;
+                eed[k].handle.code = 5;
+              }
+          }
+    }
+}
+
 static void
 complete_dwg (Dwg_Data *dwg)
 {
   BITCODE_BL i;
 
+  complete_applications (dwg);
   if (dwg->header_vars.unit1_ratio == 0.0)
     {
       dwg->header_vars.unit1_ratio = 412148564080.0;
@@ -87,13 +298,75 @@ complete_dwg (Dwg_Data *dwg)
       unsigned char *name;
       size_t step, end;
 
+      if (obj->tio.object && dwg->header.version >= R_2007)
+        complete_extended_data (obj);
+      /* the name in a file of 2000, that LibreDWG reads but doesn't write: it
+       * would leave the table out, and the records that it owns not */
+      if (obj->fixedtype == DWG_TYPE_DATATABLE && obj->dxfname
+          && !strcmp (obj->dxfname, "ACDBDATATABLE"))
+        strcpy (obj->dxfname, "DATATABLE");
+      if (obj->supertype == DWG_SUPERTYPE_ENTITY && obj->tio.entity)
+        {
+          Dwg_Object_Entity *ent = obj->tio.entity;
+          if (ent->linewt == 0x1c)
+            ent->linewt = 0x1d; /* ByLayer */
+          switch (obj->fixedtype)
+            {
+            case DWG_TYPE_INSERT:
+              name_handles (ent->tio.INSERT->attribs, ent->tio.INSERT->num_owned, 3);
+              name_handle (ent->tio.INSERT->first_attrib, 4);
+              name_handle (ent->tio.INSERT->last_attrib, 4);
+              name_handle (ent->tio.INSERT->seqend, 3);
+              break;
+            case DWG_TYPE_MINSERT:
+              name_handles (ent->tio.MINSERT->attribs, ent->tio.MINSERT->num_owned, 3);
+              name_handle (ent->tio.MINSERT->first_attrib, 4);
+              name_handle (ent->tio.MINSERT->last_attrib, 4);
+              name_handle (ent->tio.MINSERT->seqend, 3);
+              break;
+            case DWG_TYPE_POLYLINE_3D:
+              ent->tio.POLYLINE_3D->flag &= ~8; /* its kind, in DXF */
+              /* fall through */
+            case DWG_TYPE_POLYLINE_2D:
+            case DWG_TYPE_POLYLINE_PFACE:
+            case DWG_TYPE_POLYLINE_MESH:
+              {
+                /* the four begin in the same way */
+                Dwg_Entity_POLYLINE_2D *line = ent->tio.POLYLINE_2D;
+                name_handles (line->vertex, line->num_owned, 3);
+                name_handle (line->first_vertex, 4);
+                name_handle (line->last_vertex, 4);
+                name_handle (line->seqend, 3);
+                break;
+              }
+            case DWG_TYPE_DIMENSION_ORDINATE:
+              /* the group 70 has it as 64 */
+              ent->tio.DIMENSION_ORDINATE->flag2
+                  = (ent->tio.DIMENSION_ORDINATE->flag & 0x40) != 0;
+              /* fall through */
+            case DWG_TYPE_DIMENSION_LINEAR:
+            case DWG_TYPE_DIMENSION_ALIGNED:
+            case DWG_TYPE_DIMENSION_ANG3PT:
+            case DWG_TYPE_DIMENSION_ANG2LN:
+            case DWG_TYPE_DIMENSION_RADIUS:
+            case DWG_TYPE_DIMENSION_DIAMETER:
+            case DWG_TYPE_ARC_DIMENSION:
+            case DWG_TYPE_LARGE_RADIAL_DIMENSION:
+              complete_dimension (
+                  (Dwg_DIMENSION_common *)ent->tio.DIMENSION_LINEAR);
+              break;
+            default:
+              break;
+            }
+        }
       if (obj->fixedtype == DWG_TYPE_SPLINE && obj->tio.entity)
         {
           Dwg_Entity_SPLINE *spline = obj->tio.entity->tio.SPLINE;
           if (spline && !spline->splineflags && !spline->knotparam)
             {
+              take_fit_points (spline);
               if (spline->scenario == 2)
-                spline->splineflags = 9;
+                spline->splineflags = spline->flag & 1 ? 13 : 9;
               else
                 spline->knotparam = 15;
             }
@@ -128,14 +401,8 @@ complete_dwg (Dwg_Data *dwg)
                  h++)
               {
                 BITCODE_H ref = hatch->paths[p].boundary_handles[h];
-                if (ref && ref->handleref.code > 6 && ref->absolute_ref)
-                  {
-                    unsigned long long v = (unsigned long long)ref->absolute_ref;
-                    ref->handleref.code = 4;
-                    ref->handleref.value = ref->absolute_ref;
-                    for (ref->handleref.size = 0; v; v >>= 8)
-                      ref->handleref.size++;
-                  }
+                if (ref && ref->handleref.code > 6)
+                  name_handle (ref, 4);
               }
           continue;
         }
@@ -1953,14 +2220,93 @@ put_table_style (FILE *out, Dwg_Data *dwg, Dwg_Object *obj,
   put_row_style (out, dwg, style, &style->header_rowstyle, 2);
 }
 
+/* The solids, regions and bodies of DWG. Up to 2004 their text comes in blocks
+ * of 4096 characters, and LibreDWG ends a line at the end of each, in the
+ * middle of a number: make one block of them. In the formats of 2007 and 2010
+ * they have the bytes that later formats have in a section of their own, and
+ * the text that LibreDWG makes of them confounds numbers with references: put
+ * the bytes in such a section, which is what clautolisp reads, and leave the
+ * text out. Return whether there is one. */
+static int
+put_solids (FILE *texts, Dwg_Data *dwg)
+{
+  BITCODE_BL i, k;
+  int any = 0;
+
+  for (i = 0; i < dwg->num_objects; i++)
+    {
+      Dwg_Object *obj = &dwg->object[i];
+      Dwg_Entity_3DSOLID *solid;
+      if ((obj->fixedtype != DWG_TYPE__3DSOLID
+           && obj->fixedtype != DWG_TYPE_REGION
+           && obj->fixedtype != DWG_TYPE_BODY)
+          || !obj->tio.entity || !(solid = obj->tio.entity->tio._3DSOLID)
+          || solid->acis_empty)
+        continue;
+      if (solid->version == 1 && solid->num_blocks > 1 && solid->block_size
+          && solid->encr_sat_data)
+        {
+          size_t size = 0;
+          char *all;
+          for (k = 0; k < solid->num_blocks; k++)
+            size += solid->encr_sat_data[k] ? solid->block_size[k] : 0;
+          if (!(all = calloc (size + 1, 1)))
+            continue;
+          for (size = 0, k = 0; k < solid->num_blocks; k++)
+            {
+              if (solid->encr_sat_data[k])
+                {
+                  memcpy (all + size, solid->encr_sat_data[k],
+                          solid->block_size[k]);
+                  size += solid->block_size[k];
+                }
+              free (solid->encr_sat_data[k]);
+              solid->encr_sat_data[k] = NULL;
+            }
+          solid->encr_sat_data[0] = all;
+          solid->block_size[0] = size;
+          solid->num_blocks = 1;
+        }
+      else if (solid->version == 2 && solid->acis_data && solid->sab_size
+               && dwg->header.version < R_2013)
+        {
+          if (!any)
+            fprintf (texts, "  0\r\nSECTION\r\n  2\r\nACDSDATA\r\n");
+          any = 1;
+          fprintf (texts,
+                   "  0\r\nACDSRECORD\r\n 90\r\n1\r\n  2\r\nAcDbDs::ID\r\n"
+                   "280\r\n10\r\n320\r\n%llX\r\n  2\r\nASM_Data\r\n"
+                   "280\r\n15\r\n 94\r\n%lu\r\n",
+                   (unsigned long long)obj->handle.value,
+                   (unsigned long)solid->sab_size);
+          for (k = 0; k < solid->sab_size; k++)
+            {
+              if (k % 127 == 0)
+                fprintf (texts, "%s310\r\n", k ? "\r\n" : "");
+              fprintf (texts, "%02X",
+                       ((const unsigned char *)solid->acis_data)[k]);
+            }
+          fprintf (texts, "\r\n");
+          free (solid->acis_data);
+          solid->acis_data = NULL;
+          solid->sab_size = 0;
+          solid->version = 1;
+          solid->num_blocks = 0;
+        }
+    }
+  if (any)
+    fprintf (texts, "  0\r\nENDSEC\r\n");
+  return any;
+}
+
 /* Write to TEXTS what the tables and table styles of DWG say of themselves:
  * LibreDWG's DXF writer, that puts it otherwise, also changes colours of
- * tables. The places where the text of every object begins and, after the
- * last, ends; NULL when there is no such object or no memory. */
+ * tables. The places where the text of every object begins, then that of the
+ * solids, and where all ends; NULL when there is none or no memory. */
 static long *
 put_texts (FILE *texts, Dwg_Data *dwg)
 {
-  long *places = calloc (dwg->num_objects + 1, sizeof *places);
+  long *places = calloc (dwg->num_objects + 2, sizeof *places);
   int any = 0;
   BITCODE_BL i;
 
@@ -1979,7 +2325,12 @@ put_texts (FILE *texts, Dwg_Data *dwg)
       any = 1;
     }
   if (places)
-    places[i] = ftell (texts);
+    {
+      places[i] = ftell (texts);
+      if (put_solids (texts, dwg))
+        any = 1;
+      places[i + 1] = ftell (texts);
+    }
   if (!any)
     {
       free (places);
@@ -2072,6 +2423,10 @@ copy_with_tables (FILE *from, FILE *out, Dwg_Data *dwg, FILE *texts,
           free (code);
           continue;
         }
+      /* and the section of the solids at the end */
+      if (number == 0 && !strcmp (text, "EOF"))
+        copy_text (texts, places[dwg->num_objects],
+                   places[dwg->num_objects + 1], out);
       fprintf (out, "%s\r\n%s\r\n", code, text);
       free (code);
       free (text);
@@ -2128,6 +2483,14 @@ complete_table_styles (Dwg_Data *dwg)
     {
       Dwg_Object *obj = &dwg->object[i];
       Dwg_Object_TABLESTYLE *style;
+      if (obj->fixedtype == DWG_TYPE_MLINESTYLE && obj->tio.object
+          && obj->tio.object->tio.MLINESTYLE)
+        {
+          Dwg_Object_MLINESTYLE *lines = obj->tio.object->tio.MLINESTYLE;
+          mend_color (dwg, &lines->fill_color);
+          for (k = 0; lines->lines && k < lines->num_lines; k++)
+            mend_color (dwg, &lines->lines[k].color);
+        }
       if (obj->fixedtype != DWG_TYPE_TABLESTYLE || !obj->tio.object
           || !(style = obj->tio.object->tio.TABLESTYLE))
         continue;
@@ -2159,15 +2522,525 @@ complete_table_styles (Dwg_Data *dwg)
               = text_of (dwg, format ? format : "");
           free (format);
           style->cellstyles[k].name = text_of (dwg, names[k % 3]);
-          look->margin_horiz_spacing = look->margin_vert_spacing = 0.18;
+          /* three times the margin, as AutoCAD does */
+          look->margin_horiz_spacing = 3 * style->horiz_cell_margin;
+          look->margin_vert_spacing = 3 * style->vert_cell_margin;
           for (j = 0; look->borders && j < look->num_borders; j++)
-            look->borders[j].double_line_spacing = 0.045;
+            look->borders[j].double_line_spacing
+                = 0.75 * style->horiz_cell_margin;
         }
     }
 }
 
-/* Fill the tables of DWG, and make its fields, from the text DXF file it was
- * read from. */
+/* ---- What the DXF reader of LibreDWG takes for something else ------------ */
+
+/* Give COLOR what the groups from I on say, a number and perhaps a true
+ * colour, and return the place after them. */
+static size_t
+take_color (Dwg_Data *dwg, BITCODE_CMC *color, const Group *groups, size_t n,
+            size_t i)
+{
+  const int code = groups[i].code;
+  const long aci = int_of (&groups[i]);
+
+  if (aci == 257 && dwg->header.version >= R_2004a)
+    no_color (color);
+  else
+    set_color (dwg, color, aci);
+  for (i++; i < n && groups[i].code >= 420 && groups[i].code < 450; i++)
+    if (groups[i].code == code + 358 && aci != 257)
+      set_true_color (color, int_of (&groups[i]));
+  return i;
+}
+
+/* The transparency of an entity is the number of its group 440, with the kind
+ * in the upper byte, and it has a material of its own. */
+static void
+complete_entity (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups, size_t n)
+{
+  Dwg_Object_Entity *ent = obj->tio.entity;
+  size_t i;
+  int inside = 0;
+
+  for (i = 0; i < n; i++)
+    if (groups[i].code == 100)
+      {
+        if (inside)
+          return;
+        inside = !strcmp (groups[i].text, "AcDbEntity");
+      }
+    else if (inside && groups[i].code == 440)
+      {
+        const unsigned long value = strtoul (groups[i].text, NULL, 10);
+        ent->color.flag |= 0x20;
+        ent->color.alpha_type = value >> 24 & 0xff;
+        ent->color.alpha = value & 0xff;
+        ent->color.alpha_raw = value;
+      }
+    else if (inside && groups[i].code == 347 && ent->material_flags != 3)
+      {
+        const BITCODE_H ref = ref_of (dwg, 5, &groups[i]);
+        if (ref && dwg_ref_object_silent (dwg, ref))
+          {
+            ent->material = ref;
+            ent->material_flags = 3;
+          }
+      }
+}
+
+/* A text of the format of 2018 has a second description of itself, its
+ * "Embedded Object", whose groups the reader takes for those of the text. */
+static void
+complete_mtext (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups, size_t n)
+{
+  Dwg_Entity_MTEXT *mtext = obj->tio.entity->tio.MTEXT;
+  size_t i, second = n;
+  int inside = 0, annotative = 0;
+  BITCODE_BL heights = 0;
+
+  for (i = 0; i < n; i++)
+    if (groups[i].code == 101 && second == n)
+      second = i;
+    else if (groups[i].code == 1001
+             && !strcmp (groups[i].text, "AcadAnnotative"))
+      annotative = 1;
+  for (i = 0; second < n && i < second; i++)
+    {
+      const Group *g = &groups[i];
+      if (g->code == 100)
+        inside = !strcmp (g->text, "AcDbMText");
+      if (inside)
+        switch (g->code)
+          {
+          case 10: mtext->ins_pt.x = real_of (g); break;
+          case 20: mtext->ins_pt.y = real_of (g); break;
+          case 30: mtext->ins_pt.z = real_of (g); break;
+          case 11: mtext->x_axis_dir.x = real_of (g); break;
+          case 21: mtext->x_axis_dir.y = real_of (g); break;
+          case 31: mtext->x_axis_dir.z = real_of (g); break;
+          case 40: mtext->text_height = real_of (g); break;
+          case 41: mtext->rect_width = real_of (g); break;
+          case 46: mtext->rect_height = real_of (g); break;
+          case 71: mtext->attachment = int_of (g); break;
+          case 72: mtext->flow_dir = int_of (g); break;
+          case 73: mtext->linespace_style = int_of (g); break;
+          case 44: mtext->linespace_factor = real_of (g); break;
+          case 45: mtext->bg_fill_scale = real_of (g); break;
+          case 90: mtext->bg_fill_flag = int_of (g); break;
+          default: break;
+          }
+    }
+  if (dwg->header.version < R_2018 || annotative)
+    return;
+  mtext->is_not_annotative = 1;
+  mtext->class_version = 4;
+  mtext->default_flag = 1;
+  mtext->ignore_attachment = mtext->attachment;
+  mtext->column_type = 0;
+  free (mtext->column_heights);
+  mtext->column_heights = NULL;
+  mtext->num_column_heights = mtext->numfragments = 0;
+  mtext->auto_height = mtext->flow_reversed = 0;
+  for (i = second + 1; i < n && groups[i].code < 100; i++)
+    if (groups[i].code == 46)
+      heights++;
+  if (heights)
+    mtext->column_heights = calloc (heights, sizeof (BITCODE_BD));
+  heights = 0;
+  for (i = second + 1; i < n && groups[i].code < 100; i++)
+    {
+      const Group *g = &groups[i];
+      switch (g->code)
+        {
+        case 42: mtext->extents_width = real_of (g); break;
+        case 43: mtext->extents_height = real_of (g); break;
+        case 71: mtext->column_type = int_of (g); break;
+        case 72: mtext->numfragments = int_of (g); break;
+        case 44: mtext->column_width = real_of (g); break;
+        case 45: mtext->gutter = real_of (g); break;
+        case 73: mtext->auto_height = int_of (g) != 0; break;
+        case 74: mtext->flow_reversed = int_of (g) != 0; break;
+        case 46:
+          if (mtext->column_heights)
+            mtext->column_heights[heights++] = real_of (g);
+          break;
+        default: break;
+        }
+    }
+  /* the heights that are said, or a number without heights */
+  if (mtext->column_type == 2)
+    mtext->num_column_heights = mtext->auto_height ? mtext->numfragments
+                                                   : heights;
+}
+
+/* The colours of the views' styles, in the order of their groups 62. */
+static void
+complete_view_style (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups,
+                     size_t n)
+{
+  BITCODE_CMC *colors[7] = { NULL };
+  size_t i, k = 0;
+
+  if (obj->fixedtype == DWG_TYPE_SECTIONVIEWSTYLE)
+    {
+      Dwg_Object_SECTIONVIEWSTYLE *style
+          = obj->tio.object->tio.SECTIONVIEWSTYLE;
+      colors[0] = &style->identifier_color;
+      colors[1] = &style->arrow_symbol_color;
+      colors[2] = &style->plane_line_color;
+      colors[3] = &style->bend_line_color;
+      colors[4] = &style->viewlabel_text_color;
+      colors[5] = &style->hatch_color;
+      colors[6] = &style->hatch_bg_color;
+    }
+  else
+    {
+      Dwg_Object_DETAILVIEWSTYLE *style = obj->tio.object->tio.DETAILVIEWSTYLE;
+      colors[0] = &style->identifier_color;
+      colors[1] = &style->arrow_symbol_color;
+      colors[2] = &style->boundary_line_color;
+      colors[3] = &style->viewlabel_text_color;
+      colors[4] = &style->connection_line_color;
+      colors[5] = &style->borderline_color;
+    }
+  for (i = 0; i < n && k < 7 && groups[i].code != 1001;)
+    if (groups[i].code == 62 && colors[k])
+      i = take_color (dwg, colors[k++], groups, n, i);
+    else
+      i++;
+  /* a file of 2000 says none */
+  if (k == 0)
+    for (; k < 7 && colors[k]; k++)
+      set_color (dwg, colors[k], k < 6 ? 256 : 257);
+}
+
+static void
+complete_sun (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups, size_t n)
+{
+  size_t i;
+
+  for (i = 0; i < n; i++)
+    if (groups[i].code == 63)
+      {
+        take_color (dwg, &obj->tio.object->tio.SUN->color, groups, n, i);
+        return;
+      }
+}
+
+/* What a visual style has: the kind of the field, its place, that of the
+ * number that says whether it is its own, its group in the DXF files up to
+ * 2010, and what AutoCAD's own styles have. */
+typedef struct
+{
+  char kind; /* L or S whole, B yes or no, D real, C colour, T text */
+  size_t place, own;
+  int code;
+  double usual;
+} Look;
+
+#define LOOK(kind, name, code, usual)                                         \
+  { kind, offsetof (Dwg_Object_VISUALSTYLE, name),                            \
+    offsetof (Dwg_Object_VISUALSTYLE, name##_int), code, usual }
+
+static const Look looks[58] = {
+  LOOK ('L', face_lighting_model, 71, 2),
+  LOOK ('L', face_lighting_quality, 72, 1),
+  LOOK ('L', face_color_mode, 73, 0),
+  LOOK ('L', face_modifier, 90, 0),
+  LOOK ('D', face_opacity, 40, 0.6),
+  LOOK ('D', face_specular, 41, 30),
+  LOOK ('C', face_mono_color, 63, 7),
+  LOOK ('S', edge_model, 74, 1),
+  LOOK ('L', edge_style, 91, 0),
+  LOOK ('C', edge_intersection_color, 64, 7),
+  LOOK ('C', edge_obscured_color, 65, 257),
+  LOOK ('L', edge_obscured_ltype, 75, 1),
+  LOOK ('L', edge_intersection_ltype, 175, 1),
+  LOOK ('D', edge_crease_angle, 42, 1),
+  LOOK ('L', edge_modifier, 92, 0),
+  LOOK ('C', edge_color, 66, 7),
+  LOOK ('D', edge_opacity, 43, 1),
+  LOOK ('L', edge_width, 76, 1),
+  LOOK ('L', edge_overhang, 77, 6),
+  LOOK ('L', edge_jitter, 78, 2),
+  LOOK ('C', edge_silhouette_color, 67, 7),
+  LOOK ('L', edge_silhouette_width, 79, 5),
+  LOOK ('L', edge_halo_gap, 170, 0),
+  LOOK ('L', edge_isolines, 171, 0),
+  LOOK ('B', edge_do_hide_precision, 290, 0),
+  LOOK ('L', display_settings, 93, 1),
+  LOOK ('D', display_brightness, 44, 0),
+  LOOK ('L', display_shadow_type, 173, 0),
+  /* since 2013 */
+  LOOK ('B', b_prop1c, 0, 0),
+  LOOK ('B', b_prop1d, 0, 1),
+  LOOK ('B', b_prop1e, 0, 1),
+  LOOK ('B', b_prop1f, 0, 0),
+  LOOK ('B', b_prop20, 0, 0),
+  LOOK ('B', b_prop21, 0, 0),
+  LOOK ('B', b_prop22, 0, 0),
+  LOOK ('B', b_prop23, 0, 0),
+  LOOK ('B', b_prop24, 0, 0),
+  LOOK ('L', bl_prop25, 0, 50),
+  LOOK ('D', bd_prop26, 0, 0),
+  LOOK ('D', bd_prop27, 0, 1),
+  LOOK ('L', bl_prop28, 0, 0),
+  LOOK ('C', c_prop29, 0, 18),
+  LOOK ('L', bl_prop2a, 0, 50),
+  LOOK ('L', bl_prop2b, 0, 3),
+  LOOK ('C', c_prop2c, 0, 5),
+  LOOK ('B', b_prop2d, 0, 0),
+  LOOK ('L', bl_prop2e, 0, 50),
+  LOOK ('L', bl_prop2f, 0, 50),
+  LOOK ('L', bl_prop30, 0, 50),
+  LOOK ('B', b_prop31, 0, 0),
+  LOOK ('L', bl_prop32, 0, 50),
+  LOOK ('C', c_prop33, 0, 256),
+  LOOK ('D', bd_prop34, 0, 1),
+  LOOK ('L', edge_wiggle, 0, 2),
+  LOOK ('T', strokes, 0, 0),
+  LOOK ('B', b_prop37, 0, 0),
+  LOOK ('D', bd_prop38, 0, 1),
+  LOOK ('D', bd_prop39, 0, 1),
+};
+
+/* Give the field of LOOK in STYLE what the groups from I on say, and return
+ * the place after them; without groups give it the usual value. */
+static size_t
+take_look (Dwg_Data *dwg, Dwg_Object_VISUALSTYLE *style, const Look *look,
+           const Group *groups, size_t n, size_t i)
+{
+  char *const place = (char *)style + look->place;
+  const Group *g = groups ? &groups[i] : NULL;
+
+  switch (look->kind)
+    {
+    case 'L': *(BITCODE_BL *)place = g ? int_of (g) : look->usual; break;
+    case 'S': *(BITCODE_BS *)place = g ? int_of (g) : look->usual; break;
+    case 'B': *(BITCODE_B *)place = g ? int_of (g) != 0 : look->usual; break;
+    case 'D': *(BITCODE_BD *)place = g ? real_of (g) : look->usual; break;
+    case 'T':
+      free (*(BITCODE_T *)place);
+      *(BITCODE_T *)place = text_of (dwg, g ? g->text : "strokes_ogs.tif");
+      break;
+    case 'C':
+      if (g)
+        return take_color (dwg, (BITCODE_CMC *)place, groups, n, i);
+      if (look->usual == 257 && dwg->header.version >= R_2004a)
+        no_color ((BITCODE_CMC *)place);
+      else
+        set_color (dwg, (BITCODE_CMC *)place, look->usual);
+      break;
+    }
+  return i + 1;
+}
+
+static void
+complete_visual_style (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups,
+                       size_t n)
+{
+  Dwg_Object_VISUALSTYLE *style = obj->tio.object->tio.VISUALSTYLE;
+  size_t i, k, first = n;
+  int kinds = 0;
+
+  for (i = 0; i < n && !(groups[i].code == 100
+                         && !strcmp (groups[i].text, "AcDbVisualStyle"));
+       i++)
+    ;
+  for (k = 0; k < 58; k++)
+    {
+      take_look (dwg, style, &looks[k], NULL, 0, 0);
+      /* AutoCAD has these two not of their own */
+      *(BITCODE_BS *)((char *)style + looks[k].own) = k != 0x33 && k != 0x34;
+    }
+  if (!style->ext_lighting_model)
+    style->ext_lighting_model = 2;
+  style->num_props = 58;
+  for (k = i; k < n && groups[k].code != 1001; k++)
+    if (groups[k].code == 70)
+      {
+        if (kinds++ == 0)
+          style->style_type = int_of (&groups[k]);
+        else
+          first = k + 1;
+      }
+  if (first < n)
+    /* since 2013: one after the other */
+    for (i = first, k = 0; k < 58 && i < n && groups[i].code != 1001; k++)
+      {
+        i = take_look (dwg, style, &looks[k], groups, n, i);
+        if (i < n && groups[i].code == 176)
+          *(BITCODE_BS *)((char *)style + looks[k].own)
+              = int_of (&groups[i++]);
+      }
+  else
+    {
+      const Look *last = NULL;
+      while (i < n && groups[i].code != 1001)
+        {
+          for (k = 0; k < 28 && looks[k].code != groups[i].code; k++)
+            ;
+          if (k < 28)
+            {
+              last = &looks[k];
+              i = take_look (dwg, style, last, groups, n, i);
+              continue;
+            }
+          if (groups[i].code == 176 && last)
+            *(BITCODE_BS *)((char *)style + last->own) = int_of (&groups[i]);
+          i++;
+        }
+    }
+  style->display_brightness_bl = (BITCODE_BLd)style->display_brightness;
+}
+
+/* A new item of the data of an XRECORD, that says what G does. */
+static Dwg_Resbuf *
+item_of (Dwg_Data *dwg, const Group *g, BITCODE_BL *size)
+{
+  Dwg_Resbuf *item = calloc (1, sizeof (Dwg_Resbuf));
+
+  if (!item)
+    return NULL;
+  item->type = g->code;
+  *size += 2;
+  switch (dwg_resbuf_value_type (g->code))
+    {
+    case DWG_VT_HANDLE:
+    case DWG_VT_OBJECTID:
+      item->value.absref = strtoull (g->text, NULL, 16);
+      *size += 8;
+      return item;
+    case DWG_VT_BOOL:
+    case DWG_VT_INT8:
+      item->value.i8 = int_of (g);
+      *size += 1;
+      return item;
+    case DWG_VT_INT16:
+      item->value.i16 = int_of (g);
+      *size += 2;
+      return item;
+    case DWG_VT_INT32:
+      item->value.i32 = int_of (g);
+      *size += 4;
+      return item;
+    case DWG_VT_REAL:
+      item->value.dbl = real_of (g);
+      *size += 8;
+      return item;
+    case DWG_VT_STRING:
+      if (dwg->header.version >= R_2007)
+        {
+          item->value.str.is_tu = 1;
+          if (*g->text)
+            {
+              item->value.str.u.wdata = bit_utf8_to_TU (g->text, 0);
+              while (item->value.str.u.wdata
+                     && item->value.str.u.wdata[item->value.str.size])
+                item->value.str.size++;
+            }
+          *size += 2 + 2 * item->value.str.size;
+        }
+      else
+        {
+          item->value.str.codepage = dwg->header.codepage;
+          item->value.str.u.data = strdup (g->text);
+          item->value.str.size = strlen (g->text);
+          *size += 3 + item->value.str.size;
+        }
+      return item;
+    default:
+      free (item);
+      *size -= 2;
+      return NULL;
+    }
+}
+
+/* The reader leaves some groups of an XRECORD out, those that other objects
+ * have for their owner, their entries or their reactors (102, 330, 350, 360)
+ * and all the groups 280: put them where they were. */
+static void
+complete_xrecord (Dwg_Data *dwg, Dwg_Object *obj, const Group *groups,
+                  size_t n)
+{
+  Dwg_Object_XRECORD *record = obj->tio.object->tio.XRECORD;
+  Dwg_Resbuf **place = &record->xdata;
+  size_t i;
+
+  for (i = 0; i < n && !(groups[i].code == 100
+                         && !strcmp (groups[i].text, "AcDbXrecord"));
+       i++)
+    ;
+  i++;
+  if (i < n && groups[i].code == 280)
+    record->cloning = int_of (&groups[i++]);
+  while (i < n && groups[i].code != 1001)
+    {
+      const int code = groups[i].code;
+      if (*place && (*place)->type == code)
+        {
+          i++;
+          if (dwg_resbuf_value_type (code) == DWG_VT_POINT3D)
+            {
+              if (i < n && groups[i].code == code + 10)
+                i++;
+              if (i < n && groups[i].code == code + 20)
+                i++;
+            }
+        }
+      else
+        {
+          Dwg_Resbuf *item = item_of (dwg, &groups[i++], &record->xdata_size);
+          if (!item)
+            continue;
+          item->nextrb = *place;
+          *place = item;
+          record->num_xdata++;
+        }
+      place = &(*place)->nextrb;
+    }
+}
+
+/* Mend the object that GROUPS describe. */
+static void
+complete_object (Dwg_Data *dwg, const Group *groups, size_t n)
+{
+  size_t i;
+  Dwg_Object *obj = NULL;
+
+  for (i = 0; i < n && groups[i].code != 100 && !obj; i++)
+    if (groups[i].code == 5)
+      obj = dwg_resolve_handle_silent (
+          dwg, strtoull (groups[i].text, NULL, 16));
+  if (!obj || !obj->tio.object)
+    return;
+  if (obj->supertype == DWG_SUPERTYPE_ENTITY)
+    complete_entity (dwg, obj, groups, n);
+  switch (obj->fixedtype)
+    {
+    case DWG_TYPE_MTEXT:
+      complete_mtext (dwg, obj, groups, n);
+      break;
+    case DWG_TYPE_VISUALSTYLE:
+      complete_visual_style (dwg, obj, groups, n);
+      break;
+    case DWG_TYPE_SECTIONVIEWSTYLE:
+    case DWG_TYPE_DETAILVIEWSTYLE:
+      complete_view_style (dwg, obj, groups, n);
+      break;
+    case DWG_TYPE_XRECORD:
+      complete_xrecord (dwg, obj, groups, n);
+      break;
+    case DWG_TYPE_SUN:
+      complete_sun (dwg, obj, groups, n);
+      break;
+    default:
+      break;
+    }
+}
+
+/* Fill the tables of DWG, make its fields, and mend what was misread, from the
+ * text DXF file it was read from. */
 static void
 complete_from_dxf (Dwg_Data *dwg, const char *dxf_path)
 {
@@ -2191,7 +3064,7 @@ complete_from_dxf (Dwg_Data *dwg, const char *dxf_path)
             free (groups[--n].text);
           completer = !strcmp (text, "ACAD_TABLE") ? complete_table
                       : !strcmp (text, "FIELD")    ? make_field
-                                                   : NULL;
+                                                   : complete_object;
           free (text);
         }
       else if (completer)
@@ -2219,6 +3092,24 @@ path_with (const char *path, const char *end)
   return all ? strcat (strcpy (all, path), end) : NULL;
 }
 
+/* LibreDWG says of an ordinate dimension along X (64 in the group 70) that its
+ * text has been moved (128). */
+static void
+mend_ordinates (Dwg_Data *dwg)
+{
+  BITCODE_BL i;
+
+  for (i = 0; dwg->header.version >= R_13b1 && i < dwg->num_objects; i++)
+    if (dwg->object[i].fixedtype == DWG_TYPE_DIMENSION_ORDINATE
+        && dwg->object[i].tio.entity)
+      {
+        Dwg_Entity_DIMENSION_ORDINATE *dim
+            = dwg->object[i].tio.entity->tio.DIMENSION_ORDINATE;
+        dim->flag = (dim->flag & 0x3f) | (dim->flag1 & 1 ? 0 : 0x80)
+                    | (dim->flag2 & 1 ? 0x40 : 0);
+      }
+}
+
 int
 clal_dwg_to_dxf (const char *dwg_path, const char *dxf_path)
 {
@@ -2238,6 +3129,7 @@ clal_dwg_to_dxf (const char *dwg_path, const char *dxf_path)
   if (error >= DWG_ERR_CRITICAL)
     goto done;
 
+  mend_ordinates (&dwg);
   if (first && second && (texts = fopen (second, "w+b")))
     places = put_texts (texts, &dwg);
 
@@ -2297,6 +3189,7 @@ clal_dxf_to_dwg (const char *dxf_path, const char *dwg_path)
     }
 
   complete_dwg (&dwg);
+  complete_layouts (&dwg);
   complete_table_styles (&dwg);
   complete_from_dxf (&dwg, dxf_path);
   error = dwg_write_file (dwg_path, &dwg);

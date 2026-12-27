@@ -347,6 +347,19 @@ if [ -f "$lr/src/dwg2.spec" ] && ! grep -q 'cell,value.data_handle, 5, 344' "$lr
     echo "warning: the cells of tables in LibreDWG have changed: are they right up to the format 2007 still?" >&2
 fi
 
+# LibreDWG leaves out the material that an entity has of its own when it writes
+# a DWG file, unless it is built for debugging; AutoCAD reads it well.
+if [ -f "$lr/src/common_entity_data.spec" ]; then
+  awk '/Disabling MATERIAL handle/ { inside = 1; next }
+       inside && /material_flags\) = 0;/ { inside = 0; next }
+       { print }' "$lr/src/common_entity_data.spec" > "$lr/src/common_entity_data.spec.tmp.$$"
+  if cmp -s "$lr/src/common_entity_data.spec" "$lr/src/common_entity_data.spec.tmp.$$"; then
+    rm -f "$lr/src/common_entity_data.spec.tmp.$$"
+  else
+    mv "$lr/src/common_entity_data.spec.tmp.$$" "$lr/src/common_entity_data.spec"
+  fi
+fi
+
 # The value handed to cmake. On MSYS2/MinGW pass the BASENAME, not the absolute
 # POSIX path: MSYS2 converts a path-shaped argument to Windows form
 # (/mingw64/bin/gcc -> C:/msys64/mingw64/bin/gcc) at the process boundary, and
