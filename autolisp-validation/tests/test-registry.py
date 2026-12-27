@@ -309,6 +309,57 @@ class RegistryTests(unittest.TestCase):
             self.assertIn(sample.lower(), r["test-map"]["positive"]["fixture"].lower())
             self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
 
+    def test_command_evidence_catalogue(self):
+        import csv
+        from collections import Counter
+        with (ROOT / "rules" / "spec-command-contracts-0.14.87.tsv").open() as stream:
+            catalog = {r["command"]: r for r in csv.DictReader(stream, delimiter="\t")}
+        with (ROOT / "tests" / "spec-command-contract-cases-0.14.87.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(catalog), 1621)
+        self.assertEqual(Counter(r["cador-effect-status"] for r in catalog.values()),
+                         {"not-implemented": 1281, "model-no-op": 33, "implemented-listed": 307})
+        self.assertEqual(len(cases), 1314)
+        self.assertEqual(len({r["case-id"] for r in cases}), len(cases))
+        self.assertIn("not documented", catalog["-TEXT"]["autocad-documentation"])
+        self.assertIn("present", catalog["-TEXT"]["native-observations"])
+        self.assertIn("accoreconsole", catalog["INSERT"]["native-observations"])
+        for r in cases:
+            source = catalog[r["command"]]
+            self.assertEqual(r["source-sha256"], source["source-sha256"])
+            self.assertEqual(r["status"], "draft-target-contract-required")
+            self.assertEqual(r["rule-suffix"], {"not-implemented": "CMD-020",
+                "model-no-op": "CMD-021"}[source["cador-effect-status"]])
+            self.assertTrue(all(r[k] for k in ("target-condition", "positive", "negative", "unknown")))
+        self.assertEqual(catalog["BIMCLASSIFY"]["cador-effect-status"], "not-implemented")
+        self.assertEqual(catalog["-PDFIMPORT"]["cador-effect-status"], "model-no-op")
+
+    def test_command_and_sysvar_cross_contract_rules(self):
+        import csv
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("CMD-020", "effects", "logging"),
+            ("CMD-021", "project-contracts", "imported geometry"),
+            ("CMD-022", "host-state", "Blocks palette"),
+            ("CMD-023", "host-state", "fixed-height"),
+            ("CMD-026", "sysvar-contracts", "BLOCKEDITLOCK"),
+            ("CMD-028", "project-contracts", "entire drawing"),
+            ("CAD-215", "sysvar-contracts", "PDFIMPORTUSECLIPPING"),
+            ("GEO-042", "object-contracts", "BIMOSMODE")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            fixtures = " ".join(x["fixture"] for x in r["test-map"].values())
+            self.assertIn(sample.lower(), fixtures.lower())
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+        with (ROOT / "documentation" / "alv-spec-review-0.14.87.tsv").open() as stream:
+            entries = list(csv.DictReader(stream, delimiter="\t"))
+        for kind, count in (("command-entry", 50), ("system-variable-entry", 223)):
+            self.assertGreaterEqual(sum(r["kind"] == kind and r["semantic-status"] != "pending" for r in entries), count)
+        unresolved = {r["id"].split("Entry: ")[-1].split("#")[0] for r in entries
+                      if r["semantic-status"] == "unresolved"}
+        self.assertTrue({"UNDOCTL", "DYNMODE", "PLINETYPE", "PDFIMPORTMODE"} <= unresolved)
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

@@ -15,11 +15,15 @@ SPEC_LEDGER ?= documentation/alv-spec-review-0.14.87.tsv
 SPEC_SYSVAR_CASES ?= tests/spec-sysvar-cases-0.14.87.tsv
 SPEC_SYSVAR_CONTRACTS ?= rules/spec-sysvar-contracts-0.14.87.tsv
 SPEC_SYSVAR_CONTRACT_CASES ?= tests/spec-sysvar-contract-cases-0.14.87.tsv
+SPEC_COMMAND_CONTRACTS ?= rules/spec-command-contracts-0.14.87.tsv
+SPEC_COMMAND_CASES ?= tests/spec-command-contract-cases-0.14.87.tsv
 SPEC_BINARY_CASES ?= tests/spec-binary-cases-0.14.87.tsv
 .PHONY: spec-review check-spec-review
 spec-review:
 	$(PYTHON) scripts/review-spec.py "$(SPEC)" --ledger "$(SPEC_LEDGER)" --sysvar-cases "$(SPEC_SYSVAR_CASES)" --binary-cases "$(SPEC_BINARY_CASES)"
 	$(PYTHON) scripts/generate-sysvar-contracts.py "$(SPEC)" --catalogue "$(SPEC_SYSVAR_CONTRACTS)" --cases "$(SPEC_SYSVAR_CONTRACT_CASES)"
+	$(PYTHON) scripts/generate-command-contracts.py "$(SPEC)" --catalogue "$(SPEC_COMMAND_CONTRACTS)" --cases "$(SPEC_COMMAND_CASES)"
 check-spec-review:
 	$(PYTHON) scripts/review-spec.py "$(SPEC)" --ledger "$(SPEC_LEDGER)" --sysvar-cases "$(SPEC_SYSVAR_CASES)" --binary-cases "$(SPEC_BINARY_CASES)" --check
 	$(PYTHON) scripts/generate-sysvar-contracts.py "$(SPEC)" --catalogue "$(SPEC_SYSVAR_CONTRACTS)" --cases "$(SPEC_SYSVAR_CONTRACT_CASES)" --check
+	$(PYTHON) scripts/generate-command-contracts.py "$(SPEC)" --catalogue "$(SPEC_COMMAND_CONTRACTS)" --cases "$(SPEC_COMMAND_CASES)" --check

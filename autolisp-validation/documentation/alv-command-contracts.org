@@ -1,0 +1,72 @@
+#+title: ALV — Command evidence and effect contracts
+#+language: en
+
+* Evidence layers (registry revision 0.14)
+
+The pinned AutoLISP Spec 0.14.87 has 1,621 command entries. The generated
+=rules/spec-command-contracts-0.14.87.tsv= retains one source ID and SHA-256
+per entry, documentation listings, native observations (including exact
+platform, version and GETCNAME/registry method), reported cador effect status,
+aliases, options, argument sequence prose, prompt-sample headings and description.
+The source is authoritative for the full samples.
+
+Documentation silence is not nonavailability. A GETCNAME observation
+establishes a name in that measured context, not syntax, edition coverage,
+execution, UI behavior or successful side effects. Registry presence may
+mean demand-loading rather than an immediately active command. A probe
+under accoreconsole is not a GUI probe. A hyphenated command is a separate
+identity, as are aliases resolved in the actual namespace.
+
+| Cador source classification | Entries |
+|-----------------------------+---------|
+| Implemented in drawing model (listed) | 307 |
+| Recognized model-only no-op | 33 |
+| Not yet implemented | 1281 |
+| Total | 1621 |
+
+These are snapshot claims, not tested current capabilities. A recognized
+command can log a call or print a notice without producing a drawing effect.
+ALV-CMD-020 requires a verified unimplemented operation and a modeled-effect
+obligation; ALV-CMD-021 requires verified no-op semantics and an effect
+obligation. A deliberate log-only test or native implementation is not a
+finding for these predicates. Unknown dispatch, target or required effect
+is inconclusive; command name availability alone is not sufficient. The
+1,314 generated triples in =tests/spec-command-contract-cases-0.14.87.tsv=
+instantiate these two rules; independent prompt/effect predicates can still
+apply. They are scenario specifications, not runnable CAD scripts or
+completed prompt automata.
+
+* Prompt contracts and cross-variable dependencies
+
+A future target-qualified command automaton needs states, allowed token types,
+localized aliases, guards, state mutations, prompt-free transitions, terminal
+states, abort paths, and distinct command/command-s driver semantics. Link
+each transition to documentation or reproducible observations. In particular:
+- INSERT vs -INSERT and GUI vs console; ATTDIA/ATTREQ and actual block
+  attribute definitions affect prompts; text style height changes TEXT trace.
+- COPYMODE affects repeated placement; UNDO state is observed, not obtained
+  from defaults; source retention after ARRAY/EXTRUDE is guarded by DELOBJ.
+- QSAVE on unnamed/read-only drawing can prompt; SAVE vs SAVEAS and the
+  edition affect current document identity. OPEN, CLOSE, QUIT have file-dialog,
+  unsaved-state and lifetime effects.
+- BLOCKEDITLOCK prevents editor entry; BricsCAD ATTFULLUPDATE does not update
+  attribute text values; BIMCLASSIFY Enter can classify the entire drawing.
+- PDF import configuration is vendor-specific. Master clipping controls
+  subordinate image/page-border clipping; native BricsCAD plot platform
+  capabilities differ. Do not equate imported entity types across dialects.
+- INSBASE is UCS-relative; OSNAPZ projects onto current elevation; BIMOSMODE
+  overrides ordinary snaps for BIM objects. BricsCAD INSUNITSSCALING changes
+  insertion-scale behavior, and negative BLOCKIFYTOLERANCE selects automatic
+  tolerance, not literal negative comparison.
+
+For command migration (including deprecated BIMINSERT/-BIMINSERT in favor
+of BMINSERT/-BMINSERT and DMEXTRUDE in favor of EXTRUDE), require equivalence
+of the intended effect and target-specific token trace, not just recommended
+replacement names. No automatic rewrite is proposed on catalogue evidence.
+
+* Generation
+
+=make spec-review= creates the ledger, both sysvar suites and the command
+catalogue and triples. =make check-spec-review= fails on stale generated
+outputs. Semantic adjudication is recorded separately in the decision
+ledger: extraction does not make the 1,621 command entries reviewed.

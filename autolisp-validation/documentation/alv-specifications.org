@@ -310,3 +310,11 @@ mode from static diagnostic policy. Target refinement follows feasible
 paths; each source occurrence is reported separately. An unknown
 contract cannot establish a clean analysis. System-variable contracts
 are qualified to target and state owner, not merged name-only defaults.
+
+* Command effect contract refinement (revision 0.14)
+
+Recognized command name, native documentation, measured presence, and
+actual effect are independent. Distinguish model no-op from unimplemented
+cador commands and require explicit effect obligations for CMD-020/021.
+Prompt traces and sysvar-dependent branches are target-qualified; the
+[[file:alv-command-contracts.org][command evidence catalogue]] is not a validated automaton.

@@ -23,6 +23,7 @@ executable or certification claim exists.
 - [[file:documentation/alv-reporting.org][Unix and JUnit reporting]]
 - [[file:documentation/alv-spec-review.org][Systematic AutoLISP Spec review]]
 - [[file:documentation/alv-target-profiles.org][Target profiles and system-variable contracts]]
+- [[file:documentation/alv-command-contracts.org][Command evidence and effect contracts]]
 - [[file:documentation/alv-code-flow.org][Code values and data-flow design]]
 - [[file:documentation/alv-rule-configuration.org][Policy and extension design]]
 - [[file:documentation/alv-exceptions.org][Exception files and inline directives]]
@@ -53,8 +54,8 @@ this initial documentation commit.
 
 * AutoLISP Spec review
 
-Registry revision 0.13 contains 669 candidate rules and 2,007 acceptance
+Registry revision 0.14 contains 688 candidate rules and 2,064 acceptance
 scenarios. =make spec-review= builds the complete section triage ledger and
-595 aggregate draft sysvar triples, 2,662 additional target-qualified draft sysvar triples, 84 draft binary field triples and joins 1,195 semantic decisions; =make check-spec-review= checks for drift.
+595 aggregate draft sysvar triples, 2,662 additional target-qualified draft sysvar triples, 84 draft binary field triples and 1,314 draft command-effect triples; it joins 1,357 semantic decisions; =make check-spec-review= checks for drift.
 All 1,051 function entries have a recorded semantic decision; unresolved evidence is not counted as verified coverage.
 See [[file:documentation/alv-spec-review.org][review findings and remaining semantic work]].

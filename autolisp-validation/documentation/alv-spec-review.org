@@ -813,6 +813,34 @@ the individual evidence gaps separately. The generation and
 deterministic checks and 21 tooling unit tests pass. No vendor
 runtime or analyzer executed, no conformance/certification claim.
 
+* Semantic review pass 8 (registry revision 0.14)
+
+Review 112 further system variables and 50 command entries, supplementing
+two earlier decisions. The new 19 atomic candidates and 57 scenarios
+yield 688 rules and 2,064 acceptance scenarios. The 1,621-entry generated
+command catalogue contains source digests, native observation contexts,
+documentation statements and cador effect status (307 implemented-listed,
+33 model-no-op and 1,281 not implemented). The 1,314 draft effect triples
+instantiate CMD-020 and CMD-021; they do not prove native absence or
+complete prompt automata. See [[file:alv-command-contracts.org][command evidence]].
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 386 | 36 | 19 |
+| Mapped | 890 | 173 | 31 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 67 | 14 | 0 |
+| Pending | 3370 | 1617 | 1571 |
+
+223 of 1,840 system variables and 50 of 1,621 command entries have
+individual decisions. The 3,257 sysvar and 84 binary draft triples are
+unchanged. New checks cover text-style-dependent prompts, COPYMODE,
+BLOCKEDITLOCK, QSAVE/SAVE document state, BIM classification scope,
+BIM snap overrides, PDF clipping, UCS/elevation and insertion scaling.
+Nine newly unresolved sysvar entries need target-specific mask semantics;
+no mask inferred from mere labels. 23 tooling tests and deterministic
+regeneration checks pass. No vendor runtime or ALV analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,
