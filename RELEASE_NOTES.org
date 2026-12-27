@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.251 / alfe 2.6.251 /
-read-autolisp 2.6.251). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.252 / alfe 2.6.252 /
+read-autolisp 2.6.252). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1865,6 +1865,16 @@ accepted. EXPLODE of a box gives its sides in the order of the products, the top
 of a solid, a region or a surface, along the view, the Z of the UCS or two points, as AutoCAD and BricsCAD do. From BricsCAD:
 CONVTOMESH, which makes meshes of solids and regions with flat sides. IMPRINT of a solid also works on solids of more than a few
 units.
+
+*2.6.252*: *EXTRUDE, REVOLVE and SWEEP make surfaces.* Open curves (lines, arcs, polylines, parts of ellipses) now give the objects
+EXTRUDEDSURFACE, REVOLVEDSURFACE and SWEPTSURFACE of the products, and so do closed ones and regions after the option MOde SUrface;
+they are moved, measured, exploded, plotted and written to drawing files, and have the ActiveX properties SurfaceType, Direction,
+RevolutionAngle, AxisPosition, AxisDirection, ProfileRotation, Twist, Scale, Bank and Length. AutoCAD keeps the curves of a surface
+and the mode for the next commands, BricsCAD neither, and it makes nothing of an open curve in the mode SOlid. RETURN for the height
+or the radius of a solid takes that of the last one: of any command on AutoCAD, of a like command on BricsCAD. REVOLVE has the
+options STart angle and Reverse under the AutoCAD dialects only. Two faults of written drawings are repaired: AutoCAD opened no DWG
+file of a new drawing saved under a BricsCAD dialect (the name "." of no UCS was written as a name), and none of the formats 2000
+and 2004 with a revolved or swept surface.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

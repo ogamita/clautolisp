@@ -623,8 +623,8 @@ the face goes all around, else as many as belong to its part of the turn, at equ
 
 (defun %redge-direction (edge part) (%vunit (%redge-way edge part)))
 
-(defun %tapered-loop (loop normal inset)
-  "LOOP with each edge INSET to its left, or NIL when that cannot be."
+(defun %tapered-loop (loop normal inset &optional open)
+  "LOOP, or a chain that is OPEN, with each edge INSET to its left, or NIL when that cannot be."
   (labels ((left (way) (%cross-product normal way))
            (shifted (edge)
              (cond ((null (redge-centre edge)) (let ((by (%v* inset (left (%redge-direction edge 0))))) (%line-redge (%v+ (redge-from edge) by) (%v+ (redge-to edge) by))))
@@ -638,14 +638,15 @@ the face goes all around, else as many as belong to its part of the turn, at equ
         (let ((corners (loop for i below count
                              for one = (nth i loop) for two = (nth (mod (1+ i) count) loop)
                              collect (let ((a (%redge-direction one 1)) (b (%redge-direction two 0)))
-                                       (cond ((< (%vlen (%v- a b)) 1d-7) (redge-to (nth i edges)))
+                                       (cond ((and open (= i (1- count))) nil)
+                                             ((< (%vlen (%v- a b)) 1d-7) (redge-to (nth i edges)))
                                              ((or (redge-centre one) (redge-centre two)) (return-from %tapered-loop nil))
                                              (t (let* ((p (redge-from (nth i edges))) (q (redge-from (nth (mod (1+ i) count) edges)))
                                                        (across (%dot-product normal (%cross-product a b))))
                                                   (when (< (abs across) 1d-9) (return-from %tapered-loop nil))
                                                   (%v+ p (%v* (/ (%dot-product normal (%cross-product (%v- q p) b)) across) a)))))))))
           (loop for i below count for edge in edges
-                for made = (if (redge-centre edge) edge (%line-redge (nth (mod (1- i) count) corners) (nth i corners)))
+                for made = (if (redge-centre edge) edge (%line-redge (or (nth (mod (1- i) count) corners) (redge-from edge)) (or (nth i corners) (redge-to edge))))
                 ;; an edge that turned round: there is no such top
                 unless (or (redge-centre made) (plusp (%dot-product (%v- (redge-to made) (redge-from made)) (%redge-direction (nth i loop) 0))))
                   do (return nil)
@@ -659,15 +660,15 @@ the face goes all around, else as many as belong to its part of the turn, at equ
             (list (append (list edge) (and two (list two)) (list (%reversed-redge other)) (and one (list (%reversed-redge one)))))))
   surface)
 
-(defun %extruded-faces (face way &optional (taper 0.0d0))
+(defun %extruded-faces (face way &optional (taper 0.0d0) open)
   "The faces of FACE of a region moved by WAY and, when that is along its normal, getting smaller by the angle TAPER; or NIL and
-why not."
+why not. The last two are its ends. With OPEN its loops are chains that do not close, and these two mean nothing."
   (let* ((normal (rface-normal face)) (loops (rface-loops face)) (height (%dot-product way normal)))
     (when (< (abs height) 1d-9) (return-from %extruded-faces (values nil :flat)))
     (when (minusp height) (setf normal (%v* -1 normal) loops (mapcar #'%reversed-loop loops) height (- height)))
     (let* ((along (%vunit way)) (upright (< (- 1 (%dot-product along normal)) 1d-14)) (inset (* height (tan taper)))
            (tops (loop for loop in loops
-                       collect (let ((loop (if (zerop taper) loop (or (%tapered-loop loop normal inset) (return-from %extruded-faces (values nil :taper))))))
+                       collect (let ((loop (if (zerop taper) loop (or (%tapered-loop loop normal inset open) (return-from %extruded-faces (values nil :taper))))))
                                  (mapcar (lambda (edge) (%mapped-redge edge (lambda (point) (%v+ point way)) #'identity)) loop))))
            (sides '()))
       (loop for loop in loops for top in tops
@@ -844,9 +845,9 @@ side before the right one."
 
 (defun %solid-parts (host data)
   "The groups of what a solid or a surface explodes into: a region for each flat face, a surface for each other one; the edges of a
-surface that stands on one line."
+surface that one curve made."
   (loop with faces = (%solid-faces data)
-          initially (when (and (null (rest faces)) (equalp "EXTRUDEDSURFACE" (cdr (assoc 0 data))))
+          initially (when (and (null (rest faces)) (member (%com-string (cdr (assoc 0 data))) '("EXTRUDEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE") :test #'equalp))
                       (return (funcall '%curves-of-edges (loop for face in faces append (sface-loops face)))))
         for face in (%sides-as-exploded faces)
         collect (remove-if

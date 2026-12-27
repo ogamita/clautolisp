@@ -428,6 +428,7 @@ records, whose (0 . TYPE) names the record type."
     ("SECTION_SETTINGS" "AcDbSectionSettings" nil 1024)
     ("SORTENTSTABLE" "AcDbSortentsTable" nil 0)
     ("SPATIAL_FILTER" "AcDbSpatialFilter" nil 0)
+    ("SWEPTSURFACE" "AcDbSweptSurface" nil 0 t)
     ("SUN" "AcDbSun" "SCENEOE" 1153)
     ("SURFACE" "AcDbSurface" nil 4095 t)
     ("TABLECONTENT" "AcDbTableContent" nil 1152)
@@ -1183,6 +1184,8 @@ DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wro
                              (append value (list 0d0)))))
              (and point (cons 10 (subseq point 0 (second code))))))
           (t (let ((value (cond ((eq value t) 1)
+                                ;; GETVAR of UCSBASE is "." on BricsCAD for no UCS; AutoCAD opens no DWG file with a UCS of that name
+                                ((and (member name '("UCSBASE" "PUCSBASE") :test #'string-equal) (equal value ".")) "")
                                 ;; a colour is a number there, 256 when by layer
                                 ((and (eql code 62) (stringp value))
                                  (cond ((string-equal value "BYLAYER") 256)

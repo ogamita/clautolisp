@@ -281,25 +281,21 @@ begins there."
           (unless edges (%command-notice host "~A: the path can be of lines and arcs of circles only" name))
           (values entity (%without-flat-joints edges) closed rest)))))
 
-(defun %solids-along (host name outlines path closed function)
-  "Add the solid that FUNCTION makes of each of OUTLINES; what they are made of goes as DELOBJ says."
-  (let ((made nil) (keep (%sysvar-value host "DELOBJ" 3)))
-    (loop for (entity . faces) in outlines
-          do (let ((solids (loop for face in faces
-                                 collect (multiple-value-bind (solid why) (funcall function entity face)
-                                           (or solid (progn (%command-notice host "~A: ~A" name (%why-not-along why)) nil))))))
-               (when (and solids (notany #'null solids))
-                 (setf made t)
-                 ;; BricsCAD keeps an outline that goes around a closed polyline
-                 (unless (or (eql 0 keep) (and closed (%command-bricscad-p) (not (eq :circle (entity-handle-kind path)))))
-                   (%erase-entity-and-run host entity))
-                 (dolist (solid solids) (%host-add-entity host (%solid-data host solid) 'command)))))
-    (when (and made (integerp keep) (<= 2 (abs keep))) (%erase-entity-and-run host path))))
+(defun %solids-along (host name profiles path closed solid surface)
+  "Add what the functions SOLID and SURFACE make of each of PROFILES, %MAKE-SOLIDS; the PATH goes as DELOBJ says."
+  (let ((keep (%sysvar-value host "DELOBJ" 3)) (solids (some #'consp profiles)))
+    (when (and (%make-solids host name profiles solid surface #'%why-not-along
+                             ;; BricsCAD keeps an outline that goes around a closed polyline
+                             (and closed (%command-bricscad-p) (not (eq :circle (entity-handle-kind path)))))
+               solids (integerp keep) (<= 2 (abs keep)))
+      (%erase-entity-and-run host path))))
 
-(defun %extrude-by-path (host tokens outlines)
+(defun %extrude-by-path (host tokens profiles)
   (multiple-value-bind (path edges closed rest) (%take-path host tokens "EXTRUDE")
     (when edges
-      (%solids-along host "EXTRUDE" outlines path nil (lambda (entity face) (%extrude-along-path entity face edges closed))))
+      (%solids-along host "EXTRUDE" profiles path nil
+                     (lambda (entity face) (%extrude-along-path entity face edges closed))
+                     (lambda (profile) (funcall '%surface-along host profile path edges closed :extrude t))))
     rest))
 
 (defun %report-sweep (entity face edges base aligned)
@@ -313,9 +309,9 @@ begins there."
        "its centroid, turned by where the path goes"))))
 
 (defun %cmd-sweep (host tokens)
-  "SWEEP: outlines, then the path, after Alignment and Yes or No, and Base point and a point."
-  (multiple-value-bind (outlines tokens) (%take-solid-profiles host tokens "SWEEP")
-    (if (null outlines)
+  "SWEEP: outlines and open curves, after MOde; then the path, after Alignment and Yes or No, and Base point and a point."
+  (multiple-value-bind (profiles tokens) (%take-solid-profiles host tokens "SWEEP")
+    (if (null profiles)
         tokens
         (let ((aligned t) (base nil) (path nil) (edges nil) (closed nil))
           (with-solid-input (tokens)
@@ -329,7 +325,7 @@ begins there."
                     (t (return))))
             (multiple-value-setq (path edges closed tokens) (%take-path host tokens "SWEEP"))
             (when edges
-              (%solids-along host "SWEEP" outlines path closed
+              (%solids-along host "SWEEP" profiles path closed
                              (lambda (entity face)
                                (let* ((centre (or base (%profile-centre entity face)))
                                       (edges (if (or closed (%command-bricscad-p)) edges (%path-from edges closed centre))))
@@ -337,7 +333,9 @@ begins there."
                                  (%faces-along (cond (aligned (%placed-profile face centre edges))
                                                      ((and (null base) (%in-outline-box-p face (redge-from (first edges)))) face)
                                                      (t (%moved-face face (%v- (redge-from (first edges)) centre))))
-                                               edges closed))))))))))
+                                               edges closed)))
+                             (lambda (profile)
+                               (funcall '%surface-along host profile path edges closed :base base :aligned aligned)))))))))
 
 (define-cador-command "SWEEP" '%cmd-sweep)
 

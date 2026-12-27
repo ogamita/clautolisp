@@ -1638,8 +1638,12 @@ cross of the size 0, or no linetype, later."
 or Circumscribed. AddBox, AddCylinder and the other methods refuse a size that is not positive on AutoCAD; BricsCAD makes a
 solid with nothing in it. SWEEP puts the outline on the path by its centroid on BricsCAD and by the mean of twenty points along it on
 AutoCAD, and the two turn it otherwise: the option Base point and an outline that is alike on all sides avoid that. POLYSOLID makes
-one solid on AutoCAD and one of each side on BricsCAD, which also asks for the height at the end."
+one solid on AutoCAD and one of each side on BricsCAD, which also asks for the height at the end. EXTRUDE, REVOLVE and SWEEP make
+surfaces of open curves: AutoCAD keeps the curves, BricsCAD erases them unless DELOBJ is 0, and makes nothing after MOde SOlid; the
+MOde is kept for the next commands on AutoCAD only. RETURN for a size takes that of the last solid of any command on AutoCAD, and that
+of the last like command on BricsCAD, which refuses it for a sphere, a torus and a pyramid."
  :references '(("probe-solids.lsp" . "probes/sunset/probe-solids.lsp")
+               ("probe-swept-surfaces.lsp" . "probes/sunset/probe-swept-surfaces.lsp")
                ("probe-solids-along-paths-3.lsp" . "probes/sunset/probe-solids-along-paths-3.lsp")))
 
 (register-dialect-warning
