@@ -2,12 +2,12 @@
 #+language: en
 #+options: toc:t num:t ^:nil
 
-Revision 0.12. The registry and documentation tooling exist; the ALV
+Revision 0.13. The registry and documentation tooling exist; the ALV
 analyzer and its rule implementations do not.
 
 * Canonical source and safety
 
-=rules/registry.sexp= is the root manifest (schema 1, revision 0.12).
+=rules/registry.sexp= is the root manifest (schema 1, revision 0.13).
 It declares the ordered rule volumes, profiles, fact dependencies and
 same-cause ownership relationships. =rules/language.sexp=,
 =rules/cad.sexp= and =rules/project.sexp= contain rule records.
@@ -205,3 +205,15 @@ require named project contract parameters; absence is not a successful check.
 All 1,051 function entries have a decision, not a proof of runtime semantics.
 The 53 unresolved decisions overall remain separate from 3,653 pending
 non-function sections, including commands and system variables.
+
+Revision 0.13 adds target-profile design and 17 atomic rules, producing
+669 candidates / 2,007 scenarios and 1,195 semantic decisions. The
+separate generated sysvar contract catalogue contains 1,840 source
+entries and 2,662 additional draft scenario triples. The previous
+aggregate sysvar scenario suite is reduced to 595 triples: seven
+writability divergences use the target-qualified scenarios instead;
+three inconsistent default/range pairs are withheld. These are
+parameterized instances of existing CAD-002/102/103, not new IDs.
+Target selection, native/emulated identity, runtime warning mode and
+static profile/severity policy remain separate. See
+[[file:alv-target-profiles.org][target profile and contract design]].

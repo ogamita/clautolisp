@@ -2899,4 +2899,43 @@
     (:id "ALV-TYPE-162-NEG" :kind :negative :status :scenario :fixture "Process list of keywords and validate allowed cardinality" :expect :no-finding)
     (:id "ALV-TYPE-162-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
+  (:id "ALV-DIA-180" :revision 1 :category :dia :volume :language
+   :title "Behavior depends on semantically different target factory defaults"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Behavior depends on semantically different target factory defaults" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: OSMODE" "AutoLISP Spec 0.14.87 / System Variable Entry: PICKADD" "AutoLISP Spec 0.14.87 / System Variable Entry: DIMSTYLE")
+   :tests (
+    (:id "ALV-DIA-180-POS" :kind :positive :status :scenario :fixture "Fresh verified product profiles have different OSMODE defaults and code requires same snap behavior without explicit initialization" :expect :finding)
+    (:id "ALV-DIA-180-NEG" :kind :negative :status :scenario :fixture "Initialize/read/refine live state and enforce required behavior; numerically equal alternate spellings do not trigger" :expect :no-finding)
+    (:id "ALV-DIA-180-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-181" :revision 1 :category :dia :volume :language
+   :title "System-variable persistence assumed identical across targets"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "System-variable persistence assumed identical across targets" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SECURELOAD" "AutoLISP Spec 0.14.87 / System Variable Entry: TRUSTEDPATHS" "AutoLISP Spec 0.14.87 / System Variable Entry: LEGACYCODESEARCH")
+   :tests (
+    (:id "ALV-DIA-181-POS" :kind :positive :status :scenario :fixture "Project requires setting survives close/restart; verified target stores value only in session while other target persists in registry" :expect :finding)
+    (:id "ALV-DIA-181-NEG" :kind :negative :status :scenario :fixture "Save or initialize explicitly in supported scope; do not infer persisted behavior from SETVAR result" :expect :no-finding)
+    (:id "ALV-DIA-181-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-DIA-182" :revision 1 :category :dia :volume :language
+   :title "Emulated dialect acceptance mistaken for native product availability"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :availability :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("portability") :waiver :policy
+   :parameters ()
+   :message "Emulated dialect acceptance mistaken for native product availability" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: CLAUTOLISPCASEINSENSITIVEPATHS" "AutoLISP Spec 0.14.87 / System Variable Entry: CLAUTOLISPDEFAULTDRAWINGFORMAT")
+   :tests (
+    (:id "ALV-DIA-182-POS" :kind :positive :status :scenario :fixture "Under clautolisp --autocad path case extension is accepted, CI assumes native AutoCAD accepts same variable" :expect :finding)
+    (:id "ALV-DIA-182-NEG" :kind :negative :status :scenario :fixture "Analyze explicit native target in addition to emulation and guard engine-specific extension" :expect :no-finding)
+    (:id "ALV-DIA-182-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
 ))

@@ -108,11 +108,15 @@ def sysvar_cases(records, text):
         name = r["heading"].split(": ", 1)[1]
         typ = f.get("Type", "")
         readonly = f.get("Read-Only", "").lower()
-        if readonly == "yes" and name != "ERRNO":
+        compat = f.get("Compatibility", "")
+        readonly_divergence = bool(re.search(r"(?:Divergence: |; )read-only AutoCAD ", compat))
+        # Conflicting vendor writability belongs to the target-qualified suite;
+        # never treat the merged read-only flag as a universal property.
+        if readonly == "yes" and name != "ERRNO" and not readonly_divergence:
             yield (name, "CAD-102", "draft-target-contract-required",
                    '(setvar "' + name + '" (getvar "' + name + '"))',
                    '(getvar "' + name + '")', "Same source but read-only status unknown", r["sha256"])
-        if readonly != "no":
+        if readonly != "no" or readonly_divergence:
             continue
         m = re.fullmatch(r"(?:short )?integer(?: \(bit-coded\))?, range (-?\d+) to (-?\d+)", typ, re.I)
         # Match only simple closed integral intervals. Choose one representable
@@ -120,6 +124,11 @@ def sysvar_cases(records, text):
         # predicate only, not a promise the vendor accepts the assignment.
         if m:
             low, high = map(int, m.groups())
+            default = f.get("Default", "")
+            # Internal aggregate contradiction: defer any range finding until
+            # target-specific range evidence is available.
+            if re.fullmatch(r"-?\d+", default) and not low <= int(default) <= high:
+                continue
             outside = low-1 if low > -2147483648 else high+1
             if -2147483648 <= outside <= 2147483647 and low <= high:
                 yield (name, "CAD-103", "draft-range-only-target-contract-required",
@@ -180,13 +189,15 @@ def review(text, rules, decisions=None):
                 else:
                     refs.add("CAD-102")
                 flags.add("read-only")
+                if re.search(r"(?:Divergence: |; )read-only AutoCAD ", f.get("Compatibility", "")):
+                    flags.add("target-writability-divergence")
             elif f.get("Read-Only", "").lower() == "no":
                 refs.add("CAD-001")
                 flags.add("writable")
             if re.search(r"\brange\b", f.get("Type", ""), re.I):
                 flags.add("range")
             if re.search(r"bit.?cod", f.get("Type", ""), re.I):
-                flags.add("bitmask")
+                flags.add("bit-coded-label")
             if all(field_ok(f.get(k, "")) for k in ("Type", "Read-Only", "Scope")):
                 flags.add("domain-fields")
         elif kind == "command-entry":

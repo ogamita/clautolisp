@@ -4616,4 +4616,173 @@
     (:id "ALV-CAD-205-NEG" :kind :negative :status :scenario :fixture "Provide all required non-NIL values in noninteractive context" :expect :no-finding)
     (:id "ALV-CAD-205-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
    ))
+  (:id "ALV-CAD-206" :revision 1 :category :cad :volume :cad
+   :title "Factory system-variable default assumed to be live drawing or user state"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Factory system-variable default assumed to be live drawing or user state" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: OSMODE" "AutoLISP Spec 0.14.87 / System Variable Entry: PICKADD" "AutoLISP Spec 0.14.87 / System Variable Entry: ANGBASE" "AutoLISP Spec 0.14.87 / System Variable Entry: ANGDIR")
+   :tests (
+    (:id "ALV-CAD-206-POS" :kind :positive :status :scenario :fixture "Source assumes OSMODE factory default and computes exact snap behavior without reading or setting OSMODE; target has known different current value" :expect :finding)
+    (:id "ALV-CAD-206-NEG" :kind :negative :status :scenario :fixture "Read current value or set verified scoped value before relying on behavior" :expect :no-finding)
+    (:id "ALV-CAD-206-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-207" :revision 1 :category :cad :volume :cad
+   :title "System-variable snapshot restored in a different state owner"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :def-use :lifetimes :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract :required-parameters-resolved :policy-selected) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ((:temporary-state-contract :type :contract-ref :default :required :unit :none :description "Named project obligation; absent policy is not success"))
+   :message "System-variable snapshot restored in a different state owner" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: OSMODE" "AutoLISP Spec 0.14.87 / System Variable Entry: LUNITS" "AutoLISP Spec 0.14.87 / System Variable Entry: ANGBASE")
+   :tests (
+    (:id "ALV-CAD-207-POS" :kind :positive :status :scenario :fixture "Drawing-scoped LUNITS saved in drawing A, active drawing switches to B, then snapshot assigned to B; requirement is restore A" :expect :finding)
+    (:id "ALV-CAD-207-NEG" :kind :negative :status :scenario :fixture "Bind snapshot to drawing identity and restore on original owning drawing" :expect :no-finding)
+    (:id "ALV-CAD-207-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-052" :revision 1 :category :io :volume :cad
+   :title "Case-insensitive resolution widens exact-path authorization"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :host-state :abstract-values :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract :required-parameters-resolved :policy-selected) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
+   :parameters ((:exact-path-policy :type :contract-ref :default :required :unit :none :description "Named project obligation; absent policy is not success"))
+   :message "Case-insensitive resolution widens exact-path authorization" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: CLAUTOLISPCASEINSENSITIVEPATHS")
+   :tests (
+    (:id "ALV-IO-052-POS" :kind :positive :status :scenario :fixture "Policy authorizes exact case-sensitive source identity, mode 1 can match differently cased path and caller relies only on exact string check" :expect :finding)
+    (:id "ALV-IO-052-NEG" :kind :negative :status :scenario :fixture "Keep exact mode or revalidate canonical real file identity and authorized trust roots after resolution" :expect :no-finding)
+    (:id "ALV-IO-052-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-053" :revision 1 :category :io :volume :cad
+   :title "Case-folded file lookup assumes arbitrary selection from ambiguous matches"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :abstract-values :host-state)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Case-folded file lookup assumes arbitrary selection from ambiguous matches" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: CLAUTOLISPCASEINSENSITIVEPATHS")
+   :tests (
+    (:id "ALV-IO-053-POS" :kind :positive :status :scenario :fixture "Mode 1, no exact match, two distinct case-insensitive matches on case-sensitive host; caller expects one chosen and load proceeds" :expect :finding)
+    (:id "ALV-IO-053-NEG" :kind :negative :status :scenario :fixture "Require exact spelling or disambiguate to unique match; handle documented ambiguity error" :expect :no-finding)
+    (:id "ALV-IO-053-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-054" :revision 1 :category :io :volume :cad
+   :title "Secondary support-path setting assumed to override primary search paths"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :load-graph :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Secondary support-path setting assumed to override primary search paths" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: CLAUTOLISPSUPPORTFILESEARCHPATH")
+   :tests (
+    (:id "ALV-IO-054-POS" :kind :positive :status :scenario :fixture "Both primary support path and CLAUTOLISPSUPPORTFILESEARCHPATH contain same relative file; caller expects secondary copy wins" :expect :finding)
+    (:id "ALV-IO-054-NEG" :kind :negative :status :scenario :fixture "Account for primary precedence or use verified explicit source identity" :expect :no-finding)
+    (:id "ALV-IO-054-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-IO-055" :revision 1 :category :io :volume :cad
+   :title "Log directory string concatenated under invariant trailing separator assumption"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :abstract-values :def-use)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Log directory string concatenated under invariant trailing separator assumption" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: LOGFILEPATH")
+   :tests (
+    (:id "ALV-IO-055-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 keeps assigned directory spelling, BricsCAD measured appends separator; raw STRCAT LOGFILEPATH and filename assumes separator exists" :expect :finding)
+    (:id "ALV-IO-055-NEG" :kind :negative :status :scenario :fixture "Use verified pathname join or explicitly normalize separator" :expect :no-finding)
+    (:id "ALV-IO-055-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-208" :revision 1 :category :cad :volume :cad
+   :title "Default drawing format assumed to override explicit output format"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Default drawing format assumed to override explicit output format" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SAVEFORMAT" "AutoLISP Spec 0.14.87 / System Variable Entry: CLAUTOLISPDEFAULTDRAWINGFORMAT")
+   :tests (
+    (:id "ALV-CAD-208-POS" :kind :positive :status :scenario :fixture "clautolisp target with recognized .dxf destination and saved DWG fallback; caller expects DWG container solely from fallback setting" :expect :finding)
+    (:id "ALV-CAD-208-NEG" :kind :negative :status :scenario :fixture "Select correct extension or explicit writer format, account for existing drawing format precedence" :expect :no-finding)
+    (:id "ALV-CAD-208-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-209" :revision 1 :category :cad :volume :cad
+   :title "Unrecognized drawing format fallback assumed to error"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :file-contracts :abstract-values :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Unrecognized drawing format fallback assumed to error" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: CLAUTOLISPDEFAULTDRAWINGFORMAT")
+   :tests (
+    (:id "ALV-CAD-209-POS" :kind :positive :status :scenario :fixture "clautolisp unrecognized container token is treated as DXF; caller expects rejection or exact DWG output" :expect :finding)
+    (:id "ALV-CAD-209-NEG" :kind :negative :status :scenario :fixture "Validate token against verified supported format grammar before writing" :expect :no-finding)
+    (:id "ALV-CAD-209-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-210" :revision 1 :category :cad :volume :cad
+   :title "GUI list sort limit mistaken for general string-sort limit"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "GUI list sort limit mistaken for general string-sort limit" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: MAXSORT")
+   :tests (
+    (:id "ALV-CAD-210-POS" :kind :positive :status :scenario :fixture "MAXSORT changed to force acad_strlsort to keep list unsorted or limit sorted entries; documented scope is GUI listings" :expect :finding)
+    (:id "ALV-CAD-210-NEG" :kind :negative :status :scenario :fixture "Use explicit algorithmic sort/limit and set MAXSORT only for relevant GUI listings" :expect :no-finding)
+    (:id "ALV-CAD-210-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-211" :revision 1 :category :cad :volume :cad
+   :title "Stored TEXTJUSTIFY value mistaken for effective TEXT command setting"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :command-traces :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Stored TEXTJUSTIFY value mistaken for effective TEXT command setting" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: TEXTJUSTIFY")
+   :tests (
+    (:id "ALV-CAD-211-POS" :kind :positive :status :scenario :fixture "AutoCAD 2022 measured SETVAR stores arbitrary text but -TEXT does not follow it; caller relies on setting alone to control justification" :expect :finding)
+    (:id "ALV-CAD-211-NEG" :kind :negative :status :scenario :fixture "Specify verified command option or create text using explicit entity properties" :expect :no-finding)
+    (:id "ALV-CAD-211-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-GEO-038" :revision 1 :category :geo :volume :cad
+   :title "Hatch and linetype measurement setting mistaken for insertion unit scale"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Hatch and linetype measurement setting mistaken for insertion unit scale" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: MEASUREMENT" "AutoLISP Spec 0.14.87 / System Variable Entry: INSUNITS")
+   :tests (
+    (:id "ALV-GEO-038-POS" :kind :positive :status :scenario :fixture "MEASUREMENT 1 known; code assumes drawing length is millimeters despite independent INSUNITS" :expect :finding)
+    (:id "ALV-GEO-038-NEG" :kind :negative :status :scenario :fixture "Use verified insertion-unit and project quantity contracts, not MEASUREMENT" :expect :no-finding)
+    (:id "ALV-GEO-038-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-GEO-039" :revision 1 :category :geo :volume :cad
+   :title "Insertion fallback units assumed effective when INSUNITS is nonzero"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :geometry-contracts :host-state :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
+   :parameters ()
+   :message "Insertion fallback units assumed effective when INSUNITS is nonzero" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: INSUNITS" "AutoLISP Spec 0.14.87 / System Variable Entry: INSUNITSDEFSOURCE" "AutoLISP Spec 0.14.87 / System Variable Entry: INSUNITSDEFTARGET")
+   :tests (
+    (:id "ALV-GEO-039-POS" :kind :positive :status :scenario :fixture "Set INSUNITSDEFTARGET intending to override known nonzero INSUNITS for next insertion" :expect :finding)
+    (:id "ALV-GEO-039-NEG" :kind :negative :status :scenario :fixture "Use actual nonzero INSUNITS or explicit scale; apply fallback only when documented condition holds" :expect :no-finding)
+    (:id "ALV-GEO-039-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
+  (:id "ALV-CAD-212" :revision 1 :category :cad :volume :cad
+   :title "Internal QAFLAGS mutation violates approved production subset"
+   :class :p :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :abstract-values :host-state :policy :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract :required-parameters-resolved :policy-selected) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("assurance") :waiver :policy
+   :parameters ((:production-subset-policy :type :contract-ref :default :required :unit :none :description "Named project obligation; absent policy is not success"))
+   :message "Internal QAFLAGS mutation violates approved production subset" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: QAFLAGS")
+   :tests (
+    (:id "ALV-CAD-212-POS" :kind :positive :status :scenario :fixture "Production policy excludes internal mutable QA flags; reachable SETVAR QAFLAGS" :expect :finding)
+    (:id "ALV-CAD-212-NEG" :kind :negative :status :scenario :fixture "Use supported documented operation or explicit approved exception for isolated test environment" :expect :no-finding)
+    (:id "ALV-CAD-212-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
 ))

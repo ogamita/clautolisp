@@ -123,3 +123,13 @@ generation should be explicit and record tool/schema/target/config.
 Implementation-defined proposal. Inspired by documented deviation
 management in [[https://misra.org.uk/compliance/][MISRA Compliance]] and declarative rule systems.
 No claim of conformance to MISRA.
+
+* Target descriptor and environment policy
+
+The proposed named target descriptor and evidence contract are defined
+in [[file:alv-target-profiles.org][target profiles and system-variable contracts]].
+The runtime portability-warning-mode and runtime lax/strict dialect
+are not ALV rule severity settings or waiver directives. Explicit
+ALV target set, policy profile, selected severity and local exceptions
+remain independent. Required security policy is never inferred from
+a strict portability dialect.

@@ -965,4 +965,17 @@
     (:id "ALV-SEC-114-NEG" :kind :negative :status :scenario :fixture "guard or proof establishes precondition" :expect :no-finding)
     (:id "ALV-SEC-114-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
+  (:id "ALV-SEC-115" :revision 1 :category :sec :volume :project
+   :title "Strict dialect assumed to enforce blocking of untrusted code loads"
+   :class :f :scope :invocation :requires (:source-spans :ast :target :operator-contracts :cfg :code-flow :sysvar-contracts :host-state :abstract-values :policy :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :verified-target-contract :required-parameters-resolved :policy-selected) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("security") :waiver :policy
+   :parameters ((:trust-policy :type :contract-ref :default :required :unit :none :description "Named project policy requiring blocking of untrusted code"))
+   :message "Strict dialect assumed to enforce blocking of untrusted code loads" :anchor "Offending invocation or token; relate source of value and target contract"
+   :references ("AutoLISP Spec 0.14.87 / System Variable Entry: SECURELOAD")
+   :tests (
+    (:id "ALV-SEC-115-POS" :kind :positive :status :scenario :fixture "clautolisp strict documented SECURELOAD default 1 warns and proceeds; explicit security policy requires blocking untrusted load" :expect :finding)
+    (:id "ALV-SEC-115-NEG" :kind :negative :status :scenario :fixture "Require verified blocking configuration 2 and approved trust model; strict portability alone is not hardening" :expect :no-finding)
+    (:id "ALV-SEC-115-UNKNOWN" :kind :unknown :status :scenario :fixture "Same source and intent as POS, but remove a decisive target/version, abstract-value, host-state or intent fact; no confirmed diagnostic or replacement; report incomplete coverage if required." :expect :inconclusive)
+   ))
 ))

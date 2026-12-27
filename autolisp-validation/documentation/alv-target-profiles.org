@@ -1,0 +1,168 @@
+#+title: ALV target environments and system-variable contracts
+#+language: en
+
+* Target descriptor (proposed data-only configuration)
+
+The source of the runtime dialect taxonomy is AutoLISP Spec 0.14.87,
+chapter 25, Normative Rules: Dialect Portability Warnings. Chapter 27
+requires product/version/platform/strict-lax tags; chapter 26 requires
+portable SBCL and CCL builds and standalone delivery. The build host
+of ALV does not determine the target of an analyzed file.
+
+An ALV project supplies one or more named target profiles. Selection
+of a target is orthogonal to selection of diagnostic rule profiles,
+severity policy, exception policy, input source encoding and project
+trust policy. This is a proposed representation, not an implemented
+CLI/configuration syntax:
+
+#+begin_src lisp
+(:targets
+ ((:id "native-acad-2022"
+   :engine :native :product :autocad :version "2022"
+   :edition :full :platform :windows
+   :filesystem-case :unknown :character-engine :unknown)
+  (:id "native-brics-v26"
+   :engine :native :product :bricscad :version "26"
+   :edition :unknown :platform :macos
+   :filesystem-case :sensitive :character-engine :unknown)
+  (:id "clal-acad-2022"
+   :engine :clautolisp :engine-version :unknown
+   :dialect :autocad :emulated-product-version "2022"
+   :platform :linux :emulated-platform :windows
+   :filesystem-case :sensitive :character-engine :unknown
+   :runtime-portability-mode :warn)
+  (:id "portable"
+   :engine :clautolisp :dialect :strict
+   :reference-targets ("native-acad-2022" "native-brics-v26")
+   :platform :linux :runtime-portability-mode :error)))
+#+end_src
+
+- Product, version, edition, platform, application host (GUI/headless),
+  OS path syntax, actual filesystem case behavior and encoding engine
+  are separate facts. Filesystem sensitivity is not implied by OS.
+- An emulated dialect's product/version is not a native product;
+  exceptions that allow engine-only variables must not modify native
+  availability. A feature discovered under clautolisp can refine only
+  that engine/target unless separately established for native products.
+- Required target sets are explicit; no unknown edition, version or
+  platform silently resolves to latest, Windows or a native full edition.
+  Strict is the intersection of explicitly selected reference targets,
+  not an implicit intersection of every historical product and platform.
+- A changed project target is not a local variable assignment. A path
+  condition can refine the subset of targets reaching a form. Each
+  source occurrence is checked in each feasible target and diagnostic
+  outcomes record all affected targets and unresolved target facts.
+- Version strings are parsed into vendor-qualified versions, not floats
+  or lexicographically ordered unrelated product names. Milestones in
+  chapter 27 are discovery evidence pending precise release/edition
+  applicability. No support guarantee is derived from a chapter heading.
+
+* Portability analysis versus executing implementation
+
+The Spec classifies common behavior, single-owner extensions,
+resolved cross-vendor divergence, and unresolved symmetric divergence.
+ALV shares the knowledge base, not the runtime's warning suppression
+mechanism. The following table specifies the static rule applicability
+under a selected policy, not the runtime diagnostic severity.
+
+| Proven contract at reachable occurrence | Native owner | Native nonowner | Both products required |
+|----------------------------------------+--------------+-----------------+------------------------|
+| Same common operation | no DIA-001/003 | no DIA-001/003 | no DIA-001/003 |
+| Extension supported only by owner | no DIA-001 | DIA-001 | DIA-001 for nonowner |
+| Resolved semantic difference affects actual use | DIA-003 if portability required | DIA-003 if portability required | DIA-003 with affected targets |
+| Unresolved semantic difference | evidence-limited | evidence-limited | evidence-limited or DIA-003 only for confirmed difference |
+| Proven unreachable for incompatible targets | no finding on them | no finding on them | no finding on excluded targets |
+| Guard/provider unresolved | DIA-006 when required | DIA-006 when required | DIA-006 when required |
+
+The Spec's runtime warning-once per (caller, function, tag) is not
+ALV deduplication: two distinct source spans must be reported
+separately. A source location reached by multiple paths should not
+produce repeated copies of one same-cause finding for that target.
+Proven inert quoted data is not an invocation; code flowing to a
+known executable sink uses the static code-flow model.
+
+The runtime mode =warn|error=, =lax=, and
+=*AUTOLISP-WARN-OUT-OF-DIALECT*= do not select ALV waiver policy.
+ALV's :portability profile, rule severity overrides and exceptions
+govern static diagnostics; runtime silence cannot prove portability.
+The Spec's runtime result diagnostics remain advisory; ALV static
+severity is separately selected by policy and evidence. A native
+exception is a behavior contract, not synonymous with a static
+portability diagnostic. No vendor crash is executed to test a rule.
+Strict portability is not a security guarantee: the clautolisp
+SECURELOAD default 1 warns and proceeds, while 2 blocks, subject to
+actual target/trust policy (ALV-SEC-115).
+
+* System-variable draft catalogue
+
+=rules/spec-sysvar-contracts-0.14.87.tsv= is generated from every
+System Variable Entry. Its source ID and SHA-256 identify the precise
+source section. Aggregate type/read-only/default/scope, native product
+listings, raw compatibility evidence including divergence statements,
+and source description are separate columns. The description and
+Read/Written By association are not executable effect summaries.
+The compact normalized kind/interval is available only for matched
+field grammar; intervals are not enumerations or bit masks.
+A short-integer label does not prove a width or coercion behavior.
+An AutoCAD all or BricsCAD V20+ source listing is study evidence,
+not a verified historical, LT or platform contract. Native-absent
+listing is distinct from absent on clautolisp emulation.
+
+Each future verified record explicitly qualifies target, source
+authority, readable/writable state (including admin locks), legal
+value kind/domain/representation, units, default condition, actual
+scope owner, persistence, preconditions, read/write side effects,
+effective time and invalidation events. In particular:
+- Factory default is not live state (CAD-206).
+- A snapshot is tagged with the owner (session, registry/profile,
+  drawing, viewport where applicable), not merely variable name.
+  Cleanup after switching drawings must not modify a different owner
+  (CAD-207). Aggregate scope is insufficient for viewport identity.
+- A valid SETVAR argument is not proof of effective command setting
+  or persistence. Distinguish return value, stored value and later
+  effect; provenance can be read from a verified effect contract.
+- Product-specific default, scope and type differences depend on
+  concrete use; spelling differences such as 0.0000 versus 0.0 are
+  not semantic differences. Divergence axes are preserved, not turned
+  into unconditional findings. Contradictions block confirmation.
+
+Examples: SECURELOAD and TRUSTEDPATHS have per-product writability;
+PICKADD, HPMAXAREAS and SMOOTHMESHCONVERT have aggregate defaults
+outside the aggregate interval; VENDORNAME and TEXTJUSTIFY contain
+read-only prose that conflicts with the field. TEXTJUSTIFY has
+qualified measured write behavior. SAVEFORMAT describes a range
+1..39 but documents values 1..30; do not infer unspecified codes.
+OSMODE is bit-coded but aggregate range does not define allowed
+bits. INSUNITS has an enum-like unit interpretation despite the
+bit-coded label; do not synthesize arbitrary bitwise combinations.
+
+* Generated scenario contract tests
+
+The existing =tests/spec-sysvar-cases-0.14.87.tsv= retains aggregate
+range/read-only scenario identities for nonconflicting rows.
+The additional =tests/spec-sysvar-contract-cases-0.14.87.tsv= uses
+stable case ID, variable, existing generic rule ID, predicate,
+target condition, positive/negative/unknown source and source digest.
+Each row is a triple, not three native probe executions. It adds
+native availability (CAD-002), incompatible kinds and lower-bound
+real/open intervals (CAD-103), and vendor-qualified writable/read-only
+contrasts (CAD-102). A wrong-kind scenario requires that the exact
+target rejects that representation; valid negative fixtures satisfy
+only the named predicate, not all other runtime requirements.
+No calls are executed on real documents, settings or host processes.
+Unknown target or unverified permissions/domain is inconclusive.
+
+A future verified fixture also names explicit version, platform,
+edition, owner/context and proof source, with isolated native probe
+if necessary. Tests for blocking behavior must use a mock or
+controlled scratch project; do not alter real trust settings.
+
+Regenerate/check both catalogues with:
+#+begin_example
+make spec-review
+make check-spec-review
+make test-registry
+#+end_example
+
+The individual semantic-review ledger remains separate: generated
+draft rows do not turn pending entries into adjudicated entries.

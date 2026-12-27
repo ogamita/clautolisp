@@ -300,3 +300,13 @@ surprises and common CAD misuse. A complete structural review of 4,727
 sections is recorded in [[file:alv-spec-review.org][review design and findings]].
 Generic triage is not verified coverage: each target/version contract and
 actual diagnostic predicate must be established before implementation.
+
+* Target profile refinement (revision 0.13)
+
+See [[file:alv-target-profiles.org][target profiles and system-variable contracts]].
+ALV distinguishes the native product/version/edition/platform from a
+clautolisp emulating runtime, and distinguishes runtime acceptance
+mode from static diagnostic policy. Target refinement follows feasible
+paths; each source occurrence is reported separately. An unknown
+contract cannot establish a clean analysis. System-variable contracts
+are qualified to target and state owner, not merged name-only defaults.

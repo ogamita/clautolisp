@@ -263,6 +263,52 @@ class RegistryTests(unittest.TestCase):
             r = by_id["ALV-"+suffix]
             self.assertIn("required-parameters-resolved", r["applicability"])
 
+    def test_sysvar_contract_catalogue_is_qualified_and_complete(self):
+        import csv
+        with (ROOT / "rules" / "spec-sysvar-contracts-0.14.87.tsv").open() as stream:
+            catalog = {r["variable"]: r for r in csv.DictReader(stream, delimiter="\t")}
+        with (ROOT / "tests" / "spec-sysvar-contract-cases-0.14.87.tsv").open() as stream:
+            cases = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertEqual(len(catalog), 1840)
+        self.assertEqual(len({r["case-id"] for r in cases}), len(cases))
+        for r in cases:
+            self.assertEqual(r["source-sha256"], catalog[r["variable"]]["source-sha256"])
+            self.assertEqual(r["status"], "draft-target-contract-required")
+            self.assertTrue(all(r[k] for k in ("target-condition", "positive", "negative", "unknown")))
+        self.assertEqual(catalog["CLAUTOLISPCASEINSENSITIVEPATHS"]["native-autocad"], "absent-listed")
+        self.assertEqual(catalog["CLAUTOLISPCASEINSENSITIVEPATHS"]["native-bricscad"], "absent-listed")
+        self.assertEqual(catalog["OSMODE"]["bit-coded-label"], "yes")
+        self.assertIn("bit-label-not-mask", catalog["OSMODE"]["evidence-flags"])
+        for n in ("PICKADD", "HPMAXAREAS", "SMOOTHMESHCONVERT"):
+            self.assertIn("aggregate-default-outside-interval", catalog[n]["evidence-flags"])
+        for n in ("SECURELOAD", "TRUSTEDPATHS", "BACKZ"):
+            self.assertIn("read-only", catalog[n]["divergence-axes"])
+            self.assertTrue(any(r["variable"] == n and r["predicate"] == "vendor-writability" for r in cases))
+        self.assertIn("read-only-prose-conflict-review", catalog["VENDORNAME"]["evidence-flags"])
+        self.assertFalse(any(r["variable"] == "VENDORNAME" and r["predicate"] == "kind" for r in cases))
+        self.assertEqual(catalog["SAVEFORMAT"]["kind"], "unknown")
+        with (ROOT / "tests" / "spec-sysvar-cases-0.14.87.tsv").open() as stream:
+            legacy = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertFalse(any(r["variable"] in ("SECURELOAD", "TRUSTEDPATHS", "PICKADD", "HPMAXAREAS", "SMOOTHMESHCONVERT") for r in legacy))
+        _, rules = doc.load_registry(ROOT / "rules")
+        known = {r["id"][4:] for r in rules}
+        self.assertTrue(all(r["rule-suffix"] in known for r in cases))
+
+    def test_sysvar_profile_predicates_remain_independent(self):
+        _, rules = doc.load_registry(ROOT / "rules")
+        by_id = {r["id"]: r for r in rules}
+        for suffix, fact, sample in (
+            ("SEC-115", "sysvar-contracts", "warns and proceeds"),
+            ("DIA-182", "availability", "--autocad"),
+            ("CAD-207", "host-state", "drawing A"),
+            ("CAD-208", "file-contracts", ".dxf"),
+            ("GEO-038", "geometry-contracts", "millimeters"),
+            ("IO-053", "file-contracts", "two distinct")):
+            r = by_id["ALV-"+suffix]
+            self.assertIn(fact, r["requires"])
+            self.assertIn(sample.lower(), r["test-map"]["positive"]["fixture"].lower())
+            self.assertEqual(set(r["test-map"]), {"positive", "negative", "unknown"})
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))

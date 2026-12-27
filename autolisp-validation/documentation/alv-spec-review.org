@@ -721,6 +721,98 @@ Registry, generated Org docs, source-digest ledger and scenario
 checks pass (19 tooling unit tests). The scenario definitions are
 not executable ALV tests; no analyzer or vendor runtime executed.
 
+* Semantic review pass 7 (registry revision 0.13)
+
+Chapters 25–27 (14 sections) have decisions. The target profile proposal
+distinguishes native CAD product/version/edition/platform, clautolisp
+emulation, actual OS/filesystem, dialect and runtime mode from ALV
+rule selection, severity, waivers and security policy. The static
+consumer uses the shared contract knowledge base but never inherits
+the runtime once-per-caller suppression; proven unreachable paths
+are excluded, not reported solely for textual presence. See
+[[file:alv-target-profiles.org][target profile and sysvar design]].
+
+107 prioritized system-variable entries now have individual decisions
+(20 candidate, 82 mapped, 5 unresolved). Together with four previous
+decisions this is 111 of 1,840, with 1,729 pending. The 17 new atomic
+rules yield 669 candidates / 2,007 scenarios.
+
+| Disposition | Global sections | System variables |
+|-------------+-----------------+------------------|
+| Candidate | 355 | 24 |
+| Mapped | 768 | 82 |
+| No new rule | 14 | 0 |
+| Unresolved | 58 | 5 |
+| Pending | 3532 | 1729 |
+| Total | 4727 | 1840 |
+
+** System-variable contract catalogue and additional scenarios
+
+A new deterministic generator extracts all 1,840 source entries,
+separating source digest, aggregate type, read-only status, default,
+scope, normalized kind/interval, native product listing, full
+compatibility summary, divergence axes and description. The 355
+entries with vendor divergence have 227 type, 168 default, 29
+saved-in and 7 writability axes (overlapping counts). The catalogue
+distinguishes listing from verified availability; raw profile claims
+such as AutoCAD all do not establish native historical versions,
+editions or platform availability. Two nonstandard compatibility
+rows retain review-required presence, including SAVEFORMAT.
+
+The 136 bit-coded labels are not known allowed bit masks. Numeric
+default spellings alone do not prove semantic divergence. Three
+aggregate defaults are outside the aggregate interval (PICKADD,
+HPMAXAREAS, SMOOTHMESHCONVERT); VENDORNAME and TEXTJUSTIFY have
+contradictory read-only prose. These are review flags, not automatic
+source-program defects. SAVEFORMAT describes codes 1..39 but documents
+1..30; no values are invented for the remainder.
+
+| New draft scenario predicate | Triples |
+|------------------------------+---------|
+| Native AutoCAD listed absent | 739 |
+| Native BricsCAD listed absent | 425 |
+| Argument kind (conditional verified target contract) | 1477 |
+| Real/open lower bound | 14 |
+| Vendor-specific writability | 7 |
+| Total | 2662 |
+
+The older aggregate sysvar suite decreases from 605 to 595 draft
+triples: seven contradictory writability rows are replaced by the
+vendor-qualified suite and three contradictory interval/default
+rows are withheld. Combined, 3,257 sysvar draft triples instantiate
+CAD-002/102/103. No new IDs are assigned per variable. The 84 binary
+draft triples are unchanged. Generated catalogues and scenarios do
+not set semantic decision status; only the 107 individually reviewed
+variables become candidate/mapped/unresolved.
+
+** Selected new predicates
+
+- Defaults and ownership: live setting differs from factory default;
+  restoration after drawing switch must use original owner. Registry,
+  drawing, session and viewport state cannot be substituted. Persistence
+  and semantically different defaults across targets are distinct.
+- Trust and profiles: clautolisp emulation accepting a variable does
+  not establish native availability; strict is not a security guarantee
+  (SECURELOAD default 1 warns and proceeds). Case-folding can widen
+  exact-path authorization; ambiguous folded matches error instead of
+  selecting arbitrarily. Recursive trust roots require actual policy.
+- File behavior: secondary support paths do not override primary
+  paths; LOGFILEPATH measured trailing separator behavior differs.
+  SAVEFORMAT and CLAUTOLISPDEFAULTDRAWINGFORMAT are last-resort
+  defaults, not overrides of recognized destination/known format.
+  Unrecognized clautolisp container token falls back to DXF.
+- Geometry/UI: MAXSORT applies to GUI listings, not acad_strlsort;
+  measured TEXTJUSTIFY write does not prove -TEXT follows the value.
+  MEASUREMENT is hatch/linetype convention, not insertion unit scale;
+  insertion fallback units apply only on the documented zero condition.
+  QAFLAGS is internal and subject to an explicit assurance policy.
+
+Remaining work: 1,729 individual system-variable entries, 1,621
+command entries and the other structural/normative sections; resolve
+the individual evidence gaps separately. The generation and
+deterministic checks and 21 tooling unit tests pass. No vendor
+runtime or analyzer executed, no conformance/certification claim.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

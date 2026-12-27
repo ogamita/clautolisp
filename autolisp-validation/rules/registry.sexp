@@ -1,5 +1,5 @@
 ;; ALV registry root; data only. Rule volumes and profiles are canonical.
-(:alv-registry :schema 1 :revision "0.12"
+(:alv-registry :schema 1 :revision "0.13"
  :default-profiles ("correctness")
  :command-alternatives "command-alternatives.sexp"
  :volumes ("language.sexp" "cad.sexp" "project.sexp")
@@ -131,4 +131,9 @@
   (:generic "ALV-CAD-118" :specific ("ALV-SEL-019") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
   (:generic "ALV-DIA-102" :specific ("ALV-DIA-165" "ALV-DIA-177") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
   (:generic "ALV-DXF-019" :specific ("ALV-DIA-174") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-DIA-003" :specific ("ALV-DIA-180" "ALV-DIA-181" "ALV-DIA-182") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-CAD-001" :specific ("ALV-CAD-207") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-SEC-106" :specific ("ALV-SEC-115") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-PROJ-116" :specific ("ALV-IO-053") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
+  (:generic "ALV-TYPE-006" :specific ("ALV-GEO-038" "ALV-GEO-039") :relation :more-specific :when :same-cause :description "Specialized predicate owns identical occurrence and evidenced cause; keep independent obligations.")
  ))
