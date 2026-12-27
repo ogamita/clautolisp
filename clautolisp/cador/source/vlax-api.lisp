@@ -108,6 +108,23 @@ registering it on first reference."
           (setf (gethash key ids) (cador-com-object-id object))
           object))))
 
+(defun %dynamic-block-descriptor (host name)
+  "The dynamic-block descriptor stored for block NAME, or NIL. See
+command-dynamic-block.lisp."
+  (and name (gethash name (cador-dynamic-blocks host))))
+
+(defun %block-record-dynamic-p (host name)
+  "True iff block NAME is a dynamic block -- it (or the anonymous *U representation it
+is) carries a dynamic-block descriptor. vlax IsDynamicBlock."
+  (and (%dynamic-block-descriptor host name) t))
+
+(defun %block-effective-name (host name)
+  "The effective (dynamic parent) name of block NAME: for an anonymous *U
+representation of a dynamic block, the parent's name; otherwise NAME itself. vlax
+EffectiveName of a block reference."
+  (let ((descriptor (%dynamic-block-descriptor host name)))
+    (or (and descriptor (getf descriptor :effective-name)) name)))
+
 (defun %block-object (host name)
   "The identity-stable AutoCAD.Block COM object for block NAME —
 itself a live collection of the entities the block owns."
@@ -122,7 +139,7 @@ itself a live collection of the entities the block owns."
        (setf (gethash "Name" props)       (%al-string name)
              (gethash "ObjectName" props) (%al-string "AcDbBlockTableRecord")
              (gethash "IsLayout" props)   (%layout-block-name-p name)
-             (gethash "IsDynamicBlock" props) nil)
+             (gethash "IsDynamicBlock" props) (%block-record-dynamic-p host name))
        object))))
 
 (defun %layer-object (host name)
@@ -883,9 +900,10 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     ("EndPoint"           :group 11  :type :point   :kinds (:line)))
   "Scalar / point entity COM properties bridged onto DXF groups; most are in
 entity-properties.lisp and dimension-properties.lisp.
-EffectiveName = Name headless — the host has no dynamic blocks
-(SPEC-UNCERTAIN; vla-entity-property-bridge.issue). ObjectName and
-Alignment are computed outside this table.")
+EffectiveName is bridged to group 2 only for a plain block reference; for an INSERT
+of an anonymous *U dynamic-block representation it is computed (the dynamic parent) in
+%entity-com-property-get via %block-effective-name. ObjectName and Alignment are
+computed outside this table.")
 
 (defun %resolve-backing-entity (host object)
   "The live ENTITY-HANDLE behind an entity-backed COM object, or NIL."
@@ -1017,6 +1035,12 @@ bridged, (values NIL NIL) otherwise."
       ;; Visible: group 60, 0 (or absent) visible, 1 invisible.
       ((string-equal name "Visible")
        (values (not (eql 1 (%entity-group-value entity 60))) t))
+      ;; EffectiveName of an INSERT: the dynamic parent when the referenced block
+      ;; is an anonymous *U representation, else the block name (group 2).
+      ((and (string-equal name "EffectiveName")
+            (eq (entity-handle-kind entity) :insert))
+       (values (%al-string (%block-effective-name host (%entity-group-value entity 2)))
+               t))
       (t
        (let ((descriptor (%entity-property-descriptor entity name)))
          (if (null descriptor)

@@ -1,0 +1,47 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Dynamic blocks: residual cases (alignment parameter, grips, DWG persistence, graphical authoring)
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-dynamic-blocks
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-27
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+[[deferred-cadgui-dynamic-blocks]] (DONE, clautolisp 2.7.18) re-ported the epic's
+dynamic-block engine onto master's cador: the descriptor model, every parameter
+type (linear / point / polar / rotation / flip / linear-scale / visibility /
+lookup) and action (move / stretch / scale / array / rotate / flip / visibility /
+lookup), the anonymous =*U= representation, vlax IsDynamicBlock / EffectiveName,
+and the =CLAL-DYNBLOCK= / =CLAL-DYNINSERT= command-line authoring path. Four items
+were deferred there and are gathered here so the parent could close.
+
+* Scope (what is left)
+
+- *The =:alignment= parameter.* An insertion-time auto-rotate / auto-flip with no
+  grip property, so it has no headless model; deferred until the insertion / GUI
+  surface exists.
+
+- *Parameter grips.* Grips that edit a parameter's value interactively (and so
+  re-instantiate the =*U= representation). This is cadgui / Action-Layer work.
+
+- *DWG persistence.* The =AcDbEvalGraph= / =AcDbBlockRepresentation= read and
+  write. Today the descriptor model is in-memory only; a dynamic block does not
+  round-trip through a DWG save / load as a dynamic block (its current =*U=
+  representation persists as an ordinary anonymous block).
+
+- *The graphical authoring surface.* BPARAMETER / BACTION in the block editor --
+  the vendor way to author parameters and actions by drawing them. The B*
+  authoring sysvars still carry no behaviour. This rides on the block editor
+  ([[deferred-cadgui-block-editor]]) and is cadgui work.
+
+* References
+
+- Engine + commands: =clautolisp/cador/source/command-dynamic-block.lisp=.
+- Tests: =clautolisp/cador/tests/command-dynamic-block-tests.lisp=.
+- vlax wiring: =clautolisp/cador/source/vlax-api.lisp=.
+- [[deferred-cadgui-dynamic-blocks]] (the parent, DONE 2.7.18),
+  [[deferred-cadgui-block-editor]], [[cadgui-release-3.0-epic]].

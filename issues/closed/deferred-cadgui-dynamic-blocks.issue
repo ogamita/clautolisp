@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: Dynamic blocks -- parameters, actions, visibility/lookup states, anonymous *U instantiation
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-3-2d-parity
@@ -237,3 +237,33 @@ new operator/sysvar), so no spec change; RELEASE_NOTES updated.
 - vlax block records: =clautolisp/cador/source/vlax-api.lisp=.
 - [[deferred-cadgui-blocks-dynamic-xref]] (the omnibus parent),
   [[deferred-cadgui-block-editor]], [[cadgui-release-3.0-epic]].
+
+* Resolved -- re-ported to master's cador (clautolisp 2.7.18, 2026-12-27)
+
+The 2.7.0 "master base + port cadgui" merge reverted dynamic blocks to greenfield
+(the MERGE NOTE above). Rather than rebuild from scratch, the whole epic subsystem
+was recovered from pre-merge history (clautolisp 2.5.205 .. 2.5.315, series tip
+5f4f60e0) and re-ported onto master's cador:
+
+- =command-dynamic-block.lisp= restored (540 lines) and wired into =clautolisp.asd=:
+  the descriptor model, all parameter types (linear / point / polar / rotation /
+  flip / linear-scale / visibility / lookup), all actions (move / stretch / scale /
+  array / rotate / flip / visibility / lookup), =%instantiate-dynamic-block= with the
+  anonymous =*U= representation, and the =CLAL-DYNBLOCK= / =CLAL-DYNINSERT= authoring
+  commands.
+- =model.lisp= gains the =dynamic-blocks= doc-session slot + =cador-dynamic-blocks=
+  accessor; =vlax-api.lisp= gets =%dynamic-block-descriptor= / =%block-record-dynamic-p=
+  / =%block-effective-name=, with IsDynamicBlock and an INSERT's EffectiveName wired
+  into master's =%block-object= and =%entity-com-property-get= (master had hardcoded
+  NIL / Name).
+- Epic-vs-master drift fixed: =%ensure-block-record= (an epic block-editor helper the
+  merge dropped) swapped for master's =%ensure-edited-block=; the two block-member
+  accessors ported into the file; the recovered tests re-pointed from the epic's bare
+  BEDIT / BCLOSE to master's dash =-BEDIT= + =BCLOSE _S= idiom.
+- The 13 tests recovered into =cador/tests/command-dynamic-block-tests.lisp= (all green).
+- Docs: RELEASE_NOTES 2.7.18; user manual CLAL-DYNBLOCK / CLAL-DYNINSERT quick-reference.
+
+The acceptance criteria above are met by the re-ported engine. The genuinely residual
+work -- the =:alignment= parameter, parameter grips, DWG =AcDbEvalGraph= /
+=AcDbBlockRepresentation= persistence, and the graphical BPARAMETER / BACTION authoring
+surface -- is carried forward to [[deferred-cadgui-dynamic-blocks-residual-cases]].

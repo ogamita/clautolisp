@@ -1,0 +1,315 @@
+(in-package #:clautolisp.cador.tests)
+
+(in-suite cador-suite)
+
+;;;; Dynamic-block tests, recovered from the pre-2.7.0-merge epic history
+;;;; (clautolisp 2.5.205 .. 2.5.315) when command-dynamic-block.lisp was
+;;;; re-ported to master's cador. See deferred-cadgui-dynamic-blocks.
+
+
+(test command-dynamic-block-round-trips-a-linear-move
+  ;; A linear parameter + a move action: instantiating with a property value produces
+  ;; an anonymous *U representation whose selected member is translated by it.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYN"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYN"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN" '(("D" . 5.0d0))))
+           (members (clautolisp.cador::%block-member-entities mock rep)))
+      (is (= 1 (length members)))
+      (let* ((line (first members))
+             (p1 (clautolisp.cador::%entity-group-value line 10))
+             (p2 (clautolisp.cador::%entity-group-value line 11)))
+        (is (< (abs (- (first p1) 5.0d0)) 1d-6))    ; start 0 -> 5
+        (is (< (abs (- (first p2) 6.0d0)) 1d-6))))))  ; end 1 -> 6
+
+(test command-clal-dynblock-authors-and-instantiates-a-dynamic-block
+  ;; The user-facing authoring path: CLAL-DYNBLOCK marks a block dynamic from descriptor
+  ;; strings and CLAL-DYNINSERT instantiates it.  A linear D + move on member 0,
+  ;; instantiated at D=5, moves the base line 0,0->1,0 to 5,0->6,0.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNC"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.autolisp-host:host-command
+     mock
+     (list "._clal-dynblock" "DYNC"
+           "((:name \"D\" :type :linear :base 0.0 :value 0.0 :direction (1.0 0.0)))"
+           "((:type :move :parameter \"D\" :selection (0)))"))
+    (is (clautolisp.cador::%block-record-dynamic-p mock "DYNC"))
+    (clautolisp.autolisp-host:host-command
+     mock (list "._clal-dyninsert" "DYNC" "((\"D\" . 5.0))" "0" "0"))
+    (let* ((ins (host-entlast mock))
+           (e (clautolisp.cador::cador-find-entity-by-handle
+               mock (clautolisp.autolisp-runtime:autolisp-ename-value ins)))
+           (rep (clautolisp.cador::%entity-group-value e 2))
+           (members (clautolisp.cador::%block-member-entities mock rep)))
+      (is (= 1 (length members)))
+      (let* ((line (first members))
+             (p1 (clautolisp.cador::%entity-group-value line 10))
+             (p2 (clautolisp.cador::%entity-group-value line 11)))
+        (is (< (abs (- (first p1) 5.0d0)) 1d-6))      ; start 0 -> 5
+        (is (< (abs (- (first p2) 6.0d0)) 1d-6)))      ; end 1 -> 6
+      ;; a malformed descriptor is a no-op (no error), leaving a fresh block non-dynamic
+      (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYND"))
+      (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+      (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+      (clautolisp.autolisp-host:host-command
+       mock (list "._clal-dynblock" "DYND" "((:name" "oops"))   ; unbalanced sexp
+      (is (not (clautolisp.cador::%block-record-dynamic-p mock "DYND"))))))
+
+(test command-dynamic-block-round-trips-a-rotate
+  ;; A rotation parameter + a rotate action: instantiating with a property value rotates
+  ;; the selected member about the parameter's location by (value - base) degrees.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNR"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "1,0" "2,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNR"
+     :parameters (list (list :name "R" :type :rotation :base 0.0d0 :value 0.0d0
+                             :location '(0.0d0 0.0d0)))
+     :actions (list (list :type :rotate :parameter "R" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNR" '(("R" . 90.0d0))))
+           (members (clautolisp.cador::%block-member-entities mock rep)))
+      (is (= 1 (length members)))
+      (let* ((line (first members))
+             (p1 (clautolisp.cador::%entity-group-value line 10))
+             (p2 (clautolisp.cador::%entity-group-value line 11)))
+        ;; 90 deg about the origin: (1,0) -> (0,1), (2,0) -> (0,2)
+        (is (< (abs (- (first p1) 0.0d0)) 1d-6))
+        (is (< (abs (- (second p1) 1.0d0)) 1d-6))
+        (is (< (abs (- (first p2) 0.0d0)) 1d-6))
+        (is (< (abs (- (second p2) 2.0d0)) 1d-6))))))
+
+(test command-dynamic-block-round-trips-a-flip
+  ;; A flip parameter + a flip action: in the flipped state the selected member is
+  ;; mirrored about the parameter's reflection line; in the base state it is unchanged.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNF"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "1,0" "3,2" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNF"
+     :parameters (list (list :name "F" :type :flip :base 0 :value 0
+                             :axis-point '(0.0d0 0.0d0) :axis-direction '(0.0d0 1.0d0)))
+     :actions (list (list :type :flip :parameter "F" :selection '(0))))
+    ;; base state (0): unchanged
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNF" '(("F" . 0))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10)))
+      (is (< (abs (- (first p1) 1.0d0)) 1d-6)))
+    ;; flipped about the Y axis (x = 0): (1,0)-(3,2) -> (-1,0)-(-3,2)
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNF" '(("F" . 1))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) -1.0d0)) 1d-6))
+      (is (< (abs (- (second p1) 0.0d0)) 1d-6))
+      (is (< (abs (- (first p2) -3.0d0)) 1d-6))
+      (is (< (abs (- (second p2) 2.0d0)) 1d-6)))))
+
+(test command-dynamic-block-round-trips-a-scale
+  ;; A linear-scale parameter + a scale action: instantiating with a property value scales
+  ;; the selected member about the parameter's location by value / base (points and the
+  ;; size group 40).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNS"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "2,0" "1"))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNS"
+     :parameters (list (list :name "S" :type :linear-scale :base 1.0d0 :value 1.0d0
+                             :location '(0.0d0 0.0d0)))
+     :actions (list (list :type :scale :parameter "S" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNS" '(("S" . 2.0d0))))
+           (circle (first (clautolisp.cador::%block-member-entities mock rep)))
+           (c (clautolisp.cador::%entity-group-value circle 10))
+           (r (clautolisp.cador::%entity-group-value circle 40)))
+      ;; factor 2 about the origin: centre 2,0 -> 4,0 ; radius 1 -> 2
+      (is (< (abs (- (first c) 4.0d0)) 1d-6))
+      (is (< (abs (- (second c) 0.0d0)) 1d-6))
+      (is (< (abs (- r 2.0d0)) 1d-6)))))
+
+(test command-dynamic-block-round-trips-an-array
+  ;; A linear parameter + an array action: instantiating with a property value adds
+  ;; floor((value - base) / spacing) copies of the selected member along the direction.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNA"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "1"))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNA"
+     :parameters (list (list :name "A" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :array :parameter "A" :selection '(0) :spacing 5.0d0)))
+    ;; value 15, spacing 5 -> 3 copies at x = 5, 10, 15, plus the original at x = 0
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNA" '(("A" . 15.0d0))))
+           (members (clautolisp.cador::%block-member-entities mock rep))
+           (xs (sort (mapcar (lambda (e) (first (clautolisp.cador::%entity-group-value e 10)))
+                             members)
+                     #'<)))
+      (is (= 4 (length members)))
+      (is (every (lambda (a b) (< (abs (- a b)) 1d-6)) xs '(0.0d0 5.0d0 10.0d0 15.0d0))))))
+
+(test command-dynamic-block-lookup-table-drives-another-parameter
+  ;; A lookup parameter whose value selects a table row that drives another parameter: the
+  ;; lookup pre-sets "D", which a move action then applies -- so picking the lookup value
+  ;; chooses a configuration.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNL"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNL"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0))
+                       (list :name "Size" :type :lookup :value "Small"
+                             :table '(("Small" ("D" . 2.0d0)) ("Large" ("D" . 8.0d0)))))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    ;; Size Large -> the table sets D = 8 -> the member is moved 8 along X
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNL" '(("Size" . "Large"))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10)))
+      (is (< (abs (- (first p1) 8.0d0)) 1d-6)))
+    ;; Size Small -> D = 2
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNL" '(("Size" . "Small"))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10)))
+      (is (< (abs (- (first p1) 2.0d0)) 1d-6)))))
+
+(test command-dynamic-block-round-trips-a-stretch
+  ;; A linear parameter + a stretch action: only the member points inside the stretch
+  ;; frame move, so a line with one endpoint in the frame is stretched, not moved.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNT"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNT"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :stretch :parameter "D" :selection '(0)
+                          :frame '(5.0d0 -1.0d0 15.0d0 1.0d0))))
+    ;; value 3: the right endpoint (10,0) is in the frame -> (13,0); (0,0) is outside -> stays
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNT" '(("D" . 3.0d0))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) 0.0d0)) 1d-6))     ; start stays at 0
+      (is (< (abs (- (first p2) 13.0d0)) 1d-6)))))  ; end 10 -> 13
+
+(test command-dynamic-block-round-trips-a-point-move
+  ;; A point parameter + a move action: the grip is free in X and Y, so instantiating
+  ;; with a 2D property value translates the selected member by (value - base).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNP"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNP"
+     :parameters (list (list :name "P" :type :point :base '(0.0d0 0.0d0)
+                             :value '(0.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "P" :selection '(0))))
+    ;; value (3,4): both endpoints translate by (3,4)
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block
+                 mock "DYNP" '(("P" . (3.0d0 4.0d0)))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) 3.0d0)) 1d-6))     ; (0,0) -> (3,4)
+      (is (< (abs (- (second p1) 4.0d0)) 1d-6))
+      (is (< (abs (- (first p2) 4.0d0)) 1d-6))     ; (1,0) -> (4,4)
+      (is (< (abs (- (second p2) 4.0d0)) 1d-6)))))
+
+(test command-dynamic-block-round-trips-a-polar-move
+  ;; A polar parameter + a move action: the grip point is (distance angle), angle in
+  ;; degrees; the move is polar(value) - polar(base). base (10 @ 0deg) = (10,0); value
+  ;; (10 @ 90deg) = (0,10); displacement = (-10,10).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNPOL"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNPOL"
+     :parameters (list (list :name "Q" :type :polar :base-distance 10.0d0 :base-angle 0.0d0
+                             :value '(10.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "Q" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block
+                 mock "DYNPOL" '(("Q" . (10.0d0 90.0d0)))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) -10.0d0)) 1d-6))   ; (0,0) -> (-10,10)
+      (is (< (abs (- (second p1) 10.0d0)) 1d-6))
+      (is (< (abs (- (first p2) -9.0d0)) 1d-6))    ; (1,0) -> (-9,10)
+      (is (< (abs (- (second p2) 10.0d0)) 1d-6)))))
+
+(test command-dynamic-block-vlax-reports-truth
+  ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
+  ;; plain block; EffectiveName of a *U representation is its dynamic parent.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYN2"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYN2"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    (is (clautolisp.cador::%block-record-dynamic-p mock "DYN2"))
+    (is (not (clautolisp.cador::%block-record-dynamic-p mock "NOPE")))
+    ;; the AutoCAD.Block object reports IsDynamicBlock
+    (let ((obj (clautolisp.cador::%block-object mock "DYN2")))
+      (is (gethash "IsDynamicBlock" (clautolisp.cador::cador-com-object-properties obj))))
+    (let ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN2" '(("D" . 3.0d0)))))
+      (is (clautolisp.cador::%block-record-dynamic-p mock rep))
+      (is (string-equal "DYN2" (clautolisp.cador::%block-effective-name mock rep)))
+      ;; a non-representation block's effective name is itself
+      (is (string-equal "DYN2" (clautolisp.cador::%block-effective-name mock "DYN2"))))))
+
+(test command-dynamic-block-properties-report-instantiated-values
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYN3"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYN3"
+     :parameters (list (list :name "D" :type :linear :base 2.0d0 :value 2.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions nil)
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN3" '(("D" . 7.0d0))))
+           (props (clautolisp.cador::%dynamic-block-properties mock rep)))
+      (is (= 1 (length props)))
+      (is (string-equal "D" (car (first props))))
+      (is (< (abs (- (cdr (first props)) 7.0d0)) 1d-6)))))
+
+(test command-dynamic-block-visibility-state-hides-members
+  ;; A visibility parameter + a visibility action: members are visible by default; in a
+  ;; state that lists a member as hidden, instantiating drops it from the *U representation.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.-BEDIT" "DYNV"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))   ; member 0
+    (clautolisp.autolisp-host:host-command mock '("._circle" "3,3" "1"))      ; member 1
+    (clautolisp.autolisp-host:host-command mock '("._line" "5,5" "6,6" ""))   ; member 2
+    (clautolisp.autolisp-host:host-command mock '("_.BCLOSE" "_S"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNV"
+     :parameters (list (list :name "V" :type :visibility :states '("S1" "S2") :value "S1"))
+     :actions (list (list :type :visibility :parameter "V" :hidden '(("S2" . (1))))))
+    ;; state S1 hides nothing: all three members present
+    (let* ((rep1 (clautolisp.cador::%instantiate-dynamic-block mock "DYNV" '(("V" . "S1"))))
+           (m1 (clautolisp.cador::%block-member-entities mock rep1)))
+      (is (= 3 (length m1)))
+      (is (find :circle m1 :key #'clautolisp.cador::entity-handle-kind)))
+    ;; state S2 hides member 1 (the circle): only the two lines remain
+    (let* ((rep2 (clautolisp.cador::%instantiate-dynamic-block mock "DYNV" '(("V" . "S2"))))
+           (m2 (clautolisp.cador::%block-member-entities mock rep2)))
+      (is (= 2 (length m2)))
+      (is (not (find :circle m2 :key #'clautolisp.cador::entity-handle-kind)))
+      (is (every (lambda (e) (eq :line (clautolisp.cador::entity-handle-kind e))) m2)))))
+

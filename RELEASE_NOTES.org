@@ -1802,6 +1802,18 @@ line/circle/arc mix by the general Apollonius solver, choosing the solution
 nearest the pick points and touching each arc or span on its drawn sweep. See
 the spec CIRCLE Command Entry /clautolisp/ note.
 
+*2.7.18*: *Dynamic blocks -- the model engine and the CLAL-DYNBLOCK / CLAL-DYNINSERT
+authoring commands.* A dynamic block carries parameters (linear, point, polar,
+rotation, flip, linear-scale, visibility, lookup) and actions (move, stretch,
+scale, array, rotate, flip, lookup / visibility); instantiating it with property
+values produces an anonymous =*U= representation whose geometry has the actions
+applied. =vlax-get= now reports =IsDynamicBlock= and =EffectiveName= truthfully.
+Authoring from (command ...): =CLAL-DYNBLOCK <name> <parameters> <actions>= marks a
+block dynamic and =CLAL-DYNINSERT <name> <property-values> [<x> <y>]= instantiates
+and inserts its representation. The graphical authoring surface (BPARAMETER /
+BACTION in the block editor) and grips remain deferred. See the clautolisp user
+manual, /The CLAL- namespace/.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -5087,6 +5087,33 @@ matched case-insensitively:
   module is a shared library loaded by the host Common Lisp, so unlike
   the vendors' fixed extensions this one is OS-dependent.
 
+*** ~CLAL-DYNBLOCK~ / ~CLAL-DYNINSERT~ -- command-line dynamic-block authoring
+
+Dynamic blocks (parameters + actions that drive an anonymous ~*U~
+representation's geometry) are a model engine in clautolisp; the vendors
+author them graphically in the block editor (BPARAMETER / BACTION), which
+is deferred here. These two clautolisp-only commands reach the engine from
+~(command ...)~:
+
+- ~CLAL-DYNBLOCK <name> <parameters> <actions>~ marks block ~<name>~ a
+  dynamic block. ~<parameters>~ and ~<actions>~ are two descriptor strings
+  read with a restricted reader (no read-eval; keywords; double floats) --
+  a list of parameter plists (=:name=, =:type= one of
+  linear / point / polar / rotation / flip / linear-scale / visibility /
+  lookup, and the type's fields) and a list of action plists (=:type= one
+  of move / stretch / scale / array / rotate / flip / visibility / lookup,
+  =:parameter=, =:selection= member indices). A malformed descriptor is a
+  no-op.
+- ~CLAL-DYNINSERT <name> <property-values> [<x> <y>]~ instantiates the
+  dynamic block for ~<property-values>~ (a descriptor alist of
+  (parameter-name . value)), producing the ~*U~ representation with the
+  actions applied, and INSERTs it at ~(<x> <y>)~ (default the origin).
+
+After authoring, ~vlax-get~ on a reference reports =IsDynamicBlock= and
+=EffectiveName= (the dynamic parent of a ~*U~ representation) truthfully.
+The graphical authoring surface and parameter grips are not yet
+implemented.
+
 The full normative entries for these functions live in
 ~autolisp-spec~ §16 *clautolisp Extensions*; this section is a
 quick-reference summary.
