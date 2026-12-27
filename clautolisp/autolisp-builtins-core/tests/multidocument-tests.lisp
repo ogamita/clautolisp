@@ -186,6 +186,21 @@ own; AutoCAD (job 16932759881) stays in the old drawing until the routine ends."
       (ignore-errors (delete-file a))
       (ignore-errors (delete-file b)))))
 
+(test saveas-of-a-release-is-a-dwg-file
+  "After a DXF file too; without that the file .dwg had the text of a DXF."
+  (let* ((context (%md-context)) (a (%md-temp "a.dxf")) (b (%md-temp "b.dwg")) (written '())
+         (table clautolisp.drawing::*drawing-codecs*) (old (gethash :dwg table)))
+    (unwind-protect
+         (progn
+           (setf (gethash :dwg table)
+                 (list :writer (lambda (drawing path &key version) (declare (ignore path)) (push version written) drawing)))
+           (%md-turn context (format nil "(command \"_.SAVEAS\" \"DXF\" ~S)" a))
+           (%md-turn context (format nil "(command \"_.SAVEAS\" \"2018\" ~S)" b))
+           (is (equal '(:ac1032) written)))
+      (if old (setf (gethash :dwg table) old) (remhash :dwg table))
+      (ignore-errors (delete-file a))
+      (ignore-errors (delete-file b)))))
+
 (test close-moves-to-the-next-drawing-and-forgets-its-namespace
   (let* ((context (%md-context))
          (host (%md-host context)))

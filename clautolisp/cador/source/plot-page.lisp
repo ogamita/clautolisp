@@ -544,8 +544,11 @@ and through those between FROM and TO, at HEIGHT for letters of the height 1."
             (:insert (%plot-insert sheet entity own depth))
             ((:dimension :arc_dimension :large_radial_dimension) (%plot-block sheet (%com-string (%group data 2)) nil own depth))
             (:acad_table (%plot-block sheet (%com-string (%group data 2)) (funcall '%table-motion host data) own depth))
-            ((:text :attrib :attdef) (%plot-text sheet data color))
-            (:mtext (parts (handler-case (%mtext-parts host entity) (unknown-mtext-code () '()))))
+            ((:text :attrib :attdef :mtext)
+             (let ((lines (case kind (:mtext entity) (:text nil) (t (%lines-of-attribute entity)))))
+               (if lines
+                   (parts (handler-case (%mtext-parts host lines) (unknown-mtext-code () '())))
+                   (%plot-text sheet data color))))
             (:leader (parts (%leader-parts host data)))
             (:multileader (parts (%multileader-parts host data)))
             (:tolerance (parts (funcall '%tolerance-parts host data)))

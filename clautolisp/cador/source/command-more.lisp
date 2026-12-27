@@ -104,7 +104,7 @@ drawing, or RETURN, the base point and a selection, which is erased."
           (t (pop tokens)
              (let* ((name (if (equal token "=") (pathname-name path) token))
                     (header (clautolisp.drawing:find-block (cador-active-drawing host) name))
-                    (base (and header (%data-group-value header 10))))
+                    (base (and header (funcall '%block-base host name))))
                ;; a name that is not there is asked again
                (when header
                  (%write-block-file host path (cador-active-drawing host) name
@@ -121,18 +121,16 @@ drawing, or RETURN, the base point and a selection, which is erased."
   "The groups of the attribute that ATTDEF makes in INSERT, with VALUE."
   (declare (ignore host))
   (flet ((number (code default) (let ((n (%entity-group-value insert code))) (if (realp n) (coerce n 'double-float) default))))
-    (append (substitute (cons 1 value) 1
-                        (%attrib-from-attdef attdef (%entity-group-value insert 10)
-                                             (number 41 1.0d0) (number 42 1.0d0) (number 43 1.0d0) (number 50 0.0d0) base)
-                        :key #'car)
+    (append (let ((placement (list (%entity-group-value insert 10) (number 41 1.0d0) (number 42 1.0d0) (number 43 1.0d0)
+                                   (number 50 0.0d0) base)))
+              (apply '%with-lines-of-definition (apply #'%attrib-from-attdef attdef placement) attdef value placement))
             (loop for code in '(6 41 51 62 370)
                   for group = (%entity-group-value attdef code) when group collect (cons code group)))))
 
 (defun %synchronize-insert (host insert)
   "Make the attributes of INSERT those of its block; one with the tag of a definition keeps its value."
   (let* ((drawing (cador-active-drawing host)) (name (%entity-group-value insert 2)) (id (entity-handle-id insert))
-         (base (let ((base (%data-group-value (clautolisp.drawing:find-block drawing name) 10)))
-                 (and (= 3 (length base)) base)))
+         (base (funcall '%block-base host name))
          (parts (%entity-parts host insert))
          (end (find :seqend parts :key #'entity-handle-kind))
          (old (remove end parts))
@@ -142,8 +140,8 @@ drawing, or RETURN, the base point and a selection, which is erased."
              (there (find-if (lambda (entity) (equalp tag (%entity-group-value entity 2))) old))
              (data (append (%synchronized-attribute host insert attdef
                                                     (if there
-                                                        (or (%entity-group-value there 1) "")
-                                                        (or (%entity-group-value attdef 1) ""))
+                                                        (funcall '%attribute-text (entity-handle-data there))
+                                                        (funcall '%attribute-text (entity-handle-data attdef)))
                                                     base)
                            (list (cons 330 id)))))
         (if there

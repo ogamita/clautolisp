@@ -214,3 +214,24 @@
     (let ((leader "(defun reals (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l)))) l))) (defun try (f v) (if (vl-catch-all-error-p (vl-catch-all-apply f (list m v))) 'err 'ok)) (setq m (vla-addmleader ms (reals '(0. 0. 0. 5. 5. 0.)) 0)) (vla-put-textstring m \"note\") (vla-put-textheight m 4.0) (vla-put-textlinespacingstyle m 2) (list (try 'vla-put-leaderlinetype \"Continuous\") (vla-get-leaderlinetype m) (try 'vla-put-leaderlinetype \"nothere\") (try 'vla-put-stylename \"Standard\") (try 'vla-put-stylename \"nothere\") (try 'vla-put-textdirection 9) (progn (vla-put-textdirection m 1) (vla-get-textdirection m)) (vla-get-textlinespacingstyle m) (try 'vla-put-textlinespacingfactor 9.0) (try 'vla-put-textlinespacingdistance 6.0) (vla-get-textlinespacingfactor m))"))
       (gives :autocad-2022 "(ok \"Continuous\" err ok err err 1 2 err ok 0.9)" leader)
       (gives :bricscad-v27 "(ok \"\" ok ok err ok 1 2 err err 1.0)" leader))))
+
+(defparameter *attribute-lines-source*
+  "(setq b (vla-add (vla-get-blocks doc) (vlax-3d-point '(1. 0. 0.)) \"DVL\") d (vla-addattribute b 2.5 0 \"Prompt\" (vlax-3d-point '(3. 4. 0.)) \"TAG\" \"val\")) (defun gr (o / r in) (foreach p (entget (vlax-vla-object->ename o)) (if (= (car p) 101) (setq in T)) (if (member (car p) (if in '(101 1 10 40 71 72) '(1 10 11 74))) (setq r (cons (if (listp (cdr p)) (cons (car p) (mapcar '(lambda (x) (atof (rtos x 2 3))) (cdr p))) p) r)))) (reverse r)) (vla-put-mtextattribute d :vlax-true) (defun bad (f l) (if (vl-catch-all-error-p (vl-catch-all-apply f l)) 'err 'ok)) ")
+
+(test attributes-of-several-lines
+  ;; probes/sunset/probe-entity-members.lsp and -2, probe-attribute-lines-file.lsp
+  (flet ((gives (dialect expected source) (is (string-equal expected (%activex-print dialect (concatenate 'string *attribute-lines-source* source))) "~A ~A" dialect source)))
+    (gives :autocad-2022 "((10 3.0 4.0 0.0) (1 . \"val\") (11 3.0 6.5 0.0) (74 . 3) (11 3.0 6.5 0.0) (101 . \"Embedded Object\") (10 3.0 6.5 0.0) (40 . 2.5) (71 . 1) (72 . 5) (1 . \"val\"))" "(gr d)")
+    (gives :bricscad-v27 "((10 3.0 4.0 0.0) (1 . \"val\") (11 3.0 6.5 0.0) (74 . 3) (101 . \"Embedded Object\") (10 3.0 6.5 0.0) (40 . 2.5) (71 . 1) (72 . 1) (1 . \"TAG\"))" "(gr d)")
+    ;; the width and the direction, and one line again
+    (gives :autocad-2022 "(12.5 err 12.5 3 err :vlax-false 0.0 5)"
+           "(vla-put-mtextboundarywidth d 12.5) (list (vla-get-mtextboundarywidth d) (bad 'vla-put-mtextboundarywidth (list d -1.0)) (vla-get-mtextboundarywidth d) (progn (vla-put-mtextdrawingdirection d 3) (vla-get-mtextdrawingdirection d)) (bad 'vla-put-mtextdrawingdirection (list d 9)) (progn (vla-put-mtextattribute d :vlax-false) (vla-get-mtextattribute d)) (vla-get-mtextboundarywidth d) (vla-get-mtextdrawingdirection d))")
+    (gives :bricscad-v27 "(ok 0.0 1)" "(list (bad 'vla-put-mtextboundarywidth (list d -1.0)) (vla-get-mtextboundarywidth d) (vla-get-mtextdrawingdirection d))")
+    ;; an attribute made from it has the lines at its place, from the base point of the block, and goes with its reference; a common group is not one of the lines
+    (let ((source "(vla-put-textstring d \"a\\\\P{\\\\C1;b}\") (vla-put-color d 1) (setq i (vla-insertblock ms (vlax-3d-point '(10. 0. 0.)) \"DVL\" 2. 2. 2. (/ pi 2)) a (car (vlax-safearray->list (vlax-variant-value (vla-getattributes i))))) (vla-move i (vlax-3d-point '(0. 0. 0.)) (vlax-3d-point '(100. 0. 0.))) (vla-put-color a 3) (list (gr a) (cdr (assoc 62 (entget (vlax-vla-object->ename a)))) (vla-get-textstring a) (progn (command \"_.ATTSYNC\" \"_Name\" \"DVL\") (cdr (assoc 1 (cdr (member '(101 . \"Embedded Object\") (entget (entnext (vlax-vla-object->ename i))))))))) "))
+      (gives :autocad-2022 "(((10 102.0 4.0 0.0) (1 . \"a b\") (11 97.0 4.0 0.0) (74 . 3) (11 97.0 4.0 0.0) (101 . \"Embedded Object\") (10 97.0 4.0 0.0) (40 . 5.0) (71 . 1) (72 . 5) (1 . \"a\\\\P{\\\\C1;b}\")) 3 \"a\\\\P{\\\\C1;b}\" \"a\\\\P{\\\\C1;b}\")" source)
+      (gives :bricscad-v27 "(((10 102.0 4.0 0.0) (1 . \"a\\\\Pb\") (11 97.0 4.0 0.0) (74 . 3) (101 . \"Embedded Object\") (10 97.0 4.0 0.0) (40 . 5.0) (71 . 1) (72 . 1) (1 . \"a\\\\Pb\")) 3 \"a\\\\Pb\" \"a\\\\Pb\")" source))
+    ;; ENTMAKE: AutoCAD does not take the lines
+    (let ((source "(setq l '((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 3.0 4.0 0.0) (40 . 2.5) (1 . \"u\") (72 . 0) (11 3.0 6.5 0.0) (100 . \"AcDbAttributeDefinition\") (3 . \"P\") (2 . \"MADE\") (70 . 0) (74 . 3) (101 . \"Embedded Object\") (10 3.0 6.5 0.0) (40 . 2.5) (71 . 1) (72 . 5) (1 . \"u\\\\Pv\") (7 . \"Standard\") (11 1.0 0.0 0.0))) (list (if (entmake l) T) (vla-get-mtextattribute (vlax-ename->vla-object (entlast))))"))
+      (gives :autocad-2022 "(T :vlax-false)" source)
+      (gives :bricscad-v27 "(T :vlax-true)" source))))

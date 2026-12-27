@@ -839,6 +839,29 @@ metrics of the Standard style are measured."
 (defun %mtext-extent-groups (entity) (%mtext-data-extents (entity-handle-data entity)))
 
 (defun %vendor-body-order (host entity rest)
+  "REST, the entget view after the header, as the products order it: the lines of an attribute come last."
+  (if (member (entity-handle-kind entity) '(:attrib :attdef))
+      (multiple-value-bind (own lines) (clautolisp.drawing:attribute-parts rest)
+        (append (%vendor-class-order host entity own) (and lines (%lines-in-order host entity lines))))
+      (%vendor-class-order host entity rest)))
+
+(defun %lines-in-order (host attribute lines)
+  "The LINES, groups for ENTGET, of ATTRIBUTE as the products order and complete them: like the groups of an MTEXT."
+  (let* ((marker (member 101 lines :key #'%view-code))
+         (shown (funcall '%lines-of-attribute attribute t))
+         ;; the size of the text is what it is now, whatever the groups 42 and 43 said
+         (all (%vendor-class-order host shown (if (%mtext-extent-groups shown)
+                                                  (remove-if (lambda (pair) (member (%view-code pair) '(42 43))) (rest marker))
+                                                  (rest marker)))))
+    (append (if (%bricscad-p)
+                '()
+                (subseq (nth-value 1 (clautolisp.drawing:attribute-parts
+                                      (clautolisp.drawing:joined-attribute (%own-groups attribute) (list (first marker)))))
+                        0 3))
+            (list (first marker))
+            (rest (member-if (lambda (pair) (and (eql 100 (%view-code pair)) (string-equal "AcDbMText" (%view-marker-name pair)))) all)))))
+
+(defun %vendor-class-order (host entity rest)
   "REST (the entget view after the header) laid out as the vendors do for a
 graphical ENTITY: (100 . \"AcDbEntity\"), the common groups, then each
 subclass marker followed by its groups; the measured defaults shown when
@@ -1081,8 +1104,14 @@ the section comment)."
           (t (%pure-set-group turned 41 (/ way (* height advance)))))))
 
 (defun %normalise-text-alignment (pure)
+  "PURE, a TEXT / ATTDEF / ATTRIB group list, with its 10 and 11 as the products store them."
+  (multiple-value-bind (own lines) (if (member (%data-type-string pure) '("ATTDEF" "ATTRIB") :test #'equalp) (clautolisp.drawing:attribute-parts pure) pure)
+    (clautolisp.drawing:joined-attribute (%normalise-text-line own (and lines t)) lines)))
+
+(defun %normalise-text-line (pure &optional value-p)
   "PURE, a TEXT / ATTDEF / ATTRIB group list, with its 10 and 11 as the
-products store them (see the section comment); any other data unchanged."
+products store them (see the section comment); any other data unchanged. A definition shows its
+tag, or with VALUE-P its value."
   (let ((type (%data-type-string pure)))
     (if (not (member type '("TEXT" "ATTDEF" "ATTRIB") :test #'equalp))
         pure
@@ -1112,14 +1141,14 @@ products store them (see the section comment); any other data unchanged."
                    pure))
               ((and (member hj '(3 5)) (%pure-group pure 11))
                (%text-between-points pure hj (point (%pure-group pure 10)) (point (%pure-group pure 11))
-                             (text (if (equalp type "ATTDEF") 2 1)) (num 40 1d0) (num 41 1d0)))
+                             (text (if (and (equalp type "ATTDEF") (not value-p)) 2 1)) (num 40 1d0) (num 41 1d0)))
               ((member hj '(3 5)) pure)
               (t
                (let ((p11 (point (%pure-group pure 11))))
                  (%pure-set-group
                   (%pure-set-group pure 11 p11)
                   10 (%text-first-point
-                      type hj vj (text (if (equalp type "ATTDEF") 2 1))
+                      type hj vj (text (if (and (equalp type "ATTDEF") (not value-p)) 2 1))
                       (num 40 1d0) (num 41 1d0) (num 50 0d0) p11))))))))))
 
 (defun %normalise-entmade-arc-angles (pure operator-name)
@@ -1199,8 +1228,15 @@ collections enumerate only their top-level entities."
 
 ;;; --- Shared entity utilities (property bridge + command engine) --
 
+(defun %own-groups (entity)
+  "The groups of ENTITY; of an attribute of several lines those that are its own, without those of its lines."
+  (let ((data (entity-handle-data entity)))
+    (if (and (member (entity-handle-kind entity) '(:attrib :attdef)) (member 101 data :key (lambda (pair) (and (consp pair) (car pair)))))
+        (values (clautolisp.drawing:attribute-parts data))
+        data)))
+
 (defun %entity-group-value (entity code)
-  (dolist (pair (entity-handle-data entity) nil)
+  (dolist (pair (%own-groups entity) nil)
     (when (and (consp pair) (group-code-equal-p (car pair) code))
       (return (cdr pair)))))
 
@@ -1210,16 +1246,18 @@ group when absent (the entmod convention)."
   (let ((pair (find-if (lambda (pair)
                          (and (consp pair)
                               (group-code-equal-p (car pair) code)))
-                       (entity-handle-data entity))))
+                       (%own-groups entity))))
     ;; BricsCAD: a property given the value it has is no change (VLA-PUT-COLOR 1,
     ;; twice); AutoCAD notifies again.
     (when (and pair (equal (cdr pair) value) (eq :bricscad (%current-product)))
       (return-from %entity-set-group value))
     (if pair
         (setf (cdr pair) value)
-        (setf (entity-handle-data entity)
-              (append (entity-handle-data entity)
-                      (list (cons code value)))))
+        (multiple-value-bind (own lines) (if (member (entity-handle-kind entity) '(:attrib :attdef))
+                                             (clautolisp.drawing:attribute-parts (entity-handle-data entity))
+                                             (entity-handle-data entity))
+          (setf (entity-handle-data entity)
+                (clautolisp.drawing:joined-attribute (append own (list (cons code value))) lines))))
     (when (eql code 8)
       (let ((host (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-host))))
         (when host (%follow-layer host entity))))
@@ -2437,7 +2475,9 @@ and bricscad additionally warn."
   (let* ((pure (%normalise-text-alignment
                 (%normalise-entmade-arc-angles
                  (let ((pure (al-data->pure data operator-name host)))
-                   (if (member operator-name '(entmake entmakex)) (%with-one-content (%with-groups-once pure)) pure))
+                   (cond ((not (member operator-name '(entmake entmakex))) pure)
+                         ((member (%data-type-string pure) '("ATTDEF" "ATTRIB") :test #'equalp) (funcall '%entmade-attribute pure))
+                         (t (%with-one-content (%with-groups-once pure)))))
                  operator-name)))
          (drawing (cador-active-drawing host))
          (missing-markers (clautolisp.drawing:entity-dxf-missing-markers pure)))

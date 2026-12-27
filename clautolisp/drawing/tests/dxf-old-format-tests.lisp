@@ -208,3 +208,22 @@
          (proxy (%proxy :strings `((162 . ,(+ 1016 3)) (311 . ,digits) (311 . "A0"))
                         :data `((161 . ,(+ 2032 7)) (310 . ,digits) (310 . ,digits) (310 . "36")))))
     (is (equal proxy (clautolisp.drawing::groups-as-now (clautolisp.drawing::groups-for-format proxy "AC1015"))))))
+
+(test attributes-of-several-lines-in-files
+  (let* ((own '((0 . "ATTRIB") (5 . "A1") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1d0 2d0 0d0) (40 . 1d0) (1 . "x") (11 1d0 3d0 0d0)
+                (100 . "AcDbAttribute") (2 . "T") (70 . 0) (74 . 3)))
+         (lines '((101 . "Embedded Object") (10 1d0 3d0 0d0) (71 . 1) (72 . 5) (1 . "a\\P{\\fArial|b0;b}\\~c") (42 . 2d0) (43 . 3d0) (50 . 0d0)))
+         (data (joined-attribute own lines)))
+    (is (equal '((71 . 2) (72 . 0) (11 1d0 3d0 0d0)) (subseq data (length own) (+ 3 (length own)))))
+    ;; what libredwg writes before the 101, and a group given later
+    (multiple-value-bind (first rest) (attribute-parts (append own '((71 . 2) (48 . 0d0) (284 . 0) (60 . 0) (370 . 0) (8 . "")) lines '((62 . 1))))
+      (is (equal (append own '((62 . 1))) first))
+      (is (equal (cons '(71 . 2) lines) rest)))
+    (is (equal (list own nil) (multiple-value-list (attribute-parts own))))
+    (let ((clautolisp.drawing::*dxf-output-version* :ac1032))
+      (is (equal (joined-attribute own (butlast lines 3)) (clautolisp.drawing::%attribute-for-file data))))
+    ;; an older format has one line
+    (let ((clautolisp.drawing::*dxf-output-version* :ac1024))
+      (is (equal (substitute (cons 1 (format nil "a b~Cc" (code-char 160))) '(1 . "x") own :test #'equal)
+                 (clautolisp.drawing::%attribute-for-file data)))))
+  (is (equal "1/2 {a} \\Qz" (plain-mtext "\\S1^2; \\{\\La\\} \\\\Qz"))))

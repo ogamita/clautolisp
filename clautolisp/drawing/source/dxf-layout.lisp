@@ -97,6 +97,58 @@ to the last class. A type that is not here has all its groups in its last class.
 (defun %dxf-marker-p (pair)
   (eql 100 (%dxf-code pair)))
 
+;;; An attribute of several lines has after its own groups (101 . "Embedded Object") and those of an MTEXT, whose codes
+;;; are also codes of the attribute; before the 101 AutoCAD has a 71, 4 in an ATTDEF and 2 in an ATTRIB, a 72 and a 11
+;;; (probes/sunset/probe-entity-members-2.lsp).
+
+(defparameter *codes-of-lines* '(1 3 7 10 11 40 41 42 43 44 45 46 48 49 50 63 71 72 73 75 76 78 79 90 101 210 420 421 430 431 441)
+  "Those of the embedded MTEXT; another one that comes after them is of the attribute, given to it later.")
+
+(defun attribute-parts (pairs)
+  "(values OWN LINES) of the PAIRS of an attribute: LINES, from the 71 or the 101 on, is NIL when it has one line."
+  (let ((from (position 101 pairs :key #'%dxf-code)))
+    (if (null from)
+        (values pairs nil)
+        ;; between the 71 and the 101 libredwg writes what the MTEXT has as an entity, its layer among them: no groups of the attribute
+        (let* ((kind (position 71 pairs :key #'%dxf-code :end from :from-end t))
+               (start (if (and kind (loop for pair in (subseq pairs (1+ kind) from)
+                                          always (member (%dxf-code pair) '(72 11 8 48 60 284 370))))
+                          kind
+                          from))
+               (rest (nthcdr from pairs)))
+          (values (append (subseq pairs 0 start) (remove-if (lambda (pair) (member (%dxf-code pair) *codes-of-lines*)) rest))
+                  (append (remove-if-not (lambda (pair) (member (%dxf-code pair) '(71 72 11))) (subseq pairs start from))
+                          (remove-if-not (lambda (pair) (member (%dxf-code pair) *codes-of-lines*)) rest)))))))
+
+(defun joined-attribute (own lines)
+  "The groups of an attribute with LINES, behind the groups that say so; its extended data comes last."
+  (if (null lines)
+      own
+      (flet ((extended-p (pair) (let ((code (%dxf-code pair))) (and code (or (= code -3) (<= 1000 code))))))
+        (append (remove-if #'extended-p own)
+                (list (cons 71 (if (equalp "ATTDEF" (cdr (assoc 0 own))) 4 2)) (cons 72 0)
+                      (cons 11 (copy-list (or (cdr (assoc 11 own)) '(0.0d0 0.0d0 0.0d0)))))
+                (member 101 lines :key #'%dxf-code)
+                (remove-if-not #'extended-p own)))))
+
+(defun plain-mtext (text &key (newline " ") (space (string (code-char 160))))
+  "The TEXT of an MTEXT without its formats: NEWLINE is for its line ends, SPACE for its \\~."
+  (with-output-to-string (out)
+    (loop with at = 0 with end = (length text)
+          while (< at end)
+          do (let ((char (char text at)) (next (and (< (1+ at) end) (char text (1+ at)))))
+               (cond ((find char "{}") (incf at))
+                     ((or (char/= char #\\) (null next)) (write-char char out) (incf at))
+                     ((find next "PN") (write-string newline out) (incf at 2))
+                     ((char= next #\~) (write-string space out) (incf at 2))
+                     ((find next "\\{}") (write-char next out) (incf at 2))
+                     ((find next "LlOoKkX") (incf at 2))
+                     ((find next "fFHCcTQWApS")
+                      (let ((stop (or (position #\; text :start at) end)))
+                        (when (char= next #\S) (write-string (substitute-if #\/ (lambda (c) (find c "^#")) (subseq text (+ at 2) stop)) out))
+                        (setf at (min end (1+ stop)))))
+                     (t (write-char char out) (incf at)))))))
+
 (defun %split-dxf-header (data)
   "The groups of DATA before the classes -- 0, 5, those in braces, 330 --, and the others.
 A 330 before the first group of a class is the owner; in what is part of another entity,
@@ -175,6 +227,13 @@ does not say after the last one."
    (and (null classes) groups)))
 
 (defun dxf-entity-groups (data)
+  "DATA, the groups of a graphical entity, in the order of a file; the lines of an attribute come after its own groups."
+  (if (member (cdr (assoc 0 data)) '("ATTDEF" "ATTRIB") :test #'equalp)
+      (multiple-value-bind (own lines) (attribute-parts (funcall '%attribute-for-file data))
+        (joined-attribute (%dxf-class-groups own) lines))
+      (%dxf-class-groups data)))
+
+(defun %dxf-class-groups (data)
   "DATA, the groups of a graphical entity, in the order of a file: 0, 5, the groups in
 braces, 330, AcDbEntity and its groups, then each class and its groups. The markers that
 are missing are added. The XDATA cell (-3 ...) stays last."

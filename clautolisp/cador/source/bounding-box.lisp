@@ -93,6 +93,7 @@ the height, is left around it."
          (at (%3d (or (and justified (not (member across '(3 5))) (%entity-group-value entity 11)) (%entity-group-value entity 10)
                       '(0 0 0)))))
     (cond
+      ((and (member kind '(:attrib :attdef)) (assoc 101 (entity-handle-data entity))) (funcall '%corners-of-lines entity))
       ((string= string "") '())
       ;; blanks have no ink: no box in BricsCAD, in AutoCAD the insertion point (probe-extents.lsp)
       ((every (lambda (char) (member char (list #\Space #\Tab (code-char 160)))) string)

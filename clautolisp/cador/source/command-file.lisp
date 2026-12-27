@@ -170,6 +170,8 @@ there is replaced. The rest of TOKENS; without a file, nothing is done."
       (when (or (equal "" (first tokens))
                 (let ((number (%command-token-number (first tokens)))) (and number (<= 0 number 16))))
         (pop tokens)))
+    ;; a release is one of DWG, whatever file the drawing was in before
+    (when (and version (null format) (clautolisp.drawing:find-drawing-codec :dwg)) (setf format :dwg))
     (%save-under-answer host drawing tokens :format format :version version)))
 
 (defun %saveas-format (token)

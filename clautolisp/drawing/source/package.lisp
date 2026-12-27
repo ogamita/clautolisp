@@ -247,6 +247,7 @@ from the cador package before the Phase-17a extraction.")
    #:entity-family-since-r13-p
    #:register-entity-family
    #:find-entity-family
+   #:attribute-parts #:joined-attribute #:plain-mtext
    #:entity-family-names
    #:validate-entity-dxf
    ;; Divergence D1: R13+ subclass-marker contract (pure inspection).

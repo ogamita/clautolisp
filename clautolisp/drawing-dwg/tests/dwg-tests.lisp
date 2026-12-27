@@ -663,3 +663,25 @@ R14, 1015 for R2000 ...), or 0."
                     "~A: NOD ~S, but the CAD listed ~S" path keys (mapcar #'first measured))
                 (is (eql (if (eq (second key) :imperial) 0 1) measurement)
                     "~A: MEASUREMENT ~S for ~S" path measurement key)))))))))
+
+(test an-attribute-definition-of-several-lines-stays-one
+  (let* ((d (clautolisp.drawing:make-drawing-from-template :name "T.dwg"))
+         (out (format nil "~Aclal-dwg-lines-~D.dwg" (namestring (uiop:temporary-directory)) (get-internal-real-time)))
+         (lines '((101 . "Embedded Object") (10 3d0 6.5d0 0d0) (40 . 2.5d0) (41 . 12d0) (46 . 0d0) (71 . 1) (72 . 5) (1 . "one\\Ptwo")
+                  (7 . "Standard") (210 0d0 0d0 1d0) (11 1d0 0d0 0d0) (42 . 5.5d0) (43 . 6.7d0) (73 . 1) (44 . 1d0))))
+    (clautolisp.drawing:add-entity
+     d (clautolisp.drawing:joined-attribute
+        '((0 . "ATTDEF") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 3d0 4d0 0d0) (40 . 2.5d0) (1 . "val") (7 . "Standard")
+          (72 . 0) (11 3d0 6.5d0 0d0) (100 . "AcDbAttributeDefinition") (3 . "P") (2 . "TAG") (70 . 0) (74 . 3))
+        lines))
+    (unwind-protect
+         (progn
+           (clautolisp.drawing:write-drawing d out :format :dwg :version :ac1032)
+           (let ((back nil))
+             (clautolisp.drawing:map-entities (lambda (entity) (when (eq :attdef (clautolisp.drawing:entity-handle-kind entity)) (setf back entity)))
+                                              (clautolisp.drawing:read-drawing out))
+             (multiple-value-bind (own rest) (clautolisp.drawing:attribute-parts (clautolisp.drawing:entity-handle-data back))
+               (is (equal '("val" "TAG" "0" 3) (loop for code in '(1 2 8 74) collect (cdr (assoc code own)))))
+               (is (equal "one\\Ptwo" (cdr (assoc 1 rest))))
+               (is (equal '(12d0 5.5d0 6.7d0) (loop for code in '(41 42 43) collect (cdr (assoc code rest))))))))
+      (ignore-errors (delete-file out)))))

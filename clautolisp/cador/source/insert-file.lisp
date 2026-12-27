@@ -217,8 +217,7 @@ the drawing; 1 when one of them is not known."
 constant, in the block OWNER, or the model space. The attributes have their default
 values, or TEXTS: a string for all of them, or a list, where NIL is the default. Return the ename of the INSERT; NIL when it cannot be."
   (let ((attdefs (%block-attdefs host name))
-        (base (%data-group-value
-               (clautolisp.drawing:find-block (cador-active-drawing host) name) 10)))
+        (base (funcall '%block-base host name)))
     (multiple-value-bind (entity ename)
         (%host-add-entity
          host
@@ -231,13 +230,10 @@ values, or TEXTS: a string for all of them, or a list, where NIL is the default.
         (cond
           (attdefs
            (dolist (attdef attdefs)
-             (let ((data (%attrib-from-attdef attdef point xs ys zs rotation
-                                               (and (= 3 (length base)) base))))
+             (let ((data (%attrib-from-attdef attdef point xs ys zs rotation base)))
                (%host-add-entity host
                                  (let ((text (if (consp texts) (pop texts) texts)))
-                                   (if (stringp text)
-                                       (substitute (cons 1 text) 1 data :key #'car)
-                                       data))
+                                   (funcall '%with-lines-of-definition data attdef (and (stringp text) text) point xs ys zs rotation base))
                                  'insert-block owner)))
            (%host-add-entity host (list (cons 0 "SEQEND") (cons 8 layer))
                              'insert-block owner))

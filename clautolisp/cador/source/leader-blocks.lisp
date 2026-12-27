@@ -138,7 +138,7 @@ matrix too."
   (loop for attdef in (%block-attdefs host name)
         for index from 1
         append (list (cons 330 (entity-handle-id attdef)) (cons 177 index) (cons 44 0.0d0)
-                     (cons 302 (or (%com-string (%entity-group-value attdef 1)) "")))))
+                     (cons 302 (%attribute-text (entity-handle-data attdef))))))
 
 (defun %attribute-tails (data)
   "The tails of DATA that begin with the groups of its attributes and with what follows them."
@@ -233,12 +233,7 @@ origin, with empty attributes; or NIL when there is none."
                (append (loop for (handle . text) in attributes
                              for attdef = (cador-find-entity-by-handle host handle)
                              when attdef
-                               collect (append (%put-group
-                                                (remove 8 (%attrib-from-attdef attdef (%group insert 10) (%group insert 41)
-                                                                               (%group insert 42) (%group insert 43)
-                                                                               (%group insert 50) base)
-                                                        :key #'car)
-                                                1 (cdr text))
+                               collect (append (remove 8 (%attribute-of-definition attdef (cdr text) insert base) :key #'car)
                                                ;; AutoCAD: as transparent as the block
                                                (and (not (%bricscad-p)) (list (cons 440 #x1000000)))))
                        (list (list* (cons 0 "SEQEND") (and color (list color)))))))))

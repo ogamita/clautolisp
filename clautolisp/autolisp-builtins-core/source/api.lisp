@@ -7447,6 +7447,10 @@ AutoCAD."
     ("ATTRIB" "AcDbText"   "AcDbAttribute"           (10 40 1) nil))
   "(TYPE ANCESTOR-MARKER FAMILY-MARKER ANCESTOR-REQUIRED-CODES PRODUCTS).")
 
+(defun %without-embedded-object (data)
+  "The groups DATA before (101 . \"Embedded Object\"): those behind it, the lines of an attribute, are of no class of the entity."
+  (ldiff data (member-if (lambda (pair) (and (consp pair) (eql 101 (car pair)))) data)))
+
 (defun %entmake-subclass-order-refused-p (data)
   "True when DATA (an ENTMAKE list) puts a group its ancestor subclass
 requires after the family's own subclass marker, which the products refuse."
@@ -7463,7 +7467,7 @@ requires after the family's own subclass marker, which the products refuse."
           (progn
             (let ((ancestor-seen nil)
                   (after-family-marker nil))
-              (dolist (pair data nil)
+              (dolist (pair (%without-embedded-object data) nil)
                 (when (consp pair)
                   (let ((code (car pair)))
                     (cond
@@ -7507,7 +7511,7 @@ Data without markers is accepted."
     (when (and type (member type '("ATTDEF" "ATTRIB") :test #'string-equal))
       (let* ((attdef (string-equal type "ATTDEF"))
              (family (if attdef "AcDbAttributeDefinition" "AcDbAttribute"))
-             (pairs (remove-if-not #'consp data))
+             (pairs (remove-if-not #'consp (%without-embedded-object data)))
              (marker-position
                (lambda (name)
                  (position-if (lambda (pair)
