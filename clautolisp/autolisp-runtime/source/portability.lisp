@@ -1699,7 +1699,9 @@ INITCOMMANDVERSION; BricsCAD has the second one.
 A section of SECTIONPLANE is live on AutoCAD at once, and the next ones have its Type; on BricsCAD neither. Its Orthographic goes
 10 % beyond the solids on AutoCAD, exactly as far on BricsCAD, and the side of a line with corners is that of the nearest part on
 AutoCAD, of the first one on BricsCAD. Away from the solids the height is 15 % of theirs on AutoCAD, 5 on BricsCAD. SECTIONPLANEJOG is a
-command of AutoCAD only."
+command of AutoCAD only. So are BREAKATPOINT, HATCHSETORIGIN and HATCHSETBOUNDARY, and DIMROTATED asks for its angle first there; on
+BricsCAD it is DIMLINEAR. -GRADIENT is a command of BricsCAD. XEDGES takes meshes on AutoCAD, and makes a point of the top of a cone on
+BricsCAD."
  :references
  '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-array-commands-2.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
    ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")
@@ -1714,7 +1716,8 @@ command of AutoCAD only."
    ("probe" . "probes/sunset/probe-trim-extend-5.lsp") ("probe" . "probes/sunset/probe-trim-extend-6.lsp")
    ("probe" . "probes/sunset/probe-mtext-command.lsp") ("probe" . "probes/sunset/probe-mtext-command-2.lsp")
    ("probe" . "probes/sunset/probe-hyperlink-command.lsp") ("probe" . "probes/sunset/probe-regions.lsp")
-   ("probe" . "probes/sunset/probe-section-commands.lsp") ("probe" . "probes/sunset/probe-section-commands-2.lsp")))
+   ("probe" . "probes/sunset/probe-section-commands.lsp") ("probe" . "probes/sunset/probe-section-commands-2.lsp")
+   ("probe" . "probes/sunset/probe-more-commands-28.lsp") ("probe" . "probes/sunset/probe-more-commands-29.lsp")))
 
 (register-dialect-warning
  :tag "layer-state"

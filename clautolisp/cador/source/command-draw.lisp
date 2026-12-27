@@ -241,17 +241,20 @@ a command-made R13+ entity needs."
 
 ;;; 3DPOLY: points until RETURN -> a 3D POLYLINE (70 = 8) with one VERTEX
 ;;; (70 = 32) per point and a SEQEND, as measured.
+(defun %draw-3dpoly (host points)
+  "A 3D polyline through POINTS."
+  (let ((layer (%current-layer-name host)))
+    (%command-entity host (list (cons 0 "POLYLINE") (cons 8 layer)
+                                (cons 66 1) (cons 10 (list 0.0d0 0.0d0 0.0d0))
+                                (cons 70 8)))
+    (dolist (p points)
+      (%command-entity host (list (cons 0 "VERTEX") (cons 8 layer)
+                                  (cons 10 p) (cons 70 32))))
+    (%command-entity host (list (cons 0 "SEQEND") (cons 8 layer)))))
+
 (defun %cmd-3dpoly (host tokens)
   (multiple-value-bind (points rest) (%take-points tokens)
-    (when (>= (length points) 2)
-      (let ((layer (%current-layer-name host)))
-        (%command-entity host (list (cons 0 "POLYLINE") (cons 8 layer)
-                                    (cons 66 1) (cons 10 (list 0.0d0 0.0d0 0.0d0))
-                                    (cons 70 8)))
-        (dolist (p points)
-          (%command-entity host (list (cons 0 "VERTEX") (cons 8 layer)
-                                      (cons 10 p) (cons 70 32))))
-        (%command-entity host (list (cons 0 "SEQEND") (cons 8 layer)))))
+    (when (>= (length points) 2) (%draw-3dpoly host points))
     rest))
 
 (define-cador-command "POINT"   '%cmd-point)

@@ -243,7 +243,8 @@ or under it."
            (/ pi 2))
           (t 0.0d0))))
 
-(defun %linear-dimension (host tokens aligned)
+(defun %linear-dimension (host tokens aligned &optional turned)
+  "DIMLINEAR, or ALIGNED DIMALIGNED, or DIMROTATED with TURNED, its angle."
   (multiple-value-bind (from entity tokens pick) (%take-point-or-pick host tokens)
     ;; what has no ends: AutoCAD asks for another one, BricsCAD ends the command
     (loop while (and entity (not from) (not (member (entity-handle-kind entity) '(:line :arc :circle :lwpolyline))))
@@ -272,6 +273,7 @@ or under it."
       (multiple-value-bind (place answers tokens)
           (%take-line-place tokens (unless aligned '((:horizontal "h" "horizontal") (:vertical "v" "vertical")
                                                      (:rotated "r" "rotated"))))
+          (when turned (setf answers (list* :rotated turned answers)))
         (when (and place (or center (and (consp from) (consp to))))
           (let ((angle (if center
                            (if aligned
@@ -292,6 +294,14 @@ or under it."
         tokens))))
 
 (defun %cmd-dimlinear (host tokens) (%linear-dimension host tokens nil))
+
+(defun %cmd-dimrotated (host tokens)
+  "DIMROTATED: the angle of the line, or RETURN for 0, then as DIMLINEAR, which it is on BricsCAD."
+  (%report-edit-option "DIMROTATED" "it asks for the angle of the line first" "it is DIMLINEAR")
+  (cond ((%command-bricscad-p) (%cmd-dimlinear host tokens))
+        ((null tokens) nil)
+        (t (let ((angle (%command-token-number (first tokens))))
+             (%linear-dimension host (rest tokens) nil (if angle (* (%num angle) (/ pi 180)) 0.0d0))))))
 (defun %cmd-dimaligned (host tokens) (%linear-dimension host tokens t))
 
 ;;; --- DIMRADIUS, DIMDIAMETER, DIMJOGGED, DIMARC, DIMCENTER ----------------------------------------------
@@ -839,6 +849,7 @@ angle."
   tokens)
 
 (define-cador-command "DIMLINEAR" '%cmd-dimlinear)
+(define-cador-command "DIMROTATED" '%cmd-dimrotated)
 (define-cador-command "DIMALIGNED" '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS" '%cmd-dimradius)
 (define-cador-command "DIMDIAMETER" '%cmd-dimdiameter)
