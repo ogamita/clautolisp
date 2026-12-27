@@ -83,7 +83,7 @@
       (check (eq origin :frame) "inherited dynamic local")
       (check (and (abstract-cell-value-known-p cell) (null (abstract-cell-value cell)))
              "slash local starts as known NIL")
-      (setf (abstract-cell-value cell) 7)
+      (write-abstract-cell-value cell 7)
       (check (eq cell (resolve-dynamic-cell "X" (list caller) namespace :complete-chain-p t))
              "callee write and caller read are the same cell")
       (check (= 42 (abstract-cell-value outer)) "outer value not modified"))
@@ -94,7 +94,50 @@
     (check (eq :absent (nth-value 1 (resolve-dynamic-cell
                                    "MISSING" nil namespace :complete-chain-p t
                                    :complete-namespace-p t)))
-           "known absence is not NIL binding"))
+           "known absence is internal provenance")
+    (multiple-value-bind (cell origin)
+        (resolve-dynamic-cell "X" (list caller) namespace :complete-chain-p t)
+      (check (eq origin :frame) "caller cell before NIL write")
+      (write-abstract-cell-value cell nil)
+      (check (equal (multiple-value-list
+                     (read-dynamic-value "X" (list helper caller) namespace
+                                         :complete-chain-p t))
+                    '(nil t :frame))
+             "writing NIL retains the shadowing frame")
+      (check (equal (multiple-value-list
+                     (read-dynamic-value "MISSING" nil namespace
+                                         :complete-chain-p t :complete-namespace-p t))
+                    '(nil t :absent))
+             "missing name and NIL local have identical value projections")
+      (check (equal (multiple-value-list
+                     (abstract-boundp-result "X" (list helper caller) namespace
+                                            :complete-chain-p t))
+                    '(nil t))
+             "BOUNDP false for a NIL-valued local")
+      (check (equal (multiple-value-list
+                     (abstract-boundp-result "MISSING" nil namespace
+                                            :complete-chain-p t :complete-namespace-p t))
+                    '(nil t))
+             "BOUNDP false for absent name")
+      (check (equal (multiple-value-list
+                     (abstract-boundp-result nil nil namespace))
+                    '(nil t))
+             "distinguished NIL is not a symbol")
+      (check (equal (multiple-value-list
+                     (abstract-boundp-result "X" nil namespace :complete-chain-p t))
+                    '(t t))
+             "popping frame exposes non-NIL global")
+      (check (equal (multiple-value-list
+                     (read-dynamic-value "X" (list helper) namespace))
+                    '(nil nil :unknown))
+             "unknown caller does not become known NIL")
+      (check (equal (multiple-value-list
+                     (abstract-boundp-result "X" (list helper) namespace))
+                    '(nil nil))
+             "unknown value does not prove BOUNDP false")))
+  (let ((index (analyze-string "(defun f (/ x) (setq x nil) (list nil 'nil x))")))
+    (check (not (gethash "NIL" (analysis-symbols index)))
+           "distinguished NIL has no ordinary binding record"))
   (let* ((path (namestring (asdf:system-relative-pathname
                             "autolisp-validation" "tests/phase1-a.lsp")))
          (log (with-output-to-string (stream)

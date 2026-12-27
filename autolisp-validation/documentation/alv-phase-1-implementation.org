@@ -36,9 +36,21 @@ hypothetical invocation, including a known-NIL cell for slash locals.
 The caller stack is innermost first, with a known contiguous prefix.
 A lookup that cannot see the rest of the caller stack returns unknown
 before searching the outer namespace. A complete chain and explicitly
-closed namespace can establish absence, distinct from a known NIL
-binding. A callee and its caller may refer to exactly the same cell.
-Dropping an invocation frame leaves the prior cell visible.
+closed namespace can establish absence as internal provenance only:
+ordinary reads project both known absence and a present known-NIL cell
+to the same distinguished AutoLISP NIL value. BOUNDP likewise returns NIL
+for either; it does not test declaration or assignment history. A callee
+and its caller may refer to exactly the same cell. Assigning NIL clears
+its effective value but retains the dynamic declaration, without exposing
+an outer value. Dropping an invocation frame leaves the prior cell visible.
+Unknown caller or namespace state is not known NIL. The function
+=abstract-boundp-result= models only the return, not the documented
+symbol creation side effect, which is an independent effect to implement.
+NIL is neither a bindable symbol nor an abstract lattice unreachable state;
+operators such as NULL and equality have their own NIL transfer semantics.
+ALV-BIND-001 is opt-in and requires an explicit declaration obligation;
+actual NIL incompatibility belongs to a verified consumer contract.
+See [[https://help.autodesk.com/view/OARX/2026/ENU/?guid=GUID-F8491426-8505-4390-825F-CACE15EBB48F][Autodesk BOUNDP]] and [[file:../../issues/open/spec-nil-boundp-value-vs-symbol-existence.issue][specification inconsistency ticket]].
 This primitive is suitable for later CFG/abstract-state analysis; it
 does not execute function forms, prove a call graph, or model state joins.
 

@@ -1,0 +1,55 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Clarify NIL, unbound reads, and BOUNDP versus symbol-table existence
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: spec
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-27
+
+* Problem
+
+AutoLISP Spec 0.14.87 is inconsistent across the following entries:
+
+- Chapter 3, Unbound-Variable Reference correctly specifies silent NIL,
+  but calls BOUNDP a distinction between absent and NIL-valued bindings.
+- Chapter 7, BOUNDP correctly states that either case returns NIL and that
+  an undefined symbol is created with NIL, but its Side Effects says
+  none and its Compatibility claims it distinguishes those cases.
+- Chapter 4, Distinguished Object Entry: NIL describes the bottom-like
+  value but overgeneralizes that every operation propagates it. The
+  same entry reports comparison counterexamples; NULL/NOT also yield T.
+
+* Expected resolution
+
+Distinguish internal declarations/dynamic cell identity, observable
+symbol-table membership, effective value, and assignment history.
+For ordinary reference and BOUNDP's result, absent and NIL-valued
+bindings are indistinguishable. A NIL-valued dynamic local still shadows
+an outer non-NIL value; setting a binding to NIL is value-equivalent to
+unbinding it, not evidence that the lexical source declaration or
+symbol-table entry disappears. Quoted NIL is not an ordinary symbol.
+NIL is not the abstract interpreter's unreachable lattice bottom; model
+each operation's semantics, including error, predicate and comparison
+behavior.
+
+Autodesk reference (documented, not a new native probe):
+https://help.autodesk.com/view/OARX/2026/ENU/?guid=GUID-F8491426-8505-4390-825F-CACE15EBB48F
+It documents equal NIL results and symbol creation by BOUNDP, and identifies
+ATOMS-FAMILY as a non-creating presence observation. Bricsys historical
+V9 reference also documents equal NIL results:
+https://developer.bricsys.com/bricscad/help/en_US/V9/DevRef/source/IDR_LISP_B138.htm
+Do not generalize table-creation details to every version without evidence.
+
+* Acceptance
+
+- Reconcile the three sections and relevant cross-references; bump the
+  spec document version and regenerate the ALV evidence ledger.
+- Probe untouched name versus explicitly NIL-valued name using ordinary
+  reference, BOUNDP, ATOMS-FAMILY before/after, and a dynamic shadow of
+  a non-NIL outer value; record exact target and version.
+- Distinguish symbol existence from non-NIL value and document BOUNDP
+  side effects only where observed or reliably documented.
+
+ALV's model and policy have been clarified independently; this ticket
+does not claim the normative spec or native runtime has been changed.

@@ -10,21 +10,21 @@ See [[file:alv-rule-catalogue.org][catalogue design]] and
 
 * BIND
 
-** ALV-BIND-001 — Read has no declared or resolved binding
+** ALV-BIND-001 — Read violates explicit project binding declaration obligation
 
-- Revision: 1; status: candidate; scope: binding
-- Class: F; prerequisites: code-flow, source-spans, cfg, abstract-values, bindings, def-use
-- Applicability: source-available, reachable-or-project-obligation
-- Profiles: correctness
+- Revision: 2; status: candidate; scope: binding
+- Class: F; prerequisites: code-flow, source-spans, cfg, abstract-values, bindings, def-use, project-contracts
+- Applicability: source-available, reachable-or-project-obligation, policy-selected, required-parameters-resolved
+- Profiles: architecture
 - Proposed levels (confirmed / possible / unresolved): warning / warning / off
-- Waiver: policy; primary anchor: Declaration or offending reference; related reaching binding
+- Waiver: policy; primary anchor: Offending reference and project obligation; relate dynamic or namespace supplier evidence
 - Parameters:
-  - No rule-specific parameters.
+  - =binding-declaration-contract=: contract-ref; default :required; unit none. Explicit project obligation to declare or supply bindings; ordinary absent reads yield NIL and are not language violations
 - References: catalogue@c0be72cd:ALV-BIND-001
 - Acceptance scenarios (not executable fixtures):
-  - =ALV-BIND-001-POS= [finding]: free read in closed world with no supplier
-  - =ALV-BIND-001-NEG= [no-finding]: declared global or parameter read
-  - =ALV-BIND-001-UNKNOWN= [inconclusive]: Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted.
+  - =ALV-BIND-001-POS= [finding]: Explicit selected project policy requires declared supplier; closed project read has no permitted supplier
+  - =ALV-BIND-001-NEG= [no-finding]: Declared supplier or intentional absent/NIL read permitted by policy; without selected obligation (if feature-flag ...) is valid even if never assigned
+  - =ALV-BIND-001-UNKNOWN= [inconclusive]: Selected declaration obligation, but unknown caller or namespace may supply the name; no confirmed violation
 
 ** ALV-BIND-002 — Write may escape declared bindings into global state
 

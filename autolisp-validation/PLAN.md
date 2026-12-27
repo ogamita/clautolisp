@@ -1,6 +1,6 @@
 # autolisp-validation / alv — plan
 
-Status: discovery and specification, revision 0.28. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 started with an experimental reader/index and dynamic binding model; no production analyzer yet.
+Status: discovery and specification, revision 0.29. All specification sections have a recorded disposition. Phase 0 design and inventory substantially complete; remaining external/semantic evidence and runnable fixture/baseline work stay open. Phase 1 started with an experimental reader/index and dynamic binding model; no production analyzer yet.
 
 See [Phase 0 study](documentation/alv-phase-0-study.org) for design decisions, provenance and limits.
 
@@ -60,6 +60,7 @@ See [initial implementation](documentation/alv-phase-1-implementation.org).
 - [x] Implement ordered loose-file inputs and reader encoding selection for the preview.
 - [ ] Complete and verify source paths/encoding diagnostics on both hosts.
 - [x] Implement single Lisp-1 logical name index, parameter/slash-local declarations, read/write/definition/call/designator occurrences, unresolved dynamic/global references, and a separate abstract invocation-frame lookup primitive.
+- [x] Separate NIL value semantics from internal binding provenance; preserve NIL shadowing, model BOUNDP result without assuming symbol existence, and require explicit policy for undeclared-read findings.
 - [ ] Integrate dynamic caller resolution, verified direct-call arity, declarative globals, target-dependent call dispatch and availability; expand executable fixtures and verify all enabled rules.
 - [ ] Integrate versioned rule registry, config validation, full Unix and JUnit XML reports, other structured reports, and coverage-aware exit status. Preview exit status is documented; full profile cannot report success.
 

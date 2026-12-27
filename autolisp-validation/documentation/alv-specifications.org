@@ -178,8 +178,13 @@ not an invented defect or assumed purity. See
 
 Construct control-flow graphs (branch, short circuit, loop, normal
 return and exceptional exits). Propagate reaching assignments and
-liveness; note that bound NIL and unbound/implicit NIL need different
-treatment. Compute call graph with unknown edges, summaries of
+liveness; keep binding provenance and assignment history separate from
+the language-visible value. A known absent binding and a known NIL-valued
+binding both project to NIL, and BOUNDP cannot distinguish them. Keep
+dynamic slots with NIL values to preserve shadowing; unknown bindings
+remain unknown. Symbol-table existence/reflection is a separate effect.
+NIL is a distinguished value, not an ordinary symbol or the abstract
+interpreter's unreachable bottom. Compute call graph with unknown edges, summaries of
 argument/result abstract values, global read/write sets, load effects,
 host and resource effects. Use SCC fixed points with termination
 limits/widening. Degrade explicitly when reflection, dynamic code,

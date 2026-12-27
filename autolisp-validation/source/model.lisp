@@ -28,12 +28,18 @@
     (clautolisp.autolisp-reader:real-object
      (clautolisp.autolisp-reader:real-object-span object))))
 
-(defun name-of (object)
+(defun raw-symbol-name (object)
   (when (typep object 'clautolisp.autolisp-reader:symbol-object)
     (clautolisp.autolisp-reader:symbol-object-canonical-name object)))
 
+(defun name-of (object)
+  ;; The reader may represent the spelling NIL with a symbol-object.
+  ;; It denotes the distinguished AutoLISP value, not a bindable name.
+  (let ((name (raw-symbol-name object)))
+    (unless (and name (string-equal name "NIL")) name)))
+
 (defun named-p (object name)
-  (let ((actual (name-of object)))
+  (let ((actual (raw-symbol-name object)))
     (and actual (string-equal actual name))))
 
 (defun proper-form-p (object)

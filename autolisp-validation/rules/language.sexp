@@ -572,18 +572,18 @@
     (:id "ALV-DIA-106-NEG" :kind :negative :status :scenario :fixture "verified per-document bootstrap" :expect :no-finding)
     (:id "ALV-DIA-106-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
    ))
-  (:id "ALV-BIND-001" :revision 1 :category :bind :volume :language
-   :title "Read has no declared or resolved binding"
-   :class :f :scope :binding :requires (:code-flow :source-spans :cfg :abstract-values :bindings :def-use)
-   :applicability (:source-available :reachable-or-project-obligation) :status :candidate :implementation :none
-   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("correctness") :waiver :policy
-   :parameters ()
-   :message "Read has no declared or resolved binding" :anchor "Declaration or offending reference; related reaching binding"
+  (:id "ALV-BIND-001" :revision 2 :category :bind :volume :language
+   :title "Read violates explicit project binding declaration obligation"
+   :class :f :scope :binding :requires (:code-flow :source-spans :cfg :abstract-values :bindings :def-use :project-contracts)
+   :applicability (:source-available :reachable-or-project-obligation :policy-selected :required-parameters-resolved) :status :candidate :implementation :none
+   :severity (:confirmed :warning :possible :warning :unresolved :off) :profiles ("architecture") :waiver :policy
+   :parameters ((:binding-declaration-contract :type :contract-ref :default :required :unit :none :description "Explicit project obligation to declare or supply bindings; ordinary absent reads yield NIL and are not language violations"))
+   :message "Read violates explicit project binding declaration obligation" :anchor "Offending reference and project obligation; relate dynamic or namespace supplier evidence"
    :references ("catalogue@c0be72cd:ALV-BIND-001")
    :tests (
-    (:id "ALV-BIND-001-POS" :kind :positive :status :scenario :fixture "free read in closed world with no supplier" :expect :finding)
-    (:id "ALV-BIND-001-NEG" :kind :negative :status :scenario :fixture "declared global or parameter read" :expect :no-finding)
-    (:id "ALV-BIND-001-UNKNOWN" :kind :unknown :status :scenario :fixture "Remove the decisive required fact or target/policy contract from the positive fixture; preserve all other facts. No confirmed finding is permitted." :expect :inconclusive)
+    (:id "ALV-BIND-001-POS" :kind :positive :status :scenario :fixture "Explicit selected project policy requires declared supplier; closed project read has no permitted supplier" :expect :finding)
+    (:id "ALV-BIND-001-NEG" :kind :negative :status :scenario :fixture "Declared supplier or intentional absent/NIL read permitted by policy; without selected obligation (if feature-flag ...) is valid even if never assigned" :expect :no-finding)
+    (:id "ALV-BIND-001-UNKNOWN" :kind :unknown :status :scenario :fixture "Selected declaration obligation, but unknown caller or namespace may supply the name; no confirmed violation" :expect :inconclusive)
    ))
   (:id "ALV-BIND-002" :revision 1 :category :bind :volume :language
    :title "Write may escape declared bindings into global state"

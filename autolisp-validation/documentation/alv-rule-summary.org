@@ -43,9 +43,9 @@ Direct profile memberships (includes are expanded at runtime):
 |---------+--------------+----------|
 | refactoring | 1 | - |
 | reader-only | 15 | - |
-| correctness | 1247 | reader-only |
+| correctness | 1246 | reader-only |
 | portability | 116 | - |
 | maintainability | 41 | - |
-| architecture | 32 | - |
+| architecture | 33 | - |
 | security | 37 | - |
 | assurance | 15 | correctness, security |

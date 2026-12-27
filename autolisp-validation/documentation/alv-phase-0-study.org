@@ -201,7 +201,11 @@ Let a state be (target, namespace, dynamic frames, value store, heap/effects,
 control state, provenance). Lookup searches the current dynamic frames
 then applicable namespace; writes update resolved binding, or global cell
 subject to target semantics. Slash locals begin NIL, callable and value
-names obey Lisp-1. Top-level loads execute in descriptor order in the
+names obey Lisp-1. Known absent and known NIL-valued bindings have the
+same observable reference value and BOUNDP result, but retain declaration
+and symbol-table provenance separately. Assigning NIL must not expose an
+outer binding. NIL is a distinguished value, not a bindable symbol,
+unknown abstract information or unreachable state. Top-level loads execute in descriptor order in the
 *model*, never in the runtime. Ordinary argument forms are visited in order;
 special forms have explicit transfer functions. Only NIL is false.
 Quoted objects are values (not call graph edges), improper lists remain

@@ -663,6 +663,8 @@ retrofitted as they are touched.
 
 * P2 — language / builtins completeness
 
+- TODO [[file:spec-nil-boundp-value-vs-symbol-existence.issue][spec-nil-boundp-value-vs-symbol-existence]] — 2026-12-27: reconcile NIL/unbound value equivalence, BOUNDP and ATOMS-FAMILY effects, dynamic shadowing and bottom-like behavior in the specification.
+
 
 - DONE [[file:../closed/acad-strlsort-maxsort-truncates-catalogue.issue][acad-strlsort-maxsort-truncates-catalogue]] — 2026-10-16: remove false MAXSORT cap and vendor warning; pin dialect defaults and user overrides.
 

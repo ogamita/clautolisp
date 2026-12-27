@@ -973,6 +973,21 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(all(row[key] for key in ("target", "documented-facts",
                                                     "remaining-obligation", "probe-scenario")))
 
+    def test_nil_value_semantics_require_explicit_binding_policy(self):
+        registry, rules = doc.load_registry(ROOT / "rules")
+        rule = next(r for r in rules if r["id"] == "ALV-BIND-001")
+        self.assertEqual(rule["revision"], 2)
+        self.assertEqual(rule["profiles"], ["architecture"])
+        self.assertIn("policy-selected", rule["applicability"])
+        self.assertIn("required-parameters-resolved", rule["applicability"])
+        self.assertIn("project-contracts", rule["requires"])
+        self.assertNotIn("architecture", registry["default-profiles"])
+        self.assertIn("intentional absent/NIL", rule["test-map"]["negative"]["fixture"])
+        nonnil = next(r for r in rules if r["id"] == "ALV-BIND-003")
+        self.assertIn("non-NIL", nonnil["title"])
+        projection = next(r for r in rules if r["id"] == "ALV-BIND-114")
+        self.assertIn("BOUNDP", projection["title"])
+
     def test_inventory_identity_digest_and_duplicate_headings(self):
         source = "preamble\n* A\n** Function Entry: X\n*** Notes\none\n** Function Entry: X\ntwo\n"
         records = list(review.inventory(source))
