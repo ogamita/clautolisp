@@ -1,0 +1,47 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui CIRCLE tangent: residual cases (two-ellipse Ttt, true 3D polyline, pick-side refinement)
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-circle-tangent-curved
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-27
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+[[deferred-cadgui-circle-tangent-curved]] (DONE, clautolisp 2.7.17) re-ported the
+CIRCLE tangent solver (=command-tangent.lisp=) and the =CLAL-CIRCLE-TTR= /
+=CLAL-CIRCLE-TTT= engine commands onto master's cador. It covers lines, circles,
+arcs, single ellipses and polyline spans for Ttr, and three lines plus the general
+line/circle/arc Apollonius mix for Ttt. Three narrow cases were left deferred
+there and are gathered here so the parent could close.
+
+* Scope (what is left)
+
+- *Two or more ellipses in Ttt.* An ellipse's parallel offset is not a conic, so
+  the Apollonius solver has no ellipse case; =circle-ttt= returns NIL on any
+  ellipse target (guarded, reports "no tangent circle" rather than erroring). The
+  general multi-ellipse Ttt case has no closed-form radius along the driver
+  normal -- it needs a numerical nearest-foot over several ellipse parameters
+  simultaneously. Single-ellipse Ttt and two-ellipse Ttr are already handled.
+  The regression =circle-ttt-two-ellipses-stays-deferred= pins the current NIL.
+
+- *True 3D polyline tracing.* The 2.5.278 increment reduces an old-style
+  VERTEX-run POLYLINE in the XY plane (the solver is 2D) and skips spline / fit
+  frame vertices; a genuine 3D polyline or a spline-fit curve is not traced in
+  its own geometry.
+
+- *Pick-side refinement for near-symmetric configurations.* The solver chooses
+  the solution nearest the pick points, which matches the vendors for the common
+  cases; the ambiguous near-symmetric ones want an AutoCAD / BricsCAD probe to
+  confirm, and refinement recorded per the dialect-divergence taxonomy if they
+  differ.
+
+* References
+
+- Solver + commands: =clautolisp/cador/source/command-tangent.lisp=.
+- Tests: =clautolisp/cador/tests/command-tangent-tests.lisp= (the
+  =circle-ttt-two-ellipses-stays-deferred= regression pins the Ttt ellipse guard).
+- [[deferred-cadgui-circle-tangent-curved]] (the parent, DONE 2.7.17).

@@ -421,7 +421,8 @@
    ;; rendering, on master's cador base.
    (:file "cador/source/cadgui-support")
    (:file "cador/source/stroke-font")
-   (:file "cador/source/scene-view"))
+   (:file "cador/source/scene-view")
+   (:file "cador/source/command-tangent"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/cador/tests")))
   :perform (asdf:test-op (op system)
@@ -935,6 +936,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "cador/tests/insert-file-tests")
    (:file "cador/tests/block-editor-tests")
    (:file "cador/tests/layer-record-tests")
+   (:file "cador/tests/command-tangent-tests")
    (:file "cador/tests/run"))
   :perform (asdf:test-op (op system)
                          (declare (ignore op system))

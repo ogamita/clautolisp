@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.99
+#+VERSION: 0.14.100
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -122324,6 +122324,29 @@ AutoCAD all; BricsCAD all.
 *** clautolisp
 Implemented in the cador host (executed against the drawing model).
 Support tier: core-now -- in scope for implementation in the cador and cadtui hosts.
+
+clautolisp implementation deviation -- not part of the normative specification
+above. CIRCLE's point-only command-line form cannot express the tangency-based
+constructions, which SELECT existing objects. clautolisp therefore exposes them
+as two cador engine commands in the CLAL- namespace (clautolisp extensions with
+no vendor counterpart):
+
+- =CLAL-CIRCLE-TTR= -- tangent-tangent-radius. Select two tangent objects and a
+  radius; draws the circle of that radius tangent to both, the solution nearest
+  the pick points. The tangent objects may be lines, circles, arcs, ellipses or
+  polyline spans (an LWPOLYLINE or old-style POLYLINE span nearest the pick: a
+  bulged span as its arc, a straight span as its segment); a solution must touch
+  each arc or span on its drawn sweep, or the pick is reported with no circle.
+
+- =CLAL-CIRCLE-TTT= -- tangent-tangent-tangent. Select three tangent objects;
+  draws the circle tangent to all three (three lines by the triangle tritangent
+  construction, any line/circle/arc mix by the general Apollonius solver over all
+  tangency-sign combinations), the solution nearest the pick points. A single
+  ellipse is solved numerically; two or more ellipses in Ttt are not yet handled
+  and report no circle.
+
+The pure-CL solver is unit-tested headless; the geometry is planar (the result's
+z is 0).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-C60B6D5D-AAEB-420F-917F-6E6B47E92F48.htm

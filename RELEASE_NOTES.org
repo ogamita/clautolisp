@@ -1791,6 +1791,17 @@ and writes the current layout -- or the model -- to that PDF through the same
 renderer as =-PLOT=, with the layout's stored (or default ANSI A, fit-to-paper)
 settings. See the spec EXPORTPDF Command Entry.
 
+*2.7.17*: *CIRCLE tangent construction -- the CLAL-CIRCLE-TTR / CLAL-CIRCLE-TTT
+engine commands.* CIRCLE's point-only command-line form cannot express the
+tangency constructions (they select existing objects), so clautolisp exposes
+them as two cador extension commands. =CLAL-CIRCLE-TTR= draws the circle of a
+given radius tangent to two selected objects; =CLAL-CIRCLE-TTT= draws the circle
+tangent to three. The tangent objects may be lines, circles, arcs, ellipses or
+polyline spans; Ttt solves three lines by the tritangent construction and any
+line/circle/arc mix by the general Apollonius solver, choosing the solution
+nearest the pick points and touching each arc or span on its drawn sweep. See
+the spec CIRCLE Command Entry /clautolisp/ note.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

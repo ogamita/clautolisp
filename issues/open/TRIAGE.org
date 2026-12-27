@@ -1254,7 +1254,8 @@ Deferred cadgui sub-features (filed off the phase work):
 - TODO  [[file:deferred-cadgui-dynamic-blocks.issue][deferred-cadgui-dynamic-blocks]] (P2)
 - TODO  [[file:deferred-cadgui-xrefs.issue][deferred-cadgui-xrefs]] (P2)
 - TODO  [[file:deferred-cadgui-app-shell-palettes.issue][deferred-cadgui-app-shell-palettes]] (P3)
-- TODO  [[file:deferred-cadgui-circle-tangent-curved.issue][deferred-cadgui-circle-tangent-curved]] (P3)
+- DONE  [[file:../closed/deferred-cadgui-circle-tangent-curved.issue][deferred-cadgui-circle-tangent-curved]] (P3) -- re-ported to master 2.7.17; residuals in deferred-cadgui-circle-tangent-residual-cases
+- TODO  [[file:deferred-cadgui-circle-tangent-residual-cases.issue][deferred-cadgui-circle-tangent-residual-cases]] (P3) -- two-ellipse Ttt, true 3D polyline, pick-side refinement
 - TODO  [[file:deferred-cadgui-layouts-plotting.issue][deferred-cadgui-layouts-plotting]] (P3)
 - TODO  [[file:deferred-cadgui-selftest-ci.issue][deferred-cadgui-selftest-ci]] (P3)
 - TODO  [[file:deferred-cadgui-selection-submodes.issue][deferred-cadgui-selection-submodes]] (P3) -- depends on cadgui-3-2d-parity.
