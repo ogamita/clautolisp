@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.103
+#+VERSION: 0.14.104
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -107458,13 +107458,13 @@ system
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "INTERPLAN" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -108031,13 +108031,13 @@ system
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "3DINTERSECTION" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -108115,13 +108115,13 @@ modify
 - BricsCAD: not documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "DEPLACER3D" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "DEPLACER3D" (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -108488,13 +108488,13 @@ modify
 - BricsCAD: not documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "ECHELLE3D" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "ECHELLE3D" (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -112965,13 +112965,13 @@ selection
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "APPARENTE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -121662,13 +121662,13 @@ draw
 - BricsCAD V25: documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "CENTRE" (measured 2026-12-18).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "CENTRE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: undocumented, but present (measured on 2022).
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -130205,13 +130205,13 @@ Allows users to create both constant symmetrical and advanced variable chamfers 
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMCHANFREIN" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -130529,13 +130529,13 @@ The DMDELETE command was integrated into the ERASE command. It is available in B
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMSUPPRIMER" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -130609,13 +130609,13 @@ The DMEXTRUDE command has been unified with the EXTRUDE command. Users should em
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMEXTRUSION" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -130649,13 +130649,13 @@ Generates constant or variable radius fillets on edges where adjacent faces meet
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMRACCORD" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -130770,13 +130770,13 @@ Moves solids, faces, edges, or vertices of a solid or inserts using a vector. Us
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMDEPLACER" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -130932,13 +130932,13 @@ Allows users to add or remove volume from 3D solids and surfaces by moving selec
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMPOUSSERTIRER" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -131132,13 +131132,13 @@ This command is deprecated and users should utilize the ROTATE3D command instead
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMROTATION" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -131454,13 +131454,13 @@ Thickens surfaces, solid faces, regions, and wire entities (lines, polylines, ci
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "DMEPAISSIR" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -131754,13 +131754,13 @@ Repositions 3D solids by selecting and dragging planar faces. The tool offers op
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "GLISSER" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -133253,13 +133253,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "EXTREMITE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -134497,13 +134497,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "EXTENSION" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -136179,13 +136179,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "CENTREG" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -139577,13 +139577,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "INSERTION" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -139784,13 +139784,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "INTERSECTION" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -144297,13 +144297,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "MILIEU" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -146011,13 +146011,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "PROCHE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -146299,13 +146299,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "NŒUD" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -146339,13 +146339,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "AUCUN" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -147384,13 +147384,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "PARALLELE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -149098,13 +149098,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "PERPENDICULAIRE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -152663,13 +152663,13 @@ system
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "QUADRANT" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -162226,13 +162226,13 @@ other
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "TANGENTE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 BricsCAD V25; AutoCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes

@@ -1,0 +1,413 @@
+product "BricsCAD" "25.0 BricsCAD"
+== "_.DMROTATE" (E "" "_Z" (1.0 0.0 0.0) 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_Z" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _Z"
+ :(1.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :90.0 1 "Choisissez le point de départ de rotation : 90"
+ :"" 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{eda8ec6f-3628-4dbe-837a-7417eadf5d44}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" "_X" (0.0 1.0 0.0) 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_X" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _X"
+ :(0.0 1.0 0.0) 1 "Choisissez le point de départ de rotation : "
+ :90.0 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : 90"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1cbe3814-5f7e-4a27-92a8-a825fc5cb927}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 -1.0 1.5) box (0.0 -2.0 0.0)(4.0 0.0 3.0)
+== "_.DMROTATE" (E "" "_Y" (1.0 0.0 0.0) 30.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_Y" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _Y"
+ :(1.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :30.0 1 "Choisissez le point de départ de rotation : 30"
+ :"" 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0bc967e9-9bfb-4835-9fee-2e864606f7ba}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" "_2" (4.0 0.0 0.0) (4.0 0.0 5.0) (0.0 0.0 0.0) 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_2" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :(4.0 0.0 0.0) 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : "
+ :(4.0 0.0 5.0) 1 "Choisissez le point de départ de rotation : "
+ :(0.0 0.0 0.0) 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6b54fd1e-fa47-4949-bc54-1535b8d33f96}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" "_Z" (1.0 0.0 0.0) "_C" 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_Z" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _Z"
+ :(1.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :"_C" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :90.0 1 "Choisissez le point de départ de rotation : 90"
+ :"" 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{27fec9bb-1862-4c4d-a486-ea29d28b20d1}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" "_Z" (1.0 0.0 0.0) "_R" 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_Z" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _Z"
+ :(1.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :"_R" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :90.0 1 "Choisissez le point de départ de rotation : 90"
+ :"" 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d5c71c2c-937d-4dff-a170-d07fb2310596}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" "_Z" (1.0 0.0 0.0) "_B" 10.0 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_Z" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _Z"
+ :(1.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :"_B" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :10.0 1 "Choisissez le point de départ de rotation : 10"
+ :90.0 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : 90"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{783256a2-b58d-4475-84e1-bf2b962bca38}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (-1.5 2.0 1.0) box (-3.0 0.0 0.0)(0.0 4.0 2.0)
+== "_.DMROTATE" (E "" "_Z" (1.0 0.0 0.0) (0.0 5.0 0.0) "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_Z" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _Z"
+ :(1.0 0.0 0.0) 1 "Picked point is lying on the axis."
+ :(0.0 5.0 0.0) 1 "Choisissez le point de départ de rotation : "
+ :"" 0 "Spécifiez l'angle de rotation ou [Copier/Répéter/angle de Base] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f49c80d6-34be-48e1-a313-2b87bc4c170d}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMROTATE" (E "" "_Z" (1.0 0.0 0.0) 90.0 "" "")
+ :"_.DMROTATE" 1 ": _.DMROTATE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"_Z" 1 "Cliquez pour démarrer la rotation, sélectionnez l'entité axiale ou définissez l'axe par [2 Points/aXe x/axe Y/axe Z] <Origine> : _Z"
+ :(1.0 0.0 0.0) 1 "Choisissez le point de départ de rotation : "
+ :90.0 0 "Spécifiez l'angle de rotation : 90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 1.0 0.0) (11 0.0 2.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 1.0 0.0)(0.0 2.0 0.0)
+== "_.DMMOVE" (E "" (0.0 0.0 0.0) (0.0 0.0 3.0) "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :(0.0 0.0 0.0) 1 "Entrez le point de base <0,0,0> : "
+ :(0.0 0.0 3.0) 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 3.0) (11 2.0 0.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 3.0)(2.0 0.0 3.0)
+== "_.DMMOVE" (E "" "" (0.0 0.0 3.0) "")
+ :"_.DMMOVE" 1 ": _.DMMOVE"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"" 1 "Entrez le point de base <0,0,0> : "
+ :(0.0 0.0 3.0) 0 "Entrez le point de base <0,0,0> : "
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 1.0 0.0 3.0) (11 2.0 0.0 3.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (1.0 0.0 3.0)(2.0 0.0 3.0)
+== "_.DMDELETE" (E "" "")
+ :"_.DMDELETE" 1 "Avertissement. La commande DMSUPPRIMER est obsolète. Utilisez la commande EFFACER à la place."
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+== "_.DMDELETE" (E "" "")
+ :"_.DMDELETE" 1 "Avertissement. La commande DMSUPPRIMER est obsolète. Utilisez la commande EFFACER à la place."
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+== "_.DMDELETE" (E E "" "")
+ :"_.DMDELETE" 1 "Avertissement. La commande DMSUPPRIMER est obsolète. Utilisez la commande EFFACER à la place."
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 0.0)(1.0 1.0 0.0)
+== "_.DMDELETE" ((2.0 1.0 2.0) "" "")
+ :"_.DMDELETE" 1 "Avertissement. La commande DMSUPPRIMER est obsolète. Utilisez la commande EFFACER à la place."
+ :(2.0 1.0 2.0) 1 "Sélectionnez plusieurs entités/sous-entités [sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+ :"" 1 "Spécification de fenêtre incorrecte."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5add2df4-0830-46ff-98b4-590806b7a918}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMTHICKEN" (E "" "_B" "" 2.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :"_B" 1 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _B"
+ :"" 0 "Spécifiez l'épaisseur ou [côté Unique/Deux côtés] <côté Unique> : _B"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3e99101e-8a01-43f4-afef-aee982ab4dd0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 60.0 CENTROID (2.0 1.5 0.0) box (0.0 0.0 -2.5)(4.0 3.0 2.5)
+== "_.DMTHICKEN" (E "" -2.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :-2.0 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{77d06d55-c418-4342-875c-fb2e41996fe2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 -1.0) box (0.0 0.0 -2.0)(4.0 3.0 0.0)
+== "_.DMTHICKEN" (E "" "" "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{85055cb9-bef3-45e3-8ebc-f3c029a0088e}"))
+  REGION layer 0 AREA 12.0 CENTROID (2.0 1.5) box (0.0 0.0 0.0)(4.0 3.0 0.0)
+== "_.DMTHICKEN" (E "" 2.0 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :2.0 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{5986b8b9-d8d0-4b92-b072-fe849b71783a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.265 CENTROID (2.0 0.0 0.0) box (0.0 -2.0 -2.0)(4.0 2.0 2.0)
+== "_.DMTHICKEN" (E "" 0.5 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :0.5 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{738c3acb-3bed-4985-be18-722ffd9b42d5}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 9.8696 CENTROID (0.0 0.0 0.0) box (-2.5 -2.5 -0.5)(2.5 2.5 0.5)
+== "_.DMTHICKEN" (E "" 0.5 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Objet inadapté pour épaissir"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b087feb8-3c4f-476e-b864-2d013609a182}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMTHICKEN" (E "" 0.5 "" "")
+ :"_.DMTHICKEN" 1 ": _.DMTHICKEN"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+ :0.5 0 "Sélectionnez les entités/sous-entités à épaissir [sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ad8a9085-092a-4804-8c15-54057f6d7468}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 10.9955 CENTROID (2.0 1.5 0.0) box (-0.5 -0.5 -0.5)(4.5 3.5 0.5)
+== "_.DMPUSHPULL" ((0.0 1.0 1.0) "" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(0.0 1.0 1.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance ou [Activer la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{f3b1474f-81f1-4a14-a7c8-a1c423a9ebd4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 29.1664 CENTROID (2.0787 1.5 1.0393) box (0.0 0.0 0.0)(6.2361 3.0 3.118)
+== "_.DMPUSHPULL" ((1.0 1.0 0.0) "" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(1.0 1.0 0.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance ou [Activer la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{2ca2f0ba-3629-48fc-b091-b39307215bb6}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 29.1664 CENTROID (2.0787 1.5 1.0393) box (0.0 0.0 0.0)(6.2361 3.0 3.118)
+== "_.DMPUSHPULL" ((0.0 0.0 2.0) "" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(0.0 0.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance ou [Activer la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a8d7db21-1e7a-41d3-ac82-8744ba575121}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 10.5 CENTROID (0.0 0.0 0.9643) box (-1.5454 -1.5454 0.0)(1.5454 1.5454 3.0)
+== "_.DMPUSHPULL" ((0.0 0.0 2.0) "" -1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(0.0 0.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :-1.0 0 "Spécifiez la distance ou [Activer la soustraction] : -1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ece9760a-5275-47ef-9dda-afa19374161e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 6.1667 CENTROID (0.0 0.0 0.4527) box (-1.5454 -1.5454 0.0)(1.5454 1.5454 1.0)
+== "_.DMPUSHPULL" ((0.0 0.0 3.0) "" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(0.0 0.0 3.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance ou [Activer la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a4ece6eb-ae77-4f49-bd95-72e07ffcc9d8}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.2635 CENTROID (0.0 0.0 2.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+== "_.DMPUSHPULL" ((2.0 0.0 1.0) "" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 0.0 1.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance ou [Activer la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0db7cb51-bfb9-4101-96f1-c216dbc08e78}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 50.2635 CENTROID (0.0 0.0 2.0) box (-2.0 -2.0 0.0)(2.0 2.0 4.0)
+== "_.DMPUSHPULL" ((2.0 1.0 2.0) (4.0 1.0 1.0) "" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :(4.0 1.0 1.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance ou [Activer la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d438c3c7-730e-4ad4-b072-8a52d3400797}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 36.0 CENTROID (2.0 1.5 1.5) box (0.0 0.0 0.0)(4.0 3.0 3.0)
+== "_.DMPUSHPULL" ((2.0 1.0 2.0) "" "" "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :"" 0 "Spécifiez la distance ou [Activer la soustraction] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9b0f1947-068f-447e-ac3a-ff9eafa4d1df}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMPUSHPULL" ((2.0 1.0 2.0) "" "_E" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :"_E" 1 "Spécifiez la distance ou [Activer la soustraction] : _E"
+ :1.0 0 "Spécifiez la distance ou [Désactiver la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a7ec6680-a608-4e76-88ea-3d9dfb159d42}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 36.0 CENTROID (2.0 1.5 1.5) box (0.0 0.0 0.0)(4.0 3.0 3.0)
+== "_.DMPUSHPULL" ((2.0 1.0 2.0) "" "_D" 1.0 "" "")
+ :"_.DMPUSHPULL" 1 ": _.DMPUSHPULL"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces à pousser/tirer [sélectionner les options (?)] : "
+ :"_D" 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :1.0 0 "Spécifiez la distance ou [Activer la soustraction] : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d5f8252b-fb6d-4c6c-9c7c-f7f3112bc6d7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 36.0 CENTROID (2.0 1.5 1.5) box (0.0 0.0 0.0)(4.0 3.0 3.0)
+== "_.DMFILLET" ((2.0 0.0 2.0) (4.0 1.0 2.0) "" 0.5 "" "")
+ :"_.DMFILLET" 1 ": _.DMFILLET"
+ :(2.0 0.0 2.0) 1 "Entités dans le jeu : 1"
+ :(4.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les arêtes ou [mode rayon Variable/mode rayon Intermédiaire/sélectionner les options (?)] : "
+ :0.5 0 "Spécifiez le rayon de raccord des arêtes ou [mode rayon Variable/mode rayon Intermédiaire] : 0.5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d5f596df-e7bb-40d1-b812-8e6cde4e2f91}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 23.6365 CENTROID (1.9881 1.5119 0.9864) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMFILLET" ((2.0 0.0 2.0) "" "" "")
+ :"_.DMFILLET" 1 ": _.DMFILLET"
+ :(2.0 0.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les arêtes ou [mode rayon Variable/mode rayon Intermédiaire/sélectionner les options (?)] : "
+ :"" 0 "Spécifiez le rayon de raccord des arêtes ou [mode rayon Variable/mode rayon Intermédiaire] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{634ed318-ddd5-4f3b-afed-f9e2b9e855ae}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMFILLET" ((2.0 1.0 2.0) "" 0.25 "" "")
+ :"_.DMFILLET" 1 ": _.DMFILLET"
+ :(2.0 1.0 2.0) 1 "Sélectionnez les arêtes ou [mode rayon Variable/mode rayon Intermédiaire/sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+ :0.25 1 "Coin opposé : 0.25"
+ :"" 1 "Sélectionnez les arêtes ou [mode rayon Variable/mode rayon Intermédiaire/sélectionner les options (?)] : "
+ :"" 1 "Sélectionnez les arêtes ou [mode rayon Variable/mode rayon Intermédiaire/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6334eb4f-eb43-4cc4-882e-49ff8961201f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMCHAMFER" ((2.0 0.0 2.0) (4.0 1.0 2.0) "" 0.5 "" "")
+ :"_.DMCHAMFER" 1 ": _.DMCHAMFER"
+ :(2.0 0.0 2.0) 1 "Entités dans le jeu : 1"
+ :(4.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les arêtes ou [Activer le mode avancé/sélectionner les options (?)] : "
+ :0.5 0 "Spécifiez le décalage ou [Activer le mode avancé] : 0.5"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ce5672fb-d1b9-4a47-80d5-c13d091237c0}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 23.1667 CENTROID (1.9736 1.5264 0.9701) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMCHAMFER" ((2.0 0.0 2.0) "" "" "")
+ :"_.DMCHAMFER" 1 ": _.DMCHAMFER"
+ :(2.0 0.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les arêtes ou [Activer le mode avancé/sélectionner les options (?)] : "
+ :"" 0 "Spécifiez le décalage ou [Activer le mode avancé] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4ccab498-6564-4bdc-8708-6b0e4469d887}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DMCHAMFER" ((2.0 1.0 2.0) "" 0.25 "" "")
+ :"_.DMCHAMFER" 1 ": _.DMCHAMFER"
+ :(2.0 1.0 2.0) 1 "Sélectionnez les arêtes ou [Activer le mode avancé/sélectionner les options (?)] : "
+ :"" 1 "Spécification de fenêtre incorrecte."
+ :0.25 1 "Coin opposé : 0.25"
+ :"" 1 "Sélectionnez les arêtes ou [Activer le mode avancé/sélectionner les options (?)] : "
+ :"" 1 "Sélectionnez les arêtes ou [Activer le mode avancé/sélectionner les options (?)] : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{ba7c1fef-d0e1-4237-89e0-4367041d307b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DRAG" ((2.0 1.0 2.0) (4.0 1.0 1.0) "" 1.0 "" "")
+ :"_.DRAG" 1 ": _.DRAG"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :(4.0 1.0 1.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces planes  [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance pour glisser le solide ou : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0bea1492-ae83-4c47-9771-66d7eab1d674}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 2.0) box (0.0 0.0 1.0)(4.0 3.0 3.0)
+== "_.DRAG" ((2.0 1.0 1.0) "" 1.0 "" "")
+ :"_.DRAG" 1 ": _.DRAG"
+ :(2.0 1.0 1.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces planes  [sélectionner les options (?)] : "
+ :1.0 0 "Spécifiez la distance pour glisser le solide ou : 1"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7d51f3bb-5f92-4405-87aa-2802300d0160}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 12.0 CENTROID (1.7805 1.5 1.5611) box (0.4472 0.0 0.8944)(4.4472 3.0 2.8944)
+== "_.DRAG" ((2.0 1.0 2.0) "" "" "")
+ :"_.DRAG" 1 ": _.DRAG"
+ :(2.0 1.0 2.0) 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les faces planes  [sélectionner les options (?)] : "
+ :"" 0 "Spécifiez la distance pour glisser le solide ou : "
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{889b62c7-4dff-46ef-b486-bc27d073b7f4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 24.0 CENTROID (2.0 1.5 1.0) box (0.0 0.0 0.0)(4.0 3.0 2.0)
+== "_.DIMMARKOVERRIDES" (E "" "_M")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_M" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "abc" "_M" -> "abc"
+== "_.DIMMARKOVERRIDES" (E "" "_U")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_U" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "abc" "_U" -> "abc"
+== "_.DIMMARKOVERRIDES" (E "" "_M")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_M" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "a<>c" "_M" -> "a<>c"
+== "_.DIMMARKOVERRIDES" (E "" "_U")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_U" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "a<>c" "_U" -> "a<>c"
+== "_.DIMMARKOVERRIDES" (E "" "_M")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_M" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "<>" "_M" -> "<>"
+== "_.DIMMARKOVERRIDES" (E "" "_U")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_U" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "<>" "_U" -> "<>"
+== "_.DIMMARKOVERRIDES" (E "" "_M")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_M" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK nil "_M" -> ""
+== "_.DIMMARKOVERRIDES" (E "" "_U")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_U" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK nil "_U" -> ""
+== "_.DIMMARKOVERRIDES" (E "" "_M")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_M" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "\\Labc\\l" "_M" -> "\\Labc\\l"
+== "_.DIMMARKOVERRIDES" (E "" "_U")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_U" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "\\Labc\\l" "_U" -> "\\Labc\\l"
+== "_.DIMMARKOVERRIDES" (E "" "_M")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_M" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "{\\Labc}" "_M" -> "{\\Labc}"
+== "_.DIMMARKOVERRIDES" (E "" "_U")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_U" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "{\\Labc}" "_U" -> "{\\Labc}"
+== "_.DIMMARKOVERRIDES" (E "" "_M")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_M" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "%%uabc" "_M" -> "%%uabc"
+== "_.DIMMARKOVERRIDES" (E "" "_U")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"_U" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "%%uabc" "_U" -> "%%uabc"
+== "_.DIMMARKOVERRIDES" (E "" "")
+ :"_.DIMMARKOVERRIDES" 1 ": _.DIMMARKOVERRIDES"
+ :E 1 "Entités dans le jeu : 1"
+ :"" 1 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+ :"" 0 "Sélectionnez les cotes avec un texte de cote remplacé [sélectionner les options (?)] : "
+MARK "abc" "" -> "abc"
+END

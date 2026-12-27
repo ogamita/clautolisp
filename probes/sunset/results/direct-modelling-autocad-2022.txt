@@ -1,0 +1,113 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+NAME DMEXTRUDE nil
+NAME DMMOVE nil
+NAME DMROTATE nil
+NAME DMDELETE nil
+NAME DMTHICKEN nil
+NAME DMPUSHPULL nil
+NAME DMFILLET nil
+NAME DMCHAMFER nil
+NAME DRAG nil
+NAME DIMMARKOVERRIDES nil
+NAME 3DMOVE "DEPLACER3D"
+NAME 3DSCALE "ECHELLE3D"
+NAME 3DROTATE "ROTATION3D"
+NAME ENDPOINT nil
+NAME MIDPOINT nil
+NAME CENTER nil
+NAME NODE nil
+NAME QUADRANT nil
+NAME INTERSECTION nil
+NAME INSERTION nil
+NAME PERPENDICULAR nil
+NAME TANGENT nil
+NAME NEAREST nil
+NAME GCENTER nil
+NAME APPARENT nil
+NAME 2DINTERSECTION nil
+NAME 3DINTERSECTION nil
+NAME EXTENSION nil
+NAME PARALLEL nil
+NAME NONE nil
+NAME ZCENTER nil
+NAME ZKNOT nil
+NAME ZMIDPOINT nil
+NAME ZNEAREST nil
+NAME ZNONE nil
+NAME ZPERPENDICULAR nil
+NAME ZVERTEX nil
+== "_.3DMOVE" (E "" (0.0 0.0 0.0) (10.0 0.0 5.0) "")
+ :"_.3DMOVE" 1 "_.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :(10.0 0.0 5.0) 0 "Spécifiez le second point ou <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 5.0) (11 11.0 1.0 5.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (10.0 0.0 5.0)(11.0 1.0 5.0)
+== "_.3DMOVE" (E "" "_C" (0.0 0.0 0.0) (10.0 0.0 5.0) (20.0 0.0 0.0) "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_C" 1 "Point ou option nécessaire."
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :(10.0 0.0 5.0) 0 "Spécifiez le second point ou <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 5.0) (11 11.0 1.0 5.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (10.0 0.0 5.0)(11.0 1.0 5.0)
+== "_.3DMOVE" (E "" "_D" (10.0 0.0 5.0) "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :"_D" 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>: _D"
+ :(10.0 0.0 5.0) 0 "Spécifiez le déplacement <0.0000, 0.0000, 0.0000>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 10.0 0.0 5.0) (11 11.0 1.0 5.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (10.0 0.0 5.0)(11.0 1.0 5.0)
+== "_.3DMOVE" (E "" (3.0 0.0 5.0) "" "")
+ :"_.3DMOVE" 1 "Commande: _.3DMOVE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(3.0 0.0 5.0) 1 "Spécifiez le point de base ou [Déplacement] <Déplacement>:"
+ :"" 0 "Spécifiez le second point ou <utiliser le premier point comme déplacement>:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 3.0 0.0 5.0) (11 4.0 1.0 5.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (3.0 0.0 5.0)(4.0 1.0 5.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) 3.0 "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :3.0 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]: 3"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 3.0 3.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 0.0)(3.0 3.0 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) (1.0 1.0 1.0) 3.0 "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :(1.0 1.0 1.0) 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 3.4641 3.4641 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (0.0 0.0 0.0)(3.4641 3.4641 0.0)
+== "_.3DSCALE" (E "" (0.0 0.0 0.0) "" 3.0 "")
+ :"_.3DSCALE" 1 "Commande: _.3DSCALE"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :"" 0 "Spécifiez le facteur d'échelle ou [Copier/Référence]:"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{847bdf9b-fdc7-7648-a66e-73b2a4988f6f}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 997.661 CENTROID (6.9282 5.1962 3.4641) box (0.0 0.0 0.0)(13.8564 10.3923 6.9282)
+== "_.3DROTATE" (E "" (0.0 0.0 0.0) "_Z" 90.0 "")
+ :"_.3DROTATE" 1 "Angle positif courant dans SCU: ANGDIR=sens horaire contraire ANGBASE=0"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :"_Z" 1 "Nécessite un angle numérique correct, 2ème point, ou une entrée au clavier."
+ :90.0 0 "Spécifiez l'angle de rotation ou [Copier/Référence] <0>: 90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 -1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (-1.0 0.0 0.0)(0.0 1.0 0.0)
+== "_.3DROTATE" (E "" (0.0 0.0 0.0) 90.0 "" "")
+ :"_.3DROTATE" 1 "Angle positif courant dans SCU: ANGDIR=sens horaire contraire ANGBASE=0"
+ :E 1 "Sélectionner des objets:   1 trouvé(s)"
+ :"" 1 "Sélectionner des objets:"
+ :(0.0 0.0 0.0) 1 "Spécifiez le point de base:"
+ :90.0 0 "Spécifiez l'angle de rotation ou [Copier/Référence] <90>: 90"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 -1.0 1.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer 0 box (-1.0 0.0 0.0)(0.0 1.0 0.0)
+END
