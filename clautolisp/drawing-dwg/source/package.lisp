@@ -4,6 +4,7 @@
                 #:*dxf-carets*
                 #:*dxf-defaults-written*
                 #:*dxf-types-left-out*
+                #:type-listed-p
                 #:entity-handle-data
                 #:map-entities
                 #:register-drawing-codec

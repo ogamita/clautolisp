@@ -47,6 +47,7 @@ from the cador package before the Phase-17a extraction.")
    #:*dxf-carets*
    #:*dxf-defaults-written*
    #:*dxf-types-left-out*
+   #:type-listed-p
    ;; Data carrier: entity.
    #:entity-handle
    #:make-entity-handle

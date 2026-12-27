@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.230 / alfe 2.6.230 /
-read-autolisp 2.6.230). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.232 / alfe 2.6.232 /
+read-autolisp 2.6.232). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1734,8 +1734,25 @@ with rarer objects, which AutoCAD may still refuse as DWG once clautolisp has sa
 *2.6.230*: *Tables and fields in DWG files.* A table now comes into a DWG file with its place, cells, texts, merged cells, blocks,
 colours, lines and styles, in all the formats from 2000 to 2018; until now it had none of them, and BricsCAD showed nothing at all
 of a drawing with a table saved as 2007 or older. A drawing with a field, which AutoCAD refused as a DWG file, opens too. In DXF
-files older than 2010 a table no longer loses whether its title is suppressed. Reading a table from a DWG file still gives one
-without rows: use DXF to bring a table into clautolisp.
+files older than 2010 a table no longer loses whether its title is suppressed. Reading tables from DWG files came with 2.6.231.
+
+*2.6.231*: *Reading tables of DWG files.* A table read from a DWG file now has its rows, cells, texts, merged cells, blocks, fields,
+colours and lines, in all the formats from 2000 to 2018. A table style keeps the looks of its title, headers and data in DWG files
+of 2010 and later, where they were lost, and is read back from all of them; whether it suppresses the title or the headers is not in
+those files, which is so in AutoCAD too. In such files 2.6.230 stored the right lines of the cells, and the inside and right lines
+of a whole table, as other ones; they are right now. In AutoCAD dialects the groups for the lines of a table have the order and
+codes of AutoCAD, and a line between two kinds of rows is one for both.
+
+*2.6.232*: *Drawings of other programs saved as DWG files.* A drawing read from a DWG file of another program and saved as one by
+clautolisp opens in AutoCAD: the six rich samples of LibreDWG, each saved as 2000, 2007 and 2018, open there with no error in AUDIT;
+AutoCAD refused them before. What made it refuse a file, or was lost on the way, and is right now: text styles with a TrueType font
+in a drawing whose application ACAD does not have the usual handle; vertices and attributes of polylines and inserts; long texts
+with columns; visual styles, suns and the styles of section and detail views; the history of sweeps and extrusions; references and
+empty texts in XRECORDs, empty texts in extended data; transparency and material; ordinate dimensions along X; splines through
+points; solids whose data are longer than 4096 characters, and those of files of 2000, 2007, 2010 and 2013. Parametric constraints,
+associative arrays and associative dimensions of surfaces cannot be written to a DWG file by LibreDWG: they are left out with a
+warning that says how many, the entities stay, and a DXF file has them all. Solids of files of 2000 can now be moved, rotated and
+copied elsewhere like others.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

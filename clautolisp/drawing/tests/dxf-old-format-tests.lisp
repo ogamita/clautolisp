@@ -83,6 +83,13 @@
       ;; said once, and not kept on reading
       (is (= 1 (count 1001 (first (%for-format since-2013 "AC1027")) :key #'car)))
       (is (null (member 1001 (clautolisp.drawing::groups-as-now since-2013) :key #'car)))))
+  ;; Two steps in the history of a solid have it before 2007, the others never; a light and a sun as long as a visual style.
+  ;; Measured in files that AutoCAD 2022 saved as 2000 and 2018; without the first two it refuses the DWG file of 2000.
+  (loop for (type . noted) in '(("ACSH_SWEEP_CLASS" t nil nil nil) ("ACSH_EXTRUSION_CLASS" t nil nil nil) ("ACSH_LOFT_CLASS" nil nil nil nil)
+                                ("ACSH_REVOLVE_CLASS" nil nil nil nil) ("LIGHT" t t t nil) ("SUN" t t t nil))
+        for made = (%for-format `((0 . ,type) (5 . "2F")) "AC1015" "AC1021" "AC1027" "AC1032")
+        do (is (equal noted (mapcar (lambda (data) (and (member 1001 data :key #'car) t)) made)) "~A" type)
+           (is (null (member 1001 (clautolisp.drawing::groups-as-now (first made)) :key #'car)) "~A" type))
   (dolist (type '("MLEADERSTYLE" "MULTILEADER"))
     (destructuring-bind (since-2010 since-2007) (%for-format `((0 . ,type) (5 . "2F")) "AC1024" "AC1021")
       (is (null (member 1001 since-2010 :key #'car)))
@@ -264,3 +271,19 @@
       (is (equal (substitute (cons 1 (format nil "a b~Cc" (code-char 160))) '(1 . "x") own :test #'equal)
                  (clautolisp.drawing::%attribute-for-file data)))))
   (is (equal "1/2 {a} \\Qz" (plain-mtext "\\S1^2; \\{\\La\\} \\\\Qz"))))
+
+(test objects-left-out-leave-no-trace
+  "A name with a * at its end stands for all that begin so; a reactor that is gone is not written as 0, nor an empty group of them."
+  (is (clautolisp.drawing:type-listed-p "ACDBASSOCNETWORK" '("X" "ACDBASSOC*")))
+  (is (clautolisp.drawing:type-listed-p "AcDbAssocAction" '("ACDBASSOC*")))
+  (is (not (clautolisp.drawing:type-listed-p "ACDBASSO" '("ACDBASSOC*"))))
+  (is (not (clautolisp.drawing:type-listed-p "XY" '("X"))))
+  (is (not (clautolisp.drawing:type-listed-p nil '("X"))))
+  (let ((clautolisp.drawing::*dxf-left-out* (make-hash-table :test #'equalp)))
+    (setf (gethash "2A" clautolisp.drawing::*dxf-left-out*) t)
+    (flet ((left (&rest data) (clautolisp.drawing::%without-left-out data)))
+      (is (equal '((0 . "LINE") (102 . "{ACAD_REACTORS") (330 . "2B") (102 . "}") (330 . "1F"))
+                 (left '(0 . "LINE") '(102 . "{ACAD_REACTORS") '(330 . "2A") '(330 . "2B") '(102 . "}") '(330 . "1F"))))
+      (is (equal '((0 . "LINE") (330 . "1F")) (left '(0 . "LINE") '(102 . "{ACAD_REACTORS") '(330 . "2A") '(102 . "}") '(330 . "1F"))))
+      (is (equal '((0 . "XRECORD") (340 . "0")) (left '(0 . "XRECORD") '(340 . "2A"))))
+      (is (equal '((0 . "DICTIONARY") (3 . "B") (350 . "2B")) (left '(0 . "DICTIONARY") '(3 . "A") '(350 . "2A") '(3 . "B") '(350 . "2B")))))))

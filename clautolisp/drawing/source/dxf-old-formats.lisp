@@ -265,12 +265,14 @@ of these groups."
                   (member-if (lambda (pair) (member (car pair) '(-3 1001))) values))))))
 
 (defun %old-visual-style (data format)
-  "The groups DATA of a VISUALSTYLE as before 2013: each value has a code of its own, and there are fewer."
+  "The groups DATA of a VISUALSTYLE as before 2013: each value has a code of its own, and there are fewer. Before 2010 the
+opacity and the shininess are negative when the style does not use them, which its group 90 says with the bits 1 and 2."
   (let* ((count (member 70 (rest (member 70 data :key #'car)) :key #'car))
          (head (ldiff data count))
          (extended (member 1001 count :key #'car))
          (flags (string<= "AC1024" format))
-         (values '()))
+         (values '())
+         (used 0))
     (if (or (null count) (not (assoc 177 head)))
         data
         (progn
@@ -280,14 +282,17 @@ of these groups."
               (176 (when values (push pair (rest (last (first values))))))
               (420 (when values (setf (first values) (append (first values) (list pair)))))
               (t (push (list pair) values))))
-          (setf values (nreverse values))
+          (setf values (nreverse values)
+                used (or (cdr (first (nth (position 90 *visual-style-codes*) values))) 0))
           (append (if flags
                       (substitute '(177 . 2) 177 head :test #'eql :key #'car)
                       (remove-if (lambda (pair) (member (car pair) '(177 291))) head))
                   (loop for code in *visual-style-codes*
                         for value in values
                         for number = (cdr (first value))
-                        append (cons (cons code (if (and (member code '(40 41)) (not flags)) (- (abs number)) number))
+                        append (cons (cons code (if (and (member code '(40 41)) (not flags) (not (logtest used (- code 39))))
+                                                        (- (abs number))
+                                                        number))
                                      (loop for (own . setting) in (rest value)
                                            if (eql 420 own) collect (cons (+ code 358) setting) ; 63 -> 421 ... 67 -> 425
                                              else if flags collect (cons own setting)))
@@ -422,7 +427,18 @@ of these groups."
 
 ;;; The converter that makes a DWG file of a DXF one does not know every type.
 
-(defvar *dxf-types-left-out* '() "The types whose objects the file being written shall not have.")
+(defvar *dxf-types-left-out* '()
+  "The types whose objects the file being written shall not have; one with a * at its end stands for all that begin so.")
+
+(defun type-listed-p (type types)
+  "True when TYPE is one of TYPES, where a name with a * at its end stands for all that begin so."
+  (and (stringp type)
+       (some (lambda (name)
+               (let ((end (1- (length name))))
+                 (if (char= #\* (char name end))
+                     (and (<= end (length type)) (string-equal name type :end1 end :end2 end))
+                     (string-equal name type))))
+             types)))
 
 (defun left-out-p (handle) (and *dxf-left-out* (stringp handle) (gethash handle *dxf-left-out*)))
 
@@ -437,7 +453,7 @@ of these groups."
                                  (when (funcall test (cdr (assoc 0 data)) data) (setf (gethash (entity-handle-id entity) table) t))))
                              drawing)))
         (when types
-          (note (lambda (type data) (declare (ignore data)) (member type types :test #'equalp))))
+          (note (lambda (type data) (declare (ignore data)) (type-listed-p type types))))
         (unless (zerop (hash-table-count table))
           ;; and the data that tell AutoCAD where such an object is
           (let ((*dxf-left-out* table))
@@ -447,13 +463,19 @@ of these groups."
 
 (defun %without-left-out (data)
   "The groups DATA of an object without its pointers to objects that the file does not have: a dictionary loses the entry,
-another object has the null pointer."
+another object has the null pointer, and no such reactor."
   (flet ((lost-p (pair) (and (consp pair) (member (car pair) '(330 340 350 360)) (left-out-p (cdr pair)))))
     (cond ((or (null *dxf-left-out*) (notany #'lost-p data)) data)
           ((string-equal "DICTIONARY" (cdr (assoc 0 data)))
            (loop for rest on data
                  unless (or (lost-p (first rest)) (and (eql 3 (car (first rest))) (lost-p (second rest)))) collect (first rest)))
-          (t (mapcar (lambda (pair) (if (lost-p pair) (cons (car pair) "0") pair)) data)))))
+          (t (let* ((start (position '(102 . "{ACAD_REACTORS") data :test #'equalp))
+                    (end (and start (position '(102 . "}") data :test #'equalp :start start)))
+                    (reactors (and end (remove-if #'lost-p (subseq data (1+ start) end)))))
+               (mapcar (lambda (pair) (if (lost-p pair) (cons (car pair) "0") pair))
+                       (cond ((null end) data)
+                             (reactors (append (subseq data 0 (1+ start)) reactors (nthcdr end data)))
+                             (t (append (subseq data 0 start) (nthcdr (1+ end) data))))))))))
 
 ;;; A data table is named otherwise in a file of the format 2000, in its class, its type and its marker. (AutoCAD 2022, 2026-12-26.)
 
@@ -475,6 +497,7 @@ another object has the null pointer."
     (cond ((member type '("ACAD_PROXY_OBJECT" "ACAD_PROXY_ENTITY") :test #'equal) (%proxy-as-now data))
           ((equal type "ACDBDATATABLE") (data-table-for-format data "AC1032"))
           ((equal type "VISUALSTYLE") (%visual-style-as-now (%without-version-note data)))
+          ((member type '("LIGHT" "SUN" "ACSH_SWEEP_CLASS" "ACSH_EXTRUSION_CLASS") :test #'equal) (%without-version-note data))
           ((equal type "HATCH") (%converted-spline-edges data #'%with-fit-points))
           ((and (equal type "ACAD_TABLE") (not (find "CELL_VALUE" data :key #'cdr :test #'equal)))
            (%converted-cells data #'%new-cell))
@@ -482,12 +505,17 @@ another object has the null pointer."
            (%new-field data))
           (t data))))
 
-;;; Before 2018 a visual style says in its extended data which version of the object it is, and before 2010 a multileader and its
-;;; style do. Without these notes AutoCAD reads the DWG file of the formats 2000 and 2004 as if the objects were older ones, and
-;;; refuses it. (AutoCAD 2022, 2026-12-27.)
+;;; Before 2018 a visual style, a light and a sun say in their extended data which version of the object they are, before 2010 a
+;;; multileader and its style do, and before 2007 a sweep or an extrusion in the history of a solid, but no other step of one.
+;;; Without these notes AutoCAD reads the DWG file of the formats 2000 and 2004 as if the objects were older ones, and refuses it.
+;;; (AutoCAD 2022, 2026-12-27.)
 
 (defparameter *version-notes*
   '(("VISUALSTYLE" "AC1032" "ACAD" (1000 . "AcDbSavedByObjectVersion") (1070 . 0))
+    ("LIGHT" "AC1032" "ACAD" (1000 . "AcDbSavedByObjectVersion") (1070 . 0))
+    ("SUN" "AC1032" "ACAD" (1000 . "AcDbSavedByObjectVersion") (1070 . 0))
+    ("ACSH_SWEEP_CLASS" "AC1021" "ACAD" (1000 . "AcDbSavedByObjectVersion") (1070 . 0))
+    ("ACSH_EXTRUSION_CLASS" "AC1021" "ACAD" (1000 . "AcDbSavedByObjectVersion") (1070 . 0))
     ("MLEADERSTYLE" "AC1024" "ACAD_MLEADERVER" (1070 . 2))
     ("MULTILEADER" "AC1024" "ACAD_MLEADERVER" (1070 . 2)))
   "(TYPE FORMAT APPLICATION . VALUES): the extended data of the objects of TYPE in the files older than FORMAT.")
@@ -504,7 +532,7 @@ another object has the null pointer."
             (t (append data (list (cons 1001 application)) values))))))
 
 (defun %without-version-note (data)
-  "The groups DATA of a visual style of a file, without the note that a file of 2018 does not have."
+  "The groups DATA of an object of a file, without the note that a file of 2018 does not have."
   (let ((note (search '((1001 . "ACAD") (1000 . "AcDbSavedByObjectVersion")) data :test #'equal)) (extended (assoc -3 data)))
     (cond (note (append (subseq data 0 note) (nthcdr (+ 3 note) data)))
           (extended

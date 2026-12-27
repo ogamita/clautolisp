@@ -396,6 +396,44 @@ file has them as they are (2026-12-26)."
                  (nthcdr 3 (clautolisp.drawing::acis-lines-for-format more format)))
           "~A" format))))
 
+(test acis-4-text-is-read-as-the-newest
+  "Before version 7 a record began with its attribute only and an edge had no parameters: they are of its vertices and its curve.
+Checked against the same solids saved by AutoCAD 2022 as 2018 and as 2000."
+  (flet ((edges (lines) (remove "edge " lines :test-not (lambda (name line) (eql 0 (search name line)))))
+         (back (lines) (acis-lines-as-now (clautolisp.drawing::acis-lines-for-format lines "AC1015"))))
+    (let* ((now (acis-lines-of-bytes (acis-bytes *a-disc*))) (again (back now)))
+      (is (equal "22300" (subseq (first again) 0 5)))
+      (is (equal (nthcdr 4 now) (nthcdr 4 again))))
+    ;; a quarter against its ellipse and a segment, in a body of no meaning
+    (let* ((now (acis-lines-of-bytes
+                 (acis-bytes '("700 0 1 0 " "@1 a @1 b @1 c " "1 1e-6 1e-10 "
+                               "edge $-1 -1 $-1 $2 -3.1415926535897931 $1 -1.5707963267948966 $-1 $3 reversed @7 unknown #"
+                               "vertex $-1 -1 $-1 $0 $4 #" "vertex $-1 -1 $-1 $0 $5 #"
+                               "ellipse-curve $-1 -1 $-1 10 0 0 0 0 1 4 0 0 0.5 I I #"
+                               "point $-1 -1 $-1 10 2 0 #" "point $-1 -1 $-1 6 0 0 #"
+                               "edge $-1 -1 $-1 $1 0 $2 4.4721359549995796 $-1 $7 forward @7 unknown #"
+                               "straight-curve $-1 -1 $-1 10 2 0 -0.89442719099991586 -0.44721359549995793 0 I I #" "End-of-ACIS-data "))))
+           (again (back now)))
+      (is (= 2 (length (edges again))))
+      (loop for mine in (edges again) for theirs in (edges now)
+            do (is (every (lambda (a b) (let ((x (clautolisp.drawing::acis-text-number a)) (y (clautolisp.drawing::acis-text-number b)))
+                                          (if (and x y) (< (abs (- x y)) 1d-12) (equal a b))))
+                          (uiop:split-string mine :separator " ") (uiop:split-string theirs :separator " "))
+                   "~A~%~A" mine theirs)))
+    ;; such a body can be moved
+    (let ((moved (acis-with-transform (clautolisp.drawing::acis-lines-for-format *a-disc* "AC1015") '((1 0 0) (0 1 0) (0 0 1)) '(5 6 7) 1)))
+      (is (equal '(1 0 0 0 1 0 0 0 1 5 6 7 1) (%transform-numbers moved))))
+    ;; on a curve that nobody here knows an edge has no parameters
+    (is (null (clautolisp.drawing:acis-typed-records
+               '("400 0 1 0 " "" "" "edge $-1 $1 $1 $-1 $3 forward #" "vertex $-1 $0 $2 #" "point $-1 1 2 3 #" "point $-1 1 2 3 #"))))))
+
+(test a-coedge-has-its-integer-from-version-218-on
+  ;; Measured: the solids of a file of AutoCAD 2013. The references count the header that these lines do not have.
+  (flet ((coedge (version line)
+           (first (last (clautolisp.drawing:acis-typed-records (list (format nil "~D 1 2 4 " version) "" "" line))))))
+    (is (equal '((:integer . 0) (:ref . 4)) (last (coedge 21500 "coedge $-1 -1 $-1 $0 $0 $-1 $1 forward $2 $3 #") 2)))
+    (is (equal '((:integer . 5) (:ref . 4)) (last (coedge 21800 "coedge $-1 -1 $-1 $0 $0 $-1 $1 forward $2 5 $3 #") 2)))))
+
 (test classes-of-the-format-of-2000-have-no-count
   ;; AutoCAD 2022 refuses a file of 2000 with a group 91 in a CLASS.
   (dolist (case '((:ac1015 nil) (:ac1018 t)))

@@ -1,0 +1,23 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: dwg-losses-in-a-rich-drawing --- what a drawing of AutoCAD loses when clautolisp reads its DWG file and writes another
+#+STATUS: OPEN
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+
+Measured on 2026-12-27 with clautolisp 2.6.232: a drawing of 1100 objects that AutoCAD 2022 saved as 2018, read, written as 2018 and read
+again. AutoCAD opens the result without an error in AUDIT, but:
+
+- the angle of a rotated DIMENSION, the group 50, comes back as 52, the obliquity of its extension lines: so all dimensions that are
+  not horizontal, 11 of 33 here;
+- 4 of 21 MULTILEADERs are gone;
+- the strings of a FIELD (the group 1 of a value of the kind 4) are empty, and its reactors are gone;
+- the one seed point of a HATCH is gone (98 is 0);
+- the group 70 of a 3DFACE, its invisible edges, is gone;
+- the colours 176, 177 and 178 of a DIMSTYLE are read as the numbers that the DWG file has, -1056964608 for ByBlock and -1073741824 for
+  ByLayer, and not as 0 and 256: DIMCLRD, DIMCLRE and DIMCLRT are wrong in every drawing read from a DWG file since 2004;
+- an ACSH_PYRAMID_CLASS is not read, and the graph that owns it has the pointer 0.
+
+The comparison: the entities of =read-drawing= before and after, group by group, by handle, as the test
+=drawings-read-from-dwg-files-are-saved-again-whole= does for the samples of libredwg.
