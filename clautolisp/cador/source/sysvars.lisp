@@ -481,7 +481,7 @@ metric."
 
 CATALOGUE selects the table installed:
 
-  :FULL (default) installs the 1836-entry catalogue generated from
+  :FULL (default) installs the 1837-entry catalogue generated from
     autolisp-spec/documentation/system-variables-inventory.sexp
     (see sysvar-catalogue.lisp). This mirrors what AutoCAD 2026 ENU
     and BricsCAD V25 document and is what production callers want.

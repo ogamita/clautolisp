@@ -54,13 +54,19 @@
     copy))
 
 (defun %purged-copy (host)
-  "A copy of the current drawing without the blocks, layers and styles that nothing uses."
+  "A copy of the current drawing without the blocks, layers and styles that nothing uses, and without the page setups:
+no product writes them (probe-page-setups.lsp)."
   (let ((copy (clautolisp.drawing:copy-drawing (cador-active-drawing host))) (ids (cador-live-collection-ids host)))
     (%call-in-drawing host copy
                       (lambda ()
                         ;; the ActiveX objects are those of the current drawing
                         (setf (cador-live-collection-ids host) (make-hash-table :test #'equalp))
-                        (unwind-protect (%document-purge-all host)
+                        (unwind-protect
+                             (let ((setups (%named-object-handle host "ACAD_PLOTSETTINGS")))
+                               (%document-purge-all host)
+                               (when (and setups (%live-handle-p host setups))
+                                 (dolist (entry (%dictionary-entries host setups))
+                                   (%erase-dictionary-object host (cdr entry)))))
                           (setf (cador-live-collection-ids host) ids))))
     copy))
 

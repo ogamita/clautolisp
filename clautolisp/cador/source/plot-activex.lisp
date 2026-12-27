@@ -169,7 +169,9 @@
   "The numbers of the scale of the group 75."
   (let ((standard (or (%plot-group host record 75) 0)))
     (if (eql 0 standard)
-        (%reckon-plot host record)
+        ;; 1:1 where there is nothing to fit: a layout plotted as such, or no paper (probe-page-setups.lsp)
+        (progn (%put-plot-groups host record 142 1.0d0 143 1.0d0 147 1.0d0)
+               (%reckon-plot host record))
         (destructuring-bind (paper drawing) (%scale-terms standard)
           (%put-plot-groups host record 142 paper 143 drawing 147 (/ paper drawing))
           (%reckon-plot host record)))))

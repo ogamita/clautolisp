@@ -1,0 +1,52 @@
+product "BricsCAD" "25.0 BricsCAD"
+new :VLAX-TRUE ((70 . 1712) (72 . 0) (73 . 0) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :VLAX-TRUE
+put scale 0 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+put scale 16 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :VLAX-TRUE
+put scale 17 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 5) (75 . 17) (142 . 1.0) (143 . 2.0) (147 . 0.5) (76 . 0) (77 . 2)) type 5 scale 17 use :VLAX-TRUE
+put scale 0 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+put scale 22 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 5) (75 . 22) (142 . 1.0) (143 . 16.0) (147 . 0.0625) (76 . 0) (77 . 2)) type 5 scale 22 use :VLAX-TRUE
+put type 1 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 1) (75 . 22) (142 . 1.0) (143 . 16.0) (147 . 0.0625) (76 . 0) (77 . 2)) type 1 scale 22 use :VLAX-TRUE
+put scale 0 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 1) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 1 scale 0 use :VLAX-TRUE
+put type 5 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [PLOTTYPE] property.\n")
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 1) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 1 scale 0 use :VLAX-TRUE
+put scale 0 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 1) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 1 scale 0 use :VLAX-TRUE
+put type 2 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 2) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 2 scale 0 use :VLAX-TRUE
+put scale 0 nil
+  ((70 . 1712) (72 . 0) (73 . 0) (74 . 2) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 2 scale 0 use :VLAX-TRUE
+new :VLAX-FALSE ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :VLAX-TRUE
+put scale 0 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+put scale 16 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :VLAX-TRUE
+put scale 17 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 17) (142 . 1.0) (143 . 2.0) (147 . 0.5) (76 . 0) (77 . 2)) type 5 scale 17 use :VLAX-TRUE
+put scale 0 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+put scale 22 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 22) (142 . 1.0) (143 . 16.0) (147 . 0.0625) (76 . 0) (77 . 2)) type 5 scale 22 use :VLAX-TRUE
+put type 1 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [PLOTTYPE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 1) (75 . 22) (142 . 1.0) (143 . 16.0) (147 . 0.0625) (76 . 0) (77 . 2)) type 1 scale 22 use :VLAX-TRUE
+put scale 0 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 1) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 1 scale 0 use :VLAX-TRUE
+put type 5 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [PLOTTYPE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+put scale 0 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+put type 2 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [PLOTTYPE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+put scale 0 (ERROR "Automation Error E_INVALIDARG; [IAcadPlotConfiguration] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 0) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+layout ((70 . 688) (72 . 1) (73 . 0) (74 . 5) (75 . 16) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 16 use :VLAX-TRUE
+put scale 0 (ERROR "Automation Error E_INVALIDARG; [IAcadLayout] invalid argument for [STANDARDSCALE] property.\n")
+  ((70 . 688) (72 . 1) (73 . 0) (74 . 5) (75 . 0) (142 . 1.0) (143 . 1.0) (147 . 1.0) (76 . 0) (77 . 2)) type 5 scale 0 use :VLAX-TRUE
+file T
+after * 1 "Entrez la ou les mise(s) en page utilisateur à importer ou [?] : *La mise en page spécifiée « * » est introuvable dans le fichier source C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psw~~000.dwg."

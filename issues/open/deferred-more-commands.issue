@@ -266,6 +266,7 @@ what is said below, and what AutoCAD does otherwise is done with its dialects:
 - DELEDATA, COPYEDATA and MOVEEDATA (BricsCAD alone) and -PSETUPIN are done in 2.6.244 (=probes/sunset/probe-more-commands-30.lsp=
   and =-31=: AutoCAD 2022, BricsCAD V25 and V27). COPYEDATA and MOVEEDATA onto an object that has data of the application stop
   BricsCAD in a script, at a question that is not known; here the new data replace the others, with a warning. SKETCH is not done:
-  AutoCAD 2022 stops at the first point in a script, BricsCAD takes the points and draws nothing. Found there, not done: -WBLOCK * of
-  AutoCAD leaves the page setups out of its file, here they are in it; AutoCAD has a variable SKTOLERANCE, 0.5, not known here; the
-  StandardScale of a page setup of the layouts is 16 in BricsCAD after 0 was put into it, 0 here.
+  AutoCAD 2022 stops at the first point in a script, BricsCAD takes the points and draws nothing. -WBLOCK * without
+  the page setups, the ratio of the scale to fit and SKTOLERANCE of AutoCAD are done in 2.6.246 (=probes/sunset/probe-page-setups.lsp=).
+  Not followed: BricsCAD V25 and V27 answer E_INVALIDARG when StandardScale or PlotType of a layout or of its page setups is put, though
+  they store the value; the ratio that AutoCAD reckons for a page setup without a paper.

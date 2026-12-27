@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.245 / alfe 2.6.245 /
-read-autolisp 2.6.245). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.246 / alfe 2.6.246 /
+read-autolisp 2.6.246). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1832,6 +1832,11 @@ stay flat, wherever each begins and whichever way it goes, and through circles o
 LOFTNORMALS is 0, or when they lie on one straight way. The option Path takes a line on that way. For other sections (a circle
 beside or above a rectangle, smooth sides, surfaces of open outlines) it says so and leaves them as they are. An entity given in a
 COMMAND call of its own is no longer taken for a command when its handle is the name of one, such as 3D.
+
+*2.6.246*: *Page setups in written drawings, SKTOLERANCE.* -WBLOCK of the whole drawing (the answer * ) leaves the page setups out
+of the file, as AutoCAD and BricsCAD do. The standard scale 0 (fit to the paper) of a layout or a page setup gives the ratio 1:1
+where there is nothing to fit, and no longer keeps the one that was there before. The system variable SKTOLERANCE of AutoCAD is
+known: a real from 0 to 1, 0.5 at first, saved in the drawing.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -187,6 +187,10 @@ hash tables.")
      16)
     (t 32)))
 
+(defparameter *sysvar-real-ranges* '(("SKTOLERANCE" 0 1))
+  "(NAME LO HI) of the real system variables that SETVAR was measured to refuse a value of
+(probe-page-setups.lsp).")
+
 (defun %setvar-refuse (errno name value)
   (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno
    errno :invalid-sysvar-value
@@ -238,7 +242,10 @@ leaving the product's ERRNO (see the table above)."
                  name value n width)))))
          (%sysvar-switch-value name bricscad n)))
       ((:real)
-       (if (realp value)
+       (if (and (realp value)
+                (destructuring-bind (&optional (lo value) (hi value))
+                    (rest (assoc name *sysvar-real-ranges* :test #'string-equal))
+                  (<= lo value hi)))
            (coerce value 'double-float)
            (%setvar-refuse (if bricscad 0 87) name value)))
       ((:string)

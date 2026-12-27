@@ -23315,6 +23315,23 @@
 )
 
 (
+  :name "SKTOLERANCE"
+  :type :real
+  :default 0.5
+  :read-only NIL
+  :range (0 1)
+  :bitcoded NIL
+  :scope :drawing
+  :saved-in :drawing
+  :versions (:autocad "all" :bricscad nil)
+  :vendor :autocad
+  :divergence NIL
+  :summary "Sketch tolerance: how closely the spline of the SKETCH command fits the freehand sketch."
+  :coupled ()
+  :source (:autocad "https://help.autodesk.com/cloudhelp/2015/ENU/AutoCAD-LT/files/GUID-0E77860B-C012-4F92-8C05-514B100D0A66.htm" :bricscad NIL)
+)
+
+(
   :name "SKYSTATUS"
   :type :integer
   :default 0

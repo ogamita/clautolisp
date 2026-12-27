@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.100
+#+VERSION: 0.14.101
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -53654,6 +53654,33 @@ AutoCAD and BricsCAD. AutoCAD all; BricsCAD V20+.
 *** Source Notes
 - AutoCAD: AutoCAD 2026 ENU per-sysvar page (name match; GUID not yet captured)
 - BricsCAD: https://help.bricsys.com/en-us/document/system-variable-reference/s/skpoly-system-variable
+
+#+LATEX: \newpage
+
+** System Variable Entry: SKTOLERANCE
+*** Name
+SKTOLERANCE
+
+*** Type
+real, range 0 to 1
+
+*** Default
+0.5
+
+*** Read-Only
+no
+
+*** Scope
+drawing; saved in drawing
+
+*** Description
+Sketch tolerance: how closely the spline of the SKETCH command fits the freehand sketch.
+
+*** Compatibility
+AutoCAD only. AutoCAD all; BricsCAD: not present.
+
+*** Source Notes
+- AutoCAD: https://help.autodesk.com/cloudhelp/2015/ENU/AutoCAD-LT/files/GUID-0E77860B-C012-4F92-8C05-514B100D0A66.htm
 
 #+LATEX: \newpage
 

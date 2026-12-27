@@ -74,3 +74,35 @@
                        for expected in (list autocad (or bricscad autocad) (or bricscad autocad))
                        for result = (setups dialect answers)
                        do (is (equal expected result) "~A under ~A: ~A, not ~A" answers dialect result expected)))))))
+
+(test a-whole-drawing-is-written-without-its-page-setups
+  ;; probe-page-setups.lsp
+  (dolist (dialect '(:autocad-2022 :bricscad-v25 :bricscad-v27))
+    (uiop:with-temporary-file (:pathname file :type "dxf")
+      (is (equal "(\"PSC\" 1 0)"
+                 (%dialect-print
+                  dialect
+                  (format nil "(vl-load-com) (setvar \"CMDECHO\" 0) (setq pcs (vla-get-plotconfigurations (vla-get-activedocument (vlax-get-acad-object))) f ~S)
+(vla-add pcs \"PSC\" :vlax-false) (command \"_.-WBLOCK\" f \"_Y\" \"*\") (setq before (vla-get-name (vla-item pcs 0)))
+(vla-delete (vla-item pcs 0)) (command \"_.-PSETUPIN\" f \"PSC\") (setq asks (logand 3 (getvar \"CMDACTIVE\"))) (if (/= 0 asks) (command \"\"))
+(list before asks (vla-get-count pcs))" (namestring file))))
+          "~A" dialect))))
+
+(test the-scale-to-fit-is-one-to-one-where-nothing-is-fitted
+  (dolist (dialect '(:autocad-2022 :bricscad-v25 :bricscad-v27))
+    (is (equal "(17 0.5 0 1.0)"
+               (%dialect-print
+                dialect
+                "(vl-load-com) (setq pc (vla-add (vla-get-plotconfigurations (vla-get-activedocument (vlax-get-acad-object))) \"PSL\" :vlax-false))
+(defun ratio () (cdr (assoc 147 (entget (vlax-vla-object->ename pc)))))
+(vla-put-standardscale pc 17) (setq r (list (vla-get-standardscale pc) (ratio))) (vla-put-standardscale pc 0)
+(append r (list (vla-get-standardscale pc) (ratio)))"))
+        "~A" dialect)))
+
+(test sktolerance-is-a-real-from-zero-to-one-on-autocad
+  (is (equal "(0.5 0.25 1.0 T T 1.0)"
+             (%dialect-print
+              :autocad-2022
+              "(defun no (v) (vl-catch-all-error-p (vl-catch-all-apply 'setvar (list \"SKTOLERANCE\" v))))
+(list (getvar \"SKTOLERANCE\") (setvar \"SKTOLERANCE\" 0.25) (progn (setvar \"SKTOLERANCE\" 1) (getvar \"SKTOLERANCE\")) (no 1.5) (no -0.1)
+ (getvar \"SKTOLERANCE\"))"))))
