@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.95
+#+VERSION: 0.14.96
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -124233,13 +124233,13 @@ Converts qualifying 2D and 3D objects (watertight meshes, enclosing/watertight s
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "CONVENSOLIDE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "CONVENSOLIDE" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "CONVENSOLIDE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -124276,13 +124276,13 @@ Converts valid 2D and 3D objects (solids, regions, polylines, lines, arcs, circl
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "CONVENSURFACE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "CONVENSURFACE" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "CONVENSURFACE" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -149238,13 +149238,13 @@ Creates a planar surface either by specifying opposite corners of a rectangle (t
 - BricsCAD: not documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "SURFPLANE" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "SURFPLANE" (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes
@@ -162873,13 +162873,13 @@ Converts a surface into a 3D solid with a specified thickness. A 3D curved solid
 - BricsCAD: not documented.
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "EPAISSIR" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "EPAISSIR" (measured 2026-12-23).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD: not documented.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
 
 *** Source Notes

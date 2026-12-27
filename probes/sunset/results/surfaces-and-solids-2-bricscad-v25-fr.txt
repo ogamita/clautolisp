@@ -1,0 +1,105 @@
+product "BricsCAD" "25.0 BricsCAD"
+DELOBJ 1 SMOOTHMESHCONVERT 2 SURFACEASSOCIATIVITY nil SURFACEMODELINGMODE nil
+PLANESURF is nil
+THICKEN is nil
+CONVTOSOLID is "CONVENSOLIDE"
+CONVTOSURFACE is "CONVENSURFACE"
+CONVTOMESH is "CONVENMAILLAGE"
+CONVTONURBS is nil
+SURFOFFSET is nil
+DMTHICKEN is "DMEPAISSIR"
+SURFPATCH is nil
+DELOBJ is nil
+? CONVTOSOLID, a red one of another layer
+CONVTOSOLID, a red one of another layer => 110 of 3 last prompt "Script à exécuter : \"C:/msys64/home/USER/clal-geo-pevt25/run.scr\""
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (62 . 1) (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{0fea8f92-a2fe-4aee-9a0a-4d4f3bff02d1}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 400.0 CENTROID (5.0 5.0 2.0) box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? CONVTOSURFACE, a region of another layer
+CONVTOSURFACE, a region of another layer => 110 of 3 last prompt "1 entité a été utilisée en totalité pour construire la région."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b46d89a8-4138-455c-ab2c-e072cff58e52}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 0.0)
+? CONVTOSOLID with DELOBJ 0
+CONVTOSOLID with DELOBJ 0 => 110 of 3 last prompt "1 entité a été utilisée en totalité pour construire la région."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 4.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{85c406b6-4bfb-4997-ab77-3c9cf43b4214}") (100 . "AcDb3dSolid"))
+  LWPOLYLINE layer SPA AREA 100.0 box (0.0 0.0 0.0)(10.0 10.0 4.0)
+  3DSOLID layer SPA VOLUME 400.0 CENTROID (5.0 5.0 2.0) box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? CONVTOSURFACE with DELOBJ 0
+CONVTOSURFACE with DELOBJ 0 => 110 of 3 last prompt "1 entité a été utilisée en totalité pour construire la région."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (39 . 4.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9c83bd6b-e145-4130-a816-c492ee5104db}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 19) (90 . 96) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 5.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 1) (296 . 0) (11 0.0 0.0 0.0))
+  LINE layer SPA box (0.0 0.0 0.0)(10.0 0.0 4.0)
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(10.0 0.0 4.0)
+? CONVTOSOLID, a thickness below
+CONVTOSOLID, a thickness below => 110 of 3 last prompt "1 entité a été utilisée en totalité pour construire la région."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9d00b6b3-5eec-4f18-8b5c-45d9129f26a6}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 400.0 CENTROID (5.0 5.0 -2.0) box (0.0 0.0 -4.0)(10.0 10.0 0.0)
+? CONVTOSOLID, arcs
+CONVTOSOLID, arcs => 110 of 3 last prompt "1 entité a été utilisée en totalité pour construire la région."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c5726458-9caf-496d-9842-c4e109adbc26}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 296.5477 CENTROID (6.1962 3.0 2.0) box (0.0 0.0 0.0)(13.0 6.0 4.0)
+? CONVTOSOLID, arcs, wide and closed
+CONVTOSOLID, arcs, wide and closed => 110 of 3 last prompt "1 entité a été utilisée en totalité pour construire la région."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b23538a4-ef95-4142-a6ad-ca6f8b28198e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 141.6998 CENTROID (5.9892 3.0 2.0) box (-0.5 -0.5 0.0)(13.5 6.5 4.0)
+? CONVTOSOLID, open without a width
+CONVTOSOLID, open without a width => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 4.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  LWPOLYLINE layer SPA AREA 50.0 box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? CONVTOSOLID, a thick line
+CONVTOSOLID, a thick line => 110 of 3 last prompt "Une entité non convertie."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (39 . 4.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer SPA box (0.0 0.0 0.0)(10.0 0.0 4.0)
+? CONVTOSOLID, the surface of a box
+CONVTOSOLID, the surface of a box => 110 of 3 last prompt "Une entité non convertie."
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{bcda9b61-f391-407d-bcb4-0bc9f57ae0e7}") (100 . "AcDb3dSolid"))
+  3DSOLID layer SPA VOLUME 1000.0 CENTROID (10.0 5.0 2.5) box (0.0 0.0 0.0)(20.0 10.0 5.0)
+? CONVTOSOLID, a region
+CONVTOSOLID, a region => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "REGION") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4df43990-2d6c-4cbb-b0d0-5f65cd762de3}"))
+  REGION layer SPA AREA 100.0 CENTROID (5.0 5.0) box (0.0 0.0 0.0)(10.0 10.0 0.0)
+? CONVTOSURFACE, a closed thick polyline
+CONVTOSURFACE, a closed thick polyline => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{c853c141-628d-42f6-985e-91cdf6342aa1}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 608) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 0) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 4.0)
+? CONVTOSURFACE, a closed flat polyline
+CONVTOSURFACE, a closed flat polyline => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6300a61e-8ef1-4576-aadf-215e54963df9}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 0.0)
+? CONVTOSURFACE, arcs
+CONVTOSURFACE, arcs => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a2fb3c91-9c0a-4241-82b7-5413f92cfcb0}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 77) (90 . 688) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 0) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 0.0 0.0)(13.0 6.0 4.0)
+? CONVTOSURFACE, a wide open polyline
+CONVTOSURFACE, a wide open polyline => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{16776865-acd4-4335-b8f0-8bcd3ff3deb1}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 502) (70 . 1) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 0) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (0.0 -0.5 0.0)(10.5 10.0 4.0)
+? CONVTOSURFACE, a thick circle
+CONVTOSURFACE, a thick circle => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "EXTRUDEDSURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4fd2f169-5b2d-47b6-8d3a-f0c0357ed704}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbExtrudedSurface") (90 . 18) (90 . 208) (10 0.0 0.0 4.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (42 . 0.0) (43 . 0.0) (44 . 0.0) (45 . 0.0) (49 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 0.0) (46 . 1.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 0.0) (47 . 1.0) (290 . 0) (70 . 0) (71 . 1) (292 . 1) (293 . 0) (294 . 0) (295 . 0) (296 . 0) (11 0.0 0.0 0.0))
+  EXTRUDEDSURFACE layer SPA box (2.0 2.0 0.0)(8.0 8.0 4.0)
+? CONVTOSURFACE, a flat circle
+CONVTOSURFACE, a flat circle => 110 of 3 last prompt "0 entités qui n'ont pas complètement participé à la constitution du contour ont été conservées."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{91c174b5-69ed-4d01-adf6-00f2bfae66dc}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (2.0 2.0 0.0)(8.0 8.0 0.0)
+? CONVTOSURFACE, a flat line
+CONVTOSURFACE, a flat line => 110 of 3 last prompt "Une entité non convertie."
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (210 0.0 0.0 1.0))
+  LINE layer SPA box (0.0 0.0 0.0)(10.0 0.0 0.0)
+? CONVTOSURFACE, a 3DFACE of three corners
+CONVTOSURFACE, a 3DFACE of three corners => 110 of 3 last prompt "Une entité non convertie."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{255d6d5c-f8c7-4638-b8ad-c34b0bc9c942}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 0.0)
+? CONVTOSURFACE, a 3DFACE that is not flat
+CONVTOSURFACE, a 3DFACE that is not flat => 110 of 3 last prompt "Une entité non convertie."
+  ((0 . "3DFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbFace") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (12 10.0 10.0 5.0) (13 0.0 10.0 0.0) (70 . 0))
+  3DFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 5.0)
+? CONVTOSURFACE, a SOLID
+CONVTOSURFACE, a SOLID => 110 of 3 last prompt "Une entité non convertie."
+  ((0 . "PLANESURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b93ebea1-8787-4fcd-a8be-3621962af77f}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  PLANESURFACE layer SPA box (0.0 0.0 0.0)(10.0 10.0 0.0)
+? CONVTOSURFACE, a cylinder
+CONVTOSURFACE, a cylinder => 110 of 3 last prompt "Une entité non convertie."
+  ((0 . "SURFACE") (100 . "AcDbEntity") (8 . "SPA") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a4b8f2d2-b7d2-4490-a97b-7a8db8c70bc7}") (100 . "AcDbSurface") (71 . 6) (72 . 6))
+  SURFACE layer SPA box (-3.0 -3.0 0.0)(3.0 3.0 5.0)
+END

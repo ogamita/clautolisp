@@ -25,7 +25,7 @@
     "DIMLINEAR" "DIMALIGNED" "DIMRADIUS" "DIMDIAMETER" "DIMJOGGED" "DIMARC" "DIMCENTER"
     "DIMANGULAR" "DIMORDINATE" "DIMCONTINUE" "DIMBASELINE" "LEADER" "MLEADER" "-TABLE" "REGION"
     "BOX" "WEDGE" "CYLINDER" "CONE" "SPHERE" "TORUS" "PYRAMID" "EXTRUDE" "REVOLVE"
-    "POLYSOLID" "SWEEP" "ARRAYRECT" "ARRAYPOLAR" "ARRAYPATH" "ARRAY" "SECTIONPLANE" "XEDGES" "DIMROTATED" "BHATCH" "-BHATCH" "-GRADIENT"))
+    "POLYSOLID" "SWEEP" "ARRAYRECT" "ARRAYPOLAR" "ARRAYPATH" "ARRAY" "SECTIONPLANE" "XEDGES" "DIMROTATED" "BHATCH" "-BHATCH" "-GRADIENT" "PLANESURF"))
 
 (defparameter *autocad-types-with-thickness* '("TEXT" "POINT" "ATTRIB" "ATTDEF")
   "Those that take the thickness in ENTMAKE on AutoCAD alone.")
@@ -111,6 +111,11 @@ thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPA
       (370 (eql -1 value))
       (440 (eql 0 value)))))
 
+(defun %of-a-sweep-p (pair data)
+  "Whether PAIR is one of the own groups of the surface of DATA that was swept: its 48 is no scale of a linetype."
+  (and (eql 48 (car pair))
+       (member pair (member "AcDbExtrudedSurface" data :key (lambda (group) (and (consp group) (%com-string (cdr group)))) :test #'equal) :test #'eq)))
+
 (defun %with-true-color-index (data)
   "The groups DATA with the nearest index, 62, when they have a true colour, 420, and no index."
   (let ((true (find 420 data :key #'car)))
@@ -176,7 +181,7 @@ when it has none. A region gets a name of its own."
           (unless (zerop thickness) (add 39 thickness)))))
     (setf data (%with-true-color-index
                 (remove-if (lambda (pair)
-                             (or (%default-common-group-p pair)
+                             (or (and (%default-common-group-p pair) (not (%of-a-sweep-p pair data)))
                                  ;; only an LWPOLYLINE lists the thickness 0
                                  (and (eql 39 (car pair)) (realp (cdr pair)) (zerop (cdr pair))
                                       (not (equalp type "LWPOLYLINE")))))

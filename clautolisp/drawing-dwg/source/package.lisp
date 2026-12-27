@@ -4,6 +4,7 @@
                 #:*dxf-carets*
                 #:*dxf-defaults-written*
                 #:*dxf-types-left-out*
+                #:*dxf-surfaces-as-bodies*
                 #:type-listed-p
                 #:entity-handle-data
                 #:map-entities
