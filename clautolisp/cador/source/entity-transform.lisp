@@ -551,6 +551,7 @@ VERTEX."
             ((of "TEXT" "SHAPE") (%moved-text data motion mirror-text))
             ((of "MTEXT") (%moved-mtext data motion mirror-text))
             ((of "MLINE") (%moved-mline data motion))
+            ((of "SECTIONOBJECT") (funcall '%moved-section data motion))
             ((of "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") (%moved-dimension host data motion))
             ((of "SEQEND") data)
             ;; its place and its size on the sheet, not what it shows

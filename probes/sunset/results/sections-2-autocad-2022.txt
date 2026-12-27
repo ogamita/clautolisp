@@ -1,0 +1,191 @@
+Groups (dv-whole dv-e) -> "((0 . \"SECTIONOBJECT\") (330 \"ename of \\\"BLOCK_RECORD\\\"\") (100 . \"AcDbEntity\") (67 . 0) (410 . \"Model\") (8 . \"0\") (100 . \"AcDbSection\") (90 . 1) (91 . 4) (1 . \"Plan de coupe (1)\") (10 0.0 0.0 1.0) (40 . 5.0) (41 . 5.0) (70 . 70) (62 . 9) (92 . 2) (11 -20.0 0.0 0.0) (11 20.0 0.0 0.0) (93 . 0) (360 \"ename of \\\"SECTION_SETTINGS\\\"\"))"
+Groups (dv-whole (cdr (assoc 360 (entget dv-e)))) -> "((0 . \"SECTION_SETTINGS\") (330 \"ename of \\\"SECTIONOBJECT\\\"\") (100 . \"AcDbSectionSettings\") (90 . 2) (91 . 0))"
+Groups (mapcar 'cdr (vl-remove-if-not '(lambda (dq-g) (= (car dq-g) 3)) (entget (namedobjdict)))) -> ("ACAD_ASSOCPERSSUBENTMANAGER" "ACAD_CIP_PREVIOUS_PRODUCT_INFO" "ACAD_COLOR" "ACAD_DETAILVIEWSTYLE" "ACAD_GROUP" "ACAD_LAYOUT" "ACAD_MATERIAL" "ACAD_MLEADERSTYLE" "ACAD_MLINESTYLE" "ACAD_PLOTSETTINGS" "ACAD_PLOTSTYLENAME" "ACAD_SCALELIST" "ACAD_SECTION_MANAGER" "ACAD_SECTIONVIEWSTYLE" "ACAD_TABLESTYLE" "ACAD_VISUALSTYLE" "AcDbVariableDictionary")
+Groups (dv-whole (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_SECTION_MANAGER")))) -> "((0 . \"SECTION_MANAGER\") (102 . \"{ACAD_REACTORS\") (330 \"ename of \\\"DICTIONARY\\\"\") (102 . \"}\") (330 \"ename of \\\"DICTIONARY\\\"\") (100 . \"AcDbSectionManager\") (70 . 1))"
+Box nil (4 1 4 0 0)
+Box (("LINE" "0" "Continuous" nil (-5.0 0.0 -5.0) (5.0 0.0 -5.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (-5.0 0.0 5.0) (-5.0 0.0 -5.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 5.0) (-5.0 0.0 5.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 -5.0) (5.0 0.0 5.0) (0.0 1.0 0.0) nil) ("HATCH" "SOLID" "0" 8 (0.0 0.0 0.0) 1 1 0 (0.0 1.0 0.0)) ("LINE" "0" "Continuous" nil (-5.0 0.0 -5.0) (5.0 0.0 -5.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 -5.0) (5.0 0.0 5.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 5.0) (-5.0 0.0 5.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-5.0 0.0 5.0) (-5.0 0.0 -5.0) (0.0 0.0 1.0) nil))
+Sphere nil (1 1 2 0 0)
+Sphere (("CIRCLE" "0" "Continuous" nil (0.0 0.0 0.0) nil (0.0 1.0 0.0) nil) ("HATCH" "SOLID" "0" 8 (0.0 0.0 0.0) 1 1 0 (0.0 1.0 0.0)) ("CIRCLE" "0" "Continuous" nil (0.0 0.0 0.0) nil (0.0 -1.0 0.0) nil) ("CIRCLE" "0" "Continuous" nil (0.0 0.0 0.0) nil (0.0 1.0 0.0) nil))
+Cylinder nil (4 1 10 0 0)
+Cylinder (("LINE" "0" "Continuous" nil (-2.82843 0.0 4.0) (-2.82843 0.0 -4.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (2.82843 0.0 4.0) (-2.82843 0.0 4.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (2.82843 0.0 -4.0) (2.82843 0.0 4.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (-2.82843 0.0 -4.0) (2.82843 0.0 -4.0) (0.0 1.0 0.0) nil) ("HATCH" "SOLID" "0" 8 (0.0 0.0 0.0) 1 1 0 (0.0 1.0 0.0)) ("LINE" "0" "Continuous" nil (-2.82843 0.0 4.0) (-2.82843 0.0 -4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-2.82843 0.0 -4.0) (2.82843 0.0 -4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (2.82843 0.0 -4.0) (2.82843 0.0 4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (2.82843 0.0 4.0) (-2.82843 0.0 4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-3.0 0.0 -4.0) (-2.82843 0.0 -4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (2.82843 0.0 -4.0) (3.0 0.0 -4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (3.0 0.0 4.0) (2.82843 0.0 4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-2.82843 0.0 4.0) (-3.0 0.0 4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-3.0 0.0 -4.0) (-3.0 0.0 4.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (3.0 0.0 -4.0) (3.0 0.0 4.0) (0.0 0.0 1.0) nil))
+Beyond nil (0 0 4 0 0)
+Beyond (("LINE" "0" "Continuous" nil (-2.5 0.0 2.5) (2.5 0.0 2.5) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (2.5 0.0 -2.5) (-2.5 0.0 -2.5) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-2.5 0.0 2.5) (-2.5 0.0 -2.5) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (2.5 0.0 2.5) (2.5 0.0 -2.5) (0.0 0.0 1.0) nil))
+Before nil (0 0 0 0 0)
+Before nil
+Line error: Erreur Automation Entrée incorrecte ("nil" "nil" "nil" "nil" "nil")
+Line nil
+Hit (dv-hit '(5.0 0.0 0.0)) -> "nil :vlax-true 0 (5.0 0.0 0.0) 1"
+Hit (dv-hit '(5.0 0.0 3.0)) -> "nil :vlax-false -1 (0.0 0.0 0.0) 0"
+Hit (dv-hit '(5.0 7.0 0.0)) -> "nil :vlax-false -1 (0.0 0.0 0.0) 0"
+Hit (dv-hit '(-20.0 0.0 0.0)) -> "nil :vlax-true 0 (-20.0 0.0 0.0) 1"
+Hit (dv-hit '(50.0 0.0 0.0)) -> "nil :vlax-false -1 (0.0 0.0 0.0) 0"
+Jog (vla-createjog se (dv-p 5.0 0.0)) -> nil
+Jog   | "(NEW ((92 . 4) (11 5.0 0.0 0.0) (11 5.0 10.0 0.0) (11 20.0 10.0 0.0)) GONE ((92 . 2) (11 20.0 0.0 0.0)))"
+Jog (vla-get-vertices se) -> (-20.0 0.0 0.0 5.0 0.0 0.0 5.0 10.0 0.0 20.0 10.0 0.0)
+Jog (vla-get-state se) -> 1
+Jogged nil (8 1 4 0 0)
+Jogged (("LINE" "0" "Continuous" nil (5.0 0.0 5.0) (-5.0 0.0 5.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 -5.0) (5.0 0.0 5.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (-5.0 0.0 -5.0) (5.0 0.0 -5.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (-5.0 0.0 5.0) (-5.0 0.0 -5.0) (0.0 1.0 0.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 -5.0) (5.0 0.0 5.0) (1.0 0.0 0.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 -5.0) (5.0 0.0 -5.0) (1.0 0.0 0.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 5.0) (5.0 0.0 -5.0) (1.0 0.0 0.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 5.0) (5.0 0.0 5.0) (1.0 0.0 0.0) nil) ("HATCH" "SOLID" "0" 8 (0.0 0.0 0.0) 1 1 0 (0.0 1.0 0.0)) ("LINE" "0" "Continuous" nil (5.0 0.0 5.0) (-5.0 0.0 5.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-5.0 0.0 5.0) (-5.0 0.0 -5.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (-5.0 0.0 -5.0) (5.0 0.0 -5.0) (0.0 0.0 1.0) nil) ("LINE" "0" "Continuous" nil (5.0 0.0 -5.0) (5.0 0.0 5.0) (0.0 0.0 1.0) nil))
+Jog (progn (vla-put-state s3 2) (vla-createjog s3 (dv-p 5.0 0.0))) -> nil
+Jog (vla-get-vertices s3) -> (-20.0 0.0 0.0 5.0 0.0 0.0 5.0 10.0 0.0 20.0 10.0 0.0 20.0 40.0 0.0 -20.0 40.0 0.0)
+Vertex (vla-addvertex s3 0 (dv-p -30.0 0.0)) -> nil
+Vertex (vla-addvertex s3 99 (dv-p 60.0 0.0)) -> nil
+Vertex (vla-put-vertices s3 (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble '(0 . 5)) '(0.0 0.0 0.0 9.0 9.0 0.0)))) -> error: Erreur Automation Entrée incorrecte
+Vertex (vla-get-vertices s3) -> (-30.0 0.0 0.0 -20.0 0.0 0.0 5.0 0.0 0.0 5.0 10.0 0.0 20.0 10.0 0.0 60.0 0.0 0.0 20.0 40.0 0.0 -20.0 40.0 0.0)
+Vertex (vla-get-coordinate s3 9) -> error: Erreur Automation Entrée incorrecte
+Vertex (vla-get-normal s3) -> (0.0 1.0 0.0)
+Kind (vla-put-currentsectiontype st 1) -> nil
+Kind (vla-get-currentsectiontype st) -> 1
+Kind 1 GenerationOptions 17
+Kind 1 DestinationFile ""
+Kind 1 BackgroundLinesColor error: Erreur Automation. Aucune description n'a été entrée.
+Kind 1 BackgroundLinesHiddenLine :vlax-false
+Kind 1 BackgroundLinesLayer "0"
+Kind 1 BackgroundLinesLinetype "Continuous"
+Kind 1 BackgroundLinesLinetypeScale 1.0
+Kind 1 BackgroundLinesLineweight -1
+Kind 1 BackgroundLinesPlotStyleName "ByColor"
+Kind 1 BackgroundLinesVisible :vlax-false
+Kind 1 CurveTangencyLinesColor error: Erreur Automation. Aucune description n'a été entrée.
+Kind 1 CurveTangencyLinesLayer "0"
+Kind 1 CurveTangencyLinesLinetype "Continuous"
+Kind 1 CurveTangencyLinesLinetypeScale 1.0
+Kind 1 CurveTangencyLinesLineweight -1
+Kind 1 CurveTangencyLinesPlotStyleName "ByColor"
+Kind 1 CurveTangencyLinesVisible :vlax-false
+Kind 1 ForegroundLinesColor colour 1 method 195 entity -1023410175
+Kind 1 ForegroundLinesEdgeTransparency 50
+Kind 1 ForegroundLinesFaceTransparency 50
+Kind 1 ForegroundLinesHiddenLine :vlax-false
+Kind 1 ForegroundLinesLayer ""
+Kind 1 ForegroundLinesLinetype "DASHED"
+Kind 1 ForegroundLinesLinetypeScale 1.0
+Kind 1 ForegroundLinesLineweight -3
+Kind 1 ForegroundLinesPlotStyleName "ByColor"
+Kind 1 ForegroundLinesVisible :vlax-false
+Kind 1 IntersectionBoundaryColor colour 8 method 195 entity -1023410168
+Kind 1 IntersectionBoundaryDivisionLines :vlax-false
+Kind 1 IntersectionBoundaryLayer ""
+Kind 1 IntersectionBoundaryLinetype "Continuous"
+Kind 1 IntersectionBoundaryLinetypeScale 1.0
+Kind 1 IntersectionBoundaryLineweight -3
+Kind 1 IntersectionBoundaryPlotStyleName "ByColor"
+Kind 1 IntersectionBoundaryVisible :vlax-false
+Kind 1 IntersectionFillColor colour 8 method 195 entity -1023410168
+Kind 1 IntersectionFillFaceTransparency 0
+Kind 1 IntersectionFillHatchAngle 0.0
+Kind 1 IntersectionFillHatchPatternName "SOLID"
+Kind 1 IntersectionFillHatchPatternType 1
+Kind 1 IntersectionFillHatchScale 1.0
+Kind 1 IntersectionFillHatchSpacing 1.0
+Kind 1 IntersectionFillLayer ""
+Kind 1 IntersectionFillLinetype "Continuous"
+Kind 1 IntersectionFillLinetypeScale 1.0
+Kind 1 IntersectionFillLineweight -3
+Kind 1 IntersectionFillPlotStyleName "ByColor"
+Kind 1 IntersectionFillVisible :vlax-true
+Kind (vla-put-currentsectiontype st 2) -> nil
+Kind (vla-get-currentsectiontype st) -> 2
+Kind 2 GenerationOptions 17
+Kind 2 DestinationFile ""
+Kind 2 BackgroundLinesColor colour 256 method 192 entity -1073741824
+Kind 2 BackgroundLinesHiddenLine :vlax-true
+Kind 2 BackgroundLinesLayer "0"
+Kind 2 BackgroundLinesLinetype "Continuous"
+Kind 2 BackgroundLinesLinetypeScale 1.0
+Kind 2 BackgroundLinesLineweight -1
+Kind 2 BackgroundLinesPlotStyleName "ByColor"
+Kind 2 BackgroundLinesVisible :vlax-true
+Kind 2 CurveTangencyLinesColor colour 1 method 195 entity -1023410175
+Kind 2 CurveTangencyLinesLayer "0"
+Kind 2 CurveTangencyLinesLinetype "DASHED"
+Kind 2 CurveTangencyLinesLinetypeScale 1.0
+Kind 2 CurveTangencyLinesLineweight -1
+Kind 2 CurveTangencyLinesPlotStyleName "ByColor"
+Kind 2 CurveTangencyLinesVisible :vlax-true
+Kind 2 ForegroundLinesColor colour 1 method 195 entity -1023410175
+Kind 2 ForegroundLinesEdgeTransparency 0
+Kind 2 ForegroundLinesFaceTransparency 0
+Kind 2 ForegroundLinesHiddenLine :vlax-true
+Kind 2 ForegroundLinesLayer "0"
+Kind 2 ForegroundLinesLinetype "DASHED"
+Kind 2 ForegroundLinesLinetypeScale 1.0
+Kind 2 ForegroundLinesLineweight -1
+Kind 2 ForegroundLinesPlotStyleName "ByColor"
+Kind 2 ForegroundLinesVisible :vlax-false
+Kind 2 IntersectionBoundaryColor colour 256 method 192 entity -1073741824
+Kind 2 IntersectionBoundaryDivisionLines :vlax-true
+Kind 2 IntersectionBoundaryLayer "0"
+Kind 2 IntersectionBoundaryLinetype "Continuous"
+Kind 2 IntersectionBoundaryLinetypeScale 1.0
+Kind 2 IntersectionBoundaryLineweight -1
+Kind 2 IntersectionBoundaryPlotStyleName "ByColor"
+Kind 2 IntersectionBoundaryVisible :vlax-false
+Kind 2 IntersectionFillColor colour 8 method 195 entity -1023410168
+Kind 2 IntersectionFillFaceTransparency 0
+Kind 2 IntersectionFillHatchAngle 0.0
+Kind 2 IntersectionFillHatchPatternName "SOLID"
+Kind 2 IntersectionFillHatchPatternType 1
+Kind 2 IntersectionFillHatchScale 1.0
+Kind 2 IntersectionFillHatchSpacing 1.0
+Kind 2 IntersectionFillLayer "0"
+Kind 2 IntersectionFillLinetype "Continuous"
+Kind 2 IntersectionFillLinetypeScale 1.0
+Kind 2 IntersectionFillLineweight -1
+Kind 2 IntersectionFillPlotStyleName "ByColor"
+Kind 2 IntersectionFillVisible :vlax-true
+Kind (vla-put-currentsectiontype st 4) -> nil
+Kind (vla-get-currentsectiontype st) -> 4
+Kind 4 GenerationOptions 17
+Kind 4 DestinationFile ""
+Kind 4 BackgroundLinesColor colour 256 method 192 entity -1073741824
+Kind 4 BackgroundLinesHiddenLine :vlax-false
+Kind 4 BackgroundLinesLayer "0"
+Kind 4 BackgroundLinesLinetype "Continuous"
+Kind 4 BackgroundLinesLinetypeScale 1.0
+Kind 4 BackgroundLinesLineweight -1
+Kind 4 BackgroundLinesPlotStyleName "ByColor"
+Kind 4 BackgroundLinesVisible :vlax-false
+Kind 4 CurveTangencyLinesColor error: Erreur Automation. Aucune description n'a été entrée.
+Kind 4 CurveTangencyLinesLayer "0"
+Kind 4 CurveTangencyLinesLinetype "Continuous"
+Kind 4 CurveTangencyLinesLinetypeScale 1.0
+Kind 4 CurveTangencyLinesLineweight -1
+Kind 4 CurveTangencyLinesPlotStyleName "ByColor"
+Kind 4 CurveTangencyLinesVisible :vlax-false
+Kind 4 ForegroundLinesColor colour 1 method 195 entity -1023410175
+Kind 4 ForegroundLinesEdgeTransparency 0
+Kind 4 ForegroundLinesFaceTransparency 0
+Kind 4 ForegroundLinesHiddenLine :vlax-false
+Kind 4 ForegroundLinesLayer "0"
+Kind 4 ForegroundLinesLinetype "DASHED"
+Kind 4 ForegroundLinesLinetypeScale 1.0
+Kind 4 ForegroundLinesLineweight -1
+Kind 4 ForegroundLinesPlotStyleName "ByColor"
+Kind 4 ForegroundLinesVisible :vlax-false
+Kind 4 IntersectionBoundaryColor colour 256 method 192 entity -1073741824
+Kind 4 IntersectionBoundaryDivisionLines :vlax-false
+Kind 4 IntersectionBoundaryLayer "0"
+Kind 4 IntersectionBoundaryLinetype "Continuous"
+Kind 4 IntersectionBoundaryLinetypeScale 1.0
+Kind 4 IntersectionBoundaryLineweight -1
+Kind 4 IntersectionBoundaryPlotStyleName "ByColor"
+Kind 4 IntersectionBoundaryVisible :vlax-true
+Kind 4 IntersectionFillColor colour 8 method 195 entity -1023410168
+Kind 4 IntersectionFillFaceTransparency 0
+Kind 4 IntersectionFillHatchAngle 0.0
+Kind 4 IntersectionFillHatchPatternName "SOLID"
+Kind 4 IntersectionFillHatchPatternType 1
+Kind 4 IntersectionFillHatchScale 1.0
+Kind 4 IntersectionFillHatchSpacing 1.0
+Kind 4 IntersectionFillLayer "0"
+Kind 4 IntersectionFillLinetype "Continuous"
+Kind 4 IntersectionFillLinetypeScale 1.0
+Kind 4 IntersectionFillLineweight -1
+Kind 4 IntersectionFillPlotStyleName "ByColor"
+Kind 4 IntersectionFillVisible :vlax-true
+Kind (vla-put-currentsectiontype st 8) -> error: Erreur Automation Entrée incorrecte
+Kind (vla-get-currentsectiontype st) -> 4
+Kind 8 GenerationOptions 0
+Kind 8 DestinationFile ""
+Kind 8 BackgroundLinesColor error: Erreur Automation. Aucune description n'a été entrée.
+Kind 8 BackgroundLinesHiddenLine :vlax-false

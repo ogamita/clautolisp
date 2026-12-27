@@ -481,3 +481,59 @@
     (gives :autocad-2022 "((0.5 0.0) (0.5 0.5))"
            "(vla-split vp acViewport2Vertical) (setq x (corner vp)) (vla-split vp acViewport4) (list x (progn (vla-split (vla-get-activeviewport doc) acViewport4) (corner (vla-get-activeviewport doc))))")
     (gives :bricscad-v27 "(err (0.0 0.0))" "(list (bad 'vla-split (list vp acViewport4)) (corner vp))")))
+
+;;; probes/sunset/probe-sections.lsp to -8.lsp
+
+(defparameter *sections-prelude*
+  "(defun p (x y) (vlax-3d-point (list x y 0.0))) (defun sec (x1 x2 y) (vla-addsection ms (p x1 y) (p x2 y) (vlax-3d-point '(0.0 0.0 1.0)))) (defun pts (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l)))) l))) (defun all (o c) (vl-remove nil (mapcar '(lambda (x) (if (= c (car x)) (cdr x))) (entget (vlax-vla-object->ename o))))) (defun nums (v) (vlax-safearray->list (vlax-variant-value v))) ")
+
+(defun %sections-give (dialect expected source)
+  (is (string-equal expected (%activex-print dialect (concatenate 'string *members-prelude* *sections-prelude* source))) "~A: ~A" dialect source))
+
+(test the-names-of-sections
+  (let ((source "(setq s1 (sec 0.0 8.0 0.0) s2 (sec 0.0 9.0 5.0) x (mapcar 'vla-get-name (list s1 s2))) (vla-delete s1) (setq s3 (sec 0.0 9.0 9.0)) (list x (vla-get-name s3) (bad 'vla-put-name (list s3 (vla-get-name s2))) (bad 'vla-put-name (list s3 \"\")) (progn (vla-put-name s3 \"C\") (vla-get-name s3)))"))
+    (%sections-give :autocad-2022 "((\"Section Plane (1)\" \"Section Plane (2)\") \"Section Plane (1)\" err err \"C\")" source)
+    (%sections-give :bricscad-v27 "((\"\" \" (2)\") \"\" ok ok \"C\")" source)))
+
+(test the-points-of-a-section
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%sections-give dialect "(\"AcDbSection\" 1 2 (0.0 0.0 0.0 8.0 0.0 0.0))"
+                    "(setq s (sec 0.0 8.0 0.0)) (list (vla-get-objectname s) (vla-get-state s) (vla-get-numvertices s) (nums (vla-get-vertices s)))")
+    ;; the step of a jog is a quarter of the line; with 10 the least of the two
+    (%sections-give dialect "((0.0 0.0 0.0 2.0 0.0 0.0 2.0 2.0 0.0 8.0 2.0 0.0) (0.0 50.0 0.0 50.0 50.0 0.0 50.0 75.0 0.0 100.0 75.0 0.0))"
+                    "(setq s (sec 0.0 8.0 0.0) r (sec 0.0 100.0 50.0)) (vla-createjog s (p 2.0 0.0)) (vla-createjog r (p 50.0 50.0)) (list (nums (vla-get-vertices s)) (nums (vla-get-vertices r)))")
+    ;; four points are the line and the corners behind it
+    (%sections-give dialect "(4 2 ((0.0 150.0 0.0) (20.0 150.0 0.0)) ((20.0 190.0 0.0) (0.0 190.0 0.0)))"
+                    "(setq s (sec 0.0 10.0 150.0)) (vla-put-state s acSectionStateBoundary) (vla-put-vertices s (pts '(0.0 150.0 0.0 20.0 150.0 0.0 20.0 190.0 0.0 0.0 190.0 0.0))) (list (vla-get-numvertices s) (vla-get-state s) (all s 11) (all s 12))"))
+  (let ((source "(setq s (sec -20.0 20.0 0.0)) (list (bad 'vla-hittest (list s (p 5.0 0.0) 'o1 'o2 'o3 'o4)) o1 o2)"))
+    (%sections-give :autocad-2022 "(ok :vlax-true 0)" source)))
+
+(test a-slice-is-a-state-of-autocad
+  (let ((source "(setq s (sec 0.0 100.0 0.0)) (list (bad 'vlax-put-property (list s 'State2 2)) (bad 'vlax-get-property (list s 'SliceDepth)) (progn (setq c (vla-copy s)) (bad 'vlax-get-property (list c 'State2))) (bad 'vlax-get-property (list c 'SliceDepth)))"))
+    (%sections-give :autocad-2022 "(ok 4.0 2 4.0)" source)
+    (%sections-give :bricscad-v27 "(err err err err)" source)))
+
+(test the-colour-of-a-section-and-that-of-its-indicator
+  ;; the second is after the marker of its class
+  (let ((source "(setq s (sec 0.0 100.0 0.0) x (all s 62)) (vla-put-color s 3) (list x (all s 62))"))
+    (%sections-give :autocad-2022 "((9) (3 9))" source)
+    (%sections-give :bricscad-v27 "(nil (3 9))" source)))
+
+(test the-geometry-of-a-section
+  ;; a box of 10 cut in its middle: the outline of the cut, its hatch, and the back of the box, whose edges lie on the outline
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%sections-give dialect "(ok (4 1 -1) \"AcDbLine\" \"AcDbHatch\" 100.0)"
+                    "(setq o (vla-addbox ms (p 0.0 0.0) 10.0 10.0 10.0) s (sec -20.0 20.0 0.0) o1 nil o2 nil o3 nil o4 nil o5 nil q (bad 'vla-generatesectiongeometry (list s o 'o1 'o2 'o3 'o4 'o5)) l (vlax-safearray->list o1) h (vlax-safearray->list o2)) (list q (list (length l) (length h) (vlax-safearray-get-u-bound o5 1)) (vla-get-objectname (car l)) (vla-get-objectname (car h)) (vla-get-area (car h)))")
+    ;; a line has none
+    (%sections-give dialect "err"
+                    "(setq s (sec -20.0 20.0 0.0)) (bad 'vla-generatesectiongeometry (list s (vla-addline ms (p 0.0 -9.0) (p 0.0 9.0)) 'o1 'o2 'o3 'o4 'o5))")))
+
+(test the-settings-of-a-section
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (%sections-give dialect "(\"AcDbSectionSettings\" \"ANSI31\" 2.0 T)"
+                    "(setq s (sec -20.0 20.0 0.0) st (vla-get-settings s) ty (vla-getsectiontypesettings st 4)) (vla-put-intersectionfillhatchpatternname ty \"ANSI31\") (vla-put-intersectionfillhatchscale ty 2.0) (setq ty (vla-getsectiontypesettings st 4) c (vla-copy s)) (list (vla-get-objectname st) (vla-get-intersectionfillhatchpatternname ty) (vla-get-intersectionfillhatchscale ty) (/= (vla-get-handle (vla-get-settings c)) (vla-get-handle st)))")))
+
+(test the-manager-of-the-sections
+  (let ((source "(setq s (sec 0.0 8.0 0.0) r (sec 0.0 9.0 5.0) m (vla-get-sectionmanager doc) x (vla-get-count m) n (bad '(lambda (i) (vla-get-name (vla-item m i))) '(1))) (vla-put-livesectionenabled r :vlax-true) (setq y (= (vla-get-handle (vla-getlivesection m)) (vla-get-handle r))) (vla-delete s) (list x n y)"))
+    (%sections-give :autocad-2022 "(2 \"Section Plane (2)\" T)" source)
+    (%sections-give :bricscad-v27 "(2 err T)" source)))

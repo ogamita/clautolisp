@@ -1,0 +1,17 @@
+Put (vla-put-generationoptions ty 33) -> nil
+Put (vla-put-intersectionfillhatchpatternname ty "ANSI31") -> nil
+Put (vla-put-intersectionfillhatchscale ty 2.0) -> nil
+Put (vla-put-backgroundlineslayer ty "NOLAYER") -> nil
+Put (vla-get-backgroundlineslayer ty) -> "NOLAYER"
+Put (vla-put-backgroundlineslayer ty "0") -> nil
+Put (vla-put-backgroundlinescolor ty dv-col) -> nil
+Put (vla-get-backgroundlinescolor ty) -> object
+Put (dv-whole (cdr (assoc 360 (entget dv-e)))) -> "((0 . \"SECTION_SETTINGS\") (330 \"ename of \\\"SECTIONOBJECT\\\"\") (100 . \"AcDbSectionSettings\") (90 . 2) (91 . 1) (1 . \"SectionTypeSettings\") (90 . 4) (91 . 33) (92 . 0) (1 . \"\") (93 . 2) (2 . \"SectionGeometrySettings\") (90 . 4) (91 . 2) (92 . 5) (62 . 8) (8 . \"0\") (6 . \"Continuous\") (40 . 1.0) (1 . \"ByColor\") (370 . -1) (70 . 0) (71 . 0) (72 . 1) (2 . \"ANSI31\") (41 . 0.0) (42 . 1.0) (43 . 2.0) (3 . \"SectionGeometrySettingsEnd\") (2 . \"SectionGeometrySettings\") (90 . 4) (91 . 4) (92 . 0) (62 . 1) (8 . \"0\") (6 . \"Continuous\") (40 . 1.0) (1 . \"ByColor\") (370 . -1) (70 . 0) (71 . 0) (72 . 0) (2 . \"\") (41 . 0.0) (42 . 1.0) (43 . 1.0) (3 . \"SectionGeometrySettingsEnd\") (3 . \"SectionTypeSettingsEnd\"))"
+Put (vlax-dump-object st) -> T
+Copy (setq dv-cp (vla-copy se)) -> object
+Copy (vla-get-name dv-cp) -> " (2)"
+Copy (vla-move dv-cp (dv-p 0.0 0.0) (dv-p 0.0 5.0)) -> nil
+Copy (vla-get-vertices dv-cp) -> (-20.0 5.0 0.0 20.0 5.0 0.0)
+Copy (vla-put-name dv-cp (vla-get-name se)) -> nil
+Erase (progn (vla-delete se) (dv-whole (cdr (assoc -1 (dictsearch (namedobjdict) "ACAD_SECTION_MANAGER"))))) -> "((0 . \"SECTION_MANAGER\") (102 . \"{ACAD_REACTORS\") (330 \"ename of \\\"DICTIONARY\\\"\") (102 . \"}\") (330 \"ename of \\\"DICTIONARY\\\"\") (100 . \"AcDbSectionManager\") (70 . 0) (90 . 1) (330 \"ename of \\\"SECTIONOBJECT\\\"\"))"
+end

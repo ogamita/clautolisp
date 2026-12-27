@@ -839,7 +839,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 ;;; pass as plain lists.
 
 (defparameter *entity-com-object-names*
-  '((:line . "AcDbLine") (:sortentstable . "AcDbSortentsTable") (:mleaderstyle . "AcDbMLeaderStyle") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
+  '((:line . "AcDbLine") (:sortentstable . "AcDbSortentsTable") (:mleaderstyle . "AcDbMLeaderStyle") (:sectionobject . "AcDbSection") (:section_settings . "AcDbSectionSettings") (:point . "AcDbPoint") (:circle . "AcDbCircle") (:3dsolid . "AcDb3dSolid")
     (:arc . "AcDbArc") (:ellipse . "AcDbEllipse") (:ray . "AcDbRay")
     (:xline . "AcDbXline") (:lwpolyline . "AcDbPolyline")
     (:polyline . "AcDb2dPolyline") (:vertex . "AcDb2dVertex")
@@ -857,7 +857,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   ;; :default value when the group is absent, :read-only t.
   '(("Handle"             :group 5   :type :string  :read-only t)
     ("Layer"              :group 8   :type :string  :default "0")
-    ("Linetype"           :group 6   :type :string  :default "BYLAYER")
+    ("Linetype"           :group 6   :type :string  :default "ByLayer")
     ("Thickness"          :group 39  :type :real    :default 0.0d0
                           :kinds (:line :circle :arc :lwpolyline :polyline :text :attrib
                                   :attdef :point :solid :trace :shape))

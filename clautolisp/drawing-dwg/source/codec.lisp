@@ -23,6 +23,19 @@ in a temp file, which the DXF codec parses. DRAWING-FORMAT is set to
                                          (pathname source)))
         drawing))))
 
+;;; LibreDWG 0.15 takes a section plane of a DXF file without its name and its settings and puts its back points over its
+;;; line, and has no writer of its settings: AutoCAD would get something else. They stay out, which is said.
+
+(defparameter *types-without-dwg* '("SECTIONOBJECT" "SECTION_MANAGER" "SECTION_SETTINGS")
+  "The types that LibreDWG does not bring from a DXF file to a DWG file.")
+
+(defun %say-what-is-lost (drawing)
+  (let ((count 0))
+    (map-entities (lambda (entity) (when (equalp "SECTIONOBJECT" (cdr (assoc 0 (entity-handle-data entity)))) (incf count))) drawing)
+    (when (plusp count)
+      (format *error-output* "~&; warning: the DWG file is written without ~D section plane~:P: LibreDWG cannot write ~:*~[~;it~:;them~]; a DXF file has ~:*~[~;it~:;them~].~%"
+              count))))
+
 (defun dwg-write-drawing (drawing destination &key version)
   "Write DRAWING to the DWG file DESTINATION: the DXF codec emits a temp DXF
 which libredwg converts to DWG. VERSION (a $ACADVER keyword such as :ac1032)
@@ -34,12 +47,13 @@ The DWG version thus follows the DXF $ACADVER through libredwg — the shim
 does not honour $ACADVER on conversion, the DWG version falls back to
 libredwg's default; the requested version is still recorded on the drawing."
   (ensure-shim-loaded)
+  (%say-what-is-lost drawing)
   ;; libredwg's dwg_write_file errors (IOERROR) if the target already
   ;; exists; WRITE-DRAWING's contract is to overwrite, so clear it.
   (when (probe-file destination)
     (delete-file destination))
   (uiop:with-temporary-file (:pathname dxf :type "dxf")
-    (let ((*dxf-carets* :lines) (*dxf-defaults-written* t))
+    (let ((*dxf-carets* :lines) (*dxf-defaults-written* t) (*dxf-types-left-out* *types-without-dwg*))
       (dxf-write-drawing drawing dxf :version (or version (drawing-version drawing))))
     (let ((rc (%dxf-to-dwg (uiop:native-namestring dxf)
                            (uiop:native-namestring destination))))

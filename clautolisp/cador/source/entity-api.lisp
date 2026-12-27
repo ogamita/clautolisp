@@ -713,7 +713,7 @@ an object a dictionary owns."
 (defparameter *entget-types-as-stored*
   '("HATCH" "LEADER" "MULTILEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
     "ACAD_TABLE" "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME" "MESH" "HELIX" "3DSOLID" "REGION" "BODY" "SURFACE"
-    "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
+    "SECTIONOBJECT" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
   "Types without an entity family listed with the common groups first, then as they are
 stored: they have several classes, or codes that repeat (2026-12-23, both products,
 probe-activex-step2d.lsp and -step2e.lsp).")
@@ -735,8 +735,9 @@ the entity's own class keeps its order."
                                 (not (string-equal "AcDbEntity" (%view-marker-name pair)))))
                          rest))
          (before (ldiff rest own))
-         ;; put after the entity was made; their codes have no other meaning there
-         (late (remove-if-not (lambda (pair) (member (%view-code pair) '(8 6 62 370 48 60 420)))
+         ;; put after the entity was made; their codes have no other meaning there, but for the 62 of a section
+         (late (remove-if-not (lambda (pair)
+                                (member (%view-code pair) (if (eq :sectionobject (entity-handle-kind entity)) '(8 6 370 48 60 420) '(8 6 62 370 48 60 420))))
                               own))
          (common (append (remove-if (lambda (pair) (eql 100 (%view-code pair))) before) late)))
     (if (null own)
@@ -1389,6 +1390,7 @@ one ActiveX call are one change. Inside a command, the command does it."
   "Erase ENTITY, or bring it back, and notify the reactors."
   (setf (entity-handle-deleted-p entity) erased-p)
   (when (and erased-p (listp *command-erased*)) (pushnew entity *command-erased*))
+  (when (eq :sectionobject (entity-handle-kind entity)) (funcall '%section-erased entity erased-p))
   (%signal-entity-changed entity (if erased-p :erased :unerased)))
 
 (defun %note-entity-modified (entity)
@@ -1443,6 +1445,7 @@ A dimension gets a block of its own, and each one with an extension dictionary, 
     (when (%hidden-by-command-p host entity)
       (setf (entity-handle-data new) (remove 60 (entity-handle-data new) :key (lambda (pair) (and (consp pair) (car pair))))))
     (when (eq :image (entity-handle-kind new)) (funcall '%note-copied-image host new))
+    (when (eq :sectionobject (entity-handle-kind new)) (funcall '%section-copied host entity new))
     (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
       (%copy-dimension-block host new)
       (funcall '%own-breaks host new))

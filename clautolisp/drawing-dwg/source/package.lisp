@@ -3,6 +3,9 @@
   (:import-from #:clautolisp.drawing
                 #:*dxf-carets*
                 #:*dxf-defaults-written*
+                #:*dxf-types-left-out*
+                #:entity-handle-data
+                #:map-entities
                 #:register-drawing-codec
                 #:drawing-format
                 #:drawing-path

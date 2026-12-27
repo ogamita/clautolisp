@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.227 / alfe 2.6.227 /
-read-autolisp 2.6.227). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.228 / alfe 2.6.228 /
+read-autolisp 2.6.228). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1714,6 +1714,14 @@ layout has =GetGridSpacing=, =SetGridSpacing=, =GetSnapSpacing=, =SetSnapSpacing
 AutoCAD; BricsCAD does not have it. Objects no longer claim members that they do not have in the products (=InsertionPoint= of a
 point, =Area= of a 3D polyline, =Path= of an insert that is no external reference...), and =AddPViewport= works after a program
 looked at the =Viewports= of the drawing, where it failed.
+
+*2.6.228*: *Section planes in ActiveX.* =AddSection= makes a section plane, an object =Section= with the names, the states, the
+points, the heights, the jogs (=CreateJog=) and the =HitTest= that AutoCAD and BricsCAD were measured to give, each dialect with its
+own where they differ: BricsCAD has no =State2= and names a section with an empty text and a number. =Settings= has the
+=SectionTypeSettings= of its kinds, and =GenerateSectionGeometry= cuts a solid: it draws the outline of the cut, its hatch, and the
+edges behind the section. =Document.SectionManager= lists the sections and tells the live one. A DXF file keeps them as AutoCAD
+writes them. LibreDWG cannot write a section plane: a DWG file is written without it, and a message says so. The =Linetype= of an
+entity that names none reads =ByLayer=, as in the products.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
