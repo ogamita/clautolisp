@@ -1836,7 +1836,7 @@ tokens it did not consume.")
 
 (defparameter *bricscad-commands* '("-IMAGEATTACH" "WCLOSE" "-GRADIENT" "-BLOCKREPLACE"
     "3D" "AI_BOX" "AI_WEDGE" "AI_PYRAMID" "AI_CONE" "AI_CYLINDER" "AI_SPHERE" "AI_DISH" "AI_DOME" "AI_TORUS" "DISH" "DOME"
-    "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF")
+    "AI_RULESURF" "AI_TABSURF" "AI_REVSURF" "AI_EDGESURF" "DELEDATA" "COPYEDATA" "MOVEEDATA")
   "The commands of the engine that AutoCAD does not have.")
 
 (defun %command-of-product-p (name)

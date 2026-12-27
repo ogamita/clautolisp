@@ -1867,6 +1867,8 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
     (let* ((default-temp-name (call-autolisp-function mktemp-fn))
            (default-temp-path (autolisp-string-value default-temp-name)))
       (is (typep default-temp-name 'autolisp-string))
+      ;; another name each time, although no file was made
+      (is (string/= default-temp-path (autolisp-string-value (call-autolisp-function mktemp-fn))))
       (is (uiop:absolute-pathname-p (pathname default-temp-path)))
       (is (null (probe-file default-temp-path))))
     (ignore-errors (uiop:delete-directory-tree directory :validate t))))

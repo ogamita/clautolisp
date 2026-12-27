@@ -1,0 +1,246 @@
+product "BricsCAD" "25.0 BricsCAD"
+NAME DELEDATA "SUPPRDONNEES" c: nil
+NAME COPYEDATA "COPIERDENTITE" c: nil
+NAME MOVEEDATA "DEPLACERDENTITE" c: nil
+NAME EDITEDATA "EDITDENTITE" c: nil
+NAME -PSETUPIN "-IMPMISENPAGE" c: nil
+NAME SKETCH "MAINLEV" c: nil
+NAME LAYOUTMERGE nil c: SUBR
+NAME -LAYOUTMERGE nil c: SUBR
+NAME -PARAMETERS "-PARAMETRES" c: nil
+== "_.DELEDATA" ("NOTHERE" "" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"NOTHERE" 1 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : NOTHERE"
+ :"" 0 "Pour supprimer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : NOTHERE"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez l'entité depuis laquelle copier les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez l'entité depuis laquelle copier les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)) ("APA" (1000 . "one") (1070 . 5)))
+== "_.COPYEDATA" ("apb" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"apb" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : apb"
+ :E 1 "Sélectionnez l'entité depuis laquelle copier les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")) ("APB" (1040 . 2.5)))
+   (("APB" (1040 . 2.5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("*" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"*" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : *"
+ :E 1 "Sélectionnez l'entité depuis laquelle copier les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" "" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :"" 0 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez l'entité depuis laquelle copier les données : "
+ :"" 0 "Sélectionnez l'entité depuis laquelle copier les données : "
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APC" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APC" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APC"
+ :E 1 "Aucune donnée d'application nommée « APC » n'est associé avec l'entité."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :E 1 "Impossible de reconnaître la saisie. Veuillez réessayer."
+ :"" 1 "APC"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("?" "APA" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"?" 1 "APC"
+ :"APA" 1 "Pour copier les données des entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez l'entité depuis laquelle copier les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APA" E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Pour déplacer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez les entités desquelles déplacer les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   (("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APA" E E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Pour déplacer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez les entités desquelles déplacer les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :E 1 "Entités dans le jeu : 2"
+ :"" 0 "Entités dans le jeu : 2"
+   (("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)) ("APA" (1000 . "one") (1070 . 5)))
+== "_.MOVEEDATA" ("*" E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"*" 1 "Pour déplacer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : *"
+ :E 1 "Sélectionnez les entités desquelles déplacer les données : "
+ :E 1 "Entités dans le jeu : 1"
+ :"" 0 "Entités dans le jeu : 1"
+   nil
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APC" E E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APC" 1 "Pour déplacer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APC"
+ :E 0 "Sélectionnez les entités desquelles déplacer les données : "
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APA" E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Pour déplacer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez les entités desquelles déplacer les données : "
+ :"" 0 "Sélectionnez les entités desquelles déplacer les données : "
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+before 
+   setups nil
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16) ("PSC" :VLAX-FALSE "None" 0 16))
+saved nil copied 14277
+file T
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"PSA" 0 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSA" :VLAX-TRUE "None" 1 0))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "PSB")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"PSB" 0 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSB" :VLAX-FALSE "None" 2 16))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "*")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"*" 0 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16) ("PSC" :VLAX-FALSE "None" 0 16))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "PSA,PSB")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"PSA,PSB" 0 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "psc")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"psc" 0 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSC" :VLAX-FALSE "None" 0 16))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "NOTHERE" "PSB")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"NOTHERE" 1 "Entrez la ou les mise(s) en page utilisateur à importer ou [?] : NOTHERELa mise en page spécifiée « NOTHERE » est introuvable dans le fichier source C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg."
+ :"PSB" 0 "Entrez la ou les mise(s) en page utilisateur à importer ou [?] : NOTHERELa mise en page spécifiée « NOTHERE » est introuvable dans le fichier source C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg."
+   setups (("PSB" :VLAX-FALSE "None" 2 16))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "?" "*" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"?" 1 "PSC"
+ :"*" 0 "PSC"
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16) ("PSC" :VLAX-FALSE "None" 0 16))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"" 0 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwgx" "C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwgx" 0 "Impossible de trouver le fichier demandé: \"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwgx\""
+   setups nil
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000" 0 "Impossible de trouver le fichier demandé: \"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000\""
+   setups nil
+   setups (("PSA" :VLAX-TRUE "None" 3 0))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "PSA" "_Y")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"PSA" 1 "Entrez la ou les mise(s) en page utilisateur à importer ou [?] : PSA"
+ :"_Y" 0 "Entrez la ou les mise(s) en page utilisateur à importer ou [?] : PSA"
+   setups (("PSA" :VLAX-TRUE "None" 1 0))
+== "_.-PSETUPIN" ("C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" "PSA" "_N")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg" 1 "Entrez le nom de fichier : C:\\Users\\USER\\AppData\\Local\\Temp\\BricsCAD\\psi~~000.dwg"
+ :"PSA" 1 "Entrez la ou les mise(s) en page utilisateur à importer ou [?] : PSA"
+ :"_N" 1 "La mise en page « PSA » existe déjà. Voulez-vous la redéfinir ? [Oui/Non] <N> : _N"
+   setups (("PSA" :VLAX-TRUE "None" 1 0))
+SKETCH
+SKPOLY 0
+SKETCHINC 1.0
+SKTOLERANCE nil
+== "_.SKETCH" ("1.0" (0.0 0.0 0.0) (3.0 0.0 0.0) (3.0 3.0 0.0) "")
+ :"_.SKETCH" 1 ": _.SKETCH"
+ :"1.0" 1 "Longueur des segments de lignes à main levée <1> : 1.0"
+ :(0.0 0.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :(3.0 0.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :(3.0 3.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :"" 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+== "_.SKETCH" ("1.0" (0.0 0.0 0.0) (3.0 0.0 0.0) (3.0 3.0 0.0) "")
+ :"_.SKETCH" 1 ": _.SKETCH"
+ :"1.0" 1 "Longueur des segments de lignes à main levée <1> : 1.0"
+ :(0.0 0.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :(3.0 0.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :(3.0 3.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :"" 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+== "_.SKETCH" ("1.0" (0.0 0.0 0.0) (3.0 0.0 0.0) (3.0 3.0 0.0) "")
+ :"_.SKETCH" 1 ": _.SKETCH"
+ :"1.0" 1 "Longueur des segments de lignes à main levée <1> : 1.0"
+ :(0.0 0.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :(3.0 0.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :(3.0 3.0 0.0) 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+ :"" 1 "Appuyez sur Entrée ou cliquez pour basculer [Effacer/Connecter/enregistrer et quitter (X)/Quitter sans sauvegarder/enRegistrer] : "
+LAST
+== "_.MOVEEDATA" ("APA" E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Pour déplacer les données d'entités, entrez le nom de l'application ou [? pour lister les noms d'applications] : APA"
+ :E 1 "Sélectionnez les entités desquelles déplacer les données : "
+ :E 1 "Entités dans le jeu : 1"

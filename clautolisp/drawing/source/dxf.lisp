@@ -419,6 +419,7 @@ records, whose (0 . TYPE) names the record type."
     ("PDFDEFINITION" "AcDbPdfDefinition" nil 1153)
     ("PDFUNDERLAY" "AcDbPdfReference" nil 1153 t)
     ("PLANESURFACE" "AcDbPlaneSurface" nil 4095 t)
+    ("PLOTSETTINGS" "AcDbPlotSettings" nil 0)
     ("RASTERVARIABLES" "AcDbRasterVariables" "ISM" 0)
     ("REVOLVEDSURFACE" "AcDbRevolvedSurface" nil 0 t)
     ("SCALE" "AcDbScale" nil 1153)

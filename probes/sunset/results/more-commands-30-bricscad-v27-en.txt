@@ -1,0 +1,86 @@
+product "BricsCAD" "27.0 BricsCAD"
+NAME DELEDATA "DELEDATA" c: nil
+NAME COPYEDATA "COPYEDATA" c: nil
+NAME MOVEEDATA "MOVEEDATA" c: nil
+NAME EDITEDATA "EDITEDATA" c: nil
+NAME -PSETUPIN "-PSETUPIN" c: nil
+NAME SKETCH "SKETCH" c: nil
+NAME LAYOUTMERGE nil c: SUBR
+NAME -LAYOUTMERGE nil c: SUBR
+NAME -PARAMETERS "-PARAMETERS" c: nil
+== "_.DELEDATA" ("APA" E E E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"APA" 1 "Delete Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"
+ :E 1 "Entities in set: 3"
+ :"" 0 "Entities in set: 3"
+   (("APB" (1040 . 2.5)))
+   nil
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("apa" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"apa" 1 "Delete Entity Data: Name of application or [? to list application names]: apa"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   (("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("*" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"*" 1 "Delete Entity Data: Name of application or [? to list application names]: *"
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   nil
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"" 1 "APC"
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 0 "Unable to recognize entry. Please try again."
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("NOTHERE" "APB" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"NOTHERE" 1 "Delete Entity Data: Name of application or [? to list application names]: NOTHERE"
+ :"APB" 1 "A point is needed. Please try again."
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" ("?" "APB" E E "" "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"?" 1 "APC"
+ :"APB" 1 "Delete Entity Data: Name of application or [? to list application names]: APB"
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.DELEDATA" (E E "" "APA" "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :E 1 "Unable to recognize entry. Please try again."
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "APC"
+ :"APA" 1 "Delete Entity Data: Name of application or [? to list application names]: APA"
+ :"" 0 "Delete Entity Data: Name of application or [? to list application names]: APA"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Copy Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to copy Entity Data: "
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"

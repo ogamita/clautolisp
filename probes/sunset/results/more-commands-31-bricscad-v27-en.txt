@@ -1,0 +1,246 @@
+product "BricsCAD" "27.0 BricsCAD"
+NAME DELEDATA "DELEDATA" c: nil
+NAME COPYEDATA "COPYEDATA" c: nil
+NAME MOVEEDATA "MOVEEDATA" c: nil
+NAME EDITEDATA "EDITEDATA" c: nil
+NAME -PSETUPIN "-PSETUPIN" c: nil
+NAME SKETCH "SKETCH" c: nil
+NAME LAYOUTMERGE nil c: SUBR
+NAME -LAYOUTMERGE nil c: SUBR
+NAME -PARAMETERS "-PARAMETERS" c: nil
+== "_.DELEDATA" ("NOTHERE" "" E "")
+ :"_.DELEDATA" 1 ": _.DELEDATA"
+ :"NOTHERE" 1 "Delete Entity Data: Name of application or [? to list application names]: NOTHERE"
+ :"" 0 "Delete Entity Data: Name of application or [? to list application names]: NOTHERE"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Copy Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to copy Entity Data: "
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Copy Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to copy Entity Data: "
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)) ("APA" (1000 . "one") (1070 . 5)))
+== "_.COPYEDATA" ("apb" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"apb" 1 "Copy Entity Data: Name of application or [? to list application names]: apb"
+ :E 1 "Select entity from which to copy Entity Data: "
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")) ("APB" (1040 . 2.5)))
+   (("APB" (1040 . 2.5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("*" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"*" 1 "Copy Entity Data: Name of application or [? to list application names]: *"
+ :E 1 "Select entity from which to copy Entity Data: "
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" "" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Copy Entity Data: Name of application or [? to list application names]: APA"
+ :"" 0 "Copy Entity Data: Name of application or [? to list application names]: APA"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APA" E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APA" 1 "Copy Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to copy Entity Data: "
+ :"" 0 "Select entity from which to copy Entity Data: "
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("APC" E E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"APC" 1 "Copy Entity Data: Name of application or [? to list application names]: APC"
+ :E 1 "No data with application name \"APC\" associated with entity."
+ :E 1 "Unable to recognize entry. Please try again."
+ :E 1 "Unable to recognize entry. Please try again."
+ :"" 1 "APC"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.COPYEDATA" ("?" "APA" E E "")
+ :"_.COPYEDATA" 1 ": _.COPYEDATA"
+ :"?" 1 "APC"
+ :"APA" 1 "Copy Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to copy Entity Data: "
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APA" E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Move Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to move data: "
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   (("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APA" E E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Move Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to move data: "
+ :E 1 "Entities in set: 1"
+ :E 1 "Entities in set: 2"
+ :"" 0 "Entities in set: 2"
+   (("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)))
+   (("APC" (1010 1.0 2.0 3.0)) ("APA" (1000 . "one") (1070 . 5)))
+== "_.MOVEEDATA" ("*" E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"*" 1 "Move Entity Data: Name of application or [? to list application names]: *"
+ :E 1 "Select entity from which to move data: "
+ :E 1 "Entities in set: 1"
+ :"" 0 "Entities in set: 1"
+   nil
+   (("APA" (1000 . "two")))
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APC" E E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APC" 1 "Move Entity Data: Name of application or [? to list application names]: APC"
+ :E 0 "Select entity from which to move data: "
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+== "_.MOVEEDATA" ("APA" E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Move Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to move data: "
+ :"" 0 "Select entity from which to move data: "
+   (("APA" (1000 . "one") (1070 . 5)) ("APB" (1040 . 2.5)))
+   (("APA" (1000 . "two")))
+   nil
+   (("APC" (1010 1.0 2.0 3.0)))
+before 
+   setups nil
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16) ("PSC" :VLAX-FALSE "None" 0 16))
+saved nil copied 14245
+file T
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"PSA" 0 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSA" :VLAX-TRUE "None" 1 0))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "PSB")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"PSB" 0 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSB" :VLAX-FALSE "None" 2 16))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "*")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"*" 0 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16) ("PSC" :VLAX-FALSE "None" 0 16))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "PSA,PSB")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"PSA,PSB" 0 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "psc")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"psc" 0 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+   setups (("PSC" :VLAX-FALSE "None" 0 16))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "NOTHERE" "PSB")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"NOTHERE" 1 "Enter user defined page setup(s) to import or [?]: NOTHEREThe specified page setup \"NOTHERE\" was not found in the source C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg file."
+ :"PSB" 0 "Enter user defined page setup(s) to import or [?]: NOTHEREThe specified page setup \"NOTHERE\" was not found in the source C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg file."
+   setups (("PSB" :VLAX-FALSE "None" 2 16))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "?" "*" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"?" 1 "PSC"
+ :"*" 0 "PSC"
+   setups (("PSA" :VLAX-TRUE "None" 1 0) ("PSB" :VLAX-FALSE "None" 2 16) ("PSC" :VLAX-FALSE "None" 0 16))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"" 0 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+   setups nil
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwgx" "C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwgx" 0 "Unable to find requested file: \"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwgx\""
+   setups nil
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000" "PSA")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000" 0 "Unable to find requested file: \"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000\""
+   setups nil
+   setups (("PSA" :VLAX-TRUE "None" 3 0))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "PSA" "_Y")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"PSA" 1 "Enter user defined page setup(s) to import or [?]: PSA"
+ :"_Y" 0 "Enter user defined page setup(s) to import or [?]: PSA"
+   setups (("PSA" :VLAX-TRUE "None" 1 0))
+== "_.-PSETUPIN" ("C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" "PSA" "_N")
+ :"_.-PSETUPIN" 1 ": _.-PSETUPIN"
+ :"C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg" 1 "Enter file name: C:\\msys64\\home\\USER\\claude-fixalfe-test\\tmp\\BricsCAD\\psi~~000.dwg"
+ :"PSA" 1 "Enter user defined page setup(s) to import or [?]: PSA"
+ :"_N" 1 "Page setup \"PSA\" already exists. Redefine it? [Yes/No] <No>: _N"
+   setups (("PSA" :VLAX-TRUE "None" 1 0))
+SKETCH
+SKPOLY 0
+SKETCHINC 1.0
+SKTOLERANCE nil
+== "_.SKETCH" ("1.0" (0.0 0.0 0.0) (3.0 0.0 0.0) (3.0 3.0 0.0) "")
+ :"_.SKETCH" 1 ": _.SKETCH"
+ :"1.0" 1 "Length of sketch line segments <1>: 1.0"
+ :(0.0 0.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :(3.0 0.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :(3.0 3.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :"" 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+== "_.SKETCH" ("1.0" (0.0 0.0 0.0) (3.0 0.0 0.0) (3.0 3.0 0.0) "")
+ :"_.SKETCH" 1 ": _.SKETCH"
+ :"1.0" 1 "Length of sketch line segments <1>: 1.0"
+ :(0.0 0.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :(3.0 0.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :(3.0 3.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :"" 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+== "_.SKETCH" ("1.0" (0.0 0.0 0.0) (3.0 0.0 0.0) (3.0 3.0 0.0) "")
+ :"_.SKETCH" 1 ": _.SKETCH"
+ :"1.0" 1 "Length of sketch line segments <1>: 1.0"
+ :(0.0 0.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :(3.0 0.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :(3.0 3.0 0.0) 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+ :"" 1 "Press ENTER or click to toggle [Erase/Connect/save and eXit/Quit no save/Record (save)]: "
+LAST
+== "_.MOVEEDATA" ("APA" E E "")
+ :"_.MOVEEDATA" 1 ": _.MOVEEDATA"
+ :"APA" 1 "Move Entity Data: Name of application or [? to list application names]: APA"
+ :E 1 "Select entity from which to move data: "
+ :E 1 "Entities in set: 1"

@@ -1007,3 +1007,19 @@ extruded is no type of LibreDWG: it is a body with the same faces."
                      (dolist (handle (list line plane other))
                        (is (some (lambda (pair) (member (car pair) '(1 310))) (gethash handle after)) "~A: ~S" version (gethash handle after))))))
             (ignore-errors (delete-file out))))))))
+
+(test page-setups-reach-the-dwg-file
+  "Without the CLASS of PLOTSETTINGS in the DXF file LibreDWG leaves them out."
+  (dolist (version '(:ac1015 :ac1018 :ac1021 :ac1024 :ac1027 :ac1032))
+    (let* ((host (clautolisp.cador:make-cador))
+           (dictionary (clautolisp.cador::%page-setup-dictionary host))
+           (out (format nil "~Aclal-dwg-setups-~36R.dwg" (namestring (uiop:temporary-directory)) (random (expt 36 8) (make-random-state t)))))
+      (clautolisp.cador::%add-dictionary-object
+       host dictionary "PSA" '((0 . "PLOTSETTINGS") (100 . "AcDbPlotSettings") (1 . "PSA") (2 . "none_device") (70 . 1712) (72 . 1) (73 . 1)))
+      (unwind-protect
+           (progn
+             (clautolisp.drawing:write-drawing (clautolisp.cador::cador-active-drawing host) out :format :dwg :version version)
+             (let ((setups (clautolisp.cador::%page-setups-in-file host (clautolisp.drawing:read-drawing out))))
+               (is (equal '("PSA") (mapcar #'first setups)) "~A: ~S" version setups)
+               (is (eql 1712 (cdr (assoc 70 (rest (first setups))))) "~A: ~S" version setups)))
+        (ignore-errors (delete-file out))))))
