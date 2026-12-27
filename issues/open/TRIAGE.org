@@ -1234,13 +1234,14 @@ Epic index (the active, authoritative one):
   sweep / the epic's merge-back.)
 
 Immediate qt6-gui work (the merge's own loose ends -- effectively NEXT here):
-- TODO  [[file:deferred-cadgui-port-onto-master-cador.issue][deferred-cadgui-port-onto-master-cador]]
-  (P2) -- finish porting the cadgui GUI layer onto master's cador base. The
-  2.7.0 merge made the suites green (two symbol collisions fixed: %leader-vertices
-  and the host-osnap override; recovered the grip-model snap helpers); remaining
-  are 20 skipped cadgui integration tests (action choreography, pick/selection,
-  structured-interaction / get-family input) and the scene-view catalogue gaps,
-  each enumerated in the issue for deliberate reconciliation with master's cador.
+- DONE  [[file:deferred-cadgui-port-onto-master-cador.issue][deferred-cadgui-port-onto-master-cador]]
+  (P2) -- cadgui GUI layer ported onto master's cador base. All 20 skipped cadgui
+  integration tests reconciled (action choreography 2.7.1, pick/selection 2.7.2,
+  grip mutation 2.7.3, structured-interaction / get-family 2.7.4), per-document
+  pick state onto DOC-SESSION slots (2.7.6), scene-view fidelity (2.7.5), and the
+  cooperative scheduler serve/park rendezvous (2.7.7). The dropped epic command
+  families other than command-grip (restored as CLAL-GRIPEDIT) stay deferred under
+  their own issues (dynamic-blocks, xrefs, circle-tangent-curved, layouts-plotting).
 
 Phase sub-issues (all DEFERRED, gated behind the epic's phase order):
 - DEFERRED [[file:cadgui-3-2d-parity.issue][cadgui-3-2d-parity]] (P3) -- full 2D user compatibility (the next real phase once the port loose ends close).

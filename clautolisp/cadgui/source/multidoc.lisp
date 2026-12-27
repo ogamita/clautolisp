@@ -457,9 +457,15 @@ invariant is never racing a half-started context."
 thread -- it reads that document's input channel, so SUPPLY the input first --
 and resume it. The document then runs to its NEXT park; this returns that park
 notification, or :TIMEOUT when the document finished. This is the step the Qt
-driver thread will run in a loop."
+driver thread will run in a loop.
+
+The serve WAITS (the T argument) until THIS document has reached its next settle
+point before it awaits a park, so the served document has released the shared
+host input channel before the driver serves another: lock-step. Without the wait
+the await below could instead pop ANOTHER document's park off the shared
+driver-mailbox and return it as this document's next park."
   (clautolisp.autolisp-runtime:scheduler-serve-park
-   (cadgui-workspace-scheduler workspace) note)
+   (cadgui-workspace-scheduler workspace) note t)
   (clautolisp.autolisp-runtime:scheduler-await-park
    (cadgui-workspace-scheduler workspace) timeout))
 
@@ -483,7 +489,10 @@ its driver thread, with the input arriving from canvas clicks instead."
       ;; (collected) or to completion (:done). Drains when no document parks.
       (loop while pending do
         (let ((note (pop pending)))
-          (clautolisp.autolisp-runtime:scheduler-serve-park sched note)
+          ;; WAIT (the T): the served document reaches its next settle point
+          ;; before we await, so the park we then pop is not confused with a
+          ;; different document's -- lock-step, same as cadgui-workspace-serve.
+          (clautolisp.autolisp-runtime:scheduler-serve-park sched note t)
           (incf served)
           (let ((next (clautolisp.autolisp-runtime:scheduler-await-park sched timeout)))
             (when (parkp next) (push next pending))))))

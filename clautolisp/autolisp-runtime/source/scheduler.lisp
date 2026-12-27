@@ -78,6 +78,16 @@ preserved across park/resume (§13.5 restores the correlation stack)."
   (status :runnable :type keyword)
   (thread nil)
   (mailbox nil)
+  ;; SETTLED-MAILBOX is the lock-step rendezvous for a WAITING SCHEDULER-SERVE-PARK
+  ;; (slice: serve/park rendezvous). The context's OWN thread latches a :SETTLED
+  ;; token here each time it reaches a settle point -- re-parks (SCHEDULER-PARK) or
+  ;; its thread exits (SCHEDULER-SPAWN-CONTEXT cleanup) -- so a driver serving one
+  ;; document at a time can block until THAT document has released the shared host
+  ;; input channel, rather than until SOME document parks on the shared
+  ;; driver-mailbox. Separate from MAILBOX (the resume channel) and from the
+  ;; scheduler driver-mailbox (the arbiter); per context, so no cross-document
+  ;; confusion. NIL for a bare synchronous context (never parks).
+  (settled-mailbox nil)
   (pending-break nil)
   (saved-env nil)
   (thunk nil)
@@ -349,6 +359,56 @@ once (no lost-wakeup)."
          (park-mailbox-cv mailbox) (park-mailbox-lock mailbox)
          :timeout 0.25)))))
 
+;;; --- Serve/park rendezvous: per-context settle signal -------------------
+;;;
+;;; A WAITING SCHEDULER-SERVE-PARK (the WAIT argument, used by the cadgui serve
+;;; drivers) does not return until the context it resumed has reached its NEXT
+;;; settle point. The context signals that point on its OWN thread by latching a
+;;; token on its SETTLED-MAILBOX: in SCHEDULER-PARK when it re-parks, and in the
+;;; SCHEDULER-SPAWN-CONTEXT thread-exit cleanup when it finishes. The driver pops
+;;; it. This keeps the driver lock-step with the served document -- the served
+;;; document has released the shared host input channel before the driver serves
+;;; the next -- which the earlier push-and-return serve-park did not guarantee.
+;;; The wait is bounded (see *SCHEDULER-SETTLE-TIMEOUT*) so a context that neither
+;;; re-parks nor finishes cannot deadlock the driver; the non-waiting path (every
+;;; headless / cadtui caller, and the default) is byte-for-byte unchanged.
+
+(defvar *scheduler-settle-timeout* 5.0
+  "Seconds a WAITING SCHEDULER-SERVE-PARK blocks for the resumed context to reach
+its next settle point before giving up and returning anyway. Bounds the lock-step
+wait so a misbehaving context cannot deadlock the driver.")
+
+(defun scheduler-signal-settled (sc)
+  "Called on SC's OWN thread when it reaches a settle point (re-parks, or its
+thread exits): latch a :SETTLED token on SC's settled-mailbox and wake a driver
+blocked in a waiting SCHEDULER-SERVE-PARK. Capped at one token, so the
+non-waiting path -- which never pops it -- cannot accumulate tokens. No-op when SC
+has no settled-mailbox (a bare synchronous context never parks). Returns SC."
+  (let ((mb (scheduled-context-settled-mailbox sc)))
+    (when mb
+      (bordeaux-threads:with-lock-held ((park-mailbox-lock mb))
+        (unless (park-mailbox-tokens mb)
+          (setf (park-mailbox-tokens mb) (list :settled)))
+        (bordeaux-threads:condition-notify (park-mailbox-cv mb)))))
+  sc)
+
+(defun %scheduler-reset-settled (sc)
+  "Drop any stale :SETTLED token latched on SC (e.g. from its initial park)
+before a waiting serve resumes it, so the wait observes only the FRESH settle.
+Safe because SC is parked (not running) when its serve calls this, so no
+concurrent latch races the reset."
+  (let ((mb (scheduled-context-settled-mailbox sc)))
+    (when mb
+      (bordeaux-threads:with-lock-held ((park-mailbox-lock mb))
+        (setf (park-mailbox-tokens mb) '())))))
+
+(defun scheduler-await-settled (sc &optional timeout)
+  "Driver-side: block until SC latches a settle token (re-park or thread exit) or
+TIMEOUT seconds elapse; return the token or :TIMEOUT. :TIMEOUT at once when SC has
+no settled-mailbox (nothing to wait for)."
+  (let ((mb (scheduled-context-settled-mailbox sc)))
+    (if mb (park-mailbox-pop mb timeout) :timeout)))
+
 (defun %scheduler-set-running (scheduler sc)
   "Under the scheduler lock: demote the current runner to :PARKED, make SC the
 :RUNNING one, and assert the single-runner invariant."
@@ -367,6 +427,11 @@ context already carrying a thread is not respawned."
   (unless (scheduled-context-thread sc)
     (unless (scheduled-context-mailbox sc)
       (setf (scheduled-context-mailbox sc) (make-park-mailbox)))
+    ;; Created here, before the thread starts, so the context thread (which only
+    ;; touches it at a settle point, long after) and a waiting serve on the driver
+    ;; thread share the same mailbox without a lazy-creation race.
+    (unless (scheduled-context-settled-mailbox sc)
+      (setf (scheduled-context-settled-mailbox sc) (make-park-mailbox)))
     (setf (scheduled-context-thread sc)
           (bordeaux-threads:make-thread
            (lambda ()
@@ -375,16 +440,22 @@ context already carrying a thread is not respawned."
              ;; private (no cross-thread leak into the top-level value, and the
              ;; FiveAM double-run stays isolated — %with-fresh-active-context
              ;; only rebinds them in the driver thread).
-             (let ((clautolisp.autolisp-runtime.internal::*active-evaluation-context*
-                     clautolisp.autolisp-runtime.internal::*active-evaluation-context*)
-                   (*current-form* *current-form*))
-               ;; born idle: wait for the first :run before doing anything.
-               (let ((token (park-mailbox-pop (scheduled-context-mailbox sc))))
-                 (unless (eq token :exit)
-                   ;; This thread is now the runner: install its environment
-                   ;; here, on itself, before evaluating.
-                   (%scheduler-install-context sc)
-                   (funcall thunk)))))
+             ;; The UNWIND-PROTECT signals the thread-exit settle point: however
+             ;; the thread leaves (thunk returned, :exit teardown, or an unwind),
+             ;; a waiting serve of this context is released rather than left to
+             ;; time out.
+             (unwind-protect
+                  (let ((clautolisp.autolisp-runtime.internal::*active-evaluation-context*
+                          clautolisp.autolisp-runtime.internal::*active-evaluation-context*)
+                        (*current-form* *current-form*))
+                    ;; born idle: wait for the first :run before doing anything.
+                    (let ((token (park-mailbox-pop (scheduled-context-mailbox sc))))
+                      (unless (eq token :exit)
+                        ;; This thread is now the runner: install its environment
+                        ;; here, on itself, before evaluating.
+                        (%scheduler-install-context sc)
+                        (funcall thunk))))
+               (scheduler-signal-settled sc)))
            :name (format nil "cador-doc-~A"
                          (or (scheduled-context-document-key sc) "?")))))
   sc)
@@ -461,6 +532,9 @@ cadgui GUI reads a get-family read-descriptor plist off it); NIL for the headles
     (when (eq (document-scheduler-running scheduler) sc)
       (setf (document-scheduler-running scheduler) nil)))
   (park-mailbox-push (%scheduler-driver-mailbox scheduler) (list :park sc request meta))
+  ;; Signal the re-park settle point so a waiting serve of this context is
+  ;; released (it reads SC's settled-mailbox, not the shared driver-mailbox).
+  (scheduler-signal-settled sc)
   (let ((token (park-mailbox-pop (scheduled-context-mailbox sc))))
     (unless (eq token :exit)
       (%scheduler-set-running scheduler sc)
@@ -473,18 +547,34 @@ return its (:park sc REQUEST) notification, or :TIMEOUT. This is the \"control
 returns to the single runner\" step."
   (park-mailbox-pop (%scheduler-driver-mailbox scheduler) timeout))
 
-(defun scheduler-serve-park (scheduler notification)
+(defun scheduler-serve-park (scheduler notification &optional wait)
   "Driver-side: given a (:park sc REQUEST) NOTIFICATION, obtain the response by
 running REQUEST on the DRIVER thread (where a blocking read is legitimate), then
 resume SC by pushing the response to its mailbox. Does NOT touch RUNNING — the
 resumed context re-promotes itself — so %ASSERT-SINGLE-RUNNER never trips.
-Returns SC."
+Returns SC.
+
+When WAIT is true, do not return until the resumed context has reached its NEXT
+settle point — re-parked or finished — so a driver that serves one document at a
+time stays lock-step with it: the served document has released the shared host
+input channel before the driver serves the next. The wait is on SC's OWN settle
+signal (not the shared driver-mailbox), so it cannot be satisfied by a different
+document parking. Bounded by *SCHEDULER-SETTLE-TIMEOUT*: on timeout SERVE-PARK
+returns anyway (degrading to the non-waiting behaviour), so a context that neither
+re-parks nor finishes cannot deadlock the driver. WAIT defaults NIL, leaving the
+headless / cadtui callers and the scheduler's own contract byte-for-byte
+unchanged."
   (declare (ignore scheduler))
   (destructuring-bind (tag sc request &optional meta) notification
     (declare (ignore meta))
     (assert (eq tag :park))
     (let ((response (funcall request)))
+      ;; Drop the stale settle token from SC's current park BEFORE resuming, so
+      ;; the wait below observes only the fresh settle. Safe: SC is parked (not
+      ;; running) here, so nothing latches a token concurrently with the reset.
+      (when wait (%scheduler-reset-settled sc))
       (park-mailbox-push (scheduled-context-mailbox sc) response)
+      (when wait (scheduler-await-settled sc *scheduler-settle-timeout*))
       sc)))
 
 ;;; --- Driver out-of-band events and direct resume (cadgui port) ------

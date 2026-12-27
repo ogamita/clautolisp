@@ -438,6 +438,41 @@ leaks across the FiveAM double run."
              (is (eq :running (scheduled-context-status x))))
         (%park-teardown sched)))))
 
+(test scheduler-serve-park-wait-blocks-until-resettle
+  ;; With the WAIT argument, serve-park does not return until the resumed context
+  ;; has reached its NEXT settle point. The context, when resumed from its first
+  ;; park, pushes :BETWEEN and then re-parks; a WAITING serve must therefore have
+  ;; :BETWEEN already available (non-blocking pop) the instant it returns -- the
+  ;; lock-step guarantee the cadgui serve drivers rely on. The wait is on the
+  ;; context's OWN settle signal, bounded by *scheduler-settle-timeout*.
+  (%with-fresh-active-context
+    (let* ((session (make-runtime-session))
+           (sched (make-document-scheduler))
+           (x (%make-doc-context session "X" "X"))
+           (results (make-park-mailbox)))
+      (scheduler-register-context sched x)
+      (scheduler-spawn-context sched x
+        (lambda ()
+          (scheduler-park sched x (lambda () :r1))   ; first park
+          (park-mailbox-push results :between)       ; runs on resume...
+          (scheduler-park sched x (lambda () :r2))   ; ...then re-parks
+          (park-mailbox-push results :p2-done)))
+      (unwind-protect
+           (let ((note (progn (scheduler-start sched x)
+                              (scheduler-await-park sched 5))))
+             (is (eq :park (first note)))
+             (is (eq x (second note)))
+             ;; WAIT: returns only once X has pushed :between and re-parked.
+             (scheduler-serve-park sched note t)
+             ;; Non-blocking: :between is already there because the wait held
+             ;; until X reached its second park.
+             (is (eq :between (park-mailbox-pop results 0)))
+             (is (eq :parked (scheduled-context-status x)))      ; re-parked, not running
+             (let ((note2 (scheduler-await-park sched 5)))       ; the second park is queued
+               (is (eq :park (first note2)))
+               (is (eq x (second note2)))))
+        (%park-teardown sched)))))
+
 (test scheduler-serve-park-runs-request-on-driver-thread
   ;; The blocking request runs on the DRIVER thread (via serve-park), never on
   ;; the context/runner thread (D1 §13.1 -- a host request does not block the

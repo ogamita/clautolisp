@@ -1,5 +1,5 @@
 #+TITLE: Finish porting the cadgui GUI layer onto master's cador base
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: task
 #+DEPENDS:
@@ -147,21 +147,43 @@ All three skipped scene-view-tests are restored and green:
   valid-names list already accepted them, so %hatch-pattern-lines now returns their
   families instead of :unknown. Restored hatch-catalogue-has-the-ansi-family.
 
-** The cooperative scheduler resumes a served context asynchronously
-master's scheduler-serve-park / scheduler-resume-context push the response to
-the parked context's mailbox and return to the driver WITHOUT waiting for the
-resumed context to run to its next park. cadgui's multidoc driver assumes a
-served context has progressed to its next input request by the time serve
-returns. Because the host prompt-stream is a single shared slot the activation
-hook swaps per document, a thread still resolving its read when the next
-document activates can block on the WRONG document's input channel. The test
-assertions still hold (the preview/model state is correct), but workspace
-shutdown had to be made robust to it (signal every document's mailboxes before
-joining any -- see cadgui-workspace-shutdown). The proper fix is a serve/park
-rendezvous: scheduler-serve-park should not return until the resumed context
-has re-parked (or finished), as the epic's scheduler did, so the driver and the
-document threads stay in lock-step. Until then the two-phase shutdown prevents
-the deadlock; reconcile the rendezvous onto master's scheduler.
+** The cooperative scheduler serve/park rendezvous -- DONE (2.7.7)
+scheduler-serve-park now takes an optional WAIT: when set, it does not return
+until the resumed context has reached its NEXT settle point -- re-parked or
+finished -- so a driver that serves one document at a time stays lock-step with
+it (the served document has released the shared host input channel before the
+driver serves the next). The wait is on the context's OWN settle signal, not the
+shared driver-mailbox, so it cannot be satisfied by a DIFFERENT document parking
+-- which is exactly the confusion the old serve-then-await in cadgui-workspace-serve
+was exposed to. It is bounded by *scheduler-settle-timeout* (5 s): on timeout
+serve-park returns anyway, degrading to the old push-and-return, so a context that
+neither re-parks nor finishes cannot deadlock the driver.
+
+Mechanism (autolisp-runtime/source/scheduler.lisp):
+- a per-context SETTLED-MAILBOX slot on scheduled-context, created eagerly in
+  scheduler-spawn-context (before the thread) so the context thread and a waiting
+  driver share it without a lazy-creation race;
+- scheduler-signal-settled latches a capped :SETTLED token on it, called on the
+  context's OWN thread at both settle points: in scheduler-park when it re-parks,
+  and in the scheduler-spawn-context thread-exit UNWIND-PROTECT when it finishes
+  (so a waiting serve of a FINISHING context is released, not timed out);
+- scheduler-serve-park, when WAIT, drains the stale token (from the current park),
+  pushes the response, then scheduler-await-settled blocks (bounded) for the fresh
+  one.
+cadgui-workspace-serve (the Qt driver step) and cadgui-workspace-run (the batch
+loop) pass WAIT = T. New unit test: scheduler-serve-park-wait-blocks-until-resettle.
+
+Premise correction (verified across git history by an investigation of every
+commit that touched these functions): the issue said "as the epic's scheduler
+did", but NO historical scheduler-serve-park / scheduler-resume-context ever
+waited for re-park -- all bodies back to the epic HEAD (20ada589) are the same
+push-and-return. The epic tolerated async resume because its cador read path did
+not share a prompt-stream slot; the lock-step is therefore a NEW guarantee, not a
+restoration. scheduler-resume-context (the drive-step multiplexing path) is left
+NON-blocking on purpose: the out-of-order multidoc test requires resume to return
+at once and the NEXT drive-step's await to catch the settle. The two-phase
+cadgui-workspace-shutdown is KEPT as the deadlock backstop (the bounded wait does
+not replace destroy-on-timeout at teardown).
 
 ** Dropped epic command files
 command-dynamic-block / command-layout / command-grip / command-tangent /
@@ -304,4 +326,26 @@ rendering fidelity, and the dropped epic command files other than command-grip
 (restored as CLAL-GRIPEDIT in 2.7.3).
 
 * Resolved tail
-(none yet -- the issue stays open on the non-test loose ends above.)
+
+DONE (2.7.7). Every actionable loose end of the cadgui-port-onto-master
+reconciliation is complete:
+
+- all 20 skipped cadgui integration tests reconciled onto master's cador --
+  action choreography (2.7.1), pick/selection readers (2.7.2), grip mutation /
+  CLAL-GRIPEDIT (2.7.3), structured interaction / get-family (2.7.4);
+- the *cador-ui-projection* / *cador-read-input-kind* / *cador-read-file* seams
+  wired through the park META descriptor (2.7.4);
+- per-document pick state moved onto DOC-SESSION slots (2.7.6);
+- scene-view rendering fidelity -- angular-dim arc, empty-text box, ANSI hatch
+  family (2.7.5);
+- the cooperative scheduler serve/park rendezvous -- an optional bounded WAIT on
+  scheduler-serve-park, used by the cadgui serve drivers (2.7.7).
+
+Deliberately NOT done, and not outstanding work: the dropped epic command files
+other than command-grip (dynamic-block / layout / tangent / xref). command-grip
+was re-introduced against master's API as CLAL-GRIPEDIT (2.7.3); the rest stay
+dropped PENDING A DEMONSTRATED GUI NEED, per the decision recorded under "Dropped
+epic command files". If such a need appears, it is re-introduced against master's
+command API (not by restoring the old files) and filed as its own issue then.
+
+All suites green at each step (cadgui, full clautolisp test-sbcl, alfe).
