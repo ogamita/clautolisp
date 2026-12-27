@@ -2079,7 +2079,9 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                           (when (or (and (<= (length new) (length rest))
                                          (not (and run (run-wants-more run))))
                                     (and (%known-command-token-p host (first new))
-                                         (not (member (first new) *options-taken*))))
+                                         (not (member (first new) *options-taken*))
+                                         ;; COMMAND gives an entity as its handle, such as 3D
+                                         (not (and (stringp (first new)) (safe-find-entity (cador-active-drawing host) (first new))))))
                             (throw 'not-continued run))))
                       ;; each entity the command changed, once, before it ends
                       (dolist (entity (reverse modified))

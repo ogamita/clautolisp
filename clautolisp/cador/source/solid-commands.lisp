@@ -209,18 +209,25 @@ endpoint or Top radius. BricsCAD measures the first radius to a corner, AutoCAD 
     (:plane "the axis is not in the plane of the outline")
     (:crossed "the outline is on both sides of the axis")))
 
-(defun %take-solid-profiles (host tokens name)
-  "(values OUTLINES REST): what EXTRUDE and REVOLVE select, after their option MOde."
+(defun %take-solid-mode (host tokens name)
+  "(values SURFACE REST) after the options MOde: SURFACE is true, with a notice, when it is asked for."
   (loop while (%command-option-p (first tokens) "mo" "mode")
         do (pop tokens)
            (when (%command-option-p (pop tokens) "su" "surface")
              (%command-notice host "~A: clautolisp makes solids only, no surfaces" name)
-             (return-from %take-solid-profiles (values nil tokens))))
-  (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
-    (multiple-value-bind (found others) (%outlines host entities)
-      (when (and others (not (%input-ended-early-p)))
-        (%command-notice host "~A: ~D object~:P left out, open or with a spline: clautolisp makes no surfaces" name (length others)))
-      (values found rest))))
+             (return-from %take-solid-mode (values t tokens))))
+  (values nil tokens))
+
+(defun %take-solid-profiles (host tokens name)
+  "(values OUTLINES REST): what EXTRUDE and REVOLVE select, after their option MOde."
+  (multiple-value-bind (surface tokens) (%take-solid-mode host tokens name)
+    (if surface
+        (values nil tokens)
+        (multiple-value-bind (entities rest) (%command-selection host tokens :groups :single)
+          (multiple-value-bind (found others) (%outlines host entities)
+            (when (and others (not (%input-ended-early-p)))
+              (%command-notice host "~A: ~D object~:P left out, open or with a spline: clautolisp makes no surfaces" name (length others)))
+            (values found rest))))))
 
 (defun %make-solids (host name outlines function)
   "A solid of what FUNCTION makes of the faces of each of OUTLINES, which go away unless DELOBJ is 0."

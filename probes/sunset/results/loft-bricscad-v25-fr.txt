@@ -1,0 +1,174 @@
+product "BricsCAD" "25.0 BricsCAD"
+LOFTNORMALS 1
+LOFTPARAM 7
+LOFTANG1 1.570796326795
+LOFTANG2 1.570796326795
+LOFTMAG1 0.0
+LOFTMAG2 0.0
+DELOBJ 1
+SURFU 6
+SURFV 6
+SKTOLERANCE nil
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT two rectangles
+LOFT two rectangles => 11110 of 5 last prompt ": (load \"C:/msys64/home/USER/clal-geo-pevt25/driver.lsp\")"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{d4359fb1-cc24-4155-8375-689c5a1f88b4}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 480.0 CENTROID (5.0 3.0 4.0) box (0.0 0.0 0.0)(10.0 6.0 8.0)
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT a smaller rectangle above
+LOFT a smaller rectangle above => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{08c22293-37ad-4919-83b6-bf664c596c89}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 280.0 CENTROID (4.8036 2.8036 3.1429) box (0.0 0.0 0.0)(10.0 6.0 8.0)
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT from above
+LOFT from above => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b9bd36f2-51e5-4d12-892c-536b8698d9df}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 280.0 CENTROID (4.8036 2.8036 3.1429) box (0.0 0.0 0.0)(10.0 6.0 8.0)
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT to other proportions
+LOFT to other proportions => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b65438cf-133b-4308-b357-5db5572a31dc}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 312.0 CENTROID (4.5855 3.2073 3.3162) box (0.0 0.0 0.0)(10.0 6.0 8.0)
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT beginning elsewhere
+LOFT beginning elsewhere => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4e3dc91e-071a-460d-8c28-82d03642b717}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 480.0 CENTROID (5.0 3.0 4.0) box (0.0 0.0 0.0)(10.0 6.0 8.0)
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT the other way round
+LOFT the other way round => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a255ddb3-6b33-422b-8d8b-e77facdf1b2a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 480.0 CENTROID (5.0 3.0 4.0) box (0.0 0.0 0.0)(10.0 6.0 8.0)
+sections ("CIRCLE" "CIRCLE")
+? LOFT two circles
+LOFT two circles => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{1612e0bf-6a78-4336-b3e3-e266e37b1b51}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.2996 CENTROID (0.0001 0.0001 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+sections ("CIRCLE" "CIRCLE")
+? LOFT a smaller circle above
+LOFT a smaller circle above => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6d7f93c5-7dea-44a1-8108-019c90afb73c}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 326.7225 CENTROID (-0.0001 0.0001 2.9231) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+sections ("CIRCLE" "CIRCLE")
+? LOFT a circle aside
+LOFT a circle aside => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{402384c6-561f-4b9d-b0c1-12f2bf7b2cca}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 628.3122 CENTROID (1.5 0.0001 4.0) box (-5.0 -5.0 0.0)(8.0 5.0 8.0)
+sections ("CIRCLE" "CIRCLE")
+? LOFT a smaller circle aside
+LOFT a smaller circle aside => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{87c1e81e-f7dc-4a38-86e5-fecf149ebe43}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 326.7257 CENTROID (1.0962 0.0 2.9231) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT a triangle and a triangle
+LOFT a triangle and a triangle => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{3de07c0c-9048-4236-9c50-a356e7720471}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 116.6667 CENTROID (3.0714 2.5357 1.9643) box (0.0 0.0 0.0)(10.0 8.0 5.0)
+sections ("LWPOLYLINE" "LWPOLYLINE")
+? LOFT a triangle and a rectangle
+LOFT a triangle and a rectangle => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{593e6a1e-1dfd-4b91-b8f3-4ee0a05135c2}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 134.8958 CENTROID (3.411 2.5817 2.1139) box (0.0 0.0 0.0)(10.0 8.0 5.0)
+sections ("LWPOLYLINE" "CIRCLE")
+? LOFT a rectangle and a circle
+LOFT a rectangle and a circle => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{10466c76-46e1-472f-88eb-08c3f472f362}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 486.1115 CENTROID (0.0 0.0 3.213) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+LOFTNORMALS 0
+sections ("LWPOLYLINE" "LWPOLYLINE" "LWPOLYLINE")
+? LOFT three rectangles
+LOFT three rectangles => 111110 of 6 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{a92dbaaa-6345-49a7-bcb8-f7ed138aa9e3}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 350.0 CENTROID (4.8036 2.8036 5.0) box (0.0 0.0 0.0)(10.0 6.0 10.0)
+sections ("CIRCLE" "CIRCLE" "CIRCLE")
+? LOFT three circles
+LOFT three circles => 111110 of 6 last prompt "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{fa9bd8b5-50fe-4ad7-b70d-cd4689589d13}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 513.1268 CENTROID (0.0 0.0 5.0) box (-5.0 -5.0 0.0)(5.0 5.0 10.0)
+sections ("CIRCLE" "CIRCLE" "CIRCLE")
+? LOFT three equal circles
+LOFT three equal circles => 111110 of 6 last prompt "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9ab916b0-30cb-4099-9ed1-5bfebb7337a6}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 785.3666 CENTROID (0.0 0.0 5.0) box (-5.0 -5.0 0.0)(5.0 5.0 10.0)
+sections ("LINE" "LINE")
+? LOFT two lines
+LOFT two lines => 11110 of 5 last prompt "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{39d7f154-43a4-4d0f-b8f3-9e291bb445e8}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000002440AA600D") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000051000000000000002440000000000000001000000000000001440A7375") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 1) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 2.0 5.0)
+sections ("LINE" "LINE")
+? LOFT two crossing lines
+LOFT two crossing lines => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{756596c6-b12c-4923-89e3-e2f0044a6ae9}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000002440AA6174") (90 . 19) (90 . 416) (310 . "0000000000000510000000000000014C0000000000000051000000000000001440000000000000051000000000000001440A7130") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 1) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 -5.0 0.0)(10.0 5.0 5.0)
+LOFTNORMALS 1
+sections ("LWPOLYLINE" "LWPOLYLINE" "LWPOLYLINE")
+? LOFT three rectangles
+LOFT three rectangles => 111110 of 6 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e7a4ab64-dcea-4251-b925-56e164204a2b}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 279.9956 CENTROID (4.7347 2.7347 5.0) box (0.0 0.0 0.0)(10.0 6.0 10.0)
+sections ("CIRCLE" "CIRCLE" "CIRCLE")
+? LOFT three circles
+LOFT three circles => 111110 of 6 last prompt "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6d54de35-4c0f-4b26-b28b-89ac4bb051f9}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 433.5381 CENTROID (0.0 0.0 5.0) box (-5.0 -5.0 0.0)(5.0 5.0 10.0)
+sections ("CIRCLE" "CIRCLE" "CIRCLE")
+? LOFT three equal circles
+LOFT three equal circles => 111110 of 6 last prompt "3 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{b88967f3-2291-4255-a675-09a44dc9424e}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 785.3666 CENTROID (0.0 0.0 5.0) box (-5.0 -5.0 0.0)(5.0 5.0 10.0)
+sections ("LINE" "LINE")
+? LOFT two lines
+LOFT two lines => 11110 of 5 last prompt "3 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{7d41b325-4762-4536-871c-9a0656f93fd3}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000002440AA4000") (90 . 19) (90 . 352) (310 . "80000000000000040000000000000051000000000000002440000000000000001000000000000001440A7120") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 2.0 5.0)
+sections ("LINE" "LINE")
+? LOFT two crossing lines
+LOFT two crossing lines => 11110 of 5 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{9de7bacd-90d0-405e-8d1a-80492c46e07e}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 19) (90 . 96) (310 . "A80000000000002440AA6023") (90 . 19) (90 . 416) (310 . "0000000000000510000000000000014C0000000000000051000000000000001440000000000000051000000000000001440A6030") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 -5.0 0.0)(10.0 5.0 5.0)
+sections ("LWPOLYLINE" "LINE")
+? LOFT open and closed
+LOFT open and closed => 1110 of 5 last prompt "Entrée invalide. Veuillez re-sélectionner."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 6.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 6.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 2.0 5.0) (11 10.0 2.0 5.0) (210 0.0 0.0 1.0))
+  LWPOLYLINE layer 0 AREA 60.0 box (0.0 0.0 0.0)(10.0 6.0 0.0)
+  LINE layer 0 box (0.0 2.0 5.0)(10.0 2.0 5.0)
+sections ("LWPOLYLINE")
+? LOFT one
+LOFT one => 110 of 4 last prompt "Veuillez sélectionner au moins deux coupes transversales."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 6.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 6.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  LWPOLYLINE layer 0 AREA 60.0 box (0.0 0.0 0.0)(10.0 6.0 0.0)
+? LOFT to a point
+LOFT to a point => 11110 of 6 last prompt "Veuillez sélectionner au moins deux coupes transversales."
+  ((0 . "LWPOLYLINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 6.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 0.0 6.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (210 0.0 0.0 1.0))
+  LWPOLYLINE layer 0 AREA 60.0 box (0.0 0.0 0.0)(10.0 6.0 0.0)
+? LOFT a circle to a point
+LOFT a circle to a point => 11110 of 6 last prompt "Veuillez sélectionner au moins deux coupes transversales."
+  ((0 . "CIRCLE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbCircle") (10 0.0 0.0 0.0) (40 . 5.0) (210 0.0 0.0 1.0))
+  CIRCLE layer 0 AREA 78.5398 box (-5.0 -5.0 0.0)(5.0 5.0 0.0)
+? LOFT Mode Surface
+LOFT Mode Surface => 1111110 of 7 last prompt "Veuillez sélectionner au moins deux coupes transversales."
+  ((0 . "LOFTEDSURFACE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{4cae642c-d309-47f7-85ae-0e46051909b9}") (100 . "AcDbSurface") (71 . 6) (72 . 6) (100 . "AcDbLoftedSurface") (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 0.0) (40 . 1.0) (90 . 77) (90 . 544) (310 . "0000904000000000000000000000000000000000000000000002440000000000000000000000000000024400000000000001840000000000000000000000000000018400") (90 . 77) (90 . 608) (310 . "0200800000000000020404100000000000000100000000000003C0FC0000000000007100000000000003C0FC0000000000007100000000000000410000000000000001000000000000004100") (70 . 0) (41 . 1.5708) (42 . 1.5708) (43 . 0.0) (44 . 0.0) (290 . 0) (291 . 1) (292 . 1) (293 . 1) (294 . 0) (295 . 0) (296 . 0) (297 . 1))
+  LOFTEDSURFACE layer 0 box (0.0 0.0 0.0)(10.0 6.0 8.0)
+? LOFT Mode Solid
+LOFT Mode Solid => 1111110 of 7 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{e5b3e088-c6bd-4b56-88b2-6fb0a1bfd99a}") (100 . "AcDb3dSolid"))
+  3DSOLID layer 0 VOLUME 280.0 CENTROID (4.8036 2.8036 3.1429) box (0.0 0.0 0.0)(10.0 6.0 8.0)
+? LOFT Path
+LOFT Path => 111110 of 6 last prompt "2 coupes transversales sélectionnées"
+  ((0 . "LINE") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 0.0 0.0 8.0) (210 0.0 0.0 1.0))
+  ((0 . "3DSOLID") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbModelerGeometry") (70 . 1) (290 . 1) (2 . "{6ae489c8-d61a-40a3-a703-019396408349}") (100 . "AcDb3dSolid"))
+  LINE layer 0 box (0.0 0.0 0.0)(0.0 0.0 8.0)
+  3DSOLID layer 0 VOLUME 628.3185 CENTROID (0.0 0.0 4.0) box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+EXPLODE
+  REGION layer 0 AREA 15.0 CENTROID (4.5 2.5) box (2.0 1.0 8.0)(7.0 4.0 8.0)
+  REGION layer 0 AREA 60.0 CENTROID (5.0 3.0) box (0.0 0.0 0.0)(10.0 6.0 0.0)
+  REGION layer 0 AREA 60.4669 CENTROID (4.7778 0.4444) box (0.0 0.0 0.0)(10.0 1.0 8.0)
+  REGION layer 0 AREA 38.448 CENTROID (8.6667 2.7778) box (7.0 0.0 0.0)(10.0 6.0 8.0)
+  REGION layer 0 AREA 61.8466 CENTROID (4.7778 5.1111) box (0.0 4.0 0.0)(10.0 6.0 8.0)
+  REGION layer 0 AREA 37.108 CENTROID (0.8889 2.7778) box (0.0 0.0 0.0)(2.0 6.0 8.0)
+EXPLODE
+  REGION layer 0 AREA 12.5664 CENTROID (0.0 0.0) box (-2.0 -2.0 8.0)(2.0 2.0 8.0)
+  REGION layer 0 AREA 78.5398 CENTROID (0.0 0.0) box (-5.0 -5.0 0.0)(5.0 5.0 0.0)
+  SURFACE layer 0 box (-5.0 -5.0 0.0)(5.0 5.0 8.0)
+END
