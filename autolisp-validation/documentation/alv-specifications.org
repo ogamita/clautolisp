@@ -18,6 +18,13 @@ The repository stages only the requested =RELEASE_LISPS= images beneath
 launcher resolves the prefix at runtime. =ALV_LISP= takes precedence over
 =CLAUTOLISP_LISP=. Explicit selections must resolve to an installed image.
 
+The =calls-preview= profile adds ALV-CALL-002 to the syntax preview.
+An eligible direct call must have a reaching fixed signature and no
+intervening dynamic binding. Check actual operands against formal
+parameters before the slash. Preserve each invocation context separately
+when resolving a free reference. The default correctness profile includes
+these checks and keeps its incomplete coverage status.
+
 * Scope and terminology
 
 A validation run analyzes source text without executing the analyzed

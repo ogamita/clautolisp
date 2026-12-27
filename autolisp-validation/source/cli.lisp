@@ -1,7 +1,7 @@
 (in-package #:clautolisp.alv)
 
 (defun usage (stream)
-  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview] [--encoding NAME] [--] FILE ...~%~
+  (format stream "Usage: alv [--dialect NAME] [--profile correctness|syntax-preview|calls-preview] [--encoding NAME] [--] FILE ...~%~
                   Experimental: correctness coverage is incomplete (exit 2).~%"))
 
 (defun main (&optional (arguments (uiop:command-line-arguments)))
@@ -24,16 +24,17 @@
                     (error "Unknown option: ~A" argument))
                    (t (push argument paths)))))
         (unless paths (error "No input files supplied"))
-        (unless (member profile '("correctness" "syntax-preview") :test #'string=)
+        (unless (member profile '("correctness" "syntax-preview" "calls-preview") :test #'string=)
           (error "Unsupported profile: ~A" profile))
         (unless (clautolisp.autolisp-reader:external-format-available-p encoding)
           (error "Unsupported encoding: ~A" encoding))
         (let ((analysis (analyze-files (nreverse paths) :dialect dialect
+                                       :check-calls (not (string= profile "syntax-preview"))
                                        :external-format encoding)))
           (write-unix-report analysis)
           (if (string= profile "correctness")
               (format *error-output* "alv: error: required correctness coverage is not implemented~%")
-              (format *error-output* "alv: note: syntax-preview only; full correctness not evaluated~%"))
+              (format *error-output* "alv: note: ~A only; full correctness not evaluated~%" profile))
           (exit-status analysis :profile profile)))
     (error (condition)
       (format *error-output* "alv: error: ~A~%" (printable (princ-to-string condition)))

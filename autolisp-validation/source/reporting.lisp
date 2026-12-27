@@ -57,7 +57,7 @@
 (defun exit-status (analysis &key (profile "correctness"))
   ;; The default full profile cannot silently pass in this preview.
   (cond ((or (analysis-incomplete-p analysis)
-             (not (string= profile "syntax-preview"))) 2)
+             (not (member profile '("syntax-preview" "calls-preview") :test #'string=))) 2)
         ((some (lambda (finding) (eq :error (finding-severity finding)))
                (analysis-diagnostics analysis)) 1)
         (t 0)))

@@ -61,6 +61,26 @@ all call forms uniformly. Dispatch must depend on target/version,
 abstract callable representation, and dynamic binding; no alternate
 Common Lisp function cell is introduced.
 
+* Direct call analysis
+
+=analyze-string= and =analyze-files= run the call pass by default.
+=:check-calls nil= selects the syntax-only path. The pass starts after
+a clean index and follows top-level forms in file order. =analysis-resolutions=
+records each visited occurrence with its caller, storage cell, origin and
+call target (a DEFUN definition or builtin name when identified). The
+syntactic occurrence retains its candidate binding across invocations.
+A caller parameter or slash local takes precedence over a global. SETQ
+through a free name updates the nearest frame cell, including NIL writes.
+
+The strict profile seeds fixed signatures for 1+, 1-, ABS, ATOM, CAR,
+CDR, CONS, LENGTH, NULL, REVERSE and SQRT from the corresponding AutoLISP
+Spec 0.14.87 entries. LIST and STRLEN permit zero or more arguments.
+Other dialects use source definitions only. A new global write replaces
+the reaching signature. Unresolved calls, unsupported control flow and
+recursive edges discard namespace facts. The traversal stops expanding
+at 64 frames and marks the analysis incomplete after 100000 visits.
+This pass assumes ordinary unmodified core syntax and a fresh namespace.
+
 * Preview scope
 
 The initial tests and implementation cover reader diagnostics, supported
@@ -69,7 +89,7 @@ DEFUN/DEFUN-Q/LAMBDA parameter-list subset), source spans and an
 ordered multi-file syntactic index. For reader diagnostics with no safe
 one-to-one mapping, ALV-READER is an operational identifier retaining
 the original reader diagnostic code; ALV-INPUT identifies source-open
-failure. These are not new atomic registry candidates. No arity,
+failure. These are not new atomic registry candidates. The calls preview covers a subset of ALV-CALL-002. No
 unbound/global, unused-variable, CAD or portability verdicts are emitted.
 The registry implementation flags remain unchanged pending actual
 execution tests and complete predicates.
@@ -78,9 +98,9 @@ The initial command uses a conservative strict reader by default
 (not a verified intersection of native targets), explicit encoding
 (default UTF-8), and reports Unix-style diagnostics. The full
 correctness profile always exits 2 because its required coverage
-is incomplete. The explicitly selected =syntax-preview= reports
-only this narrow subset: 0 no detected error, 1 detected syntax
-error, 2 operational/input failure. A preview pass is not equivalent
+is incomplete. The explicit profiles =syntax-preview= and =calls-preview= return
+0 for no detected error, 1 for a finding at error level and 2 for
+operational or input failure. A preview pass is not equivalent
 to a clean full-profile result. Reader spans are line/column spans,
 not byte offsets. UTF-8 decoding failures report the zero-based file byte
 offset of the malformed sequence, including any leading BOM in the count. Project execution, JUnit, JSON, configuration and waivers

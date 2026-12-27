@@ -55,7 +55,7 @@
       (add-finding analysis "ALV-INPUT" "Cannot open input source" :path path)
       nil)))
 
-(defun analyze-string (text &key (path "<string>") (dialect "strict"))
+(defun analyze-string (text &key (path "<string>") (dialect "strict") (check-calls t))
   (let ((analysis (make-analysis :dialect (resolve-reader-dialect dialect)
                                  :units (list path))))
     (index-forms analysis
@@ -63,9 +63,9 @@
                               (lambda ()
                                 (clautolisp.autolisp-reader:read-forms-from-string
                                  text :source-name path :options (reader-options analysis path)))))
-    (finish-analysis analysis)))
+    (complete-index analysis check-calls)))
 
-(defun analyze-files (paths &key (dialect "strict") (external-format :utf-8))
+(defun analyze-files (paths &key (dialect "strict") (external-format :utf-8) (check-calls t))
   (let* ((paths (mapcar (lambda (path) (etypecase path
                                          (string path)
                                          (pathname (namestring path)))) paths))
@@ -82,4 +82,4 @@
                                    :external-format external-format
                                    :source-policy (when (member external-format '(:utf-8 :utf8))
                                                     :strict-utf-8))))))
-    (finish-analysis analysis)))
+    (complete-index analysis check-calls)))

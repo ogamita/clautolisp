@@ -4849,6 +4849,9 @@ locked-file cleanup errors and missing SECURELOAD fixtures.
 
 * ALV development preview
 
+=alv --profile calls-preview= checks direct call arity while accounting
+for dynamic caller bindings. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
+
 The repository's =stage-programs= and =install-programs= targets include
 =bin/alv=. Select its Lisp with =ALV_LISP=. See [[file:autolisp-validation/documentation/alv-user-manual.org][the ALV manual]].
 

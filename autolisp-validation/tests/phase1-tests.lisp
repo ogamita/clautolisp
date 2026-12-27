@@ -48,7 +48,61 @@
       (check (= 2 (exit-status index :profile "syntax-preview"))
              "a decoding failure makes the preview incomplete"))))
 
+(defun test-direct-calls ()
+  (flet ((ids (text &optional (dialect "strict"))
+           (mapcar #'finding-id (analysis-diagnostics (analyze-string text :dialect dialect)))))
+    (dolist (text '("(defun f (a / x) a) (F)"
+                    "(defun f () nil) (f 1)"
+                    "(defun f (x) x) (defun g () (f)) (g)"
+                    "(defun f (x) x) (defun f () nil) (f 1)"
+                    "(defun f (x) x) (f (sqrt 1 2))"
+                    "(cons 1)"
+                    "(list (car) 2)"
+                    "(defun f (a) a) (defun h (/ f) (setq f nil)) (h) (f)"
+                    "(sqrt 1 2)"))
+      (check (equal (ids text) '("ALV-CALL-002")) text))
+    (dolist (text '("(defun f (x / tmp) x) (f 1)"
+                    "(defun f (x) x) (setq f nil) (f)"
+                    "(defun f (x) x) (defun g (/ f) (setq f nil) (h)) (defun h () (f)) (g)"
+                    "(defun f (x) x) (defun g (f) (f)) (g nil)"
+                    "(defun f (x) x) (defun unused () (f))"
+                    "(f) (defun f (x) x)"
+                    "(defun f (x) x) (unknown (f)) (f)"
+                    "(defun f (x) x) (if flag (setq f nil)) (f)"
+                    "(defun f (x) x) '(f) (quote (f))"
+                    "(defun f (x x) x) (f)"
+                    "(defun f (x &rest args) x) (f)"
+                    "(defun f () (f)) (f)"
+                    "(defun g (/ sqrt) (h)) (defun h () (sqrt)) (g)"
+                    "(list (car nil) (cdr nil) (cons 1 nil) (strlen) (sqrt 4))"
+                    "(defun sqrt () 1) (sqrt)"))
+      (check (null (ids text)) text))
+    (check (null (ids "(sqrt 1 2)" "autocad-2022")) "no unverified vendor builtin"))
+  (let* ((index (analyze-string "(defun h () (setq x nil) x) (defun g (/ x) (h) x) (g) (g)"))
+         (cells (loop for use in (analysis-resolutions index)
+                      when (string= "X" (occurrence-name (resolution-occurrence use)))
+                        collect (resolution-cell use))))
+    (check (= 6 (length cells)) "callee writes, callee and caller reads for two invocations")
+    (check (and (first cells) (eq (first cells) (second cells)) (eq (first cells) (third cells))
+                (not (eq (first cells) (fourth cells))))
+           "NIL write stays in caller frame, invocations have distinct cells"))
+  (let* ((index (analyze-string "(defun h () x) (defun g (x) (h)) (setq x nil) (g 1) (h)"))
+         (uses (remove-if-not (lambda (use)
+                                (string= "X" (occurrence-name (resolution-occurrence use))))
+                              (analysis-resolutions index))))
+    (check (equal (mapcar #'resolution-origin uses) '(:namespace :frame :namespace))
+           "caller parameter shadows namespace only for the dynamic extent")
+    (check (eq (resolution-cell (first uses)) (resolution-cell (third uses)))
+           "return restores the outer cell")
+    (check (eq :parameter (binding-kind (abstract-cell-declaration (resolution-cell (second uses)))))
+           "free read resolves to caller parameter"))
+  (let* ((paths (loop for name in '("tests/phase1-a.lsp" "tests/phase1-b.lsp")
+                      collect (asdf:system-relative-pathname "autolisp-validation" name)))
+         (index (analyze-files paths)))
+    (check (null (analysis-resolutions index)) "definitions alone do not invoke their bodies")))
+
 (defun run-tests ()
+  (test-direct-calls)
   (test-report-order)
   (test-source-decoding)
   (let* ((index (analyze-string

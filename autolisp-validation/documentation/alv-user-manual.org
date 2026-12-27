@@ -21,6 +21,25 @@ The syntax preview returns 0 for a completed check without errors, 1 for
 syntax errors and 2 for input or option failures. The default correctness
 profile returns 2 because its analysis is incomplete.
 
+* Check direct calls
+
+Run =alv --profile calls-preview definitions.lsp caller.lsp= in load
+order. This profile includes the syntax checks and reports =ALV-CALL-002=
+at a resolved call with the wrong argument count. For example, the
+following call requires one argument. The slash local takes no argument.
+
+#+begin_src lisp
+(defun double (x / tmp) (+ x x))
+(double)
+#+end_src
+
+The checker follows straight-line calls from top-level forms. A caller
+parameter or local can mask a global function even when its value is NIL.
+Calls through such bindings, unresolved operators, conditional paths
+and rest signatures receive no arity verdict. The strict dialect also
+checks selected builtins such as SQRT and CONS. A clean preview means
+no error was detected in the covered subset. Arity errors return 1.
+
 * Install from the repository root
 
 The root =stage-programs= target builds the selected Lisp images and
@@ -115,10 +134,9 @@ See [[file:alv-spec-review.org][review report]] for coverage limitations.
 The library and CLI are described in
 [[file:alv-phase-1-implementation.org][Phase 1 implementation]]. The proposed
 production options above are not yet all available. The preview has
-=--dialect=, =--encoding=, and =--profile syntax-preview=; without an explicit
+=--dialect=, =--encoding=, and =--profile syntax-preview= or =--profile calls-preview=. Without an explicit
 preview profile, correctness coverage is incomplete and exit status is 2.
-The preview reports only reader and selected grammar checks; no clean full
-analysis is claimed.
+The default profile includes the direct call diagnostics.
 
 The Unix preview sorts findings by file spelling, line, column and rule ID.
 Repeated identical findings appear once. With UTF-8 input, a decoding error

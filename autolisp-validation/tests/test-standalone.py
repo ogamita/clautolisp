@@ -34,6 +34,14 @@ def test_program(source, *, installed=False):
         (root / "entrée test.lsp").write_bytes(b"(setq x 1)\r\n")
         (root / "-bad.lsp").write_bytes(b"(if t 1 2 3)")
         (root / "invalid.lsp").write_bytes(b";\xff")
+        (root / "provider.lsp").write_bytes(b"(defun helper (arg / tmp) arg)")
+        (root / "caller.lsp").write_bytes(b"(defun run () (helper)) (run)")
+        calls = ["--profile", "calls-preview"]
+        check([*calls, "provider.lsp", "caller.lsp"], 1,
+              "caller.lsp:1:15: error: HELPER expects 1 argument, got 0 [ALV-CALL-002]")
+        check([*calls, "caller.lsp", "provider.lsp"], 0, "calls-preview")
+        check([*preview, "provider.lsp", "caller.lsp"], 0, "syntax-preview")
+        check(["provider.lsp", "caller.lsp"], 2, "ALV-CALL-002")
         check(["--help"], 0, output="Usage: alv")
         check([], 2, "No input files")
         check(["--unknown"], 2, "Unknown option")

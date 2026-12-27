@@ -2,6 +2,8 @@
   (:use #:cl)
   (:export
    #:analyze-string #:analyze-files #:analysis #:analysis-diagnostics
+   #:analysis-resolutions #:resolution #:resolution-occurrence #:resolution-cell
+   #:resolution-origin #:resolution-caller #:resolution-target #:definition-arity
    #:analysis-definitions #:analysis-occurrences #:analysis-incomplete-p
    #:analysis-dialect #:analysis-units #:analysis-symbols
    #:symbol-record #:symbol-record-name

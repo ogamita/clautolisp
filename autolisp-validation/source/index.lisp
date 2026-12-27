@@ -16,15 +16,17 @@
            (when name
              (when (member kind '(:write :definition-write))
                (setf (gethash name (analysis-possible-writes analysis)) t))
-             (push (make-occurrence
-                    :name name :kind kind :span (object-span object)
-                    :owner owner :binding binding
-                    :symbol-record (symbol-identity analysis name)
-                    :certainty (if certain :known-syntax-context :unknown-syntax-context)
-                    :resolution (cond (binding :current-frame-candidate)
-                                      (owner :dynamic-or-global)
-                                      (t :namespace-candidate)))
-                   (analysis-occurrences analysis)))))
+             (let ((occurrence
+                     (make-occurrence
+                      :name name :kind kind :span (object-span object)
+                      :owner owner :binding binding
+                      :symbol-record (symbol-identity analysis name)
+                      :certainty (if certain :known-syntax-context :unknown-syntax-context)
+                      :resolution (cond (binding :current-frame-candidate)
+                                        (owner :dynamic-or-global)
+                                        (t :namespace-candidate)))))
+               (setf (gethash object (analysis-indexed-objects analysis)) occurrence)
+               (push occurrence (analysis-occurrences analysis))))))
        (core-head-p (object expected owner)
          ;; A visible declaration or a previously indexed possible write
          ;; is enough to withhold the built-in syntax assumption. Absence
@@ -85,6 +87,17 @@
                                                       :unknown-syntax-context))))
                 (when named (reference name :definition-write owner certain))
                 (declare-frame params definition certain)
+                (setf (gethash form (analysis-indexed-objects analysis)) definition
+                      (definition-body definition) body)
+                ;; Duplicate or malformed declarations lose information in
+                ;; the binding index. Only an exact fixed list proves arity.
+                (when (and (eq kind :defun) (proper-form-p params))
+                  (let* ((items (form-items params))
+                         (slash (position-if (lambda (item) (named-p item "/")) items)))
+                    (when (and (= (length items)
+                                  (+ (length (definition-bindings definition)) (if slash 1 0)))
+                               (notany (lambda (item) (named-p item "&REST")) items))
+                      (setf (definition-arity definition) (or slash (length items))))))
                 (push definition (analysis-definitions analysis))
                 (dolist (expression body)
                   (walk expression definition certain)))))))
@@ -147,4 +160,5 @@
                  (walk head owner nil)
                  (walk-many args owner nil))))))))
     (walk-many forms nil t))
+  (push forms (analysis-unit-forms analysis))
   analysis)
