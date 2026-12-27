@@ -239,3 +239,41 @@ ENTITIES. Its base point is 1,1."
          (before (length (cador-documents mock))))
     (%if-command mock "XOPEN" "no-such-xref")
     (is (= before (length (cador-documents mock))))))
+
+;;; Resolution and notification of missing external-reference files.
+
+(test an-external-reference-reports-its-resolution-status
+  ;; -XREF ? derives its status (no new state): Loaded when read in and inserted,
+  ;; Unloaded when the user unloaded it but the file is still there, Not Found
+  ;; when the file cannot be resolved.
+  (%with-part (directory path)
+    (let* ((mock (%ct-run (list "_.-XREF" "_A" path "5,5" "" "" "" "")))
+           (name (first (clautolisp.cador::%reference-names mock))))
+      (is (stringp name))
+      ;; attached and inserted
+      (is (string= "Loaded" (clautolisp.cador::%reference-status mock name)))
+      ;; the user unloads it, but the file is still there
+      (%if-command mock "_.-XREF" "_U" name)
+      (is (string= "Unloaded" (clautolisp.cador::%reference-status mock name)))
+      ;; the file disappears, and reload cannot find it
+      (delete-file path)
+      (%if-command mock "_.-XREF" "_R" name)
+      (is (string= "Not Found" (clautolisp.cador::%reference-status mock name))))))
+
+(test a-missing-xref-file-is-reported-and-listed-as-not-found
+  ;; Reload of a vanished file prints a resolution notice and keeps the reference,
+  ;; which -XREF ? then lists in its Status column as Not Found.
+  (%with-part (directory path)
+    (let* ((mock (%ct-run (list "_.-XREF" "_A" path "5,5" "" "" "" "")))
+           (name (first (clautolisp.cador::%reference-names mock))))
+      ;; drain the attach echo, then make the file vanish and reload
+      (get-output-stream-string (cador-prompt-output mock))
+      (delete-file path)
+      (%if-command mock "_.-XREF" "_R" name)
+      (is (search "cannot find the external reference file"
+                  (get-output-stream-string (cador-prompt-output mock))))
+      ;; -XREF ? still lists the reference, with the Status column, Not Found
+      (%if-command mock "_.-XREF" "?" "*")
+      (let ((listing (get-output-stream-string (cador-prompt-output mock))))
+        (is (search "Status" listing))
+        (is (search "Not Found" listing))))))

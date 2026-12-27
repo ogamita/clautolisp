@@ -195,8 +195,23 @@ autolisp-spec (-XBIND / -XREF Command Entries; spec 0.14.67) updated.
   %external-block-overlaid-xref-p read the external block's group-70 bits 4+16), so a
   nested overlay's dependent block is never carried, while a nested attach rides in as
   before -- attachments nest, overlays do not. Test
-  command-xattach-drops-a-nested-overlay-but-keeps-a-nested-attach (cador). STILL REMAINING:
-  a resolution / notification model for missing files.
+  command-xattach-drops-a-nested-overlay-but-keeps-a-nested-attach (cador).
+- Resolution / notification model for missing files: DONE (clautolisp 2.7.9), built
+  on master's xref code. %reference-status (external-references.lisp) derives
+  "Loaded" / "Unreferenced" / "Unloaded" / "Not Found" from the block-header
+  group-70 bit 32 plus a live %reference-file re-probe -- no new state. The -XREF ?
+  listing (%list-references, command-reports.lisp) gained a Status column. When a
+  reference's file cannot be found, %reload-reference -- reached on -XREF Reload and
+  at open time (%load-references-of reloads each loaded reference) -- prints a
+  "; cador: cannot find the external reference file ..." notice on the command
+  output (via %say, NOT %command-notice, which carries an abort suffix) and keeps
+  the reference recorded but unloaded (status "Not Found"), rather than dropping it
+  silently; no AutoLISP error is raised. Tests:
+  an-external-reference-reports-its-resolution-status,
+  a-missing-xref-file-is-reported-and-listed-as-not-found (cador insert-file-tests).
+  Spec -XREF Command Entry + clautolisp user manual (external references) +
+  RELEASE_NOTES updated; spec 0.14.94. NOT yet distinguished: the vendors'
+  "Orphaned" status (a nested reference under a not-found parent).
 
 * MERGE NOTE (2.7.8): this issue's "DONE (2.5.x)" notes describe the EPIC's xref implementation, which the 2.7.0 merge superseded
 

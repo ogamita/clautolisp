@@ -278,6 +278,18 @@ references among them, in which it does not look."
         (push entity inserts)))
     (nreverse inserts)))
 
+(defun %reference-status (host name)
+  "The status of the external reference NAME, as -XREF ? reports it:
+\"Loaded\" when its file was read in and it is inserted, \"Unreferenced\" when it
+is loaded but no INSERT uses it, \"Unloaded\" when the user unloaded it but the
+file is still resolvable, \"Not Found\" when its file cannot be resolved. (The
+vendors also have \"Orphaned\" for a nested reference whose parent is not found;
+cador does not distinguish that yet and reports such a one by its own file.)"
+  (cond ((%loaded-reference-p host name)
+         (if (%inserts-of host name) "Loaded" "Unreferenced"))
+        ((%reference-file host (or (%block-header-group host name 1) "")) "Unloaded")
+        (t "Not Found")))
+
 (defun %report-reference (operator given autocad bricscad)
   (clautolisp.autolisp-runtime:report-vendor-divergence "external-reference" operator given autocad bricscad))
 
@@ -304,7 +316,12 @@ references among them, in which it does not look."
 there: it is not loaded any more then."
   (let* ((path (%reference-file host (or (%block-header-group host name 1) "")))
          (source (and path (ignore-errors (clautolisp.drawing:read-drawing path)))))
-    (unless source (%unload-reference host name))
+    (unless source
+      (let ((stored (%block-header-group host name 1)))
+        (when (and (stringp stored) (string/= stored ""))
+          (%say "; cador: cannot find the external reference file ~A for ~A -- it is not loaded."
+                stored name)))
+      (%unload-reference host name))
     (when source
       (when (%loaded-reference-p host name) (%empty-reference host name))
       (when (eql 0 (%sysvar-value host "VISRETAIN" 1)) (%remove-reference-layers host name))

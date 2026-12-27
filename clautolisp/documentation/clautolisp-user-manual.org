@@ -2069,9 +2069,16 @@ provides that surface through the host backend:
   ~InsertBlock~ of the object model takes the path of a file too. It converts no units
   (not compared with AutoCAD).
 - ~(vla-attachexternalreference space path name point x y z rotation overlay)~ makes a
-  block that refers to a drawing file, and inserts it. clautolisp does not load the
-  contents: it shows nothing of them, but a CAD finds the reference in the saved drawing.
-  The command ~XREF~ does nothing yet.
+  block that refers to a drawing file, and inserts it. The command-line ~-XREF~
+  attaches, overlays, binds, detaches, reloads, unloads and re-paths references,
+  and its ~?~ lists them with a Status column (Loaded / Unreferenced / Unloaded /
+  Not Found). When a reference's file cannot be found -- on reload, or when a
+  drawing that has one is opened (opening reloads each loaded reference) --
+  clautolisp prints a ~; cador: cannot find the external reference file <path> for
+  <name> -- it is not loaded.~ notice on the command output and keeps the
+  reference recorded but unloaded (Not Found), with no AutoLISP error; this is the
+  headless counterpart of the vendors' "Resolve Xref" balloon. The GUI palette
+  ~XREF~ (no dash) is not implemented.
 - Block definitions are also created the AutoLISP way: ~entmake~ of a
   ~(0 . "BLOCK")~ header opens a definition run, the entities entmade
   next belong to it, and the closing ~(0 . "ENDBLK")~ registers the

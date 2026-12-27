@@ -1746,6 +1746,15 @@ external reference, or a reference whose file is not found, opens nothing with a
 "; cador:" notice and no AutoLISP error. See the AutoLISP spec XOPEN Command
 Entry.
 
+*2.7.9*: *External references report their resolution status, and missing files
+are announced.* The =-XREF ?= listing now has a Status column -- Loaded,
+Unreferenced, Unloaded, or Not Found -- derived from whether the file was read in
+and whether an INSERT uses it. When a reference's file cannot be found, on reload
+or when a drawing that has one is opened, clautolisp prints a "; cador: cannot
+find the external reference file ..." notice and keeps the reference recorded but
+unloaded, instead of dropping it silently; no AutoLISP error is raised. See the
+clautolisp user manual (external references) and the spec -XREF Command Entry.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
