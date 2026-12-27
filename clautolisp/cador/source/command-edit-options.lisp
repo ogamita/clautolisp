@@ -1,5 +1,5 @@
 ;;;; command-edit-options.lisp -- the editing commands with their options: OFFSET, COPY, SCALE, ROTATE,
-;;;; ALIGN, LENGTHEN, JOIN, -ARRAY, DIVIDE, MEASURE and XLINE.
+;;;; ALIGN, LENGTHEN, JOIN, DIVIDE, MEASURE and XLINE.
 ;;;; Measured in AutoCAD 2022, BricsCAD V25.2 and V27: probes/sunset/probe-edit-options.lsp and -3.lsp.
 
 (in-package #:clautolisp.cador)
@@ -514,56 +514,6 @@ circle, or what meets a polyline."
 (defun %last-entity (host)
   (cador-find-entity-by-handle host (ename->handle (host-entlast host) 'command host)))
 
-;;; --- -ARRAY ---------------------------------------------------------------------------------------------
-
-(defun %cmd-classic-array (host tokens)
-  "-ARRAY: object selection, RETURN; Rectangular, the rows, the columns and the distances between them, or
-the two corners of a cell; or Polar, the centre, the items, the angle to fill, or RETURN for the items or 0
-for the angle and the angle between them, and whether they turn."
-  (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (cond
-      ((%command-option-p (first tokens) "r" "rectangular")
-       (let ((rows (%command-token-number (second tokens))) (columns (%command-token-number (third tokens)))
-             (row-gap 0) (column-gap 0))
-         (unless (and rows columns) (return-from %cmd-classic-array tokens))
-         (setf tokens (cdddr tokens) rows (round rows) columns (round columns))
-         (let ((corner (and (< 1 rows) (%command-token-point (first tokens)))))
-           (cond (corner
-                  (let ((other (%command-token-point (second tokens))))
-                    (unless other (return-from %cmd-classic-array tokens))
-                    (setf tokens (cddr tokens) row-gap (- (second other) (second corner))
-                          column-gap (- (first other) (first corner)))))
-                 (t (when (< 1 rows)
-                      (setf row-gap (or (%command-token-number (first tokens)) (return-from %cmd-classic-array tokens)))
-                      (pop tokens))
-                    (when (< 1 columns)
-                      (setf column-gap (or (%command-token-number (first tokens)) (return-from %cmd-classic-array tokens)))
-                      (pop tokens)))))
-         (%rect-array host entities rows columns row-gap column-gap :column-major (not (%command-bricscad-p)))))
-      ((%command-option-p (first tokens) "p" "polar")
-       (let* ((centre (%command-token-point (second tokens))) (items (%command-token-number (third tokens)))
-              (fill (if (equal (fourth tokens) "") 360 (%command-token-number (fourth tokens))))
-              (rest (nthcdr 4 tokens)) (between nil))
-         (unless (and centre (or items (equal (third tokens) "")) fill)
-           (return-from %cmd-classic-array tokens))
-         (when (and items (zerop fill)) (setf fill nil))
-         (unless (and items fill)
-           (setf between (or (%command-token-number (first rest)) (return-from %cmd-classic-array rest)))
-           (pop rest)
-           (if items
-               (setf fill (* between (1- (round items))))
-               (setf items (1+ (floor (+ 1d-9 (abs (/ fill between))))) fill (* (signum fill) (abs between) (1- items)))))
-         (let ((turn (cond ((%command-option-p (first rest) "n" "no") nil)
-                           ((or (equal (first rest) "") (%command-option-p (first rest) "y" "yes")) t)
-                           (t (return-from %cmd-classic-array rest)))))
-           (setf tokens (rest rest))
-           (if between
-               (loop for i from 1 below (round items)
-                     do (dolist (entity entities)
-                          (%copy-rotated host entity centre (* i (/ fill (1- (round items))) (/ pi 180)) turn)))
-               (%polar-array host entities centre (round items) fill turn))))))
-    tokens))
-
 ;;; --- DIVIDE and MEASURE ---------------------------------------------------------------------------------
 
 (defun %place-along (host entity curve distances block aligned)
@@ -726,7 +676,6 @@ and ends; Offset, a distance or Through, and entities with a side."
 (define-cador-command "3DALIGN"  '%cmd-3dalign)
 (define-cador-command "LENGTHEN" '%cmd-lengthen)
 (define-cador-command "JOIN"     '%cmd-join)
-(define-cador-command "-ARRAY"   '%cmd-classic-array)
 (define-cador-command "DIVIDE"   '%cmd-divide)
 (define-cador-command "MEASURE"  '%cmd-measure)
 (define-cador-command "XLINE"    '%cmd-xline)

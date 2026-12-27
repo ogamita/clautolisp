@@ -127,6 +127,7 @@
                 #:host-cfg-read #:host-cfg-write
                 #:host-command
                 #:host-command-log
+                #:host-initcommandversion
                 #:host-prompt
                 #:host-initget
                 #:host-getstring

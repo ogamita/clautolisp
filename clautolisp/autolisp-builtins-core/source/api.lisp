@@ -7148,6 +7148,16 @@ Companion to %HOST-SYSVAR-STRING."
       "SETFUNHELP expects a function name (string or symbol), got ~S."
       function-name))))
 
+(defun builtin-initcommandversion (&optional version)
+  "(initcommandversion [version]): the next command asks its questions as its VERSION did. T."
+  (unless (or (null version) (integerp version))
+    (%divergence "command-version" "INITCOMMANDVERSION" "a version that is no integer" "T" "an error")
+    (when (%bricscad-printer-p)
+      (signal-builtin-argument-error :invalid-integer-argument "INITCOMMANDVERSION"
+                                     "INITCOMMANDVERSION expects an integer, got ~S." version)))
+  (host-initcommandversion (current-evaluation-host) (and (integerp version) version))
+  (autolisp-true))
+
 ;;; --- source-aware-defun-documentation (clautolisp-only) -----------
 
 (defun %resolve-documentation-symbol (arg builtin-name)
@@ -15188,8 +15198,7 @@ AutoCAD 2025."
     ;; impl above and is NOT in this list. GETPROPERTYVALUE landed in
     ;; M2-M5 per the issue text and is excluded here.
     ;; GETCNAME is real (BUILTIN-GETCNAME, the host's measured tables).
- "GETFILED" "GET_DISKSERIALID"
- "INITCOMMANDVERSION")
+ "GETFILED" "GET_DISKSERIALID")
  "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
 docstring above the def for the upgrade-path reference.")
 
@@ -15496,6 +15505,7 @@ current. Returns T."
    (make-core-builtin-subr "ATOMS-FAMILY" #'builtin-atoms-family)
    ;; Phase 7 — help / tracing (headless stubs)
    (make-core-builtin-subr "SETFUNHELP" #'builtin-setfunhelp)
+   (make-core-builtin-subr "INITCOMMANDVERSION" #'builtin-initcommandversion)
    ;; clautolisp-only: surface the per-binding doc captured by
    ;; eval-defun-form / eval-setq-form from a preceding ;|…|; block
    ;; comment in the source (source-aware-defun-documentation).

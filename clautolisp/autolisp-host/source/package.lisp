@@ -92,6 +92,7 @@
    ;; --- System variables -----------------------------------------
    #:host-getcname
    #:host-command-aliases
+   #:host-initcommandversion
    #:host-option-keywords
    #:*ucs-previous-stacks*
    #:push-previous-ucs

@@ -71,6 +71,9 @@
     ("VL-SYSVAR-LIST" :bricscad 26 nil)
     ("VL-SYSVAR-P" :bricscad 26 nil)
     ("VL-SYSVAR-READ-ONLY-P" :bricscad 26 nil)
+    ;; BricsCAD V26: initcommandversion (in its atoms-family; V25 has no such
+    ;; function: probe-array-commands-4.lsp, 2026-12-27).
+    ("INITCOMMANDVERSION" :bricscad 26 nil)
     ;; BricsCAD V27.1.07: the vl-ucs-* family (absent from V27.1.05;
     ;; probe-vle-more.lsp, 2026-12-10).
     ("VL-UCS-ENTITY" :bricscad 27 nil)

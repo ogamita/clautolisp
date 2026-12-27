@@ -189,6 +189,7 @@
                 #:host-regapp
                 #:host-getcname
                 #:host-command-aliases
+                #:host-initcommandversion
                 #:host-option-keywords
                 #:push-previous-ucs
                 #:pop-previous-ucs

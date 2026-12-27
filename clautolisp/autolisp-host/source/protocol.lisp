@@ -281,6 +281,10 @@ when the file cannot be read."))
   (:method (host name) (declare (ignore host name)) nil))
 
 ;; Keyboard command aliases (spec: Commands, Keyboard command aliases)
+(defgeneric host-initcommandversion (host version)
+  (:documentation "The next command asks its questions as its VERSION did, an integer; NIL: as the latest one. Commands that have one version do not mind. Returns T.")
+  (:method (host version) (declare (ignore host version)) t))
+
 (defgeneric host-command-aliases (host)
   (:documentation "The keyboard command aliases in force in HOST's session: a list of (ALIAS . COMMAND) CL strings, upper case, COMMAND named as in the session's locale. The default knows none.")
   (:method (host) (declare (ignore host)) nil))
