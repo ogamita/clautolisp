@@ -921,6 +921,36 @@ EXPORTXCGMFORMATVERSION and RECOVERAUTO. Do not infer valid bit
 combinations from a label. 26 tooling tests and deterministic regeneration
 checks pass. No vendor runtime or ALV analyzer executed.
 
+* Semantic review pass 12 (registry revision 0.18)
+
+Review 104 further system variables and 166 command entries, revisiting
+18 earlier decisions. Add 64 atomic candidates / 192 scenario definitions
+and generalize CMD-092 to the single-layout variants, retaining its
+identity and scenarios. Totals: 869 rules and 2,607 registry scenarios.
+Add 30 supplemental source-level scenarios for ten predicates.
+Generated sysvar, binary and command-effect triples are unchanged.
+
+| Status | Overall | System variables | Commands |
+|--------+---------+------------------+----------|
+| Candidate | 659 | 164 | 164 |
+| Mapped | 1593 | 581 | 326 |
+| No new rule | 14 | 0 | 0 |
+| Unresolved | 113 | 60 | 0 |
+| Pending | 2348 | 1035 | 1131 |
+
+805 of 1,840 system variables and 490 of 1,621 command entries have
+individual decisions. The new rules concern reference-edit session and
+write scope, attribute synchronization (values, formatting and extended
+data are separate predicates), dynamic blocks and parametric operations,
+layout and document lifetimes, mechanical component identity/ownership,
+data-link writeback, and measured legacy DXF code-page divergence.
+Nine newly unresolved bit-coded labels involve constraint displays and
+recognition, copy mode, mechanical browser/BOM, docking, logging and
+marker display. The copy-mode defaults differ between vendors. No mask,
+mode encoding or cross-version equivalence is inferred without evidence.
+27 tooling tests and deterministic regeneration checks pass. No vendor
+runtime or analyzer executed.
+
 * Source Notes
 
 AutoLISP Spec header version 0.14.87, entries SNVALID, DICTADD,

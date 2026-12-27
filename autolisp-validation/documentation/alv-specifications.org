@@ -355,3 +355,18 @@ from the last explicitly saved drawing. A verified RECOVERALL contract
 can write nested xrefs. Compare effective target options and declared
 project requirements rather than warning solely on use of a command or
 system variable. Missing decisive evidence produces no confirmed finding.
+
+* References, block and document lifecycle (revision 0.18)
+
+Model document identity and lifetime, partial/full load state, reference
+definition identity, instance multiplicity, working-set provenance,
+reference-edit and block-edit sessions, and external file write scope.
+An xref unload is distinct from detachment; a document tab hide is
+distinct from closing a drawing. Keep attribute values, formatting and
+xdata separate when specifying effects of ATTSYNC. A local mechanical
+component may be shared across multiple reference instances; a copy or
+localization may change identity and scope. Represent parameter and
+constraint recalculation obligations independently from command completion.
+Do not infer runtime prompt choices or legal masks from merged
+descriptions. Measured DXF code-page behaviors are version-qualified
+rather than universal cross-dialect rules.

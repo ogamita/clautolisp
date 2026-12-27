@@ -1,0 +1,31 @@
+case-id	rule-suffix	kind	status	source	context	expect
+CMD-098-POSITIVE-EXAMPLE	CMD-098	positive	scenario	"(command ""_REFCLOSE"" ""_Save"")"	Verified active REFEDIT of external component drawing outside project write allowlist.	finding
+CMD-098-NEGATIVE-EXAMPLE	CMD-098	negative	scenario	"(command ""_REFCLOSE"" ""_Save"")"	Same target, edited source is authorized and working set valid.	no-finding
+CMD-098-UNKNOWN-EXAMPLE	CMD-098	unknown	scenario	"(command ""_REFCLOSE"" ""_Save"")"	Active source identity and scope unknown.	inconclusive
+CMD-102-POSITIVE-EXAMPLE	CMD-102	positive	scenario	"(progn (command ""_ATTSYNC"" ""_Name"" ""DEVICE"") (check-tag ref ""NEW""))"	Verified successful sync, caller check expects changed default NEW on existing attr OLD; command trace abstracted.	finding
+CMD-102-NEGATIVE-EXAMPLE	CMD-102	negative	scenario	"(progn (command ""_ATTSYNC"" ""_Name"" ""DEVICE"") (check-tag ref ""OLD""))"	Verified same existing ref; check expects preserved OLD; no default propagation assumption.	no-finding
+CMD-102-UNKNOWN-EXAMPLE	CMD-102	unknown	scenario	"(command ""_ATTSYNC"" ""_Name"" ""DEVICE"")"	Existing attribute value and consumer intent unknown.	inconclusive
+CMD-104-POSITIVE-EXAMPLE	CMD-104	positive	scenario	"(command ""_ATTSYNC"" ""_Name"" ""DEVICE"")"	Verified affected reference has required xdata, sync deletes it; successful trace assumed.	finding
+CMD-104-NEGATIVE-EXAMPLE	CMD-104	negative	scenario	"(progn (save-xdata refs) (command ""_ATTSYNC"" ""_Name"" ""DEVICE"") (restore-xdata refs))"	Verified snapshots and restoration preserve required xdata; trace abstracted.	no-finding
+CMD-104-UNKNOWN-EXAMPLE	CMD-104	unknown	scenario	"(command ""_ATTSYNC"" ""_Name"" ""DEVICE"")"	Presence and requirement of extended data unknown.	inconclusive
+CMD-107-POSITIVE-EXAMPLE	CMD-107	positive	scenario	"(progn (setvar ""BACTIONBARMODE"" 1) (command ""_BACTIONSET""))"	Verified AutoCAD active editor, assignment succeeds; disabled action command.	finding
+CMD-107-NEGATIVE-EXAMPLE	CMD-107	negative	scenario	"(progn (setvar ""BACTIONBARMODE"" 0) (command ""_BACTIONSET""))"	Same target/editor, verified supported mode; no mode violation.	no-finding
+CMD-107-UNKNOWN-EXAMPLE	CMD-107	unknown	scenario	"(command ""_BACTIONSET"")"	Editor active, action-bar mode unknown.	inconclusive
+CMD-118-POSITIVE-EXAMPLE	CMD-118	positive	scenario	"(command ""_DATALINKUPDATE"" ""_Write"" ss """")"	Verified target recognizes Write branch, linked spreadsheet beyond permitted write scope; trace abstracted.	finding
+CMD-118-NEGATIVE-EXAMPLE	CMD-118	negative	scenario	"(command ""_DATALINKUPDATE"" ""_Update"" ss """")"	Verified same link selection only updates drawing; source not written.	no-finding
+CMD-118-UNKNOWN-EXAMPLE	CMD-118	unknown	scenario	"(command ""_DATALINKUPDATE"" op ss """")"	Effective command branch unresolved.	inconclusive
+CMD-124-POSITIVE-EXAMPLE	CMD-124	positive	scenario	"(setq objects (ssget ""_X""))"	Verified PARTIALOPEN only specified layers loaded; consumer needs full drawing inventory.	finding
+CMD-124-NEGATIVE-EXAMPLE	CMD-124	negative	scenario	"(setq objects (ssget ""_X""))"	Verified complete drawing loaded, same inventory requirement; no partial-load cause.	no-finding
+CMD-124-UNKNOWN-EXAMPLE	CMD-124	unknown	scenario	"(setq objects (ssget ""_X""))"	Drawing open completeness unknown.	inconclusive
+CMD-132-POSITIVE-EXAMPLE	CMD-132	positive	scenario	"(command ""_BMLOCALIZE"" e """")"	Verified BricsCAD external component shared by another instance excluded by policy; successful trace assumed.	finding
+CMD-132-NEGATIVE-EXAMPLE	CMD-132	negative	scenario	"(command ""_BMLOCALIZE"" e """")"	Verified every instance of component authorized.	no-finding
+CMD-132-UNKNOWN-EXAMPLE	CMD-132	unknown	scenario	"(command ""_BMLOCALIZE"" e """")"	Shared component instances unknown.	inconclusive
+CAD-267-POSITIVE-EXAMPLE	CAD-267	positive	scenario	"(progn (setvar ""BEDITASSOCMODE"" 0) (command ""_BEDIT"" ""DEVICE""))"	Verified BricsCAD setting disabled, block edit expected automatically reassociate required external dimensions; trace abstracted.	finding
+CAD-267-NEGATIVE-EXAMPLE	CAD-267	negative	scenario	"(progn (setvar ""BEDITASSOCMODE"" 1) (command ""_BEDIT"" ""DEVICE""))"	Verified enabled, required service data generated; no disabled-mode cause.	no-finding
+CAD-267-UNKNOWN-EXAMPLE	CAD-267	unknown	scenario	"(command ""_BEDIT"" ""DEVICE"")"	Effective BEDITASSOCMODE unknown.	inconclusive
+CAD-282-POSITIVE-EXAMPLE	CAD-282	positive	scenario	"(progn (setvar ""DMAUTOUPDATE"" 0) (modify-constraint p) (measure-solid e))"	Verified BricsCAD, constraint modification requires recalculation; known helper contracts.	finding
+CAD-282-NEGATIVE-EXAMPLE	CAD-282	negative	scenario	"(progn (setvar ""DMAUTOUPDATE"" 0) (modify-constraint p) (command ""_DMUPDATE"") (measure-solid e))"	Verified successful update before reading geometry; helper contracts unchanged.	no-finding
+CAD-282-UNKNOWN-EXAMPLE	CAD-282	unknown	scenario	(progn (modify-constraint p) (measure-solid e))	Recalculation mode and state unknown.	inconclusive
+CAD-284-POSITIVE-EXAMPLE	CAD-284	positive	scenario	"(progn (setvar ""KEEPCONNECTIONS"" 1) (command ""_BIMUPDATETHICKNESS"" e))"	Verified BricsCAD, edit creates interference with unauthorized neighboring solid, automatic healing changes it; trace abstracted.	finding
+CAD-284-NEGATIVE-EXAMPLE	CAD-284	negative	scenario	"(progn (setvar ""KEEPCONNECTIONS"" 1) (command ""_BIMUPDATETHICKNESS"" e))"	Same target and interference, all affected solids authorized.	no-finding
+CAD-284-UNKNOWN-EXAMPLE	CAD-284	unknown	scenario	"(command ""_BIMUPDATETHICKNESS"" e)"	Interference and effective setting unknown.	inconclusive

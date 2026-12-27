@@ -145,6 +145,22 @@ conditional positive, negative and unknown source scenarios. Where a
 prompt trace is abstracted, the fixture explicitly assumes the proven
 operation; it is not a recorded command transcript.
 
+* Reference, block and document lifecycle (revision 0.18)
+
+CMD-097–140 and CAD-267–286 distinguish REFEDIT session ownership,
+REFSET membership and REFCLOSE persistence, ATTSYNC metadata effects,
+Block Editor context, reference instance selection, layout insertion,
+document close scope and partial-open coverage, data-link synchronization
+direction, mechanical component copying/localization/dissolution, and
+constraint recalculation. CMD-092 now covers INSERTLAYOUT and
+-INSERTLAYOUT as well as -INSERTMULTIPLELAYOUT. Effects have explicit
+project requirements and verified target contracts; e.g., successful
+ATTSYNC is not proof of preserved formatting or xdata, and BMLOCALIZE
+may affect all instances. The 30 extra source examples in
+=tests/reference-command-fixtures.tsv= are conditional scenarios, not
+recorded command transcripts. Abstracted traces require independent
+validation against actual hosts.
+
 * Generation
 
 =make spec-review= creates the ledger, both sysvar suites and the command
