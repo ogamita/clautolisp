@@ -216,6 +216,12 @@ absent: the default -- Vertical for 2, Right for 3)."
   tokens)
 
 (define-cador-command "-VPORTS" '%cmd-vports)
+;; The no-dash VPORTS opens the Viewports dialog in the products; clautolisp is
+;; headless, so the dialog spelling drives the same model-space tiled
+;; configuration as -VPORTS. VPORT and VIEWPORTS are its aliases.
+(define-cador-command "VPORTS" '%cmd-vports)
+(define-cador-command "VPORT" '%cmd-vports)
+(define-cador-command "VIEWPORTS" '%cmd-vports)
 
 ;;; --- The VPORT *Active record and the viewport sysvars ---------------
 ;;;

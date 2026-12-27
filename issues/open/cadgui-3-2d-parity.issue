@@ -293,6 +293,40 @@ Status stays DEFERRED for the epic as a whole (the bulk waits on phase 2 +
 the action layer); 3a shipped early because it is engine-level and
 self-contained.
 
+* Merge reconciliation (clautolisp 2.7.12, 2026-12-27)
+
+The slices' per-increment "DONE / IN PROGRESS (clautolisp 2.5.x)" notes above are
+EPIC-era: they predate the 2.7.0 "master base + port cadgui" merge (pjb), which
+took MASTER's cador, so each engine-level slice claim had to be re-verified
+against the merged tree (the per-item pass the TRIAGE caveat called for). Result
+of the sweep (grep-verified):
+
+- PRESENT in master, in master's own shape -- 3a (%cmd-line incremental LINE
+  loop), 3f (ssget "_L" / "_P" in selection-api.lisp, slot
+  doc-session-previous-selection / -picked -- master's naming, not the epic's
+  previous-pickset), 3g (scene-view resolved style fields -- reconciled at 2.7.5),
+  3h (DIMCONTINUE / DIMBASELINE in command-dimension.lisp), 3l LAYER Ltype ->
+  group 6 (command-layer.lisp), 3m (DXFOUT in command-hide-export.lisp).
+- ABSENT in master, though the epic marked them DONE -- and now implemented at
+  clautolisp 2.7.12:
+  - 3l REINIT: added %cmd-reinit (command-aliases.lisp), reloads the specified
+    command-alias (PGP) table (resets the session aliases to :specified, as
+    (CLAL-LOAD-PGP nil) does). Test: reinit-reloads-the-specified-command-aliases.
+  - 3k no-dash VPORTS: registered VPORTS / VPORT / VIEWPORTS to the -VPORTS
+    handler %cmd-vports (viewports.lisp), so the dialog spelling drives the
+    model-space tiled configuration headless. Test:
+    vports-no-dash-splits-the-model-space-like-dash-vports.
+  Spec REINIT + VPORTS Command Entries flipped from "not yet implemented" to the
+  implemented subset (spec 0.14.95); RELEASE_NOTES 2.7.12.
+
+So the engine-level slice claims are now true of the MERGED tree. The GUI/canvas
+halves of the slices (grips UX, osnap markers, dynamic input, offscreen render
+goldens) remain cadgui work, gated behind the epic's phase order; and the depth
+poles (3h associativity, 3i dynamic blocks, 3j constraints, 3k layouts/plot, 3m
+R2018 write) keep their own deferred-tail issues. The remaining breadth issues
+to pass over the same way are circle-tangent-curved (the Apollonius solver) and
+the heavy tails of app-shell-palettes and layouts-plotting.
+
 * Dependencies / sequencing
 
 After [[cadgui-2-qt6-gui-host]] (the canvas + input + regen) and on

@@ -937,3 +937,29 @@ aliases are ALIASES."
              (is (equal '("CIRCLE") (%ct-aliased aliases '("C" "5,5" "2")))))
         (clautolisp.autolisp-runtime:set-runtime-session-dialect
          session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))
+
+;;; REINIT and the no-dash VPORTS -- reconciling cadgui-3-2d-parity slices 3l
+;;; and 3k against master's cador (the epic's 2.5.138 / 2.5.137 "DONE" claims
+;;; predated the 2.7.0 merge; these commands were absent from the merged tree).
+
+(test reinit-reloads-the-specified-command-aliases
+  ;; REINIT does, headless, what the products' re-initialization dialog does to
+  ;; the command-alias (PGP) table: it puts the specified locale/product table
+  ;; back, discarding a .pgp loaded earlier in the session.
+  (let ((mock (make-cador)))
+    (setf (clautolisp.cador::cador-session-command-aliases mock) '(("ZZ" . "ZOOM")))
+    (clautolisp.autolisp-host:host-command mock '("_.REINIT"))
+    (is (eq :specified (clautolisp.cador::cador-session-command-aliases mock)))))
+
+(test vports-no-dash-splits-the-model-space-like-dash-vports
+  ;; The no-dash VPORTS (the products' dialog spelling) resolves to the same
+  ;; handler as -VPORTS, so it drives the model-space tiled configuration in the
+  ;; headless build.
+  (let ((plain (make-cador)) (dash (make-cador)))
+    (clautolisp.autolisp-host:host-command plain '("_.VPORTS" "4"))
+    (clautolisp.autolisp-host:host-command dash '("_.-VPORTS" "4"))
+    (is (= 4 (length (clautolisp.cador::cador-model-viewports plain))))
+    (is (equal (clautolisp.cador::cador-model-viewports plain)
+               (clautolisp.cador::cador-model-viewports dash)))
+    (is (eq (gethash "VPORTS" clautolisp.cador::*cador-commands*)
+            (gethash "-VPORTS" clautolisp.cador::*cador-commands*)))))

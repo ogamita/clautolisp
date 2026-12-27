@@ -96,3 +96,15 @@ locale's other product (see above)."
 
 (defmethod (setf host-command-aliases) (aliases (host cador))
   (setf (cador-session-command-aliases host) aliases))
+
+(defun %cmd-reinit (host tokens)
+  "REINIT: reload the command-alias (PGP) table. The products open a
+re-initialization dialog (digitizer / display / command-alias file); clautolisp
+is headless, so it does the PGP reload the dialog's alias checkbox performs --
+it resets the session aliases to the specified table of the session's locale and
+product, as (CLAL-LOAD-PGP nil) does, discarding a .pgp loaded earlier in the
+session."
+  (setf (host-command-aliases host) :specified)
+  tokens)
+
+(define-cador-command "REINIT" '%cmd-reinit)

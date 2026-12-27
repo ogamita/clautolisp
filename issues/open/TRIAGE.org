@@ -1274,9 +1274,12 @@ several epic tests do not exist on the merged tree). Each issue's "DONE" claims
 must be RE-VERIFIED against master's cador before being trusted or built on; this
 is the merge-back reconciliation this addendum is slated for. The three block-
 family issues (block-editor, dynamic-blocks, xrefs) already carry detailed,
-grep-verified MERGE NOTES; the breadth issues (app-shell-palettes, circle-
-tangent-curved, layouts-plotting, cadgui-3-2d-parity) still need the per-item
-pass.
+grep-verified MERGE NOTES; cadgui-3-2d-parity's engine-level slices were
+reconciled at clautolisp 2.7.12 (sweep recorded in that issue -- most slice
+claims hold in master's shape; the two genuinely absent, REINIT and the no-dash
+VPORTS, were implemented then). The breadth issues still needing the per-item
+pass are circle-tangent-curved (the Apollonius solver) and the heavy tails of
+app-shell-palettes and layouts-plotting.
 
 ** Master-side issues filed since the last master sweep (fold into the tiers at the next master rebuild)
 

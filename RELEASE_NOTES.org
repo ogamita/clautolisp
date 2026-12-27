@@ -1755,6 +1755,14 @@ find the external reference file ..." notice and keeps the reference recorded bu
 unloaded, instead of dropping it silently; no AutoLISP error is raised. See the
 clautolisp user manual (external references) and the spec -XREF Command Entry.
 
+*2.7.12*: *The commands REINIT and VPORTS run.* =REINIT= reloads the command-alias
+(PGP) table -- headless, it does what the products' re-initialization dialog does
+to the aliases, resetting the session to the specified locale/product table (as
+=(CLAL-LOAD-PGP nil)= does). The no-dash =VPORTS= (with its =VPORT= / =VIEWPORTS=
+aliases) now resolves to the same handler as =-VPORTS=, driving the model-space
+tiled configuration (2 / 3 / 4, Horizontal / Vertical, SIngle, Toggle, Save /
+Restore / Delete). See the spec REINIT and VPORTS Command Entries.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

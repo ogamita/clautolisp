@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.94
+#+VERSION: 0.14.95
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -154013,14 +154013,22 @@ system
 - BricsCAD, all versions: documented.
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "REINIT" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "REINIT" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (headless) -- reloads the specified command-alias (PGP) table.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+Implemented, headless. The products open a re-initialization dialog (digitizer,
+display, and the command-alias/PGP file); clautolisp has no such dialog, so REINIT
+performs the PGP reload the dialog's alias option does -- it resets the session
+command aliases to the specified table of the session's locale and product (as
+(CLAL-LOAD-PGP nil) does), discarding a .pgp loaded earlier in the session. The
+digitizer and display facets do not apply.
+
+Support tier: implemented (2D, the PGP-reload facet).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-F68C58E5-9C43-447B-85F0-3918CC346DA0.htm
@@ -167171,14 +167179,22 @@ view
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "FENETRES" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "FENETRES" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "FENETRES" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (headless) -- resolves to the -VPORTS model-space tiled configuration.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+Implemented, headless. The no-dash VPORTS opens the Viewports dialog in the
+products; clautolisp has no such dialog, so it resolves to the same handler as
+-VPORTS and drives the model-space tiled configuration (2 / 3 / 4, Horizontal /
+Vertical, SIngle, Toggle, Save / Restore / Delete). VPORT and VIEWPORTS are its
+aliases. Floating (paper-space) viewports and the dialog itself are not
+implemented (see [[deferred-cadgui-layouts-plotting]]).
+
+Support tier: implemented (2D, model-space tiled viewports).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-BF45C5E3-ACA3-436A-B8E9-A17001A6F1D8.htm
